@@ -64,6 +64,11 @@
 .enf-escolha { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .enf-escolha legend { margin-bottom: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .enf-escolha > div:not(.ds-fichas) { display: flex; flex-wrap: wrap; gap: 8px; }
+.enf-figuras > label > i { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: #f3dc97; color: #17213f; }
+.enf .enf-figuras > label { padding: 10px 4px; gap: 8px; align-content: start; text-align: center; font-size: var(--ds-text-small); line-height: 1.2; }
+/* A que sobra sozinha na última linha ocupa a linha toda, deitada. */
+.enf .enf-figuras > label:last-child:nth-child(3n + 1) { grid-column: 1 / -1; grid-auto-flow: column; justify-content: center; align-items: center; min-block-size: 64px; }
+.enf-figura-vazia { display: flex; justify-content: center; gap: 12px; }
 .enf-escolha .enf-icone-tipo { width: 24px; height: 24px; background: none; }
 .enf-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
 .enf-marcar input { width: 22px; height: 22px; flex: none; accent-color: var(--enf); }

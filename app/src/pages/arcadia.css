@@ -100,8 +100,57 @@
 
 .arcadia-descartar { justify-self: center; }
 
-/* O que anda junto: o nome de um lado, a diferença do outro. */
-.arc-junto { padding-block: 10px; }
-.arc-junto > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
-.arc-junto strong { font-weight: 500; }
-.arc-junto span { color: var(--arcadia); }
+/* O que anda junto: a lanterna acesa é a média dos dias com lazer; a apagada, a dos outros. A altura é o valor. */
+.arc-ceu { --alto: 176px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: center; padding: 0 28px 0 26px; overflow: hidden; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px;
+  background: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 31% 11%, rgb(255 255 255 / .8), transparent), radial-gradient(1.4px 1.4px at 47% 27%, #ffe9b8, transparent), radial-gradient(1px 1px at 66% 9%, #fff, transparent), radial-gradient(1px 1px at 83% 24%, rgb(255 255 255 / .8), transparent), radial-gradient(1px 1px at 93% 41%, #fff, transparent), linear-gradient(180deg, #0a1533, #1a2d5e 62%, #4a4474 88%, #7c5568); }
+.arc-ceu[data-medidas='1'] { grid-auto-columns: minmax(0, 200px); }
+.arc-resumo { text-align: center; text-wrap: balance; }
+.arc-morros { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 30px; }
+.arc-morros path:first-child { fill: #26305c; }
+.arc-morros path:last-child { fill: #111b3a; }
+.arc-medida { position: relative; block-size: var(--alto); }
+/* As linhas de altura: o alto, o meio e o baixo da faixa. */
+.arc-medida::before { content: ''; position: absolute; inset-inline: 0; inset-block: 58px 28px; border-block: 1px dashed rgb(255 255 255 / .16); background: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)) center / 100% 1px no-repeat; }
+.arc-medida + .arc-medida::before { border-inline-start: 1px solid rgb(255 255 255 / .1); }
+.arc-escala { position: absolute; inset-block: 58px 28px; inset-inline-start: -20px; display: grid; align-content: space-between; inline-size: 18px; font-size: var(--ds-text-micro); line-height: 1; color: rgb(222 230 248 / .82); text-align: end; font-variant-numeric: tabular-nums; }
+.arc-escala i { font-style: normal; block-size: 0; display: grid; align-content: center; }
+.arc-escala[data-fim] { inset-inline: auto -20px; text-align: start; }
+.arc-voa { position: absolute; inset-inline-start: 27%; inset-block-end: calc(28px + var(--altura) * (var(--alto) - 86px)); display: grid; justify-items: center; translate: -50% 50%; }
+.arc-voa[data-apagada] { inset-inline-start: 73%; }
+.arc-voa::after { content: ''; position: absolute; inset-block-start: calc(100% - 3px); inline-size: 1px; block-size: var(--alto); background: linear-gradient(180deg, rgb(255 223 158 / .55), rgb(255 223 158 / .08) 90px); }
+.arc-voa[data-apagada]::after { background: linear-gradient(180deg, rgb(200 212 240 / .4), rgb(200 212 240 / .06) 90px); }
+.arc-voa b { position: absolute; inset-block-end: calc(100% + 1px); font-size: var(--ds-text-micro); font-weight: 600; line-height: 1.2; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #0a1533; }
+.arc-voa svg, .arc-chave svg, .arc-faltam svg { inline-size: 28px; block-size: 37px; overflow: visible; fill: none; stroke: rgb(200 212 240 / .75); stroke-width: 1.1; stroke-linecap: round; }
+.arc-voa .arc-papel, .arc-chave .arc-papel, .arc-faltam .arc-papel { fill: rgb(70 92 150 / .72); }
+.arc-junto :is(.arc-voa, .arc-chave li, .arc-faltam li)[data-acesa] svg { stroke: #b8651a; }
+.arc-junto :is(.arc-voa, .arc-chave li, .arc-faltam li)[data-acesa] .arc-papel { fill: #ffc36b; stroke: #ffdf9e; }
+.arc-voa[data-acesa]::before { content: ''; position: absolute; inset: 50% auto auto 50%; inline-size: 74px; block-size: 74px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 165 70 / .5), transparent); pointer-events: none; }
+.arc-voa svg { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .arc-voa { transition: inset-block-end calc(var(--ds-duration-conjure) * 2.4) cubic-bezier(.2, .7, .25, 1), opacity var(--ds-duration-conjure) ease; }
+  .arc-junto:not([data-vista]) .arc-voa { inset-block-end: 0; opacity: 0; }
+  .arc-junto[data-vista] .arc-voa svg { animation: arc-voa 5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .arc-voa[data-apagada] svg { animation-delay: -2.4s; }
+  @keyframes arc-voa { from { rotate: -3deg; } to { rotate: 3deg; } }
+}
+.arc-medidas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-inline: 14px; text-align: center; }
+.arc-medidas > li { display: grid; align-content: start; padding-inline: 2px; }
+.arc-medidas strong { font-weight: 500; }
+.arc-medidas span { color: var(--arcadia); font-size: var(--ds-text-small); }
+.arc-medidas small { font-size: var(--ds-text-micro); }
+.arc-chave { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.arc-chave li { display: inline-flex; align-items: center; gap: 8px; }
+.arc-chave svg { inline-size: 15px; block-size: 20px; }
+.arc-por-tipo > summary { justify-content: center; gap: 6px; }
+.arc-por-tipo > summary::-webkit-details-marker { display: none; }
+.arc-por-tipo > summary svg { transition: rotate var(--ds-duration-fast, 140ms) ease; }
+.arc-por-tipo[open] > summary svg { rotate: 180deg; }
+.arc-tipo { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-block-size: 64px; padding-block: 8px; }
+.arc-tipo .arc-miniatura { inline-size: 48px; block-size: 48px; }
+.arc-tipo strong { font-weight: 500; }
+.arc-tipo > span:last-child { color: var(--arcadia); font-size: var(--ds-text-small); white-space: nowrap; }
+.arc-faltam { display: flex; justify-content: center; gap: 6px; }
+.arc-faltam li:nth-child(4) { margin-inline-start: 18px; }
+.arc-faltam svg { inline-size: 26px; block-size: 34px; }
+.arc-faltam li[data-falta] { opacity: .4; }
+.arc-faltam li[data-falta] .arc-papel { fill: none; stroke-dasharray: 2.4 2.4; }

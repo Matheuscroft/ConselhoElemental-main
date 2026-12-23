@@ -8,13 +8,14 @@ import { toast } from 'sonner';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { aparelhosEmUso } from '@/lib/enfermaria/planos';
 import { meioDia, somarDias } from '@/lib/enfermaria/regras';
-import { CUIDADOS_DA_BOCA, DIAS_DO_ALINHADOR, INTERVALO_MAXIMO, INTERVALO_MINIMO, META_MAXIMA, cicloDoAlinhador, cicloDoCuidado, cuidadosPara, estaLigado, relogioDoAlinhador, type CuidadoDaBocaId } from '@/lib/enfermaria/rotina-da-boca';
+import { CUIDADOS_DA_BOCA, DIAS_DO_ALINHADOR, INTERVALO_MAXIMO, INTERVALO_MINIMO, META_MAXIMA, cicloDoAlinhador, cicloDoCuidado, cuidadosPara, estaLigado, metaDaBoca, vezesNoDia, relogioDoAlinhador, type CuidadoDaBocaId } from '@/lib/enfermaria/rotina-da-boca';
 import { TROCA_DA_ESCOVA, itemDoCatalogo, moraNaBoca } from '@/lib/espelho/catalogo';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { MAX_DIAS, MIN_DIAS, type Manutencao } from '@/lib/espelho/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { Habit } from '@/types';
 import { useAbrirJanela, useEnfermaria } from './comum';
+import { FiguraDoPlano } from './FiguraDoPlano';
 import { Vezes } from './Vezes';
 
 const DIAS_DA_ESCOVA = itemDoCatalogo(TROCA_DA_ESCOVA)!.cadaDias;
@@ -53,8 +54,10 @@ export function RotinaDaBoca() {
     <button type="button" className="ds-botao enf-principal" data-tipo="primario" onClick={() => tentar(() => { loja().ligarCuidadoDaBoca('escovar', 3); loja().ligarCuidadoDaBoca('fio', 1); })}>Escovar 3 vezes e passar fio</button>
     <button type="button" className="ds-botao enf-principal" data-tipo="secundario" onClick={() => abrir({ tipo: 'rotina-da-boca' })}>Escolher do meu jeito</button>
   </section>;
+  const tudoFeito = ligados.length > 0 && ligados.every(({ habit }) => vezesNoDia(habit!, meioDia(hoje)) >= metaDaBoca(habit!, meioDia(hoje)));
   return <section className="ds-moldura enf-secao" aria-labelledby="boca-rotina">
     <h2 id="boca-rotina" className="ds-titulo-ornado">Hoje</h2>
+    <p className="boca-feita" role="status">{tudoFeito && <><FiguraDoPlano plano="saudavel" tamanho={36} />Boca cuidada por hoje.</>}</p>
     <ul className="boca-habitos">
       {ligados.map(({ cuidado, habit }) => <li key={cuidado.id} className="boca-habito"><strong>{cuidado.nome}</strong><Vezes habit={habit!} cuidado={cuidado} dia={meioDia(hoje)} /></li>)}
       {trocaAlinhador && <LinhaDoAlinhador habit={alinhador!} hoje={hoje} />}

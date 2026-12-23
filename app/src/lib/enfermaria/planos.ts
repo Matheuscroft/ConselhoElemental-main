@@ -215,3 +215,12 @@ export function resumoDosPlanos(estado: Pick<EstadoDaEnfermaria, 'itens' | 'regi
     }),
   ];
 }
+
+const mesesEntre = (de: string, ate: string) => (Number(ate.slice(0, 4)) - Number(de.slice(0, 4))) * 12 + Number(ate.slice(5, 7)) - Number(de.slice(5, 7));
+/** Quanto do tempo previsto já passou, só com o começo e a previsão que a pessoa anotou. Nulo quando falta um dos dois, ou só há o ano. */
+export function tempoDoAparelho(aparelho: Pick<Aparelho, 'pretende' | 'ate' | 'desde' | 'previsao'>, hoje: string): { meses: number; total: number } | null {
+  const { desde, previsao } = aparelho;
+  if (faseDoAparelho(aparelho) !== 'em_uso' || !desde || !previsao || desde.length < 7 || previsao.length < 7) return null;
+  const total = mesesEntre(desde, previsao);
+  return total > 0 ? { meses: Math.min(total, Math.max(0, mesesEntre(desde, hoje))), total } : null;
+}
