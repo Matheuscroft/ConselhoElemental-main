@@ -32,7 +32,7 @@ export interface Lista {
   cadastro: string;
 }
 /** O item que um módulo pediu para comprar (fase 2). Na Morada, `id` é o bem da peça; sem ele, é coisa da casa. */
-export type ModuloDeOrigem = 'espelho' | 'botica' | 'caldeirao' | 'morada' | 'jardim';
+export type ModuloDeOrigem = 'espelho' | 'botica' | 'caldeirao' | 'morada' | 'jardim' | 'boca';
 /** Módulos sem estoque: a pessoa escreve o que falta, e o nome mora na lista. */
 export const pedidoEscrito = (modulo: ModuloDeOrigem) => modulo === 'morada' || modulo === 'jardim';
 export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }

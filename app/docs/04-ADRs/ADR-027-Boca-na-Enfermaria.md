@@ -214,6 +214,7 @@ Vale tudo o que o ADR-020 diz sobre dado de saúde.
 - **Ciclos e encargos:** como no ADR-020, `sourceModule: 'modulo_enfermaria'`.
 - **Botica:** o remédio receitado depois de uma extração segue o caminho da receita (ADR-020, fase 2).
 - **Espelho ([ADR-024](ADR-024-Modulo-Espelho.md)):** a troca da escova usa o motor de manutenções dele, mas mora na Boca. Clareamento e faceta ficam aqui, como plano no dente, porque são feitos por dentista.
+- **Listas ([ADR-028](ADR-028-Modulo-Listas.md)):** a troca da escova tem "Pôr na lista", que leva "Escova de dente" para o mercado (Matheus, 23/12/2026). Só vai se a pessoa tocar, em qualquer dia; comprar não marca a troca nem paga, e "Troquei" não tira o pedido da lista.
 - **Cofre:** nenhuma ligação por enquanto. O custo do tratamento pode ir numa nota.
 
 ## Dados (sem SQL)
