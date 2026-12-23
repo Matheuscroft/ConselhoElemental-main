@@ -19,6 +19,10 @@ export function lazerNaSemana(registros: readonly MomentoDeLazer[], dia: string)
 /** Rolê, visita, festa e viagem que aconteceram: lazer com gente. */
 const comGente = (momentos: readonly Momento[]) => momentos.filter(item => item.situacao === 'aconteceu' && contaComoVer(item.tipo));
 
+/** Os dias com lazer, sozinho ou com gente. */
+export const diasDeLazerEm = (registros: readonly MomentoDeLazer[], momentosDoLacos: readonly Momento[]): Set<string> =>
+  new Set([...registros, ...comGente(momentosDoLacos)].map(item => item.dia));
+
 export interface Semana {
   de: string; ate: string;
   /** Segunda a domingo: se teve lazer e se ainda não chegou. */

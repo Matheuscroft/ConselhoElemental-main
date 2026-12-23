@@ -76,7 +76,8 @@ export function cruzamentosDeEnergia(registros: readonly RegistroMare[], ativida
   return comparar(energias, atividades);
 }
 
-function comparar(dias: ReadonlyArray<{ dia: string; valor: number }>, atividades: ReadonlyArray<{ id: string; nome: string; dias: ReadonlySet<string> }>): Cruzamento[] {
+/** A média de qualquer valor do dia, com e sem cada atividade. */
+export function comparar(dias: ReadonlyArray<{ dia: string; valor: number }>, atividades: ReadonlyArray<{ id: string; nome: string; dias: ReadonlySet<string> }>): Cruzamento[] {
   return atividades.flatMap(atividade => {
     const com = dias.filter(item => atividade.dias.has(item.dia)).map(item => item.valor);
     const sem = dias.filter(item => !atividade.dias.has(item.dia)).map(item => item.valor);
