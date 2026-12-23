@@ -1,44 +1,46 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CalendarPlus, ChevronRight, Pencil, Plus, ScrollText, Trash2 } from 'lucide-react';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diaFalado } from '@/lib/listas/regras';
+import { retratoDaLista } from '@/lib/listas/retratos';
 import { ID_DO_MERCADO, LIMITES, MODELOS_DE_LISTA, itensDaLista, listasDe, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import { diaDoEncargo } from '@/lib/temporal/dia-do-encargo';
 import { useAppStore } from '@/stores/appStore';
 import { ListaDeCompras } from './ListaDeCompras';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
+import { Retrato } from './Retrato';
 
 /** O que já mora em outro módulo não é copiado para cá: a página só leva até lá. */
 const EM_OUTROS_MODULOS = [
-  { nome: 'Faxina da casa', onde: 'Morada', rota: '/morada' },
-  { nome: 'Ideias de presente e de rolê', onde: 'Laços', rota: '/lacos' },
-  { nome: 'Livros que quero ler', onde: 'Biblioteca', rota: '/biblioteca' },
-  { nome: 'Contas a pagar', onde: 'Cofre', rota: '/cofre' },
+  { nome: 'Faxina da casa', onde: 'Morada', rota: '/morada', sigilo: 'morada' },
+  { nome: 'Ideias de presente e de rolê', onde: 'Laços', rota: '/lacos', sigilo: 'lacos' },
+  { nome: 'Livros que quero ler', onde: 'Biblioteca', rota: '/biblioteca', sigilo: 'biblioteca' },
+  { nome: 'Contas a pagar', onde: 'Cofre', rota: '/cofre', sigilo: 'cofre' },
 ];
 
 /** A aba Outras: as listas que a pessoa criou e os atalhos das que moram em outros módulos. */
 export function Outras({ aoAbrir }: { aoAbrir: (id: string) => void }) {
   const registros = useAppStore(state => state.listasItens), [criando, setCriando] = useState(false);
   const listas = useMemo(() => listasDe(registros).filter(lista => lista.id !== ID_DO_MERCADO), [registros]);
-  const quantos = (lista: Lista) => {
-    const faltam = itensDaLista(registros, lista.id).filter(item => !item.marcado).length;
-    return `${lista.tipo === 'compras' ? 'Compras' : 'Lista livre'} · ${faltam ? `${faltam} ${faltam === 1 ? 'item' : 'itens'}` : 'nada pendente'}`;
-  };
+  const conta = (lista: Lista) => { const itens = itensDaLista(registros, lista.id), feitos = itens.filter(item => item.marcado).length, faltam = itens.length - feitos; return { total: itens.length, feitos, texto: `${lista.tipo === 'compras' ? 'Compras' : 'Lista livre'} · ${faltam ? `${faltam} ${faltam === 1 ? 'item' : 'itens'}` : itens.length ? 'tudo marcado' : 'vazia'}` }; };
   return <>
     <section className="ds-moldura" aria-labelledby="listas-suas">
       <h2 id="listas-suas" className="ds-titulo-ornado">Suas listas</h2>
-      {listas.length ? <ul className="liceu-lista liceu-fios">{listas.map(lista => <li key={lista.id}><button type="button" className="listas-abrir" onClick={() => aoAbrir(lista.id)}>
-        <span className="listas-nome"><strong>{lista.titulo}</strong><small>{quantos(lista)}</small></span><ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
-        : <div className="ds-convite"><span className="ds-convite-medalhao"><ScrollText aria-hidden="true" /></span><p>Farmácia, pet, material de construção ou o que você quiser lembrar.</p></div>}
-      <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo={listas.length ? 'secundario' : 'primario'} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true" />Nova lista</button></div>
+      {listas.length ? <ul className="liceu-lista liceu-fios">{listas.map(lista => { const { total, feitos, texto } = conta(lista); return <li key={lista.id}><button type="button" className="listas-abrir" onClick={() => aoAbrir(lista.id)}>
+        <span className="li-selo">{lista.tipo === 'livre' ? <ScrollText size={24} aria-hidden="true" /> : <Retrato qual={retratoDaLista(lista)} />}</span>
+        <span className="listas-nome"><strong>{lista.titulo}</strong><small>{texto}</small>{feitos > 0 && <i className="li-fio" aria-hidden="true" style={{ '--feito': feitos / total } as CSSProperties} />}</span><ChevronRight size={18} aria-hidden="true" /></button></li>; })}</ul>
+        : <div className="ds-convite"><p>Farmácia, pet, material de construção ou o que você quiser lembrar.</p></div>}
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo={listas.length ? 'secundario' : 'primario'} onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true" />Nova lista</button></div>
     </section>
     <section className="ds-moldura" aria-labelledby="listas-modulos">
       <h2 id="listas-modulos" className="ds-titulo-ornado">Em outros módulos</h2>
       <ul className="liceu-lista liceu-fios">{EM_OUTROS_MODULOS.map(item => <li key={item.rota}><Link className="listas-abrir" to={item.rota}>
+        <span className="li-selo"><ArcaneIcon name={item.sigilo} size={26} /></span>
         <span className="listas-nome"><strong>{item.nome}</strong><small>{item.onde}</small></span><ChevronRight size={18} aria-hidden="true" /></Link></li>)}</ul>
     </section>
     {criando && <NovaLista aoFechar={() => setCriando(false)} aoCriar={id => { setCriando(false); aoAbrir(id); }} />}
@@ -52,7 +54,7 @@ function NovaLista({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar: (id: 
   return <Folha titulo="Nova lista" descricao="Comece por um modelo ou dê o seu nome." aoFechar={aoFechar}>
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); criar(); }}>
       <div className="ds-fichas listas-modelos" role="group" aria-label="Tipo de lista">{MODELOS_DE_LISTA.map(item => <button key={item.id} type="button" aria-pressed={item.id === modelo} onClick={() => escolher(item.id)}>
-        <span>{item.titulo || (item.tipo === 'livre' ? 'Lista livre' : 'Outra de compras')}</span><small>{item.dica}</small></button>)}</div>
+        {item.tipo === 'livre' ? <ScrollText size={34} aria-hidden="true" /> : <Retrato qual={item.id === 'compras' ? 'saco' : retratoDaLista({ titulo: item.titulo })} />}<span>{item.titulo || (item.tipo === 'livre' ? 'Lista livre' : 'Outra de compras')}</span><small>{item.dica}</small></button>)}</div>
       <label className="ds-campo"><span>Nome</span><input value={titulo} maxLength={LIMITES.titulo} placeholder="Coisas para lembrar" onChange={evento => setTitulo(evento.target.value)} /></label>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Criar lista</button></div>
@@ -93,7 +95,7 @@ function ListaLivre({ lista }: { lista: Lista }) {
   const linhas = itensDaLista(registros, lista.id).map(item => ({ item, tarefa: item.tarefaId ? tasks.find(task => task.id === item.tarefaId) : undefined }))
     .map(linha => ({ ...linha, feito: !!linha.item.marcado || !!linha.tarefa?.isCompleted })).sort((a, b) => Number(a.feito) - Number(b.feito));
   const feitos = linhas.filter(linha => linha.feito).length;
-  return <section className="ds-moldura" aria-labelledby="listas-livre">
+  return <section className="li-pergaminho" aria-labelledby="listas-livre"><div className="li-papel"><div>
     <h2 id="listas-livre" className="ds-titulo-ornado">{lista.titulo}</h2>
     <Acrescentar listaId={lista.id} exemplo="Escreva e confirme" />
     {linhas.length ? <ul className="liceu-lista liceu-fios">{linhas.map(({ item, tarefa, feito }) => {
@@ -108,7 +110,7 @@ function ListaLivre({ lista }: { lista: Lista }) {
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => loja().limparMarcados(lista.id)}><Trash2 size={16} aria-hidden="true" />Limpar marcados</button>
     </div>}
     {editando && <FolhaDoItemLivre item={editando} virou={tasks.some(task => task.id === editando.tarefaId)} aoFechar={() => setEditando(null)} />}
-  </section>;
+  </div></div></section>;
 }
 
 function FolhaDoItemLivre({ item, virou, aoFechar }: { item: ItemDeLista; virou: boolean; aoFechar: () => void }) {

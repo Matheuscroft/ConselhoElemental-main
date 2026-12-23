@@ -10,18 +10,11 @@
 .listas-acrescentar .ds-botao { min-block-size: 48px; min-inline-size: 48px; }
 .listas-acrescentar > p { grid-column: 1 / -1; }
 .listas-acrescentar > p:empty { display: none; }
-/* O dia da compra. */
-.listas-dia { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding-block-end: 10px; border-block-end: 1px solid var(--ds-fio); }
-.listas-dia > svg { color: rgb(var(--el-gold)); }
-.listas-dia > p { grid-column: 1 / -1; }
-.listas-dia-texto { display: grid; gap: 2px; min-width: 0; }
-@media (min-width: 421px) { .listas-dia > button { min-inline-size: 12rem; } }
-@media (max-width: 420px) { .listas-dia { grid-template-columns: auto minmax(0, 1fr); } .listas-dia > button { grid-column: 1 / -1; } }
 /* A linha de marcar: o toque vale na linha inteira. */
 .listas-grupo { display: grid; gap: 2px; }
-.listas-grupo > h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
-.listas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
-.listas-marcar { flex: 1 1 12rem; display: flex; align-items: center; gap: 12px; min-width: 0; min-block-size: 52px; padding: 6px 0; text-align: start; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.listas-grupo > h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); display: flex; justify-content: space-between; align-items: baseline; }
+.listas-linha { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.listas-marcar { flex: 1 1 8rem; display: flex; align-items: center; gap: 12px; min-width: 0; min-block-size: 52px; padding: 6px 0; text-align: start; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .listas-marcar:disabled { cursor: default; }
 .listas-caixa { flex: none; display: grid; place-items: center; inline-size: 26px; block-size: 26px; color: #1b1508; border: 1px solid rgb(var(--el-gold) / .55); border-radius: 6px; }
 .listas-marcar[aria-checked='true'] .listas-caixa { background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
@@ -34,9 +27,9 @@
 .listas-trouxe button:disabled { opacity: .35; cursor: default; }
 .listas-trouxe output { min-inline-size: 4.5ch; text-align: center; font-size: var(--ds-text-small); }
 .listas-ordem { display: flex; align-items: center; gap: 4px; min-block-size: 48px; }
-.listas-ordem > span { flex: 1; min-width: 0; }
+.listas-ordem > span:not(.li-retrato) { flex: 1; min-width: 0; }
+.listas-ordem .li-retrato { --li: 32px; margin-inline-end: 6px; }
 .listas-faltaram { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; }
-.listas-nomes { margin: 0; padding-inline-start: 1.25rem; font-size: var(--ds-text-body); line-height: 1.6; }
 /* As listas da pessoa e as dos outros módulos. */
 .listas-abrir { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 6px 0; font: inherit; color: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; }
 .listas-abrir > svg { flex: none; color: rgb(var(--el-gold)); }
@@ -44,10 +37,3 @@
 .listas-cabeca > .ds-elo { min-block-size: 44px; background: none; border: 0; cursor: pointer; }
 .listas-modelos button { aspect-ratio: auto; min-block-size: 64px; }
 .listas-virar { display: grid; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }
-/* Desejos. */
-.listas-desejo { display: grid; gap: 4px; padding-block: 10px; }
-.listas-desejo-topo { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-.listas-desejo > .ds-elo { justify-self: start; min-block-size: 44px; }
-.listas-saidas { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -10px; }
-.listas-saidas .ds-botao { min-inline-size: 0; padding-inline: 10px; font-size: var(--ds-text-small); }
-li.listas-desejo-topo { align-items: center; padding-block: 8px; }

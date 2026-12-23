@@ -1,76 +1,60 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { dataCurta, tentar } from '@/components/liceu/comum';
+import { ChevronRight, ExternalLink, Gift, Leaf, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { dataCurta } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
-import { emReais, lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
+import { emReais } from '@/lib/cofre/dinheiro';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ORDENS, ordenarDesejos, tempoNaLista, type OrdemDosDesejos } from '@/lib/listas/regras';
-import { LIMITES, QUERERES, SAIDAS, desejosDe, type Desejo, type Querer } from '@/lib/listas/tipos';
+import { QUERERES, SAIDAS, desejosDe, type Desejo, type SaidaDoDesejo } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { FormularioDoDesejo } from './FormularioDoDesejo';
 import { Folha } from './pecas';
+import { PoteVivo } from './PoteVivo';
+import { EstrelaDoQuerer } from './Retrato';
 
-/** A aba Desejos: coisas que a pessoa quer algum dia, com há quanto tempo estão ali. Comprar não paga nada. */
+const nomeDoQuerer = (desejo: Desejo) => QUERERES.find(item => item.id === desejo.querer)!.nome;
+const ICONES = { comprei: ShoppingBag, ganhei: Gift, desisti: Leaf } as const;
+/** No trilho, "Quanto quero" quebrava em duas linhas. */
+const CURTO: Partial<Record<OrdemDosDesejos, string>> = { querer: 'Querer' };
+
+/** A aba Desejos: coisas que a pessoa quer algum dia, cada uma uma estrela no pote, com há quanto tempo estão ali. Comprar não paga nada. */
 export function Desejos() {
   const registros = useAppStore(state => state.listasItens), [ordem, setOrdem] = useState<OrdemDosDesejos>('querer');
-  const desejos = useMemo(() => desejosDe(registros), [registros]), abertos = ordenarDesejos(desejos, ordem);
-  const encerrados = desejos.filter(desejo => desejo.saida).sort((a, b) => b.saida!.dia.localeCompare(a.saida!.dia));
-  const [editando, setEditando] = useState<Desejo | 'novo' | null>(null), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
-  const [confirmar, janela] = useConfirmar();
+  const abertos = useMemo(() => ordenarDesejos(desejosDe(registros), ordem), [registros, ordem]);
+  // No pote a ordem é a de chegada: trocar a da lista não embaralha as estrelas.
+  const noPote = useMemo(() => ordenarDesejos(desejosDe(registros), 'data'), [registros]);
+  const encerrados = useMemo(() => desejosDe(registros).filter(desejo => desejo.saida).sort((a, b) => b.saida!.dia.localeCompare(a.saida!.dia)), [registros]);
+  const [aberto, setAberto] = useState(''), [editando, setEditando] = useState<Desejo | 'novo' | null>(null), [rajadas, setRajadas] = useState(0), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
+  const [confirmar, janela] = useConfirmar(), escolhido = abertos.find(desejo => desejo.id === aberto);
+  const encerrar = (id: string, como: SaidaDoDesejo) => { loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1); };
   return <>
+    <PoteVivo desejos={noPote} escolhido={escolhido?.id} aoEscolher={setAberto} rajadas={rajadas} />
     <section className="ds-moldura" aria-labelledby="listas-desejos">
       <h2 id="listas-desejos" className="ds-titulo-ornado">Desejos</h2>
-      {abertos.length > 1 && <Seletor forma="trilho" rotulo="Ordem" value={ordem} onChange={valor => setOrdem(valor as OrdemDosDesejos)} opcoes={ORDENS.map(item => ({ valor: item.id, rotulo: item.nome }))} />}
-      {abertos.length ? <ul className="liceu-lista liceu-fios">{abertos.map(desejo => <li key={desejo.id} className="listas-desejo">
-        <div className="listas-desejo-topo">
-          <span className="listas-nome"><strong>{desejo.nome}</strong>
-            <small>{[`Quanto quer: ${QUERERES.find(item => item.id === desejo.querer)!.nome.toLowerCase()}`, desejo.preco ? emReais(desejo.preco) : ''].filter(Boolean).join(' · ')}</small>
-            <small>{tempoNaLista(desejo.cadastro, hoje)}</small>
-            {desejo.nota && <small>{desejo.nota}</small>}
-          </span>
-          <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Ajustar ${desejo.nome}`} onClick={() => setEditando(desejo)}><Pencil size={16} aria-hidden="true" /></button>
-        </div>
-        {desejo.link && <a className="ds-elo" href={desejo.link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o link de ${desejo.nome}`}><ExternalLink size={16} aria-hidden="true" />Abrir o link</a>}
-        <div className="listas-saidas">
-          {SAIDAS.map(saida => <button key={saida.id} type="button" className="ds-botao" data-tipo="fantasma" aria-label={`${saida.acao}: ${desejo.nome}`} onClick={() => loja().encerrarDesejoDaLista(desejo.id, saida.id)}>{saida.acao}</button>)}
-        </div>
-      </li>)}</ul>
-        : <div className="ds-convite"><span className="ds-convite-medalhao"><Sparkles aria-hidden="true" /></span><p>Nenhum desejo aberto. Guarde aqui o que você quer comprar algum dia.</p></div>}
-      <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo={abertos.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo desejo</button></div>
+      {abertos.length > 1 && <Seletor forma="trilho" rotulo="Ordem" value={ordem} onChange={valor => setOrdem(valor as OrdemDosDesejos)} opcoes={ORDENS.map(item => ({ valor: item.id, rotulo: CURTO[item.id] ?? item.nome, detalhe: item.nome }))} />}
+      {abertos.length ? <ul className="liceu-lista liceu-fios">{abertos.map(desejo => <li key={desejo.id}><button type="button" className="listas-abrir" aria-haspopup="dialog" onClick={() => setAberto(desejo.id)}>
+        <EstrelaDoQuerer querer={desejo.querer} />
+        <span className="listas-nome"><strong>{desejo.nome}</strong><small><span className="sr-only">Quanto quer: </span>{nomeDoQuerer(desejo)} · {tempoNaLista(desejo.cadastro, hoje).replace('Na lista ', '')}</small></span>
+        {desejo.preco && <span className="li-quanto">{emReais(desejo.preco)}</span>}
+        <ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
+        : <div className="ds-convite"><p>Nenhum desejo aberto. Guarde aqui o que você quer comprar algum dia.</p></div>}
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo={abertos.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo desejo</button></div>
       {encerrados.length > 0 && <details><summary>Histórico ({encerrados.length})</summary>
-        <ul className="liceu-lista liceu-fios">{encerrados.map(desejo => <li key={desejo.id} className="listas-desejo-topo">
+        <ul className="liceu-lista liceu-fios">{encerrados.map(desejo => { const Icone = ICONES[desejo.saida!.como]; return <li key={desejo.id} className="li-historico">
+          <Icone size={18} aria-hidden="true" />
           <span className="listas-nome"><strong>{desejo.nome}</strong><small>{SAIDAS.find(item => item.id === desejo.saida!.como)!.nome} em {dataCurta(desejo.saida!.dia)}</small></span>
           <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Voltar ${desejo.nome} para a lista`} onClick={() => loja().reabrirDesejoDaLista(desejo.id)}>Voltar</button>
           <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar ${desejo.nome}`} onClick={() => confirmar({ titulo: `Apagar "${desejo.nome}"?`, texto: 'O desejo sai do histórico de vez.', acao: 'Apagar', aoConfirmar: () => loja().removerDesejoDaLista(desejo.id) })}><Trash2 size={16} aria-hidden="true" /></button>
-        </li>)}</ul></details>}
+        </li>; })}</ul></details>}
     </section>
-    {editando && <FolhaDoDesejo desejo={editando === 'novo' ? null : editando} aoFechar={() => setEditando(null)} />}
+    {escolhido && !editando && <Folha titulo={escolhido.nome} descricao={`${nomeDoQuerer(escolhido)} · ${tempoNaLista(escolhido.cadastro, hoje)}`} aoFechar={() => setAberto('')}>
+      {(escolhido.preco || escolhido.nota) && <div className="li-desejo">{escolhido.preco && <strong>{emReais(escolhido.preco)}</strong>}{escolhido.nota && <p>{escolhido.nota}</p>}</div>}
+      {escolhido.link && <a className="ds-botao" data-tipo="secundario" href={escolhido.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />Abrir o link</a>}
+      <div className="ds-fichas" data-colunas="3" role="group" aria-label="O que aconteceu com ele">{SAIDAS.map(saida => { const Icone = ICONES[saida.id]; return <button key={saida.id} type="button" onClick={() => encerrar(escolhido.id, saida.id)}><Icone size={22} aria-hidden="true" />{saida.acao}</button>; })}</div>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEditando(escolhido)}><Pencil size={16} aria-hidden="true" />Ajustar</button>
+    </Folha>}
+    {editando && <FormularioDoDesejo desejo={editando === 'novo' ? null : editando} aoFechar={() => setEditando(null)} aoApagar={() => { setEditando(null); setAberto(''); }} />}
     {janela}
   </>;
-}
-
-function FolhaDoDesejo({ desejo, aoFechar }: { desejo: Desejo | null; aoFechar: () => void }) {
-  const [nome, setNome] = useState(desejo?.nome ?? ''), [querer, setQuerer] = useState<Querer>(desejo?.querer ?? 'medio'), [link, setLink] = useState(desejo?.link ?? '');
-  const [preco, setPreco] = useState(desejo?.preco ? paraCampo(desejo.preco) : ''), [nota, setNota] = useState(desejo?.nota ?? ''), [erro, setErro] = useState('');
-  const loja = useAppStore.getState, fazer = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); if (!falha) aoFechar(); };
-  const salvar = () => {
-    const centavos = preco.trim() ? lerCentavos(preco) : undefined;
-    if (centavos === null) throw new Error('Informe um preço válido.');
-    const entrada = { nome, querer, link, preco: centavos, nota };
-    if (desejo) loja().updateDesejoDaLista(desejo.id, entrada); else loja().addDesejoDaLista(entrada);
-  };
-  return <Folha titulo={desejo ? 'Ajustar o desejo' : 'Novo desejo'} descricao="Só o nome é obrigatório." aoFechar={aoFechar}>
-    <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); fazer(salvar); }}>
-      <label className="ds-campo"><span>O que você quer</span><input value={nome} maxLength={LIMITES.nome} onChange={evento => setNome(evento.target.value)} /></label>
-      <div className="ds-campo"><span>O quanto quer</span><Seletor forma="trilho" rotulo="O quanto quer" value={querer} onChange={valor => setQuerer(valor as Querer)} opcoes={QUERERES.map(item => ({ valor: item.id, rotulo: item.nome }))} /></div>
-      <label className="ds-campo"><span>Preço (opcional)</span><input value={preco} inputMode="decimal" placeholder="199,90" onChange={evento => setPreco(evento.target.value)} /></label>
-      <label className="ds-campo"><span>Link (opcional)</span><input value={link} inputMode="url" maxLength={LIMITES.link} placeholder="loja.com.br/produto" onChange={evento => setLink(evento.target.value)} /></label>
-      <label className="ds-campo"><span>Nota (opcional)</span><input value={nota} maxLength={LIMITES.nota} placeholder="Cor, tamanho, por que quer…" onChange={evento => setNota(evento.target.value)} /></label>
-      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-      <div className="liceu-acoes">
-        <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-        {desejo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => fazer(() => loja().removerDesejoDaLista(desejo.id))}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
-      </div>
-    </form>
-  </Folha>;
 }

@@ -5,6 +5,7 @@ import { diaDaCompra, diaFalado, resumoDoMercado } from '@/lib/listas/regras';
 import { ID_DO_MERCADO, itensDaLista, listaPorId } from '@/lib/listas/tipos';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 import { useAppStore } from '@/stores/appStore';
+import { MiniListas } from './miniaturas/MiniListas';
 
 /** O atalho das Listas no Santuário: quantos itens faltam no mercado e o dia da compra. Nunca nomes, desejos ou preços. */
 export function CartaoListas({ tamanho }: { tamanho: TamanhoCartao }) {
@@ -15,8 +16,11 @@ export function CartaoListas({ tamanho }: { tamanho: TamanhoCartao }) {
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="listas" size={22} className="sp-sigilo" />
     <h3><Link className="sp-esticado" to="/listas" aria-label={`Listas: ${[nome, detalhe].filter(Boolean).join('. ')}.`}>Listas</Link></h3>
   </header>;
-  if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
+  const mini = <MiniListas cheia={!vazio} />, corpo = { className: 'sp-corpo sp-listas', 'data-tamanho': tamanho, 'data-vazio': vazio ? '' : undefined };
+  if (tamanho === '1x1') return <div {...corpo}>{cabeca}
+    <span className="sp-canto-baixo sp-listas-canto">{mini}</span>
     <p className="sp-valor" data-texto><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</p></div>;
-  return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
-    <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div></div>;
+  return <div {...corpo}>{cabeca}
+    <div className={tamanho === '1x2' ? 'sp-treino-topo' : 'sp-linha-larga'}><span className="sp-selo-mini">{mini}</span>
+      <div className="sp-treino-texto"><strong>{nome}</strong>{detalhe && <small>{detalhe}</small>}</div></div></div>;
 }
