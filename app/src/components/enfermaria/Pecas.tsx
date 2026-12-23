@@ -12,16 +12,17 @@ export const Erro = ({ texto }: { texto: string }) => texto ? <p className="enf-
 interface OpcaoDeEscolha { id: string; nome: string; icone?: ReactNode }
 
 /** Fichas sobre botões de rádio ou caixas nativos; a marca evita que a cor seja a única pista. */
-export function Escolha({ legenda, opcoes, marcadas, aoAlternar, varias, semLegenda }: {
+export function Escolha({ legenda, opcoes, marcadas, aoAlternar, varias, semLegenda, figuras }: {
   legenda: string; opcoes: OpcaoDeEscolha[]; marcadas: string[]; aoAlternar: (id: string) => void; varias?: boolean; semLegenda?: boolean;
+  /** Casas grandes: a figura em cima do nome, e a marca no canto. */ figuras?: boolean;
 }) {
   return <fieldset className="enf-escolha">
     <legend className={semLegenda ? 'sr-only' : undefined}>{legenda}</legend>
-    <div className="ds-fichas ds-fichas--linha">{opcoes.map(opcao => {
+    <div className={figuras ? 'ds-fichas enf-figuras' : 'ds-fichas ds-fichas--linha'} data-colunas={figuras ? 3 : undefined}>{opcoes.map(opcao => {
       const marcada = marcadas.includes(opcao.id);
       return <label key={opcao.id} data-marcada={marcada || undefined}>
         <input type={varias ? 'checkbox' : 'radio'} checked={marcada} onChange={() => aoAlternar(opcao.id)} />
-        {marcada ? <Check size={16} aria-hidden="true" /> : opcao.icone}{opcao.nome}
+        {figuras ? <>{opcao.icone}{marcada && <i aria-hidden="true"><Check size={12} /></i>}</> : marcada ? <Check size={16} aria-hidden="true" /> : opcao.icone}{opcao.nome}
       </label>;
     })}</div>
   </fieldset>;
@@ -37,10 +38,10 @@ export function Convite({ icone, texto, acao, aoAgir }: { icone: ReactNode; text
 }
 
 /** Uma parte da tela: o título, o que há nela e, no fim, o botão que soma mais um. Vazia, uma frase diz para que serve. */
-export function Secao({ titulo, acao, aoAgir, vazio, children }: { titulo: string; acao: string; aoAgir: () => void; /** Quando ainda não há nada. */ vazio?: ReactNode; children?: ReactNode }) {
+export function Secao({ titulo, acao, aoAgir, vazio, figura, children }: { titulo: string; acao: string; aoAgir: () => void; /** Quando ainda não há nada. */ vazio?: ReactNode; /** O desenho que acompanha a frase, só quando está vazia. */ figura?: ReactNode; children?: ReactNode }) {
   return <section className="ds-moldura enf-secao">
     <h2 className="ds-titulo-ornado">{titulo}</h2>
-    {vazio ? <p className="enf-nota enf-vazio-curto">{vazio}</p> : children}
+    {vazio ? <>{figura && <div className="enf-figura-vazia" aria-hidden="true">{figura}</div>}<p className="enf-nota enf-vazio-curto">{vazio}</p></> : children}
     <button type="button" className="ds-botao enf-somar" data-tipo="secundario" onClick={aoAgir}><Plus size={16} aria-hidden="true" />{acao}</button>
   </section>;
 }

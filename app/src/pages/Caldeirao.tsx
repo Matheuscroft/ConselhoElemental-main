@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Package, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
 import { PecaCaldeirao, refeicaoDoMomento } from '@/components/caldeirao/PecaCaldeirao';
 import { Recibo } from '@/components/caldeirao/Recibo';
@@ -9,21 +9,17 @@ import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { FolhaDaMeta } from '@/components/caldeirao/FolhaDaMeta';
 import { EmCasa, useResumoDaCasa } from '@/components/caldeirao/EmCasa';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
-import { FormularioDeAlimento } from '@/components/caldeirao/FormularioDeAlimento';
-import { FormularioDeReceita } from '@/components/caldeirao/FormularioDeReceita';
+import { Despensa } from '@/components/caldeirao/Despensa';
 import { SalvarRefeicao } from '@/components/caldeirao/SalvarRefeicao';
 import { Exportar, Mes, Padroes } from '@/components/caldeirao/MesEPadroes';
 import { useCaldeirao } from '@/components/caldeirao/useCaldeirao';
-import { PorNaLista } from '@/components/listas/PorNaLista';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import type { Alimento } from '@/lib/alimentacao/alimentos';
 import {
   BASE_DO_CALDEIRAO, DIAS_PARA_TRAS, diaRegistrado, doDia, ehAlimento, metaDoDia, somar, sugerirProfissional, type Lancamento, type Refeicao,
 } from '@/lib/alimentacao/dia';
 import { AREA_NUTRICAO } from '@/lib/hidratacao/meta';
-import { ID_DO_MERCADO } from '@/lib/listas/tipos';
 import { chaveDoDia, dataDaChave, diasAntes } from '@/lib/repouso/noites';
 import { caldeiraoNosCiclos } from '@/stores/app/alimentacao';
 import { useAppStore } from '@/stores/appStore';
@@ -49,24 +45,12 @@ export function Caldeirao() {
   const [fimDaFaixa, setFimDaFaixa] = useState(() => dataDaChave(selecionado));
   // `?adicionar=` abre a refeição pedida (vem de "Foi diferente", na pergunta da Botica).
   const [adicionando, setAdicionando] = useState<Refeicao | null>(() => refeicoes.find(item => item.id === params.get('adicionar')) ?? null);
-  const [editando, setEditando] = useState<Alimento | 'novo' | 'receita' | null>(null);
   const [apagarTudo, setApagarTudo] = useState(false);
   // `?ver=em-casa` vem do recado do Santuário: abre a dobra e leva até ela.
   const daCasa = useResumoDaCasa(), dobraDaCasa = useRef<HTMLDetailsElement>(null), verCasa = params.get('ver') === 'em-casa';
   useEffect(() => { if (verCasa) dobraDaCasa.current?.scrollIntoView({ block: 'start' }); }, [verCasa]);
   const [mensagem, setMensagem] = useState('');
   const [calculando, setCalculando] = useState(false);
-  const [avisoDaLista, setAvisoDaLista] = useState('');
-  /** O ingrediente que é da despensa vira pedido de lá; o da tabela entra pelo nome. */
-  const ingredientesNaLista = (receita: Alimento) => {
-    const loja = useAppStore.getState();
-    let novos = 0;
-    for (const { alimentoId, nome } of receita.receita?.ingredientes ?? []) {
-      if (despensa.some(item => item.id === alimentoId && !item.arquivado)) novos += loja.pedirNaLista({ modulo: 'caldeirao', id: alimentoId }).jaEstava ? 0 : 1;
-      else novos += loja.addItensNaLista(ID_DO_MERCADO, nome).novos.length;
-    }
-    setAvisoDaLista(novos ? `${novos} ${novos === 1 ? 'ingrediente foi' : 'ingredientes foram'} para a lista de mercado.` : 'Os ingredientes já estavam na lista.');
-  };
   // A folha grava no perfil; o formulário de "Corpo e metas" recomeça dos valores novos.
   const [versaoDoPerfil, setVersaoDoPerfil] = useState(0);
 
@@ -180,6 +164,8 @@ export function Caldeirao() {
       })}
       </section>
 
+      <Despensa />
+
       <section className="ds-moldura" aria-labelledby={`${id}-semana`}>
         <h2 id={`${id}-semana`} className="ds-titulo-ornado">Semana</h2>
         <ol className="caldeirao-semana">{semana.map(item => <li key={item.dia}
@@ -210,33 +196,6 @@ export function Caldeirao() {
       <details className="ds-dobra">
         <summary>Corpo e metas</summary>
         <CorpoEMetas key={versaoDoPerfil} aoCalcular={() => setCalculando(true)} />
-      </details>
-
-      <details className="ds-dobra">
-        <summary>Despensa e receitas</summary>
-        {editando
-          ? <><button type="button" className="ds-elo" onClick={() => setEditando(null)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
-            {editando === 'receita' || (typeof editando === 'object' && editando.receita)
-              ? <FormularioDeReceita editando={editando === 'receita' ? undefined : editando as Alimento} aoSalvar={() => setEditando(null)} />
-              : <FormularioDeAlimento editando={editando === 'novo' ? undefined : editando as Alimento} aoSalvar={() => setEditando(null)} />}</>
-          : <>
-            <ul className="caldeirao-itens caldeirao-despensa">{despensa.map(item => <li key={item.id} data-arquivado={item.arquivado ? '' : undefined}>
-              <span>{item.nome}<small>{n(item.kcal)} kcal por 100 {item.base}{item.receita ? ' · receita' : ''}{item.arquivado ? ' · arquivado' : ''}</small></span>
-              {!item.arquivado && (item.receita
-                ? <button type="button" className="ds-elo" aria-label={`Pôr os ingredientes de ${item.nome} na lista`} onClick={() => ingredientesNaLista(item)}>Ingredientes na lista</button>
-                : <PorNaLista origem={{ modulo: 'caldeirao', id: item.id }} nome={item.nome} />)}
-              <button type="button" className="ds-elo" onClick={() => setEditando(item)}>Editar</button>
-              <button type="button" className="ds-elo" onClick={() => useAppStore.getState().setPantryFoodArchived(item.id, !item.arquivado)}>{item.arquivado ? 'Voltar' : 'Arquivar'}</button>
-            </li>)}</ul>
-            <p className="liceu-nota" role="status">{avisoDaLista}</p>
-            {!despensa.length && <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><Package size={22} /></span>
-              <p>Cadastre uma vez pelo rótulo e depois é só reusar.</p>
-              <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button></div>}
-            <div className="caldeirao-acoes">
-              <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo alimento</button>
-              <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('receita')}><Plus size={16} aria-hidden="true" />Nova receita</button>
-            </div>
-          </>}
       </details>
 
       <details className="ds-dobra">

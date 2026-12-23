@@ -73,10 +73,29 @@
 .caldeirao-itens span { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; font-size: var(--ds-text-small); }
 .caldeirao-itens small { color: rgb(var(--el-muted)); }
 .caldeirao-itens li[data-arquivado] span { opacity: .55; }
-/* Na despensa, as ações vão para baixo do nome: são três e não cabem ao lado no celular. */
-.caldeirao-despensa li { flex-wrap: wrap; gap: 0 14px; }
-.caldeirao-despensa li > span { flex: 1 1 100%; }
-.caldeirao-despensa .ds-elo { min-block-size: 44px; }
+/* A despensa: figura, nome que abre a edição, a cesta que pede para a lista e o resto num menu. */
+.caldeirao-despensa { gap: 0; margin-block: 4px; }
+.caldeirao-despensa li { gap: 4px; min-block-size: 64px; border-block-start: 1px solid var(--ds-fio); }
+.caldeirao-despensa li:first-child { border-block-start: 0; }
+.caldeirao-despensa li[data-arquivado] .li-retrato { opacity: .4; }
+.cald-comida { flex: 1; min-inline-size: 0; min-block-size: 56px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.caldeirao-despensa .cald-comida .li-retrato { flex: none; display: block; }
+.cald-comida strong { display: block; font-size: var(--ds-text-body); font-weight: 500; }
+.cald-cesta { position: relative; flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 50%; background: rgb(var(--el-gold) / .05); color: rgb(var(--el-gold)); cursor: pointer; transition: background-color var(--ds-duration-settle), color var(--ds-duration-settle), scale var(--ds-duration-settle) var(--ds-ease); }
+.cald-cesta:active { scale: .9; }
+.cald-cesta[aria-pressed='true'] { background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; color: #17213f; }
+.cald-cesta > i { position: absolute; inset-block-start: -3px; inset-inline-end: -3px; display: grid; place-items: center; inline-size: 18px; block-size: 18px; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; background: #0c1734; color: rgb(var(--el-gold)); }
+.cald-mais { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 44px; padding: 0; border: 0; background: none; color: rgb(var(--el-muted)); cursor: pointer; }
+.cald-comida > .cald-receita { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 50%; color: rgb(var(--el-gold)); }
+.cald-despensa { scroll-margin-block-start: 72px; }
+.cald-despensa-dica { display: grid; align-items: center; min-block-size: 44px; margin-block: 0; }
+.cald-por { display: grid; margin-block-start: 4px; }
+.cald-novos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-start: 8px; }
+.cald-novos .ds-botao { padding-inline: 8px; }
+.cald-despensa-pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.cald-despensa-pe:empty { display: none; }
+.cald-despensa-pe .ds-elo { min-block-size: 44px; }
+@media (prefers-reduced-motion: reduce) { .cald-cesta { transition: none; } }
 
 .caldeirao-semana { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .caldeirao-semana li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }
@@ -160,7 +179,15 @@
 .sp-caldeirao .caldeirao-de { display: none; }
 /* No painel o anel é pequeno: o número usa a fonte dos outros valores dos cartões, em tamanho que se lê. */
 .sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; font-family: inherit; font-size: var(--ds-text-display); font-weight: 600; font-variant-numeric: tabular-nums; }
-.caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
+.caldeirao-ingrediente { display: grid; grid-template-columns: 40px minmax(0, 1fr) 6rem 36px; align-items: center; gap: 8px; min-block-size: 60px; border-block-end: 1px solid var(--ds-fio); }
+.cald-ingredientes { display: grid; gap: 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.cald-ingredientes legend { margin-block-end: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.cald-ingredientes ul { margin: 0; padding: 0; list-style: none; }
+.cald-ingredientes .li-retrato { display: block; inline-size: 40px; block-size: 40px; }
+.cald-peso { position: relative; }
+.caldeirao .cald-ingredientes .cald-peso > input:not([type='checkbox']) { padding-inline: 10px 30px; text-align: end; }
+.cald-despensa > input[type='search'] { margin-block: 8px; }
+.cald-peso > i { position: absolute; inset-block: 0; inset-inline-end: 12px; display: grid; align-items: center; font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); pointer-events: none; }
 .caldeirao textarea:not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 12px; resize: vertical; }
 .caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }
 .caldeirao-consentimento input { flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; }
@@ -180,7 +207,7 @@ details.ds-moldura > summary { font-family: var(--ds-font-heading); font-size: v
 
 /* Vazio: um convite com medalhão de latão, como no Astrolábio. */
 
-/* As consultas (Mês, Padrões, Corpo e metas, Despensa e receitas, Refeições) ficam numa moldura só, uma dobra por linha, com fio entre elas. */
+/* As consultas (Mês, Padrões, Corpo e metas, Refeições) ficam numa moldura só, uma dobra por linha, com fio entre elas. */
 .caldeirao-consultas > details.ds-dobra { scroll-margin-top: 80px; }
 .caldeirao-consultas > details.ds-dobra + details.ds-dobra { border-block-start: 1px solid var(--ds-fio); }
 .caldeirao-consultas > details.ds-dobra > summary { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
