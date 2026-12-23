@@ -153,6 +153,34 @@ test('Morada: a peça mostra o bem, a casa vai para Limpeza e o mesmo bem não r
   assert.ok(achar(s, 'Pó de limpeza'), 'na Morada o nome é da lista');
 });
 
+test('Boca: a escova só entra na lista quando a pessoa pede; comprar não conta como troca e não paga', () => {
+  const { s } = loja(), troca = s().addManutencaoDoCatalogo('troca-da-escova', '2026-01-01'), origem = { modulo: 'boca', id: troca.id }, antes = [total(s), s().user.prana];
+  assert.deepEqual(nomes(s), [], 'atrasada, continua só um aviso');
+  assert.equal(s().pedirNaLista(origem).jaEstava, false);
+  assert.equal(s().pedirNaLista(origem).jaEstava, true, 'pedir duas vezes não repete');
+  assert.deepEqual(nomes(s), ['Escova de dente']);
+  assert.equal(achar(s, 'Escova de dente').corredor, 'higiene');
+  assert.equal(lib.seloDaOrigem(fontes(s), achar(s, 'Escova de dente')), 'Da Boca');
+  s().marcarItemDaLista(achar(s, 'Escova de dente').id, true);
+  assert.equal(s().terminarCompras('mercado').pontos, 0);
+  assert.deepEqual(nomes(s), []);
+  assert.equal(s().espelhoItens.find(item => item.id === troca.id).ultimaVez, '2026-01-01', 'a troca é o "Troquei" da Boca');
+  assert.deepEqual([total(s), s().user.prana], antes);
+  assert.equal(lib.osDeSempre(s().listasItens, 'mercado').length, 0, 'ela é pedida de novo na Boca');
+});
+
+test('Boca: a escova escrita à mão só ganha a origem, e só a troca da escova em uso pode pedir', () => {
+  const { s } = loja(), troca = s().addManutencaoDoCatalogo('troca-da-escova');
+  s().addItensNaLista('mercado', 'escova de dente');
+  assert.equal(s().pedirNaLista({ modulo: 'boca', id: troca.id }).jaEstava, true);
+  assert.equal(mercado(s).length, 1);
+  s().removerItemDaLista(mercado(s)[0].id);
+  assert.deepEqual(nomes(s), []);
+  s().arquivarManutencao(troca.id, true);
+  assert.throws(() => s().pedirNaLista({ modulo: 'boca', id: troca.id }), /Item não encontrado/);
+  assert.throws(() => s().pedirNaLista({ modulo: 'boca', id: 'nao-existe' }), /Item não encontrado/);
+});
+
 test('pedir, marcar e comprar o que os módulos pedem não paga nada', () => {
   const { s } = loja();
   ligarEspelho(s);

@@ -8,7 +8,7 @@ import { produtosDe } from '@/lib/espelho/tipos';
 import { interruptoresDe, type FontesDasListas } from './origens';
 import type { ModuloDeOrigem } from './tipos';
 
-export interface ItemAVencer { id: string; modulo: Exclude<ModuloDeOrigem, 'morada' | 'jardim'>; nome: string; /** O último dia bom, AAAA-MM-DD. */ dia: string; aberto: boolean }
+export interface ItemAVencer { id: string; modulo: Exclude<ModuloDeOrigem, 'morada' | 'jardim' | 'boca'>; nome: string; /** O último dia bom, AAAA-MM-DD. */ dia: string; aberto: boolean }
 export interface ParaVencer {
   faixas: Array<{ id: FaixaDaValidade; nome: string; itens: ItemAVencer[] }>;
   /** Tudo dos Elixires com validade, em ordem de data. */ remedios: ItemAVencer[];

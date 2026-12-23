@@ -1,7 +1,7 @@
 ---
 title: "ADR-030: Módulo Bestiário (animais de estimação)"
 date: "2026-12-23"
-status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fase 1 construída no ramo feat/bestiario, sem publicar; o SQL foi aplicado em 23/12/2026. Fases 2 e 3 são proposta"
+status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fase 1 publicada em 23/12/2026, com o SQL aplicado. Fases 2 e 3 são proposta"
 ---
 
 # ADR-030: Módulo Bestiário (animais de estimação)
