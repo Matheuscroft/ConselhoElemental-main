@@ -12,7 +12,7 @@ export const MAX_ATRASADOS = 5;
 
 const curto = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
 
-export interface LinhaDoDia { id: string; titulo: string; feito: boolean; dia: string; atrasado: boolean }
+export interface LinhaDoDia { id: string; titulo: string; feito: boolean; dia: string; atrasado: boolean; /** A lista de compras de onde o encargo veio (ADR-028). */ listaId?: string }
 
 /**
  * The encargos of a day for the Ciclos page (Matheus, 10/12/2026): the ones with that day as deadline, done or not, the
@@ -24,8 +24,9 @@ export function encargosDoDia(tasks: readonly Task[], dia: string, hoje: string)
   for (const task of tasks) {
     const key = diaDe(task);
     if (!key) continue;
-    if (key === dia) doDia.push({ id: task.id, titulo: task.title, feito: !!task.isCompleted, dia: key, atrasado: false });
-    else if (dia === hoje && key < hoje && !task.isCompleted) atrasados.push({ id: task.id, titulo: task.title, feito: false, dia: key, atrasado: true });
+    const lista = task.sourceModule === 'modulo_listas' && task.sourceRefId ? { listaId: task.sourceRefId } : {};
+    if (key === dia) doDia.push({ id: task.id, titulo: task.title, feito: !!task.isCompleted, dia: key, atrasado: false, ...lista });
+    else if (dia === hoje && key < hoje && !task.isCompleted) atrasados.push({ id: task.id, titulo: task.title, feito: false, dia: key, atrasado: true, ...lista });
   }
   doDia.sort((a, b) => Number(a.feito) - Number(b.feito) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
   atrasados.sort((a, b) => b.dia.localeCompare(a.dia) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
@@ -60,7 +61,8 @@ export function VistaEncargosDoDia({ dia, hoje, linhas, outros, onAlternar }: {
         aria-label={`${linha.feito ? 'Desmarcar' : 'Concluir'} ${linha.titulo}`} onClick={() => onAlternar(linha)}>
         {linha.feito && <Check size={16} aria-hidden="true" />}
       </button>
-      <span><strong>{linha.titulo}</strong><small>{linha.atrasado ? `Encargo · era para ${curto(linha.dia)}` : 'Encargo · feito uma vez só'}</small></span>
+      <span><strong>{linha.titulo}</strong><small>{linha.atrasado ? `Encargo · era para ${curto(linha.dia)}` : 'Encargo · feito uma vez só'}</small>
+        {linha.listaId && <Link className="ds-elo" to={`/listas?lista=${encodeURIComponent(linha.listaId)}`}>Abrir a lista</Link>}</span>
     </li>)}</ul>
     {outros > 0 && <Link className="lista-periodo-novo" to="/rituais">Mais {outros} {outros === 1 ? 'atrasado' : 'atrasados'} em Encargos</Link>}
   </section>;

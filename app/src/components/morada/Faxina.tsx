@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNaTela } from '@/components/foco/na-tela';
 import { ChevronDown, Pencil, Play, Timer } from 'lucide-react';
 import { relogio } from '@/components/atelie/relogio';
 import { dataCurta, DIAS } from '@/components/liceu/comum';
@@ -10,7 +11,7 @@ import type { Lista, RegistroDeFaxina, RitmoDaLista } from '@/lib/morada/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { CasaViva } from './CasaViva';
 import { EmCurso, type Resumo } from './EmCurso';
-import { guardarAtiva, lerAtiva, listasDaAtiva, useDecorridos, type Ativa } from './faxina-ativa';
+import { guardarAtiva, lerAtiva, listasDaAtiva, useAtiva, useDecorridos, type Ativa } from './faxina-ativa';
 import { FormularioDaLista } from './FormularioDaLista';
 import { useConfirmar } from './useConfirmar';
 import '@/pages/liceu.css';
@@ -20,24 +21,25 @@ const resumoDoRitmo = (ritmo: RitmoDaLista | undefined) =>
   !ritmo ? 'Sem ritmo fixo' : ritmo.tipo === 'cada' ? `A cada ${ritmo.cadaDias} dias` : `Toda ${ritmo.dias.map(dia => DIAS[dia].toLowerCase()).join(', ')}`;
 const quandoFoi = (dias: number | null) => dias === null ? 'Ainda sem faxina' : dias === 0 ? 'Limpo hoje' : dias === 1 ? 'Limpo ontem' : `Há ${dias} dias`;
 
-/** A aba Faxina: a casa viva, o cartão do cômodo escolhido, a faxina rápida e a faxina em andamento. */
-export function Faxina({ aberta }: { aberta?: string }) {
+/** A aba Faxina: a casa viva, o cartão do cômodo escolhido, a faxina rápida e a faxina em andamento. `aAbrir` muda a cada toque na barra de foco. */
+export function Faxina({ aberta, aAbrir, aoFechar }: { aberta?: string; aAbrir?: string; aoFechar?: () => void }) {
   const itens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros);
   const listas = useMemo(() => itens.filter((item): item is Lista => item.kind === 'lista' && !item.arquivado), [itens]);
   // Vindo de um recado ("Começar faxina"): abre a lista pedida com o cronômetro, se não houver faxina em andamento.
-  const [salva, setSalva] = useState<Ativa | null>(() => {
+  useState(() => {
     const guardada = lerAtiva(), pedida = aberta ? listas.find(lista => lista.id === aberta) : undefined;
-    if ((guardada && listasDaAtiva(guardada, listas).length) || !pedida) return guardada;
-    const nova: Ativa = { listaId: pedida.id, inicio: Date.now(), marcados: [] };
-    guardarAtiva(nova);
-    return nova;
+    if ((guardada && listasDaAtiva(guardada, listas).length) || !pedida) return;
+    guardarAtiva({ listaId: pedida.id, inicio: Date.now(), marcados: [] });
   });
+  const salva = useAtiva();
   // Uma faxina cuja lista foi tirada não segura as outras.
   const ativa = salva && listasDaAtiva(salva, listas).length ? salva : null;
-  const [janela, setJanela] = useState(!!aberta), [resumo, setResumo] = useState<Resumo | null>(null);
+  const [janela, setJanela] = useState(!!aberta || !!aAbrir), [vista, setVista] = useState(aAbrir), [resumo, setResumo] = useState<Resumo | null>(null);
   const [editando, setEditando] = useState<{ lista: Lista | null; comodo?: TipoDeComodo } | null>(null), [tocado, setTocado] = useState<string | null>(aberta ?? null);
+  if (aAbrir !== vista) { setVista(aAbrir); if (aAbrir) setJanela(true); }
+  useNaTela(janela && ativa ? 'faxina' : null);
   const hoje = dailyDateKey(new Date());
-  const alterar = (proxima: Ativa | null) => { setSalva(proxima); guardarAtiva(proxima); if (!proxima) setJanela(false); };
+  const alterar = (proxima: Ativa | null) => { guardarAtiva(proxima); if (!proxima) { setJanela(false); aoFechar?.(); } };
   const abrir = (nova: Ativa) => { alterar(nova); setResumo(null); setJanela(true); };
   const sugestao = useMemo(() => montarRapida(listas, registros, hoje), [listas, registros, hoje]);
 
@@ -63,7 +65,7 @@ export function Faxina({ aberta }: { aberta?: string }) {
       <Timer size={22} aria-hidden="true" /><span><strong>Tenho {MINUTOS_DA_RAPIDA} minutos</strong><small>{sugestao.length ? `${sugestao.length === 1 ? 'O item mais atrasado' : `Os ${sugestao.length} itens mais atrasados`} da casa, num cronômetro só` : 'Nada atrasado na casa agora'}</small></span>
     </button>}
 
-    {(janela && ativa || resumo) && <EmCurso ativa={ativa} resumo={resumo} listas={listas} aoMudar={alterar} aoGuardar={() => { setJanela(false); setResumo(null); }}
+    {(janela && ativa || resumo) && <EmCurso ativa={ativa} resumo={resumo} listas={listas} aoMudar={alterar} aoGuardar={() => { setJanela(false); setResumo(null); aoFechar?.(); }}
       aoEncerrar={fim => { alterar(null); setResumo(fim); setTocado(fim.listas[0].id); }}
       aoReabrir={fim => { fim.faxinaIds.forEach(id => useAppStore.getState().removerFaxina(id)); abrir(fim.antes); }} />}
     {editando && <FormularioDaLista lista={editando.lista} comodoInicial={editando.comodo} aoFechar={() => setEditando(null)} aoSalvar={id => { setTocado(id); setEditando(null); }} aoTirar={() => { setTocado(null); setEditando(null); }} />}

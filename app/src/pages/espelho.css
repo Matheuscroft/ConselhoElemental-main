@@ -10,28 +10,29 @@
 .espelho-historico li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-block-start: 1px solid var(--ds-fio); padding-block-start: 6px; }
 .espelho-proximo { margin: 0; display: grid; gap: 2px; }
 .espelho-folha-corpo { display: grid; gap: 12px; max-height: 70dvh; overflow-y: auto; padding-block-end: 8px; }
-/* Os interruptores da primeira abertura: duas colunas de fichas, com a dica pequena sob o nome. */
-.espelho-interruptores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.espelho-interruptores button { display: grid; gap: 2px; align-content: center; text-align: center; height: auto; min-height: 72px; aspect-ratio: auto; padding: 10px 8px; }
-.espelho-interruptores button span { font-size: var(--ds-text-small); font-weight: 600; }
-.espelho-interruptores button small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.3; white-space: normal; }
 .espelho-ciclo { display: grid; gap: 6px; }
 .espelho-ciclo p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-/* Serviços com profissional (fase 2): o que deu certo no alto, fotos para mostrar na cadeira. */
-.espelho-servicos { display: grid; gap: 6px; padding-inline-start: 10px; border-inline-start: 2px solid var(--ds-fio); }
-.espelho-servicos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.espelho-servico { display: grid; gap: 6px; min-width: 0; }
-.espelho-servico > div:first-child { display: grid; gap: 2px; min-width: 0; }
-.espelho-servico small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; }
-.espelho-certo { display: inline-flex; align-items: center; gap: 4px; color: rgb(var(--el-gold)) !important; }
+/* As fotos de uma visita ou de uma peça. */
 .espelho-fotos { display: grid; gap: 8px; }
 .espelho-fotos-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .espelho-fotos-lista > li { display: grid; gap: 4px; justify-items: start; }
 .espelho-foto { width: 100%; max-height: 220px; object-fit: cover; }
 /* Prateleira (fase 3): o produto que não funcionou vem riscado na lista de compras. */
 .espelho-riscado { text-decoration: line-through; text-decoration-thickness: 1px; }
-/* Quatro abas não cabem numa linha do celular sem partir palavra: viram duas linhas de duas. */
-@media (max-width: 30rem) {
-  .espelho .abas-pagina { display: grid; grid-template-columns: 1fr 1fr; }
-  .espelho .abas-pagina > button:nth-child(odd)::before { display: none; }
-}
+/* Guarda-roupa (fase 4): as peças marcáveis e as miniaturas. */
+.espelho-mini { flex: 0 0 auto; inline-size: 64px; }
+.espelho-mini .espelho-foto { inline-size: 64px; block-size: 64px; object-fit: cover; }
+.espelho-pecas { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Fotos de progresso (fase 5): tudo no mesmo quadro 3:4, para comparar; a câmera da frente aparece espelhada. */
+.espelho-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.espelho-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.espelho-galeria li { display: grid; gap: 4px; justify-items: center; }
+.espelho-quadro { inline-size: 100%; }
+.espelho-quadro .espelho-foto { inline-size: 100%; block-size: auto; aspect-ratio: 3 / 4; object-fit: cover; max-block-size: none; }
+.espelho-camera { position: relative; flex: none; inline-size: min(100%, 20rem, 36dvh); margin-inline: auto; aspect-ratio: 3 / 4; overflow: clip; border-radius: 12px; background: #000; }
+.espelho-camera > video, .espelho-camera > img, .espelho-camera > svg, .espelho-sombra, .espelho-sombra .espelho-foto { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; max-block-size: none; margin: 0; }
+.espelho-camera[data-espelhada] > video, .espelho-camera[data-espelhada] > .espelho-sombra { transform: scaleX(-1); }
+.espelho-sombra { opacity: .3; pointer-events: none; }
+.espelho-camera > svg { fill: none; stroke: rgb(var(--el-gold) / .8); stroke-width: 1.5; stroke-dasharray: 6 5; pointer-events: none; }
+/* Cinco abas numa linha do celular, sem partir palavra. */
+@media (max-width: 30rem) { .espelho > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; white-space: nowrap; } }

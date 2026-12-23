@@ -17,7 +17,8 @@ const lib = mod.exports;
 const plain = value => JSON.parse(JSON.stringify(value));
 const centavos = valor => Math.round(valor * 100);
 const terra = s => s().user.xp_earth, total = s => terra(s) + s().user.xp_water + s().user.xp_fire + s().user.xp_air;
-const hoje = () => new Date().toISOString().slice(0, 10);
+// O dia do aparelho, como no app: em UTC, este teste quebrava à noite no Brasil.
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const espelho = () => { const f = fixture(); return { f, s: () => f.core.getState() }; };
 const barbearia = s => {
@@ -261,7 +262,7 @@ test('o servidor: a tabela aceita profissional e serviço, recusa o que não con
   for (const kind of ['ajustes', 'manutencao', 'rotina', 'profissional', 'servico']) {
     await db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, $2, $3, 1, '{}'::jsonb)`, [userId, `${kind}-1`, kind]);
   }
-  await assert.rejects(() => db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, 'x', 'peca', 1, '{}'::jsonb)`, [userId]));
+  await assert.rejects(() => db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, 'x', 'foto', 1, '{}'::jsonb)`, [userId]));
   const balde = await db.query(`select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'espelho'`);
   assert.equal(balde.rows.length, 1);
   assert.equal(balde.rows[0].public, false);

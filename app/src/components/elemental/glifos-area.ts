@@ -24,8 +24,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-casa': { traco: 'M3.5 11 12 4l8.5 7 M6 9.5V20h12V9.5 M10 20v-5h4v5', nucleo: 'M10 20v-5h4v5Z', ornamento: 'M16 6.5V3.5 M3 22h18' },
   // Disciplina & Rotina
   'area-rotina': { traco: 'M8.5 3.5h7l3.5 17h-14Z M6.3 14.5h11.4 M12 14.5 14.8 6 M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', nucleo: 'M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', ornamento: 'M3 20.5h.01 M21 20.5h.01 M12 1.6h.01' },
-  // Cuidado pessoal: o espelho de mão com o brilho no vidro (traço provisório; o desenho final é do Fábio).
-  'area-cuidado-pessoal': { traco: 'M12 3.5a5.5 6.5 0 1 0 0 13 5.5 6.5 0 1 0 0-13Z M12 16.5V21 M9 21h6', nucleo: 'M9.5 7.5A3.4 4 0 0 1 12.5 6', ornamento: 'M18.5 4.5h.01 M20.5 7.5h.01' },
+  // Cuidado pessoal: o espelho de mão coroado de folhas, com a estrela de quatro pontas no vidro.
+  'area-cuidado-pessoal': { traco: 'M12 2.5a5.6 6.8 0 1 0 0 13.6 5.6 6.8 0 1 0 0-13.6Z M10.8 16v1.6h2.4V16 M11.2 17.6 10.7 21.5h2.6l-.5-3.9 M12 5.6 12.9 8.4 15.4 9.3 12.9 10.2 12 13 11.1 10.2 8.6 9.3 11.1 8.4Z M7.8 14.6A4 4 0 0 0 3.6 17.4A4 4 0 0 0 7.8 14.6Z M16.2 14.6A4 4 0 0 1 20.4 17.4A4 4 0 0 1 16.2 14.6Z', nucleo: 'M12 5.6 12.9 8.4 15.4 9.3 12.9 10.2 12 13 11.1 10.2 8.6 9.3 11.1 8.4Z', ornamento: 'M3.8 6h.01 M20.2 6h.01 M12 23h.01' },
   // Logística
   'area-veiculos': { traco: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M12 4v5.5 M12 14.5V20 M4 12h5.5 M14.5 12H20', nucleo: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z' },
   'area-logistica': { traco: 'M4 11V9a8 4 0 0 1 16 0v2Z M4 11h16v9H4Z M8 11v9 M16 11v9 M10.8 9.8h2.4v3h-2.4Z', nucleo: 'M10.8 9.8h2.4v3h-2.4Z', ornamento: 'M2.5 22h19' },

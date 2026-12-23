@@ -272,7 +272,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       return get().addRotina({ titulo: modelo.titulo, subarea: modelo.subarea, agenda: modelo.agenda, periodo: modelo.periodo, passos: [...modelo.passos], modelo: modelo.id });
     },
 
-    /** Nome, subárea, dias e parte do dia. Os passos se ajustam nos Ciclos, onde a rotina também aparece. */
+    /** Nome, subárea, dias e parte do dia. Os passos se ajustam em `ajustarPassosDaRotina` ou nos Ciclos. */
     updateRotina: (id: string, entrada: Pick<EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => {
       const atual = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), titulo = texto(entrada.titulo, 80);
       if (!titulo) throw new Error('Dê um nome à rotina.');
@@ -280,6 +280,25 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       if (!entrada.periodo) delete novo.periodo;
       trocar(novo);
       acertarCicloDaRotina(novo);
+    },
+
+    /**
+     * Os passos de uma rotina, na ordem dada: o que tem `id` muda de nome ou de minutos, o que não tem entra, e o que faltar sai com o
+     * histórico e os pontos dele (o XP é a soma dos registros). São as mesmas ações que os Ciclos usam nos subitens; a régua dos pontos não muda.
+     */
+    ajustarPassosDaRotina: (id: string, passos: readonly (PassoDaRotina & { id?: string })[]) => {
+      const rotina = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), ciclo = () => cicloDaRotina(get().habits, id), antes = ciclo();
+      if (!antes) throw new Error('O ciclo desta rotina não foi encontrado.');
+      const certos = passos.filter(passo => passo.titulo.trim()), limpos = validarRotina({ ...rotina, passos: certos }).passos, ordem: string[] = [];
+      limpos.forEach((passo, i) => {
+        const atual = certos[i].id ? antes.childHabits.find(filho => filho.id === certos[i].id) : undefined, minutos = passo.minutos ?? 0;
+        if (atual) { if (atual.title !== passo.titulo || atual.plannedTimeMinutes !== minutos) get().updateHabitChild(atual.id, { title: passo.titulo, plannedTimeMinutes: minutos }); ordem.push(atual.id); return; }
+        const havia = new Set(ciclo()!.childHabits.map(filho => filho.id));
+        get().addHabitChild(antes.id, { title: passo.titulo, semanticType: 'VALUABLE', plannedPoints: 1, plannedTimeMinutes: passo.minutos, areaId: AREA_CUIDADO, subareaId: rotina.subarea });
+        const novo = ciclo()!.childHabits.find(filho => !havia.has(filho.id)); if (novo) ordem.push(novo.id);
+      });
+      for (const filho of antes.childHabits) if (!ordem.includes(filho.id)) get().deleteHabitChild(filho.id);
+      if (ciclo()!.childHabits.some((filho, i) => filho.id !== ordem[i])) get().reorderHabitChildren(antes.id, ordem);
     },
 
     arquivarRotina: (id: string, arquivado: boolean) => {

@@ -1,0 +1,70 @@
+/**
+ * Listas, fase 1 (ADR-028): o que a pessoa quer lembrar. Nada aqui paga ponto; quem paga é o encargo "Fazer compras", um encargo
+ * comum criado quando ela escolhe o dia na lista. Tudo mora em `listasItens`, um registro por coisa, para dois aparelhos poderem
+ * marcar itens diferentes sem um apagar o outro.
+ */
+export const MODULO_DAS_LISTAS = 'modulo_listas';
+export const AREA_DAS_COMPRAS = 'area-logistica';
+export const SUBAREA_DAS_COMPRAS = 'sub-logistica-compras';
+/** O mercado é uma lista só, com id fixo: dois aparelhos que a criam separados chegam à mesma. */
+export const ID_DO_MERCADO = 'mercado';
+
+export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
+
+export type CorredorId = 'hortifruti' | 'padaria' | 'carnes' | 'laticinios' | 'mercearia' | 'congelados' | 'bebidas' | 'limpeza' | 'higiene' | 'pet' | 'outros';
+export const CORREDORES: ReadonlyArray<{ id: CorredorId; nome: string }> = [
+  { id: 'hortifruti', nome: 'Hortifrúti' }, { id: 'padaria', nome: 'Padaria' }, { id: 'carnes', nome: 'Carnes e frios' }, { id: 'laticinios', nome: 'Laticínios' },
+  { id: 'mercearia', nome: 'Mercearia' }, { id: 'congelados', nome: 'Congelados' }, { id: 'bebidas', nome: 'Bebidas' }, { id: 'limpeza', nome: 'Limpeza' },
+  { id: 'higiene', nome: 'Higiene' }, { id: 'pet', nome: 'Pet' }, { id: 'outros', nome: 'Outros' },
+];
+export const ehCorredor = (id: unknown): id is CorredorId => CORREDORES.some(corredor => corredor.id === id);
+
+/** `compras` tem dia da compra, quantidade e "os de sempre"; `livre` é só marcar. */
+export type TipoDeLista = 'compras' | 'livre';
+export interface Lista {
+  id: string; kind: 'lista'; tipo: TipoDeLista; titulo: string;
+  /** Agrupa por corredor (só o mercado, na fase 1). */ porCorredor?: true;
+  /** A ordem dos corredores no mercado da pessoa; sem ela, a de `CORREDORES`. */ corredores?: CorredorId[];
+  /** O encargo "Fazer compras" do dia escolhido. O dia mora no encargo, não aqui. */ tarefaId?: string;
+  /** Quando foi a última compra terminada. */ ultimaCompra?: string;
+  cadastro: string;
+}
+export interface ItemDeLista {
+  id: string; kind: 'item'; paiId: string; nome: string;
+  quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
+  marcado?: true;
+  /** Marcado, mas trouxe menos do que queria: quanto trouxe. */ trouxe?: number;
+  /** O item da lista livre que virou encargo. */ tarefaId?: string;
+  cadastro: string;
+}
+/** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */
+export interface DeSempre { id: string; kind: 'sempre'; paiId: string; nome: string; corredor?: CorredorId; vezes: number; ultima?: string }
+
+export type Querer = 'muito' | 'medio' | 'um-dia';
+export const QUERERES: ReadonlyArray<{ id: Querer; nome: string }> = [{ id: 'muito', nome: 'Muito' }, { id: 'medio', nome: 'Médio' }, { id: 'um-dia', nome: 'Um dia' }];
+export type SaidaDoDesejo = 'comprei' | 'ganhei' | 'desisti';
+export const SAIDAS: ReadonlyArray<{ id: SaidaDoDesejo; acao: string; nome: string }> = [
+  { id: 'comprei', acao: 'Comprei', nome: 'Comprado' }, { id: 'ganhei', acao: 'Ganhei', nome: 'Ganhado' }, { id: 'desisti', acao: 'Não quero mais', nome: 'Não quis mais' },
+];
+export interface Desejo {
+  id: string; kind: 'desejo'; nome: string; querer: Querer;
+  link?: string; /** Em centavos. */ preco?: number; nota?: string;
+  saida?: { como: SaidaDoDesejo; dia: string }; cadastro: string;
+}
+export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo;
+
+export const MERCADO_PADRAO: Omit<Lista, 'cadastro'> = { id: ID_DO_MERCADO, kind: 'lista', tipo: 'compras', titulo: 'Mercado', porCorredor: true };
+export const MODELOS_DE_LISTA: ReadonlyArray<{ id: string; titulo: string; tipo: TipoDeLista; dica: string }> = [
+  { id: 'farmacia', titulo: 'Farmácia', tipo: 'compras', dica: 'Lista de compras' },
+  { id: 'pet', titulo: 'Pet', tipo: 'compras', dica: 'Lista de compras' },
+  { id: 'construcao', titulo: 'Material de construção', tipo: 'compras', dica: 'Lista de compras' },
+  { id: 'compras', titulo: '', tipo: 'compras', dica: 'Com dia da compra' },
+  { id: 'livre', titulo: '', tipo: 'livre', dica: 'Só marcar' },
+];
+
+export const listasDe = (registros: readonly RegistroDasListas[]) => registros.filter((item): item is Lista => item.kind === 'lista');
+export const desejosDe = (registros: readonly RegistroDasListas[]) => registros.filter((item): item is Desejo => item.kind === 'desejo');
+export const itensDaLista = (registros: readonly RegistroDasListas[], listaId: string) => registros.filter((item): item is ItemDeLista => item.kind === 'item' && item.paiId === listaId);
+/** A lista pelo id. O mercado existe sempre, mesmo antes do primeiro item. */
+export const listaPorId = (registros: readonly RegistroDasListas[], id: string): Lista | undefined =>
+  listasDe(registros).find(lista => lista.id === id) ?? (id === ID_DO_MERCADO ? { ...MERCADO_PADRAO, cadastro: '' } : undefined);

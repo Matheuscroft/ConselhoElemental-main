@@ -3,6 +3,7 @@
  * que passou da validade depois de aberto (atenção). Nomes de produto e de cuidado seguem "Nomes nos recados"; nunca o de
  * profissional. Só lê o módulo; não conclui nada nem pontua. Puro.
  */
+import { pecasParadas } from '@/lib/espelho/guarda-roupa';
 import { produtoVisivel, situacaoDoProduto } from '@/lib/espelho/prateleira';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { SEM_INTERRUPTORES, produtosDe, type AjustesDoEspelho, type Manutencao } from '@/lib/espelho/tipos';
@@ -44,6 +45,17 @@ export const recadosDoEspelho: FonteDeRecados = (estado, agora, { nomes }) => {
         : `${acabando.length} produtos acabando`,
       apoio: um ? 'Quer pôr na lista de compras?' : nomes ? nomesCurtos(acabando.map(({ produto }) => produto.nome)) : undefined,
       acao: { rotulo: 'Ver a prateleira', rota: '/espelho?aba=prateleira' }, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
+    });
+  }
+
+  // Peças paradas há meio ano: no máximo uma vez por mês, sem nome de peça.
+  const paradas = interruptores.roupas ? pecasParadas(itens, hoje) : [];
+  if (paradas.length) {
+    recados.push({
+      id: `espelho:paradas:${hoje.slice(0, 7)}`, modulo: 'espelho', tipo: 'convite', peso: 3,
+      titulo: paradas.length === 1 ? 'Uma peça está parada há meio ano' : `${paradas.length} peças paradas há meio ano`,
+      apoio: 'Doar, vender ou consertar?',
+      acao: { rotulo: 'Ver o guarda-roupa', rota: '/espelho?aba=guarda-roupa' }, dispensar: { dias: 31 }, maisTarde: { dias: 7 },
     });
   }
 
