@@ -36,6 +36,17 @@ export function useCronometro() {
   return useSyncExternalStore(assinar, ler, ler);
 }
 
+/** Os minutos do tempo em andamento, para a lista de limites: só muda uma vez por minuto. */
+export function useMinutosCorrendo(cronometro: Cronometro | null): { subarea: SubareaDoLazer; dia: string; minutos: number } | null {
+  const [agora, setAgora] = useState(Date.now), correndo = cronometro?.pausadoEm === undefined && !!cronometro;
+  useEffect(() => {
+    if (!correndo) return;
+    const passo = window.setInterval(() => setAgora(Date.now()), 10_000);
+    return () => window.clearInterval(passo);
+  }, [correndo]);
+  return cronometro && { subarea: cronometro.subarea, dia: cronometro.dia, minutos: Math.floor(segundosDe(cronometro, agora) / 60) };
+}
+
 /** Os segundos na tela, contados pelo relógio da parede. */
 export function useSegundos(cronometro: Cronometro): number {
   const [agora, setAgora] = useState(Date.now), correndo = cronometro.pausadoEm === undefined;

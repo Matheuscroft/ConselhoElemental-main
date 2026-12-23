@@ -5,7 +5,7 @@
  * O retrato do que está sendo feito (`objeto`) vai nos três medalhões do pano. O céu segue a hora do aparelho (`hora`).
  */
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, RepeatWrapping,
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, RepeatWrapping,
   SRGBColorSpace, Scene, ShaderMaterial, SphereGeometry, TextureLoader, WebGLRenderer, type IUniform, type Object3D, type Texture,
 } from 'three';
 import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, haste, por, soltar, sorte, torno, tornoMacio, type P2 } from '@/components/reliquias/oficina';
@@ -29,7 +29,7 @@ void main(){ vec2 p=vec2((vU.x-.5)*uLargo,vU.y); float al=uAlto, longe=smoothste
  if(noite*longe>.01){ float via=dot(p-vec2(.1,.62),normalize(vec2(.5,1.))); float po=fb(p*6.+3.); c+=mix(vec3(.16,.2,.5),vec3(.42,.3,.5),po)*exp(-via*via*34.)*po*po*noite*longe*1.1*smoothstep(.3,.6,p.y); }
  if(noite*al>.55){ float ax=p.x*2.4+fb(vec2(p.x*1.6+uT*.035,uT*.02))*2.2, veu=pow(rd(vec2(ax*3.2,uT*.12)),2.)*smoothstep(.3,.42,y)*smoothstep(.86,.44,y); c+=mix(vec3(.05,.75,.5),vec3(.38,.2,.95),smoothstep(.38,.8,y))*veu*(.6+.4*sin(ax*26.))*noite*smoothstep(.62,.92,al)*.5; }
  vec2 astro=vec2(-uLargo*.35,.8); float raio=mix(.05,.082,al)*(1.-uDia*.2), d=length(p-astro); vec3 luz=mix(vec3(.72,.83,1.),vec3(1.,.86,.6),max(uDia,uTarde)); float lua=1.-max(uDia,uTarde); vec2 q=(p-astro)/raio; float mancha=d<raio*1.05?fb(q*1.5+4.)*lua:0.;
- float disco=smoothstep(raio*1.03,raio*.95,d), relevo=clamp(.62+.5*dot(q,normalize(vec2(-.5,.6)))*lua+.2*(1.-lua),0.,1.15); c+=luz*(exp(-d*d/(raio*raio*5.))*.34+exp(-d*7.)*.13); c=mix(c,mix(luz,vec3(1.),.45)*relevo*(1.05-mancha*.5),disco*.97);
+ float disco=smoothstep(raio*1.03,raio*.95,d), relevo=clamp(.62+.5*dot(q,normalize(vec2(-.5,.6)))*lua+.2*(1.-lua),0.,1.15); c+=luz*(exp(-d*d/(raio*raio*5.))*.34+exp(-d*7.)*.13); float solar=1.-lua, giroSol=atan(p.y-astro.y,p.x-astro.x); c+=mix(vec3(1.,.74,.36),vec3(1.,.5,.22),uTarde)*solar*(exp(-d*d/(raio*raio*3.2))*.75+exp(-d*5.5)*.2*(.72+.28*sin(giroSol*9.+uT*.09)*sin(giroSol*5.-uT*.06))); vec3 astroCor=mix(mix(luz,vec3(1.),.45)*relevo*(1.05-mancha*.5),mix(vec3(1.35,1.25,1.02),vec3(1.25,.86,.5),smoothstep(.35,1.05,length(q))),solar); c=mix(c,astroCor,disco*.97);
  float ciclo=uT/9.+.55, ele=floor(ciclo), rasga=fract(ciclo)*9.; vec2 de=vec2((h(vec2(ele,2.))-.3)*uLargo*.8,.75+h(vec2(ele,5.))*.2), rumo=normalize(vec2(-1.,-.42)), v=p-de; float anda=dot(v,rumo), lado=abs(dot(v,vec2(-rumo.y,rumo.x))), ponta=rasga*.75; c+=vec3(.85,.93,1.)*smoothstep(.0035,.0,lado)*smoothstep(ponta-.2,ponta,anda)*step(anda,ponta)*smoothstep(.9,.3,rasga)*noite;
  if(longe<.99){ float passa=exp(-pow((al-.3)*3.6,2.)); vec2 w=vec2(p.x*1.6+uT*.012+uPasso*.2,p.y*2.7+uSobe*.16); float nv=fb(w+fb(w*1.4)*.5), alem=fb(w+vec2(-.07,.1)+fb(w*1.4+vec2(-.07,.1))*.5), cheia=smoothstep(.56-passa*.14,.78-passa*.1,nv)*(1.-longe)*smoothstep(1.05,.6,p.y-passa*.4);
  vec3 sombra=mix(vec3(.03,.065,.19),vec3(.42,.58,.86),uDia), clara=mix(vec3(.13,.21,.45),vec3(.97,.98,1.),uDia); clara=mix(clara,vec3(1.,.66,.42),uTarde*.75); sombra=mix(sombra,vec3(.36,.2,.34),uTarde*.7); c=mix(c,mix(sombra,clara,clamp(.45+(nv-alem)*4.5,0.,1.)),cheia*(.55+.3*uDia)); }
@@ -148,6 +148,16 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
   // Uma lanterna na proa da barquinha.
   const vela = new MeshStandardMaterial({ color: '#ffdf9e', emissive: '#ff9a3c', emissiveIntensity: 1.6 }); usados.push(vela); const lume = malha(bola(.034), vela, corpo); lume.position.set(-.3, -1.93, .16); const gaiola = new Bancada().por('ouro', aro(.04, .006, 24), { em: [-.3, -1.93, .16] }).por('ouro', aro(.04, .006, 24), { giro: [0, Math.PI / 2, 0], em: [-.3, -1.93, .16] }).por('ouro', fio([[-.3, -1.89, .16], [-.29, -1.82, .15], [-.24, -1.86, .12]], .006, 10, false, 6)); metais(gaiola, corpo);
 
+  // ---------- O gato da ilha, que veio junto: olha em volta, pisca e, na pausa, cochila na borda ----------
+  const PELO = '#e39a4c', CLARO = '#f7ead2', carona = new Group(), cabeca = new Group(), olhos = new Group(), patas = new Monte(), cara = new Monte();
+  cara.por(pintada(new SphereGeometry(.082, 26, 20), PELO, .1), { escala: [1.1, .94, .96] }).por(pintada(new SphereGeometry(.036, 16, 12), CLARO, .03), { escala: [1.25, .8, .9], em: [0, -.024, .06] }).por(pintada(new SphereGeometry(.0095, 10, 8), '#8a3d3a', 0), { em: [0, -.008, .094] });
+  for (const l of [-1, 1]) {
+    cara.por(pintada(new ConeGeometry(.033, .062, 4), PELO, .05), { giro: [-.1, 0, l * -.3], em: [l * .052, .082, 0] }).por(pintada(new ConeGeometry(.018, .038, 4), '#e8a99a', 0), { giro: [.05, 0, l * -.3], em: [l * .051, .08, .015] });
+    patas.por(pintada(new SphereGeometry(.03, 16, 12), CLARO, .03), { escala: [1, .85, 1.3], em: [l * .05, 0, 0] }); const olho = malha(new SphereGeometry(.0145, 12, 10), new MeshStandardMaterial({ color: '#20140c', roughness: .12 }), olhos); usados.push(olho.material); olho.position.set(l * .034, .014, .07);
+  }
+  for (const i of [-1, 0, 1]) cara.por(pintada(fio([[i * .02, .078, .03], [i * .016, .06, .056]], .0045, 5, false, 5), '#b56a28', 0));
+  malha(cara.fechar(), tinta, cabeca); cabeca.add(olhos); carona.add(cabeca); malha(patas.fechar(), tinta, carona).position.set(0, -.062, .088); carona.position.set(-.11, -1.925, .185); carona.rotation.y = -.3; corpo.add(carona);
+
   // ---------- O fogo ----------
   const folha = new PlaneGeometry(1, 1), fogo = malha(folha, pele(FOLHA_V, FOGO_F, { transparent: true, depthWrite: false }), corpo, 4), halo = malha(folha, pele(FOLHA_V, HALO_F, { soma: true }), corpo, 3); halo.position.set(0, -1.38, 0);
   // ---------- A corda do limite, presa fora da vista ----------
@@ -161,7 +171,7 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
   const estouro = new BufferGeometry(), graos = sorteados(70, 7); estouro.setAttribute('position', new BufferAttribute(new Float32Array(70 * 3), 3)); estouro.setAttribute('aG', new BufferAttribute(graos, 4)); usados.push(estouro);
   const faiscas = new Group(); { const no = new Points(estouro, pele(FAISCA_V, PONTO_F, { soma: true })); no.renderOrder = 8; faiscas.add(no); } faiscas.position.set(0, -1.1, .2); faiscas.scale.setScalar(.62); voo.add(faiscas);
 
-  let tela = { largura: 1, altura: 1 }, nitidez = 1, nasceu = 1, alto = -1, chama = .1, sopro = 0, relogio = 0, selo = '', vivo = true, leve = false, soma = 0, vezes = 0, esticou = 0;
+  let tela = { largura: 1, altura: 1 }, nitidez = 1, nasceu = 1, alto = -1, chama = .1, sopro = 0, relogio = 0, selo = '', vivo = true, leve = false, soma = 0, vezes = 0, esticou = 0, sono = 0;
   const branco = new Color(), outra = new Color(), leitor = new TextureLoader();
   const vestir = (id: string) => { selo = id; if (!id) { u.uTemSelo.value = 0; return; } leitor.load(seloDoLugar(id as LugarDaIlha), textura => { if (!vivo || selo !== id) return textura.dispose(); textura.colorSpace = SRGBColorSpace; textura.anisotropy = 4; u.uSelo.value?.dispose(); u.uSelo.value = textura; u.uTemSelo.value = 1; if (ultimo?.[0] === 0) cenaViva.desenhar(...ultimo); }); };
   let ultimo: Parameters<AmpulhetaEmCena['desenhar']> | null = null;
@@ -186,9 +196,11 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
       if (estado.correndo && !parada) { relogio += dt; if (relogio > 8.5) { relogio = 0; sopro = Math.max(sopro, .75); } } sopro = Math.max(0, sopro - dt / 1.9);
       chama = ir(chama, estado.correndo ? .5 + suave(sopro * 1.6) * .75 : .06, estado.correndo ? 5 : 2.2); const treme = parada ? 1 : 1 + Math.sin(t * 17) * .05 + Math.sin(t * 29) * .035; u.uFogo.value = chama * treme; u.uSobe.value += dt * (.12 + chama * 1.5) * (estado.correndo ? 1 : .12);
       const pousado = 1 - Math.pow(1 - nasceu, 3), vento = parada ? 0 : 1;
-      voo.position.set(Math.sin(t * .37) * .05 * vento, Math.sin(t * .7) * .035 * vento + (sopro > 0 ? suave(sopro) * .05 : 0) - (1 - pousado) * 3.1, 0); voo.rotation.z = Math.sin(t * .52) * .018 * vento; corpo.rotation.set(Math.sin(t * .44) * .016 * vento, giro + (1 - pousado) * 1.6, 0); corpo.scale.setScalar(.86 + pousado * .14);
+      voo.position.set(Math.sin(t * .37) * .05 * vento, Math.sin(t * .7) * .035 * vento + (sopro > 0 ? suave(sopro) * .05 : 0) - (1 - pousado) * 3.1, 0); voo.rotation.z = Math.sin(t * .52) * .018 * vento; corpo.rotation.set(Math.sin(t * .44) * .016 * vento, giro + (1 - pousado) * 1.6, 0); corpo.scale.setScalar(.86 + pousado * .14); const porte = 1.05 - suave(alto / .9) * .11; voo.scale.setScalar(porte); voo.position.y += (1 - porte) * MEIO;
       fogo.rotation.y = halo.rotation.y = -corpo.rotation.y; const h = .14 + chama * .52; fogo.scale.set(.15 + chama * .13, h, 1); fogo.position.set(0, -1.51 + h / 2, 0); halo.scale.setScalar(1.7 + chama * .8); brasa.intensity = chama * treme * (3.4 - dia * 1.4);
       vela.emissiveIntensity = (1.9 - dia * 1.2) * (parada ? 1 : .92 + Math.sin(t * 9) * .08);
+      // De tempos em tempos ele olha para um lado; pisca; com o fogo forte, olha para cima.
+      sono = ir(sono, estado.correndo ? 0 : 1, 1.3); const pisca = !parada && t % 3.7 < .13 ? .1 : 1; olhos.scale.y = Math.max(.1, pisca * (1 - sono * .92)); cabeca.rotation.set(-.1 - suave(sopro) * .3 * (1 - sono) + sono * .34, (suave(Math.sin(t * .43) * 2 + .5) - .5) * 1.1 * (1 - sono), Math.sin(t * .6) * .06 * vento + sono * .22); cabeca.position.y = Math.sin(t * 1.6) * .003 * vento - sono * .022;
       const some = suave(alto / .2); ilha.visible = alto < .3; ilha.scale.setScalar(1.02 - some * .74); ilha.position.set(.78 - some * .6, -2.75 - some * .15 - suave((alto - .14) / .14) * 1.2 + (1 - pousado) * .3, -4.6); ilha.rotation.set(.3 + some * .35, .5 + giro * .25 + t * .01, 0);
       const temLimite = (estado.forca ?? 0) > 0; corda.visible = temLimite; if (temLimite) { u.uFolga.value = ir(u.uFolga.value, 1 - Math.min(1, estado.forca!), 1.6); esticou = ir(esticou, estado.cumprido ? 1 : 0, 2); amarra.color.set('#f3e2b8').lerp(outra.set('#ffc45a'), esticou); amarra.emissive.set('#ff9a2c'); amarra.emissiveIntensity = .1 + esticou * .6; }
       u.uAves.value = suave(alto / .06) * (1 - suave((alto - .66) / .2)); bando.visible = u.uAves.value > .01;

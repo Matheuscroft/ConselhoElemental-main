@@ -10,6 +10,7 @@ import { limiteEmTexto, usoDoTeto, usoEmTexto } from '@/lib/arcadia/teto';
 import { filaDe, nomeDaSubarea, tetosDe } from '@/lib/arcadia/tipos';
 import { alturaDoVoo, faixaDoVoo } from '@/lib/arcadia/voo';
 import { useAppStore } from '@/stores/appStore';
+import { Altimetro } from './Altimetro';
 import { BalaoVivo } from './BalaoVivo';
 import { Corda } from './Corda';
 import { continuarCronometro, largarCronometro, pausarCronometro, useSegundos } from './cronometro';
@@ -40,15 +41,16 @@ export function EmAndamento({ cronometro, abrir }: { cronometro: Cronometro; abr
     tipo: 'confirmar', titulo: 'Descartar este tempo?', texto: `${relogio(segundos)} de cronômetro se perdem, e nada é registrado.`, rotulo: 'Descartar', aoConfirmar: largarCronometro,
   });
   return <section ref={quadro} className="ds-moldura arcadia-secao arc-voo" aria-labelledby="arcadia-cronometro">
-    <PalcoDoTempo embutido palco={palco} nomeDaPeca="o balão" coisa="o tempo" maos={maos} segundos={segundos} legenda={correndo ? faixa.nome : 'Em pausa'} correndo={correndo} comecou aoAlternar={correndo ? pausarCronometro : continuarCronometro} telaAcesa={false}
-      titulo={<h2 id="arcadia-cronometro" className="arc-voo-nome">{nome}</h2>}>
+    <PalcoDoTempo embutido palco={palco} nomeDaPeca="o balão" coisa="o tempo" maos={maos} segundos={segundos} legenda={<span key={correndo ? faixa.de : 'pausa'} className="arc-faixa">{correndo ? faixa.nome : 'Em pausa'}</span>} correndo={correndo} comecou aoAlternar={correndo ? pausarCronometro : continuarCronometro} telaAcesa={false}
+      titulo={<><h2 id="arcadia-cronometro" className="arc-voo-nome">{nome}</h2><Altimetro segundos={segundos} /></>}>
       <BalaoVivo elemento="agua" fracao={alturaDoVoo(segundos)} forca={teto ? Math.max(.01, uso / teto.limite) : 0} correndo={correndo} cumprido={passou} palco={palco} giro={giro} rajada={rajada} entraVirando={acabouDeSair} hora={hora} objeto={lugar.id} />
     </PalcoDoTempo>
-    {teto && <div className="arc-uso"><Corda uso={uso} limite={teto.limite} /><p className="arcadia-nota">{passou ? `Passou do seu limite de ${limiteEmTexto(teto)}` : usoEmTexto(teto, uso)}</p></div>}
-    <div className="arcadia-duas">
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={descartar}>Descartar</button>
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={parar}><Square size={14} fill="currentColor" aria-hidden="true" />Parar</button>
+    <p className="sr-only" role="status">{passou && 'Passou do seu limite de hoje.'}</p>
+    {teto && <div className="arc-uso"><Corda uso={uso} limite={teto.limite} por="minutos" /><p className="arcadia-nota">{passou ? `Passou do seu limite de ${limiteEmTexto(teto)}` : usoEmTexto(teto, uso)}</p></div>}
+    <button type="button" className="ds-botao arcadia-principal" data-tipo="primario" onClick={parar}><Square size={14} fill="currentColor" aria-hidden="true" />Parar e registrar</button>
+    <div className="arcadia-rodape">
+      <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'registrar' })}>Registrar outro momento</button>
+      <button type="button" className="ds-elo" onClick={descartar}>Descartar</button>
     </div>
-    <button type="button" className="ds-elo arcadia-descartar" onClick={() => abrir({ tipo: 'registrar' })}>Registrar outro momento</button>
   </section>;
 }

@@ -9,6 +9,8 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 import { Cantos } from './Cantos';
 import { IlhaViva } from './IlhaViva';
+import { Quanto } from './Quanto';
+import './balao.css';
 
 const DURACOES = [30, 60, 120, 180];
 
@@ -66,19 +68,20 @@ export function Registrar({ ilha = false, momento, daFila, cronometro, aoComecar
 
   return <form ref={folha} className="arcadia-form arc-registro" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
     {ilha && <IlhaViva escolhido={subarea} aoEscolher={escolher} rajadas={guardados} />}
+    {cronometro && <Quanto nome="a duração" valor={Number(minutos) || 0} texto={horas(Number(minutos) || 0)} passo={5} maximo={LIMITES.minutos} aoMudar={valor => setMinutos(String(valor))} />}
     <Cantos rotulo="O que foi" escolhido={subarea} aoEscolher={escolher} />
     {subarea && <div className="arcadia-form arc-abre" key={ilha ? subarea : 'aberto'}>
       {daSubarea.length > 0 && <fieldset className="arcadia-grupo"><legend>Da sua fila</legend>
         <div className="ds-fichas ds-fichas--linha">{daSubarea.map(item => <button key={item.id} type="button" aria-pressed={filaId === item.id} onClick={() => ligar(item)}>{item.titulo}</button>)}</div>
       </fieldset>}
       {longo && <label className="arcadia-marcar"><input type="checkbox" checked={terminou} onChange={evento => setTerminou(evento.target.checked)} /><span>Terminei {ligado?.titulo}</span></label>}
-      <fieldset className="arcadia-grupo"><legend>Quanto tempo (opcional)</legend>
+      {!cronometro && <fieldset className="arcadia-grupo"><legend>Quanto tempo (opcional)</legend>
         <div className="ds-fichas ds-fichas--linha">{DURACOES.map(valor => <button key={valor} type="button" aria-pressed={minutos === String(valor)}
           onClick={() => setMinutos(minutos === String(valor) ? '' : String(valor))}>{horas(valor)}</button>)}</div>
-      </fieldset>
-      {/* Na página, o Feito fica à vista, antes do que é opcional. */}
-      {ilha && guardar}
-      <details open={Boolean(momento || cronometro)}><summary>Mais detalhes</summary><div className="arcadia-form">
+      </fieldset>}
+      {/* Na página e ao parar, o Feito fica à vista, antes do que é opcional. */}
+      {(ilha || cronometro) && guardar}
+      <details open={Boolean(momento)}><summary>Mais detalhes</summary><div className="arcadia-form">
         <label className="ds-campo"><span>Título</span><input value={titulo} maxLength={LIMITES.titulo} placeholder="Ex.: Praia do Forte" onChange={evento => setTitulo(evento.target.value)} /></label>
         <div className="arcadia-duas">
           <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
@@ -88,6 +91,6 @@ export function Registrar({ ilha = false, momento, daFila, cronometro, aoComecar
       </div></details>
     </div>}
     {erro && <p className="arcadia-erro" role="alert">{erro}</p>}
-    {subarea && !ilha && guardar}
+    {subarea && !ilha && !cronometro && guardar}
   </form>;
 }
