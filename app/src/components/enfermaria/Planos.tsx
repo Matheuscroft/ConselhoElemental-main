@@ -3,11 +3,11 @@
  * paga é o "Fui" da ida, e o dente só muda quando a pessoa confirma.
  */
 import { BellRing, CalendarPlus, Pencil, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { CampoDeMes } from '@/components/ui/CampoDeMes';
 import {
   APARELHOS, ARCADAS_DO_APARELHO, ETAPAS_MAX, PLANOS, SITUACOES_DO_PLANO, andamentoDoPlano, aparelhosEmOrdem, conferirAparelho, conferirPlano, detalheDoAparelho, etapasDoPlano, faseDoAparelho,
-  nomeDaSituacaoDoPlano, nomeDoAparelho, nomeDoPlano, ondeDoPlano, perguntaDoFim, planoPareceFeito, planoPedeDente, planosEmAberto, planosFechados, roteiroDe, type EtapaLida, type FaseDoAparelho,
+  nomeDaSituacaoDoPlano, nomeDoAparelho, nomeDoPlano, ondeDoPlano, perguntaDoFim, planoPareceFeito, planoPedeDente, planosEmAberto, planosFechados, roteiroDe, tempoDoAparelho, type EtapaLida, type FaseDoAparelho,
 } from '@/lib/enfermaria/planos';
 import { quando } from '@/lib/enfermaria/regras';
 import { cuidadosPara } from '@/lib/enfermaria/rotina-da-boca';
@@ -16,7 +16,9 @@ import {
   type Aparelho, type ArcadaDoAparelho, type EtapaDoPlano, type Plano, type SituacaoDoPlano, type TipoDeAparelho, type TipoDePlano,
 } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { AmostraDoAparelho } from './Arcadas';
 import { EscolherDentes } from './Dentes';
+import { FiguraDoPlano } from './FiguraDoPlano';
 import { Erro, Escolha, Secao } from './Pecas';
 import { useAbrirJanela, useEnfermaria } from './comum';
 
@@ -27,10 +29,11 @@ const mes = (valor?: string) => valor && valor.length >= 7 ? valor.slice(0, 7) :
 // ---------- Aparelho ----------
 
 function LinhaDoAparelho({ aparelho }: { aparelho: Aparelho }) {
-  const abrir = useAbrirJanela(), emUso = faseDoAparelho(aparelho) === 'em_uso';
+  const abrir = useAbrirJanela(), { hoje } = useEnfermaria(), emUso = faseDoAparelho(aparelho) === 'em_uso', tempo = tempoDoAparelho(aparelho, hoje);
   const temLembrete = aparelho.aparelho === 'alinhador' || cuidadosPara([aparelho.aparelho]).some(c => c.com);
   return <li>
-    <button type="button" className="enf-item" onClick={() => abrir({ tipo: 'aparelho', id: aparelho.id })}><span><strong>{nomeDoAparelho(aparelho)}</strong><small>{detalheDoAparelho(aparelho)}</small></span></button>
+    <button type="button" className="enf-item" onClick={() => abrir({ tipo: 'aparelho', id: aparelho.id })}><AmostraDoAparelho tipo={aparelho.aparelho} largura={68} /><span><strong>{nomeDoAparelho(aparelho)}</strong><small>{detalheDoAparelho(aparelho)}</small>
+      {tempo && <><i className="boca-tempo" aria-hidden="true" style={{ '--parte': tempo.meses / tempo.total } as CSSProperties} /><small>{tempo.meses} de {tempo.total} {tempo.total === 1 ? 'mês' : 'meses'}</small></>}</span></button>
     {emUso && <div className="boca-acoes">
       <button type="button" className="ds-botao enf-curto" data-tipo="secundario" onClick={() => abrir({ tipo: 'atendimento', especialidade: 'odontologia', tipoDeAtendimento: 'consulta', todoMes: true })}><CalendarPlus size={16} aria-hidden="true" />Manutenção</button>
       {temLembrete && <button type="button" className="ds-botao enf-curto" data-tipo="secundario" onClick={() => abrir({ tipo: 'rotina-da-boca' })}><BellRing size={16} aria-hidden="true" />Lembretes</button>}
@@ -41,7 +44,7 @@ function LinhaDoAparelho({ aparelho }: { aparelho: Aparelho }) {
 export function SecaoDoAparelho() {
   const { itens } = useEnfermaria(), abrir = useAbrirJanela(), todos = aparelhosEmOrdem(itens);
   const atuais = todos.filter(a => faseDoAparelho(a) !== 'terminou'), antigos = todos.filter(a => faseDoAparelho(a) === 'terminou');
-  return <Secao titulo="Aparelho" acao="Anotar aparelho" aoAgir={() => abrir({ tipo: 'aparelho' })} vazio={!todos.length && 'Fixo, alinhador, contenção ou placa noturna: anote o que você usa, já usou ou pretende pôr.'}>
+  return <Secao titulo="Aparelho" acao="Anotar aparelho" aoAgir={() => abrir({ tipo: 'aparelho' })} figura={<><AmostraDoAparelho tipo="fixo" largura={74} /><AmostraDoAparelho tipo="alinhador" largura={74} /><AmostraDoAparelho tipo="contencao" largura={74} /></>} vazio={!todos.length && 'Fixo, alinhador, contenção ou placa noturna: anote o que você usa, já usou ou pretende pôr.'}>
     {atuais.length > 0 && <ul className="enf-lista">{atuais.map(a => <LinhaDoAparelho key={a.id} aparelho={a} />)}</ul>}
     {antigos.length > 0 && <details className="boca-lista"><summary>Já usei ({antigos.length})</summary><ul className="enf-lista">{antigos.map(a => <LinhaDoAparelho key={a.id} aparelho={a} />)}</ul></details>}
   </Secao>;
@@ -72,13 +75,13 @@ export function FormDoAparelho({ id, aoSalvar }: { id?: string; aoSalvar: () => 
   };
   const mudar = <T,>(guardar: (valor: T) => void) => (valor: T) => { guardar(valor); setErro(''); };
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); salvar(); }}>
-    <Escolha legenda="Qual é" marcadas={[tipo]} opcoes={[...APARELHOS]} aoAlternar={valor => setTipo(valor as TipoDeAparelho)} />
+    <Escolha figuras legenda="Qual é" marcadas={[tipo]} opcoes={APARELHOS.map(a => ({ id: a.id, nome: a.nome, icone: <AmostraDoAparelho tipo={a.id} largura={62} /> }))} aoAlternar={valor => setTipo(valor as TipoDeAparelho)} />
     <p className="enf-nota">{APARELHOS.find(a => a.id === tipo)!.explica}</p>
     <Escolha legenda="Como está" marcadas={[situacao]} opcoes={[...SITUACOES_DO_APARELHO]} aoAlternar={valor => { setSituacao(valor as SituacaoDoAparelho); setErro(''); }} />
     <Escolha legenda="Onde" marcadas={[arcada]} opcoes={[...ARCADAS_DO_APARELHO]} aoAlternar={valor => setArcada(valor as ArcadaDoAparelho)} />
     {fase !== 'planejado' && <div className="enf-duas">
       <label className="ds-campo"><span>Desde</span><CampoDeMes rotulo="Desde quando (se lembrar)" max={esteMes} vazio="Não sei" value={desde} onChange={mudar(setDesde)} /></label>
-      {fase === 'em_uso' ? <label className="ds-campo"><span>Previsão do fim</span><CampoDeMes rotulo="Previsão do fim (se houver)" min={esteMes} vazio="Sem previsão" value={previsao} onChange={mudar(setPrevisao)} /></label>
+      {fase === 'em_uso' ? <label className="ds-campo"><span>Previsão do fim</span><CampoDeMes rotulo="Previsão do fim (se houver)" min={esteMes} vazio="Sem data" value={previsao} onChange={mudar(setPrevisao)} /></label>
         : <label className="ds-campo"><span>Terminou em</span><CampoDeMes rotulo="Terminou em" max={esteMes} value={ate} onChange={mudar(setAte)} /></label>}
     </div>}
     <label className="ds-campo"><span>Anotação (opcional)</span><textarea rows={2} maxLength={1000} value={nota} placeholder="Ex.: usar 22 horas por dia" onChange={e => setNota(e.target.value)} /></label>
@@ -96,32 +99,32 @@ export function FormDoAparelho({ id, aoSalvar }: { id?: string; aoSalvar: () => 
 // ---------- Planos ----------
 
 export function LinhaDoPlano({ plano }: { plano: Plano }) {
-  const estado = useEnfermaria(), abrir = useAbrirJanela(), andamento = planoAberto(plano) ? andamentoDoPlano(etapasDoPlano(estado, plano)) : '';
-  return <li><button type="button" className="enf-item" onClick={() => abrir({ tipo: 'plano', id: plano.id })}>
-    <span><strong>{nomeDoPlano(plano)}</strong><small>{ondeDoPlano(plano)}</small>{andamento && <small>{andamento}</small>}{planoPareceFeito(estado, plano) && <small className="enf-quando">Já terminou?</small>}</span>
-    <em>{nomeDaSituacaoDoPlano(plano.situacao)}</em>
+  const estado = useEnfermaria(), abrir = useAbrirJanela(), etapas = etapasDoPlano(estado, plano), andamento = planoAberto(plano) ? andamentoDoPlano(etapas) : '';
+  return <li><button type="button" className="enf-item boca-plano" onClick={() => abrir({ tipo: 'plano', id: plano.id })}>
+    <FiguraDoPlano plano={plano.plano} etapas={etapas} />
+    <span><span className="boca-plano-nome"><strong>{nomeDoPlano(plano)}</strong><em>{nomeDaSituacaoDoPlano(plano.situacao)}</em></span><small>{ondeDoPlano(plano)}</small>{andamento && <small>{andamento}</small>}{planoPareceFeito(estado, plano) && <small className="enf-quando">Já terminou?</small>}</span>
   </button></li>;
 }
 
 export function SecaoDosPlanos() {
   const { itens } = useEnfermaria(), abrir = useAbrirJanela(), abertos = planosEmAberto(itens), fechados = planosFechados(itens);
-  return <Secao titulo="Planos" acao="Novo plano" aoAgir={() => abrir({ tipo: 'plano-editar' })} vazio={!abertos.length && !fechados.length && 'Implante, canal, siso para tirar: anote o que pretende fazer e acompanhe por etapas.'}>
+  return <Secao titulo="Planos" acao="Novo plano" aoAgir={() => abrir({ tipo: 'plano-editar' })} figura={<><FiguraDoPlano plano="implante" /><FiguraDoPlano plano="canal" /><FiguraDoPlano plano="coroa" /></>} vazio={!abertos.length && !fechados.length && 'Implante, canal, siso para tirar: anote o que pretende fazer e acompanhe por etapas.'}>
     {abertos.length > 0 && <ul className="enf-lista">{abertos.map(p => <LinhaDoPlano key={p.id} plano={p} />)}</ul>}
     {fechados.length > 0 && <details className="boca-lista"><summary>Encerrados ({fechados.length})</summary><ul className="enf-lista">{fechados.map(p => <LinhaDoPlano key={p.id} plano={p} />)}</ul></details>}
   </Secao>;
 }
 
-function Etapa({ plano, etapa }: { plano: Plano; etapa: EtapaLida }) {
+function Etapa({ plano, etapa, agora }: { plano: Plano; etapa: EtapaLida; /** A primeira que falta. */ agora: boolean }) {
   const { hoje } = useEnfermaria(), abrir = useAbrirJanela(), { ida, situacaoDaIda, pronta } = etapa, aberto = planoAberto(plano);
   // Quem diz que a etapa aconteceu é a ida, quando há uma: desmarcar é mudar a resposta dela.
   const daIda = situacaoDaIda === 'aconteceu' && !etapa.feita, caiu = situacaoDaIda === 'nao_fui' || situacaoDaIda === 'cancelado';
   const mudar = (mudanca: Partial<Pick<EtapaDoPlano, 'feita' | 'previsao'>>) => loja().mudarEtapaDoPlano(plano.id, etapa.id, mudanca);
   const marcar = () => abrir({ tipo: 'atendimento', especialidade: 'odontologia', tipoDeAtendimento: etapa.como === 'cirurgia' ? 'procedimento' : 'consulta', dentes: plano.dentes, etapa: { planoId: plano.id, etapaId: etapa.id } });
-  return <li className="boca-etapa" data-pronta={pronta || undefined}>
-    <label className="enf-marcar"><input type="checkbox" checked={pronta} disabled={!aberto || daIda} onChange={e => mudar({ feita: e.target.checked ? true : undefined })} /><span>{etapa.nome}</span></label>
+  return <li className="boca-etapa" data-pronta={pronta || undefined} data-agora={agora || undefined} aria-current={agora ? 'step' : undefined}>
+    <label className="enf-marcar"><input type="checkbox" checked={pronta} disabled={!aberto || daIda} onChange={e => mudar({ feita: e.target.checked ? true : undefined })} /><span>{etapa.nome}{agora && <small>É a próxima</small>}</span></label>
     {ida ? <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'atendimento', id: ida.id })}>{situacaoDaIda === 'aconteceu' ? 'Fui' : caiu ? 'Não aconteceu' : ida.dia ? 'Marcada' : 'A marcar'}{ida.dia ? `: ${quando(ida.dia, hoje)}` : ''}</button> : null}
-    {aberto && !pronta && etapa.como !== 'espera' && (!ida || caiu) && <button type="button" className="ds-botao enf-curto" data-tipo="secundario" aria-label={`Marcar o dia: ${etapa.nome}`} onClick={marcar}>Marcar</button>}
-    {aberto && !pronta && etapa.como === 'espera' && <div className="boca-previsao"><CampoDeMes rotulo={`Previsão: ${etapa.nome}`} min={hoje.slice(0, 7)} vazio="Previsão" value={etapa.previsao ?? ''} onChange={valor => mudar({ previsao: valor || undefined })} /></div>}
+    {aberto && !pronta && etapa.como !== 'espera' && (!ida || caiu) && <button type="button" className="ds-botao enf-curto" data-tipo={agora ? 'primario' : 'secundario'} aria-label={`Marcar o dia: ${etapa.nome}`} onClick={marcar}>Marcar</button>}
+    {aberto && !pronta && etapa.como === 'espera' && <div className="boca-previsao"><span aria-hidden="true">Previsão</span><CampoDeMes rotulo={`Previsão: ${etapa.nome}`} min={hoje.slice(0, 7)} vazio="Sem data" value={etapa.previsao ?? ''} onChange={valor => mudar({ previsao: valor || undefined })} /></div>}
   </li>;
 }
 
@@ -129,18 +132,20 @@ function Etapa({ plano, etapa }: { plano: Plano; etapa: EtapaLida }) {
 export function FolhaDoPlano({ id }: { id: string }) {
   const estado = useEnfermaria(), abrir = useAbrirJanela(), plano = planosDe(estado.itens).find(p => p.id === id);
   if (!plano) return <p className="enf-nota">Este plano não está mais aqui.</p>;
-  const etapas = etapasDoPlano(estado, plano), aberto = planoAberto(plano), abertas = SITUACOES_DO_PLANO.filter(planoAbertoNaLista);
+  const etapas = etapasDoPlano(estado, plano), aberto = planoAberto(plano), proxima = aberto ? etapas.find(e => !e.pronta)?.id : undefined, pareceFeito = planoPareceFeito(estado, plano), abertas = SITUACOES_DO_PLANO.filter(planoAbertoNaLista);
   const mudar = (situacao: SituacaoDoPlano) => loja().mudarSituacaoDoPlano(id, situacao);
   return <div className="enf-form">
-    <p className="enf-nota">{ondeDoPlano(plano)}{!aberto && plano.fechadoEm ? ` · ${nomeDaSituacaoDoPlano(plano.situacao).toLowerCase()}, ${quando(plano.fechadoEm, estado.hoje)}` : ''}</p>
-    {planoPareceFeito(estado, plano) && <section className="boca-fim" aria-label={perguntaDoFim(plano)}><FimDoPlano plano={plano} /></section>}
+    <div className="boca-capa"><FiguraDoPlano plano={plano.plano} etapas={etapas} tamanho={92} /><p><strong>{ondeDoPlano(plano)}</strong>
+      {!aberto && plano.fechadoEm && <small>{nomeDaSituacaoDoPlano(plano.situacao)}, {quando(plano.fechadoEm, estado.hoje)}</small>}
+      {etapas.length > 0 && <small>{etapas.filter(e => e.pronta).length} de {etapas.length} {etapas.length === 1 ? 'etapa' : 'etapas'}</small>}</p></div>
+    {pareceFeito && <section className="boca-fim" aria-label={perguntaDoFim(plano)}><FimDoPlano plano={plano} /></section>}
     {aberto && <Escolha legenda="Situação" marcadas={[plano.situacao]} opcoes={[...abertas]} aoAlternar={valor => mudar(valor as SituacaoDoPlano)} />}
-    {etapas.length > 0 && <section aria-labelledby="boca-etapas"><h3 id="boca-etapas">Etapas</h3><ol className="boca-etapas">{etapas.map(e => <Etapa key={e.id} plano={plano} etapa={e} />)}</ol></section>}
+    {etapas.length > 0 && <section aria-labelledby="boca-etapas"><h3 id="boca-etapas">Etapas</h3><ol className="boca-etapas">{etapas.map(e => <Etapa key={e.id} plano={plano} etapa={e} agora={e.id === proxima} />)}</ol></section>}
     {plano.nota && <p className="enf-texto-livre">{plano.nota}</p>}
     {aberto ? <>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'plano-editar', id })}><Pencil size={16} aria-hidden="true" />{etapas.length ? 'Mudar o plano ou as etapas' : 'Mudar o plano'}</button>
       <div className="enf-duas">
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'plano-fim', id })}>Terminou</button>
+        {!pareceFeito && <button type="button" className="ds-botao" data-tipo={proxima ? 'secundario' : 'primario'} onClick={() => abrir({ tipo: 'plano-fim', id })}>Terminou</button>}
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => mudar('desisti')}>Desisti</button>
       </div>
     </> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => mudar('andamento')}>Retomar o plano</button>}
@@ -185,7 +190,7 @@ export function FormDoPlano({ id, dentes: dentesPedidos }: { id?: string; dentes
     abrir({ tipo: 'plano', id: plano.id });
   };
   return <form className="enf-form" onSubmit={e => { e.preventDefault(); salvar(); }}>
-    <Escolha legenda="O que você planeja" marcadas={tipo ? [tipo] : []} opcoes={PLANOS.map(p => ({ id: p.id, nome: p.nome }))} aoAlternar={valor => escolher(valor as TipoDePlano)} />
+    <Escolha figuras legenda="O que você planeja" marcadas={tipo ? [tipo] : []} opcoes={PLANOS.map(p => ({ id: p.id, nome: p.nome, icone: <FiguraDoPlano plano={p.id} tamanho={52} /> }))} aoAlternar={valor => escolher(valor as TipoDePlano)} />
     {tipo && <p className="enf-nota">{PLANOS.find(p => p.id === tipo)!.explica}</p>}
     {tipo === 'outro' && <label className="ds-campo"><span>Nome do plano</span><input value={nome} maxLength={60} placeholder="Ex.: enxerto de gengiva" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>}
     <EscolherDentes dentes={dentes} aoMudar={novos => { setDentes(novos); setErro(''); }} vazio={tipo && planoPedeDente(tipo) ? 'Em qual dente?' : 'Em qual dente? (vazio: boca toda)'} />

@@ -185,3 +185,12 @@ test('o resumo leva o aparelho em uso e os planos em andamento; os recados não 
 test('o traço do aparelho é um caminho válido nas duas arcadas', () => {
   for (const t of Object.values(lib.TRACOS)) for (const d of Object.values(t)) { assert.match(d, /^M[\d.]+ [\d.]+C/); assert.doesNotMatch(d, /NaN|undefined/); }
 });
+
+test('tempo do aparelho: só com o começo e a previsão da pessoa, e sem passar do total', () => {
+  const uso = (desde, previsao, resto = {}) => lib.tempoDoAparelho({ desde, previsao, ...resto }, '2026-12-23');
+  assert.deepEqual(uso('2026-05', '2027-08'), { meses: 7, total: 15 });
+  assert.deepEqual(uso('2025-01', '2026-06'), { meses: 17, total: 17 });
+  assert.equal(uso('2026', '2027-08'), null);
+  assert.equal(uso('2026-05', undefined), null);
+  assert.equal(uso('2026-05', '2027-08', { ate: '2026-11' }), null);
+});

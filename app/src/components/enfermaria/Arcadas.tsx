@@ -125,9 +125,9 @@ export function DenteDeAmostra({ presenca, noLugar, feito, plano, tamanho = 28 }
 
 const VAZIO: ReadonlyMap<number, MarcasDoDente> = new Map();
 /** Um pedaço da arcada com o aparelho, para a legenda. */
-export function AmostraDoAparelho({ tipo }: { tipo: TipoDeAparelho }) {
+export function AmostraDoAparelho({ tipo, largura = 38 }: { tipo: TipoDeAparelho; largura?: number }) {
   const p = useId().replace(/:/g, ''), frente = [12, 11, 21, 22].map(numero => DENTES_DESENHADOS.find(d => d.numero === numero)!), y = frente[1].y;
-  return <svg viewBox={`${LARGURA_DA_BOCA / 2 - 36} ${y - 26} 72 52`} width="38" height="28" aria-hidden="true" className="enf-amostra">
+  return <svg viewBox={`${LARGURA_DA_BOCA / 2 - 36} ${y - 26} 72 52`} width={largura} height={Math.round(largura * 28 / 38)} aria-hidden="true" className="enf-amostra">
     <Tintas p={p} />{frente.map(d => <CorpoDoDente key={d.numero} d={d} p={p} />)}<TracoDoAparelho tipo={tipo} arcada="superior" marcas={VAZIO} />
   </svg>;
 }

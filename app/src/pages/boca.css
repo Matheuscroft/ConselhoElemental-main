@@ -11,7 +11,9 @@
 
 .boca-ficha { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; inline-size: 100%; min-block-size: 124px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: 12px; text-align: center; }
 .boca-ficha[data-vazia] { grid-template-columns: minmax(0, 1fr); border-style: dashed; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.boca-ficha strong { font-weight: 600; }
+.boca-ficha[data-vazia] { justify-items: center; align-content: center; }
+.boca-ficha strong { display: block; font-weight: 600; }
+.boca-ficha p > svg { display: block; margin-inline: auto; }
 .enf .boca-ficha .boca-abrir { grid-column: 1 / -1; justify-self: center; min-inline-size: min(100%, 200px); }
 .boca-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .boca-legenda li { display: inline-flex; align-items: center; gap: 6px; }
@@ -22,13 +24,21 @@
 .boca-estado > p { flex: 1; min-inline-size: 0; }
 .boca-feitos { display: grid; gap: 10px; }
 .boca-feitos li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 8px; }
+/* O seletor de dentes tem cara de campo: quem olha sabe que se abre. */
+.enf .boca-escolher > summary { gap: 10px; min-block-size: 52px; padding-inline: 12px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px; background: rgb(var(--el-canvas) / .55); color: rgb(var(--el-text)); list-style: none; }
+.boca-escolher > summary::-webkit-details-marker { display: none; }
+.boca-escolher > summary > span { flex: 1; min-inline-size: 0; }
+.boca-escolher > summary > svg:last-child { flex: none; color: rgb(var(--el-gold)); transition: rotate var(--ds-duration-fast, 140ms) ease; }
+.boca-escolher[open] > summary > svg:last-child { rotate: 180deg; }
 .boca-escolher .boca-arcadas { inline-size: min(100%, 320px); margin-block: 8px; }
-.enf .boca-numeros > div { display: grid; gap: 4px; }
+.enf .enf-escolha.boca-numeros > div { display: grid; gap: 4px; }
 .boca-numeros > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
 .boca-numeros button { min-block-size: 44px; padding: 0; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 8px; cursor: pointer; }
 .boca-numeros button[aria-pressed='true'] { color: rgb(var(--el-gold)); font-weight: 700; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
 
 .boca-habitos { display: grid; }
+.boca-feita { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.boca-feita:empty { display: none; }
 .boca-habito { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-block-size: 56px; padding-block: 6px; border-block-end: 1px solid var(--ds-fio); }
 .boca-habito:last-child, .boca-ajuste:last-child { border-block-end: 0; }
 .boca-habito strong, .boca-ajuste strong { font-weight: 500; color: rgb(var(--el-text)); }
@@ -50,13 +60,30 @@
 
 /* Aparelho e planos (fase 2). */
 .boca-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 10px; }
+/* As etapas são um caminho: a linha acende até a próxima, e a marca de cada uma é a própria caixa. */
 .boca-etapas { display: grid; margin: 0; padding: 0; list-style: none; }
-.boca-etapa { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 12px; min-block-size: 56px; padding-block: 6px; border-block-end: 1px solid var(--ds-fio); }
-.boca-etapa:last-child { border-block-end: 0; }
-.boca-etapa > .enf-marcar { flex: 1 1 11rem; min-inline-size: 0; color: rgb(var(--el-text)); }
+.boca-etapa { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-block-size: 56px; padding-block: 6px; }
+.boca-etapa:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 13px; inset-block: 28px -28px; inline-size: 2px; background: rgb(var(--el-muted) / .35); }
+.boca-etapa[data-pronta]:not(:last-child)::before { background: rgb(var(--el-gold) / .75); }
+.boca-etapa > .enf-marcar { flex: 1 1 11rem; min-inline-size: 0; gap: 12px; color: rgb(var(--el-text)); font-size: var(--ds-text-body); }
+.boca-etapa > .enf-marcar input { position: relative; appearance: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; margin: 0; border: 2px solid rgb(var(--el-muted) / .7); border-radius: 50%; background: rgb(var(--el-canvas)); cursor: pointer; transition: background var(--ds-duration-fast, 140ms) ease; }
+.boca-etapa > .enf-marcar input:checked { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, #f3dc97, #c59a46); }
+.boca-etapa > .enf-marcar input:checked::after { content: ''; inline-size: 6px; block-size: 11px; margin-block-start: -3px; border: solid #17213f; border-width: 0 2.4px 2.4px 0; rotate: 45deg; }
+.boca-etapa > .enf-marcar input:disabled { cursor: default; }
+.boca-etapa[data-agora] > .enf-marcar input { border-color: rgb(var(--el-gold)); box-shadow: 0 0 0 4px rgb(var(--el-gold) / .2); }
+.boca-etapa[data-agora] > .enf-marcar small { margin: 0; color: rgb(var(--el-gold)); }
 .boca-etapa[data-pronta] > .enf-marcar { color: rgb(var(--el-muted)); }
 .boca-etapa > .ds-elo { min-block-size: 44px; font-size: var(--ds-text-small); }
-.boca-previsao { min-inline-size: 9rem; }
+.boca-previsao { display: grid; grid-template-columns: auto minmax(0, 11rem); align-items: center; gap: 12px; inline-size: 100%; margin-inline-start: 40px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+@media (prefers-reduced-motion: reduce) { .boca-etapa > .enf-marcar input { transition: none; } }
+.boca-capa { display: flex; align-items: center; gap: 16px; }
+.boca-capa > p { flex: 1; min-inline-size: 0; }
+.boca-capa strong { font-weight: 600; }
+.boca-plano { align-items: flex-start; padding-block: 10px; }
+.boca-plano-nome { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.boca-plano-nome > em { color: rgb(var(--el-gold)); }
+.enf-duas > :only-child { grid-column: 1 / -1; }
+.boca-tempo { display: block; block-size: 5px; margin-block: 8px 2px; border-radius: 999px; background: linear-gradient(90deg, #c59a46, #f3dc97) 0 / calc(var(--parte) * 100%) 100% no-repeat rgb(var(--el-muted) / .25); }
 .boca-fim { display: grid; gap: 10px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 12px; }
 .boca-fim small, .enf-form > p > strong + small { display: block; margin-block-start: 4px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .boca-roteiro ol { display: grid; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
