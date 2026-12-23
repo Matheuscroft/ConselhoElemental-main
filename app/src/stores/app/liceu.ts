@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /**
  * Módulo Liceu, fase 1 (ADR-018; Matheus, 16/12/2026). `liceuItens` é o que a pessoa cadastra; `liceuRegistros`, as
  * aulas marcadas e os minutos de estudo (uma linha cada). Há dois ciclos `modulo_liceu` para todos os cursos: "Aulas" e
@@ -64,7 +65,7 @@ export function createLiceuSlice(set: StoreSet, get: StoreGet) {
   const disciplina = (id: string) => item<Disciplina>(id, 'disciplina', 'Disciplina não encontrada.');
   const trocar = (novo: ItemDoLiceu) => set(state => ({ liceuItens: state.liceuItens.map(outro => outro.id === novo.id ? novo : outro) }));
   const guardar = (...novos: ItemDoLiceu[]) => set(state => ({ liceuItens: [...state.liceuItens, ...novos] }));
-  const apagarItens = (ids: ReadonlySet<string>) => set(state => ({ liceuItens: state.liceuItens.filter(outro => !ids.has(outro.id)) }));
+  const apagarItens = (ids: ReadonlySet<string>) => apagandoSemPerder(set, [...ids][0] ?? 'liceu', state => ({ liceuItens: state.liceuItens.filter(outro => !ids.has(outro.id)) }));
 
   const conteudo = (id: string) => item<Conteudo>(id, 'conteudo', 'Conteúdo não encontrado.');
   const DA_DISCIPLINA: ReadonlySet<ItemDoLiceu['kind']> = new Set(['horario', 'licao', 'conteudo', 'anotacao']);

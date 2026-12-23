@@ -1,6 +1,7 @@
 import { completionDay } from '@/lib/cycles/completion-day';
 import { recurrenceMatchesDate, operationalDate } from './recurrence';
 import { EFFORT_MULTIPLIERS } from '@/constants';
+import type { Preservado } from '@/lib/domain/preservados';
 import type { Commitment, CycleSequence, Habit, Mission, Project, Quest, Task } from '@/types';
 import { eachDayOfInterval, isWithinInterval, startOfDay, toDayStamp, toValidDate } from '@/lib/temporal/date';
 
@@ -31,6 +32,8 @@ export interface TemporalSnapshot {
   projects: Project[];
   quests: Quest[];
   commitments?: Commitment[];
+  /** O que itens apagados já tinham pago (preservados.ts). */
+  preservados?: readonly Preservado[];
 }
 
 const toRoundedTaskScore = (task: Task): number => {
@@ -138,8 +141,21 @@ export const buildOwnTemporalCommitments = (
     .filter((item) => item != null) as TemporalCommitment[]);
 };
 
-export const buildTemporalEvents = (snapshot: Pick<TemporalSnapshot, 'tasks' | 'habits'>): TemporalEvent[] => {
+export const buildTemporalEvents = (snapshot: Pick<TemporalSnapshot, 'tasks' | 'habits' | 'preservados'>): TemporalEvent[] => {
   const events: TemporalEvent[] = [];
+  // Itens apagados: o que foi feito continua no calendário, uma linha por execução.
+  const apagados = new Map<string, TemporalEvent>();
+  snapshot.preservados?.forEach(({ evento, titulo }) => {
+    if (!evento || (evento.source !== 'cycle' && evento.source !== 'task')) return;
+    const occurredAt = toValidDate(evento.day ? completionDay({ dateKey: evento.day, completionDate: evento.occurredAt ?? evento.day }) : evento.occurredAt);
+    const dayStamp = toDayStamp(occurredAt);
+    if (!occurredAt || dayStamp == null) return;
+    const id = evento.id.split(':').slice(0, 2).join(':'), atual = apagados.get(id);
+    if (atual) { atual.score += Math.round(evento.xp); return; }
+    apagados.set(id, { id, sourceType: evento.source === 'task' ? 'task' : 'habit', sourceId: evento.subjectId ?? id,
+      title: titulo ?? 'Item apagado', occurredAt: startOfDay(occurredAt), dayStamp, score: Math.round(evento.xp) });
+  });
+  events.push(...apagados.values());
 
   snapshot.tasks.forEach((task) => {
     if (!task.isCompleted) return;
