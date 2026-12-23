@@ -87,6 +87,11 @@ test('Espelho: produto arquivado, apagado ou de interruptor desligado não apare
   assert.deepEqual(nomes(s), []);
   s().removerProduto(a.id);
   assert.ok(!s().listasItens.some(item => item.kind === 'item'), 'não sobra pedido de produto apagado');
+  s().addItensNaLista('mercado', 'leite');
+  s().porNaListaDeCompras(s().addProduto({ nome: 'Creme', tipo: 'hidratante' }).id, true);
+  s().marcarItemDaLista(achar(s, 'Creme').id, true);
+  s().apagarTudoDoEspelho();
+  assert.deepEqual(plain(s().listasItens.filter(item => item.kind === 'item').map(item => item.nome)), ['leite'], 'apagar tudo do Espelho leva os pedidos dele e só eles');
 });
 
 test('Botica: o pedido aponta para o item, a compra oferece o estoque e só soma se a pessoa disser quanto', () => {

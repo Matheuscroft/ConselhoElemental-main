@@ -334,11 +334,11 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
 
     /**
      * Tudo do módulo sai; os ciclos dele encerram (o histórico e os pontos ficam). Encargos e gastos do Cofre são de outros módulos.
-     * As fotos o aparelho apaga antes, pela pasta da conta.
+     * As fotos o aparelho apaga antes, pela pasta da conta. Os pedidos dos produtos dele nas Listas saem junto.
      */
     apagarTudoDoEspelho: () => {
       get().habits.filter(habit => habit.sourceModule === MODULO_DO_ESPELHO).forEach(encerrar);
-      set({ espelhoItens: [] });
+      set(state => ({ espelhoItens: [], listasItens: state.listasItens.filter(item => item.kind !== 'item' || item.origem?.modulo !== 'espelho') }));
     },
 
     /** Visita única (um corte para um casamento): um encargo comum, pela régua dos encargos. Não cria cuidado nem registro no Espelho. */
