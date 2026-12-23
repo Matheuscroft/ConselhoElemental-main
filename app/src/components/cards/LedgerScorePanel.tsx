@@ -12,8 +12,9 @@ export function LedgerScorePanel({ presentation }: { presentation?: 'default' | 
   const projects = useAppStore(state => state.projects);
   const executionLogs = useAppStore(state => state.executionLogs);
   const books = useAppStore(state => state.books);
+  const pontosPreservados = useAppStore(state => state.user.pontosPreservados);
   const customAreas = useAppStore(state => state.customAreas);
   const customSubareas = useAppStore(state => state.customSubareas);
-  return <ScoreHierarchyPanel presentation={presentation} tasks={tasks} habits={habits} quests={quests} projects={projects} executionLogs={executionLogs} books={books}
+  return <ScoreHierarchyPanel presentation={presentation} tasks={tasks} habits={habits} quests={quests} projects={projects} executionLogs={executionLogs} books={books} pontosPreservados={pontosPreservados}
     customAreas={customAreas} customSubareas={customSubareas} />;
 }

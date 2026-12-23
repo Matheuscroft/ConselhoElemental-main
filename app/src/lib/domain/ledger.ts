@@ -245,6 +245,16 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
   // Days closed (`day-close.ts`): Harmonia and the weekly and monthly milestones of each ciclo.
   events.push(...dayEvents(core));
 
+  // O que foi apagado continua valendo (preservados.ts); um evento que ainda existe não repete.
+  const guardados = list(record(core.user) ? core.user.pontosPreservados : undefined).filter(item => record(item.evento));
+  if (guardados.length) {
+    const vivos = new Set(events.map(event => event.id));
+    for (const item of guardados) {
+      const event = item.evento as unknown as LedgerEvent;
+      if (!vivos.has(event.id)) { vivos.add(event.id); events.push(event); }
+    }
+  }
+
   return events;
 }
 

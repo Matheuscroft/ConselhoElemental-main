@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /** Passos dos encargos (itens filhos), sua conclusão e a soma da árvore. */
 import { withTaskXpUpdate } from '@/lib/task-rewards';
 import type { Task, Action, TaskItem, SemanticType } from '@/types';
@@ -166,7 +167,7 @@ export const createTaskStepsSlice = (set: StoreSet, get: StoreGet) => ({
             }));
         };
         
-        set((state) => ({
+        apagandoSemPerder(set, itemId, (state) => ({
           tasks: state.tasks.map((task) =>
             task.id === taskId
               ? {

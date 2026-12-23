@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /** Ciclos (hábitos): criar, concluir, contadores do dia e ordem. Os subciclos ficam em `habit-children`. */
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import { dailyDateKey, validateDailyTracking } from '@/lib/cycles/daily-tracking';
@@ -118,7 +119,7 @@ export const createHabitsSlice = (set: StoreSet, get: StoreGet) => ({
       },
       
       deleteHabit: (habitId) => {
-        set((state) => {
+        apagandoSemPerder(set, habitId, (state) => {
           const rootHabit = state.habits.find((habit) => habit.id === habitId);
           if (!rootHabit) return state;
 

@@ -6,6 +6,7 @@ import type { Area, ElementId, ExecutionLog, Habit, Project, Quest, Task } from 
 import { AREAS, ELEMENTS } from '@/constants';
 
 import type { Livro } from '@/lib/leitura/livros';
+import type { Preservado } from '@/lib/domain/preservados';
 
 interface ScoreHierarchyPanelProps {
   presentation?: 'default' | 'showcase' | 'explorer';
@@ -16,6 +17,8 @@ interface ScoreHierarchyPanelProps {
   projects?: Project[];
   executionLogs?: ExecutionLog[];
   books?: Livro[];
+  /** O que itens apagados já tinham pago (preservados.ts). */
+  pontosPreservados?: Preservado[];
   customAreas?: Area[];
   customSubareas?: Record<string, Area[]>;
 }
@@ -35,6 +38,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
   projects = [],
   executionLogs = [],
   books = SEM_LIVROS,
+  pontosPreservados,
   customAreas = [],
   customSubareas = {},
   presentation = 'default',
@@ -62,7 +66,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
   // Pontos elementais are the ledger's XP (Matheus, 01/12/2026): per element with every bonus; per area and
   // subarea only what was executed there (the elemental bonuses belong to no area).
   const scoreData = useMemo(() => {
-    const events = collectLedger({ core: { tasks, habits, quests, projects, executionLogs, books } as unknown as Record<string, unknown> });
+    const events = collectLedger({ core: { tasks, habits, quests, projects, executionLogs, books, user: { pontosPreservados } } as unknown as Record<string, unknown> });
     const totals = xpByElement(events);
     const areaScores = new Map<string, number>();
     const subareaScores = new Map<string, number>();
@@ -78,7 +82,7 @@ export const ScoreHierarchyPanel: React.FC<ScoreHierarchyPanelProps> = ({
       areaScoresById: areaScores,
       subareaScoresById: subareaScores,
     };
-  }, [tasks, habits, quests, projects, executionLogs, books]);
+  }, [tasks, habits, quests, projects, executionLogs, books, pontosPreservados]);
 
   const elementScores = scoreData.elementScores;
   const areaScoresById = scoreData.areaScoresById;
