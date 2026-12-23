@@ -10,6 +10,7 @@ import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/t
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
 import { SENTIDOS } from '@/lib/listas/emprestados';
+import { idDoItemPronto, itensDoModelo, modelosDeMala } from '@/lib/listas/mala';
 import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
@@ -87,6 +88,11 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     const preco = entrada.preco ?? undefined;
     if (preco !== undefined && !(Number.isInteger(preco) && preco > 0 && preco <= LIMITES.preco)) throw new Error('Informe um preço válido.');
     return { nome, querer: entrada.querer, link: link ?? undefined, preco, nota: texto(entrada.nota, LIMITES.nota) };
+  };
+  const modeloDeMala = (id: string) => {
+    const modelo = modelosDeMala(get().listasItens).find(outro => outro.id === id);
+    if (!modelo) throw new Error('Modelo não encontrado.');
+    return modelo;
   };
   const emprestado = (id: string) => achar<Emprestado>(id, 'emprestado', 'Emprestado não encontrado.');
   const validarEmprestado = (entrada: EntradaDeEmprestado) => {
@@ -297,6 +303,39 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     },
     reabrirDesejoDaLista: (id: string) => { trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: undefined })); },
     removerDesejoDaLista: (id: string) => { achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'); tirar(outro => outro.id === id); },
+
+    // ── mala de viagem (fase 3): nada paga ────────────────────────────────────────────────────────
+    /** "Fazer a mala": uma cópia do modelo, que não muda. Sem nome, a viagem leva o do modelo. */
+    fazerMala: (modeloId: string, titulo?: string): Lista => {
+      const modelo = modeloDeMala(modeloId), mala: Lista = { id: crypto.randomUUID(), kind: 'lista', tipo: 'mala', titulo: texto(titulo, LIMITES.titulo) ?? modelo.titulo, cadastro: hoje() };
+      guardar(mala, ...itensDoModelo(get().listasItens, modeloId).map(item => limpo<ItemDeLista>({ id: crypto.randomUUID(), kind: 'item', paiId: mala.id, ...item, cadastro: hoje() })));
+      return mala;
+    },
+    /** Grava o modelo pronto na primeira vez que a pessoa vai mexer nele. Tirar a lista dele traz o original de volta. */
+    ajustarModeloDeMala: (modeloId: string): Lista => {
+      const { titulo, gravado } = modeloDeMala(modeloId);
+      if (gravado) return achar<Lista>(modeloId, 'lista', 'Modelo não encontrado.');
+      const modelo: Lista = { id: modeloId, kind: 'lista', tipo: 'mala', titulo, modelo: true, cadastro: hoje() };
+      guardar(modelo, ...itensDoModelo(get().listasItens, modeloId).map(item => limpo<ItemDeLista>({ id: idDoItemPronto(modeloId, item.nome), kind: 'item', paiId: modeloId, ...item, cadastro: hoje() })));
+      return modelo;
+    },
+    criarModeloDeMala: (nome: string): Lista => {
+      const titulo = texto(nome, LIMITES.titulo);
+      if (!titulo) throw new Error('Dê um nome ao modelo.');
+      const modelo: Lista = { id: crypto.randomUUID(), kind: 'lista', tipo: 'mala', titulo, modelo: true, cadastro: hoje() };
+      guardar(modelo);
+      return modelo;
+    },
+    /** Na volta, a mesma lista desmarcada, só com o que foi. Voltar para a ida traz tudo, com o que foi marcado. */
+    virarMala: (id: string, volta: boolean) => {
+      const mala = achar<Lista>(id, 'lista', 'Mala não encontrada.');
+      if (mala.tipo !== 'mala' || mala.modelo) throw new Error('Esta lista não é a mala de uma viagem.');
+      if (!!mala.volta === volta) return;
+      if (volta && !itensDaLista(get().listasItens, id).some(outro => outro.marcado)) throw new Error('Marque o que foi na mala.');
+      set(state => ({ listasItens: state.listasItens.map((outro): RegistroDasListas => outro.id === id ? limpo<Lista>({ ...mala, volta: volta || undefined })
+        : outro.kind !== 'item' || outro.paiId !== id ? outro
+          : limpo<ItemDeLista>({ ...outro, marcado: volta || outro.ficou ? undefined : true, ficou: volta && !outro.marcado ? true : undefined })) }));
+    },
 
     // ── emprestados (fase 3): só registro, nada paga ──────────────────────────────────────────────
     addEmprestado: (entrada: EntradaDeEmprestado): Emprestado => {

@@ -528,6 +528,10 @@ export interface AppState {
   encerrarDesejoDaLista: (id: string, como: import('@/lib/listas/tipos').SaidaDoDesejo) => void;
   reabrirDesejoDaLista: (id: string) => void;
   removerDesejoDaLista: (id: string) => void;
+  fazerMala: (modeloId: string, titulo?: string) => import('@/lib/listas/tipos').Lista;
+  ajustarModeloDeMala: (modeloId: string) => import('@/lib/listas/tipos').Lista;
+  criarModeloDeMala: (titulo: string) => import('@/lib/listas/tipos').Lista;
+  virarMala: (id: string, volta: boolean) => void;
   addEmprestado: (entrada: import('./listas').EntradaDeEmprestado) => import('@/lib/listas/tipos').Emprestado;
   updateEmprestado: (id: string, entrada: import('./listas').EntradaDeEmprestado) => void;
   marcarDevolvido: (id: string, devolvido: boolean) => void;
