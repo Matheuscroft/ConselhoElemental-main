@@ -3,6 +3,8 @@
  * "Noite" é o período principal de sono, em qualquer horário, e pertence ao dia em que a pessoa acorda. O cochilo não soma.
  * A meta se adapta à pessoa, mas nunca fica abaixo da recomendação para a idade. Dado de saúde: nada aqui diagnostica.
  */
+import type { DadosDoSonho } from './sonhos';
+
 export const AREA_SONO = 'area-sono';
 export const SUBAREA_ROTINA_DE_SONO = 'sub-sono-rotina';
 /** A base do ciclo comum (+5 de Terra), sem a régua de tempo. */
@@ -14,13 +16,15 @@ export const NOITES_PARA_APOIO = 14;
 export const LIMITES = { nota: 1000, latencia: 600, despertares: 50, noiteMinutos: 18 * 60, cochiloMinutos: 8 * 60 } as const;
 
 export type TipoDeSono = 'noite' | 'cochilo';
+/** O que `sleepEntries` guarda: a noite, o cochilo e o sonho (fase 2, `sonhos.ts`). */
+export type TipoDeRegistro = TipoDeSono | 'sonho';
 export type OrigemDoSono = 'manual' | 'samsung_export';
 export const QUALIDADES: ReadonlyArray<string> = ['Muito ruim', 'Ruim', 'Regular', 'Boa', 'Muito boa'];
 
 /** Um registro, como fica guardado (e como vai para a tabela `sleep_entries`). */
 export interface RegistroDeSono {
   id: string;
-  tipo: TipoDeSono;
+  tipo: TipoDeRegistro;
   /** O dia local em que a pessoa acordou, `YYYY-MM-DD`. */
   dia: string;
   inicio: string;
@@ -38,6 +42,8 @@ export interface RegistroDeSono {
   /** Minutos por fase, só com pulseira (fase 2). */
   fases: { profundo: number; leve: number; rem: number; acordado: number } | null;
   nota?: string;
+  /** Só no registro de sonho: o texto, as etiquetas e os selos. Os campos de sono ficam vazios. */
+  sonho?: DadosDoSonho;
 }
 
 export interface EntradaDeSono {

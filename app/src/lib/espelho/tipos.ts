@@ -102,7 +102,9 @@ export interface Look { id: string; kind: 'look'; nome: string; pecaIds: string[
 /** O que vesti num dia (um registro por dia), com o rolê do Laços se a pessoa ligar. */
 export interface Uso { id: string; kind: 'uso'; dia: string; pecaIds: string[]; ocasiao?: string; momentoId?: string; nota?: string }
 export interface Desejo { id: string; kind: 'desejo'; nome: string; categoria: string; link?: string; /** Centavos. */ preco?: number; cadastro: string }
-export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto | Peca | Look | Uso | Desejo;
+/** Uma foto de progresso (fase 5): o dia, o que mostra e o arquivo no espaço privado. Sem nota e sem legenda. */
+export interface FotoDeProgresso { id: string; kind: 'progresso'; assunto: string; dia: string; foto: string; /** Instante do registro, para ordenar no mesmo dia. */ criada: string }
+export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto | Peca | Look | Uso | Desejo | FotoDeProgresso;
 export const produtosDe = (itens: readonly ItemDoEspelho[]): Produto[] => itens.filter((item): item is Produto => item.kind === 'produto');
 export const servicosDe = (itens: readonly ItemDoEspelho[], manutencaoId?: string): Servico[] =>
   itens.filter((item): item is Servico => item.kind === 'servico' && (manutencaoId === undefined || item.manutencaoId === manutencaoId))

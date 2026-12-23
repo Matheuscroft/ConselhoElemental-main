@@ -39,7 +39,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'ciclos', label: 'Ciclos', path: '/ciclos', group: 'Tempo e ciclos', icon: Flame, description: 'Hábitos que se repetem', sidebar: true, mobile: 'more' },
   { id: 'hidratacao', label: 'Hidratação', path: '/hidratacao', group: 'Tempo e ciclos', icon: GlassWater, description: 'Água do dia e sua meta', mobile: 'more' },
   { id: 'mare', label: 'Maré', path: '/mare', group: 'Domínios', icon: Waves, description: 'Humor e emoções', mobile: 'more' },
-  { id: 'repouso', label: 'Repouso', path: '/repouso', group: 'Domínios', icon: BedDouble, description: 'Sono e descanso', mobile: 'more' },
+  { id: 'repouso', label: 'Repouso', path: '/repouso', group: 'Domínios', icon: BedDouble, description: 'Sono, descanso e sonhos', mobile: 'more' },
   { id: 'caldeirao', label: 'Caldeirão', path: '/caldeirao', group: 'Domínios', icon: CookingPot, description: 'Alimentação e metas', mobile: 'more' },
   { id: 'oficio', label: 'Ofício', path: '/oficio', group: 'Domínios', icon: Briefcase, description: 'Trabalho, jornada e turnos', mobile: 'more' },
   { id: 'cofre', label: 'Cofre', path: '/cofre', group: 'Domínios', icon: Vault, description: 'Contas, dívidas e quanto sobra', mobile: 'more' },

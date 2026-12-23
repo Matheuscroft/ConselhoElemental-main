@@ -111,7 +111,7 @@ export function estadoDaMarca(habit: Habit, concluido: (habit: Habit) => boolean
   return algumSubitemFeito(habit.childHabits, concluido) ? 'parcial' : 'vazio';
 }
 
-const ORIGEM: Record<string, ModeloDoCartao['origem']> = { modulo_hidratacao: 'hidratacao', modulo_botica: 'botica', modulo_treino: 'treino', modulo_mare: 'mare', modulo_sono: 'repouso', modulo_alimentacao: 'caldeirao' };
+const ORIGEM: Record<string, ModeloDoCartao['origem']> = { modulo_hidratacao: 'hidratacao', modulo_botica: 'botica', modulo_treino: 'treino', modulo_mare: 'mare', modulo_sono: 'repouso', modulo_sonhos: 'repouso', modulo_alimentacao: 'caldeirao' };
 
 function contadorDo(habit: Habit, data: Date, origem: ModeloDoCartao['origem']): ContadorDoCartao | null {
   const config = habit.dailyTracking;

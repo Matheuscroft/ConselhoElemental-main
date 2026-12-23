@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 4 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos e sync_espelho_guarda_roupa aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -252,6 +252,16 @@ O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas lig
 - **Costureira, lavanderia, sapateiro:** encargo comum com data e o nome da peça, um aberto por peça. Paga como qualquer encargo.
 - **Desejos:** nome, categoria, link e preço. "Comprei" vira peça; não paga e não vai ao Cofre.
 - **Fica para depois:** a peça viva (visual com Fábio).
+
+## Fase 5, como foi construída (22/12/2026)
+
+As fotos de progresso, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
+
+- **Mesma tabela:** `kind` passa a aceitar `progresso` (migração `sync_espelho_progresso`). Os arquivos usam o balde privado `espelho`, então excluir a conta já apaga tudo.
+- **Assuntos:** rosto (sempre), cabelo, barba e pele, cada um atrás do seu interruptor, com o lembrete de luz e ângulo.
+- **Moldura guiada:** câmera dentro do app com o contorno do assunto e, se quiser, a foto anterior por cima, bem clara. Sem câmera, escolhe-se uma foto do aparelho. A foto só é enviada no "Guardar".
+- **Lado a lado:** duas datas à escolha, no mesmo quadro 3:4. Sem nota e sem legenda.
+- **Privacidade:** não aparecem no Santuário nem em recado; dá para apagar uma ou todas. Só com conta.
 
 ## Fases
 
