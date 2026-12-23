@@ -1,7 +1,7 @@
 ---
 title: "ADR-027: Boca na Enfermaria (mapa dos dentes)"
 date: "2026-12-20"
-status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL. Fase 2 (aparelho e planos) construída em 23/12/2026, também sem SQL"
+status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL. Fase 2 (aparelho e planos) publicada em 23/12/2026, também sem SQL"
 ---
 
 # ADR-027: Boca na Enfermaria (mapa dos dentes)
