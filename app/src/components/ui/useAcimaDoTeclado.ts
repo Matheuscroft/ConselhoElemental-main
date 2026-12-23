@@ -12,7 +12,8 @@ export function useAcimaDoTeclado(): CSSProperties | undefined {
   useEffect(() => {
     const visivel = window.visualViewport;
     if (!visivel) return;
-    const cheia = { altura: visivel.height, largura: visivel.width };
+    // A folha pode nascer com o teclado já aberto: a tela inteira é a da janela, não a que está à vista.
+    const cheia = { altura: Math.max(visivel.height, window.innerHeight), largura: visivel.width };
     const medir = () => {
       // Virar o aparelho muda a tela toda: a medida cheia recomeça.
       if (visivel.width !== cheia.largura) { cheia.largura = visivel.width; cheia.altura = visivel.height; }
@@ -21,7 +22,8 @@ export function useAcimaDoTeclado(): CSSProperties | undefined {
       setArea(antes => !aberto ? null : antes?.fim === fim && antes.altura === visivel.height ? antes : { fim, altura: visivel.height });
     };
     visivel.addEventListener('resize', medir); visivel.addEventListener('scroll', medir);
-    return () => { visivel.removeEventListener('resize', medir); visivel.removeEventListener('scroll', medir); };
+    const quadro = requestAnimationFrame(medir);
+    return () => { cancelAnimationFrame(quadro); visivel.removeEventListener('resize', medir); visivel.removeEventListener('scroll', medir); };
   }, []);
   return area ? { top: area.fim, bottom: 'auto', translate: '0 -100%', maxHeight: area.altura * .97, transition: 'none' } : undefined;
 }

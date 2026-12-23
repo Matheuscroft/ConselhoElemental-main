@@ -17,6 +17,8 @@ export interface ParaVencer {
 /** A tela onde cada item mora. O alimento abre já na ficha dele. */
 export const ROTA_DE_ORIGEM: Record<ItemAVencer['modulo'], string> = { caldeirao: '/caldeirao?ver=em-casa', espelho: '/espelho?aba=prateleira', botica: '/botica?aba=meus' };
 export const rotaDoItem = ({ modulo, id }: Pick<ItemAVencer, 'modulo' | 'id'>) => modulo === 'caldeirao' ? `${ROTA_DE_ORIGEM.caldeirao}&item=${encodeURIComponent(id)}` : ROTA_DE_ORIGEM[modulo];
+/** Vai junto no caminho para o Caldeirão, que então mostra como voltar para cá. */
+export const DO_PARA_VENCER = { doParaVencer: true } as const;
 /** Anotar um alimento novo, direto na folha. */
 export const ROTA_PARA_ANOTAR = `${ROTA_DE_ORIGEM.caldeirao}&item=novo`;
 
@@ -40,9 +42,10 @@ export function paraVencer(fontes: Pick<FontesDasListas, 'espelhoItens' | 'botic
   };
 }
 
-/** Quantas etiquetas o varal mostra, e quantas delas podem ser do que já passou da data: o que ainda dá para usar vem à vista. */
-export const NO_VARAL = 8, VENCIDOS_NO_VARAL = 2;
-/** Do mais urgente ao mais distante, com os que venceram há menos tempo na frente. Recebe a lista já em ordem de data. */
+/** Quantas etiquetas o varal mostra. */
+export const NO_VARAL = 8;
+/** Do mais urgente ao mais distante. Do que já passou da data entra só o mais recente, para o que ainda dá para usar ficar à vista. Recebe a lista já em ordem de data. */
 export function noVaral(itens: readonly ItemAVencer[], hoje: string): ItemAVencer[] {
-  return [...itens.filter(item => item.dia < hoje).slice(-VENCIDOS_NO_VARAL), ...itens.filter(item => item.dia >= hoje)].slice(0, NO_VARAL);
+  const passaram = itens.filter(item => item.dia < hoje), porVir = itens.filter(item => item.dia >= hoje);
+  return porVir.length ? [...passaram.slice(-1), ...porVir].slice(0, NO_VARAL) : passaram.slice(-NO_VARAL);
 }

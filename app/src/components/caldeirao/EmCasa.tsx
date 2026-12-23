@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CalendarClock, Check, ChevronDown, Minus, PackageOpen, PencilLine, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, ChevronDown, Minus, PackageOpen, PencilLine, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
 import { numero, tentar } from '@/components/liceu/comum';
 import { Folha } from '@/components/listas/pecas';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, prazoComData, prazoFalado, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
+import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, prazoComData, prazoFalado, prazoNaEtiqueta, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
 import { linhasCurtas, maiuscula, porOndeComecar, prateleiras, quantoTem, receitaParaUsar, receitasCom } from '@/lib/alimentacao/prateleira';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { chaveDoNome } from '@/lib/listas/corredores';
@@ -56,8 +57,9 @@ export function AvisoDaCasa() {
 const visitasAbertas = new Set<string>();
 
 /** Em casa (ADR-011): o que a pessoa quer usar antes de vencer. Só mostra a data; não diz se ainda dá para comer. */
-export function EmCasa({ irAte, pedido, visita = '' }: { /** Veio do recado do Santuário: a página desce até aqui. */ irAte?: boolean; /** O alimento a abrir, ou "novo" para anotar. */ pedido?: string | null; visita?: string }) {
+export function EmCasa({ irAte, pedido, visita = '', doParaVencer }: { /** Veio da aba "Para vencer": mostra como voltar para lá. */ doParaVencer?: boolean; /** Veio do recado do Santuário: a página desce até aqui. */ irAte?: boolean; /** O alimento a abrir, ou "novo" para anotar. */ pedido?: string | null; visita?: string }) {
   const id = useId(), secao = useRef<HTMLElement>(null), parado = useMotionPreference(), itens = useAppStore(state => state.alimentosEmCasa), despensa = useAppStore(state => state.pantryFoods), hoje = dailyDateKey(new Date());
+  const voltar = useNavigate();
   const [chegou] = useState(() => pedido && !visitasAbertas.has(visita) ? pedido : null);
   const [aberta, setAberta] = useState<{ titulo: string; ids: string[] } | null>(() => chegou && itens.some(item => item.id === chegou) ? { titulo: '', ids: [chegou] } : null), [anotando, setAnotando] = useState<string | null>(chegou === 'novo' ? '' : null), [tudo, setTudo] = useState(false), [saindo, setSaindo] = useState<AlimentoEmCasa | null>(null);
   useEffect(() => { if (irAte) secao.current?.scrollIntoView({ block: 'start' }); }, [irAte]);
@@ -76,6 +78,7 @@ export function EmCasa({ irAte, pedido, visita = '' }: { /** Veio do recado do S
   const linha = (item: AlimentoEmCasa) => <LinhaDaCasa key={item.id} item={item} hoje={hoje} aoTirar={tirar} aoAbrir={() => setAberta({ titulo: item.nome, ids: [item.id] })} />;
 
   return <section ref={secao} id={ONDE_FICA} className="ds-moldura casa" aria-labelledby={`${id}-casa`}>
+    {doParaVencer && <button type="button" className="ds-elo casa-volta" onClick={() => voltar(-1)}><ArrowLeft size={16} aria-hidden="true" />Para vencer</button>}
     <h2 id={`${id}-casa`} className="ds-titulo-ornado" tabIndex={-1}>Em casa</h2>
     {itens.length || saindo ? <>
       <p className="casa-frase">{frase || 'O armário ficou vazio.'}{tambem && <small data-passou="">{tambem}</small>}{ideia && <small>{primeiros?.length === 1 && primeiros[0].nome === ideia.alimento ? 'Vai' : `${ideia.alimento} vai`} na sua receita {ideia.receita}.</small>}</p>
@@ -103,8 +106,10 @@ function seguirNaLista(evento: MouseEvent<HTMLButtonElement>) {
 /** A linha: tocar no nome abre as opções, "Usei" resolve na hora. Do que passou da data, jogar fora também fica à mão. */
 function LinhaDaCasa({ item, hoje, aoTirar, aoAbrir }: { item: AlimentoEmCasa; hoje: string; aoTirar: Tirar; aoAbrir: () => void }) {
   const partes = saoEmbalagens(item), ditos = detalhes(item, hoje), passou = venceEm(item) < hoje;
-  return <li>
-    <button type="button" className="cald-comida" aria-label={`${item.nome}, ${ditos.join(', ')}. Ver opções`} onClick={aoAbrir}><FiguraDaComida nome={item.nome} /><span><strong>{item.nome}</strong><small>{ditos.map((dito, i) => <span key={dito}>{i < ditos.length - 1 ? `${dito} ·` : dito}</span>)}</small></span></button>
+  // O título do grupo já diz que passou da data: aqui basta há quanto tempo.
+  const curtos = [passou ? prazoNaEtiqueta(venceEm(item), hoje) : maiuscula(ditos[0]), ...ditos.slice(1)];
+  return <li data-passou={passou ? '' : undefined}>
+    <button type="button" className="cald-comida" aria-label={`${item.nome}, ${ditos.join(', ')}. Ver opções`} onClick={aoAbrir}><FiguraDaComida nome={item.nome} /><span><strong>{item.nome}</strong><small>{curtos.map(dito => <span key={dito}>{dito}</span>)}</small></span></button>
     {passou && <button type="button" className="casa-fora" aria-label={`Joguei fora: ${[item.nome, quantoTem(item)].filter(Boolean).join(', ')}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, false); }}><Trash2 size={18} aria-hidden="true" /></button>}
     <button type="button" className="casa-usei" aria-label={`${partes ? 'Usei 1' : 'Usei'}: ${item.nome}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, true, partes ? 1 : undefined); }}><Check size={16} aria-hidden="true" />{partes ? 'Usei 1' : 'Usei'}</button>
   </li>;

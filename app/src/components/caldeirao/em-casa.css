@@ -93,11 +93,19 @@
 .casa ul > li { display: flex; align-items: center; gap: 8px; min-block-size: 64px; padding-block: 4px; box-sizing: border-box; border-block-start: 1px solid var(--ds-fio); }
 .casa ul > li:first-child { border-block-start: 0; }
 .casa .cald-comida .li-retrato { --li: 44px; }
-.casa .cald-comida small { display: flex; flex-wrap: wrap; column-gap: .35em; margin-block-start: 2px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+/* O ponto que separa fica antes de cada parte; no começo da linha ele cai na faixa recortada e não aparece. */
+.casa .cald-comida small { display: flex; flex-wrap: wrap; margin-inline-start: -14px; clip-path: inset(0 0 0 14px); margin-block-start: 2px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.casa .cald-comida small > span { position: relative; padding-inline-start: 14px; }
+.casa .cald-comida small > span::before { content: '·'; position: absolute; inset-inline-start: 5px; }
 .casa [data-grupo='semana'] .cald-comida small { color: rgb(var(--el-gold)); }
 .casa-usei { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 84px; min-block-size: 44px; padding: 0 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 999px; background: rgb(var(--el-gold) / .07); color: rgb(var(--el-gold)); font: inherit; font-size: var(--ds-text-small); font-weight: 600; white-space: nowrap; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
 .casa-usei:active, .casa-fora:active { scale: .94; }
 .casa-fora { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid rgb(var(--el-gold) / .22); border-radius: 50%; background: none; color: rgb(var(--el-muted)); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
+
+/* Com dois botões na linha, o "Usei" fica mais estreito para o nome caber. */
+[data-passou] > .casa-usei { min-inline-size: 72px; }
+@media (max-width: 350px) { [data-passou] > .casa-usei { min-inline-size: 56px; } [data-passou] > .casa-usei > svg { display: none; } }
+.casa-volta { justify-self: start; min-block-size: 44px; margin-block-end: -8px; }
 
 /* A folha de um alimento. */
 .casa-ficha { display: grid; justify-items: center; gap: 8px; }

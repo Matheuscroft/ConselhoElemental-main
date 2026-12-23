@@ -36,7 +36,7 @@ const rotuloDoDia = (chave: string, hoje: string) => chave === hoje ? 'Hoje' : d
 /** O módulo Alimentação (ADR-011): o diário por refeição, a meta, a despensa e as medidas. */
 export function Caldeirao() {
   const id = useId();
-  const [params, setParams] = useSearchParams(), { key: visita } = useLocation();
+  const [params, setParams] = useSearchParams(), { key: visita, state: caminho } = useLocation();
   const habits = useAppStore(state => state.habits), despensa = useAppStore(state => state.pantryFoods);
   const { lancamentos, refeicoes, resultado, metaAtual, metaPara } = useCaldeirao();
   const agora = new Date(), hoje = chaveDoDia(agora);
@@ -163,7 +163,7 @@ export function Caldeirao() {
       </section>
 
       {/* `?ver=em-casa` vem do recado do Santuário; `&item=`, da aba "Para vencer" das Listas. */}
-      <EmCasa irAte={params.get('ver') === 'em-casa'} pedido={params.get('item')} visita={visita} />
+      <EmCasa irAte={params.get('ver') === 'em-casa'} pedido={params.get('item')} visita={visita} doParaVencer={Boolean((caminho as { doParaVencer?: boolean } | null)?.doParaVencer)} />
       <Despensa />
 
       <section className="ds-moldura" aria-labelledby={`${id}-semana`}>

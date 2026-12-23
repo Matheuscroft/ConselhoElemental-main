@@ -43,10 +43,11 @@ test('cada item leva para a tela onde mora', () => {
   assert.equal(lib.rotaDoItem({ modulo: 'espelho', id: 'x' }), '/espelho?aba=prateleira');
 });
 
-test('o varal vai do mais urgente ao mais distante, com só os dois vencidos mais recentes e no máximo oito etiquetas', () => {
+test('o varal vai do mais urgente ao mais distante, com só o vencido mais recente e no máximo oito etiquetas', () => {
   const item = dia => ({ id: dia, modulo: 'caldeirao', nome: dia, dia, aberto: false });
   const passados = ['2026-12-01', '2026-12-20', '2026-12-22'].map(item), futuros = Array.from({ length: 9 }, (_, i) => item(`2027-01-0${i + 1}`));
-  assert.deepEqual(lib.noVaral([...passados, item(HOJE)], HOJE).map(i => i.dia), ['2026-12-20', '2026-12-22', HOJE]);
+  assert.deepEqual(lib.noVaral([...passados, item(HOJE)], HOJE).map(i => i.dia), ['2026-12-22', HOJE]);
+  assert.deepEqual(lib.noVaral(passados, HOJE), passados, 'só vencidos: aparecem todos');
   assert.equal(lib.noVaral([...passados, ...futuros], HOJE).length, 8);
   assert.deepEqual(lib.noVaral([], HOJE), []);
 });

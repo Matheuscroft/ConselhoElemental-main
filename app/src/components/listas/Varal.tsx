@@ -1,11 +1,11 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useChegadaGrimorio } from '@/components/grimorio/useChegadaGrimorio';
 import { useNaTela } from '@/components/ui/useNaTela';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { prazoNaEtiqueta } from '@/lib/alimentacao/em-casa';
-import { ROTA_PARA_ANOTAR, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
+import { DO_PARA_VENCER, ROTA_PARA_ANOTAR, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
 import type { Retrato as Figura } from '@/lib/listas/retratos';
 import { Retrato } from './Retrato';
 
@@ -39,12 +39,22 @@ export function Varal({ itens, hoje, figura, aoSair }: { itens: readonly ItemAVe
     lista.addEventListener('scroll', acordar, { passive: true });
     return () => { lista.removeEventListener('scroll', acordar); cancelAnimationFrame(quadro); };
   }, [parado]);
+  // No computador não há dedo: o mouse puxa o varal, e puxar não conta como tocar na etiqueta.
+  const puxao = useRef<{ x: number; de: number; andou: boolean } | null>(null);
+  const pegar = (evento: PointerEvent<HTMLUListElement>) => { puxao.current = evento.pointerType === 'mouse' && evento.button === 0 ? { x: evento.clientX, de: evento.currentTarget.scrollLeft, andou: false } : null; };
+  const puxar = (evento: PointerEvent<HTMLUListElement>) => {
+    const p = puxao.current, lista = evento.currentTarget;
+    if (!p || !(evento.buttons & 1)) return;
+    if (!p.andou && Math.abs(evento.clientX - p.x) > 6) { p.andou = true; lista.dataset.puxando = ''; lista.setPointerCapture(evento.pointerId); }
+    if (p.andou) lista.scrollLeft = p.de - (evento.clientX - p.x);
+  };
+  const largar = (evento: PointerEvent<HTMLUListElement>) => { delete evento.currentTarget.dataset.puxando; };
   return <div ref={palco} className="li-varal" data-chegou={chegou ? '' : undefined} data-fora={naTela ? undefined : ''} aria-hidden="true">
     <span className="li-varal-lume" />
-    <ul ref={trilho}>
+    <ul ref={trilho} onPointerDown={pegar} onPointerMove={puxar} onPointerUp={largar} onPointerCancel={largar} onClickCapture={evento => { if (puxao.current?.andou) { evento.preventDefault(); evento.stopPropagation(); } puxao.current = null; }}>
       {itens.map((item, i) => <li key={`${item.modulo}:${item.id}`} style={{ '--i': itens.length - i } as CSSProperties} data-quando={item.dia < hoje ? 'passou' : item.dia === hoje ? 'hoje' : undefined}>
-        <Link to={rotaDoItem(item)} tabIndex={-1} draggable={false} onClick={aoSair}><Retrato qual={figura(item)} /><strong><span>{item.nome}</span></strong><b>{prazoNaEtiqueta(item.dia, hoje)}</b></Link></li>)}
-      <li style={{ '--i': 0 } as CSSProperties} data-nova=""><Link to={ROTA_PARA_ANOTAR} tabIndex={-1} draggable={false} onClick={aoSair}><Plus /><strong><span>Anotar</span></strong></Link></li>
+        <Link to={rotaDoItem(item)} state={DO_PARA_VENCER} tabIndex={-1} draggable={false} onClick={aoSair}><Retrato qual={figura(item)} /><strong data-longo={/\S{11}/.test(item.nome) ? '' : undefined}><span>{item.nome}</span></strong><b>{prazoNaEtiqueta(item.dia, hoje)}</b></Link></li>)}
+      <li style={{ '--i': 0 } as CSSProperties} data-nova=""><Link to={ROTA_PARA_ANOTAR} state={DO_PARA_VENCER} tabIndex={-1} draggable={false} onClick={aoSair}><Plus /><strong><span>Anotar</span></strong></Link></li>
     </ul>
   </div>;
 }

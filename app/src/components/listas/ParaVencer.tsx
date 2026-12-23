@@ -7,7 +7,7 @@ import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { seloDaOrigem } from '@/lib/listas/origens';
 import { retratoDoItem } from '@/lib/listas/retratos';
-import { ROTA_PARA_ANOTAR, noVaral, paraVencer, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
+import { DO_PARA_VENCER, ROTA_PARA_ANOTAR, noVaral, paraVencer, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
 import { useAppStore } from '@/stores/appStore';
 import { useFontesDasListas } from './fontes';
 import { Retrato } from './Retrato';
@@ -29,7 +29,7 @@ export function ParaVencer() {
   const itens = faixas.flatMap(faixa => faixa.itens), { frase, tambem } = fraseDosPrazos(itens, hoje, 'itens');
   const curtas = faixas.map(faixa => ({ ...faixa, itens: faixa.id === 'semana' ? faixa.itens : faixa.itens.slice(0, CURTA) })), escondidos = itens.length - curtas.reduce((soma, faixa) => soma + faixa.itens.length, 0);
   const trocar = () => { if (tudo) listasInteiras.delete(key); else listasInteiras.add(key); setTudo(!tudo); };
-  const linhas = (deles: readonly ItemAVencer[]) => <ul>{deles.map(item => <li key={`${item.modulo}:${item.id}`}><Link to={rotaDoItem(item)} onClick={aoSair}>
+  const linhas = (deles: readonly ItemAVencer[]) => <ul>{deles.map(item => <li key={`${item.modulo}:${item.id}`}><Link to={rotaDoItem(item)} state={DO_PARA_VENCER} onClick={aoSair}>
     <Retrato qual={figura(item)} />
     <span><strong>{item.nome}</strong><small><b>{maiuscula(prazoFalado(item.dia, hoje))}</b>{item.modulo === 'espelho' ? ` · ${seloDaOrigem(fontes, { origem: { modulo: item.modulo, id: item.id } })}` : item.aberto ? ' · aberto' : ''}</small></span>
     <ChevronRight size={18} aria-hidden="true" />
@@ -41,7 +41,7 @@ export function ParaVencer() {
       <p className="li-vencer-frase">{frase || 'Nada pendurado ainda.'}{tambem && <small>{tambem}</small>}{!itens.length && <small>Anote até quando um alimento vale e ele aparece aqui, na ordem do que vence primeiro.</small>}</p>
       {(escondidos > 1 && !tudo ? curtas : faixas).map(faixa => <section key={faixa.id} data-faixa={faixa.id} aria-labelledby={`listas-vencer-${faixa.id}`}><h3 id={`listas-vencer-${faixa.id}`}>{faixa.nome}</h3>{linhas(faixa.itens)}</section>)}
       {escondidos > 1 && <button type="button" className="ds-elo li-vencer-todos" aria-expanded={tudo} onClick={trocar}>{tudo ? 'Mostrar menos' : `Ver todos os ${itens.length}`}</button>}
-      <Link className="ds-botao" data-tipo={itens.length ? 'secundario' : 'primario'} to={ROTA_PARA_ANOTAR} onClick={aoSair}><Plus size={18} aria-hidden="true" />Anotar alimento</Link>
+      <Link className="ds-botao" data-tipo={itens.length ? 'secundario' : 'primario'} to={ROTA_PARA_ANOTAR} state={DO_PARA_VENCER} onClick={aoSair}><Plus size={18} aria-hidden="true" />Anotar alimento</Link>
       {/* Fechado e só com a quantidade: nome de remédio não fica à vista. */}
       {remedios.length > 0 && <details><summary>{NOME_DA_BOTICA} ({remedios.length})</summary>{linhas(remedios)}</details>}
     </section>

@@ -1,7 +1,7 @@
 /* Caldeirão: a alimentação. Acento: terra, sobre cartões noturnos (o app não usa desfoque de vidro). Passar da meta não é alarme: sem vermelho. */
 .caldeirao { --caldeirao: var(--element-terra); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; }
 .caldeirao :is(a, button, input, select, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
-.caldeirao-tela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
+.caldeirao-tela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; padding-bottom: 16px; }
 .caldeirao-tela > * { min-width: 0; }
 .caldeirao h3 { margin: 0; font-size: var(--ds-text-body); font-weight: 600; }
 .caldeirao-dica, .caldeirao-mensagem, .caldeirao-previa { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
