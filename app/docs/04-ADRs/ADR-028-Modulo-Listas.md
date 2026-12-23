@@ -71,7 +71,9 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 
 - **Modelos:** praia, trabalho, fim de semana, frio. A pessoa edita e cria os seus.
 - "Fazer a mala" abre uma cópia para aquela viagem; o modelo não muda.
-- **Na volta:** a mesma lista, desmarcada, para não esquecer nada no hotel.
+- **Na volta:** a mesma lista, desmarcada e só com o que foi levado, para não esquecer nada no hotel. Dá para voltar para a ida sem perder as marcas.
+- **Terminar a viagem** tira a mala da tela; o modelo continua.
+- O modelo pronto só é gravado quando a pessoa o ajusta, com id fixo; tirá-lo traz o original de volta.
 
 ### 5. Emprestados (fase 3)
 
@@ -167,8 +169,8 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 | `kind` | O que guarda |
 |---|---|
-| `lista` | Tipo (compras ou livre), título, ordem dos corredores, o encargo do dia da compra (`tarefaId`) e a última compra. O dia mora só no encargo |
-| `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe e, na lista livre, o encargo que ele virou |
+| `lista` | Tipo (compras, livre ou mala), se é modelo de mala, se a mala já está na volta, título, ordem dos corredores, o encargo do dia da compra (`tarefaId`) e a última compra. O dia mora só no encargo |
+| `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe, na lista livre o encargo que ele virou e, na mala, se ficou em casa |
 | `desejo` | Nome, o quanto quer, link, preço em centavos, nota e a saída com o dia |
 | `sempre` | Item já comprado: nome, corredor escolhido, número de vezes e última compra |
 | `emprestado` | (fase 3, SQL `20270103120000_sync_emprestados.sql`) O que é, sentido, pessoa do Laços e nome, desde, até, nota e o dia em que voltou |
@@ -183,12 +185,12 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre, o "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026.
-3. **Mala e emprestados** — emprestados com o Laços e o recado de devolução (construídos em 23/12/2026); restam os modelos de mala.
+3. **Mala e emprestados** — emprestados com o Laços e o recado de devolução, e a mala de viagem com modelos, ida e volta (23/12/2026).
 
 ## Decisões em aberto (Matheus)
 
 1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
-2. **SQL** dos Emprestados (`20270103120000_sync_emprestados.sql`): só soma `emprestado` aos tipos aceitos em `list_items`. Aplicar antes de publicar.
+2. **SQL** dos Emprestados (`20270103120000_sync_emprestados.sql`): só soma `emprestado` aos tipos aceitos em `list_items`; aplicado em 23/12/2026 com o sim de Matheus. A mala não pediu SQL.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 
