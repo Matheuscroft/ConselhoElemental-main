@@ -14,7 +14,7 @@ test('a figura vem do nome, sem ligar para acento, caixa ou plural', () => {
 });
 
 test('o começo do nome ganha, e depois a frase mais longa: o preparo não vira o ingrediente', () => {
-  for (const [nome, espera] of [['sabonete de limão', 'sabonete'], ['bolo de cenoura', 'bolo'], ['suco de laranja', 'agua'], ['água sanitária', 'limpeza'], ['molho de tomate', 'pote'], ['peito de frango', 'carne']]) assert.equal(figura(nome), espera, nome);
+  for (const [nome, espera] of [['sabonete de limão', 'sabonete'], ['bolo de cenoura', 'bolo'], ['suco de laranja', 'suco'], ['água sanitária', 'limpeza'], ['molho de tomate', 'molho'], ['molho de pimenta', 'pote'], ['peito de frango', 'carne'], ['pão de queijo', 'pao'], ['iogurte de morango', 'iogurte'], ['carne moída', 'bife'], ['creme de leite', 'leite'], ['sobra do almoço', 'marmita'], ['resto de pizza', 'marmita'], ['manteiga com sal', 'manteiga']]) assert.equal(figura(nome), espera, nome);
 });
 
 test('nome desconhecido cai na figura do corredor, e toda figura existe na folha', () => {
@@ -23,7 +23,7 @@ test('nome desconhecido cai na figura do corredor, e toda figura existe na folha
   assert.equal(lib.RETRATOS.length % lib.COLUNAS_DOS_RETRATOS, 0);
   for (const corredor of lib.CORREDORES) assert.ok(lib.RETRATOS.includes(lib.retratoDoCorredor(corredor.id)), corredor.id);
   for (const titulo of ['Farmácia', 'Pet', 'Material de construção', '', 'Qualquer']) assert.ok(lib.RETRATOS.includes(lib.retratoDaLista({ titulo })), titulo);
-  for (const arquivo of ['listas/retratos', 'listas/banca', 'listas/pote', 'painel/listas', 'painel/listas-vazia']) assert.ok(existsSync(`public/${arquivo}.webp`), arquivo);
+  for (const arquivo of ['listas/figuras', 'listas/banca', 'listas/pote', 'painel/listas', 'painel/listas-vazia']) assert.ok(existsSync(`public/${arquivo}.webp`), arquivo);
 });
 
 const item = (id, corredor, marcado) => ({ id, kind: 'item', paiId: 'l', nome: id, corredor, ...(marcado ? { marcado: '2026-12-23' } : {}) });
