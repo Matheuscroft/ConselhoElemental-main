@@ -4,6 +4,9 @@
 /* A folha já rola por inteiro (.ds-folha). Presa embaixo e centrada, sem o vão da direita. */
 .listas-folha.ds-folha { inline-size: 100%; margin-inline: auto; gap: 14px; border-end-start-radius: 0; border-end-end-radius: 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
 .listas-folha > div:first-child { padding: 0 36px 0 0; }
+/* Com o teclado aberto sobra pouca altura: a explicação cede o lugar para o campo e o botão de salvar. */
+.listas-folha[data-teclado] { gap: 10px; }
+.listas-folha[data-teclado] [data-slot='sheet-description'] { display: none; }
 .listas-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* Escrever e confirmar, no alto da lista. */
 .listas-acrescentar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }

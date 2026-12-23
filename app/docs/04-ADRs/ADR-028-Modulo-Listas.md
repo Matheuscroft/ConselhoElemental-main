@@ -127,6 +127,7 @@ Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da
 | Espelho | A validade depois de aberto dos produtos da Prateleira |
 
 - É a aba "Para vencer" (`?aba=vencer`), construída em 23/12/2026. As contas de validade são as de cada módulo; do Espelho entra só o pote aberto, em uso e de interruptor ligado.
+- **Tela (Fábio, 23/12/2026):** um varal de etiquetas na praça da feira, do mais urgente ao mais distante, com no máximo oito itens e só os dois vencidos mais recentes. A lista logo abaixo diz tudo em texto, então o varal fica fora do teclado e do leitor de telas. Remédio nunca vai para o varal. O alimento abre já na ficha dele (`/caldeirao?ver=em-casa&item=<id>`; `item=novo` abre a folha de anotar), e voltar mantém o lugar na lista.
 - Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
 - A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo.
 - "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
