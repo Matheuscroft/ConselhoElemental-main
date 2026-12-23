@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { buscarAlimentos, porQuantidade, type Alimento } from '@/lib/alimentacao/alimentos';
 import { nutrientesDe, pesoCru, totalDaReceita, type Ingrediente } from '@/lib/alimentacao/receitas';
 import { carregarTabelas, nomeDaTabela } from '@/lib/alimentacao/taco';
 import { useAppStore } from '@/stores/appStore';
+import { FiguraDaComida } from './FiguraDaComida';
 
 const numero = (texto: string): number => Number(texto.replace(',', '.'));
 const opcional = (texto: string): number | undefined => texto.trim() === '' ? undefined : numero(texto);
@@ -19,7 +20,9 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
   const [rendimento, setRendimento] = useState(texto(editando?.receita?.rendimentoG));
   const [porcoes, setPorcoes] = useState(texto(editando?.receita?.porcoes));
   const [busca, setBusca] = useState('');
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), lista = useRef<HTMLUListElement>(null), [focar, setFocar] = useState(0);
+  // Quem acabou de escolher um ingrediente vai dizer quanto: o campo já fica pronto para digitar.
+  useEffect(() => { if (focar) lista.current?.querySelector<HTMLInputElement>('li:last-child input')?.focus(); }, [focar]);
   useEffect(() => { let vivo = true; void carregarTabelas().then(lista => { if (vivo) setTaco(lista); }); return () => { vivo = false; }; }, []);
 
   const fontes = useMemo(() => [...despensa.filter(item => !item.arquivado && item.id !== editando?.id), ...taco], [despensa, taco, editando]);
@@ -35,6 +38,7 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
   const juntar = (alimento: Alimento) => {
     setItens(atual => [...atual, { alimentoId: alimento.id, nome: alimento.nome, por100: nutrientesDe(alimento), gramas: 0, texto: '' }]);
     setBusca('');
+    setFocar(atual => atual + 1);
   };
 
   return <form className="caldeirao-form" noValidate onSubmit={event => {
@@ -44,15 +48,15 @@ export function FormularioDeReceita({ editando, aoSalvar }: { editando?: Aliment
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível salvar.'); }
   }}>
     <label className="ds-campo"><span>Nome da receita</span><input value={nome} maxLength={80} onChange={event => setNome(event.target.value)} placeholder="Marmita da semana" /></label>
-    <fieldset className="caldeirao-rotulo">
+    <fieldset className="cald-ingredientes">
       <legend>Ingredientes</legend>
-      {itens.map((item, indice) => <div key={indice} className="caldeirao-ingrediente">
-        <span>{item.nome} <small>({unidade(item.alimentoId)})</small></span>
-        <input inputMode="decimal" aria-label={`Quantidade de ${item.nome} em ${unidade(item.alimentoId)}`} placeholder={unidade(item.alimentoId)} value={item.texto}
-          onChange={event => setItens(atual => atual.map((outro, i) => i === indice ? { ...outro, texto: event.target.value } : outro))} />
-        <button type="button" className="ds-elo" aria-label={`Tirar ${item.nome}`} onClick={() => setItens(atual => atual.filter((_, i) => i !== indice))}><Trash2 size={16} aria-hidden="true" /></button>
-      </div>)}
-      <input type="search" aria-label="Buscar ingrediente" placeholder="Buscar ingrediente…" value={busca} onChange={event => setBusca(event.target.value)} />
+      {itens.length > 0 && <ul ref={lista}>{itens.map((item, indice) => <li key={indice} className="caldeirao-ingrediente">
+        <FiguraDaComida nome={item.nome} /><span>{item.nome}</span>
+        <span className="cald-peso"><input inputMode="decimal" aria-label={`Quantidade de ${item.nome} em ${unidade(item.alimentoId)}`} placeholder="0" value={item.texto}
+          onChange={event => setItens(atual => atual.map((outro, i) => i === indice ? { ...outro, texto: event.target.value } : outro))} /><i aria-hidden="true">{unidade(item.alimentoId)}</i></span>
+        <button type="button" className="cald-mais" aria-label={`Tirar ${item.nome}`} onClick={() => setItens(atual => atual.filter((_, i) => i !== indice))}><X size={18} aria-hidden="true" /></button>
+      </li>)}</ul>}
+      <input type="search" aria-label="Buscar ingrediente" placeholder={itens.length ? 'Mais um ingrediente…' : 'Aveia, leite, banana…'} value={busca} onChange={event => setBusca(event.target.value)} />
       {achados.length > 0 && <ul className="caldeirao-resultados">{achados.map(item => <li key={item.id}><button type="button" onClick={() => juntar(item)}>
         <span>{item.nome}</span><small>{n(porQuantidade(item, 100).kcal)} kcal por 100 {item.base}{/^(taco|ibge|usda):/.test(item.id) ? ` · ${nomeDaTabela(item.id)}` : ''}</small>
       </button></li>)}</ul>}

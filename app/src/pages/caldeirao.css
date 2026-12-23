@@ -89,6 +89,7 @@
 .cald-comida > .cald-receita { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 50%; color: rgb(var(--el-gold)); }
 .cald-despensa { scroll-margin-block-start: 72px; }
 .cald-despensa-dica { display: grid; align-items: center; min-block-size: 44px; margin-block: 0; }
+.cald-por { display: grid; margin-block-start: 4px; }
 .cald-novos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-start: 8px; }
 .cald-novos .ds-botao { padding-inline: 8px; }
 .cald-despensa-pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
@@ -178,7 +179,15 @@
 .sp-caldeirao .caldeirao-de { display: none; }
 /* No painel o anel é pequeno: o número usa a fonte dos outros valores dos cartões, em tamanho que se lê. */
 .sp-caldeirao .caldeirao-kcal { dominant-baseline: middle; font-family: inherit; font-size: var(--ds-text-display); font-weight: 600; font-variant-numeric: tabular-nums; }
-.caldeirao-ingrediente { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; align-items: center; gap: 8px; font-size: var(--ds-text-small); }
+.caldeirao-ingrediente { display: grid; grid-template-columns: 40px minmax(0, 1fr) 6rem 36px; align-items: center; gap: 8px; min-block-size: 60px; border-block-end: 1px solid var(--ds-fio); }
+.cald-ingredientes { display: grid; gap: 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.cald-ingredientes legend { margin-block-end: 8px; padding: 0; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.cald-ingredientes ul { margin: 0; padding: 0; list-style: none; }
+.cald-ingredientes .li-retrato { display: block; inline-size: 40px; block-size: 40px; }
+.cald-peso { position: relative; }
+.caldeirao .cald-ingredientes .cald-peso > input:not([type='checkbox']) { padding-inline: 10px 30px; text-align: end; }
+.cald-despensa > input[type='search'] { margin-block: 8px; }
+.cald-peso > i { position: absolute; inset-block: 0; inset-inline-end: 12px; display: grid; align-items: center; font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); pointer-events: none; }
 .caldeirao textarea:not(.ds-campo *) { inline-size: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; color: inherit; background: rgb(var(--el-canvas) / .55); border: 1px solid rgb(var(--el-muted) / .4); border-radius: 12px; resize: vertical; }
 .caldeirao-form .caldeirao-consentimento { display: flex; gap: 10px; align-items: flex-start; color: rgb(var(--el-muted)); line-height: 1.5; }
 .caldeirao-consentimento input { flex: none; inline-size: 20px; block-size: 20px; margin: 2px 0 0; }
