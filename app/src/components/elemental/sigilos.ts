@@ -209,6 +209,18 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M10 20v-5.5h4V20Z',
     ornamento: 'M17.5 5.5h.01 M20 3h.01 M4 4h.01',
   },
+  // O jardim: o broto de duas folhas no vaso (traço provisório; o desenho final passa por Fábio).
+  jardim: {
+    traco: 'M6 15h12 M7.2 15l1.2 6h7.2l1.2-6 M12 15V8.5 M12 11.5C8.6 11.5 6.4 9.6 6 6 9.6 6 12 8 12 11.5Z M12 8.8C12 5.4 14.2 3.2 18 3 18 6.6 15.6 8.8 12 8.8Z',
+    nucleo: 'M12 8.8C12 5.4 14.2 3.2 18 3 18 6.6 15.6 8.8 12 8.8Z',
+    ornamento: 'M3.5 11.5h.01 M20.5 10.5h.01 M9 2.8h.01',
+  },
+  // O bestiário: a pegada, com a almofada acesa (traço provisório; o desenho final passa por Fábio).
+  bestiario: {
+    traco: 'M12 11.8C9.3 11.8 6.8 14.4 6.8 16.9 6.8 18.8 8.2 19.8 9.7 19.8 10.7 19.8 11.2 19.3 12 19.3 12.8 19.3 13.3 19.8 14.3 19.8 15.8 19.8 17.2 18.8 17.2 16.9 17.2 14.4 14.7 11.8 12 11.8Z M8.9 4.2A1.7 2.3 0 1 0 8.9 8.8 1.7 2.3 0 1 0 8.9 4.2Z M15.1 4.2A1.7 2.3 0 1 0 15.1 8.8 1.7 2.3 0 1 0 15.1 4.2Z M4.7 9A1.5 2 0 1 0 4.7 13 1.5 2 0 1 0 4.7 9Z M19.3 9A1.5 2 0 1 0 19.3 13 1.5 2 0 1 0 19.3 9Z',
+    nucleo: 'M12 11.8C9.3 11.8 6.8 14.4 6.8 16.9 6.8 18.8 8.2 19.8 9.7 19.8 10.7 19.8 11.2 19.3 12 19.3 12.8 19.3 13.3 19.8 14.3 19.8 15.8 19.8 17.2 18.8 17.2 16.9 17.2 14.4 14.7 11.8 12 11.8Z',
+    ornamento: 'M12 1.8h.01 M2.6 5.6h.01 M21.4 5.6h.01',
+  },
   // As listas: o pergaminho aberto entre dois bastões; a primeira linha já foi feita e virou estrela.
   listas: {
     traco: 'M3.5 4h17 M3.5 20h17 M5.8 4v16 M18.2 4v16 M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z M13.8 9.4h2 M8.5 14h7 M8.5 17h4.5',

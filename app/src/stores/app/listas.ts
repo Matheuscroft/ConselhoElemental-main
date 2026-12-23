@@ -16,7 +16,7 @@ import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
-  AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, listaPorId,
+  AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
   type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
@@ -185,24 +185,24 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       tirar(outro => outro.id === id);
     },
     /**
-     * "Pôr na lista" num módulo (fase 2): o pedido entra no mercado apontando para o item de lá. Na Morada, a pessoa escreve a peça ou
+     * "Pôr na lista" num módulo (fase 2): o pedido entra no mercado apontando para o item de lá. Na Morada e no Jardim, a pessoa escreve a peça ou
      * o produto. Se o mesmo nome já estava na lista, escrito à mão, ele passa a apontar para o módulo, sem repetir.
      */
     pedirNaLista: (origem: OrigemDoItem, digitado?: string): { jaEstava: boolean } => {
-      const { modulo, id } = origem, daMorada = modulo === 'morada';
-      if (daMorada && id && !get().moradaItens.some(outro => outro.kind === 'bem' && outro.id === id)) throw new Error('Bem não encontrado.');
-      const nome = daMorada ? texto(digitado, LIMITES.nome) : nomeNaOrigem(fontes(), origem);
-      if (!nome) throw new Error(daMorada ? 'Escreva o que falta.' : 'Item não encontrado.');
-      if (!daMorada && pedidoDe(get().listasItens, fontes(), origem)) return { jaEstava: true };
+      const { modulo, id } = origem, escrito = pedidoEscrito(modulo);
+      if (modulo === 'morada' && id && !get().moradaItens.some(outro => outro.kind === 'bem' && outro.id === id)) throw new Error('Bem não encontrado.');
+      const nome = escrito ? texto(digitado, LIMITES.nome) : nomeNaOrigem(fontes(), origem);
+      if (!nome) throw new Error(escrito ? 'Escreva o que falta.' : 'Item não encontrado.');
+      if (!escrito && pedidoDe(get().listasItens, fontes(), origem)) return { jaEstava: true };
       if (modulo === 'espelho') { get().porNaListaDeCompras(id!, true); return { jaEstava: false }; }
       listaGravada(ID_DO_MERCADO);
       const guardado: OrigemDoItem = id ? { modulo, id } : { modulo }, chave = chaveDoNome(nome);
       const iguais = itensDaLista(get().listasItens, ID_DO_MERCADO).filter(outro => chaveDoNome(outro.nome) === chave);
-      if (daMorada && iguais.some(outro => outro.origem?.modulo === 'morada' && outro.origem.id === id)) return { jaEstava: true };
-      const escrito = iguais.find(outro => !outro.origem);
-      if (escrito) { trocar({ ...escrito, origem: guardado }); return { jaEstava: true }; }
+      if (escrito && iguais.some(outro => outro.origem?.modulo === modulo && outro.origem.id === id)) return { jaEstava: true };
+      const aMao = iguais.find(outro => !outro.origem);
+      if (aMao) { trocar({ ...aMao, origem: guardado }); return { jaEstava: true }; }
       guardar({
-        id: daMorada ? crypto.randomUUID() : idDoPedido(guardado), kind: 'item', paiId: ID_DO_MERCADO, nome,
+        id: escrito ? crypto.randomUUID() : idDoPedido(guardado), kind: 'item', paiId: ID_DO_MERCADO, nome,
         corredor: corredorDaOrigem(get().listasItens, guardado, nome), origem: guardado, cadastro: hoje(),
       });
       return { jaEstava: false };

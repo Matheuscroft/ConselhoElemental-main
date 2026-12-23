@@ -73,7 +73,7 @@ export const retratoDoCorredor = (corredor: CorredorId): Retrato => DO_CORREDOR[
 
 /** Vence a que aparece primeiro no nome ("bolo de cenoura" é bolo) e, no mesmo lugar, a mais longa ("água sanitária" é produto de limpeza, "água" é bebida). */
 /** O que o nome não diz, o módulo de onde ele veio diz: dos Elixires é remédio, de um bem da Morada é peça. */
-const DA_ORIGEM = { botica: 'remedio', espelho: 'tubo', caldeirao: null, morada: 'ferramenta' } as const satisfies Record<ModuloDeOrigem, Retrato | null>;
+const DA_ORIGEM = { botica: 'remedio', espelho: 'tubo', caldeirao: null, morada: 'ferramenta', jardim: null, boca: 'tubo' } as const satisfies Record<ModuloDeOrigem, Retrato | null>;
 export function retratoDoItem(item: Pick<ItemDeLista, 'nome' | 'corredor' | 'origem'>): Retrato {
   const chave = ` ${chaveDoNome(item.nome)} `;
   let melhor: Retrato | null = null, onde = Infinity;

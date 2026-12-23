@@ -11,12 +11,12 @@ export const AREA_VEICULOS = 'area-veiculos';
 export const SUBAREA_VEICULOS = 'sub-veiculos-manutencao';
 export type Esforco = 1 | 2 | 3 | 4 | 5;
 
-/** Onde a lista de limpeza pode pagar: Limpeza por padrão; Organização ou Jardinagem, se a pessoa quiser. */
+/** Onde a lista de limpeza pode pagar: Limpeza por padrão, ou Organização. Jardinagem é do Jardim (ADR-029): só segue nas listas que já pagavam lá. */
 export const SUBAREAS_DA_LISTA = [
   { id: SUBAREA_LIMPEZA, nome: 'Limpeza' }, { id: 'sub-casa-organizacao', nome: 'Organização' }, { id: 'sub-casa-jardinagem', nome: 'Jardinagem' },
 ] as const;
 
-export type TipoDeBem = 'eletrodomestico' | 'ar-condicionado' | 'caixa-dagua' | 'filtro' | 'planta' | 'casa' | 'extintor' | 'carro' | 'moto' | 'bike' | 'patinete' | 'outro';
+export type TipoDeBem = 'eletrodomestico' | 'ar-condicionado' | 'caixa-dagua' | 'filtro' | 'casa' | 'extintor' | 'carro' | 'moto' | 'bike' | 'patinete' | 'outro';
 /** O que se mede no bem que anda ou trabalha: quilômetros ou horas de uso. */
 export type UnidadeDeUso = 'km' | 'horas';
 export const TIPOS_DE_VEICULO: readonly TipoDeBem[] = ['carro', 'moto', 'bike', 'patinete'];
@@ -86,7 +86,6 @@ export const TIPOS_DE_BEM: readonly { id: TipoDeBem; nome: string; cuidados: rea
   { id: 'filtro', nome: 'Filtro de água', cuidados: [{ titulo: 'Trocar o refil', cadaDias: 180 }] },
   { id: 'extintor', nome: 'Extintor', cuidados: [{ titulo: 'Recarga', cadaDias: 365 }] },
   { id: 'eletrodomestico', nome: 'Eletrodoméstico', cuidados: [{ titulo: 'Limpeza e conferência', cadaDias: 180 }] },
-  { id: 'planta', nome: 'Planta', cuidados: [{ titulo: 'Adubar', cadaDias: 60 }] },
   { id: 'casa', nome: 'Casa', cuidados: [{ titulo: 'Revisão geral', cadaDias: 365 }] },
   { id: 'carro', nome: 'Carro', cuidados: [{ titulo: 'Trocar o óleo', cadaDias: 365, cadaUso: 10000 }, { titulo: 'Rodízio e calibragem dos pneus', cadaDias: 180, cadaUso: 10000 }, { titulo: 'Revisão', cadaDias: 365, cadaUso: 10000 }, { titulo: 'Conferir os freios', cadaDias: 365, cadaUso: 20000 }] },
   { id: 'moto', nome: 'Moto', cuidados: [{ titulo: 'Trocar o óleo', cadaDias: 180, cadaUso: 3000 }, { titulo: 'Lubrificar a corrente', cadaDias: 30, cadaUso: 1000 }, { titulo: 'Revisão', cadaDias: 365, cadaUso: 10000 }] },

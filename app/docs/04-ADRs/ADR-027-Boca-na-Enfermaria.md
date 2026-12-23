@@ -167,7 +167,7 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 - **Mudar a meta** vale de hoje em diante; os dias que passaram ficam com a meta que tinham.
 - **Parar um hábito** encerra o ciclo ontem e guarda o histórico; ligar de novo reabre o mesmo ciclo.
 - Os lembretes são os que os ciclos já têm. A boca não manda notificação própria.
-- **A escova só aparece na Boca (Matheus, 22/12/2026):** usa o registro e o ciclo das manutenções do Espelho, sem criar outro, mas o Espelho não a mostra nem a sugere. Quem já a usava lá a encontra aqui, com o histórico. O recado de prazo é da Enfermaria e não diz o que é.
+- **A escova só aparece na Boca (Matheus, 22/12/2026):** usa o registro e o ciclo das manutenções do Espelho, sem criar outro, mas o Espelho não a mostra nem a sugere. Quem já a usava lá a encontra aqui, com o histórico. O recado de prazo é da Enfermaria e não diz o que é. Também não entra em "Desta semana" (Matheus, 23/12/2026): é um aviso, não algo a cumprir na semana; a troca do alinhador entra.
 
 ### Onde aparece
 
@@ -214,6 +214,7 @@ Vale tudo o que o ADR-020 diz sobre dado de saúde.
 - **Ciclos e encargos:** como no ADR-020, `sourceModule: 'modulo_enfermaria'`.
 - **Botica:** o remédio receitado depois de uma extração segue o caminho da receita (ADR-020, fase 2).
 - **Espelho ([ADR-024](ADR-024-Modulo-Espelho.md)):** a troca da escova usa o motor de manutenções dele, mas mora na Boca. Clareamento e faceta ficam aqui, como plano no dente, porque são feitos por dentista.
+- **Listas ([ADR-028](ADR-028-Modulo-Listas.md)):** a troca da escova tem "Pôr na lista", que leva "Escova de dente" para o mercado (Matheus, 23/12/2026). Só vai se a pessoa tocar, em qualquer dia; comprar não marca a troca nem paga, e "Troquei" não tira o pedido da lista.
 - **Cofre:** nenhuma ligação por enquanto. O custo do tratamento pode ir numa nota.
 
 ## Dados (sem SQL)

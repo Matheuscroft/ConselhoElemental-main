@@ -23,7 +23,11 @@ export function createLacosSlice(set: StoreSet, get: StoreGet) {
   /** Tira os campos vazios: o registro salvo não leva `undefined`. */
   const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '')) as T;
 
-  const guardarItemDoLacos = (item: ItemDoLacos) => set(state => ({ lacosItens: trocar(state.lacosItens, limpo(item)) }));
+  const guardarItemDoLacos = (item: ItemDoLacos) => {
+    set(state => ({ lacosItens: trocar(state.lacosItens, limpo(item)) }));
+    // O bicho é a mesma pessoa no Bestiário (ADR-030): nome e guardado valem nos dois.
+    if (item.kind === 'pessoa') get().conferirBichos();
+  };
   const ciclo = cicloSemanal(get, {
     modulo: 'modulo_lacos',
     novo: {
@@ -64,6 +68,7 @@ export function createLacosSlice(set: StoreSet, get: StoreGet) {
       const antes = get().lacosMomentos;
       const fica = semPessoa({ itens: get().lacosItens, momentos: antes }, id);
       set({ lacosItens: fica.itens, lacosMomentos: fica.momentos });
+      get().tirarDoBestiario(id);
       acertarSemanas(antes.filter(m => !fica.momentos.some(outro => outro.id === m.id)).map(m => m.dia));
     },
     apagarGrupoDoLacos: (id: string) => set(state => {

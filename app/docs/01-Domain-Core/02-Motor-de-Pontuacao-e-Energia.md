@@ -175,6 +175,8 @@ A conclusão do Ateliê (`atelie-v1`) junta as sessões do dia de uma arte e reg
 
 A conclusão da Morada (`morada-v1`) é o dia de uma lista de limpeza e leva **uma só parte**, 100% na subárea da lista (Terra › Casa & Ambiente). A conta (`lib/morada/pontos.ts`, fora de `calculateTaskScore`) é `itens × 1 + 5 × régua de tempo (§2.2) × multiplicador de esforço (§2.1)`; sem cronômetro só os itens pagam; uma faxina paga por dia por lista, com cada item pagando uma vez no dia e a régua aplicada uma vez sobre os minutos do dia; com cronômetro, no máximo 1 item pago a cada 2 minutos cronometrados; o total respeita o teto da §2.4. O cuidado de um bem ("a cada N dias, da última vez") não tem regra própria: é um ciclo comum, base 5, igual para quem fez em casa e para o profissional (ADR-026).
 
+A conclusão do Jardim (`jardim-v1`, [ADR-029](../04-ADRs/ADR-029-Modulo-Jardim.md)) é o dia de cuidados e leva **uma só parte**, 100% em Terra › Casa & Ambiente › Jardinagem. A conta (`lib/jardim/pontos.ts`, fora de `calculateTaskScore`) soma por tipo de cuidado, com cada planta valendo uma vez: leve `min(50, 5 × ⌈plantas ÷ 5⌉)`, médio `min(50, 5 × ⌈plantas ÷ 2⌉)`, pesado `min(100, 10 × plantas)`. Rega ou adubo antes do prazo não soma; Prana, nada.
+
 ### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
 
 Regra em `src/lib/areas/sem-area.ts` e `src/lib/domain/ledger.ts`.
@@ -495,6 +497,8 @@ Encargos e ciclos de período (semana, mês ou ano, [ADR-009](../04-ADRs/ADR-009
 O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora do Bônus de Harmonia, pela mesma regra B (Matheus, 09/12/2026): exceção, feriado, férias ou folga nunca impedem o dia Impecável, e um dia em que só o ofício estava previsto não é Impecável. A conclusão e os marcos seguem as regras comuns.
 
 O ciclo de **aulas** do Liceu (`modulo_liceu`, referência `aulas`) segue a mesma exceção do Harmonia: não impede nem forma um dia Impecável. O ciclo de estudo entra como um ciclo comum. Nos marcos de consistência, o dia em que todas as aulas foram "não teve" sai da conta; um "fui" basta para o dia contar (Matheus, 16/12/2026).
+
+O ciclo da rotina do Bestiário (`modulo_bestiario`, referência `rotina`, Matheus, 23/12/2026, [ADR-030](../04-ADRs/ADR-030-Modulo-Bestiario.md)) também fica fora do Bônus de Harmonia. Ele vale 5 de Água por dia, com um ou com vários bichos, e só se conclui quando todos os itens do dia estão resolvidos e ao menos um foi feito pela pessoa. Os cuidados "a cada N dias" valem 5 por bicho e seguem a regra dos ciclos contados da última vez.
 
 O Bônus de Harmonia é fixo e versionado: `DAILY_FLAWLESS_XP_PER_ELEMENT = 25`, aplicado uma vez a cada um dos quatro Elementos, totalizando 100 XP. Não existe parâmetro de Prana associado. A aplicação é idempotente por `(user_id, local_date)`. Caso um Undo posterior altere o resultado diário, o Core remove fisicamente o registro do bônus diário afetado e subtrai os XP efetivamente aplicados, sem criar lançamento compensatório; o marcador de fechamento permanece para evitar pagamento duplicado. Nenhum caminho desse fluxo pode escrever em `prana_level`.
 

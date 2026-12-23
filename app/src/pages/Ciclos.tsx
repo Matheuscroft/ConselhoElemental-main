@@ -134,6 +134,8 @@ import { AtelieDoCiclo } from '@/components/atelie/AtelieDoCiclo';
 import { MoradaDoCiclo } from '@/components/morada/MoradaDoCiclo';
 import { EspelhoDoCiclo } from '@/components/espelho/EspelhoDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
+import { BestiarioDoCiclo } from '@/components/bestiario/BestiarioDoCiclo';
+import { ehCicloDaRotina } from '@/stores/app/bestiario';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { SonhoDoCiclo } from '@/components/repouso/SonhoDoCiclo';
 import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
@@ -988,8 +990,11 @@ export const Ciclos: React.FC = () => {
   // O Sustento do dia só conclui pelo dia registrado: o checkbox abre o Caldeirão.
   const abrirCaldeirao = (habit: Habit) => { if (habit.sourceModule !== 'modulo_alimentacao') return false; navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return true; };
 
+  // Cuidar dos bichos só conclui pela rotina do dia: o checkbox abre o Bestiário.
+  const abrirBestiario = (habit: Habit) => { if (!ehCicloDaRotina(habit)) return false; navigate(`/bestiario?dia=${chaveDoDia(selectedDate)}`); return true; };
+
   const handleQuickCompleteHabit = (habit: Habit) => {
-    if (abrirMare(habit) || abrirRepouso(habit) || abrirCaldeirao(habit)) return;
+    if (abrirMare(habit) || abrirRepouso(habit) || abrirCaldeirao(habit) || abrirBestiario(habit)) return;
     withCompletionLock(habit.id, () => {
     const { minutos, medido } = tempoAoMarcar(habit);
     if (ehCicloDaAgua(habit)) useAppStore.getState().completeHydrationDay(selectedDate, minutos, medido);
@@ -1006,6 +1011,7 @@ export const Ciclos: React.FC = () => {
     if (habit.sourceModule === 'modulo_sonhos') { toast('A conclusão acompanha o sonho anotado: apague o sonho do dia no Repouso para desfazer.'); navigate(`/repouso?aba=sonhos&dia=${chaveDoDia(selectedDate)}`); return; }
     if (habit.sourceModule === 'modulo_sono') { toast('A conclusão acompanha a noite registrada: corrija ou apague a noite no Repouso para desfazer.'); navigate(`/repouso?dia=${chaveDoDia(selectedDate)}`); return; }
     if (habit.sourceModule === 'modulo_alimentacao') { toast('A conclusão acompanha o diário: apague um lançamento no Caldeirão para desfazer.'); navigate(`/caldeirao?dia=${chaveDoDia(selectedDate)}`); return; }
+    if (ehCicloDaRotina(habit)) { toast('A conclusão acompanha a rotina: desmarque um item no Bestiário para desfazer.'); abrirBestiario(habit); return; }
     withCompletionLock(habit.id, () => {
       if (itemDaBotica(habit)) { marcarDoses(habit, false); return; }
       if (cuidadoDoCiclo(habit)) { useAppStore.getState().desfazerCicloDaBoca(habit.id, selectedDate); return; }
@@ -2035,7 +2041,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || modelo.origem === 'boca' || habit.sourceModule === 'modulo_mare' ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || modelo.origem === 'boca' || habit.sourceModule === 'modulo_mare' || ehCicloDaRotina(habit) ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' || (modelo.origem === 'boca' && !completed) ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
@@ -2055,6 +2061,7 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_morada' ? <MoradaDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_espelho' && habit.childHabits.length === 0 ? <EspelhoDoCiclo habit={habit} />
                       : habit.sourceModule === 'modulo_mare' ? <MareDoCiclo date={selectedDate} />
+                      : ehCicloDaRotina(habit) ? <BestiarioDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sono' ? <RepousoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sonhos' ? <SonhoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_alimentacao' ? <CaldeiraoDoCiclo date={selectedDate} />
