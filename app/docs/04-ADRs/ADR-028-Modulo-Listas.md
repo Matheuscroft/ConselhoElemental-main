@@ -180,7 +180,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 ## Decisões em aberto (Matheus)
 
-1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), escrito em 23/12/2026; aplicar só com o sim de Matheus.
+1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 

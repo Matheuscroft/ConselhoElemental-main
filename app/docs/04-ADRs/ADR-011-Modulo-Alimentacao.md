@@ -146,7 +146,7 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 - Botica: suplemento com valor nutricional (whey, por exemplo) lançado na Botica pode virar lançamento aqui.
 - Evolução do peso contra a média de kcal das semanas.
 
-## Em casa: o que tem validade (Matheus, 22/12/2026; construído em 23/12/2026, a publicar)
+## Em casa: o que tem validade (Matheus, 22/12/2026; publicado em 23/12/2026)
 
 Matheus quer saber o que está para vencer. A despensa continua sendo o catálogo de rótulos; "Em casa" é uma parte nova do Caldeirão, com o que a pessoa tem agora. Não é um inventário da cozinha: entra só o que ela quiser acompanhar.
 
