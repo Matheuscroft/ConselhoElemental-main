@@ -99,3 +99,9 @@
 @media (prefers-reduced-motion: reduce) { .arc-miniatura img { transition: none; } }
 
 .arcadia-descartar { justify-self: center; }
+
+/* O que anda junto: o nome de um lado, a diferença do outro. */
+.arc-junto { padding-block: 10px; }
+.arc-junto > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.arc-junto strong { font-weight: 500; }
+.arc-junto span { color: var(--arcadia); }
