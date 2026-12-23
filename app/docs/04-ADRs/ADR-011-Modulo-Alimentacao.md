@@ -146,6 +146,24 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 - Botica: suplemento com valor nutricional (whey, por exemplo) lançado na Botica pode virar lançamento aqui.
 - Evolução do peso contra a média de kcal das semanas.
 
+## Em casa: o que tem validade (Matheus, 22/12/2026; a construir)
+
+Matheus quer saber o que está para vencer. A despensa continua sendo o catálogo de rótulos; "Em casa" é uma parte nova do Caldeirão, com o que a pessoa tem agora. Não é um inventário da cozinha: entra só o que ela quiser acompanhar.
+
+- **Entrada:** pela compra ("Terminei as compras" nas Listas, [ADR-028](ADR-028-Modulo-Listas.md), mostra os alimentos trazidos e oferece pôr a validade) ou direto no Caldeirão. Tudo opcional: o que ficar sem validade não entra.
+- **Registro:** nome, validade, quantidade opcional e simples ("2 caixas") e, se houver, o alimento da despensa. Duas compras do mesmo produto são dois registros, cada um com a sua validade.
+- **Validade:** "3 dias", "1 semana", "1 mês" ou a data da embalagem, sempre informada pela pessoa. O código de barras não traz a validade.
+- **Ordem:** vencidos, esta semana e depois.
+- **"Abri":** pede um prazo novo, e vale o que vencer primeiro, o prazo ou a data da embalagem.
+- **"Usei"** e **"Joguei fora":** tiram da lista; com quantidade, dá para tirar uma parte. "Usei" oferece pôr de novo no mercado. "Joguei fora" não tem cobrança nem conta de desperdício.
+- **Lançar uma refeição não desconta nada** do que está em casa.
+- O app mostra a data e **não diz se o alimento ainda pode ser comido**.
+- **Pontos:** nada paga. Sem regra nova.
+- **Recado** ([ADR-023](ADR-023-Recados-do-Santuario.md)): um só, agrupado, "3 alimentos vencem esta semana". Remédios e cosméticos ficam com os recados dos módulos deles, para não avisar duas vezes.
+- **Dados:** um registro por embalagem, numa tabela nova por registro ou como um tipo novo numa das que existem; decidir ao escrever o SQL, que é mostrado a Matheus antes.
+
+Entra na fase 2 das Listas, depois da base delas.
+
 ## Fases
 
 1. **Base**: perfil corporal e metas (com os limites de segurança), TACO, despensa manual pelo rótulo, lançamento rápido, registro por refeição com recentes, favoritos e repetir, ciclo do dia registrado, tela, cartões no Santuário e nos Ciclos, tabela no servidor, testes.

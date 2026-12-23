@@ -482,6 +482,29 @@ export interface AppState {
   addDesejo: (entrada: import('./guarda-roupa').EntradaDeDesejo) => import('@/lib/espelho/tipos').Desejo;
   removerDesejo: (id: string) => void;
   comprarDesejo: (id: string) => import('@/lib/espelho/tipos').Peca;
+  // Listas (ADR-028).
+  listasItens: import('@/lib/listas/tipos').RegistroDasListas[];
+  criarListaPessoal: (entrada: { titulo: string; tipo: import('@/lib/listas/tipos').TipoDeLista }) => import('@/lib/listas/tipos').Lista;
+  renomearListaPessoal: (id: string, nome: string) => void;
+  removerListaPessoal: (id: string) => void;
+  ordenarCorredores: (listaId: string, ordem: readonly import('@/lib/listas/tipos').CorredorId[]) => void;
+  addItensNaLista: (listaId: string, digitado: string) => { novos: import('@/lib/listas/tipos').ItemDeLista[]; repetidos: string[] };
+  updateItemDaLista: (id: string, entrada: import('./listas').EntradaDeItemDaLista) => void;
+  marcarItemDaLista: (id: string, marcado: boolean) => void;
+  quantoTrouxe: (id: string, quanto: number) => void;
+  removerItemDaLista: (id: string) => void;
+  limparMarcados: (listaId: string) => void;
+  desmarcarTudo: (listaId: string) => void;
+  itemViraEncargo: (id: string, dia?: string | null) => Task;
+  voltarOsDeSempre: (listaId: string, ids: readonly string[]) => number;
+  esquecerDeSempre: (id: string) => void;
+  escolherDiaDaCompra: (listaId: string, dia: string | null) => void;
+  terminarCompras: (listaId: string) => import('./listas').CompraTerminada;
+  addDesejoDaLista: (entrada: import('./listas').EntradaDeDesejo) => import('@/lib/listas/tipos').Desejo;
+  updateDesejoDaLista: (id: string, entrada: import('./listas').EntradaDeDesejo) => void;
+  encerrarDesejoDaLista: (id: string, como: import('@/lib/listas/tipos').SaidaDoDesejo) => void;
+  reabrirDesejoDaLista: (id: string) => void;
+  removerDesejoDaLista: (id: string) => void;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];
