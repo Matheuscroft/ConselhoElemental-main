@@ -2,21 +2,22 @@
 import { chaveDoNome } from './corredores';
 import type { CorredorId, ItemDeLista, Lista, ModuloDeOrigem } from './tipos';
 
-/** A ordem é a da folha de retratos (`/listas/retratos.webp`), da esquerda para a direita, em linhas de seis. */
+/** A ordem é a da folha de retratos (`/listas/figuras.webp`), da esquerda para a direita, em linhas de seis. */
 export const RETRATOS = [
   'maca', 'banana', 'tomate', 'cenoura', 'folhas', 'uva', 'laranja', 'limao', 'batata', 'cebola', 'abacaxi', 'milho',
   'pao', 'bolo', 'carne', 'peixe', 'leite', 'queijo', 'ovo', 'saco', 'pote', 'lata', 'chocolate', 'cafe',
   'sorvete', 'garrafa', 'agua', 'limpeza', 'papel', 'sabonete', 'tubo', 'osso', 'racao', 'remedio', 'ferramenta', 'embrulho',
+  'iogurte', 'requeijao', 'manteiga', 'presunto', 'linguica', 'bife', 'morango', 'pera', 'brocolis', 'suco', 'molho', 'marmita',
 ] as const;
 export type Retrato = (typeof RETRATOS)[number];
 export const COLUNAS_DOS_RETRATOS = 6;
 
 const PALAVRAS: Partial<Record<Retrato, string>> = {
-  maca: 'maçã, pera, pêssego, ameixa, goiaba, manga, morango, melancia, fruta',
+  maca: 'maçã, pêssego, ameixa, goiaba, manga, melancia, fruta',
   banana: 'banana',
   tomate: 'tomate, pimentão, caqui',
   cenoura: 'cenoura, beterraba, rabanete',
-  folhas: 'alface, rúcula, agrião, espinafre, couve, repolho, brócolis, salsinha, coentro, hortelã, manjericão, cebolinha, verdura, salada, legume, quiabo, vagem, abobrinha, pepino, chuchu, jiló',
+  folhas: 'alface, rúcula, agrião, espinafre, couve, repolho, salsinha, coentro, hortelã, manjericão, cebolinha, verdura, salada, legume, quiabo, vagem, abobrinha, pepino, chuchu, jiló',
   uva: 'uva, açaí, mirtilo, amora, azeitona',
   laranja: 'laranja, tangerina, mexerica, bergamota, mamão, melão, abóbora, maracujá, damasco',
   limao: 'limão, abacate, kiwi',
@@ -26,19 +27,19 @@ const PALAVRAS: Partial<Record<Retrato, string>> = {
   milho: 'milho, milho verde, pipoca',
   pao: 'pão, baguete, torrada, bisnaguinha, broa, croissant, rosca, pão de queijo',
   bolo: 'bolo, torta, sonho, mistura para bolo, pudim, panetone',
-  carne: 'carne, bife, frango, coxa, sobrecoxa, asa de frango, linguiça, salsicha, bacon, presunto, mortadela, salame, peru, porco, lombo, costela, picanha, alcatra, patinho, hambúrguer, nugget',
+  carne: 'frango, coxa, sobrecoxa, asa de frango, peru, chester, nugget',
   peixe: 'peixe, tilápia, salmão, camarão, sardinha fresca',
-  leite: 'leite, iogurte, bebida láctea, coalhada, leite fermentado, creme de leite, nata',
-  queijo: 'queijo, mussarela, muçarela, parmesão, ricota, requeijão, cream cheese, manteiga, margarina, pizza',
+  leite: 'leite, creme de leite',
+  queijo: 'queijo, mussarela, muçarela, parmesão, ricota, pizza',
   ovo: 'ovo',
   saco: 'arroz, feijão, farinha, farinha de trigo, açúcar, sal, fubá, lentilha, ervilha, grão de bico, aveia, granola, cereal, amido de milho, tapioca, polvilho, cuscuz, farofa, macarrão, massa, cimento, areia, argamassa, cal, gesso',
-  pote: 'mel, geleia, doce de leite, pasta de amendoim, maionese, molho, molho de tomate, mostarda, ketchup, palmito, tempero, orégano, canela, pimenta do reino, castanha, amendoim, biscoito, bolacha',
-  lata: 'atum, sardinha, milho em lata, extrato de tomate, leite condensado, leite em pó, achocolatado, refrigerante, coca, guaraná, cerveja, energético, tinta, verniz',
+  pote: 'mel, geleia, doce de leite, pasta de amendoim, maionese, molho, mostarda, palmito, tempero, orégano, canela, pimenta do reino, castanha, amendoim, biscoito, bolacha',
+  lata: 'atum, sardinha, milho em lata, leite condensado, leite em pó, achocolatado, refrigerante, coca, guaraná, cerveja, energético, tinta, verniz',
   chocolate: 'chocolate, bombom, bala, barrinha',
   cafe: 'café, chá, filtro de café',
   sorvete: 'sorvete, picolé, polpa, gelo',
   garrafa: 'vinho, azeite, óleo, vinagre, shoyu, espumante, cachaça, vodka, gin',
-  agua: 'água, água mineral, água com gás, água de coco, suco, isotônico, kombucha, chá gelado, mate gelado',
+  agua: 'água, água mineral, água com gás, água de coco, isotônico, kombucha, chá gelado, mate gelado',
   limpeza: 'detergente, amaciante, água sanitária, desinfetante, multiuso, limpador, limpa vidro, álcool, desengordurante, alvejante, sabão líquido, inseticida, sabão em pó',
   papel: 'papel higiênico, papel toalha, guardanapo, lenço, papel alumínio, papel filme, fralda, absorvente, algodão, gaze',
   sabonete: 'sabonete, sabão, sabão em barra, esponja, bucha',
@@ -47,6 +48,18 @@ const PALAVRAS: Partial<Record<Retrato, string>> = {
   racao: 'ração, sachê de gato, sachê para gato, areia de gato, tapete higiênico, areia higiênica',
   remedio: 'remédio, vitamina, comprimido, dipirona, paracetamol, ibuprofeno, xarope, antialérgico, curativo, termômetro, soro, colírio, antipulga',
   ferramenta: 'martelo, prego, parafuso, chave, furadeira, serrote, pincel, rolo, lixa, broca, bucha de parede, tijolo, cano, fita isolante, lâmpada, pilha, tomada',
+  iogurte: 'iogurte, bebida láctea, coalhada, leite fermentado, kefir, danoninho',
+  requeijao: 'requeijão, cream cheese, nata',
+  manteiga: 'manteiga, margarina',
+  presunto: 'presunto, mortadela, salame, peito de peru, blanquet, frios',
+  linguica: 'linguiça, salsicha, calabresa, bacon, paio',
+  bife: 'carne, carne moída, bife, porco, lombo, costela, picanha, alcatra, patinho, acém, maminha, hambúrguer',
+  morango: 'morango, framboesa, cereja',
+  pera: 'pera',
+  brocolis: 'brócolis, couve flor',
+  suco: 'suco, néctar, leite de coco, leite de aveia, leite de soja, leite de amêndoas',
+  molho: 'molho de tomate, passata, ketchup, extrato de tomate',
+  marmita: 'marmita, sobra, resto, almoço, janta, jantar, arroz pronto, feijão pronto, feijão cozido, arroz cozido, comida pronta, lasanha, sopa, estrogonofe',
 };
 /** Tudo o que o app sabe desenhar, para completar o que a pessoa escreve. */
 export const CONHECIDOS: readonly string[] = Object.values(PALAVRAS).flatMap(lista => lista.split(',').map(frase => frase.trim()));

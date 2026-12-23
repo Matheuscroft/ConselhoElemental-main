@@ -5,8 +5,8 @@ import { numero, tentar } from '@/components/liceu/comum';
 import { Folha } from '@/components/listas/pecas';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, porValidade, prazoFalado, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
-import { porOndeComecar, prateleiras, quantoTem } from '@/lib/alimentacao/prateleira';
+import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, prazoFalado, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
+import { linhasCurtas, porOndeComecar, prateleiras, quantoTem, receitaParaUsar, receitasCom } from '@/lib/alimentacao/prateleira';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { sugestoesPara } from '@/lib/listas/escrita';
@@ -41,12 +41,12 @@ type Tirar = (item: AlimentoEmCasa, usou: boolean, quanto?: number) => void;
 
 /** Em casa (ADR-011): o que a pessoa quer usar antes de vencer. Só mostra a data; não diz se ainda dá para comer. */
 export function EmCasa({ irAte }: { /** Veio do recado do Santuário: a página desce até aqui. */ irAte?: boolean }) {
-  const id = useId(), secao = useRef<HTMLElement>(null), parado = useMotionPreference(), itens = useAppStore(state => state.alimentosEmCasa), hoje = dailyDateKey(new Date());
-  const [aberta, setAberta] = useState<{ titulo: string; ids: string[] } | null>(null), [anotando, setAnotando] = useState(false), [tudo, setTudo] = useState(false), [saindo, setSaindo] = useState<AlimentoEmCasa | null>(null);
+  const id = useId(), secao = useRef<HTMLElement>(null), parado = useMotionPreference(), itens = useAppStore(state => state.alimentosEmCasa), despensa = useAppStore(state => state.pantryFoods), hoje = dailyDateKey(new Date());
+  const [aberta, setAberta] = useState<{ titulo: string; ids: string[] } | null>(null), [anotando, setAnotando] = useState<string | null>(null), [tudo, setTudo] = useState(false), [saindo, setSaindo] = useState<AlimentoEmCasa | null>(null);
   useEffect(() => { if (irAte) secao.current?.scrollIntoView({ block: 'start' }); }, [irAte]);
-  const grupos = useMemo(() => porValidade(itens, hoje), [itens, hoje]), lugares = useMemo(() => prateleiras(itens, hoje), [itens, hoje]);
-  const noArmario = useMemo(() => saindo && !itens.some(item => item.id === saindo.id) ? prateleiras([...itens, saindo], hoje) : lugares, [itens, saindo, lugares, hoje]);
-  const urgentes = grupos.filter(grupo => grupo.id !== 'depois'), depois = lugares.depois;
+  const lugares = prateleiras(itens, hoje), ideia = receitaParaUsar(lugares, despensa), curtas = linhasCurtas(lugares), primeiros = lugares.semana.find(lugar => lugar.itens.length)?.itens;
+  const noArmario = saindo && !itens.some(item => item.id === saindo.id) ? prateleiras([...itens, saindo], hoje) : lugares;
+  const linhas = tudo ? { vencidos: lugares.vencidos, semana: lugares.semana.flatMap(lugar => lugar.itens), depois: lugares.depois } : curtas;
   const tirar: Tirar = (item, usou, quanto) => {
     const { acabou } = loja().tirarDeCasa(item.id, quanto);
     if (acabou && !parado) setSaindo(item);
@@ -60,21 +60,19 @@ export function EmCasa({ irAte }: { /** Veio do recado do Santuário: a página 
   return <section ref={secao} className="ds-moldura casa" aria-labelledby={`${id}-casa`}>
     <h2 id={`${id}-casa`} className="ds-titulo-ornado">Em casa</h2>
     {itens.length || saindo ? <>
-      <p className="casa-frase">{porOndeComecar(lugares, hoje) || 'O armário ficou vazio.'}</p>
-      <Armario lugares={noArmario} saindo={saindo?.id} aoSaiu={() => setSaindo(null)} aoTocar={(titulo, deles) => setAberta({ titulo: deles.length === 1 ? deles[0].nome : titulo, ids: deles.map(item => item.id) })} />
-      {urgentes.map(grupo => <div key={grupo.id} role="group" aria-label={grupo.nome}><h3>{grupo.id === 'vencidos' ? 'Já passou da data' : grupo.nome}</h3><ul>{grupo.itens.map(linha)}</ul></div>)}
-      {depois.length > 0 && <div role="group" aria-label="Depois">
-        {urgentes.length > 0 ? <button type="button" className="ds-elo casa-depois" aria-expanded={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Esconder os de depois' : depois.length === 1 ? 'Ver 1 que vence depois' : `Ver ${depois.length} que vencem depois`}</button> : <h3>Depois</h3>}
-        {(tudo || !urgentes.length) && <ul>{depois.map(linha)}</ul>}
-      </div>}
+      <p className="casa-frase">{porOndeComecar(lugares, hoje) || 'O armário ficou vazio.'}{ideia && <small>{primeiros?.length === 1 && primeiros[0].nome === ideia.alimento ? 'Vai' : `${ideia.alimento} vai`} na sua receita {ideia.receita}.</small>}</p>
+      <Armario lugares={noArmario} saindo={saindo?.id} aoSaiu={() => setSaindo(null)} aoTocar={(titulo, deles) => setAberta({ titulo: deles.length === 1 ? deles[0].nome : titulo, ids: deles.map(item => item.id) })} aoAnotar={setAnotando} />
+      {GRUPOS.map(grupo => linhas[grupo.id].length > 0 && <div key={grupo.id} role="group" aria-label={grupo.nome} data-grupo={grupo.id}><h3>{grupo.nome}</h3><ul>{linhas[grupo.id].map(linha)}</ul></div>)}
+      {curtas.escondidos > 0 && <button type="button" className="ds-elo casa-todos" aria-expanded={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Mostrar menos' : `Ver todos os ${itens.length}`}</button>}
     </> : <><ArmarioFechado /><p className="casa-convite">Anote o que tem validade curta e veja aqui o que usar primeiro.</p></>}
-    <button type="button" className="ds-botao casa-anotar" data-tipo={itens.length ? 'secundario' : 'primario'} onClick={() => setAnotando(true)}><Plus size={16} aria-hidden="true" />Anotar alimento</button>
-    {itens.length > 0 && <p className="casa-nota">Só o que você quiser acompanhar. Registrar uma refeição não desconta daqui.</p>}
-    {anotando && <FolhaEmCasa item={null} aoFechar={() => setAnotando(false)} />}
+    <button type="button" className="ds-botao casa-anotar" data-tipo={itens.length ? 'secundario' : 'primario'} onClick={() => setAnotando('')}><Plus size={16} aria-hidden="true" />Anotar alimento</button>
+    {itens.length > 0 && <p className="casa-nota">Toque num dia do armário para ver ou anotar. Registrar uma refeição não desconta daqui.</p>}
+    {anotando !== null && <FolhaEmCasa item={null} dia={anotando} aoFechar={() => setAnotando(null)} />}
     {aberta && <FolhaDoLugar {...aberta} hoje={hoje} aoTirar={tirar} aoFechar={() => setAberta(null)} />}
   </section>;
 }
 
+const GRUPOS = [{ id: 'vencidos', nome: 'Já passou da data' }, { id: 'semana', nome: 'Esta semana' }, { id: 'depois', nome: 'Depois' }] as const;
 const detalhes = (item: AlimentoEmCasa, hoje: string) => [prazoFalado(venceEm(item), hoje), quantoTem(item), item.aberto ? 'aberto' : ''].filter(Boolean);
 
 /** A linha: tocar no nome abre as opções, "Usei" resolve na hora. */
@@ -102,7 +100,7 @@ function FolhaDoLugar({ titulo, ids, hoje, aoTirar, aoFechar }: { titulo: string
 
 /** Um alimento de perto. Com embalagens contadas, a pessoa diz quantas; o resto fica em casa. */
 function FolhaDoAlimento({ item, hoje, aoFazer, aoTirar, aoFechar }: { item: AlimentoEmCasa; hoje: string; aoFazer: (oque: 'abrir' | 'ajustar') => void; aoTirar: Tirar; aoFechar: () => void }) {
-  const partes = saoEmbalagens(item), total = item.quantidade ?? 1, [quantas, setQuantas] = useState(1), quanto = partes ? quantas : undefined;
+  const partes = saoEmbalagens(item), total = item.quantidade ?? 1, [quantas, setQuantas] = useState(1), despensa = useAppStore(state => state.pantryFoods), receitas = venceEm(item) >= hoje ? receitasCom(item, despensa).slice(0, 3) : [], quanto = partes ? quantas : undefined;
   return <Folha titulo={item.nome} descricao={`${maiuscula(prazoFalado(venceEm(item), hoje))}.${item.aberto ? ' Já está aberto.' : ''}`} aoFechar={aoFechar}>
     <div className="casa-ficha">
       <span className="casa-retrato"><FiguraDaComida nome={item.nome} /></span>
@@ -111,6 +109,7 @@ function FolhaDoAlimento({ item, hoje, aoFazer, aoTirar, aoFechar }: { item: Ali
         <output aria-live="polite"><strong>{quantas}</strong><small>de {quantoTem(item)}</small></output>
         <button type="button" aria-label="Mais uma" disabled={quantas >= total} onClick={() => setQuantas(quantas + 1)}><Plus size={18} aria-hidden="true" /></button>
       </div> : quantoTem(item) && <p className="casa-tem">{quantoTem(item)}</p>}
+      {receitas.length > 0 && <p className="casa-tem">Vai nas suas receitas: {receitas.join(', ')}</p>}
     </div>
     <button type="button" className="ds-botao casa-inteiro" data-tipo="primario" onClick={() => aoTirar(item, true, quanto)}><Check size={18} aria-hidden="true" />{partes ? quantas === total ? 'Usei tudo' : `Usei ${quantas}` : 'Usei'}</button>
     <div className="casa-opcoes">
@@ -122,8 +121,8 @@ function FolhaDoAlimento({ item, hoje, aoFazer, aoTirar, aoFechar }: { item: Ali
   </Folha>;
 }
 
-function FolhaEmCasa({ item, aoFechar }: { item: AlimentoEmCasa | null; aoFechar: () => void }) {
-  const [nome, setNome] = useState(item?.nome ?? ''), [validade, setValidade] = useState(item?.validade ?? ''), [erro, setErro] = useState(''), campo = useRef<HTMLInputElement>(null);
+function FolhaEmCasa({ item, dia = '', aoFechar }: { item: AlimentoEmCasa | null; dia?: string; aoFechar: () => void }) {
+  const [nome, setNome] = useState(item?.nome ?? ''), [validade, setValidade] = useState(item?.validade ?? dia), [erro, setErro] = useState(''), campo = useRef<HTMLInputElement>(null);
   const [quantidade, setQuantidade] = useState(item?.quantidade ? String(item.quantidade).replace('.', ',') : ''), [unidade, setUnidade] = useState(item?.unidade ?? '');
   const despensa = useAppStore(state => state.pantryFoods), emCasa = useAppStore(state => state.alimentosEmCasa), escrito = nome.trim();
   const daDespensa = useMemo(() => despensa.filter(outro => !outro.arquivado && !outro.receita).map(outro => outro.nome), [despensa]);
@@ -138,7 +137,7 @@ function FolhaEmCasa({ item, aoFechar }: { item: AlimentoEmCasa | null; aoFechar
     setErro(falha);
     if (falha) return;
     if (!outro) { aoFechar(); return; }
-    toast(`${escrito} está em casa.`); setNome(''); setValidade(''); setQuantidade(''); setUnidade(''); campo.current?.focus();
+    toast(`${escrito} está em casa.`); setNome(''); setValidade(dia); setQuantidade(''); setUnidade(''); campo.current?.focus();
   };
   return <Folha titulo={item ? 'Ajustar o alimento' : 'Anotar alimento'} descricao="O nome e até quando ele vale." aoFechar={aoFechar}>
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(false); }}>

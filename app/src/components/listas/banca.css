@@ -8,7 +8,7 @@
 @media (min-width: 700px) { .li-palco.tp-palco[data-embutido] { block-size: 400px; } }
 
 /* As figuras: uma folha só, recortada. */
-.li-retrato { --li: 40px; flex: none; display: block; inline-size: var(--li); block-size: var(--li); background: url('/listas/retratos.webp') 0 0 / 600% 600% no-repeat; transition: opacity var(--ds-duration-reveal), filter var(--ds-duration-reveal); }
+.li-retrato { --li: 40px; flex: none; display: block; inline-size: var(--li); block-size: var(--li); background: url('/listas/figuras.webp') 0 0 / 600% 800% no-repeat; transition: opacity var(--ds-duration-reveal), filter var(--ds-duration-reveal); }
 .li-retrato[data-apagado] { opacity: .5; filter: saturate(.6); }
 .li-estrela { flex: none; inline-size: 28px; block-size: 28px; padding: 1px; overflow: visible; }
 .li-estrela path { fill: #ffd06a; stroke: #fff0c4; stroke-width: 1; filter: drop-shadow(0 0 4px rgb(255 170 50 / .7)); }

@@ -38,3 +38,23 @@ test('número solto ganha "unidades"; com unidade ou uma só, fica como está', 
   assert.equal(lib.quantoTem({ quantidade: 1 }), '');
   assert.equal(lib.quantoTem({}), '');
 });
+
+test('a receita vem do nome inteiro do ingrediente ou da despensa, e nunca do que passou da data', () => {
+  const receita = (nome, ...partes) => ({ nome, receita: { ingredientes: partes.map(([alimentoId, parte]) => ({ alimentoId, nome: parte, gramas: 100 })) } });
+  const despensa = [receita('Mingau', ['taco:1', 'Leite, de vaca, integral']), receita('Brigadeiro', ['taco:2', 'Leite condensado']), { ...receita('Bolo antigo', ['taco:1', 'Leite']), arquivado: true }, receita('Vitamina', ['p1', 'Iogurte da marca']), { nome: 'Leite' }];
+  assert.deepEqual(lib.receitasCom({ nome: 'Leite' }, despensa), ['Mingau']);
+  assert.deepEqual(lib.receitasCom({ nome: 'Iogurte natural', alimentoId: 'p1' }, despensa), ['Vitamina']);
+  assert.deepEqual(lib.receitasCom({ nome: 'Pão' }, despensa), []);
+  assert.deepEqual(lib.receitaParaUsar(lib.prateleiras([item('Pão', HOJE), item('Leite', '2027-01-02')], HOJE), despensa), { alimento: 'Leite', receita: 'Mingau' });
+  assert.equal(lib.receitaParaUsar(lib.prateleiras([item('Leite', '2026-12-20'), item('Leite', '2027-05-02', { id: 'b' })], HOJE), despensa), null);
+});
+
+test('a lista curta mostra o urgente e conta o resto; um só escondido não vale o botão', () => {
+  const muitos = (n, dia, prefixo) => Array.from({ length: n }, (_, i) => item(`${prefixo}${i}`, dia));
+  const conta = c => [c.vencidos.length, c.semana.length, c.depois.length, c.escondidos];
+  const curta = (...itens) => conta(lib.linhasCurtas(lib.prateleiras(itens, HOJE)));
+  assert.deepEqual(curta(...muitos(3, '2026-12-20', 'v'), ...muitos(6, HOJE, 's'), ...muitos(4, '2027-04-01', 'd')), [2, 4, 0, 7]);
+  assert.deepEqual(curta(...muitos(2, '2026-12-20', 'v'), ...muitos(4, HOJE, 's'), ...muitos(1, '2027-04-01', 'd')), [2, 4, 1, 0]);
+  assert.deepEqual(curta(...muitos(7, '2027-04-01', 'd')), [0, 0, 4, 3]);
+  assert.deepEqual(curta(), [0, 0, 0, 0]);
+});

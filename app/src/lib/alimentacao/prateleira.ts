@@ -1,4 +1,6 @@
 /** O guarda-comida do "Em casa": em que lugar da prateleira fica cada alimento, e a frase que diz por onde começar. Só desenho. Puro. */
+import { chaveDoNome } from '@/lib/listas/corredores';
+import type { Alimento } from './alimentos';
 import { faixaDe, prazoFalado, quantoDizer, somarDiasNaChave, venceEm, type AlimentoEmCasa } from './em-casa';
 
 const CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -30,3 +32,25 @@ export const quantoTem = (item: Pick<AlimentoEmCasa, 'quantidade' | 'unidade'>):
   const texto = quantoDizer(item);
   return texto && !item.unidade ? `${texto} unidades` : texto;
 };
+
+/** As receitas da pessoa que levam este alimento: pelo registro da despensa ou pelo nome ("Leite" é "Leite, de vaca, integral", mas não "Leite condensado"). */
+export function receitasCom(item: Pick<AlimentoEmCasa, 'nome' | 'alimentoId'>, despensa: ReadonlyArray<Pick<Alimento, 'nome' | 'receita'> & { arquivado?: boolean }>): string[] {
+  const chave = chaveDoNome(item.nome);
+  return despensa.filter(outro => !outro.arquivado && outro.receita?.ingredientes.some(parte => Boolean(item.alimentoId) && parte.alimentoId === item.alimentoId
+    || chaveDoNome(parte.nome) === chave || chaveDoNome(parte.nome.split(',')[0]) === chave)).map(outro => outro.nome);
+}
+/** Do que vence primeiro, a receita em que ele entra. O que passou da data nunca vira sugestão. */
+export function receitaParaUsar({ semana }: Prateleiras, despensa: Parameters<typeof receitasCom>[1]): { alimento: string; receita: string } | null {
+  for (const { itens } of semana) for (const item of itens) { const [receita] = receitasCom(item, despensa); if (receita) return { alimento: item.nome, receita }; }
+  return null;
+}
+
+/** Quantas linhas a lista mostra antes de "Ver todos": o armário já mostra tudo, então ela começa pelo que pede atenção. */
+const DE_CADA = { vencidos: 2, semana: 4, depois: 4 } as const;
+export function linhasCurtas({ semana, vencidos, depois }: Prateleiras): { vencidos: AlimentoEmCasa[]; semana: AlimentoEmCasa[]; depois: AlimentoEmCasa[]; escondidos: number } {
+  const dias = semana.flatMap(lugar => lugar.itens), urgente = vencidos.length + dias.length > 0;
+  const curtas = { vencidos: vencidos.slice(0, DE_CADA.vencidos), semana: dias.slice(0, DE_CADA.semana), depois: urgente ? [] : depois.slice(0, DE_CADA.depois) };
+  const escondidos = vencidos.length + dias.length + depois.length - curtas.vencidos.length - curtas.semana.length - curtas.depois.length;
+  // Esconder um só não economiza nada: o botão ocupa o mesmo lugar.
+  return escondidos > 1 ? { ...curtas, escondidos } : { vencidos, semana: dias, depois, escondidos: 0 };
+}
