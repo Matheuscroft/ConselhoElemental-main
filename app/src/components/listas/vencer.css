@@ -1,0 +1,15 @@
+/* Para vencer (ADR-028): o que tem validade, por data. Cores e medidas vêm dos tokens. */
+.li-vencer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.li-vencer h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.li-vencer ul { margin: 0; padding: 0; list-style: none; }
+.li-vencer li + li { border-block-start: 1px solid var(--ds-fio); }
+.li-vencer li > a { display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding-block: 8px; color: inherit; text-decoration: none; }
+.li-vencer li > a > span:not(.li-retrato) { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.li-vencer li strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
+.li-vencer li small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.li-vencer li small > b { font-weight: 400; }
+.li-vencer [data-faixa='semana'] small > b { color: rgb(var(--el-gold)); }
+.li-vencer li > a > svg { flex: none; color: rgb(var(--el-muted)); }
+.li-vencer > details { border-block-start: 1px solid var(--ds-fio); }
+.li-vencer > details > summary { display: flex; align-items: center; min-block-size: 48px; cursor: pointer; }
+.li-vencer > details > summary::after { margin-inline-start: auto; }
