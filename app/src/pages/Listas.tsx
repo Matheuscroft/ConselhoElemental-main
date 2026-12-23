@@ -33,7 +33,7 @@ export function Listas() {
         {aba === 'mercado' ? <ListaDeCompras lista={listaPorId(registros, ID_DO_MERCADO)!} />
           : aba === 'desejos' ? <Desejos />
           : aba === 'vencer' ? <ParaVencer />
-            : aberta ? <ListaAberta lista={aberta} aoVoltar={() => irPara('outras')} /> : <Outras aoAbrir={id => setParams({ lista: id })} />}
+            : aberta ? <ListaAberta lista={aberta} aoVoltar={() => irPara('outras')} /> : <Outras verEmprestados={params.get('ver') === 'emprestados'} aoAbrir={id => setParams({ lista: id })} />}
       </div>
     </div>
   </AppLayout>;

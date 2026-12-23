@@ -79,6 +79,9 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 - Vale para os dois lados: "emprestei" e "peguei emprestado".
 - A pessoa pode ser alguém do Laços ou só um nome.
 - **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
+- **Onde fica:** na aba Outras, em dois grupos, "Com os outros" e "Comigo". Primeiro os com dia combinado; depois os mais antigos.
+- **Nome:** o de alguém do Laços acompanha o apelido de lá; se a pessoa sair do Laços, fica o nome que tinha no dia.
+- **Voltou:** "Voltou para mim" ou "Devolvi" leva ao histórico, e dá para reabrir. O que passou do dia só mostra a data, sem cobrança.
 
 ## O que fica onde está
 
@@ -156,7 +159,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 ## Santuário e recados
 
 - **Cartão:** a lista de mercado em aberto, com um toque para abrir.
-- **Recados** ([ADR-023](ADR-023-Recados-do-Santuario.md)), devolução combinada chegando (fase 3). Mercado e desejos não geram recado. O de alimentos vencendo é do Caldeirão.
+- **Recados** ([ADR-023](ADR-023-Recados-do-Santuario.md)), devolução combinada (fase 3): de dois dias antes em diante, num cartão só. Respeita "Nomes nos recados" e não cita quem está guardado no Laços. Dispensado antes da hora, volta no dia combinado; depois dele, só em 7 dias. Mercado e desejos não geram recado. O de alimentos vencendo é do Caldeirão.
 
 ## Dados
 
@@ -168,7 +171,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 | `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe e, na lista livre, o encargo que ele virou |
 | `desejo` | Nome, o quanto quer, link, preço em centavos, nota e a saída com o dia |
 | `sempre` | Item já comprado: nome, corredor escolhido, número de vezes e última compra |
-| `emprestado` | (fase 3) O que é, pessoa, sentido, desde, até, devolvido |
+| `emprestado` | (fase 3, SQL `20270103120000_sync_emprestados.sql`) O que é, sentido, pessoa do Laços e nome, desde, até, nota e o dia em que voltou |
 
 - **Cada item é um registro**, e não uma lista dentro da lista: dois aparelhos podem marcar itens diferentes sem um apagar o outro.
 - O item que vem de outro módulo não é gravado aqui.
@@ -180,11 +183,12 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre, o "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026.
-3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
+3. **Mala e emprestados** — emprestados com o Laços e o recado de devolução (construídos em 23/12/2026); restam os modelos de mala.
 
 ## Decisões em aberto (Matheus)
 
 1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
+2. **SQL** dos Emprestados (`20270103120000_sync_emprestados.sql`): só soma `emprestado` aos tipos aceitos em `list_items`. Aplicar antes de publicar.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 

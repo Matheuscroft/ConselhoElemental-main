@@ -56,7 +56,15 @@ export interface Desejo {
   /** A meta do Cofre criada por "Juntar para isso". O dinheiro guardado mora lá. */ metaId?: string;
   saida?: { como: SaidaDoDesejo; dia: string }; cadastro: string;
 }
-export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo;
+export type SentidoDoEmprestimo = 'emprestei' | 'peguei';
+/** O que foi emprestado (fase 3): `emprestei` está com o outro; `peguei` é do outro. */
+export interface Emprestado {
+  id: string; kind: 'emprestado'; nome: string; sentido: SentidoDoEmprestimo;
+  /** Alguém do Laços. */ pessoaId?: string; /** O nome escrito ou o que a pessoa do Laços tinha no dia. */ quem: string;
+  desde: string; /** O dia combinado da devolução. */ ate?: string; nota?: string;
+  /** O dia em que voltou. */ devolvido?: string; cadastro: string;
+}
+export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo | Emprestado;
 
 export const MERCADO_PADRAO: Omit<Lista, 'cadastro'> = { id: ID_DO_MERCADO, kind: 'lista', tipo: 'compras', titulo: 'Mercado', porCorredor: true };
 export const MODELOS_DE_LISTA: ReadonlyArray<{ id: string; titulo: string; tipo: TipoDeLista; dica: string }> = [

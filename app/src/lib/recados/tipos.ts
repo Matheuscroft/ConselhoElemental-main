@@ -27,6 +27,7 @@ export const MODULOS_DE_RECADO = [
   { id: 'morada', nome: 'Morada' },
   { id: 'espelho', nome: 'Espelho' },
   { id: 'arcadia', nome: 'Arcádia' },
+  { id: 'listas', nome: 'Listas' },
   { id: 'enfermaria', nome: 'Enfermaria' },
   { id: 'astrolabio', nome: 'Astrolábio' },
   { id: 'oraculo', nome: 'Oráculo' },

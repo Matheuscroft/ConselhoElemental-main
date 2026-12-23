@@ -12,6 +12,7 @@ import { ID_DO_MERCADO, LIMITES, MODELOS_DE_LISTA, itensDaLista, listasDe, type 
 import { diaDoEncargo } from '@/lib/temporal/dia-do-encargo';
 import { useAppStore } from '@/stores/appStore';
 import { tirarComVolta } from './desfazer';
+import { Emprestados } from './Emprestados';
 import { ListaDeCompras } from './ListaDeCompras';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
@@ -26,7 +27,7 @@ const EM_OUTROS_MODULOS = [
 ];
 
 /** A aba Outras: as listas que a pessoa criou e os atalhos das que moram em outros módulos. */
-export function Outras({ aoAbrir }: { aoAbrir: (id: string) => void }) {
+export function Outras({ aoAbrir, verEmprestados }: { aoAbrir: (id: string) => void; verEmprestados?: boolean }) {
   const registros = useAppStore(state => state.listasItens), [criando, setCriando] = useState(false);
   const listas = useMemo(() => listasDe(registros).filter(lista => lista.id !== ID_DO_MERCADO), [registros]);
   const prontos = MODELOS_DE_LISTA.filter(modelo => modelo.titulo);
@@ -41,6 +42,7 @@ export function Outras({ aoAbrir }: { aoAbrir: (id: string) => void }) {
           <ul className="li-basico" data-colunas="3" aria-label="Modelos: toque para criar a lista">{prontos.map(modelo => <li key={modelo.id}><button type="button" aria-label={`Criar a lista ${modelo.titulo}`} onClick={() => aoAbrir(useAppStore.getState().criarListaPessoal(modelo).id)}><Retrato qual={retratoDaLista(modelo)} />{modelo.titulo}</button></li>)}</ul></>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true" />{listas.length ? 'Nova lista' : 'Criar a minha'}</button></div>
     </section>
+    <Emprestados focar={verEmprestados} />
     <section className="ds-moldura" aria-labelledby="listas-modulos">
       <h2 id="listas-modulos" className="ds-titulo-ornado">Em outros módulos</h2>
       <ul className="liceu-lista liceu-fios">{EM_OUTROS_MODULOS.map(item => <li key={item.rota}><Link className="listas-abrir" to={item.rota}>
