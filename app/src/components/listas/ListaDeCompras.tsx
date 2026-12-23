@@ -1,89 +1,99 @@
-import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, History, ListOrdered, Minus, Pencil, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, Check, History, ListOrdered, Minus, Plus, Share, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
 import { numero, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { formaDe } from '@/lib/botica/itens';
 import { DA_BOTICA } from '@/lib/botica/nome';
+import { basicoQueFalta, exemploDaLista, lousaDaLista } from '@/lib/listas/banca';
+import { corredorSugerido } from '@/lib/listas/corredores';
 import { itensComPedidos, nomeVemDaOrigem, seloDaOrigem, type FontesDasListas } from '@/lib/listas/origens';
-import { diaDaCompra, diaFalado, gruposDaLista, ordemDosCorredores, osDeSempre, podeTrazerParte, quantidadeEscrita } from '@/lib/listas/regras';
+import { diaDaCompra, diaFalado, ordemDosCorredores, osDeSempre } from '@/lib/listas/regras';
+import { retratoDoCorredor, retratoDoItem } from '@/lib/listas/retratos';
 import { CORREDORES, LIMITES, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import type { CompraTerminada } from '@/stores/app/listas';
 import { useAppStore } from '@/stores/appStore';
+import { tirarComVolta } from './desfazer';
+import { FeiraViva } from './FeiraViva';
 import { useFontesDasListas } from './fontes';
+import { Corredores, PeDaCesta } from './LinhaDoItem';
+import { mandarLista } from './mandar';
+import { ModoDeCompras } from './ModoDeCompras';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
+import { Retrato } from './Retrato';
 
 const nomeDoCorredor = (id: CorredorId) => CORREDORES.find(corredor => corredor.id === id)!.nome;
-const detalheDo = (item: ItemDeLista, fontes: FontesDasListas) => [quantidadeEscrita(item), item.nota, seloDaOrigem(fontes, item)].filter(Boolean).join(' · ');
+const UNIDADES = ['kg', 'g', 'L', 'pacote', 'caixa', 'dúzia'];
 
-/** Uma lista de compras (o mercado, a farmácia…): o dia da compra, o que falta, o carrinho e "Terminei as compras". */
+interface CompraNaMao extends CompraTerminada { vieram: readonly ItemDeLista[] }
+
+/** Uma lista de compras (o mercado, a farmácia…): a banca, o dia da compra, o que falta, a cesta e "Terminei as compras". */
 export function ListaDeCompras({ lista }: { lista: Lista }) {
-  const registros = useAppStore(state => state.listasItens), fontes = useFontesDasListas();
+  const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date()), fontes = useFontesDasListas();
   const itens = useMemo(() => itensComPedidos(registros, lista.id, fontes), [registros, lista.id, fontes]);
-  const grupos = useMemo(() => gruposDaLista(lista, itens), [lista, itens]), carrinho = itens.filter(item => item.marcado);
+  const trouxe = itens.filter(item => item.marcado).length, [novos, setNovos] = useState<string[]>([]);
   const sempre = useMemo(() => osDeSempre(registros, lista.id, itens), [registros, lista.id, itens]);
-  const [editando, setEditando] = useState<ItemDeLista | null>(null), [folha, setFolha] = useState<'sempre' | 'ordem' | null>(null);
-  const [terminada, setTerminada] = useState<CompraTerminada | null>(null), [erro, setErro] = useState('');
-  const loja = useAppStore.getState;
-  const linha = (item: ItemDeLista) => <LinhaDeMarcar key={item.id} nome={item.nome} detalhe={detalheDo(item, fontes)} marcado={!!item.marcado} aoMarcar={() => loja().marcarItemDaLista(item.id, !item.marcado)}>
-    {item.marcado && podeTrazerParte(item) && <Trouxe item={item} />}
-    <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Ajustar ${item.nome}`} onClick={() => setEditando(item)}><Pencil size={16} aria-hidden="true" /></button>
-  </LinhaDeMarcar>;
+  const [editando, setEditando] = useState<ItemDeLista | null>(null), [folha, setFolha] = useState<'sempre' | 'ordem' | null>(null), [comprando, setComprando] = useState(false);
+  const [terminada, setTerminada] = useState<CompraNaMao | null>(null), [erro, setErro] = useState(''), [rajadas, setRajadas] = useState(0), raiz = useRef<HTMLDivElement>(null);
+  const loja = useAppStore.getState, placa = lousaDaLista(lista, diaDaCompra(lista, tasks), hoje);
+  // O que veio é guardado antes de sair da lista, para a folha mostrar.
+  const terminar = () => { const vieram = itens.filter(item => item.marcado), falha = tentar(() => setTerminada({ ...loja().terminarCompras(lista.id), vieram })); setErro(falha); if (!falha) { setComprando(false); setRajadas(n => n + 1); } };
+  const irAte = (onde: string) => {
+    if (!itens.length) return raiz.current?.querySelector<HTMLElement>('.listas-acrescentar input')?.focus();
+    if (onde === 'cesta') return setComprando(true);
+    if (onde === 'placa') return raiz.current?.querySelector<HTMLElement>('.li-dia button')?.click();
+    const alvo = raiz.current?.querySelector<HTMLElement>(`[data-lugar="${onde.startsWith('caixote-') ? 'todos' : onde}"]`);
+    alvo?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const basico = sempre.length ? [] : basicoQueFalta(lista, itens), temDia = !!diaDaCompra(lista, tasks);
+  const por = (nome: string) => setNovos(loja().addItensNaLista(lista.id, nome).novos.map(item => item.id));
 
-  return <>
+  return <div ref={raiz} className="li-lista">
+    {/* No modo de compras a banca de trás descansa: uma cena viva por vez. */}
+    {comprando ? <div className="tp-palco li-palco" data-embutido="" /> : <FeiraViva lista={lista} itens={itens} placa={placa} rajadas={rajadas} aoTocar={irAte} />}
+    {/* Escrever vem primeiro, logo abaixo da banca: é o que mais se faz aqui, e a peça cai no caixote à vista. */}
+    <Acrescentar lista={lista} exemplo={exemploDaLista(lista)} sempre={sempre.map(item => item.nome)} aoEntrar={setNovos}>
+      {sempre.length > 0 && <div className="li-sempre">
+        <ul aria-label="Os de sempre: toque para pôr na lista">{sempre.slice(0, 8).map(item => <li key={item.id}><button type="button" aria-label={`Pôr ${item.nome} na lista`} onClick={() => por(item.nome)}>
+          <Retrato qual={retratoDoItem({ nome: item.nome, corredor: item.corredor ?? corredorSugerido(item.nome) })} />{item.nome}</button></li>)}
+          <li><button type="button" className="li-todos" onClick={() => setFolha('sempre')}><History size={18} aria-hidden="true" />Os de sempre</button></li></ul>
+      </div>}
+    </Acrescentar>
+    {/* Sem nada para comprar, o dia só atrapalharia. */}
+    {(itens.length > 0 || temDia) && <DiaDaCompra lista={lista}>
+      {itens.length > 0 && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setComprando(true)}><ShoppingBasket size={18} aria-hidden="true" />Ir às compras</button>}
+    </DiaDaCompra>}
     <section className="ds-moldura" aria-labelledby="listas-compras">
       <h2 id="listas-compras" className="ds-titulo-ornado">{lista.titulo}</h2>
-      <DiaDaCompra lista={lista} />
-      <Acrescentar listaId={lista.id} exemplo="2 leite, 1 kg de tomate…" />
-      {grupos.map(grupo => <div key={grupo.corredor ?? 'todos'} className="listas-grupo">
-        {grupo.nome && <h3>{grupo.nome}</h3>}
-        <ul className="liceu-lista liceu-fios">{grupo.itens.map(linha)}</ul>
-      </div>)}
-      {!itens.length && <div className="ds-convite"><span className="ds-convite-medalhao"><ShoppingBasket aria-hidden="true" /></span><p>Nada na lista. Escreva o que falta em casa ou cole uma lista pronta, uma linha por item.</p></div>}
-      {itens.length > 0 && !grupos.length && <p className="liceu-nota">Tudo no carrinho.</p>}
-      {(sempre.length > 0 || lista.porCorredor) && <div className="liceu-acoes">
-        {sempre.length > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha('sempre')}><History size={16} aria-hidden="true" />Os de sempre</button>}
-        {lista.porCorredor && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setFolha('ordem')}><ListOrdered size={16} aria-hidden="true" />Ordem dos corredores</button>}
+      {!itens.length && <div className="ds-convite"><p>{basico.length ? 'Toque no que falta ou escreva tudo de uma vez, separando por vírgulas.' : 'Nada na lista. Escreva tudo de uma vez, separando por vírgulas.'}</p></div>}
+      {basico.length > 0 && <ul className="li-basico" aria-label="O básico: toque para pôr na lista">{basico.map(nome => <li key={nome}><button type="button" aria-label={`Pôr ${nome} na lista`} onClick={() => por(nome)}><Retrato qual={retratoDoItem({ nome, corredor: corredorSugerido(nome) })} />{nome}</button></li>)}</ul>}
+      <Corredores lista={lista} itens={itens} novos={novos} aoAjustar={setEditando} aoFechar={() => setRajadas(n => n + 1)} />
+      {itens.length > 0 && <div className="li-elos">
+        {trouxe < itens.length && <button type="button" className="ds-elo li-ordem" onClick={() => void mandarLista(lista, itens)}><Share size={16} aria-hidden="true" />Mandar a lista</button>}
+        {lista.porCorredor && <button type="button" className="ds-elo li-ordem" onClick={() => setFolha('ordem')}><ListOrdered size={16} aria-hidden="true" />Ordenar corredores</button>}
       </div>}
     </section>
-    {carrinho.length > 0 && <section className="ds-moldura" aria-labelledby="listas-carrinho">
-      <h2 id="listas-carrinho" className="ds-titulo-ornado">No carrinho ({carrinho.length})</h2>
-      <ul className="liceu-lista liceu-fios">{carrinho.map(linha)}</ul>
-      {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setErro(tentar(() => setTerminada(loja().terminarCompras(lista.id))))}>Terminei as compras</button></div>
-    </section>}
+    {trouxe > 0 && !comprando && <PeDaCesta trouxe={trouxe} total={itens.length} erro={erro} aoTerminar={terminar} />}
+    {comprando && <ModoDeCompras lista={lista} itens={itens} placa={placa} erro={erro} aoAjustar={setEditando} aoTerminar={terminar} aoFechar={() => { setComprando(false); setErro(''); }} />}
     {editando && <FolhaDoItem item={editando} fontes={fontes} comCorredor={!!lista.porCorredor} aoFechar={() => setEditando(null)} />}
     {folha === 'sempre' && <FolhaDosDeSempre lista={lista} itens={itens} aoFechar={() => setFolha(null)} />}
     {folha === 'ordem' && <FolhaDaOrdem lista={lista} aoFechar={() => setFolha(null)} />}
     {terminada && <FolhaDaCompra lista={lista} itens={itens} fontes={fontes} compra={terminada} aoFechar={() => setTerminada(null)} />}
-  </>;
-}
-
-/** O dia escolhido vira o encargo "Fazer compras", que aparece nos Ciclos. Sem dia, a lista só lembra. */
-function DiaDaCompra({ lista }: { lista: Lista }) {
-  const tasks = useAppStore(state => state.tasks), [erro, setErro] = useState(''), hoje = dailyDateKey(new Date());
-  const compra = diaDaCompra(lista, tasks), aberta = compra && !compra.feito ? compra : null;
-  const escolher = (dia: string) => setErro(tentar(() => useAppStore.getState().escolherDiaDaCompra(lista.id, dia || null)));
-  return <div className="listas-dia">
-    <CalendarDays size={18} aria-hidden="true" />
-    <div className="listas-dia-texto">
-      <strong>{aberta ? aberta.dia ? aberta.dia < hoje ? `As compras eram para ${diaFalado(aberta.dia, hoje)}` : `Compras ${diaFalado(aberta.dia, hoje)}` : 'Compras sem dia' : 'Vou fazer compras em…'}</strong>
-      <small>{aberta ? 'Está nos seus Ciclos nesse dia.' : 'Escolha o dia e ele aparece nos seus Ciclos.'}</small>
-    </div>
-    <CampoDeData rotulo="Dia da compra" value={aberta?.dia ?? ''} min={hoje} vazio="Escolher" onChange={escolher} />
-    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </div>;
 }
 
-/** "Trouxe 1 de 2": o que faltar volta para a lista quando a compra terminar. */
-function Trouxe({ item }: { item: ItemDeLista }) {
-  const quanto = item.trouxe ?? item.quantidade!, mudar = (novo: number) => useAppStore.getState().quantoTrouxe(item.id, novo);
-  return <span className="listas-trouxe" role="group" aria-label={`Quanto trouxe de ${item.nome}`}>
-    <button type="button" aria-label="Menos" disabled={quanto <= 1} onClick={() => mudar(quanto - 1)}><Minus size={16} aria-hidden="true" /></button>
-    <output>{quanto} de {item.quantidade}</output>
-    <button type="button" aria-label="Mais" disabled={quanto >= item.quantidade!} onClick={() => mudar(quanto + 1)}><Plus size={16} aria-hidden="true" /></button>
-  </span>;
+/** O dia escolhido vira o encargo "Fazer compras", que aparece nos Ciclos. Sem dia, a lista só lembra. */
+function DiaDaCompra({ lista, children }: { lista: Lista; children: ReactNode }) {
+  const tasks = useAppStore(state => state.tasks), [erro, setErro] = useState(''), hoje = dailyDateKey(new Date());
+  const compra = diaDaCompra(lista, tasks), aberta = compra && !compra.feito ? compra : null;
+  const escolher = (dia: string) => setErro(tentar(() => useAppStore.getState().escolherDiaDaCompra(lista.id, dia || null)));
+  return <div className="li-dia">
+    <CampoDeData rotulo="Dia da compra" value={aberta?.dia ?? ''} min={hoje} vazio="Dia da compra" onChange={escolher} />
+    {children}
+    <p className="liceu-nota">{!aberta ? 'Escolha o dia e ele aparece nos seus Ciclos.' : !aberta.dia ? 'Compras sem dia nos seus Ciclos.' : aberta.dia < hoje ? `As compras eram para ${diaFalado(aberta.dia, hoje)}.` : '“Fazer compras” está nos seus Ciclos.'}</p>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </div>;
 }
 
 function FolhaDoItem({ item, fontes, comCorredor, aoFechar }: { item: ItemDeLista; fontes: FontesDasListas; comCorredor: boolean; aoFechar: () => void }) {
@@ -98,20 +108,26 @@ function FolhaDoItem({ item, fontes, comCorredor, aoFechar }: { item: ItemDeList
     setErro(falha);
     if (!falha) aoFechar();
   };
+  const quanto = numero(quantidade), andar = (passo: number) => { const novo = Math.max(0, Math.min(LIMITES.quantidade, Math.round((Number.isNaN(quanto) ? 0 : quanto ?? 0) + passo))); setQuantidade(novo ? String(novo) : ''); };
   const deLa = nomeVemDaOrigem(fontes, item);
   return <Folha titulo={deLa ? item.nome : 'Ajustar o item'} descricao={deLa ? `${seloDaOrigem(fontes, item)}. O nome muda por lá.` : 'Só o nome é obrigatório.'} aoFechar={aoFechar}>
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
+      <div className="li-ajuste"><Retrato qual={retratoDoItem({ nome, corredor, origem: item.origem })} />
+        <div className="li-contador" role="group" aria-label="Quantidade">
+          <button type="button" aria-label="Menos" disabled={!quanto} onClick={() => andar(-1)}><Minus size={18} aria-hidden="true" /></button>
+          <label><span className="sr-only">Quantidade</span><input value={quantidade} inputMode="decimal" placeholder="1" onChange={evento => setQuantidade(evento.target.value)} /></label>
+          <button type="button" aria-label="Mais" onClick={() => andar(1)}><Plus size={18} aria-hidden="true" /></button>
+        </div></div>
       {!deLa && <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={evento => setNome(evento.target.value)} /></label>}
-      <div className="liceu-duas">
-        <label className="ds-campo"><span>Quantidade</span><input value={quantidade} inputMode="decimal" placeholder="2" onChange={evento => setQuantidade(evento.target.value)} /></label>
-        <label className="ds-campo"><span>Unidade</span><input value={unidade} maxLength={LIMITES.unidade} placeholder="kg, pacote…" onChange={evento => setUnidade(evento.target.value)} /></label>
-      </div>
+      <div className="ds-campo"><span>Unidade (opcional)</span>
+        <div className="ds-fichas ds-fichas--linha li-unidades" role="group" aria-label="Unidades comuns">{UNIDADES.map(nomeDela => <button key={nomeDela} type="button" aria-pressed={unidade.toLowerCase() === nomeDela.toLowerCase()} onClick={() => setUnidade(unidade.toLowerCase() === nomeDela.toLowerCase() ? '' : nomeDela)}>{nomeDela}</button>)}</div>
+        <input value={UNIDADES.some(comum => comum.toLowerCase() === unidade.toLowerCase()) ? '' : unidade} maxLength={LIMITES.unidade} aria-label="Outra unidade" placeholder="Outra: lata, maço…" onChange={evento => setUnidade(evento.target.value)} /></div>
       {comCorredor && <label className="ds-campo"><span>Corredor</span><Seletor rotulo="Corredor" value={corredor} onChange={valor => setCorredor(valor as CorredorId)} opcoes={CORREDORES.map(opcao => ({ valor: opcao.id, rotulo: opcao.nome }))} /></label>}
       <label className="ds-campo"><span>Nota (opcional)</span><input value={nota} maxLength={LIMITES.nota} placeholder="Marca, tamanho…" onChange={evento => setNota(evento.target.value)} /></label>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes">
         <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerItemDaLista(item.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { tirarComVolta([item]); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
       </div>
     </form>
   </Folha>;
@@ -124,7 +140,7 @@ function FolhaDosDeSempre({ lista, itens, aoFechar }: { lista: Lista; itens: rea
   const alternar = (id: string) => setEscolhidos(atuais => atuais.includes(id) ? atuais.filter(outro => outro !== id) : [...atuais, id]);
   const validos = escolhidos.filter(id => sempre.some(item => item.id === id));
   return <Folha titulo="Os de sempre" descricao="O que você mais compra e não está na lista agora." aoFechar={aoFechar}>
-    <ul className="liceu-lista liceu-fios">{sempre.map(item => <LinhaDeMarcar key={item.id} nome={item.nome} detalhe={`${item.vezes} ${item.vezes === 1 ? 'vez' : 'vezes'}`} marcado={validos.includes(item.id)} aoMarcar={() => alternar(item.id)}>
+    <ul className="liceu-lista liceu-fios">{sempre.map(item => <LinhaDeMarcar key={item.id} nome={item.nome} detalhe={`${item.vezes} ${item.vezes === 1 ? 'vez' : 'vezes'}`} figura={<Retrato qual={retratoDoItem({ nome: item.nome, corredor: item.corredor ?? corredorSugerido(item.nome) })} />} marcado={validos.includes(item.id)} aoMarcar={() => alternar(item.id)}>
       <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Esquecer ${item.nome}`} onClick={() => useAppStore.getState().esquecerDeSempre(item.id)}><Trash2 size={16} aria-hidden="true" /></button>
     </LinhaDeMarcar>)}</ul>
     {!sempre.length && <p className="liceu-nota">Tudo o que você costuma comprar já está na lista.</p>}
@@ -144,7 +160,7 @@ function FolhaDaOrdem({ lista, aoFechar }: { lista: Lista; aoFechar: () => void 
     useAppStore.getState().ordenarCorredores(lista.id, nova);
   };
   return <Folha titulo="Ordem dos corredores" descricao="Deixe na ordem em que você passa no seu mercado." aoFechar={aoFechar}>
-    <ol className="liceu-lista liceu-fios">{ordem.map((id, indice) => <li key={id} className="listas-ordem"><span>{nomeDoCorredor(id)}</span>
+    <ol className="liceu-lista liceu-fios">{ordem.map((id, indice) => <li key={id} className="listas-ordem"><Retrato qual={retratoDoCorredor(id)} /><span>{nomeDoCorredor(id)}</span>
       <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Subir ${nomeDoCorredor(id)}`} disabled={indice === 0} onClick={() => mover(indice, -1)}><ArrowUp size={16} aria-hidden="true" /></button>
       <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Descer ${nomeDoCorredor(id)}`} disabled={indice === ordem.length - 1} onClick={() => mover(indice, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
     </li>)}</ol>
@@ -152,18 +168,20 @@ function FolhaDaOrdem({ lista, aoFechar }: { lista: Lista; aoFechar: () => void 
 }
 
 /** Depois de "Terminei as compras": o que faltou, e três saídas. Fechar já deixa para a próxima. */
-function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: Lista; itens: readonly ItemDeLista[]; fontes: FontesDasListas; compra: CompraTerminada; aoFechar: () => void }) {
-  const [erro, setErro] = useState(''), hoje = dailyDateKey(new Date()), { faltaram } = compra;
+function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: Lista; itens: readonly ItemDeLista[]; fontes: FontesDasListas; compra: CompraNaMao; aoFechar: () => void }) {
+  const [erro, setErro] = useState(''), hoje = dailyDateKey(new Date()), { faltaram } = compra, ainda = new Map(itens.map(item => [item.id, item]));
   const tirar = () => {
-    const daLista = new Set(itens.map(item => item.id));
-    for (const item of faltaram) if (daLista.has(item.id)) useAppStore.getState().removerItemDaLista(item.id);
+    tirarComVolta(faltaram.flatMap(item => ainda.get(item.id) ?? []));
     aoFechar();
   };
-  return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
-    {faltaram.length === 0 ? <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Fechar</button></div> : <>
+  return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${faltaram.length ? '' : ' Veio tudo.'}${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
+    <div className="li-vieram" aria-hidden="true">{compra.vieram.slice(0, 7).map((item, i) => <span key={item.id} style={{ '--i': i } as CSSProperties}><Retrato qual={retratoDoItem(item)} /></span>)}{compra.vieram.length > 7 && <b>+{compra.vieram.length - 7}</b>}</div>
+    {/* Antes das saídas: fechar a folha perderia a chance de somar. */}
+    {compra.daBotica.length > 0 && <div className="li-somar">{compra.daBotica.map(({ itemId, nome }) => <SomarNaBotica key={itemId} itemId={itemId} nome={nome} fontes={fontes} />)}</div>}
+    {faltaram.length === 0 ? <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Fechar</button> : <>
       <h3 className="listas-faltaram">{faltaram.length === 1 ? 'Faltou 1 item' : `Faltaram ${faltaram.length} itens`}</h3>
-      <ul className="listas-nomes">{faltaram.map(item => <li key={item.id}>{item.nome}</li>)}</ul>
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Deixar para a próxima</button>
+      <ul className="li-faltou">{faltaram.map(item => <li key={item.id}><Retrato qual={retratoDoItem(ainda.get(item.id) ?? { nome: item.nome, corredor: corredorSugerido(item.nome) })} />{item.nome}</li>)}</ul>
+      <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}><Undo2 size={18} aria-hidden="true" />Deixar para a próxima</button>
       <div className="ds-campo"><span>Voltar em outro dia</span>
         <CampoDeData rotulo="Voltar em outro dia" value="" min={hoje} vazio="Escolher o dia" onChange={dia => {
           if (!dia) return;
@@ -174,7 +192,6 @@ function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: List
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={tirar}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
     </>}
-    {compra.daBotica.map(({ itemId, nome }) => <SomarNaBotica key={itemId} itemId={itemId} nome={nome} fontes={fontes} />)}
   </Folha>;
 }
 
@@ -183,7 +200,8 @@ function SomarNaBotica({ itemId, nome, fontes }: { itemId: string; nome: string;
   const [quanto, setQuanto] = useState(''), [erro, setErro] = useState(''), [somado, setSomado] = useState(false);
   const item = fontes.botica.itens.find(outro => outro.id === itemId);
   if (!item) return null;
-  if (somado) return <p className="liceu-nota" role="status">{nome}: somado ao estoque {DA_BOTICA}.</p>;
+  const forma = formaDe(item.forma).plural;
+  if (somado) return <p className="li-somado" role="status"><Check size={18} aria-hidden="true" />{nome}: mais {quanto} {forma} no estoque {DA_BOTICA}.</p>;
   const somar = () => {
     const falha = tentar(() => {
       const lido = numero(quanto);
@@ -193,9 +211,10 @@ function SomarNaBotica({ itemId, nome, fontes }: { itemId: string; nome: string;
     setErro(falha);
     if (!falha) setSomado(true);
   };
-  return <form className="listas-somar" onSubmit={evento => { evento.preventDefault(); somar(); }}>
-    <label className="ds-campo"><span>{nome}: quanto veio ({formaDe(item.forma).plural})</span><input value={quanto} inputMode="decimal" placeholder="30" onChange={evento => setQuanto(evento.target.value)} /></label>
-    <button type="submit" className="ds-botao" data-tipo="secundario">Somar ao estoque</button>
+  return <form onSubmit={evento => { evento.preventDefault(); somar(); }}>
+    <Retrato qual="remedio" />
+    <label className="ds-campo"><span>{nome}: quanto veio?</span><input value={quanto} inputMode="decimal" autoComplete="off" placeholder={`30 ${forma}`} onChange={evento => { setQuanto(evento.target.value); setErro(''); }} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario" aria-label={`Somar ${nome} ao estoque ${DA_BOTICA}`}>Somar</button>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </form>;
 }

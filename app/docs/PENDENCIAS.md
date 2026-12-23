@@ -421,7 +421,7 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 
 0. [x] **Decisões de Matheus** — 22/12/2026: fica na Enfermaria, com tela própria; só vale pontos o que for feito de agora em diante, e o que já foi feito é só registro; a escovação se marca na Boca ou nos Ciclos e conclui ao chegar à meta da pessoa; a primeira versão das arcadas é nossa e Fábio revisa depois.
 1. [x] **Fase 1, dentes e rotina** — publicada em 22/12/2026 (`939e08a`), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o olhar de Fábio nas arcadas e conferir num celular de verdade.
-2. [ ] **Fase 2, aparelho e planos** — aparelho, contenção, implante e outros planos por etapas.
+2. [x] **Fase 2, aparelho e planos** — publicada em 23/12/2026 (`f97a456`) (aparelho com lembretes, planos por etapas ligados às idas ao dentista), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca-planos.test.mjs`. Falta o olhar de Fábio no traço dos aparelhos e nas bandeirinhas, e conferir num celular de verdade.
 3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
 4. [x] **Troca da escova só na Boca** — publicada em 23/12/2026 (`47d7939`), decisão de Matheus: sai das telas, do cartão e dos recados do Espelho; mesmo registro, histórico e pontos.
 
@@ -430,6 +430,6 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 Página própria (`/listas`), fora das áreas, para as listas de lembrar: mercado por corredor, desejos e lista livre; depois, mala de viagem e emprestados. O que os módulos pedem para comprar (Espelho, Caldeirão, Botica, Morada) aparece na mesma lista de mercado, sem cópia. A faxina continua na Morada. Só paga o encargo "Fazer compras", criado ao escolher o dia na lista e mostrado nos Ciclos; sem regra de pontos nova. Desenho em [ADR-028](04-ADRs/ADR-028-Modulo-Listas.md).
 
 0. [x] **Decisões de Matheus** — tomadas em 22/12/2026: nome Listas, só o encargo da compra paga, as três listas juntas na fase 1, roupas no Espelho repetidas em Desejos. SQL `sync_listas` (tabela `list_items`) aplicado em 22/12/2026 com o sim de Matheus.
-1. [x] **Fase 1, base** (publicada em 22/12/2026, `27e005e`; falta o desenho do sigilo com Fábio e conferir num celular de verdade) — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
+1. [x] **Fase 1, base** (publicada em 22/12/2026, `27e005e`; revisão visual e sigilo em 23/12/2026, `b24805a`; falta conferir num celular de verdade) — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. [ ] **Fase 2, ligações** — itens vindos do Espelho, do Caldeirão, da Botica e da Morada e roupas do Espelho em Desejos: publicados em 23/12/2026 (`2aa8d8c`). Resta a meta e o total da compra no Cofre. Depois, o "Em casa" do Caldeirão (alimentos com validade, [ADR-011](04-ADRs/ADR-011-Modulo-Alimentacao.md)) e a visão "Para vencer", que junta Caldeirão, Botica e Espelho. SQL do "Em casa" a mostrar.
 3. [ ] **Fase 3, mala e emprestados** — modelos de mala, emprestados com o Laços e recado de devolução.

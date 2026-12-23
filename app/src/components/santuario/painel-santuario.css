@@ -346,5 +346,13 @@
 .sp-arcadia[data-tamanho='1x2'] .sp-selo-mini { --mini: 116px; }
 .sp-arcadia[data-tamanho='2x2'] > .sp-linha-larga { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
 .sp-arcadia[data-tamanho='2x2'] .sp-selo-mini { --mini: 188px; }
+.sp-canto-baixo.sp-listas-canto { --mini: 66px; inset: 0; overflow: hidden; border-radius: inherit; }
+.sp-listas-canto > .sp-mini { position: absolute; inset-inline-end: 0; inset-block-end: -4px; }
+.sp-corpo[data-vazio]:has(> .sp-listas-canto)::after { right: auto; left: 12px; }
+.sp-listas > .sp-linha-larga { flex: 1; align-items: center; }
+.sp-listas[data-tamanho='2x1'] .sp-selo-mini { margin-block: -30px 0; block-size: 0; order: 2; --mini: 104px; place-items: start; align-self: start; }
+.sp-listas[data-tamanho='1x2'] .sp-selo-mini { --mini: 112px; }
+.sp-listas[data-tamanho='2x2'] > .sp-linha-larga { display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center; }
+.sp-listas[data-tamanho='2x2'] .sp-selo-mini { --mini: 176px; }
 .sp-espelho .sp-proximos { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .sp-espelho .sp-proximos li { display: grid; gap: 1px; border-block-start: 1px solid var(--ds-fio); padding-block-start: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }

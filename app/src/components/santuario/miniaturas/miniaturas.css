@@ -134,6 +134,10 @@
 .ma-lanternas > i:is(:nth-child(3), :nth-child(5)) { translate: 0 10%; }
 .ma-lanternas > i[data-acesa] { border-color: #ffe2a6; background: radial-gradient(circle at 50% 60%, #ffe6ac, #f59a3c); box-shadow: 0 0 6px 1px rgb(255 160 70 / .6); }
 
+/* ---- Listas: a cesta é foto do 3D da banca */
+.mi-listas { display: block; inline-size: var(--mini); aspect-ratio: 1; }
+.mi-listas > img { display: block; inline-size: 100%; block-size: 100%; }
+
 /* ---- Movimento: só com a miniatura à vista (data-viva) e sem redução de movimento */
 @media (prefers-reduced-motion: no-preference) {
   .sp-mini[data-viva] .mi-chama { animation: mi-bruxuleia calc(var(--ds-duration-vidro-brilho) * .13) ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.2s); }
@@ -149,6 +153,7 @@
   .mi-relogio[data-viva] svg[data-aberto] .mi-minuto { animation: mi-giro calc(var(--ds-duration-vidro-brilho) * 10) linear infinite; }
   .sp-mini[data-viva] .mi-chave { animation: mi-corda calc(var(--ds-duration-vidro-deriva) * .6) ease-in-out infinite alternate; }
   .mi-arcadia[data-viva] > img { animation: ma-boia calc(var(--ds-duration-vidro-brilho) * .7) ease-in-out infinite alternate; }
+  .mi-listas[data-viva] > img { transform-origin: 50% 12%; animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
   .mi-espelho[data-viva] .me-corpo { animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }
   .mi-espelho[data-viva] .me-vidro > i { animation: me-reflexo var(--ds-duration-vidro-deriva) ease-in-out infinite; }
   .sp-mini[data-viva] .mi-balanco { animation: mi-balanco var(--ds-duration-vidro-deriva) ease-in-out infinite alternate; }

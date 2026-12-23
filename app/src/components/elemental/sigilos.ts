@@ -209,11 +209,11 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M10 20v-5.5h4V20Z',
     ornamento: 'M17.5 5.5h.01 M20 3h.01 M4 4h.01',
   },
-  // As listas: a folha com três linhas, a primeira já marcada (traço provisório; o desenho final passa por Fábio).
+  // As listas: o pergaminho aberto entre dois bastões; a primeira linha já foi feita e virou estrela.
   listas: {
-    traco: 'M5.5 3h13v18h-13Z M8 8l1.2 1.2L11.5 7 M13.5 8.2H16 M8.5 12.5h.01 M11 12.5h5 M8.5 16.5h.01 M11 16.5h5',
-    nucleo: 'M8 6.5h3.5v3.5H8Z',
-    ornamento: 'M3 6h.01 M21 6h.01 M3 18h.01 M21 18h.01',
+    traco: 'M3.5 4h17 M3.5 20h17 M5.8 4v16 M18.2 4v16 M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z M13.8 9.4h2 M8.5 14h7 M8.5 17h4.5',
+    nucleo: 'M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z',
+    ornamento: 'M1.8 4h.01 M22.2 4h.01 M1.8 20h.01 M22.2 20h.01 M12 1.6h.01 M12 22.4h.01',
   },
   // O ateliê: o pincel com a ponta molhada e as faíscas da criação.
   atelie: {
