@@ -9,6 +9,7 @@
  * Fase 2: profissionais e serviços. O serviço nasce no "Fui" de uma manutenção com profissional e o que paga é o ciclo da
  * manutenção (base 5, um por dia); profissional, serviço, foto, estrela e "Lançar no Cofre" não pagam nada.
  */
+import { idDoPedido } from '@/lib/listas/origens';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { BASE_DA_MANUTENCAO } from '@/lib/espelho/pontos';
 import { itemDoCatalogo, modeloDeRotina, tempoDaRotina } from '@/lib/espelho/catalogo';
@@ -65,6 +66,11 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
     const criado = get().addHabit(dados);
     set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
     return get().habits.find(outro => outro.id === id)!;
+  };
+  /** A marca "na lista" mora aqui; a quantidade e o carrinho desse pedido, nas Listas. Mudou a marca, o pedido recomeça. */
+  const semPedido = (id: string) => {
+    const pedido = idDoPedido({ modulo: 'espelho', id });
+    if (get().listasItens.some(item => item.id === pedido)) set(state => ({ listasItens: state.listasItens.filter(item => item.id !== pedido) }));
   };
   const subareaValida = (id: string) => {
     if (!SUBAREAS_DO_ESPELHO.some(item => item.id === id)) throw new Error('Escolha onde o cuidado fica.');
@@ -449,6 +455,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       const novo = { ...produto(id), naLista: naLista || undefined } as Produto;
       if (!naLista) delete novo.naLista;
       trocar(novo);
+      semPedido(id);
     },
 
     arquivarProduto: (id: string, arquivado: boolean) => {
@@ -460,6 +467,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
     removerProduto: (id: string) => {
       produto(id);
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+      semPedido(id);
     },
 
   };

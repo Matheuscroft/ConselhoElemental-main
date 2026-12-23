@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
 import { emReais, lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { CATEGORIAS_DE_PECA, nomeNaLista } from '@/lib/espelho/guarda-roupa';
+import { roupasDesejadas } from '@/lib/listas/origens';
 import { ORDENS, ordenarDesejos, tempoNaLista, type OrdemDosDesejos } from '@/lib/listas/regras';
 import { LIMITES, QUERERES, SAIDAS, desejosDe, type Desejo, type Querer } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -16,7 +19,8 @@ export function Desejos() {
   const desejos = useMemo(() => desejosDe(registros), [registros]), abertos = ordenarDesejos(desejos, ordem);
   const encerrados = desejos.filter(desejo => desejo.saida).sort((a, b) => b.saida!.dia.localeCompare(a.saida!.dia));
   const [editando, setEditando] = useState<Desejo | 'novo' | null>(null), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
-  const [confirmar, janela] = useConfirmar();
+  const [aviso, setAviso] = useState('');
+  const [confirmar, janela] = useConfirmar(), espelho = useAppStore(state => state.espelhoItens), roupas = useMemo(() => roupasDesejadas(espelho), [espelho]);
   return <>
     <section className="ds-moldura" aria-labelledby="listas-desejos">
       <h2 id="listas-desejos" className="ds-titulo-ornado">Desejos</h2>
@@ -44,6 +48,23 @@ export function Desejos() {
           <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar ${desejo.nome}`} onClick={() => confirmar({ titulo: `Apagar "${desejo.nome}"?`, texto: 'O desejo sai do histórico de vez.', acao: 'Apagar', aoConfirmar: () => loja().removerDesejoDaLista(desejo.id) })}><Trash2 size={16} aria-hidden="true" /></button>
         </li>)}</ul></details>}
     </section>
+    {roupas.length > 0 && <section className="ds-moldura" aria-labelledby="listas-roupas">
+      <h2 id="listas-roupas" className="ds-titulo-ornado">Roupas que quero</h2>
+      <p className="liceu-nota">Moram no Espelho. O que mudar aqui muda lá.</p>
+      <ul className="liceu-lista liceu-fios">{roupas.map(roupa => <li key={roupa.id} className="listas-desejo">
+        <span className="listas-nome"><strong>{roupa.nome}</strong>
+          <small>{[nomeNaLista(CATEGORIAS_DE_PECA, roupa.categoria), roupa.preco ? emReais(roupa.preco) : ''].filter(Boolean).join(' · ')}</small>
+          <small>{tempoNaLista(roupa.cadastro, hoje)}</small>
+        </span>
+        {roupa.link && <a className="ds-elo" href={roupa.link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o link de ${roupa.nome}`}><ExternalLink size={16} aria-hidden="true" />Abrir o link</a>}
+        <div className="listas-saidas">
+          <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Comprei: ${roupa.nome}. Vai para as peças do guarda-roupa`} onClick={() => { loja().comprarDesejo(roupa.id); setAviso(`${roupa.nome} foi para as peças do guarda-roupa.`); }}>Comprei</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Não quero mais: ${roupa.nome}`} onClick={() => confirmar({ titulo: `Tirar "${roupa.nome}"?`, texto: 'Sai daqui e do guarda-roupa do Espelho, sem histórico.', acao: 'Tirar', aoConfirmar: () => loja().removerDesejo(roupa.id) })}>Não quero mais</button>
+        </div>
+      </li>)}</ul>
+      <Link className="ds-elo" to="/espelho?aba=guarda-roupa">Abrir o guarda-roupa</Link>
+    </section>}
+    <p className="liceu-nota" role="status">{aviso}</p>
     {editando && <FolhaDoDesejo desejo={editando === 'novo' ? null : editando} aoFechar={() => setEditando(null)} />}
     {janela}
   </>;

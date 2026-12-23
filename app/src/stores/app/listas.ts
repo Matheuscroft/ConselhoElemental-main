@@ -5,11 +5,13 @@
  * pessoa escolhe o dia na lista e concluído por `completeTask`, como qualquer outro. Ele é um só na lista e nos Ciclos.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
+import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
   AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, listaPorId,
-  type CorredorId, type DeSempre, type Desejo, type ItemDeLista, type Lista, type Querer, type RegistroDasListas, type SaidaDoDesejo, type TipoDeLista,
+  type CorredorId, type DeSempre, type Desejo, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
 import type { Task } from '@/types';
@@ -17,7 +19,10 @@ import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeItemDaLista { nome: string; quantidade?: number | null; unidade?: string; corredor?: CorredorId; nota?: string }
 export interface EntradaDeDesejo { nome: string; querer: Querer; link?: string; preco?: number | null; nota?: string }
-export interface CompraTerminada { comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean }
+export interface CompraTerminada {
+  comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean;
+  /** Itens contáveis da Botica que vieram: a tela oferece somar ao estoque de lá. */ daBotica: Array<{ itemId: string; nome: string }>;
+}
 
 const hoje = () => dailyDateKey(new Date());
 const texto = (valor: string | undefined, limite: number) => valor?.replace(/\s+/g, ' ').trim().slice(0, limite) || undefined;
@@ -42,7 +47,19 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     guardar(mercado);
     return mercado;
   };
-  const item = (id: string) => achar<ItemDeLista>(id, 'item', 'Item não encontrado.');
+  const fontes = (): FontesDasListas => ({ espelhoItens: get().espelhoItens, botica: get().boticaSettings(), pantryFoods: get().pantryFoods, moradaItens: get().moradaItens });
+  const itensDe = (listaId: string) => itensComPedidos(get().listasItens, listaId, fontes());
+  /** O item gravado. O pedido do Espelho é só a marca de lá até a pessoa marcar ou ajustar; aí ele é gravado. */
+  const item = (id: string): ItemDeLista => {
+    const gravado = get().listasItens.find((outro): outro is ItemDeLista => outro.id === id && outro.kind === 'item');
+    if (gravado) return gravado;
+    const pedido = itensDe(ID_DO_MERCADO).find(outro => outro.id === id);
+    if (!pedido) throw new Error('Item não encontrado.');
+    const novo = { ...pedido, cadastro: hoje() };
+    listaGravada(ID_DO_MERCADO);
+    guardar(novo);
+    return novo;
+  };
   /** Guarda a escolha de corredor ou soma uma compra em "os de sempre". */
   const lembrar = (listaId: string, nome: string, mudanca: { corredor?: CorredorId; comprou?: string }) => {
     const id = idDeSempre(listaId, nome), atual = get().listasItens.find((outro): outro is DeSempre => outro.kind === 'sempre' && outro.id === id);
@@ -100,7 +117,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       const lidos = lerItens(digitado);
       if (!lidos.length) throw new Error('Escreva o que falta.');
       const lista = listaGravada(listaId), registros = get().listasItens;
-      const presentes = new Set(itensDaLista(registros, listaId).map(outro => chaveDoNome(outro.nome)));
+      const presentes = new Set(itensDe(listaId).map(outro => chaveDoNome(outro.nome)));
       const novos: ItemDeLista[] = [], repetidos: string[] = [];
       for (const lido of lidos) {
         const chave = chaveDoNome(lido.nome) || lido.nome;
@@ -115,7 +132,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       return { novos, repetidos };
     },
     updateItemDaLista: (id: string, entrada: EntradaDeItemDaLista) => {
-      const atual = item(id), nome = texto(entrada.nome, LIMITES.nome), quantidade = entrada.quantidade ?? undefined;
+      const atual = item(id), nome = nomeVemDaOrigem(fontes(), atual) ? nomeNaOrigem(fontes(), atual.origem!) : texto(entrada.nome, LIMITES.nome), quantidade = entrada.quantidade ?? undefined;
       if (!nome) throw new Error('Dê um nome ao item.');
       if (quantidade !== undefined && !(quantidade > 0 && quantidade <= LIMITES.quantidade)) throw new Error('Informe uma quantidade válida.');
       const corredor = ehCorredor(entrada.corredor) ? entrada.corredor : atual.corredor;
@@ -124,7 +141,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
         trouxe: quantidade === atual.quantidade ? atual.trouxe : undefined,
       });
       trocar(novo);
-      if (corredor && corredor !== atual.corredor) lembrar(atual.paiId, nome, { corredor });
+      if (corredor && corredor !== atual.corredor && entraNosDeSempre(atual)) lembrar(atual.paiId, nome, { corredor });
     },
     marcarItemDaLista: (id: string, marcado: boolean) => {
       const atual = item(id);
@@ -138,7 +155,34 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       if (!Number.isInteger(quanto) || quanto < 1 || quanto > atual.quantidade!) throw new Error('Informe uma quantidade válida.');
       trocar(limpo({ ...atual, trouxe: quanto === atual.quantidade ? undefined : quanto }));
     },
-    removerItemDaLista: (id: string) => { item(id); tirar(outro => outro.id === id); },
+    removerItemDaLista: (id: string) => {
+      const { origem } = item(id);
+      if (origem?.modulo === 'espelho') get().porNaListaDeCompras(origem.id!, false);
+      tirar(outro => outro.id === id);
+    },
+    /**
+     * "Pôr na lista" num módulo (fase 2): o pedido entra no mercado apontando para o item de lá. Na Morada, a pessoa escreve a peça ou
+     * o produto. Se o mesmo nome já estava na lista, escrito à mão, ele passa a apontar para o módulo, sem repetir.
+     */
+    pedirNaLista: (origem: OrigemDoItem, digitado?: string): { jaEstava: boolean } => {
+      const { modulo, id } = origem, daMorada = modulo === 'morada';
+      if (daMorada && id && !get().moradaItens.some(outro => outro.kind === 'bem' && outro.id === id)) throw new Error('Bem não encontrado.');
+      const nome = daMorada ? texto(digitado, LIMITES.nome) : nomeNaOrigem(fontes(), origem);
+      if (!nome) throw new Error(daMorada ? 'Escreva o que falta.' : 'Item não encontrado.');
+      if (!daMorada && pedidoDe(get().listasItens, fontes(), origem)) return { jaEstava: true };
+      if (modulo === 'espelho') { get().porNaListaDeCompras(id!, true); return { jaEstava: false }; }
+      listaGravada(ID_DO_MERCADO);
+      const guardado: OrigemDoItem = id ? { modulo, id } : { modulo }, chave = chaveDoNome(nome);
+      const iguais = itensDaLista(get().listasItens, ID_DO_MERCADO).filter(outro => chaveDoNome(outro.nome) === chave);
+      if (daMorada && iguais.some(outro => outro.origem?.modulo === 'morada' && outro.origem.id === id)) return { jaEstava: true };
+      const escrito = iguais.find(outro => !outro.origem);
+      if (escrito) { trocar({ ...escrito, origem: guardado }); return { jaEstava: true }; }
+      guardar({
+        id: daMorada ? crypto.randomUUID() : idDoPedido(guardado), kind: 'item', paiId: ID_DO_MERCADO, nome,
+        corredor: corredorDaOrigem(get().listasItens, guardado, nome), origem: guardado, cadastro: hoje(),
+      });
+      return { jaEstava: false };
+    },
     limparMarcados: (listaId: string) => tirar(outro => outro.kind === 'item' && outro.paiId === listaId && feito(outro)),
     desmarcarTudo: (listaId: string) => set(state => ({
       listasItens: state.listasItens.map(outro => outro.kind === 'item' && outro.paiId === listaId && outro.marcado ? semMarca(outro) : outro),
@@ -157,7 +201,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     // ── os de sempre ──────────────────────────────────────────────────────────────────────────────
     voltarOsDeSempre: (listaId: string, ids: readonly string[]): number => {
       const nomes = [...new Set(ids)].flatMap(id => get().listasItens.find((outro): outro is DeSempre => outro.kind === 'sempre' && outro.paiId === listaId && outro.id === id)?.nome ?? []);
-      const lista = listaGravada(listaId), registros = get().listasItens, presentes = new Set(itensDaLista(registros, listaId).map(outro => chaveDoNome(outro.nome)));
+      const lista = listaGravada(listaId), registros = get().listasItens, presentes = new Set(itensDe(listaId).map(outro => chaveDoNome(outro.nome)));
       const novos = nomes.filter(nome => !presentes.has(chaveDoNome(nome))).map(nome => limpo<ItemDeLista>({
         id: crypto.randomUUID(), kind: 'item', paiId: listaId, nome, corredor: lista.porCorredor ? corredorDe(registros, listaId, nome) : undefined, cadastro: hoje(),
       }));
@@ -187,11 +231,19 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
      * aberto é concluído mesmo faltando item. Sem encargo aberto (nenhum dia escolhido, ou já concluído nos Ciclos), não paga nada.
      */
     terminarCompras: (listaId: string): CompraTerminada => {
-      const lista = listaGravada(listaId), itens = itensDaLista(get().listasItens, listaId), comprados = itens.filter(outro => outro.marcado);
+      const lista = listaGravada(listaId), itens = itensDe(listaId), comprados = itens.filter(outro => outro.marcado);
       if (lista.tipo !== 'compras') throw new Error('Esta lista não é de compras.');
       if (!comprados.length) throw new Error('Marque ao menos um item que você trouxe.');
       const dia = hoje(), compra = diaDaCompra(lista, get().tasks);
-      for (const comprado of comprados) lembrar(listaId, comprado.nome, { comprou: dia });
+      for (const comprado of comprados) if (entraNosDeSempre(comprado)) lembrar(listaId, comprado.nome, { comprou: dia });
+      // O estoque é do módulo: aqui só sai o pedido. No Espelho, a marca sai quando veio tudo; abrir o pote continua sendo gesto de lá.
+      const daBotica = comprados.flatMap(({ origem }) => {
+        const remedio = origem?.modulo === 'botica' ? fontes().botica.itens.find(outro => outro.id === origem.id && !outro.arquivado) : undefined;
+        return remedio && formaDe(remedio.forma).contavel ? [{ itemId: remedio.id, nome: remedio.nome }] : [];
+      });
+      for (const { origem, trouxe, quantidade } of comprados) {
+        if (origem?.modulo === 'espelho' && !(trouxe && quantidade && trouxe < quantidade)) get().porNaListaDeCompras(origem.id!, false);
+      }
       const ids = new Set(comprados.map(outro => outro.id));
       set(state => ({
         listasItens: state.listasItens.flatMap((outro): RegistroDasListas[] => {
@@ -201,7 +253,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
         }),
       }));
       const concluiu = !!compra && !compra.feito, pontos = concluiu ? get().completeTask(compra.tarefaId) : 0;
-      return { comprados: comprados.length, faltaram: itensDaLista(get().listasItens, listaId).map(outro => ({ id: outro.id, nome: outro.nome })), pontos, concluiu };
+      return { comprados: comprados.length, faltaram: itensDe(listaId).map(outro => ({ id: outro.id, nome: outro.nome })), pontos, concluiu, daBotica };
     },
 
     // ── desejos ───────────────────────────────────────────────────────────────────────────────────

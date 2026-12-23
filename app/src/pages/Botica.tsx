@@ -18,6 +18,7 @@ import { RoloDeHora } from '@/components/botica/RoloDeHora';
 import { AssistenteItem } from '@/components/botica/AssistenteItem';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
+import { PorNaLista } from '@/components/listas/PorNaLista';
 import { Abas } from '@/components/ui/Abas';
 import { Dica } from '@/components/ui/Dica';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -289,6 +290,7 @@ export function Botica() {
                   </span>
                 </div>;
               })() : null}
+                {!item.arquivado && <PorNaLista origem={{ modulo: 'botica', id: item.id }} nome={item.nome} />}
                 <div className="bot-rolo-acoes">
                   <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Editar ${item.nome}`} onClick={() => abrirEdicao(item)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                   <DropdownMenu modal={false}>

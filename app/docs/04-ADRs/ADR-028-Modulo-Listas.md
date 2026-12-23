@@ -95,14 +95,17 @@ No pé da página, "Outras listas" leva a cada uma delas, para a pessoa achar tu
 
 **Só o que foi marcado como comprado mexe no módulo de origem**, na quantidade comprada. O que faltou não aumenta estoque nenhum e continua pedido.
 
-O item **continua no módulo de origem**; a lista de mercado o mostra com um selo de onde veio. Assim não há duas cópias para desencontrar.
+O item e o estoque dele **continuam no módulo de origem**; a lista de mercado mostra o pedido com um selo de onde veio. O que mora na lista é só o pedido (`origem`, quantidade, corredor e carrinho), e o nome é lido do módulo. No Espelho, a marca `naLista` segue sendo a única verdade: o pedido só é gravado quando a pessoa marca ou ajusta. Regras em `app/src/lib/listas/origens.ts`.
 
 | Origem | Como entra | Ao marcar "comprei" |
 |---|---|---|
-| Espelho | Produto com "Pôr na lista" (`naLista`, na Prateleira em construção) | Sai da lista. Abrir o pote continua sendo gesto do Espelho |
-| Caldeirão | "Pôr na lista" num alimento da despensa ou nos ingredientes de uma receita | Sai da lista e oferece a validade, para entrar no "Em casa" |
-| Botica | "Pôr na lista" num item perto de acabar, só se a pessoa tocar | Oferece registrar a compra no estoque, com a quantidade |
-| Morada | "Pôr na lista" para produto de limpeza ou peça de um bem | Sai da lista |
+| Espelho | Produto com "Pôr na lista" (`naLista`, na Prateleira) | Sai da lista. Abrir o pote continua sendo gesto do Espelho |
+| Caldeirão | "Pôr na lista" num alimento da despensa ou "Ingredientes na lista" numa receita | Sai da lista. Quando o "Em casa" existir, oferece a validade |
+| Botica | "Pôr na lista" no item, só se a pessoa tocar | Se o item se conta, oferece somar ao estoque, com a quantidade que a pessoa disser |
+| Morada | A pessoa escreve o produto de limpeza (na Faxina) ou a peça de um bem | Sai da lista |
+
+- "Os de sempre" não guarda o que veio da Botica nem do Espelho: esses são pedidos de novo no módulo deles, e nome de remédio não fica num histórico de compras.
+- As roupas que a pessoa quer aparecem em Desejos, num quadro próprio, enquanto o interruptor Roupas do Espelho estiver ligado. "Comprei" leva para as peças do guarda-roupa.
 
 A lista de compras da Prateleira do Espelho não precisa ser refeita: ela segue mostrando só os produtos dela, e a de mercado lê a mesma marca.
 
@@ -172,7 +175,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
-2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos; "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
+2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (construídos em 22/12/2026); "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
 3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
 
 ## Decisões em aberto (Matheus)
