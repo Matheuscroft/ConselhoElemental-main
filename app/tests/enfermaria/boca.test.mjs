@@ -6,7 +6,9 @@ import { fixture } from '../backup/load-progress.mjs';
 // A boca na Enfermaria (ADR-027), fase 1: o mapa dos dentes, o que é só registro e a rotina que conclui ao chegar à meta.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/dentes'; export * from './src/lib/enfermaria/arcadas'; export * from './src/lib/enfermaria/rotina-da-boca';
   export { resumoDoCorpo, ausencias } from './src/lib/enfermaria/corpo-de-cada-um'; export { resumoParaMedico } from './src/lib/enfermaria/resumo'; export { proximos } from './src/lib/enfermaria/regras';
-  export { modeloDoCartao } from './src/components/cycles/cycle-card-model'; export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
+  export { modeloDoCartao } from './src/components/cycles/cycle-card-model'; export { encodeCore, decodeCore } from './src/lib/domain/format2';
+  export { manutencoesDoEspelho, catalogoVisivel } from './src/lib/espelho/catalogo'; export { SEM_INTERRUPTORES } from './src/lib/espelho/tipos';
+  export { recadosDoEspelho } from './src/lib/recados/fontes/espelho'; export { recadosDaEnfermaria } from './src/lib/recados/fontes/enfermaria';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -157,4 +159,22 @@ test('mudar a meta vale de hoje em diante; parar guarda o histórico e ligar de 
   assert.throws(() => s().ligarCuidadoDaBoca('escovar', 0), /1 a 5/);
   s().apagarTudoDaEnfermaria();
   assert.ok(ciclo(s, 'escovar'), 'a rotina continua da pessoa');
+});
+
+test('a troca da escova só aparece na Boca: fora do Espelho, com o mesmo registro, os mesmos pontos e o recado genérico', () => {
+  const s = loja();
+  const escova = s().addManutencaoDoCatalogo('troca-da-escova', dias(-100)), corte = s().addManutencaoDoCatalogo('corte-de-cabelo', dias(-40));
+  assert.deepEqual(lib.manutencoesDoEspelho(s().espelhoItens).map(m => m.id), [corte.id]);
+  assert.equal(lib.catalogoVisivel({ ...lib.SEM_INTERRUPTORES, cabelo: true }).some(i => i.id === 'troca-da-escova'), false, 'nem para escolher');
+  const recados = fonte => fonte(s(), new Date(), { nomes: true });
+  assert.deepEqual(recados(lib.recadosDoEspelho).map(r => r.titulo), ['Corte de cabelo: faz 40 dias']);
+  const [daBoca, ...resto] = recados(lib.recadosDaEnfermaria);
+  assert.deepEqual([resto.length, daBoca.titulo, daBoca.acao.rota], [0, 'Um cuidado da sua rotina passou do prazo', '/enfermaria/boca']);
+  assert.doesNotMatch(JSON.stringify(daBoca), /escova|dente|boca[^"]/i);
+  const antes = xp(s);
+  s().fazerManutencao(escova.id, HOJE);
+  assert.ok(xp(s) > antes, 'paga como antes');
+  assert.equal(recados(lib.recadosDaEnfermaria).length, 0, 'trocou, o recado some');
+  s().arquivarManutencao(escova.id, true);
+  assert.equal(recados(lib.recadosDaEnfermaria).length, 0);
 });

@@ -51,7 +51,7 @@ test('os ajustes: sem eles é a primeira abertura; salvar liga só o que foi ped
 
 test('quem não liga um item nunca o vê: o catálogo e os modelos seguem os interruptores', () => {
   const nenhum = lib.catalogoVisivel(lib.SEM_INTERRUPTORES).map(item => item.id);
-  assert.deepEqual(plain(nenhum), ['troca-da-escova'], 'só a higiene de todos');
+  assert.deepEqual(plain(nenhum), [], 'a escova mora na Boca (ADR-027)');
   const cabelo = lib.catalogoVisivel({ ...lib.SEM_INTERRUPTORES, cabelo: true }).map(item => item.id);
   assert.ok(cabelo.includes('corte-de-cabelo') && !cabelo.some(id => id.includes('barba') || id === 'troca-da-lamina'));
   const pelos = lib.catalogoVisivel({ ...lib.SEM_INTERRUPTORES, pelos: true }).map(item => item.id);

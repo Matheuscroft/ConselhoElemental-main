@@ -1,0 +1,33 @@
+/* Os ingressos da Fila: papel azul com fio de ouro, picote e canhoto, abertos em leque. */
+.ing-leque { position: relative; block-size: 318px; margin-inline: -12px; overflow: clip; overflow-clip-margin: 8px; }
+.ing-leque > ul { position: absolute; inset: 0; translate: var(--vaga, 0); isolation: isolate; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ing-leque li { position: absolute; inset-inline-start: 50%; inset-block-start: 14px; inline-size: 178px; block-size: 272px; margin-inline-start: -89px; transform-origin: 50% 175%; transform: rotate(calc(var(--l, 0) * 9.5deg)) translateY(calc(var(--perto, 0) * -10px)) scale(calc(.93 + .07 * var(--perto, 0))); will-change: transform; }
+.ing-leque li[data-longe] { visibility: hidden; }
+.ing-leque li > button { display: block; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.ing-leque li > button:focus-visible { outline-offset: 4px; border-radius: 16px; }
+/* As de trás ficam na sombra da frente. */
+.ing-leque li > button::after { content: ''; position: absolute; inset: 0; border-radius: 16px; background: #050a1c; opacity: calc(.5 * (1 - var(--perto, 0))); pointer-events: none; mask: radial-gradient(circle 11px at 0 var(--corte), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--corte), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.ing-leque li::before { content: ''; position: absolute; inset: 10px -6px -14px; border-radius: 16px; background: radial-gradient(closest-side, rgb(2 5 16 / .8), transparent); }
+.ing-leque li, .ing-rasgo { --corte: 212px; }
+
+.ing { position: absolute; inset: 0; display: block; border-radius: 16px; background: linear-gradient(calc(150deg + var(--l, 0) * 55deg), #f3d592, #b98a3c 38%, #7d5a22 62%, #e8c57c); mask: radial-gradient(circle 10px at 0 var(--corte), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 10px at 100% var(--corte), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.ing-papel { position: absolute; inset: 1.5px; overflow: hidden; display: grid; grid-template-rows: 122px auto minmax(0, 1fr) 58px; justify-items: center; border-radius: 16px; color: rgb(var(--el-text)); background: radial-gradient(120% 60% at 50% 60%, #1c3568, transparent), linear-gradient(180deg, #12244e, #0b1735); mask: radial-gradient(circle 11.5px at -1.5px calc(var(--corte) - 1.5px), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11.5px at calc(100% + 1.5px) calc(var(--corte) - 1.5px), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
+.ing-foto { position: relative; inline-size: 100%; block-size: 122px; overflow: hidden; border-block-end: 1px solid rgb(var(--el-gold) / .7); }
+.ing-foto img { inline-size: 100%; block-size: 138%; object-fit: cover; translate: 0 calc(-10% + var(--l, 0) * 2px); }
+.ing-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(11 23 53 / .75)); }
+.ing-tipo { position: relative; margin-block-start: -11px; padding: 1px 12px; border: 1px solid rgb(var(--el-gold) / .7); border-radius: 12px; background: #0f1f45; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.5; }
+.ing strong { align-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-inline: 14px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.ing-canhoto { inline-size: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border-block-start: 2px dashed rgb(var(--el-gold) / .5); margin-inline: 14px; color: rgb(var(--el-gold)); }
+.arcadia .ing-canhoto small { color: rgb(var(--el-text) / .82); }
+.ing[data-situacao='andamento'] .ing-canhoto { background: linear-gradient(180deg, rgb(var(--el-gold) / .2), rgb(var(--el-gold) / .06)); }
+/* Um brilho passa pelo papel da frente. */
+.ing-leque li > button[aria-current] .ing-papel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgb(255 244 214 / .28) 50%, transparent 60%) no-repeat; background-size: 260% 100%; background-position: 130% 0; animation: ing-brilho calc(var(--ds-duration-conjure) * 1.8) var(--ds-ease) 1; }
+@keyframes ing-brilho { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+
+/* O destaque no picote. */
+.ing-rasgo { position: absolute; inset-inline-start: 50%; inset-block-start: 4px; z-index: 40; inline-size: 178px; block-size: 272px; margin-inline-start: -89px; pointer-events: none; }
+.ing-rasgo > i { position: absolute; inset: 0; font-style: normal; text-align: center; opacity: 0; animation: ing-cima calc(var(--ds-duration-conjure) * 2) var(--ds-ease) .3s 1; clip-path: polygon(0 0, 100% 0, 100% 211px, 95% 214px, 90% 210px, 85% 214px, 80% 210px, 75% 214px, 70% 210px, 65% 214px, 60% 210px, 55% 214px, 50% 210px, 45% 214px, 40% 210px, 35% 214px, 30% 210px, 25% 214px, 20% 210px, 15% 214px, 10% 210px, 5% 214px, 0 211px); }
+.ing-rasgo > i + i { animation-name: ing-baixo; clip-path: polygon(0 100%, 100% 100%, 100% 211px, 95% 214px, 90% 210px, 85% 214px, 80% 210px, 75% 214px, 70% 210px, 65% 214px, 60% 210px, 55% 214px, 50% 210px, 45% 214px, 40% 210px, 35% 214px, 30% 210px, 25% 214px, 20% 210px, 15% 214px, 10% 210px, 5% 214px, 0 211px); }
+@keyframes ing-cima { 0%, 22% { opacity: 1; transform: none; } 40% { opacity: 1; transform: translateY(-8px) rotate(-3deg); } 100% { opacity: 0; transform: translate(-46px, -150px) rotate(-16deg); } }
+@keyframes ing-baixo { 0%, 22% { opacity: 1; transform: none; } 40% { opacity: 1; transform: translateY(12px) rotate(5deg); } 100% { opacity: 0; transform: translate(34px, 210px) rotate(38deg); } }
+@media (prefers-reduced-motion: reduce) { .ing-rasgo { display: none; } .ing-leque li > button[aria-current] .ing-papel::after { animation: none; } }

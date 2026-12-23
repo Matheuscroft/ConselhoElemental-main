@@ -1,0 +1,62 @@
+/* A aba Roupas (22/12/2026): retratos tingidos, o varal da semana e o que as fichas não traziam. */
+.ev-retrato[data-roupa] { background: radial-gradient(circle at 50% 40%, rgb(96 124 196 / .8), rgb(16 29 68 / .95) 78%); }
+.ev-retrato[data-roupa] > i { grid-area: 1 / 1; inline-size: 78%; block-size: 78%; background: var(--roupa-tecido) center / contain no-repeat, var(--roupa-cor); background-blend-mode: multiply; -webkit-mask: var(--roupa-tecido) center / contain no-repeat; mask: var(--roupa-tecido) center / contain no-repeat; }
+.ev-retrato[data-roupa] > img { grid-area: 1 / 1; inline-size: 78%; block-size: 78%; }
+.ev-retrato[data-roupa] > img.gr-foto { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 50%; }
+.ev-retrato[data-tamanho='pequeno'] { inline-size: 40px; block-size: 40px; box-shadow: 0 0 0 1.5px #0c1838; }
+.gr-fila { display: flex; justify-content: center; align-items: center; padding-inline-start: 12px; }
+.gr-fila > .ev-retrato { margin-inline-start: -12px; }
+.gr-fila > b { margin-inline-start: 6px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+:is(.gr-prova, .ev-ficha-topo, .gr-convite) .gr-fila .ev-retrato { inline-size: 68px; block-size: 68px; }
+
+/* O palco. */
+.gr-modos { justify-content: center; margin-block-end: 2px; }
+.gr-modos.ev-de-hoje > button { flex: 0 1 140px; }
+.ev-principal:has(.gr-palco) .ev-palco.tp-palco[data-embutido] { block-size: clamp(190px, min(45dvh, 100dvh - 546px), 420px); }
+.gr-simples { grid-auto-flow: column; padding-inline: 44px; background: radial-gradient(50% 60% at 50% 45%, rgb(255 180 84 / .2), transparent 75%), linear-gradient(180deg, #0c1838, #16264e 86%, #5a3a1c 86%, #3a2411); }
+.gr-simples > .ev-retrato { inline-size: min(100%, 150px); block-size: auto; aspect-ratio: 1; background: none; }
+.gr-convite { display: grid; justify-items: center; gap: 14px; }
+
+/* O varal da semana: cada dia pende do fio de ouro. */
+.gr-varal { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 -6px; padding: 0; list-style: none; }
+.gr-varal::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 29px; block-size: 14px; border-block-end: 1.5px solid rgb(var(--el-gold) / .75); border-radius: 50%; }
+.gr-varal button { position: relative; display: grid; justify-items: center; align-content: start; gap: 18px; inline-size: 100%; block-size: 100%; min-block-size: 96px; padding: 4px 0 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gr-varal b { font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-text) / .8); }
+.gr-varal span:not(.ev-retrato) { display: grid; justify-items: center; }
+.gr-varal .ev-retrato + .ev-retrato { margin-block-start: -9px; }
+.gr-varal .ev-retrato:first-child::before { content: ''; position: absolute; inset-block-start: -7px; inline-size: 4px; block-size: 11px; border-radius: 12px; background: linear-gradient(180deg, #fff0c4, #b98a3c); }
+.gr-varal small { margin-block-start: 2px; font-size: var(--ds-text-micro); font-weight: 600; color: rgb(var(--el-gold)); }
+.gr-varal i { display: grid; place-items: center; inline-size: 36px; block-size: 36px; margin-block-start: 2px; border: 1.5px dashed rgb(var(--el-muted) / .45); border-radius: 50%; color: rgb(var(--el-muted)); }
+.gr-varal [data-hoje] b { font-weight: 700; color: rgb(var(--el-gold)); }
+.gr-varal [data-hoje] i { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
+.gr-varal [data-hoje] .ev-retrato { box-shadow: 0 0 0 1.5px rgb(var(--el-gold)); }
+.gr-dia .gr-fila { flex: 0 0 96px; justify-content: flex-start; }
+
+/* Listas. */
+.ev-lista.gr-paradas > li { grid-template-columns: minmax(0, 1fr) auto; }
+.gr-paradas .ds-botao { min-block-size: 44px; }
+.gr-paradas div.ev-abrir { cursor: default; }
+.ds-fichas.ev-escolha.ev-escolha strong { font-weight: 600; font-size: var(--ds-text-small); }
+.liceu .ds-fichas.ev-escolha small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-text) / .78); }
+.liceu .ds-fichas.ev-escolha small[data-atencao] { font-weight: 600; color: rgb(var(--el-gold)); }
+/* A última some aos poucos: dá para ver que a fila continua. */
+.ds-moldura > .ev-de-hoje { margin-block-end: 4px; padding-inline-end: 32px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+
+/* Formulários e fichas. */
+.gr-prova { display: grid; justify-items: center; gap: 8px; }
+.gr-prova strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); text-align: center; overflow-wrap: anywhere; }
+.gr-cores { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px 0; justify-items: center; }
+.gr-cores > button { position: relative; inline-size: 36px; block-size: 44px; padding: 0; border: 4px solid transparent; border-inline-width: 0; border-radius: 50%; background-clip: padding-box; box-shadow: none; cursor: pointer; }
+.gr-cores > button::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 -6px 10px rgb(0 0 0 / .28), inset 0 5px 8px rgb(255 255 255 / .16); }
+.gr-cores > button[aria-pressed='true']::after { content: ''; position: absolute; inset: -4px; border: 2px solid rgb(var(--el-gold)); border-radius: 50%; }
+.gr-juntos { display: grid; margin: 0; padding: 0; list-style: none; }
+.gr-juntos > li { display: flex; align-items: center; gap: 12px; min-block-size: 56px; }
+.gr-juntos > li + li { border-block-start: 1px solid var(--ds-fio); }
+.gr-juntos .gr-fila { flex: 0 0 124px; justify-content: flex-start; }
+.gr-juntos > li > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.gr-compra { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); }
+.ev-pessoas > button > span:only-child { padding-inline: 4px; }
+:is(.gr-varal button, .gr-cores > button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+@media (hover: hover) { .gr-varal button:hover b { color: rgb(var(--el-gold)); } }
+/* O fim da janela respira quando não há rodapé. */
+.espelho.ev-ficha > :last-child, .espelho.ds-folha .liceu-form > .ev-escolha:last-child { margin-block-end: 14px; }

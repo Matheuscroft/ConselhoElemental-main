@@ -218,3 +218,40 @@
 }
 @keyframes repouso-faisca { from { opacity: .55; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .repouso-corda-fio, .repouso-corda-coroa, .repouso-corda-botao { transition: none; } }
+
+/* Sonhos (ADR-010, fase 2): o outro lado da noite. Água para o sonho, o mesmo dourado das luas para o que se marca. */
+.repouso-sonhos-fala { margin: 4px 0 0; max-inline-size: 34ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.repouso-sonhos-dias { inline-size: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; margin: 14px 0 6px; padding: 0; list-style: none; }
+.repouso-sonhos-dias button { inline-size: 100%; min-block-size: 64px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 4px 0; cursor: pointer; color: inherit; font-family: inherit;
+  background: transparent; border: 1px solid transparent; border-radius: 999px; }
+.repouso-sonhos-dias small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.repouso-sonhos-dias b { font-size: var(--ds-text-small); }
+.repouso-sonhos-dias button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: linear-gradient(180deg, rgb(var(--el-gold) / .18), rgb(var(--el-gold) / .04)); }
+.repouso-sonhos-marca { font-style: normal; min-block-size: 1em; line-height: 1; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.repouso-sonhos-marca[data-marca='sonho'] { color: var(--element-agua, rgb(var(--el-gold))); text-shadow: 0 0 6px currentColor; }
+.repouso-sonhos-dia { margin: 8px 0 0; font-size: var(--ds-text-body); }
+.repouso-sonhos-dia::first-letter { text-transform: uppercase; }
+.repouso-sonhos-palco .repouso-situacao { display: grid; justify-items: center; gap: 4px; }
+.repouso-sonhos-palco .repouso-lista { inline-size: 100%; text-align: start; }
+.repouso-sonho-texto { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.repouso-busca { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; }
+.repouso-busca input { flex: 1; min-width: 0; min-block-size: 44px; background: none; border: 0; color: inherit; font: inherit; }
+.repouso-busca input:focus-visible { outline: none; }
+.repouso-busca:focus-within { border-color: rgb(var(--el-gold) / .7); }
+.repouso-filtros, .repouso-sugestoes, .repouso-etiquetas ul, .repouso-selos > div { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+.repouso-filtros button, .repouso-sugestoes button, .repouso-etiquetas ul button, .repouso-selos button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: var(--ds-text-small); color: inherit;
+  background: transparent; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; }
+.repouso-filtros button[aria-pressed='true'], .repouso-selos button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .8); background: rgb(var(--el-gold) / .16); }
+.repouso-etiquetas ul button { background: rgb(var(--el-gold) / .1); }
+.repouso-etiquetas-nova { display: flex; gap: 8px; align-items: center; }
+.repouso-etiquetas-nova input { flex: 1; min-width: 0; min-block-size: 44px; padding: 0 12px; background: none; color: inherit; font: inherit; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; }
+.repouso-etiquetas, .repouso-selos { border: 0; padding: 0; margin: 0; min-width: 0; }
+.repouso-etiquetas legend, .repouso-selos legend { padding: 0; font-weight: 600; }
+.repouso-etiquetas legend span, .repouso-selos legend span { font-weight: 400; color: rgb(var(--el-muted)); }
+.repouso-mes-marca { position: absolute; inset-block-start: 1px; inset-inline-end: 3px; font-style: normal; font-size: var(--ds-text-micro); line-height: 1; color: rgb(var(--el-gold)); }
+.repouso-mes-marca[data-marca='sonho'] { text-shadow: 0 0 5px currentColor; }
+.repouso-mes li { position: relative; }
+.repouso-pergunta-sonho { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 16px; background: linear-gradient(180deg, rgb(var(--el-gold) / .12), rgb(var(--el-gold) / .03)); }
+.repouso-pergunta-sonho > p { display: flex; align-items: center; gap: 12px; margin: 0; }
+.repouso-pergunta-sonho strong, .repouso-pergunta-sonho small { display: block; }
+.repouso-pergunta-sonho small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }

@@ -358,7 +358,7 @@ function dayEvents(core: Data): LedgerEvent[] {
   // (ADR-008, decisão 13): not having worked never prevents an impecável day, and a day with only the Ofício due is not one.
   // Ciclos of a period (ADR-009, the items with `since`) are the third, on every day of their window. Sleep (ADR-010)
   // is the fourth: a short night never keeps a day from being impecável. The Caldeirão (ADR-011) is the fifth.
-  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_alimentacao'
+  const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao'
     // Liceu (ADR-018): classes stay out, by the Ofício rule; the study session counts, like Idiomas.
     || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas')) && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 

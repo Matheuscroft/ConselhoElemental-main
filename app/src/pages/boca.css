@@ -46,3 +46,4 @@
 
 /* Na folha, os pontos da história não passam da borda. */
 .enf-janela .enf-linha-do-tempo { margin-inline-start: 8px; }
+.boca-escova { margin-inline-start: 32px; }

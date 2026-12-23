@@ -10,6 +10,10 @@ import { LampiaoSimples } from '@/components/morada/LampiaoVivo';
 import { minutosDaUltima } from '@/lib/morada/casa';
 import { MINUTOS_DA_RAPIDA } from '@/lib/morada/ritmo';
 import type { Lista } from '@/lib/morada/tipos';
+import { BalaoSimples } from '@/components/arcadia/BalaoVivo';
+import { continuarCronometro, pausarCronometro, useCronometro } from '@/components/arcadia/cronometro';
+import { segundosDe } from '@/lib/arcadia/cronometro';
+import { filaDe, nomeDaSubarea } from '@/lib/arcadia/tipos';
 import { ClepsidraSimples } from '@/components/atelie/ClepsidraViva';
 import { alternarRelogio, useRelogios } from '@/components/atelie/relogio';
 import { blocosValidos, totalDosBlocos } from '@/lib/atelie/ferramentas';
@@ -20,7 +24,7 @@ import type { Candidato } from '@/lib/foco/em-andamento';
 
 /** Um tempo em andamento, pronto para a barra: o nome, o relógio, a peça do módulo e como voltar para ele. */
 export interface TempoEmAndamento extends Candidato {
-  tipo: 'foco' | 'faxina' | 'sessao' | 'blocos';
+  tipo: 'foco' | 'faxina' | 'sessao' | 'blocos' | 'lazer';
   nome: string; estado: string; segundos: number; elemento: string; href: string; selo: ReactNode; alternar: () => void;
   plano?: boolean; cumprido?: boolean;
 }
@@ -43,11 +47,11 @@ function useFoco(): TempoEmAndamento | null {
   };
 }
 
-/** Tudo o que está contando tempo no app, corra ou não: o foco, a faxina e os relógios do Ateliê que viram sessão. */
+/** Tudo o que está contando tempo no app, corra ou não: o foco, a faxina, os relógios do Ateliê que viram sessão e o lazer da Arcádia. */
 export function useTempos(): TempoEmAndamento[] {
-  const foco = useFoco(), ativa = useAtiva(), relogios = useRelogios();
-  const moradaItens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros), atelieItens = useAppStore(state => state.atelieItens);
-  const correm = (!!ativa && ativa.inicio !== null && ativa.pausadaEm === undefined) || Object.values(relogios).some(relogio => relogio.desde !== null);
+  const foco = useFoco(), ativa = useAtiva(), relogios = useRelogios(), lazer = useCronometro();
+  const moradaItens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros), atelieItens = useAppStore(state => state.atelieItens), arcadiaItens = useAppStore(state => state.arcadiaItens);
+  const correm = (!!ativa && ativa.inicio !== null && ativa.pausadaEm === undefined) || (!!lazer && lazer.pausadoEm === undefined) || Object.values(relogios).some(relogio => relogio.desde !== null);
   const [agora, setAgora] = useState(Date.now);
   useEffect(() => { if (!correm) return; const passo = window.setInterval(() => setAgora(Date.now()), 500); return () => window.clearInterval(passo); }, [correm]);
 
@@ -66,6 +70,11 @@ export function useTempos(): TempoEmAndamento[] {
     const previsto = (tipo === 'blocos' && guardado.blocos ? totalDosBlocos(blocosValidos(guardado.blocos)) : arte.minutos ?? 30) * 60;
     tempos.push({ chave, tipo, correndo, nome: arte.nome, estado: !correndo ? 'Em pausa' : tipo === 'sessao' ? 'Sessão' : 'Prática', segundos: Math.floor(segundos), elemento: 'fogo', href: `/atelie/${encodeURIComponent(arte.id)}?andamento=${tipo}`, alternar: () => alternarRelogio(chave),
       selo: <ClepsidraSimples fracao={previsto ? segundos / previsto : 0} tintas={TINTAS} /> });
+  }
+  if (lazer) {
+    const correndo = lazer.pausadoEm === undefined;
+    tempos.push({ chave: 'arcadia', tipo: 'lazer', correndo, nome: filaDe(arcadiaItens).find(item => item.id === lazer.filaId)?.titulo ?? nomeDaSubarea(lazer.subarea), estado: correndo ? 'Lazer' : 'Em pausa', segundos: segundosDe(lazer, agora), elemento: 'agua', href: '/arcadia', alternar: correndo ? pausarCronometro : continuarCronometro,
+      selo: <BalaoSimples correndo={correndo} /> });
   }
   return tempos;
 }

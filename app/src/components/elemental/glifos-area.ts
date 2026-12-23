@@ -24,8 +24,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-casa': { traco: 'M3.5 11 12 4l8.5 7 M6 9.5V20h12V9.5 M10 20v-5h4v5', nucleo: 'M10 20v-5h4v5Z', ornamento: 'M16 6.5V3.5 M3 22h18' },
   // Disciplina & Rotina
   'area-rotina': { traco: 'M8.5 3.5h7l3.5 17h-14Z M6.3 14.5h11.4 M12 14.5 14.8 6 M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', nucleo: 'M14 7.3 14.9 8.3 14 9.3 13.1 8.3Z', ornamento: 'M3 20.5h.01 M21 20.5h.01 M12 1.6h.01' },
-  // Cuidado pessoal: o espelho de mão com o brilho no vidro (traço provisório; o desenho final é do Fábio).
-  'area-cuidado-pessoal': { traco: 'M12 3.5a5.5 6.5 0 1 0 0 13 5.5 6.5 0 1 0 0-13Z M12 16.5V21 M9 21h6', nucleo: 'M9.5 7.5A3.4 4 0 0 1 12.5 6', ornamento: 'M18.5 4.5h.01 M20.5 7.5h.01' },
+  // Cuidado pessoal: o espelho de mão coroado de folhas, com a estrela de quatro pontas no vidro.
+  'area-cuidado-pessoal': { traco: 'M12 2.5a5.6 6.8 0 1 0 0 13.6 5.6 6.8 0 1 0 0-13.6Z M10.8 16v1.6h2.4V16 M11.2 17.6 10.7 21.5h2.6l-.5-3.9 M12 5.6 12.9 8.4 15.4 9.3 12.9 10.2 12 13 11.1 10.2 8.6 9.3 11.1 8.4Z M7.8 14.6A4 4 0 0 0 3.6 17.4A4 4 0 0 0 7.8 14.6Z M16.2 14.6A4 4 0 0 1 20.4 17.4A4 4 0 0 1 16.2 14.6Z', nucleo: 'M12 5.6 12.9 8.4 15.4 9.3 12.9 10.2 12 13 11.1 10.2 8.6 9.3 11.1 8.4Z', ornamento: 'M3.8 6h.01 M20.2 6h.01 M12 23h.01' },
   // Logística
   'area-veiculos': { traco: 'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z M12 4v5.5 M12 14.5V20 M4 12h5.5 M14.5 12H20', nucleo: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z' },
   'area-logistica': { traco: 'M4 11V9a8 4 0 0 1 16 0v2Z M4 11h16v9H4Z M8 11v9 M16 11v9 M10.8 9.8h2.4v3h-2.4Z', nucleo: 'M10.8 9.8h2.4v3h-2.4Z', ornamento: 'M2.5 22h19' },
@@ -59,8 +59,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-desenvolvimento-pessoal': { traco: 'M12 3a5.5 6.5 0 1 0 0 13 5.5 6.5 0 1 0 0-13Z M12 16v5.5 M10.5 21.5h3 M12 7.3 12.9 9.5 12 11.7 11.1 9.5Z', nucleo: 'M12 7.3 12.9 9.5 12 11.7 11.1 9.5Z', ornamento: 'M12 4.3a4.2 5.2 0 1 0 0 10.4 4.2 5.2 0 1 0 0-10.4Z' },
   // Emoções & Saúde Mental
   'area-emocoes': { traco: 'M5.5 12.5A3.8 3.8 0 1 1 12 9.8 3.8 3.8 0 1 1 18.5 12.5L12 19.5Z M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0', nucleo: 'M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0L12 19.5Z', ornamento: 'M3 6h.01 M21 6h.01' },
-  // Lazer: a rede entre duas árvores (traço provisório; o desenho final é do Fábio).
-  'area-lazer': { traco: 'M4.5 4V20 M19.5 4V20 M4.5 8A8.5 8.5 0 0 0 19.5 8 M4.5 8A12.5 12.5 0 0 0 19.5 8', nucleo: 'M4.5 8A8.5 8.5 0 0 0 19.5 8A12.5 12.5 0 0 1 4.5 8Z', ornamento: 'M3 21.5h18 M12 4h.01' },
+  // Lazer: a rede entre duas árvores, sob o sol.
+  'area-lazer': { traco: 'M4.5 21V10.5 M19.5 21V10.5 M4.5 10.5A2.2 2.2 0 0 1 2.8 7 2.4 2.4 0 0 1 7.2 6.4 2.2 2.2 0 0 1 6.5 10.5Z M19.5 10.5A2.2 2.2 0 0 0 21.2 7 2.4 2.4 0 0 0 16.8 6.4 2.2 2.2 0 0 0 17.5 10.5Z M4.5 13A9 9 0 0 0 19.5 13 M4.5 13A13 13 0 0 0 19.5 13', nucleo: 'M4.5 13A9 9 0 0 0 19.5 13A13 13 0 0 1 4.5 13Z', ornamento: 'M12 5A1.7 1.7 0 1 0 12 8.4A1.7 1.7 0 1 0 12 5Z M3 21.5H21' },
   // Comunidade & Impacto Social
   'area-comunidade': { traco: 'M12 5.5 18.7 10.3 16.1 18.2H7.9L5.3 10.3Z M12 3.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M18.7 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M16.1 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M7.9 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M5.3 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z', nucleo: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z', ornamento: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z' },
   // Estudos

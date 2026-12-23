@@ -1,4 +1,4 @@
-import { ChevronDown, Minus, Moon, Orbit, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, CloudMoon, Minus, Moon, Orbit, Plus, Trash2 } from 'lucide-react';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -12,11 +12,11 @@ const FONTES = [
 ] as const;
 
 /** Os ajustes do sono numa folha: a meta, o lembrete, os Ciclos e os dados, um cartão para cada assunto. */
-export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, avisos, aoAvisar, noCiclo, aoMudarCiclo, temRegistros, aoApagarTudo }: {
+export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, avisos, aoAvisar, noCiclo, aoMudarCiclo, noCicloSonhos, aoMudarCicloSonhos, temRegistros, aoApagarTudo }: {
   aberta: boolean; aoFechar: () => void;
   meta: number; faixa: { minimo: number; maximo: number; rotulo: string }; idade: number | null; aoMudarMeta: (minutos: number) => void;
   lembrete: string; aoMudarLembrete: (hora: string) => void; sugestao: string; avisos: readonly AvisoDePush[]; aoAvisar: (texto: string) => void;
-  noCiclo: boolean; aoMudarCiclo: () => void; temRegistros: boolean; aoApagarTudo: () => void;
+  noCiclo: boolean; aoMudarCiclo: () => void; noCicloSonhos: boolean; aoMudarCicloSonhos: () => void; temRegistros: boolean; aoApagarTudo: () => void;
 }) {
   const parte = (meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100;
   return <Sheet open={aberta} onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
@@ -61,8 +61,16 @@ export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMet
         </div>
       </section>
 
+      <section className="ajuste" aria-labelledby="ajuste-ciclo-sonhos">
+        <div className="ajuste-linha">
+          <CloudMoon size={20} aria-hidden="true" />
+          <div><h3 id="ajuste-ciclo-sonhos">Contar os sonhos nos Ciclos</h3><p>{noCicloSonhos ? 'Um sonho anotado no dia soma pontos de Água' : 'Anotar funciona, mas sem pontos'}</p></div>
+          <button type="button" role="switch" className="ajuste-chave" aria-checked={noCicloSonhos} aria-labelledby="ajuste-ciclo-sonhos" onClick={aoMudarCicloSonhos}><span /></button>
+        </div>
+      </section>
+
       {temRegistros && <footer className="ajuste-dados">
-        <p>Os registros são seus, e as notas nunca aparecem em aviso.</p>
+        <p>Os registros são seus, e as notas e os sonhos nunca aparecem em aviso.</p>
         <button type="button" className="ds-elo" onClick={aoApagarTudo}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
       </footer>}
     </SheetContent>

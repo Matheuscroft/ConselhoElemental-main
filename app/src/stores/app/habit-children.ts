@@ -16,6 +16,7 @@ import { cicloDoCofre, conclusoesDoPeriodo } from './cofre';
 import { ehCicloDeLista } from './morada';
 import { REGRA_DO_OFICIO, pontosDoOficio } from '@/lib/oficio/pontos';
 import { bateuAMeta, chaveDoDia, noiteDoDia } from '@/lib/repouso/noites';
+import { temSonhoNoDia } from '@/lib/repouso/sonhos';
 import { diaRegistrado, lerAlimentacao, refeicoesDe } from '@/lib/alimentacao/dia';
 import type { AppState, StoreGet, StoreSet } from './types';
 
@@ -330,6 +331,11 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         // Repouso (ADR-010): only a recorded night that reaches its goal concludes the sleep ciclo, whoever asks.
         if (targetHabit.sourceModule === 'modulo_sono' && !bateuAMeta(noiteDoDia(state.sleepEntries, chaveDoDia(completionAt)))) {
+          return 0;
+        }
+
+        // Sonhos (ADR-010, fase 2): only a dream with text, written for that day, concludes the dream ciclo, whoever asks.
+        if (targetHabit.sourceModule === 'modulo_sonhos' && !temSonhoNoDia(state.sleepEntries, chaveDoDia(completionAt))) {
           return 0;
         }
 

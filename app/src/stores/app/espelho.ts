@@ -36,6 +36,7 @@ export interface EntradaDeServico {
   manutencaoId: string; dia?: string; profissionalId?: string | null; titulo?: string; pedido?: string; preco?: number | null; nota?: string; referencia?: string[]; resultado?: string[];
 }
 export type MudancaDeServico = Partial<Omit<EntradaDeServico, 'manutencaoId'>>;
+export interface EntradaDeVisita { titulo: string; dia: string; subarea: string; profissionalId?: string | null }
 const CENTAVOS_MAX = 99_999_999;
 export interface EntradaDeProduto { nome: string; tipo: string; ativo?: string; validadeMeses?: number | null; duracaoDias?: number | null; funcionou?: Funcionou | null; nota?: string }
 const MAX_POTES = 60;
@@ -278,7 +279,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       return get().addRotina({ titulo: modelo.titulo, subarea: modelo.subarea, agenda: modelo.agenda, periodo: modelo.periodo, passos: [...modelo.passos], modelo: modelo.id });
     },
 
-    /** Nome, subárea, dias e parte do dia. Os passos se ajustam nos Ciclos, onde a rotina também aparece. */
+    /** Nome, subárea, dias e parte do dia. Os passos se ajustam em `ajustarPassosDaRotina` ou nos Ciclos. */
     updateRotina: (id: string, entrada: Pick<EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => {
       const atual = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), titulo = texto(entrada.titulo, 80);
       if (!titulo) throw new Error('Dê um nome à rotina.');
@@ -286,6 +287,36 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       if (!entrada.periodo) delete novo.periodo;
       trocar(novo);
       acertarCicloDaRotina(novo);
+    },
+
+    /**
+     * Os passos de uma rotina, na ordem dada: o que tem `id` muda de nome ou de minutos, o que não tem entra, e o que faltar sai com o
+     * histórico e os pontos dele (o XP é a soma dos registros). São as mesmas ações que os Ciclos usam nos subitens; a régua dos pontos não muda.
+     */
+    ajustarPassosDaRotina: (id: string, passos: readonly (PassoDaRotina & { id?: string; remedio?: string | null })[]) => {
+      const rotina = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), ciclo = () => cicloDaRotina(get().habits, id), antes = ciclo();
+      if (!antes) throw new Error('O ciclo desta rotina não foi encontrado.');
+      const certos = passos.filter(passo => passo.titulo.trim()), limpos = validarRotina({ ...rotina, passos: certos }).passos, ordem: string[] = [];
+      limpos.forEach((passo, i) => {
+        const atual = certos[i].id ? antes.childHabits.find(filho => filho.id === certos[i].id) : undefined, minutos = passo.minutos ?? 0;
+        if (atual) { if (atual.title !== passo.titulo || atual.plannedTimeMinutes !== minutos) get().updateHabitChild(atual.id, { title: passo.titulo, plannedTimeMinutes: minutos }); ordem.push(atual.id); return; }
+        const havia = new Set(ciclo()!.childHabits.map(filho => filho.id));
+        get().addHabitChild(antes.id, { title: passo.titulo, semanticType: 'VALUABLE', plannedPoints: 1, plannedTimeMinutes: passo.minutos, areaId: AREA_CUIDADO, subareaId: rotina.subarea });
+        const novo = ciclo()!.childHabits.find(filho => !havia.has(filho.id)); if (novo) ordem.push(novo.id);
+      });
+      for (const filho of antes.childHabits) if (!ordem.includes(filho.id)) get().deleteHabitChild(filho.id);
+      if (ciclo()!.childHabits.some((filho, i) => filho.id !== ordem[i])) get().reorderHabitChildren(antes.id, ordem);
+      // Ligado à Botica, o passo vira estrutural (sem ponto e sem tempo); solto, volta a valer. O que já foi feito não muda.
+      const remedios: Record<string, string> = {};
+      ordem.forEach((filhoId, i) => {
+        const remedio = certos[i].remedio === undefined ? rotina.remedios?.[filhoId] : certos[i].remedio;
+        if (remedio) remedios[filhoId] = remedio;
+        const filho = ciclo()!.childHabits.find(item => item.id === filhoId), tipo = remedio ? 'VALUELESS' : 'VALUABLE';
+        if (filho && filho.semanticType !== tipo) get().updateHabitChild(filhoId, { semanticType: tipo });
+      });
+      const nova = { ...achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), remedios };
+      if (!Object.keys(remedios).length) delete (nova as Partial<Rotina>).remedios;
+      trocar(nova);
     },
 
     arquivarRotina: (id: string, arquivado: boolean) => {
@@ -299,6 +330,25 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       achar<Rotina>(id, 'rotina', 'Rotina não encontrada.');
       encerrar(cicloDaRotina(get().habits, id));
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+    },
+
+    /**
+     * Tudo do módulo sai; os ciclos dele encerram (o histórico e os pontos ficam). Encargos e gastos do Cofre são de outros módulos.
+     * As fotos o aparelho apaga antes, pela pasta da conta.
+     */
+    apagarTudoDoEspelho: () => {
+      get().habits.filter(habit => habit.sourceModule === MODULO_DO_ESPELHO).forEach(encerrar);
+      set({ espelhoItens: [] });
+    },
+
+    /** Visita única (um corte para um casamento): um encargo comum, pela régua dos encargos. Não cria cuidado nem registro no Espelho. */
+    marcarVisitaUnica: (entrada: EntradaDeVisita) => {
+      const titulo = texto(entrada.titulo);
+      if (!titulo) throw new Error('Diga o que é a visita.');
+      if (!chaveValida(entrada.dia) || entrada.dia < hoje()) throw new Error('Escolha hoje ou um dia que ainda vem.');
+      if (!SUBAREAS_DO_ESPELHO.some(item => item.id === entrada.subarea)) throw new Error('Escolha onde fica.');
+      const quem = get().espelhoItens.find((item): item is Profissional => item.kind === 'profissional' && item.id === entrada.profissionalId);
+      get().addTask({ title: quem ? `${titulo} · ${quem.nome}` : titulo, dueDate: entrada.dia, areaId: AREA_CUIDADO, subareaId: entrada.subarea, elementId: 'terra' });
     },
 
     // ── profissionais e serviços (fase 2) ─────────────────────────────────────────────

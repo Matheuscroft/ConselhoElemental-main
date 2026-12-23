@@ -142,3 +142,22 @@ test('o produto viaja nas linhas do servidor e a tabela aceita o tipo novo', asy
   await db.query('insert into auth.users(id) values($1)', [userId]);
   await db.query(`insert into progress_sync.self_care_items(user_id, id, kind, rev, data) values($1, 'p', 'produto', 1, '{}'::jsonb)`, [userId]);
 });
+
+// ---------- A prateleira viva (22/12/2026) ----------
+
+test('a prateleira viva: quanto resta no frasco, a frase, a ordem fixa e quem aparece primeiro', () => {
+  const { s } = espelho();
+  const por = (nome, tipo, extra, aberto) => { const { id } = s().addProduto({ nome, tipo, ...extra }); if (aberto !== undefined) s().abrirPote(id, ha(aberto)); return id; };
+  const shampoo = por('Menta', 'shampoo', { duracaoDias: 40 }, 30), serum = por('Noite', 'serum', {}, 5), protetor = por('Sol', 'protetor', { duracaoDias: 50 }), limpador = por('Bruma', 'limpador', { validadeMeses: 3 }, 200);
+  const ver = id => { const produto = doId(s, id), situacao = lib.situacaoDoProduto(produto, HOJE); return [lib.restaNoPote(produto, situacao), lib.comoEsta(situacao)]; };
+  assert.deepEqual(plain(ver(shampoo)), [.25, 'Dá para mais 10 dias']);
+  assert.deepEqual(plain(ver(serum)), [null, 'Aberto, sem previsão de fim'], 'sem duração, não se inventa conta');
+  assert.deepEqual(plain(ver(protetor)), [0, 'Nenhum pote aberto']);
+  assert.equal(ver(limpador)[1], 'Passou da validade depois de aberto');
+  const produtos = [shampoo, serum, protetor, limpador].map(id => doId(s, id)), ordem = lib.TIPOS_DE_PRODUTO.map(tipo => tipo.id);
+  const lugares = plain(lib.naPrateleira(produtos)).map(produto => ordem.indexOf(produto.tipo));
+  assert.deepEqual(lugares, [...lugares].sort((a, b) => a - b), 'por tipo, sempre no mesmo lugar');
+  assert.equal(lib.quemOlharPrimeiro(produtos, HOJE), limpador, 'o vencido vem primeiro');
+  assert.equal(lib.quemOlharPrimeiro(produtos.filter(produto => produto.id !== limpador), HOJE), shampoo, 'depois o que acaba antes');
+  assert.equal(lib.quemOlharPrimeiro([], HOJE), undefined);
+});

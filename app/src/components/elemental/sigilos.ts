@@ -233,11 +233,11 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 8a5 5 0 0 1 0 5 5 5 0 0 1 0-5Z',
     ornamento: 'M12 2.5h.01 M2.5 20h.01 M21.5 20h.01',
   },
-  // A Arcádia: a flauta de Pã, com as notas saindo (traço provisório; o desenho final é do Fábio).
+  // A arcádia: a ilha que flutua, com uma árvore só e a lua.
   arcadia: {
-    traco: 'M4 5h3.2v14H4Z M7.2 5h3.2v11.5H7.2Z M10.4 5h3.2v9h-3.2Z M13.6 5h3.2v6.5h-3.2Z M16.8 5H20v4h-3.2Z',
-    nucleo: 'M4 7.2h16v1.6H4Z',
-    ornamento: 'M12 2h.01 M16.5 15.5h.01 M19.5 18.5h.01',
+    traco: 'M3 14.5H21L18.2 17.2 15.6 17.8 13.4 21 11.4 18.9 8.6 18.6 6 16.9Z M14 14.5V8.5 M11.2 11A3 3 0 0 1 10.6 5.6 3.7 3.7 0 0 1 17.6 5.2 3 3 0 0 1 17 11Z M6.3 4.4A2.7 2.7 0 1 0 8 8.9 3.3 3.3 0 0 1 6.3 4.4Z',
+    nucleo: 'M6.3 4.4A2.7 2.7 0 1 0 8 8.9 3.3 3.3 0 0 1 6.3 4.4Z',
+    ornamento: 'M20.5 7.5h.01 M3 11.5h.01 M8.5 1.8h.01 M8.5 16.3h5',
   },
   // O liceu: o capelo com a borla.
   liceu: {

@@ -1,0 +1,25 @@
+/* O palco da ilha e os seis cantos em retratos. */
+.arc-palco.tp-palco[data-embutido] { block-size: clamp(236px, min(38dvh, 100dvh - 440px), 380px); }
+.arc-palco.tp-palco[data-embutido] .tp-lugar { inset: 4px 0; }
+.arc-palco .tp-lugar button { inline-size: 100%; }
+.arc-legenda { position: absolute; inset-inline: 0; inset-block-end: 10px; z-index: 2; inline-size: fit-content; margin-inline: auto !important; padding: 4px 14px; border-radius: 16px; background: rgb(7 13 32 / .66); color: rgb(var(--el-text)); font-size: var(--ds-text-small); line-height: 1.4; pointer-events: none; }
+.arc-simples { position: absolute; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: radial-gradient(80% 70% at 50% 40%, #24509f, #0a1533); }
+.arc-simples img { block-size: 96%; inline-size: auto; }
+.arc-simples img[data-canto] { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* Uma linha só, que rola de lado, para o Feito não descer. */
+.arc-abre .ds-fichas--linha { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -4px; padding: 4px; }
+.arc-abre .ds-fichas--linha > button { flex: none; }
+/* Escolheu: a página sobe até a ilha, com a duração e o Feito à vista. */
+.arc-registro { scroll-margin-block-start: 76px; }
+.arc-cantos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.arc-cantos > button { display: grid; justify-items: center; align-content: start; gap: 6px; min-inline-size: 0; min-block-size: 44px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-micro); line-height: 1.3; cursor: pointer; transition: color var(--ds-duration-feedback); -webkit-tap-highlight-color: transparent; }
+.arc-cantos span { position: relative; inline-size: min(100% - 4px, 58px); aspect-ratio: 1; padding: 2px; border-radius: 50%; background: linear-gradient(150deg, rgb(var(--el-gold) / .7), rgb(var(--el-gold) / .2)); transition: scale var(--ds-duration-settle) var(--ds-ease), box-shadow var(--ds-duration-settle), opacity var(--ds-duration-reveal); }
+.arc-cantos img { display: block; inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
+.arc-cantos[data-algum] > button[aria-pressed='false'] span { opacity: .62; }
+.arc-cantos > button[aria-pressed='true'] { color: rgb(var(--el-text)); }
+.arc-cantos > button[aria-pressed='true'] span { scale: 1.08; background: rgb(var(--el-gold)); box-shadow: 0 0 0 3px rgb(var(--el-gold) / .22), 0 6px 18px rgb(3 7 20 / .6); }
+.arc-cantos > button:active span { scale: .94; }
+.arc-abre { animation: arc-abre var(--ds-duration-settle) var(--ds-ease); }
+@keyframes arc-abre { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .arc-cantos span { transition: none; } .arc-abre { animation: none; } }

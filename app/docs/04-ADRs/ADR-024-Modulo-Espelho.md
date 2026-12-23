@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 4 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos e sync_espelho_guarda_roupa aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026. Apagar tudo, visita única, atalho da Enfermaria e passo ligado à Botica publicados em 23/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -60,7 +60,7 @@ Uma tela com interruptores: **Cabelo, Barba, Pele, Unhas, Sobrancelha e pelos, M
 
 É o coração do módulo.
 
-- **Catálogo inicial:** corte de cabelo, aparar a barba, desenhar a barba, sobrancelha, unha da mão, unha do pé, raiz ou tintura, hidratação profunda, depilação, troca da lâmina, troca da escova de dentes, lavar os pincéis de maquiagem.
+- **Catálogo inicial:** corte de cabelo, aparar a barba, desenhar a barba, sobrancelha, unha da mão, unha do pé, raiz ou tintura, hidratação profunda, depilação, troca da lâmina, troca da escova de dentes, lavar os pincéis de maquiagem. **Desde 22/12/2026 a troca da escova só aparece na Boca** ([ADR-027](ADR-027-Boca-na-Enfermaria.md), decisão de Matheus): o registro e o ciclo continuam aqui, com os mesmos pontos.
 - Cada manutenção é um **ciclo "A cada N dias", contando da última vez**. O app sugere o N (corte 30, barba 7, lâmina 14, escova 90) e a pessoa troca.
 - **O relógio:** cada manutenção mostra "último corte há 24 dias · próximo por volta do dia 26". Com três registros ou mais, o app mostra a média real ("você costuma cortar a cada 34 dias") e oferece ajustar o N; nunca ajusta sozinho.
 - **Em casa ou com profissional:** a manutenção diz qual dos dois. Com profissional, o registro abre o "Serviço" (abaixo).
@@ -252,6 +252,28 @@ O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas lig
 - **Costureira, lavanderia, sapateiro:** encargo comum com data e o nome da peça, um aberto por peça. Paga como qualquer encargo.
 - **Desejos:** nome, categoria, link e preço. "Comprei" vira peça; não paga e não vai ao Cofre.
 - **Fica para depois:** a peça viva (visual com Fábio).
+
+## Fase 5, como foi construída (22/12/2026)
+
+As fotos de progresso, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
+
+- **Mesma tabela:** `kind` passa a aceitar `progresso` (migração `sync_espelho_progresso`). Os arquivos usam o balde privado `espelho`, então excluir a conta já apaga tudo.
+- **Assuntos:** rosto (sempre), cabelo, barba e pele, cada um atrás do seu interruptor, com o lembrete de luz e ângulo.
+- **Moldura guiada:** câmera dentro do app com o contorno do assunto e, se quiser, a foto anterior por cima, bem clara. Sem câmera, escolhe-se uma foto do aparelho. A foto só é enviada no "Guardar".
+- **Lado a lado:** duas datas à escolha, no mesmo quadro 3:4. Sem nota e sem legenda.
+- **Privacidade:** não aparecem no Santuário nem em recado; dá para apagar uma ou todas. Só com conta.
+
+## Apagar tudo do Espelho (22/12/2026)
+
+Cumpre a promessa de "Privacidade". Em Ajustes, em dois passos: primeiro a pasta de fotos da conta (se o servidor não confirmar, nada é apagado), depois todos os registros do módulo. Os ciclos dele encerram; pontos, histórico, encargos e gastos do Cofre ficam. Não pede SQL. A exportação em JSON já leva os registros do Espelho.
+
+## O que tinha ficado para depois (23/12/2026)
+
+Sem SQL.
+
+- **Visita única:** botão em Cuidados; cria um encargo comum na subárea escolhida, com o nome de quem atende se a pessoa quiser. Não cria cuidado nem registro no Espelho.
+- **Atalho para a Enfermaria:** na ficha dos cuidados de cabelo, barba e pelos, pele e unhas. Só leva até lá.
+- **Passo ligado à Botica:** o passo guarda o item (`remedios` na rotina). Matheus, 23/12/2026: **só a Botica paga**. O passo ligado vira estrutural (sem ponto e sem tempo); "Feito" na aba Rotinas também marca a próxima dose do dia. Marcar pelos Ciclos não marca a dose, e desfazer o passo não a desmarca. Só itens com agenda. O que já foi feito antes de ligar mantém os pontos.
 
 ## Fases
 

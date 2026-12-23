@@ -3,6 +3,8 @@
  * com qualquer valor da chave de nomes: nunca o problema, a parte do corpo, a especialidade, o profissional, o local nem o título.
  * Só lê as regras do módulo (`proximos`, `esperandoResposta`); não pontua. Puro.
  */
+import { moraNaBoca } from '@/lib/espelho/catalogo';
+import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { esperandoResposta, proximos, type EstadoDaEnfermaria } from '@/lib/enfermaria/regras';
 import type { TipoDeAtendimento } from '@/lib/enfermaria/tipos';
 import type { Recado } from '../tipos';
@@ -16,7 +18,8 @@ const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice
 
 export const recadosDaEnfermaria: FonteDeRecados = (estado, agora) => {
   const registros = estado.saudeRegistros ?? [];
-  if (!registros.length) return [];
+  const escova = (estado.espelhoItens ?? []).flatMap(item => item.kind === 'manutencao' && !item.arquivado && moraNaBoca(item) ? [item] : [])[0];
+  if (!registros.length && !escova) return [];
   const enfermaria: EstadoDaEnfermaria = {
     itens: estado.saudeItens ?? [], registros,
     tasks: estado.tasks as unknown as EstadoDaEnfermaria['tasks'], habits: estado.habits as unknown as EstadoDaEnfermaria['habits'],
@@ -39,6 +42,13 @@ export const recadosDaEnfermaria: FonteDeRecados = (estado, agora) => {
     id: `enfermaria:foi:${resposta.map(item => `${item.atendimento.id}@${item.dia}`).join(',')}`, modulo: 'enfermaria', tipo: 'convite', peso: 20,
     titulo: resposta.length === 1 ? `${maiuscula(umDe(resposta[0].atendimento.tipo))} passou: você foi?` : `${resposta.length} atendimentos esperam a resposta "fui?"`,
     acao: { rotulo: 'Responder', rota: '/enfermaria' }, dispensar: { dias: 2 }, maisTarde: { horas: 4 },
+  });
+
+  // A troca da escova é guardada no Espelho e mostrada na Boca (ADR-027). Genérico como os outros: não diz o que é.
+  const relogio = escova && relogioDaManutencao(escova, diasDoCiclo(estado.habits, escova.id), hoje);
+  if (escova && relogio?.haDias != null && relogio.emDias !== null && relogio.emDias < 0) recados.push({
+    id: `enfermaria:cuidado:${escova.id}@${relogio.proximo}`, modulo: 'enfermaria', tipo: 'convite', peso: Math.min(-relogio.emDias, 30) / 5,
+    titulo: 'Um cuidado da sua rotina passou do prazo', acao: { rotulo: 'Ver o cuidado', rota: '/enfermaria/boca' }, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
   });
   return recados;
 };

@@ -4,7 +4,7 @@
  */
 import {
   SUBAREA_BARBA, SUBAREA_CABELO, SUBAREA_HIGIENE, SUBAREA_MAQUIAGEM, SUBAREA_PELE, SUBAREA_UNHAS,
-  type AgendaDaRotina, type InterruptorId, type Interruptores, type PassoDaRotina, type PeriodoDaRotina, type QuemFaz,
+  type AgendaDaRotina, type InterruptorId, type Interruptores, type ItemDoEspelho, type Manutencao, type PassoDaRotina, type PeriodoDaRotina, type QuemFaz,
 } from './tipos';
 
 export interface ItemDoCatalogo {
@@ -12,6 +12,11 @@ export interface ItemDoCatalogo {
   /** Aparece se algum destes interruptores estiver ligado; vazio, aparece sempre (higiene de todos). */
   interruptores: readonly InterruptorId[];
 }
+/** A escova mora na Boca (ADR-027; Matheus, 22/12/2026): o registro e o ciclo são estes mesmos, mas o Espelho não a mostra. */
+export const TROCA_DA_ESCOVA = 'troca-da-escova';
+export const moraNaBoca = (manutencao: Pick<Manutencao, 'tipo'>) => manutencao.tipo === TROCA_DA_ESCOVA;
+/** As manutenções que o Espelho mostra. */
+export const manutencoesDoEspelho = (itens: readonly ItemDoEspelho[]) => itens.filter((item): item is Manutencao => item.kind === 'manutencao' && !moraNaBoca(item));
 /** Corte 30, barba 7, lâmina 14 e escova 90 vêm do ADR-024; os outros intervalos são a proposta do módulo, para Matheus conferir. */
 export const CATALOGO_DE_MANUTENCOES: readonly ItemDoCatalogo[] = [
   { id: 'corte-de-cabelo', titulo: 'Corte de cabelo', subarea: SUBAREA_CABELO, cadaDias: 30, quem: 'profissional', interruptores: ['cabelo'] },
@@ -24,14 +29,14 @@ export const CATALOGO_DE_MANUTENCOES: readonly ItemDoCatalogo[] = [
   { id: 'unha-da-mao', titulo: 'Unha da mão', subarea: SUBAREA_UNHAS, cadaDias: 14, quem: 'casa', interruptores: ['unhas'] },
   { id: 'unha-do-pe', titulo: 'Unha do pé', subarea: SUBAREA_UNHAS, cadaDias: 21, quem: 'casa', interruptores: ['unhas'] },
   { id: 'troca-da-lamina', titulo: 'Troca da lâmina', subarea: SUBAREA_HIGIENE, cadaDias: 14, quem: 'casa', interruptores: ['barba', 'pelos'] },
-  { id: 'troca-da-escova', titulo: 'Troca da escova de dentes', subarea: SUBAREA_HIGIENE, cadaDias: 90, quem: 'casa', interruptores: [] },
+  { id: TROCA_DA_ESCOVA, titulo: 'Troca da escova de dentes', subarea: SUBAREA_HIGIENE, cadaDias: 90, quem: 'casa', interruptores: [] },
   { id: 'lavar-os-pinceis', titulo: 'Lavar os pincéis de maquiagem', subarea: SUBAREA_MAQUIAGEM, cadaDias: 14, quem: 'casa', interruptores: ['maquiagem'] },
 ];
 export const itemDoCatalogo = (id: string) => CATALOGO_DE_MANUTENCOES.find(item => item.id === id);
 
 const ligado = (interruptores: Interruptores, ids: readonly InterruptorId[]) => ids.length === 0 || ids.some(id => interruptores[id]);
 /** As manutenções que os interruptores ligados pedem. */
-export const catalogoVisivel = (interruptores: Interruptores): ItemDoCatalogo[] => CATALOGO_DE_MANUTENCOES.filter(item => ligado(interruptores, item.interruptores));
+export const catalogoVisivel = (interruptores: Interruptores): ItemDoCatalogo[] => CATALOGO_DE_MANUTENCOES.filter(item => item.id !== TROCA_DA_ESCOVA && ligado(interruptores, item.interruptores));
 
 export interface ModeloDeRotina {
   id: string; titulo: string; subarea: string; agenda: AgendaDaRotina; periodo?: PeriodoDaRotina; interruptores: readonly InterruptorId[]; passos: readonly PassoDaRotina[];

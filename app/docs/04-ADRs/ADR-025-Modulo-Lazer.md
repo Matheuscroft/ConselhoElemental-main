@@ -107,13 +107,13 @@ Seguem o motor e as regras do [ADR-023](ADR-023-Recados-do-Santuario.md): calcul
 
 | Recado | Tipo | Quando | Fase |
 |---|---|---|---|
-| "Faz 2 semanas sem um tempo de lazer registrado" | C | 14 dias sem registro de Lazer nem momento "se viram" do Laços | 1 |
-| "Semana puxada: 48 h de trabalho e nenhum lazer" | C | Banco da semana em +5 h ou mais e nenhum lazer nos últimos 7 dias | 2 |
-| "A semana teve mais lazer que trabalho, e o banco está em −6 h" | C | Banco da semana em −5 h ou menos e horas de lazer acima das horas trabalhadas | 2 |
-| "Passou das 2 h de jogos que você se deu hoje" | C | Teto pessoal definido e passado | 2 |
-| "4 semanas seguidas com um tempo para você" | F | O ciclo concluído 4 semanas seguidas | 2 |
+| "Faz 2 semanas sem lazer registrado" | C | 14 dias sem registro de Lazer nem momento "se viram" do Laços | 1 |
+| "Semana puxada e nenhum lazer" (48 h de trabalho) | C | Banco da semana em +5 h ou mais e nenhum lazer nos últimos 7 dias; na semana aberta ou, de segunda a quarta, na que fechou | 2 |
+| "Semana com mais lazer que trabalho" (o banco ficou em −6h) | C | Banco da semana em −5 h ou menos e horas de lazer acima das horas trabalhadas; só na semana que fechou, de segunda a quarta | 2 |
+| "Jogos: passou do limite" (você se deu 2 h por dia) | C | Teto pessoal definido e passado | 2 |
+| "4 semanas seguidas de lazer" | F | O ciclo concluído 4 semanas seguidas (e 8, 12…) | 2 |
 
-- **Ids por semana** (`lazer:equilibrio:mais-lazer:2026-W51`), para que dispensar uma semana não esconda a outra.
+- **Ids por semana** (`arcadia:mais-lazer:2026-12-14`, a segunda-feira), para que dispensar uma semana não esconda a outra.
 - **Férias, folga e feriado** (exceções do Ofício) cancelam os dois recados de equilíbrio daquela semana. Mais lazer nas férias é o esperado.
 - **Sem Ofício**, os recados de equilíbrio não existem. Ficam só o "faz tempo" e o teto.
 - **Sem duração registrada**, o recado "mais lazer que trabalho" não aparece: não dá para comparar horas que não existem.
@@ -254,6 +254,18 @@ commit;
 - **Fila:** os tipos são filme, série, jogo, lugar, viagem e hobby. Registrar a partir de um item de vez única (filme, lugar, viagem) o marca como feito; série, jogo e hobby ficam em andamento até a pessoa marcar "Terminei". Apagar um momento não mexe na situação do item.
 - **Semana:** a duração vale só para as horas; rolê, visita, festa e viagem do Laços que aconteceram contam como dia de lazer, sem horas.
 - **Recado:** para quem só guardou itens na fila ou colocou o ciclo, os 14 dias contam a partir daí. Dispensado, volta em 7 dias.
+
+## Como a fase 2 ficou (22/12/2026)
+
+- **Equilíbrio** (`lib/arcadia/equilibrio.ts`): soma os ofícios ativos na semana e usa o mesmo banco do Ofício.
+  - "Mais lazer que trabalho" espera a semana fechar: uma segunda-feira pela metade sempre pareceria ter pouco trabalho.
+  - A semana sem nenhum turno registrado não gera recado, porque esquecer o ponto não é folga.
+  - Férias, folga, afastamento e feriado em dia de jornada tiram a semana inteira da conta. Feriado que cai em dia já livre não muda nada.
+  - Com a semana puxada no ar, o "faz tempo" se cala: os dois diriam a mesma coisa.
+- **Textos:** encurtados para caber em uma linha no cartão do celular, inclusive o "faz tempo" da fase 1; o número foi para a linha de apoio.
+- **Teto** (`lib/arcadia/teto.ts`): um por subárea, por tempo ou por número de registros no dia (um episódio, um registro). Fica em "Seus limites", no Início, com o quanto já foi no dia. No limite exato ainda não passou. O id é `teto-<subárea>`, para dois aparelhos não criarem dois.
+- **Cronômetro** (`lib/arcadia/cronometro.ts`): "Começar agora" ao lado de "Feito", para qualquer subárea ou item da fila. Um por vez, guardado só no aparelho e por conta, com pausa. "Parar" abre o registro com a duração preenchida, e nada é registrado sem a pessoa confirmar. A sessão que passa da meia-noite fica no dia em que começou.
+- **Pontos:** nada mudou. Teto, cronômetro e recados não pagam nem tiram.
 
 ## Em aberto
 

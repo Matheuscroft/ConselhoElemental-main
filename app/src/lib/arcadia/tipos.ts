@@ -40,8 +40,20 @@ export interface ItemDaFila {
   /** AAAA-MM-DD */
   cadastro: string;
 }
-/** O teto pessoal chega na fase 2 com `kind: 'teto'`: quem lê a fila filtra por `filaDe`. */
-export type ItemDaArcadia = ItemDaFila;
+/** O teto pessoal (fase 2): um por subárea, escolhido pela pessoa. Passar dele só avisa: não tira ponto. */
+export interface TetoDoDia {
+  /** `teto-<subárea>`: dois aparelhos que criam o mesmo teto ficam com um só. */
+  id: string;
+  kind: 'teto';
+  subarea: SubareaDoLazer;
+  /** `registros` conta cada momento do dia (um episódio, um registro). */
+  por: 'minutos' | 'registros';
+  limite: number;
+  /** AAAA-MM-DD */
+  cadastro: string;
+}
+/** Os dois moram na mesma lista: quem lê usa `filaDe` ou `tetosDe`. */
+export type ItemDaArcadia = ItemDaFila | TetoDoDia;
 
 export interface MomentoDeLazer {
   id: string;
@@ -56,9 +68,14 @@ export interface MomentoDeLazer {
   filaId?: string;
 }
 
-export const LIMITES = { titulo: 80, nota: 2000, minutos: 24 * 60 } as const;
+export const LIMITES = { titulo: 80, nota: 2000, minutos: 24 * 60, registros: 50 } as const;
 
 const ORDEM: Record<SituacaoDaFila, number> = { andamento: 0, quero: 1, feito: 2 };
 /** Em andamento primeiro, depois o que quer, e o que já fez no fim. */
 export const filaDe = (itens: readonly ItemDaArcadia[]): ItemDaFila[] =>
-  itens.filter(item => item.kind === 'fila').sort((a, b) => ORDEM[a.situacao] - ORDEM[b.situacao] || b.cadastro.localeCompare(a.cadastro) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  itens.filter((item): item is ItemDaFila => item.kind === 'fila')
+    .sort((a, b) => ORDEM[a.situacao] - ORDEM[b.situacao] || b.cadastro.localeCompare(a.cadastro) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+
+/** Na ordem das subáreas. */
+export const tetosDe = (itens: readonly ItemDaArcadia[]): TetoDoDia[] =>
+  SUBAREAS_DO_LAZER.flatMap(({ id }) => itens.filter((item): item is TetoDoDia => item.kind === 'teto' && item.subarea === id));

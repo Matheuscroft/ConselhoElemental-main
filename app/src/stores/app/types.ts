@@ -25,6 +25,7 @@ import type { Ligacao } from '@/lib/metas-do-ceu/contagem';
 import type { EntradaLivro, FocoDaLeitura, Livro, PlanoDeLeitura } from '@/lib/leitura/livros';
 import type { EntradaMare, RegistroMare } from '@/lib/mare/registros';
 import type { EntradaDeSono, RegistroDeSono, RepousoSettings } from '@/lib/repouso/noites';
+import type { EntradaDeSonho } from '@/lib/repouso/sonhos';
 import type { Alimento, EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
 import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/lib/alimentacao/dia';
 import type { EntradaDeReceita } from '@/lib/alimentacao/receitas';
@@ -319,6 +320,8 @@ export interface AppState {
   apagarLazer: (id: string) => void;
   guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
   apagarDaFila: (id: string) => void;
+  guardarTeto: (entrada: import('./arcadia').EntradaDoTeto) => import('@/lib/arcadia/tipos').TetoDoDia;
+  apagarTeto: (id: string) => void;
   apagarTudoDaArcadia: () => void;
   colocarArcadiaNosCiclos: () => void;
   tirarArcadiaDosCiclos: () => void;
@@ -449,6 +452,7 @@ export interface AppState {
   addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
   addRotinaDeModelo: (modeloId: string) => import('@/lib/espelho/tipos').Rotina;
   updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
+  ajustarPassosDaRotina: (id: string, passos: readonly (import('@/lib/espelho/tipos').PassoDaRotina & { id?: string; remedio?: string | null })[]) => void;
   arquivarRotina: (id: string, arquivado: boolean) => void;
   removerRotina: (id: string) => void;
   addProfissional: (entrada: import('./espelho').EntradaDeProfissional) => import('@/lib/espelho/tipos').Profissional;
@@ -482,6 +486,11 @@ export interface AppState {
   addDesejo: (entrada: import('./guarda-roupa').EntradaDeDesejo) => import('@/lib/espelho/tipos').Desejo;
   removerDesejo: (id: string) => void;
   comprarDesejo: (id: string) => import('@/lib/espelho/tipos').Peca;
+  addFotoDeProgresso: (entrada: import('./progresso').EntradaDeProgresso) => import('@/lib/espelho/tipos').FotoDeProgresso;
+  removerFotoDeProgresso: (id: string) => string[];
+  removerTodasAsFotosDeProgresso: () => string[];
+  apagarTudoDoEspelho: () => void;
+  marcarVisitaUnica: (entrada: import('./espelho').EntradaDeVisita) => void;
   // Listas (ADR-028).
   listasItens: import('@/lib/listas/tipos').RegistroDasListas[];
   criarListaPessoal: (entrada: { titulo: string; tipo: import('@/lib/listas/tipos').TipoDeLista }) => import('@/lib/listas/tipos').Lista;
@@ -627,6 +636,11 @@ export interface AppState {
   setMetaDoSono: (minutos: number) => void;
   putRepousoInCycles: () => Habit;
   takeRepousoOutOfCycles: () => void;
+  addSonho: (entrada: EntradaDeSonho) => RegistroDeSono;
+  updateSonho: (id: string, entrada: Omit<EntradaDeSonho, 'dia'>) => RegistroDeSono;
+  marcarNaoLembro: (dia: string) => RegistroDeSono | null;
+  putSonhosInCycles: () => Habit;
+  takeSonhosOutOfCycles: () => void;
 
   // ========== MARÉ (src/stores/app/mare.ts) ==========
   mares: RegistroMare[];
