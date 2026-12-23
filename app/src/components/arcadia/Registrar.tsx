@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { Timer } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import { minutosDe, type Cronometro } from '@/lib/arcadia/cronometro';
 import { horas } from '@/lib/arcadia/regras';
 import { LIMITES, filaDe, tipoDaFila, type ItemDaFila, type MomentoDeLazer, type SituacaoDaFila, type SubareaDoLazer } from '@/lib/arcadia/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -12,17 +14,21 @@ const DURACOES = [30, 60, 120, 180];
 
 /**
  * Dois toques: o que foi e "Feito". Duração, título, dia e nota são opcionais. Serve para registrar, para corrigir um momento
- * (`momento`) e para registrar a partir de um item da fila (`daFila`). Com `ilha`, a ilha viva vem em cima e o formulário volta limpo depois de guardar. Quem salva recebe o item como estava antes, para desfazer.
+ * (`momento`), para registrar a partir de um item da fila (`daFila`) e para guardar o tempo do cronômetro (`cronometro`).
+ * `aoComecar` liga o cronômetro no lugar de registrar. Com `ilha`, a ilha viva vem em cima e o formulário
+ * volta limpo depois de guardar ou de começar. Quem salva recebe o item como estava antes, para desfazer.
  */
-export function Registrar({ ilha = false, momento, daFila, aoSalvar }: { ilha?: boolean; momento?: MomentoDeLazer; daFila?: ItemDaFila; aoSalvar: (salvo: MomentoDeLazer, itemAntes?: ItemDaFila) => void }) {
-  const itens = useAppStore(state => state.arcadiaItens);
-  const [subarea, setSubarea] = useState<SubareaDoLazer | undefined>(momento?.subarea ?? (daFila && tipoDaFila(daFila.tipo).subarea));
-  const [filaId, setFilaId] = useState(momento?.filaId ?? daFila?.id), [terminou, setTerminou] = useState(false);
-  const [minutos, setMinutos] = useState(momento?.minutos ? String(momento.minutos) : '');
-  const [titulo, setTitulo] = useState(momento?.titulo ?? daFila?.titulo ?? ''), [nota, setNota] = useState(momento?.nota ?? '');
-  const [dia, setDia] = useState(momento?.dia ?? dailyDateKey(new Date())), [erro, setErro] = useState(''), [guardados, setGuardados] = useState(0), folha = useRef<HTMLFormElement>(null);
+export function Registrar({ ilha = false, momento, daFila, cronometro, aoComecar, aoSalvar }: {
+  ilha?: boolean; momento?: MomentoDeLazer; daFila?: ItemDaFila; cronometro?: Cronometro; aoComecar?: (subarea: SubareaDoLazer, filaId?: string) => void; aoSalvar: (salvo: MomentoDeLazer, itemAntes?: ItemDaFila) => void;
+}) {
+  const itens = filaDe(useAppStore(state => state.arcadiaItens)), doTempo = cronometro && itens.find(item => item.id === cronometro.filaId);
+  const [subarea, setSubarea] = useState<SubareaDoLazer | undefined>(momento?.subarea ?? cronometro?.subarea ?? (daFila && tipoDaFila(daFila.tipo).subarea));
+  const [filaId, setFilaId] = useState(momento?.filaId ?? daFila?.id ?? doTempo?.id), [terminou, setTerminou] = useState(false);
+  const [minutos, setMinutos] = useState(() => momento?.minutos ? String(momento.minutos) : cronometro ? String(minutosDe(cronometro, Date.now())) : '');
+  const [titulo, setTitulo] = useState(momento?.titulo ?? daFila?.titulo ?? doTempo?.titulo ?? ''), [nota, setNota] = useState(momento?.nota ?? '');
+  const [dia, setDia] = useState(momento?.dia ?? cronometro?.dia ?? dailyDateKey(new Date())), [erro, setErro] = useState(''), [guardados, setGuardados] = useState(0), folha = useRef<HTMLFormElement>(null);
 
-  const daSubarea = momento ? [] : filaDe(itens).filter(item => item.situacao !== 'feito' && tipoDaFila(item.tipo).subarea === subarea).slice(0, 6);
+  const daSubarea = momento ? [] : itens.filter(item => item.situacao !== 'feito' && tipoDaFila(item.tipo).subarea === subarea).slice(0, 6);
   const ligado = momento ? undefined : itens.find(item => item.id === filaId);
   const longo = ligado ? tipoDaFila(ligado.tipo).longo : false;
 
@@ -39,20 +45,24 @@ export function Registrar({ ilha = false, momento, daFila, aoSalvar }: { ilha?: 
     setTerminou(false);
     setTitulo(soltar ? '' : item.titulo);
   };
+  const limpar = () => { setSubarea(undefined); setFilaId(undefined); setTerminou(false); setMinutos(''); setTitulo(''); setNota(''); setDia(dailyDateKey(new Date())); };
   const salvar = () => {
     if (!subarea) return setErro('Escolha o que foi.');
     let salvo: MomentoDeLazer | undefined;
     const situacao: SituacaoDaFila | undefined = ligado ? (longo && !terminou ? 'andamento' : 'feito') : undefined;
     const falha = tentar(() => {
-      salvo = useAppStore.getState().guardarLazer({ id: momento?.id, dia, subarea, minutos: minutos ? Number(minutos) : undefined, titulo, nota, filaId }, situacao);
+      salvo = useAppStore.getState().guardarLazer({ id: momento?.id, dia, subarea, minutos: minutos ? Number(minutos) : undefined, titulo, nota, filaId: momento ? filaId : ligado?.id }, situacao);
     });
     setErro(falha);
     if (!salvo) return;
-    if (ilha) { setSubarea(undefined); setFilaId(undefined); setTerminou(false); setMinutos(''); setTitulo(''); setNota(''); setDia(dailyDateKey(new Date())); setGuardados(guardados + 1); }
+    if (ilha) { limpar(); setGuardados(guardados + 1); }
     aoSalvar(salvo, ligado);
   };
 
-  const guardar = <button type="submit" className="ds-botao arcadia-principal" data-tipo="primario">{momento ? 'Salvar' : 'Feito'}</button>;
+  const feito = <button type="submit" className={`ds-botao${aoComecar ? '' : ' arcadia-principal'}`} data-tipo="primario">{momento ? 'Salvar' : 'Feito'}</button>;
+  const guardar = subarea && aoComecar ? <div className="arcadia-duas">
+    <button type="button" aria-label="Começar agora, com o cronômetro" className="ds-botao" data-tipo="secundario" onClick={() => { aoComecar(subarea, ligado?.id); if (ilha) limpar(); }}><Timer size={18} aria-hidden="true" />Começar</button>{feito}
+  </div> : feito;
 
   return <form ref={folha} className="arcadia-form arc-registro" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
     {ilha && <IlhaViva escolhido={subarea} aoEscolher={escolher} rajadas={guardados} />}
@@ -68,7 +78,7 @@ export function Registrar({ ilha = false, momento, daFila, aoSalvar }: { ilha?: 
       </fieldset>
       {/* Na página, o Feito fica à vista, antes do que é opcional. */}
       {ilha && guardar}
-      <details open={Boolean(momento)}><summary>Mais detalhes</summary><div className="arcadia-form">
+      <details open={Boolean(momento || cronometro)}><summary>Mais detalhes</summary><div className="arcadia-form">
         <label className="ds-campo"><span>Título</span><input value={titulo} maxLength={LIMITES.titulo} placeholder="Ex.: Praia do Forte" onChange={evento => setTitulo(evento.target.value)} /></label>
         <div className="arcadia-duas">
           <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>

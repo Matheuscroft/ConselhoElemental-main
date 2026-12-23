@@ -123,7 +123,7 @@ test('recado: 14 dias sem lazer, só para quem usa; rolê do Laços zera a conta
   assert.deepEqual(recado({ lacosMomentos: [role('r', '2026-10-01')] }), []);
   assert.deepEqual(recado({ arcadiaRegistros: [lazer('1', '2026-12-09')] }), []);
   const [r] = recado({ arcadiaRegistros: [lazer('1', '2026-12-08', { titulo: 'Segredo' })] });
-  assert.deepEqual([r.titulo, r.tipo, r.acao.rota], ['Faz 2 semanas sem um tempo de lazer registrado', 'convite', '/arcadia']);
+  assert.deepEqual([r.titulo, r.tipo, r.acao.rota], ['Faz 2 semanas sem lazer registrado', 'convite', '/arcadia']);
   assert.doesNotMatch(JSON.stringify(r), /Segredo/);
   assert.deepEqual(recado({ arcadiaRegistros: [lazer('1', '2026-12-01')], lacosMomentos: [role('r', '2026-12-20')] }), []);
   // Só a fila: conta a partir de quando a pessoa começou a usar.
@@ -158,7 +158,7 @@ const clientFor = userId => ({
   })(),
 });
 
-test('dois aparelhos: a fila e os momentos vão e voltam, e apagar tudo também', async () => {
+test('dois aparelhos: a fila, os tetos e os momentos vão e voltam, e apagar tudo também', async () => {
   const userId = randomUUID();
   await db.query('insert into auth.users(id) values($1)', [userId]);
   const aparelho = () => {
@@ -171,8 +171,11 @@ test('dois aparelhos: a fila e os momentos vão e voltam, e apagar tudo também'
   const celular = aparelho(), note = aparelho();
   const serie = celular.s().guardarNaFila({ titulo: 'Série', tipo: 'serie' });
   celular.s().guardarLazer({ dia: hoje(), subarea: 'sub-lazer-telas', minutos: 60, nota: 'primeiro episódio', filaId: serie.id }, 'andamento');
-  await celular.sync(); await note.sync();
+  celular.s().guardarTeto({ subarea: 'sub-lazer-telas', por: 'registros', limite: 3 });
+  note.s().guardarTeto({ subarea: 'sub-lazer-telas', por: 'registros', limite: 3 });
+  await celular.sync(); await note.sync(); await celular.sync();
   assert.equal(note.s().arcadiaItens[0].situacao, 'andamento');
+  assert.deepEqual(note.s().arcadiaItens.map(item => item.id).sort(), [serie.id, 'teto-sub-lazer-telas'].sort(), 'o mesmo teto criado nos dois fica um só');
   assert.deepEqual(plain(note.s().arcadiaItens), plain(celular.s().arcadiaItens));
   assert.deepEqual(plain(note.s().arcadiaRegistros), plain(celular.s().arcadiaRegistros));
   note.s().apagarTudoDaArcadia();

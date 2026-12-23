@@ -8,6 +8,7 @@ import { useAppStore } from '@/stores/appStore';
 import { Cantos } from './Cantos';
 import { Miniatura } from './Miniatura';
 import { Postal } from './Postal';
+import { largarCronometro } from './cronometro';
 import type { Abrir } from './janela';
 
 const POR_VEZ = 30;
@@ -46,8 +47,8 @@ export function Momentos({ abrir }: { abrir: Abrir }) {
   const lista = porMaisNovo(registros).filter(momento => !filtro || momento.subarea === filtro), meses: { mes: string; dele: MomentoDeLazer[] }[] = [];
   for (const momento of lista.slice(0, quantos)) { const mes = mesDe(momento.dia), ultimo = meses[meses.length - 1]; if (ultimo?.mes === mes) ultimo.dele.push(momento); else meses.push({ mes, dele: [momento] }); }
   const apagarTudo = () => abrir({
-    tipo: 'confirmar', titulo: 'Apagar tudo da Arcádia?', rotulo: 'Apagar tudo', texto: 'A fila e os momentos saem de todos os seus aparelhos. Não dá para desfazer.',
-    aoConfirmar: () => useAppStore.getState().apagarTudoDaArcadia(),
+    tipo: 'confirmar', titulo: 'Apagar tudo da Arcádia?', rotulo: 'Apagar tudo', texto: 'A fila, os limites e os momentos saem de todos os seus aparelhos. Não dá para desfazer.',
+    aoConfirmar: () => { useAppStore.getState().apagarTudoDaArcadia(); largarCronometro(); },
   });
   return <>
     {registros.length === 0 ? <div className="ds-convite">

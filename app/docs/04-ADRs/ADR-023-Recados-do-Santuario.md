@@ -342,8 +342,11 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
 
 | Recado | Tipo | De onde vem | Fase |
 |---|---|---|---|
-| "Faz 2 semanas sem um tempo de lazer registrado" | C | `arcadiaRegistros` e os rolês do Laços | Arcádia 1 (ADR-025) |
-| Semana puxada; mais lazer que trabalho | C | banco de horas do Ofício e `arcadiaRegistros` | Arcádia 2 (ADR-025) |
+| "Faz 2 semanas sem lazer registrado" | C | `arcadiaRegistros` e os rolês do Laços | Arcádia 1 (ADR-025) |
+| "Semana puxada e nenhum lazer" | C | banco da semana do Ofício e `arcadiaRegistros` | Arcádia 2 (ADR-025) |
+| "Semana com mais lazer que trabalho" | C | banco da semana do Ofício e `arcadiaRegistros` | Arcádia 2 (ADR-025) |
+| "Jogos: passou do limite" | C | tetos em `arcadiaItens` | Arcádia 2 (ADR-025) |
+| "4 semanas seguidas de lazer" | F | ciclo da Arcádia | Arcádia 2 (ADR-025) |
 
 ### Astrolábio
 

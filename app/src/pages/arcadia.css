@@ -97,3 +97,14 @@
 }
 @media (prefers-reduced-motion: reduce) { .arc-cartao { gap: 12px; cursor: default; } .arc-cartao > * { grid-area: auto; } .arc-virar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .arc-miniatura img { transition: none; } }
+
+/* Os limites do dia. */
+.arcadia-item { display: grid; gap: 2px; min-width: 0; padding-block: 10px 4px; }
+.arcadia-item + .arcadia-item { border-top: 1px solid var(--ds-fio); }
+.arcadia-item strong { font-weight: 500; }
+.arcadia-acoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
+
+/* O cronômetro em andamento, no alto de qualquer aba. */
+.arcadia-relogio { text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-hero); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--arcadia); }
+.arcadia-relogio[data-pausado] { color: rgb(var(--el-muted)); }
+.arcadia-descartar { justify-self: center; }
