@@ -1,15 +1,57 @@
-/* Para vencer (ADR-028): o que tem validade, por data. Cores e medidas vêm dos tokens. */
-.li-vencer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* Para vencer (ADR-028): o varal de etiquetas e, embaixo, a lista por data. */
+.li-vencer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-inline-size: 0; }
+.li-vencer > .ds-moldura { gap: 10px; }
+
+/* O varal: o desenho tem 360 de largura, e `--p` é um pixel dele. */
+.li-varal { container-type: inline-size; position: relative; justify-self: center; inline-size: 100%; max-inline-size: 520px; aspect-ratio: 360 / 300; overflow: hidden; border-radius: 16px; background: #16285a url('/listas/varal.webp') 50% 0 / 100% 100% no-repeat; }
+.li-varal > ul, .li-varal-lume { --p: calc(100cqi / 360); }
+.li-varal-lume { position: absolute; inset-inline-start: calc(-34 * var(--p)); inset-block-start: calc(-68 * var(--p)); inline-size: calc(172 * var(--p)); block-size: calc(172 * var(--p)); border-radius: 50%; background: radial-gradient(closest-side, rgb(255 176 84 / .42), rgb(255 150 60 / .12) 55%, transparent); pointer-events: none; }
+.li-varal > ul { position: absolute; inset: 0; display: flex; margin: 0; padding: calc(59 * var(--p)) calc(8 * var(--p)) 0; list-style: none; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: calc(8 * var(--p)); }
+.li-varal > ul::-webkit-scrollbar { display: none; }
+/* Poucas etiquetas ficam no meio; muitas começam da esquerda. */
+.li-varal > ul::before, .li-varal > ul::after { content: ''; flex: 1 0 0; }
+.li-varal li { flex: none; scroll-snap-align: start; inline-size: calc(101 * var(--p)); block-size: calc(178 * var(--p)); transform-origin: 50% calc(11.4 * var(--p)); rotate: var(--balanco, 0deg); }
+.li-varal li > a { box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; inline-size: calc(108 * var(--p)); block-size: calc(177 * var(--p)); margin-inline: calc(-3.5 * var(--p)); padding: calc(51 * var(--p)) calc(9 * var(--p)) calc(15 * var(--p)); transform-origin: 50% calc(11.4 * var(--p)); background: url('/listas/etiqueta.webp') 0 0 / 100% 100% no-repeat; color: #2a2140; text-align: center; text-decoration: none; filter: drop-shadow(0 calc(5 * var(--p)) calc(5 * var(--p)) rgb(4 8 24 / .5)); }
+.li-varal .li-retrato { --li: calc(43 * var(--p)); }
+.li-varal strong { flex: 1; display: grid; place-items: center; inline-size: 100%; min-block-size: 0; font-size: var(--ds-text-small); font-weight: 600; line-height: 1.12; }
+.li-varal strong > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; hyphens: manual; text-wrap: balance; }
+.li-varal strong[data-longo] { font-size: var(--ds-text-micro); }
+@container (max-width: 320px) { .li-varal strong { font-size: var(--ds-text-micro); } }
+@container (min-width: 460px) { .li-varal strong { font-size: var(--ds-text-body); } .li-varal strong[data-longo] { font-size: var(--ds-text-small); } }
+.li-varal > ul[data-puxando] { scroll-snap-type: none; cursor: grabbing; }
+.li-varal b { flex: none; box-sizing: border-box; min-inline-size: calc(66 * var(--p)); padding: 3px 8px; border-radius: 999px; background: #1f3f92; color: #fff6e0; font-size: var(--ds-text-micro); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.li-varal [data-quando='hoje'] b { background: linear-gradient(180deg, #ffd874, #e9a62f); color: #3b2200; }
+.li-varal [data-quando='passou'] > a { filter: drop-shadow(0 calc(5 * var(--p)) calc(5 * var(--p)) rgb(4 8 24 / .5)) sepia(.25) brightness(.8); }
+.li-varal [data-quando='passou'] b { background: #6b5642; }
+.li-varal [data-nova] > a { padding-block: calc(66 * var(--p)) calc(30 * var(--p)); }
+.li-varal [data-nova] svg { flex: none; inline-size: calc(34 * var(--p)); block-size: calc(34 * var(--p)); padding: calc(7 * var(--p)); box-sizing: border-box; border: 1.5px dashed #8a6a3a; border-radius: 50%; color: #6e4f22; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .li-varal-lume { animation: li-lume calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
+  /* Cada etiqueta corre pela vara até o lugar dela e fica respirando com o vento. Vem da esquerda: da direita, abriria espaço de rolagem. */
+  .li-varal li > a { translate: calc(-440 * var(--p)) 0; }
+  .li-varal[data-chegou] li > a { translate: 0 0; animation: li-corre calc(var(--ds-duration-conjure) * 1.7) var(--ds-ease) calc(var(--i) * 70ms) backwards, li-vento calc(3.4s + var(--i) * .37s) ease-in-out calc(var(--ds-duration-conjure) * 1.7 + var(--i) * 70ms) infinite; }
+  .li-varal[data-fora] :is(.li-varal-lume, li > a) { animation-play-state: paused; }
+}
+@keyframes li-lume { from { opacity: .72; } to { opacity: 1; } }
+@keyframes li-corre { 0% { translate: calc(-440 * var(--p)) 0; transform: rotate(0deg); } 28% { transform: rotate(13deg); } 52% { transform: rotate(-7deg); } 74% { transform: rotate(3.5deg); } 100% { translate: 0 0; transform: rotate(0deg); } }
+@keyframes li-vento { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(1.5deg); } 75% { transform: rotate(-1.5deg); } }
+
+/* O que vence primeiro, em uma frase, e a lista por data. */
+.li-vencer-frase { display: grid; gap: 2px; margin: 0; text-align: center; text-wrap: balance; }
+.li-vencer-frase small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .li-vencer h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
-.li-vencer ul { margin: 0; padding: 0; list-style: none; }
-.li-vencer li + li { border-block-start: 1px solid var(--ds-fio); }
-.li-vencer li > a { display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding-block: 8px; color: inherit; text-decoration: none; }
-.li-vencer li > a > span:not(.li-retrato) { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.li-vencer li strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
-.li-vencer li small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.li-vencer li small > b { font-weight: 400; }
+.li-vencer section ul { margin: 0; padding: 0; list-style: none; }
+.li-vencer section li + li { border-block-start: 1px solid var(--ds-fio); }
+.li-vencer section li > a { display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding-block: 8px; color: inherit; text-decoration: none; }
+.li-vencer section li > a > span:not(.li-retrato) { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.li-vencer section li strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
+.li-vencer section li small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.li-vencer section li small > b { font-weight: 400; }
 .li-vencer [data-faixa='semana'] small > b { color: rgb(var(--el-gold)); }
-.li-vencer li > a > svg { flex: none; color: rgb(var(--el-muted)); }
-.li-vencer > details { border-block-start: 1px solid var(--ds-fio); }
-.li-vencer > details > summary { display: flex; align-items: center; min-block-size: 48px; cursor: pointer; }
-.li-vencer > details > summary::after { margin-inline-start: auto; }
+.li-vencer section li > a > svg { flex: none; color: rgb(var(--el-muted)); }
+.li-vencer-todos { justify-self: center; min-block-size: 44px; }
+.li-vencer .ds-moldura > .ds-botao { justify-self: center; }
+.li-vencer details { border-block-start: 1px solid var(--ds-fio); }
+.li-vencer details > summary { display: flex; align-items: center; min-block-size: 48px; cursor: pointer; }
+.li-vencer details > summary::after { margin-inline-start: auto; }
