@@ -10,11 +10,11 @@ import { moraNaBoca } from '@/lib/espelho/catalogo';
 import { produtoVisivel } from '@/lib/espelho/prateleira';
 import { SEM_INTERRUPTORES, produtosDe, type AjustesDoEspelho, type Desejo as DesejoDeRoupa, type ItemDoEspelho } from '@/lib/espelho/tipos';
 import type { Bem, ItemDaMorada } from '@/lib/morada/tipos';
-import { corredorDe } from './regras';
-import { ID_DO_MERCADO, itensDaLista, type CorredorId, type ItemDeLista, type ModuloDeOrigem, type OrigemDoItem, type RegistroDasListas } from './tipos';
+import { corredorDe, idDeSempre } from './regras';
+import { ID_DO_MERCADO, itensDaLista, type CorredorId, type DeSempre, type ItemDeLista, type ModuloDeOrigem, type OrigemDoItem, type RegistroDasListas } from './tipos';
 
 export interface FontesDasListas { espelhoItens: readonly ItemDoEspelho[]; botica: BoticaSettings; pantryFoods: readonly Alimento[]; moradaItens: readonly ItemDaMorada[] }
-const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada', jardim: 'Do Jardim', boca: 'Da Boca' };
+const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada', jardim: 'Do Jardim', boca: 'Da Boca', bestiario: 'Do Bestiário' };
 /** O que a Boca pede (ADR-027): a escova da troca, que mora com as manutenções do Espelho. */
 export const NOME_DA_ESCOVA = 'Escova de dente';
 
@@ -43,6 +43,8 @@ export function seloDaOrigem(fontes: FontesDasListas, item: Pick<ItemDeLista, 'o
 /** O corredor sugerido. O que o nome não diz, o módulo diz. */
 export function corredorDaOrigem(registros: readonly RegistroDasListas[], origem: OrigemDoItem, nome: string): CorredorId {
   if (origem.modulo === 'espelho' || origem.modulo === 'botica' || origem.modulo === 'boca') return 'higiene';
+  // O que é dos bichos fica no corredor Pet, mesmo que o nome lembre outro, a não ser que a pessoa já tenha escolhido onde vai.
+  if (origem.modulo === 'bestiario') { const id = idDeSempre(ID_DO_MERCADO, nome); return registros.find((item): item is DeSempre => item.kind === 'sempre' && item.id === id)?.corredor ?? 'pet'; }
   const sugerido = corredorDe(registros, ID_DO_MERCADO, nome);
   return sugerido !== 'outros' ? sugerido : origem.modulo === 'caldeirao' ? 'mercearia' : origem.id || origem.modulo === 'jardim' ? 'outros' : 'limpeza';
 }

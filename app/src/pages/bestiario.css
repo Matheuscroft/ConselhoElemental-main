@@ -23,3 +23,16 @@
 .ds-fichas.bestiario-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .bestiario-dias > button { padding-inline: 0; justify-content: center; text-align: center; }
 .bestiario-ciclo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-width: 0; font-size: var(--ds-text-small); }
+/* Fotos (fase 2) e linha do tempo (fase 3). */
+.bestiario-retrato { flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; object-fit: cover; border: 1px solid rgb(var(--el-gold) / .5); }
+.bestiario-retrato[data-grande] { inline-size: 104px; block-size: 104px; margin-inline: auto; }
+.bestiario-quem > div { display: grid; gap: 2px; flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.bestiario-linha > div:first-child > .ds-elo { justify-self: start; }
+.bestiario-album { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+[data-album='carteirinha'] .espelho-quadro .espelho-foto { block-size: 100%; object-fit: contain; }
+.bestiario-ano { display: grid; gap: 2px; min-width: 0; }
+.bestiario-ano h3 { margin: 8px 0 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.bestiario-miniatura { flex: none; inline-size: 64px; }
+.bestiario-miniatura .espelho-foto { inline-size: 64px; block-size: 64px; border-radius: 8px; object-fit: cover; }
+.bestiario-miniatura .liceu-nota { font-size: var(--ds-text-micro); }
+.bestiario-gasto { display: grid; gap: 8px; justify-items: start; margin-block-start: 12px; }

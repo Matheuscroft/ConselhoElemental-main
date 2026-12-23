@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { dataCurta, numero, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -41,6 +42,7 @@ export function FolhaDoCuidadoDoBicho({ bicho, cuidado, aoFechar }: { bicho: Bic
           })}><Trash2 size={16} aria-hidden="true" />Tirar</button>}
         </div>
       </form>
+      {cuidado && feitos.length > 0 && <GastoDoCuidado cuidado={cuidado} dia={feitos[0]} />}
       {cuidado && feitos.length > 0 && <section className="bestiario-historico" aria-label="Vezes feitas"><h3>Vezes feitas</h3>
         <ul className="liceu-lista liceu-fios">{feitos.slice(0, 12).map(dia => <li key={dia} className="bestiario-linha">
           <div><span>{dataCurta(dia)}</span></div>
@@ -51,4 +53,21 @@ export function FolhaDoCuidadoDoBicho({ bicho, cuidado, aoFechar }: { bicho: Bic
       {confirmacao}
     </SheetContent>
   </Sheet>;
+}
+
+/** O gasto do banho ou do antipulgas vai direto para o Cofre, no dia da última vez. Aqui não fica cópia. */
+function GastoDoCuidado({ cuidado, dia }: { cuidado: CuidadoDoBicho; dia: string }) {
+  const [valor, setValor] = useState(''), [erro, setErro] = useState('');
+  const lancar = () => {
+    const falha = tentar(() => useAppStore.getState().lancarCuidadoNoCofre(cuidado.id, Math.round((numero(valor) ?? 0) * 100), dia));
+    setErro(falha);
+    if (falha) return;
+    setValor('');
+    toast.success('Gasto anotado no Cofre.');
+  };
+  return <form className="liceu-form bestiario-gasto" noValidate onSubmit={evento => { evento.preventDefault(); lancar(); }}>
+    <label className="ds-campo"><span>Custou quanto? (opcional)</span><input inputMode="decimal" value={valor} onChange={evento => setValor(evento.target.value)} placeholder="0,00" /><small>O de {dataCurta(dia)}. O valor mora no Cofre.</small></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario" disabled={!valor.trim()}>Lançar no Cofre</button>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </form>;
 }

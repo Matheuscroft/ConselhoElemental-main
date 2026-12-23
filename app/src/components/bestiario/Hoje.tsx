@@ -2,6 +2,7 @@ import { Check, Undo2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { daRodada, diaDaRotina, porTarefa, type LinhaDaRotina } from '@/lib/bestiario/rotina';
+import { EscreverNaLista } from '@/components/listas/PorNaLista';
 import { pertoDosBichos, type PertoDoBicho } from '@/lib/bestiario/saude';
 import { CICLO_DA_ROTINA, type Bicho } from '@/lib/bestiario/tipos';
 import { diaPorExtenso } from '@/lib/temporal/ultima-vez';
@@ -51,6 +52,8 @@ export function Hoje({ bichos, dia, hoje, aoAbrir, aoVoltar }: { bichos: readonl
       {!grupos.length && dia === hoje && presentes.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{presentes.slice(0, 4).map(bicho => <button key={bicho.id} type="button" className="ds-elo" onClick={() => aoAbrir(bicho.id)}>Montar a rotina de {bicho.apelido}</button>)}</div>}
       {grupos.length > 0 && rotina.faltam === 0 && <p className="liceu-nota bestiario-pontos" role="status">{pontos > 0 ? <>Tudo resolvido. A rotina rendeu <strong>{pontos} pontos</strong> em Água.</> : 'Tudo resolvido por outra pessoa. Os pontos vêm quando você faz ao menos um item.'}</p>}
     </section>
+
+    {dia === hoje && presentes.length > 0 && <div className="liceu-acoes liceu-acoes-centro"><EscreverNaLista origem={{ modulo: 'bestiario' }} rotulo="Falta comprar algo?" exemplo="Ração, areia, petisco…" /></div>}
 
     {perto.length > 0 && <section className="ds-moldura" aria-labelledby="bestiario-perto">
       <h2 id="bestiario-perto" className="ds-titulo-ornado">Por perto</h2>

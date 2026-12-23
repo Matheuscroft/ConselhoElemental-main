@@ -9,6 +9,7 @@ import { apagarDocumentosDaConta } from '../liceu/foto';
 import { apagarFotosDoAtelieDaConta } from '../atelie/foto';
 import { apagarArquivosDaSaudeDaConta } from '../enfermaria/arquivos';
 import { apagarFotosDoEspelhoDaConta } from '../espelho/foto';
+import { apagarFotosDosBichosDaConta } from '../bestiario/foto';
 import { apagarFotosDasPlantasDaConta } from '../jardim/foto';
 import { apagarNotasDaMoradaDaConta } from '../morada/arquivos';
 import { apagarCapasDaConta, type ClienteDeArquivos } from '../leitura/capa-foto';
@@ -225,6 +226,7 @@ export function createLiveAccountSync(options: Options) {
         await apagarNotasDaMoradaDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDoEspelhoDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDasPlantasDaConta(arquivos as ClienteDeArquivos, userId);
+        await apagarFotosDosBichosDaConta(arquivos as ClienteDeArquivos, userId);
       }
       await deleteAccountOnServer(live.client, userId);
     } catch (error) {

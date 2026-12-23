@@ -1,7 +1,7 @@
 ---
 title: "ADR-030: Módulo Bestiário (animais de estimação)"
 date: "2026-12-23"
-status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fase 1 publicada em 23/12/2026, com o SQL aplicado. Fases 2 e 3 são proposta"
+status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fases 1, 2 (menos o passeio no Treinos) e 3 publicadas em 23/12/2026, com os dois SQL aplicados"
 ---
 
 # ADR-030: Módulo Bestiário (animais de estimação)
@@ -71,10 +71,22 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 
 ### Saúde
 
-- **Vacinas:** nome, dia da dose, próxima dose (a data dada pelo veterinário), lote e foto da carteirinha (fase 2). A próxima dose vira um encargo com data; registrar a dose conclui esse encargo e abre o seguinte.
+- **Vacinas:** nome, dia da dose, próxima dose (a data dada pelo veterinário), lote e valor. A próxima dose vira um encargo com data; registrar a dose conclui esse encargo e abre o seguinte.
 - **Vermífugo, antipulgas, banho, unhas:** cuidados "a cada N dias, da última vez", com o N da pessoa.
 - **Consultas:** data, motivo, o que o veterinário disse e valor.
 - **Peso:** registro e linha do tempo, sem faixa ideal e sem alerta.
+
+### Fotos e carteirinha (fase 2)
+
+- **Fotos do bicho:** a mais nova vira o retrato, na ficha e na lista. Com três ou mais, dá para ver o tempo passar. Cada foto tem dia e uma nota opcional.
+- **Carteirinha:** as páginas ficam separadas das fotos, inteiras, sem recorte, e abrem em tamanho maior para ler o lote.
+- Bicho guardado ainda recebe fotos: é lembrança.
+
+### Linha do tempo (fase 3)
+
+- Junta o nascimento e a chegada (com o ano), as fotos, as doses, as consultas que aconteceram, as mudanças de peso e as lembranças do Laços. Não guarda nada novo.
+- A rotina, os cuidados que se repetem e o que só está marcado ficam de fora.
+- Fica fechada até a pessoa abrir.
 
 ### Perda
 
@@ -103,7 +115,7 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 ### Como fica no app
 
 - **Onde paga:** Família › Animal de estimação. Os marcos da rotina seguem a regra comum.
-- **Passeio:** ao marcar, a pessoa pode escolher "Contar no Treinos". Ele resolve o item, mas não serve como o "ao menos um feito por você". Uma rotina só de passeio, contado no Treinos, não paga aqui. Hoje o Treinos só tem "Corrida e caminhada"; a caminhada simples precisa entrar no catálogo antes.
+- **Passeio (espera Matheus):** ao marcar, a pessoa pode escolher "Contar no Treinos". Ele resolve o item, mas não serve como o "ao menos um feito por você". Uma rotina só de passeio, contado no Treinos, não paga aqui. Hoje o Treinos só tem "Corrida e caminhada"; a caminhada simples precisa entrar no catálogo antes. Medido em 23/12/2026 com "Corrida e caminhada", de 10 a 60 minutos: 10 pontos de Terra com esforço 1 e 50 com esforço 3. É bem mais que a rotina, e por isso o quanto vale a caminhada é decisão dele.
 - **Vacina e consulta:** encargo com data, paga como qualquer encargo. Registrar uma dose ou uma consulta que não estava marcada não paga.
 - **Não pagam:** cadastro, peso, foto, nota e remédio em separado (ele é item da rotina).
 - **Prana:** nada.
@@ -114,8 +126,8 @@ Os dois tipos de ciclo usam o motor comum, sem regra de pontos própria.
 
 ## Ligações com outros módulos
 
-- **Listas:** "ração acabando" pede o item no corredor Pet, com a origem e sem cópia, como fazem os outros módulos.
-- **Cofre:** "Lançar no Cofre" na consulta, na vacina e no banho. O valor mora lá, e pagar não rende ponto a mais.
+- **Listas:** "Falta comprar algo?", na aba Rotina, leva o que a pessoa escrever ao corredor Pet, com o selo "Do Bestiário".
+- **Cofre:** "Lançar no Cofre" na consulta e na vacina, uma vez só; depois disso o valor se acerta lá. No cuidado (banho, antipulgas), o valor vai direto e não fica cópia aqui. Lançar não rende ponto.
 - **Laços:** o ciclo "Cultivar um laço" não é concluído pela rotina do bicho.
 - **Jardim ([ADR-029](ADR-029-Modulo-Jardim.md)):** aviso de planta tóxica, na fase 3 dele.
 - **Ofício:** passear ou cuidar de animais como trabalho paga só lá.
@@ -135,15 +147,17 @@ Duas listas no app (`bestiarioItens` e `bestiarioRegistros`), sincronizadas por 
 | | `rotina` | bicho, item, vezes por dia, dias, começo e fim do remédio, e de quando a quando a versão valeu |
 | | `cuidado` | bicho, título, intervalo, última vez informada |
 | `pet_records` | `feito` | item da rotina, dia, qual vez do dia, quem (eu ou outra pessoa); na fase 2, se foi ao Treinos |
-| | `vacina` | bicho, nome, dia, próxima dose, lote, encargo |
+| | `vacina` | bicho, nome, dia, próxima dose, lote, valor, encargo, lançamento do Cofre |
 | | `consulta` | bicho, dia, motivo, nota, valor, lançamento do Cofre |
 | | `peso` | bicho, dia, gramas |
+| | `foto` | bicho, dia, se é do bicho ou da carteirinha, nota e o endereço no espaço privado (fase 2) |
 
 - A ficha tem o **mesmo id da pessoa** do Laços, para dois aparelhos não criarem duas. As marcas da rotina têm id fixo (item, dia e vez) pelo mesmo motivo.
 - Ciclo da rotina: um só, que conclui quando os registros do dia dizem que ele paga. Se dois aparelhos completam o dia juntos, ele se conclui ao abrir o app.
 - Cuidado "a cada N": um ciclo por bicho, e é ele quem guarda os dias em que foi feito.
 - Bicho apagado: os itens da rotina ficam fechados por 30 dias, sem o nome dele, para um dia passado incompleto não parecer completo; depois saem.
 - **SQL:** `sync_bestiario` aplicado em 23/12/2026, com o "sim" de Matheus. O arquivo não muda mais: ajuste novo pede outra migração.
+- **SQL da fase 2:** `20270106120000_fotos_dos_bichos.sql` cria o espaço privado `bichos` e aceita o tipo `foto` em `pet_records`. Aplicado no servidor em 23/12/2026, com o "sim" de Matheus; ajuste novo pede outra migração.
 - Código: regras em `src/lib/bestiario/`, loja em `src/stores/app/bestiario.ts`, telas em `src/components/bestiario/`, testes em `tests/bestiario/`.
 
 ## Fases
