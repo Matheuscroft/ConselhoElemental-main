@@ -5,10 +5,12 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { basicoDaLista } from '@/lib/listas/banca';
 import { chaveDoNome, corredorSugerido } from '@/lib/listas/corredores';
 import { separarItens, sugestoesPara } from '@/lib/listas/escrita';
+import { itensComPedidos } from '@/lib/listas/origens';
 import { lerItem, lerItens, quantidadeEscrita } from '@/lib/listas/regras';
 import { retratoDoItem } from '@/lib/listas/retratos';
-import { CORREDORES, ID_DO_MERCADO, LIMITES, itensDaLista, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
+import { CORREDORES, ID_DO_MERCADO, LIMITES, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { useFontesDasListas } from './fontes';
 import { Retrato } from './Retrato';
 import '@/pages/liceu.css';
 import '@/pages/listas.css';
@@ -32,7 +34,7 @@ export function Acrescentar({ lista, exemplo, sempre = [], aoEntrar, children }:
   const [texto, setTexto] = useState(''), [aviso, setAviso] = useState(''), compras = lista.tipo === 'compras';
   const partes = compras ? separarItens(texto) : [], ultimo = partes.length ? lerItem(partes[partes.length - 1]) : null;
   const figura = ultimo && ultimo.nome.length > 1 ? retratoDoItem({ nome: ultimo.nome, corredor: corredorSugerido(ultimo.nome) }) : 'embrulho';
-  const naLista = () => itensDaLista(useAppStore.getState().listasItens, lista.id);
+  const fontes = useFontesDasListas(), naLista = () => itensComPedidos(useAppStore.getState().listasItens, lista.id, fontes);
   const sugestoes = compras && texto ? sugestoesPara(texto, sempre, naLista().map(item => item.nome), lista.id === ID_DO_MERCADO ? [] : basicoDaLista(lista)) : [];
   const acrescentar = (digitado: string) => {
     let repetidos: string[] = [], novos: ItemDeLista[] = []; const mudaram: ItemDeLista[] = [], linhas = compras ? separarItens(digitado).join('\n') : digitado;

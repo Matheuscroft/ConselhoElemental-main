@@ -9,6 +9,7 @@
  * Fase 2: profissionais e serviços. O serviço nasce no "Fui" de uma manutenção com profissional e o que paga é o ciclo da
  * manutenção (base 5, um por dia); profissional, serviço, foto, estrela e "Lançar no Cofre" não pagam nada.
  */
+import { idDoPedido } from '@/lib/listas/origens';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { BASE_DA_MANUTENCAO } from '@/lib/espelho/pontos';
 import { itemDoCatalogo, modeloDeRotina, tempoDaRotina } from '@/lib/espelho/catalogo';
@@ -35,6 +36,7 @@ export interface EntradaDeServico {
   manutencaoId: string; dia?: string; profissionalId?: string | null; titulo?: string; pedido?: string; preco?: number | null; nota?: string; referencia?: string[]; resultado?: string[];
 }
 export type MudancaDeServico = Partial<Omit<EntradaDeServico, 'manutencaoId'>>;
+export interface EntradaDeVisita { titulo: string; dia: string; subarea: string; profissionalId?: string | null }
 const CENTAVOS_MAX = 99_999_999;
 export interface EntradaDeProduto { nome: string; tipo: string; ativo?: string; validadeMeses?: number | null; duracaoDias?: number | null; funcionou?: Funcionou | null; nota?: string }
 const MAX_POTES = 60;
@@ -65,6 +67,11 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
     const criado = get().addHabit(dados);
     set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
     return get().habits.find(outro => outro.id === id)!;
+  };
+  /** A marca "na lista" mora aqui; a quantidade e o carrinho desse pedido, nas Listas. Mudou a marca, o pedido recomeça. */
+  const semPedido = (id: string) => {
+    const pedido = idDoPedido({ modulo: 'espelho', id });
+    if (get().listasItens.some(item => item.id === pedido)) set(state => ({ listasItens: state.listasItens.filter(item => item.id !== pedido) }));
   };
   const subareaValida = (id: string) => {
     if (!SUBAREAS_DO_ESPELHO.some(item => item.id === id)) throw new Error('Escolha onde o cuidado fica.');
@@ -286,7 +293,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
      * Os passos de uma rotina, na ordem dada: o que tem `id` muda de nome ou de minutos, o que não tem entra, e o que faltar sai com o
      * histórico e os pontos dele (o XP é a soma dos registros). São as mesmas ações que os Ciclos usam nos subitens; a régua dos pontos não muda.
      */
-    ajustarPassosDaRotina: (id: string, passos: readonly (PassoDaRotina & { id?: string })[]) => {
+    ajustarPassosDaRotina: (id: string, passos: readonly (PassoDaRotina & { id?: string; remedio?: string | null })[]) => {
       const rotina = achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), ciclo = () => cicloDaRotina(get().habits, id), antes = ciclo();
       if (!antes) throw new Error('O ciclo desta rotina não foi encontrado.');
       const certos = passos.filter(passo => passo.titulo.trim()), limpos = validarRotina({ ...rotina, passos: certos }).passos, ordem: string[] = [];
@@ -299,6 +306,17 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       });
       for (const filho of antes.childHabits) if (!ordem.includes(filho.id)) get().deleteHabitChild(filho.id);
       if (ciclo()!.childHabits.some((filho, i) => filho.id !== ordem[i])) get().reorderHabitChildren(antes.id, ordem);
+      // Ligado à Botica, o passo vira estrutural (sem ponto e sem tempo); solto, volta a valer. O que já foi feito não muda.
+      const remedios: Record<string, string> = {};
+      ordem.forEach((filhoId, i) => {
+        const remedio = certos[i].remedio === undefined ? rotina.remedios?.[filhoId] : certos[i].remedio;
+        if (remedio) remedios[filhoId] = remedio;
+        const filho = ciclo()!.childHabits.find(item => item.id === filhoId), tipo = remedio ? 'VALUELESS' : 'VALUABLE';
+        if (filho && filho.semanticType !== tipo) get().updateHabitChild(filhoId, { semanticType: tipo });
+      });
+      const nova = { ...achar<Rotina>(id, 'rotina', 'Rotina não encontrada.'), remedios };
+      if (!Object.keys(remedios).length) delete (nova as Partial<Rotina>).remedios;
+      trocar(nova);
     },
 
     arquivarRotina: (id: string, arquivado: boolean) => {
@@ -312,6 +330,25 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       achar<Rotina>(id, 'rotina', 'Rotina não encontrada.');
       encerrar(cicloDaRotina(get().habits, id));
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+    },
+
+    /**
+     * Tudo do módulo sai; os ciclos dele encerram (o histórico e os pontos ficam). Encargos e gastos do Cofre são de outros módulos.
+     * As fotos o aparelho apaga antes, pela pasta da conta. Os pedidos dos produtos dele nas Listas saem junto.
+     */
+    apagarTudoDoEspelho: () => {
+      get().habits.filter(habit => habit.sourceModule === MODULO_DO_ESPELHO).forEach(encerrar);
+      set(state => ({ espelhoItens: [], listasItens: state.listasItens.filter(item => item.kind !== 'item' || item.origem?.modulo !== 'espelho') }));
+    },
+
+    /** Visita única (um corte para um casamento): um encargo comum, pela régua dos encargos. Não cria cuidado nem registro no Espelho. */
+    marcarVisitaUnica: (entrada: EntradaDeVisita) => {
+      const titulo = texto(entrada.titulo);
+      if (!titulo) throw new Error('Diga o que é a visita.');
+      if (!chaveValida(entrada.dia) || entrada.dia < hoje()) throw new Error('Escolha hoje ou um dia que ainda vem.');
+      if (!SUBAREAS_DO_ESPELHO.some(item => item.id === entrada.subarea)) throw new Error('Escolha onde fica.');
+      const quem = get().espelhoItens.find((item): item is Profissional => item.kind === 'profissional' && item.id === entrada.profissionalId);
+      get().addTask({ title: quem ? `${titulo} · ${quem.nome}` : titulo, dueDate: entrada.dia, areaId: AREA_CUIDADO, subareaId: entrada.subarea, elementId: 'terra' });
     },
 
     // ── profissionais e serviços (fase 2) ─────────────────────────────────────────────
@@ -468,6 +505,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       const novo = { ...produto(id), naLista: naLista || undefined } as Produto;
       if (!naLista) delete novo.naLista;
       trocar(novo);
+      semPedido(id);
     },
 
     arquivarProduto: (id: string, arquivado: boolean) => {
@@ -479,6 +517,7 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
     removerProduto: (id: string) => {
       produto(id);
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
+      semPedido(id);
     },
 
   };

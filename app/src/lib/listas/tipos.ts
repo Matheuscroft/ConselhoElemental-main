@@ -29,11 +29,15 @@ export interface Lista {
   /** Quando foi a última compra terminada. */ ultimaCompra?: string;
   cadastro: string;
 }
+/** O item que um módulo pediu para comprar (fase 2). Na Morada, `id` é o bem da peça; sem ele, é coisa da casa. */
+export type ModuloDeOrigem = 'espelho' | 'botica' | 'caldeirao' | 'morada';
+export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
   marcado?: true;
   /** Marcado, mas trouxe menos do que queria: quanto trouxe. */ trouxe?: number;
+  /** De que módulo veio: o nome e o estoque são de lá. */ origem?: OrigemDoItem;
   /** O item da lista livre que virou encargo. */ tarefaId?: string;
   cadastro: string;
 }

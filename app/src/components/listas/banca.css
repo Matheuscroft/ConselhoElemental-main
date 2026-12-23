@@ -134,6 +134,18 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-vieram .li-retrato { --li: 48px; filter: drop-shadow(0 4px 6px rgb(3 7 20 / .5)); }
 .li-vieram > b { margin-inline-start: 8px; color: rgb(var(--el-gold)); font-size: var(--ds-text-body); font-weight: 600; }
 @keyframes li-pula { from { opacity: 0; transform: translateY(-28px) scale(.6) rotate(-14deg); } }
+/* O selo de quem pediu: o sigilo do módulo e o nome. */
+.li-de { display: inline-flex; align-items: flex-start; gap: 5px; color: rgb(var(--el-gold) / .85); }
+.li-de > svg { flex: none; margin-block-start: 1px; }
+.li-centro { justify-self: center; }
+/* O que veio dos Elixires pode entrar no estoque de lá. */
+.li-somar { display: grid; gap: 12px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; background: rgb(var(--el-gold) / .05); }
+.li-somar form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px 10px; }
+.li-somar form > .li-retrato { --li: 44px; margin-block-end: 4px; }
+.li-somar form > .ds-botao { min-inline-size: 0; padding-inline: 16px; }
+.li-somar .liceu-erro { grid-column: 1 / -1; }
+.li-somado { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-text-small); }
+.li-somado > svg { flex: none; color: rgb(var(--el-gold)); }
 /* Compras feitas: o que faltou. */
 .li-faltou { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .li-faltou li { display: flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; border: 1px solid rgb(var(--el-gold) / .25); border-radius: 999px; font-size: var(--ds-text-small); }

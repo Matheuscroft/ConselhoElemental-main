@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CalendarDays, Check, Pencil } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, CalendarDays, Check, Pencil } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,7 +9,7 @@ import type { FerramentaId } from '@/lib/espelho/ferramentas';
 import { linhaDaLua } from '@/lib/espelho/lua';
 import { linhaDoTempo, noEspelho } from '@/lib/espelho/no-espelho';
 import { diasDaManutencao, diasDoCiclo, ofertaDeAjuste, relogioDaManutencao } from '@/lib/espelho/relogio';
-import { nomeDaSubarea, type Manutencao, type Servico } from '@/lib/espelho/tipos';
+import { SUBAREAS_DA_ENFERMARIA, nomeDaSubarea, type Manutencao, type Servico } from '@/lib/espelho/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Retrato } from './Retrato';
 import { ServicosDaManutencao } from './Servicos';
@@ -65,6 +66,7 @@ export function FichaDoCuidado({ cuidado, ferramenta, lua, aoFechar, aoFazer, ao
         {datas && <ul className="ev-datas">{dias.slice(0, 12).map(dia => <li key={dia}><span>{dataCurta(dia)}</span>
           {doCiclo.includes(dia) ? <button type="button" className="ds-elo" aria-label={`Desfazer ${dataCurta(dia)}`} onClick={() => setErro(tentar(() => useAppStore.getState().desfazerManutencao(cuidado.id, dia)))}>Desfazer</button> : <small>Antes do app</small>}</li>)}</ul>}
       </section>}
+      {SUBAREAS_DA_ENFERMARIA.includes(cuidado.subarea) && <p className="liceu-nota ev-centro">Notou um problema de saúde? <Link className="ds-elo" to="/enfermaria">Registrar na Enfermaria<ArrowUpRight size={16} aria-hidden="true" /></Link></p>}
     </DialogContent>
   </Dialog>;
 }

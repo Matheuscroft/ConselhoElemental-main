@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Check, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { tempo, tentar } from '@/components/liceu/comum';
+import { readBoticaSettings } from '@/lib/botica/itens';
+import { doseDaVez } from '@/lib/espelho/botica';
 import { modelosVisiveis, tempoDaRotina } from '@/lib/espelho/catalogo';
 import { cronometroDoCiclo, minutosDaConclusao } from '@/lib/cycles/tempo-da-conclusao';
 import { ferramentaDaSubarea, ferramentaDoPasso } from '@/lib/espelho/ferramentas';
@@ -29,7 +32,7 @@ export function Rotinas({ ajustes }: { ajustes: AjustesDoEspelho }) {
   const todas = useMemo(() => {
     const hoje = new Date(diaDeHoje);
     return itens.filter((item): item is Rotina => item.kind === 'rotina').map(rotina => {
-      const ciclo = cicloDaRotina(habits, rotina.id), passos = (ciclo?.childHabits ?? []).map(filho => ({ id: filho.id, titulo: filho.title, minutos: filho.plannedTimeMinutes || undefined, feito: isHabitCompletedOnDate(filho, hoje), ferramenta: ferramentaDoPasso(filho.title, rotina.subarea) }));
+      const ciclo = cicloDaRotina(habits, rotina.id), passos = (ciclo?.childHabits ?? []).map(filho => ({ id: filho.id, titulo: filho.title, minutos: filho.plannedTimeMinutes || undefined, feito: isHabitCompletedOnDate(filho, hoje), remedio: rotina.remedios?.[filho.id], ferramenta: ferramentaDoPasso(filho.title, rotina.subarea) }));
       return { rotina, passos, feitos: passos.filter(passo => passo.feito).length, deHoje: !!ciclo && passos.length > 0 && habitMatchesDate(ciclo, hoje) };
     });
   }, [itens, habits, diaDeHoje]);
@@ -62,6 +65,9 @@ export function Rotinas({ ajustes }: { ajustes: AjustesDoEspelho }) {
     const falha = tentar(() => {
       const segundos = cronometroDoCiclo(loja.timer, filho.id, agora) ? loja.stopTimer() : null;
       loja.completeHabitChild(filho.id, minutosDaConclusao(segundos, filho.plannedTimeMinutes), agora, segundos ? { timedSeconds: segundos } : undefined);
+      // Passo ligado à Botica: marca a dose da vez, que paga pela regra de lá.
+      const dose = passo.remedio ? doseDaVez(readBoticaSettings(loja.user.botica), loja.habits, passo.remedio, agora) : undefined;
+      if (dose) useAppStore.getState().takeBoticaDose(passo.remedio!, dose, agora);
     });
     setErro(falha); if (falha) return;
     setQual(atual.rotina.id); setQualPasso(passo.id); setFeitos(antes => antes + 1);
@@ -86,6 +92,7 @@ export function Rotinas({ ajustes }: { ajustes: AjustesDoEspelho }) {
         {passo.feito ? <><p className="ev-feito"><Check size={18} aria-hidden="true" />Feito</p><button type="button" className="ds-botao" data-tipo="fantasma" onClick={desfazer}>Desfazer</button></>
           : <button type="button" className="ds-botao" data-tipo="primario" onClick={marcar}><Check size={18} aria-hidden="true" />Feito</button>}
       </div>
+      {passo.remedio && <p className="liceu-nota ev-centro">Este passo é da Botica: “Feito” marca a dose de hoje, e desfazer aqui não desmarca a dose. <Link className="ds-elo" to="/botica">Abrir a Botica</Link></p>}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       {passos.length > 1 && <ol ref={caminho} className="ev-caminho" aria-label={`Passos de ${atual.rotina.titulo}`}>{passos.map((item, i) => <li key={item.id} data-feito={item.feito || undefined}>
         <button type="button" aria-current={item === passo ? 'step' : undefined} aria-label={`Passo ${i + 1}: ${item.titulo}${item.feito ? ', feito' : ''}`} onClick={() => irPara(item.id)}><Retrato ferramenta={item.ferramenta} /><i aria-hidden="true">{item.feito ? <Check size={14} /> : i + 1}</i></button></li>)}</ol>}

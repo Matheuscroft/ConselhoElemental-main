@@ -52,3 +52,6 @@
 .listas-cabeca > .ds-elo { min-block-size: 44px; background: none; border: 0; cursor: pointer; }
 .listas-modelos button { aspect-ratio: auto; min-block-size: 64px; }
 .listas-virar { display: grid; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }
+/* Pedidos dos outros módulos: escrever o que falta na Morada. */
+.listas-pedir { display: grid; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.listas-pedir > p:empty, .listas-painel > p:empty, .caldeirao-itens + p:empty { display: none; }

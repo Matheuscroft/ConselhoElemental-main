@@ -1,7 +1,7 @@
 ---
 title: "ADR-024: Módulo Espelho (aparência e cuidado pessoal)"
 date: "2026-12-20"
-status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026."
+status: "Aceito — Matheus, 20/12/2026: nome Espelho (o editor do mago passa a ser Camarim, 21/12/2026), área nova Terra › Cuidado pessoal, pontuação proposta, fase 1 com manutenções e rotinas, Lua desligada por padrão, guarda-roupa dentro do módulo. Fases 1 a 5 publicadas em 22/12/2026 (ver "como foi construída" de cada uma); SQL sync_espelho, sync_espelho_servicos, fotos_do_espelho, sync_espelho_produtos, sync_espelho_guarda_roupa e sync_espelho_progresso aprovados por ele e aplicados em 22/12/2026. Apagar tudo, visita única, atalho da Enfermaria e passo ligado à Botica publicados em 23/12/2026."
 ---
 
 # ADR-024: Módulo Espelho (aparência e cuidado pessoal)
@@ -262,6 +262,18 @@ As fotos de progresso, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; 
 - **Moldura guiada:** câmera dentro do app com o contorno do assunto e, se quiser, a foto anterior por cima, bem clara. Sem câmera, escolhe-se uma foto do aparelho. A foto só é enviada no "Guardar".
 - **Lado a lado:** duas datas à escolha, no mesmo quadro 3:4. Sem nota e sem legenda.
 - **Privacidade:** não aparecem no Santuário nem em recado; dá para apagar uma ou todas. Só com conta.
+
+## Apagar tudo do Espelho (22/12/2026)
+
+Cumpre a promessa de "Privacidade". Em Ajustes, em dois passos: primeiro a pasta de fotos da conta (se o servidor não confirmar, nada é apagado), depois todos os registros do módulo. Os ciclos dele encerram; pontos, histórico, encargos e gastos do Cofre ficam. Não pede SQL. A exportação em JSON já leva os registros do Espelho.
+
+## O que tinha ficado para depois (23/12/2026)
+
+Sem SQL.
+
+- **Visita única:** botão em Cuidados; cria um encargo comum na subárea escolhida, com o nome de quem atende se a pessoa quiser. Não cria cuidado nem registro no Espelho.
+- **Atalho para a Enfermaria:** na ficha dos cuidados de cabelo, barba e pelos, pele e unhas. Só leva até lá.
+- **Passo ligado à Botica:** o passo guarda o item (`remedios` na rotina). Matheus, 23/12/2026: **só a Botica paga**. O passo ligado vira estrutural (sem ponto e sem tempo); "Feito" na aba Rotinas também marca a próxima dose do dia. Marcar pelos Ciclos não marca a dose, e desfazer o passo não a desmarca. Só itens com agenda. O que já foi feito antes de ligar mantém os pontos.
 
 ## Fases
 

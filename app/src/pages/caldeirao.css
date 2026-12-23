@@ -73,6 +73,10 @@
 .caldeirao-itens span { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; font-size: var(--ds-text-small); }
 .caldeirao-itens small { color: rgb(var(--el-muted)); }
 .caldeirao-itens li[data-arquivado] span { opacity: .55; }
+/* Na despensa, as ações vão para baixo do nome: são três e não cabem ao lado no celular. */
+.caldeirao-despensa li { flex-wrap: wrap; gap: 0 14px; }
+.caldeirao-despensa li > span { flex: 1 1 100%; }
+.caldeirao-despensa .ds-elo { min-block-size: 44px; }
 
 .caldeirao-semana { display: flex; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .caldeirao-semana li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 4px; }

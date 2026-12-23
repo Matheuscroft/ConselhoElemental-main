@@ -5,6 +5,7 @@ import { ferramentaDoInterruptor } from '@/lib/espelho/ferramentas';
 import { AVISO_DA_LUA } from '@/lib/espelho/lua';
 import { INTERRUPTORES, SEM_INTERRUPTORES, type AjustesDoEspelho, type InterruptorId, type Interruptores } from '@/lib/espelho/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { ApagarTudo } from './ApagarTudo';
 import { EspelhoVivo } from './EspelhoVivo';
 import { Retrato } from './Retrato';
 import '@/pages/liceu.css';
@@ -58,6 +59,7 @@ export function FolhaDeAjustes({ ajustes, aoFechar }: { ajustes: AjustesDoEspelh
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="ds-folha-pe liceu-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Salvar</button></div>
       </form>
+      <ApagarTudo />
     </DialogContent>
   </Dialog>;
 }

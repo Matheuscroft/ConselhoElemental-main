@@ -1,18 +1,22 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, History, ListOrdered, Minus, Plus, Share, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, History, ListOrdered, Minus, Plus, Share, ShoppingBasket, Trash2, Undo2 } from 'lucide-react';
 import { numero, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { formaDe } from '@/lib/botica/itens';
+import { DA_BOTICA } from '@/lib/botica/nome';
 import { basicoQueFalta, exemploDaLista, lousaDaLista } from '@/lib/listas/banca';
 import { corredorSugerido } from '@/lib/listas/corredores';
+import { itensComPedidos, nomeVemDaOrigem, seloDaOrigem, type FontesDasListas } from '@/lib/listas/origens';
 import { diaDaCompra, diaFalado, ordemDosCorredores, osDeSempre } from '@/lib/listas/regras';
 import { retratoDoCorredor, retratoDoItem } from '@/lib/listas/retratos';
-import { CORREDORES, LIMITES, itensDaLista, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
+import { CORREDORES, LIMITES, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import type { CompraTerminada } from '@/stores/app/listas';
 import { useAppStore } from '@/stores/appStore';
 import { tirarComVolta } from './desfazer';
 import { FeiraViva } from './FeiraViva';
+import { useFontesDasListas } from './fontes';
 import { Corredores, PeDaCesta } from './LinhaDoItem';
 import { mandarLista } from './mandar';
 import { ModoDeCompras } from './ModoDeCompras';
@@ -26,10 +30,10 @@ interface CompraNaMao extends CompraTerminada { vieram: readonly ItemDeLista[] }
 
 /** Uma lista de compras (o mercado, a farmácia…): a banca, o dia da compra, o que falta, a cesta e "Terminei as compras". */
 export function ListaDeCompras({ lista }: { lista: Lista }) {
-  const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date());
-  const itens = useMemo(() => itensDaLista(registros, lista.id), [registros, lista.id]);
+  const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date()), fontes = useFontesDasListas();
+  const itens = useMemo(() => itensComPedidos(registros, lista.id, fontes), [registros, lista.id, fontes]);
   const trouxe = itens.filter(item => item.marcado).length, [novos, setNovos] = useState<string[]>([]);
-  const sempre = useMemo(() => osDeSempre(registros, lista.id), [registros, lista.id]);
+  const sempre = useMemo(() => osDeSempre(registros, lista.id, itens), [registros, lista.id, itens]);
   const [editando, setEditando] = useState<ItemDeLista | null>(null), [folha, setFolha] = useState<'sempre' | 'ordem' | null>(null), [comprando, setComprando] = useState(false);
   const [terminada, setTerminada] = useState<CompraNaMao | null>(null), [erro, setErro] = useState(''), [rajadas, setRajadas] = useState(0), raiz = useRef<HTMLDivElement>(null);
   const loja = useAppStore.getState, placa = lousaDaLista(lista, diaDaCompra(lista, tasks), hoje);
@@ -72,10 +76,10 @@ export function ListaDeCompras({ lista }: { lista: Lista }) {
     </section>
     {trouxe > 0 && !comprando && <PeDaCesta trouxe={trouxe} total={itens.length} erro={erro} aoTerminar={terminar} />}
     {comprando && <ModoDeCompras lista={lista} itens={itens} placa={placa} erro={erro} aoAjustar={setEditando} aoTerminar={terminar} aoFechar={() => { setComprando(false); setErro(''); }} />}
-    {editando && <FolhaDoItem item={editando} comCorredor={!!lista.porCorredor} aoFechar={() => setEditando(null)} />}
-    {folha === 'sempre' && <FolhaDosDeSempre lista={lista} aoFechar={() => setFolha(null)} />}
+    {editando && <FolhaDoItem item={editando} fontes={fontes} comCorredor={!!lista.porCorredor} aoFechar={() => setEditando(null)} />}
+    {folha === 'sempre' && <FolhaDosDeSempre lista={lista} itens={itens} aoFechar={() => setFolha(null)} />}
     {folha === 'ordem' && <FolhaDaOrdem lista={lista} aoFechar={() => setFolha(null)} />}
-    {terminada && <FolhaDaCompra lista={lista} compra={terminada} aoFechar={() => setTerminada(null)} />}
+    {terminada && <FolhaDaCompra lista={lista} itens={itens} fontes={fontes} compra={terminada} aoFechar={() => setTerminada(null)} />}
   </div>;
 }
 
@@ -92,7 +96,7 @@ function DiaDaCompra({ lista, children }: { lista: Lista; children: ReactNode })
   </div>;
 }
 
-function FolhaDoItem({ item, comCorredor, aoFechar }: { item: ItemDeLista; comCorredor: boolean; aoFechar: () => void }) {
+function FolhaDoItem({ item, fontes, comCorredor, aoFechar }: { item: ItemDeLista; fontes: FontesDasListas; comCorredor: boolean; aoFechar: () => void }) {
   const [nome, setNome] = useState(item.nome), [quantidade, setQuantidade] = useState(item.quantidade ? String(item.quantidade).replace('.', ',') : '');
   const [unidade, setUnidade] = useState(item.unidade ?? ''), [corredor, setCorredor] = useState<CorredorId>(item.corredor ?? 'outros'), [nota, setNota] = useState(item.nota ?? ''), [erro, setErro] = useState('');
   const salvar = () => {
@@ -105,15 +109,16 @@ function FolhaDoItem({ item, comCorredor, aoFechar }: { item: ItemDeLista; comCo
     if (!falha) aoFechar();
   };
   const quanto = numero(quantidade), andar = (passo: number) => { const novo = Math.max(0, Math.min(LIMITES.quantidade, Math.round((Number.isNaN(quanto) ? 0 : quanto ?? 0) + passo))); setQuantidade(novo ? String(novo) : ''); };
-  return <Folha titulo="Ajustar o item" descricao="Só o nome é obrigatório." aoFechar={aoFechar}>
+  const deLa = nomeVemDaOrigem(fontes, item);
+  return <Folha titulo={deLa ? item.nome : 'Ajustar o item'} descricao={deLa ? `${seloDaOrigem(fontes, item)}. O nome muda por lá.` : 'Só o nome é obrigatório.'} aoFechar={aoFechar}>
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-      <div className="li-ajuste"><Retrato qual={retratoDoItem({ nome, corredor })} />
+      <div className="li-ajuste"><Retrato qual={retratoDoItem({ nome, corredor, origem: item.origem })} />
         <div className="li-contador" role="group" aria-label="Quantidade">
           <button type="button" aria-label="Menos" disabled={!quanto} onClick={() => andar(-1)}><Minus size={18} aria-hidden="true" /></button>
           <label><span className="sr-only">Quantidade</span><input value={quantidade} inputMode="decimal" placeholder="1" onChange={evento => setQuantidade(evento.target.value)} /></label>
           <button type="button" aria-label="Mais" onClick={() => andar(1)}><Plus size={18} aria-hidden="true" /></button>
         </div></div>
-      <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={evento => setNome(evento.target.value)} /></label>
+      {!deLa && <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={evento => setNome(evento.target.value)} /></label>}
       <div className="ds-campo"><span>Unidade (opcional)</span>
         <div className="ds-fichas ds-fichas--linha li-unidades" role="group" aria-label="Unidades comuns">{UNIDADES.map(nomeDela => <button key={nomeDela} type="button" aria-pressed={unidade.toLowerCase() === nomeDela.toLowerCase()} onClick={() => setUnidade(unidade.toLowerCase() === nomeDela.toLowerCase() ? '' : nomeDela)}>{nomeDela}</button>)}</div>
         <input value={UNIDADES.some(comum => comum.toLowerCase() === unidade.toLowerCase()) ? '' : unidade} maxLength={LIMITES.unidade} aria-label="Outra unidade" placeholder="Outra: lata, maço…" onChange={evento => setUnidade(evento.target.value)} /></div>
@@ -129,8 +134,8 @@ function FolhaDoItem({ item, comCorredor, aoFechar }: { item: ItemDeLista; comCo
 }
 
 /** O que já foi comprado aqui. Nada volta sozinho: a pessoa marca o que quer de novo. */
-function FolhaDosDeSempre({ lista, aoFechar }: { lista: Lista; aoFechar: () => void }) {
-  const registros = useAppStore(state => state.listasItens), sempre = osDeSempre(registros, lista.id);
+function FolhaDosDeSempre({ lista, itens, aoFechar }: { lista: Lista; itens: readonly ItemDeLista[]; aoFechar: () => void }) {
+  const registros = useAppStore(state => state.listasItens), sempre = osDeSempre(registros, lista.id, itens);
   const [escolhidos, setEscolhidos] = useState<string[]>([]);
   const alternar = (id: string) => setEscolhidos(atuais => atuais.includes(id) ? atuais.filter(outro => outro !== id) : [...atuais, id]);
   const validos = escolhidos.filter(id => sempre.some(item => item.id === id));
@@ -163,18 +168,19 @@ function FolhaDaOrdem({ lista, aoFechar }: { lista: Lista; aoFechar: () => void 
 }
 
 /** Depois de "Terminei as compras": o que faltou, e três saídas. Fechar já deixa para a próxima. */
-function FolhaDaCompra({ lista, compra, aoFechar }: { lista: Lista; compra: CompraNaMao; aoFechar: () => void }) {
-  const [erro, setErro] = useState(''), hoje = dailyDateKey(new Date()), { faltaram } = compra;
+function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: Lista; itens: readonly ItemDeLista[]; fontes: FontesDasListas; compra: CompraNaMao; aoFechar: () => void }) {
+  const [erro, setErro] = useState(''), hoje = dailyDateKey(new Date()), { faltaram } = compra, ainda = new Map(itens.map(item => [item.id, item]));
   const tirar = () => {
-    const ids = new Set(faltaram.map(item => item.id));
-    tirarComVolta(itensDaLista(useAppStore.getState().listasItens, lista.id).filter(item => ids.has(item.id)));
+    tirarComVolta(faltaram.flatMap(item => ainda.get(item.id) ?? []));
     aoFechar();
   };
   return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${faltaram.length ? '' : ' Veio tudo.'}${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
     <div className="li-vieram" aria-hidden="true">{compra.vieram.slice(0, 7).map((item, i) => <span key={item.id} style={{ '--i': i } as CSSProperties}><Retrato qual={retratoDoItem(item)} /></span>)}{compra.vieram.length > 7 && <b>+{compra.vieram.length - 7}</b>}</div>
+    {/* Antes das saídas: fechar a folha perderia a chance de somar. */}
+    {compra.daBotica.length > 0 && <div className="li-somar">{compra.daBotica.map(({ itemId, nome }) => <SomarNaBotica key={itemId} itemId={itemId} nome={nome} fontes={fontes} />)}</div>}
     {faltaram.length === 0 ? <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Fechar</button> : <>
       <h3 className="listas-faltaram">{faltaram.length === 1 ? 'Faltou 1 item' : `Faltaram ${faltaram.length} itens`}</h3>
-      <ul className="li-faltou">{faltaram.map(item => <li key={item.id}><Retrato qual={retratoDoItem({ nome: item.nome, corredor: corredorSugerido(item.nome) })} />{item.nome}</li>)}</ul>
+      <ul className="li-faltou">{faltaram.map(item => <li key={item.id}><Retrato qual={retratoDoItem(ainda.get(item.id) ?? { nome: item.nome, corredor: corredorSugerido(item.nome) })} />{item.nome}</li>)}</ul>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}><Undo2 size={18} aria-hidden="true" />Deixar para a próxima</button>
       <div className="ds-campo"><span>Voltar em outro dia</span>
         <CampoDeData rotulo="Voltar em outro dia" value="" min={hoje} vazio="Escolher o dia" onChange={dia => {
@@ -187,4 +193,28 @@ function FolhaDaCompra({ lista, compra, aoFechar }: { lista: Lista; compra: Comp
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={tirar}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
     </>}
   </Folha>;
+}
+
+/** O que veio da Botica pode somar ao estoque de lá. A caixa da lista não diz quantos comprimidos vieram, então a pessoa diz; pular é o padrão. */
+function SomarNaBotica({ itemId, nome, fontes }: { itemId: string; nome: string; fontes: FontesDasListas }) {
+  const [quanto, setQuanto] = useState(''), [erro, setErro] = useState(''), [somado, setSomado] = useState(false);
+  const item = fontes.botica.itens.find(outro => outro.id === itemId);
+  if (!item) return null;
+  const forma = formaDe(item.forma).plural;
+  if (somado) return <p className="li-somado" role="status"><Check size={18} aria-hidden="true" />{nome}: mais {quanto} {forma} no estoque {DA_BOTICA}.</p>;
+  const somar = () => {
+    const falha = tentar(() => {
+      const lido = numero(quanto);
+      if (!lido || Number.isNaN(lido)) throw new Error('Informe quanto veio.');
+      useAppStore.getState().addBoticaPurchase(itemId, lido);
+    });
+    setErro(falha);
+    if (!falha) setSomado(true);
+  };
+  return <form onSubmit={evento => { evento.preventDefault(); somar(); }}>
+    <Retrato qual="remedio" />
+    <label className="ds-campo"><span>{nome}: quanto veio?</span><input value={quanto} inputMode="decimal" autoComplete="off" placeholder={`30 ${forma}`} onChange={evento => { setQuanto(evento.target.value); setErro(''); }} /></label>
+    <button type="submit" className="ds-botao" data-tipo="secundario" aria-label={`Somar ${nome} ao estoque ${DA_BOTICA}`}>Somar</button>
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+  </form>;
 }

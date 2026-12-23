@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Minus, Pencil, Plus } from 'lucide-react';
+import { SigiloBotica } from '@/components/botica/SigiloBotica';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { corredoresDaLista } from '@/lib/listas/banca';
+import { seloDaOrigem } from '@/lib/listas/origens';
 import { podeTrazerParte, quantidadeEscrita } from '@/lib/listas/regras';
 import { retratoDoItem } from '@/lib/listas/retratos';
 import type { ItemDeLista, Lista } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { useFontesDasListas } from './fontes';
 import { LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
 
@@ -37,8 +41,9 @@ export function Corredores({ lista, itens, novos, aoAjustar, aoFechar }: { lista
 
 /** Um item de compra: a figura, o nome, quanto (que também abre o ajuste) e a marca. */
 function LinhaDoItem({ item, nova, aoMarcar, aoAjustar }: { item: ItemDeLista; nova?: boolean; aoMarcar: () => void; aoAjustar: () => void }) {
-  const quanto = quantidadeEscrita(item);
-  return <LinhaDeMarcar nome={item.nome} detalhe={item.nota} figura={<Retrato qual={retratoDoItem(item)} apagado={item.marcado} />} marcado={!!item.marcado} nova={nova} aoMarcar={aoMarcar}>
+  const quanto = quantidadeEscrita(item), fontes = useFontesDasListas(), selo = seloDaOrigem(fontes, item);
+  const detalhe = selo ? <><span className="li-de">{item.origem!.modulo === 'botica' ? <SigiloBotica size={15} /> : <ArcaneIcon name={item.origem!.modulo} size={15} />}{selo}</span>{item.nota && ` · ${item.nota}`}</> : item.nota;
+  return <LinhaDeMarcar nome={item.nome} detalhe={detalhe} figura={<Retrato qual={retratoDoItem(item)} apagado={item.marcado} />} marcado={!!item.marcado} nova={nova} aoMarcar={aoMarcar}>
     {item.marcado && podeTrazerParte(item) ? <Trouxe item={item} />
       : <button type="button" className="li-quanto" aria-label={`Ajustar ${item.nome}${quanto ? `, ${quanto}` : ''}`} onClick={aoAjustar}>{quanto || <Pencil size={15} aria-hidden="true" />}</button>}
   </LinhaDeMarcar>;

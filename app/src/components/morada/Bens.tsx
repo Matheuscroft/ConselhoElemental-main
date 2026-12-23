@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { contextoDeUso, diasDoCiclo, historicoDoCuidado, relogioDoCuidado, type ContextoDeUso } from '@/lib/morada/cuidados';
 import type { Pedalada } from '@/lib/morada/pedaladas';
+import { EscreverNaLista } from '@/components/listas/PorNaLista';
 import { FichaDoBem, useDescartarNotas } from './Ficha';
 import { CustoDoBem, DocumentosDoBem, PedaladasSemBike } from './Garagem';
 import { useConfirmar } from './useConfirmar';
@@ -59,7 +60,8 @@ function CartaoDoBem({ bem, garagem, pedaladas, aoEditar }: { bem: Bem; garagem:
     {bem.unidade && <p className="morada-leitura"><span>{leitura ? `${leitura.valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${bem.unidade} · ${dataCurta(leitura.dia)}${contexto.pedaladas?.length ? ' · com as pedaladas do Treinos' : ''}` : `Sem leitura de ${bem.unidade} ainda`}</span>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setLendo(true)}><Gauge size={16} aria-hidden="true" />Anotar {bem.unidade}</button></p>}
     {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} contexto={contexto} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
-    <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button></div>
+    <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button>
+      <EscreverNaLista bemId={bem.id} rotulo="Pôr peça na lista" exemplo="Refil, lâmpada, óleo…" /></div>
     <FichaDoBem bem={bem} />
     {garagem && <DocumentosDoBem bem={bem} />}
     {garagem && <CustoDoBem bem={bem} pedaladas={pedaladas} />}

@@ -13,6 +13,7 @@ import { CasaViva } from './CasaViva';
 import { EmCurso, type Resumo } from './EmCurso';
 import { guardarAtiva, lerAtiva, listasDaAtiva, useAtiva, useDecorridos, type Ativa } from './faxina-ativa';
 import { FormularioDaLista } from './FormularioDaLista';
+import { EscreverNaLista } from '@/components/listas/PorNaLista';
 import { useConfirmar } from './useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/morada.css';
@@ -64,6 +65,8 @@ export function Faxina({ aberta, aAbrir, aoFechar }: { aberta?: string; aAbrir?:
     {listas.length > 0 && !ativa && <button type="button" className="mv-rapida" disabled={!sugestao.length} onClick={() => abrir({ listaId: '', inicio: Date.now(), marcados: [], rapida: sugestao.map(({ listaId, itemId }) => ({ listaId, itemId })) })}>
       <Timer size={22} aria-hidden="true" /><span><strong>Tenho {MINUTOS_DA_RAPIDA} minutos</strong><small>{sugestao.length ? `${sugestao.length === 1 ? 'O item mais atrasado' : `Os ${sugestao.length} itens mais atrasados`} da casa, num cronômetro só` : 'Nada atrasado na casa agora'}</small></span>
     </button>}
+
+    <EscreverNaLista rotulo="Acabou algo da limpeza?" exemplo="Detergente, esponja…" />
 
     {(janela && ativa || resumo) && <EmCurso ativa={ativa} resumo={resumo} listas={listas} aoMudar={alterar} aoGuardar={() => { setJanela(false); setResumo(null); aoFechar?.(); }}
       aoEncerrar={fim => { alterar(null); setResumo(fim); setTocado(fim.listas[0].id); }}

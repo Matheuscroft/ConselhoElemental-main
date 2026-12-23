@@ -1,6 +1,6 @@
 /** Que figura mostra cada item: pelo nome, por uma lista de palavras dentro do app, e sem ela pelo corredor. Só desenho, nada é gravado. Puro. */
 import { chaveDoNome } from './corredores';
-import type { CorredorId, ItemDeLista, Lista } from './tipos';
+import type { CorredorId, ItemDeLista, Lista, ModuloDeOrigem } from './tipos';
 
 /** A ordem é a da folha de retratos (`/listas/retratos.webp`), da esquerda para a direita, em linhas de seis. */
 export const RETRATOS = [
@@ -59,11 +59,14 @@ const DO_CORREDOR: Record<CorredorId, Retrato> = {
 export const retratoDoCorredor = (corredor: CorredorId): Retrato => DO_CORREDOR[corredor];
 
 /** Vence a que aparece primeiro no nome ("bolo de cenoura" é bolo) e, no mesmo lugar, a mais longa ("água sanitária" é produto de limpeza, "água" é bebida). */
-export function retratoDoItem(item: Pick<ItemDeLista, 'nome' | 'corredor'>): Retrato {
+/** O que o nome não diz, o módulo de onde ele veio diz: dos Elixires é remédio, de um bem da Morada é peça. */
+const DA_ORIGEM = { botica: 'remedio', espelho: 'tubo', caldeirao: null, morada: 'ferramenta' } as const satisfies Record<ModuloDeOrigem, Retrato | null>;
+export function retratoDoItem(item: Pick<ItemDeLista, 'nome' | 'corredor' | 'origem'>): Retrato {
   const chave = ` ${chaveDoNome(item.nome)} `;
   let melhor: Retrato | null = null, onde = Infinity;
   for (const frase of FRASES) { const em = chave.indexOf(frase.chave); if (em >= 0 && em < onde) { onde = em; melhor = frase.retrato; } }
-  return melhor ?? DO_CORREDOR[item.corredor ?? 'outros'];
+  const { origem } = item, daOrigem = origem && (origem.modulo !== 'morada' || origem.id) ? DA_ORIGEM[origem.modulo] : null;
+  return melhor ?? daOrigem ?? DO_CORREDOR[item.corredor ?? 'outros'];
 }
 
 /** A figura de uma lista criada pela pessoa, pelo título. */

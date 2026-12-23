@@ -452,7 +452,7 @@ export interface AppState {
   addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
   addRotinaDeModelo: (modeloId: string) => import('@/lib/espelho/tipos').Rotina;
   updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
-  ajustarPassosDaRotina: (id: string, passos: readonly (import('@/lib/espelho/tipos').PassoDaRotina & { id?: string })[]) => void;
+  ajustarPassosDaRotina: (id: string, passos: readonly (import('@/lib/espelho/tipos').PassoDaRotina & { id?: string; remedio?: string | null })[]) => void;
   arquivarRotina: (id: string, arquivado: boolean) => void;
   removerRotina: (id: string) => void;
   addProfissional: (entrada: import('./espelho').EntradaDeProfissional) => import('@/lib/espelho/tipos').Profissional;
@@ -489,6 +489,8 @@ export interface AppState {
   addFotoDeProgresso: (entrada: import('./progresso').EntradaDeProgresso) => import('@/lib/espelho/tipos').FotoDeProgresso;
   removerFotoDeProgresso: (id: string) => string[];
   removerTodasAsFotosDeProgresso: () => string[];
+  apagarTudoDoEspelho: () => void;
+  marcarVisitaUnica: (entrada: import('./espelho').EntradaDeVisita) => void;
   // Listas (ADR-028).
   listasItens: import('@/lib/listas/tipos').RegistroDasListas[];
   criarListaPessoal: (entrada: { titulo: string; tipo: import('@/lib/listas/tipos').TipoDeLista }) => import('@/lib/listas/tipos').Lista;
@@ -506,6 +508,7 @@ export interface AppState {
   voltarOsDeSempre: (listaId: string, ids: readonly string[]) => number;
   esquecerDeSempre: (id: string) => void;
   escolherDiaDaCompra: (listaId: string, dia: string | null) => void;
+  pedirNaLista: (origem: import('@/lib/listas/tipos').OrigemDoItem, digitado?: string) => { jaEstava: boolean };
   terminarCompras: (listaId: string) => import('./listas').CompraTerminada;
   addDesejoDaLista: (entrada: import('./listas').EntradaDeDesejo) => import('@/lib/listas/tipos').Desejo;
   updateDesejoDaLista: (id: string, entrada: import('./listas').EntradaDeDesejo) => void;

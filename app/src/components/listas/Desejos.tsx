@@ -1,11 +1,18 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ChevronRight, ExternalLink, Gift, Leaf, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { FichaDoDesejo } from '@/components/espelho/FichaDaPeca';
+import { RetratoDaPeca } from '@/components/espelho/RetratoDaPeca';
 import { dataCurta } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
 import { emReais } from '@/lib/cofre/dinheiro';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { CATEGORIAS_DE_PECA, nomeNaLista } from '@/lib/espelho/guarda-roupa';
+import type { Desejo as DesejoDeRoupa } from '@/lib/espelho/tipos';
+import { roupasDesejadas } from '@/lib/listas/origens';
 import { ORDENS, ordenarDesejos, tempoNaLista, type OrdemDosDesejos } from '@/lib/listas/regras';
 import { QUERERES, SAIDAS, desejosDe, type Desejo, type SaidaDoDesejo } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -29,6 +36,11 @@ export function Desejos() {
   const encerrados = useMemo(() => desejosDe(registros).filter(desejo => desejo.saida).sort((a, b) => b.saida!.dia.localeCompare(a.saida!.dia)), [registros]);
   const [aberto, setAberto] = useState(''), [editando, setEditando] = useState<Desejo | 'novo' | null>(null), [rajadas, setRajadas] = useState(0), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
   const [confirmar, janela] = useConfirmar(), escolhido = abertos.find(desejo => desejo.id === aberto);
+  // As roupas moram no Espelho: aqui aparecem com o retrato de lá, e o que muda aqui muda lá.
+  const espelho = useAppStore(state => state.espelhoItens), roupas = roupasDesejadas(espelho), [roupaAberta, setRoupaAberta] = useState(''), roupa = roupas.find(item => item.id === roupaAberta);
+  const comprarRoupa = (desejo: DesejoDeRoupa) => { loja().comprarDesejo(desejo.id); setRoupaAberta(''); toast(`${desejo.nome} foi para o armário do Espelho.`); };
+  const tirarRoupa = (desejo: DesejoDeRoupa) => { loja().removerDesejo(desejo.id); setRoupaAberta('');
+    toast(`${desejo.nome} saiu dos desejos.`, { action: { label: 'Desfazer', onClick: () => loja().addDesejo({ nome: desejo.nome, categoria: desejo.categoria, preco: desejo.preco, link: desejo.link }) } }); };
   const encerrar = (id: string, como: SaidaDoDesejo) => { loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1);
     toast(FOI[como](desejosDe(loja().listasItens).find(desejo => desejo.id === id)!.nome), { action: { label: 'Desfazer', onClick: () => loja().reabrirDesejoDaLista(id) } }); };
   return <>
@@ -51,6 +63,16 @@ export function Desejos() {
           <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar ${desejo.nome}`} onClick={() => confirmar({ titulo: `Apagar "${desejo.nome}"?`, texto: 'O desejo sai do histórico de vez.', acao: 'Apagar', aoConfirmar: () => loja().removerDesejoDaLista(desejo.id) })}><Trash2 size={16} aria-hidden="true" /></button>
         </li>; })}</ul></details>}
     </section>
+    {roupas.length > 0 && <section className="ds-moldura" aria-labelledby="listas-roupas">
+      <h2 id="listas-roupas" className="ds-titulo-ornado">Roupas que quero</h2>
+      <ul className="liceu-lista liceu-fios">{roupas.map(roupa => <li key={roupa.id}><button type="button" className="listas-abrir" aria-haspopup="dialog" onClick={() => setRoupaAberta(roupa.id)}>
+        <RetratoDaPeca peca={roupa} tamanho="pequeno" />
+        <span className="listas-nome"><strong>{roupa.nome}</strong><small>{nomeNaLista(CATEGORIAS_DE_PECA, roupa.categoria)} · {tempoNaLista(roupa.cadastro, hoje).replace('Na lista ', '')}</small></span>
+        {roupa.preco && <span className="li-quanto">{emReais(roupa.preco)}</span>}
+        <ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
+      <Link className="ds-elo li-ordem li-centro" to="/espelho?aba=guarda-roupa"><ArcaneIcon name="espelho" size={18} />Abrir o guarda-roupa</Link>
+    </section>}
+    {roupa && <FichaDoDesejo desejo={roupa} aoFechar={() => setRoupaAberta('')} aoComprar={() => comprarRoupa(roupa)} aoTirar={() => tirarRoupa(roupa)} />}
     {escolhido && !editando && <Folha titulo={escolhido.nome} descricao={`${nomeDoQuerer(escolhido)} · ${tempoNaLista(escolhido.cadastro, hoje)}`} aoFechar={() => setAberto('')}>
       {(escolhido.preco || escolhido.nota) && <div className="li-desejo">{escolhido.preco && <strong>{emReais(escolhido.preco)}</strong>}{escolhido.nota && <p>{escolhido.nota}</p>}</div>}
       {escolhido.link && <a className="ds-botao" data-tipo="secundario" href={escolhido.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />Abrir o link</a>}
