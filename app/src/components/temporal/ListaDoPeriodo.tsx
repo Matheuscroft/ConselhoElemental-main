@@ -12,6 +12,7 @@ import { JanelaValorEDia } from '@/components/cofre/Janelas';
 import { MODULO_DO_COFRE, REVISAO, periodoDoCiclo } from '@/lib/cofre/ciclos';
 import { ocorrencias } from '@/lib/cofre/datas';
 import type { ItemDoCofre } from '@/lib/cofre/tipos';
+import { MODULO_DO_BESTIARIO } from '@/lib/bestiario/tipos';
 import { MODULO_DO_JARDIM } from '@/lib/jardim/tipos';
 import { toast } from 'sonner';
 import { completionDay } from '@/lib/cycles/completion-day';
@@ -46,8 +47,9 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
       meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : habit.sourceModule === 'modulo_lacos' ? 'Laços' : habit.sourceModule === 'modulo_arcadia' ? 'Arcádia' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
   }
   if (range.scope === 'week') for (const habit of habits) {
-    const doJardim = habit.sourceModule === MODULO_DO_JARDIM;
-    if (!isAfterHabit(habit) || habit.sourceModule && !doJardim) continue;
+    // Bestiário (ADR-030): os cuidados "a cada N dias" se marcam aqui como um ciclo comum.
+    const doJardim = habit.sourceModule === MODULO_DO_JARDIM, doBestiario = habit.sourceModule === MODULO_DO_BESTIARIO;
+    if (!isAfterHabit(habit) || habit.sourceModule && !doJardim && !doBestiario) continue;
     let after = afterHabitStatus(habit, today);
     if (!after) continue;
     // Jardim (ADR-029): regar uma parte já conclui o dia, mas a linha fica enquanto faltar planta; `anchor` é o dia da primeira.
@@ -60,7 +62,7 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
     if (!pendente && !feito) continue;
     const quando = feito ? `feito em ${curto(feitoEm!)} · próxima ${curto(after.due)}` : !atual || after.state === 'antes' ? `vence ${curto(after.due)}` : after.state === 'vence-hoje' ? 'vence hoje' : `desde ${curto(after.due)}, sem custo`;
     out.push({ tipo: 'after', id: habit.id, titulo: habit.title, feito, habit, after, feitoEm,
-      meta: doJardim ? `Jardim · ${!feito && atual && after.state !== 'antes' ? 'há plantas para cuidar hoje' : quando}` : `Ciclo · a cada ${after.every} dias, da última vez · ${quando}` });
+      meta: doJardim ? `Jardim · ${!feito && atual && after.state !== 'antes' ? 'há plantas para cuidar hoje' : quando}` : `${doBestiario ? 'Bestiário' : 'Ciclo'} · a cada ${after.every} dias, da última vez · ${quando}` });
   }
   return out.sort((a, b) => Number(a.feito) - Number(b.feito) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }

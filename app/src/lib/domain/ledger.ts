@@ -370,7 +370,9 @@ function dayEvents(core: Data): LedgerEvent[] {
   // is the fourth: a short night never keeps a day from being impecável. The Caldeirão (ADR-011) is the fifth.
   const outsideHarmony = new Set(list(core.habits).filter(habit => (habit.sourceModule === 'modulo_hidratacao' || habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao'
     // Liceu (ADR-018): classes stay out, by the Ofício rule; the study session counts, like Idiomas.
-    || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas')) && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
+    || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas')
+    // Bestiário (ADR-030): the pets' daily routine, like Hydration.
+    || (habit.sourceModule === 'modulo_bestiario' && habit.sourceRefId === 'rotina')) && typeof habit.id === 'string').map(habit => `habit:${habit.id}`));
 
   const events: LedgerEvent[] = [];
   const base = { rootId: null, areaId: null, subareaId: null, occurredAt: null, minutes: null } as const;

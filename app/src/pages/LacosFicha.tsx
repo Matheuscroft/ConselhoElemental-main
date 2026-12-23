@@ -30,11 +30,12 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
   const grupos = gruposDe(lacos.itens).filter(g => g.membros.includes(pessoa.id));
   const circulo = CIRCULOS.find(c => c.id === pessoa.circulo)?.nome ?? '';
   const guardar = (parte: Partial<Pessoa>) => useAppStore.getState().guardarItemDoLacos({ ...pessoa, ...parte });
+  const noBestiario = useAppStore(state => pessoa.circulo === 'bichos' || state.bestiarioItens.some(item => item.id === pessoa.id));
   const apagar = () => {
     const n = momentosSoCom(lacos.momentos, pessoa.id).length;
     abrir({
       tipo: 'confirmar', titulo: `Apagar ${pessoa.apelido}?`, rotulo: 'Apagar pessoa',
-      texto: `${n === 0 ? 'Nenhum momento será apagado' : n === 1 ? '1 momento, que era só com essa pessoa, será apagado' : `${n} momentos, que eram só com essa pessoa, serão apagados`}. Os momentos com mais gente continuam.`,
+      texto: `${n === 0 ? 'Nenhum momento será apagado' : n === 1 ? '1 momento, que era só com essa pessoa, será apagado' : `${n} momentos, que eram só com essa pessoa, serão apagados`}. Os momentos com mais gente continuam.${noBestiario ? ' Sai também do Bestiário, com os cuidados, as vacinas, as consultas e o peso. Os pontos já ganhos ficam.' : ''}`,
       aoConfirmar: () => { navigate('/lacos?aba=pessoas', { replace: true }); useAppStore.getState().apagarPessoaDoLacos(pessoa.id); },
     });
   };
@@ -43,7 +44,8 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
       <Ponto pessoa={pessoa} />
       <h1>{pessoa.apelido}</h1><p>{pessoa.vinculo ? `${pessoa.vinculo}, em ${circulo}` : circulo}</p>
     </header>
-    <div className="lacos-acao ds-topo-acoes" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button></div>
+    <div className="lacos-acao ds-topo-acoes" data-centro=""><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'pessoa', id: pessoa.id })}>Editar</button>
+      {noBestiario && <Link className="ds-botao" data-tipo="secundario" to={`/bestiario?bicho=${pessoa.id}`}>Abrir no Bestiário</Link>}</div>
     {grupos.length > 0 && <ul className="lacos-fichas" aria-label="Grupos">{grupos.map(g => <li key={g.id}><Link className="lacos-ficha" to={`/lacos/grupo/${g.id}`}>{g.nome}</Link></li>)}</ul>}
     {pessoa.guardada ? <p className="lacos-nota lacos-caixa">Guardada: fora das sugestões e dos avisos. O histórico continua aqui.</p> : <div className="lacos-duas lacos-empilhado">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'momento', pessoas: [pessoa.id] })}>Registrar momento</button>
@@ -67,7 +69,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardada: !pessoa.guardada })}>{pessoa.guardada ? 'Tirar do guardado' : 'Guardar'}</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={apagar}>Apagar pessoa</button>
     </div>
-    {!pessoa.guardada && <p className="lacos-nota">Guardar tira das sugestões e dos avisos, sem apagar nada.</p>}
+    {!pessoa.guardada && <p className="lacos-nota">Guardar tira das sugestões e dos avisos, sem apagar nada.{noBestiario && ' No Bestiário, a rotina e os cuidados ficam em pausa.'}</p>}
   </>;
 }
 

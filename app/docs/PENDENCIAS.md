@@ -446,9 +446,9 @@ Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista 
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 
-Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a cada N", consultas e peso. O cadastro é o mesmo do círculo Bichos do Laços, que segue com datas e lembranças. Rascunho em [ADR-030](04-ADRs/ADR-030-Modulo-Bestiario.md).
+Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a cada N", consultas e peso. O cadastro é o mesmo do círculo Bichos do Laços, que segue com datas e lembranças. Desenho em [ADR-030](04-ADRs/ADR-030-Modulo-Bestiario.md).
 
 0. [x] **Decisões de Matheus** — 23/12/2026: nome e módulo próprio; a rotina paga um ciclo por dia (não por bicho), base 5, com o dia resolvido e ao menos um item seu, fora da Harmonia; cuidado como antipulgas paga base 5 por bicho; o passeio paga no Treinos ou aqui, nunca nos dois. SQL a mostrar na fase 1.
-1. [ ] **Fase 1, base** — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
+1. [ ] **Fase 1, base** (construída em 23/12/2026 no ramo `feat/bestiario`, testes em `tests/bestiario/`; SQL `sync_bestiario` aplicado; faltam publicar, um celular de verdade e o olhar de Fábio no ícone e no visual) — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
 2. [ ] **Fase 2, carteirinha e ligações** — fotos, Listas, Cofre e passeio no Treinos (pede a caminhada no catálogo).
 3. [ ] **Fase 3, memória** — a linha do tempo do bicho, com as lembranças do Laços.

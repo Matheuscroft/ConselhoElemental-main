@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, TreePalm, ListChecks, Sprout, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, type LucideIcon,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -52,6 +52,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'espelho', label: 'Espelho', path: '/espelho', group: 'Domínios', icon: ScanFace, description: 'Cabelo, barba, pele e rotinas', mobile: 'more' },
   { id: 'listas', label: 'Listas', path: '/listas', group: 'Domínios', icon: ListChecks, description: 'Mercado, desejos e o que lembrar', mobile: 'more' },
   { id: 'lacos', label: 'Laços', path: '/lacos', group: 'Domínios', icon: HeartHandshake, description: 'Família, amigos e rolês', mobile: 'more' },
+  { id: 'bestiario', label: 'Bestiário', path: '/bestiario', group: 'Domínios', icon: PawPrint, description: 'Seus bichos: rotina e cuidados', mobile: 'more' },
   { id: 'arcadia', label: 'Arcádia', path: '/arcadia', group: 'Domínios', icon: TreePalm, description: 'Lazer, descanso e hobbies', mobile: 'more' },
   { id: 'liceu', label: 'Liceu', path: '/liceu', group: 'Domínios', icon: GraduationCap, description: 'Cursos e estudos', mobile: 'more' },
   { id: 'jornadas', label: 'Jornadas', path: '/jornadas', group: 'Tempo e ciclos', icon: Swords, description: 'Metas em etapas, médio prazo', sidebar: true, mobile: 'more' },

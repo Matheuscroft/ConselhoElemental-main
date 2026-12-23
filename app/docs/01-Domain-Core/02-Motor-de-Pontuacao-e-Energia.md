@@ -498,6 +498,8 @@ O ciclo do Módulo Ofício (`sourceModule: 'modulo_oficio'`) também fica fora d
 
 O ciclo de **aulas** do Liceu (`modulo_liceu`, referência `aulas`) segue a mesma exceção do Harmonia: não impede nem forma um dia Impecável. O ciclo de estudo entra como um ciclo comum. Nos marcos de consistência, o dia em que todas as aulas foram "não teve" sai da conta; um "fui" basta para o dia contar (Matheus, 16/12/2026).
 
+O ciclo da rotina do Bestiário (`modulo_bestiario`, referência `rotina`, Matheus, 23/12/2026, [ADR-030](../04-ADRs/ADR-030-Modulo-Bestiario.md)) também fica fora do Bônus de Harmonia. Ele vale 5 de Água por dia, com um ou com vários bichos, e só se conclui quando todos os itens do dia estão resolvidos e ao menos um foi feito pela pessoa. Os cuidados "a cada N dias" valem 5 por bicho e seguem a regra dos ciclos contados da última vez.
+
 O Bônus de Harmonia é fixo e versionado: `DAILY_FLAWLESS_XP_PER_ELEMENT = 25`, aplicado uma vez a cada um dos quatro Elementos, totalizando 100 XP. Não existe parâmetro de Prana associado. A aplicação é idempotente por `(user_id, local_date)`. Caso um Undo posterior altere o resultado diário, o Core remove fisicamente o registro do bônus diário afetado e subtrai os XP efetivamente aplicados, sem criar lançamento compensatório; o marcador de fechamento permanece para evitar pagamento duplicado. Nenhum caminho desse fluxo pode escrever em `prana_level`.
 
 ### 9.4 Marcos de Consistência
