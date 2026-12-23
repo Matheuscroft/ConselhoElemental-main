@@ -32,7 +32,7 @@ export interface Lista {
   cadastro: string;
 }
 /** O item que um módulo pediu para comprar (fase 2). Na Morada, `id` é o bem da peça; sem ele, é coisa da casa. */
-export type ModuloDeOrigem = 'espelho' | 'botica' | 'caldeirao' | 'morada';
+export type ModuloDeOrigem = 'espelho' | 'botica' | 'caldeirao' | 'morada' | 'boca';
 export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;

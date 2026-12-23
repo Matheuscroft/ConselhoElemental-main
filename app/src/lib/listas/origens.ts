@@ -6,6 +6,7 @@
 import type { Alimento } from '@/lib/alimentacao/alimentos';
 import type { BoticaSettings } from '@/lib/botica/itens';
 import { DA_BOTICA } from '@/lib/botica/nome';
+import { moraNaBoca } from '@/lib/espelho/catalogo';
 import { produtoVisivel } from '@/lib/espelho/prateleira';
 import { SEM_INTERRUPTORES, produtosDe, type AjustesDoEspelho, type Desejo as DesejoDeRoupa, type ItemDoEspelho } from '@/lib/espelho/tipos';
 import type { Bem, ItemDaMorada } from '@/lib/morada/tipos';
@@ -13,7 +14,9 @@ import { corredorDe } from './regras';
 import { ID_DO_MERCADO, itensDaLista, type CorredorId, type ItemDeLista, type ModuloDeOrigem, type OrigemDoItem, type RegistroDasListas } from './tipos';
 
 export interface FontesDasListas { espelhoItens: readonly ItemDoEspelho[]; botica: BoticaSettings; pantryFoods: readonly Alimento[]; moradaItens: readonly ItemDaMorada[] }
-const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada' };
+const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada', boca: 'Da Boca' };
+/** O que a Boca pede (ADR-027): a escova da troca, que mora com as manutenções do Espelho. */
+export const NOME_DA_ESCOVA = 'Escova de dente';
 
 /** Id fixo por item de origem: dois aparelhos que pedem a mesma coisa chegam a um pedido só. A Morada pede várias peças por bem. */
 export const idDoPedido = (origem: OrigemDoItem) => `pedido:${origem.modulo}:${origem.id}`;
@@ -23,6 +26,7 @@ export function nomeNaOrigem(fontes: FontesDasListas, origem: OrigemDoItem): str
   if (origem.modulo === 'espelho') return produtosDe(fontes.espelhoItens).find(item => item.id === origem.id && !item.arquivado)?.nome;
   if (origem.modulo === 'botica') return fontes.botica.itens.find(item => item.id === origem.id && !item.arquivado)?.nome;
   if (origem.modulo === 'caldeirao') return fontes.pantryFoods.find(item => item.id === origem.id && !item.arquivado)?.nome;
+  if (origem.modulo === 'boca') return fontes.espelhoItens.some(item => item.kind === 'manutencao' && item.id === origem.id && moraNaBoca(item) && !item.arquivado) ? NOME_DA_ESCOVA : undefined;
   return undefined;
 }
 /** O nome só muda no módulo; na lista, a pessoa ajusta quantidade, corredor e nota. */
@@ -38,7 +42,7 @@ export function seloDaOrigem(fontes: FontesDasListas, item: Pick<ItemDeLista, 'o
 
 /** O corredor sugerido. O que o nome não diz, o módulo diz. */
 export function corredorDaOrigem(registros: readonly RegistroDasListas[], origem: OrigemDoItem, nome: string): CorredorId {
-  if (origem.modulo === 'espelho' || origem.modulo === 'botica') return 'higiene';
+  if (origem.modulo === 'espelho' || origem.modulo === 'botica' || origem.modulo === 'boca') return 'higiene';
   const sugerido = corredorDe(registros, ID_DO_MERCADO, nome);
   return sugerido !== 'outros' ? sugerido : origem.modulo === 'caldeirao' ? 'mercearia' : origem.id ? 'outros' : 'limpeza';
 }
@@ -70,8 +74,8 @@ export function itensComPedidos(registros: readonly RegistroDasListas[], listaId
 export const pedidoDe = (registros: readonly RegistroDasListas[], fontes: FontesDasListas, origem: OrigemDoItem) =>
   itensComPedidos(registros, ID_DO_MERCADO, fontes).find(item => item.origem?.modulo === origem.modulo && item.origem.id === origem.id);
 
-/** O que volta para "os de sempre": comida e coisa da casa. Remédio e produto do Espelho são pedidos de novo no módulo deles. */
-export const entraNosDeSempre = (item: Pick<ItemDeLista, 'origem'>) => item.origem?.modulo !== 'botica' && item.origem?.modulo !== 'espelho';
+/** O que volta para "os de sempre": comida e coisa da casa. Remédio, produto do Espelho e escova são pedidos de novo no módulo deles. */
+export const entraNosDeSempre = (item: Pick<ItemDeLista, 'origem'>) => item.origem?.modulo !== 'botica' && item.origem?.modulo !== 'espelho' && item.origem?.modulo !== 'boca';
 
 /** As roupas que a pessoa quer: moram no guarda-roupa do Espelho e aparecem em Desejos enquanto o interruptor Roupas estiver ligado. */
 export const roupasDesejadas = (itens: readonly ItemDoEspelho[]): DesejoDeRoupa[] =>

@@ -5,6 +5,7 @@
 import { Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { PorNaLista } from '@/components/listas/PorNaLista';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { aparelhosEmUso } from '@/lib/enfermaria/planos';
 import { meioDia, somarDias } from '@/lib/enfermaria/regras';
@@ -12,6 +13,7 @@ import { CUIDADOS_DA_BOCA, DIAS_DO_ALINHADOR, INTERVALO_MAXIMO, INTERVALO_MINIMO
 import { TROCA_DA_ESCOVA, itemDoCatalogo, moraNaBoca } from '@/lib/espelho/catalogo';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { MAX_DIAS, MIN_DIAS, type Manutencao } from '@/lib/espelho/tipos';
+import { NOME_DA_ESCOVA } from '@/lib/listas/origens';
 import { useAppStore } from '@/stores/appStore';
 import type { Habit } from '@/types';
 import { useAbrirJanela, useEnfermaria } from './comum';
@@ -29,11 +31,15 @@ function useTrocaDaEscova(): Manutencao | undefined {
   return todas.find(item => !item.arquivado) ?? todas[0];
 }
 
+/** A troca é um aviso, não algo a cumprir: quando a pessoa decidir comprar, põe a escova na lista de mercado (Matheus, 23/12/2026). */
 function LinhaDaEscova({ troca, hoje }: { troca: Manutencao; hoje: string }) {
   const habits = useAppStore(state => state.habits), relogio = relogioDaManutencao(troca, diasDoCiclo(habits, troca.id), hoje);
   return <li className="boca-habito"><span><strong>Trocar a escova</strong><small>{relogio.texto}</small></span>
     {relogio.ultimo === hoje ? <button type="button" className="ds-botao enf-curto" data-tipo="fantasma" onClick={() => tentar(() => loja().desfazerManutencao(troca.id, hoje))}>Desfazer</button>
-      : <button type="button" className="ds-botao enf-curto" data-tipo="secundario" onClick={() => tentar(() => { loja().fazerManutencao(troca.id, hoje); })}>Troquei</button>}
+      : <div className="boca-troca">
+        <PorNaLista origem={{ modulo: 'boca', id: troca.id }} nome={NOME_DA_ESCOVA} />
+        <button type="button" className="ds-botao enf-curto" data-tipo="secundario" onClick={() => tentar(() => { loja().fazerManutencao(troca.id, hoje); })}>Troquei</button>
+      </div>}
   </li>;
 }
 
