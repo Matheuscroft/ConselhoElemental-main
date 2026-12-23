@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { manutencoesDoEspelho } from '@/lib/espelho/catalogo';
 import { ferramentaDoCuidado } from '@/lib/espelho/ferramentas';
 import { noEspelho } from '@/lib/espelho/no-espelho';
 import { produtoVisivel, proximoAAcabar } from '@/lib/espelho/prateleira';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
-import { SEM_INTERRUPTORES, produtosDe, type Manutencao } from '@/lib/espelho/tipos';
+import { SEM_INTERRUPTORES, produtosDe } from '@/lib/espelho/tipos';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 import { distanciaCurta } from '@/lib/temporal/ultima-vez';
 import { ajustesDoEspelho } from '@/stores/app/espelho';
@@ -16,7 +17,7 @@ import { MiniEspelho } from './miniaturas/MiniEspelho';
 export function CartaoEspelho({ tamanho }: { tamanho: TamanhoCartao }) {
   const itens = useAppStore(state => state.espelhoItens), habits = useAppStore(state => state.habits);
   const hoje = dailyDateKey(new Date()), ajustes = ajustesDoEspelho(itens);
-  const cuidados = itens.filter((item): item is Manutencao => item.kind === 'manutencao' && !item.arquivado)
+  const cuidados = manutencoesDoEspelho(itens).filter(item => !item.arquivado)
     .map(cuidado => { const relogio = relogioDaManutencao(cuidado, diasDoCiclo(habits, cuidado.id), hoje); return { cuidado, relogio, vidro: noEspelho(relogio, cuidado.cadaDias) }; })
     .sort((a, b) => (a.relogio.emDias ?? 0) - (b.relogio.emDias ?? 0) || a.cuidado.titulo.localeCompare(b.cuidado.titulo));
   const proximo = cuidados[0], depois = cuidados.slice(1, 4);

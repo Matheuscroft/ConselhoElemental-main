@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { PassosDoGuia } from '@/components/ui/PassosDoGuia';
 import { usePassos } from '@/components/ui/usePassos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { catalogoVisivel, itemDoCatalogo } from '@/lib/espelho/catalogo';
+import { catalogoVisivel, itemDoCatalogo, manutencoesDoEspelho } from '@/lib/espelho/catalogo';
 import { ferramentaDoCuidado, ferramentaDaFuncao } from '@/lib/espelho/ferramentas';
 import { profissionaisDe, SUBAREAS_DO_ESPELHO, SUBAREA_CABELO, type AjustesDoEspelho, type Manutencao, type QuemFaz } from '@/lib/espelho/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -38,7 +38,7 @@ function Formulario({ cuidado, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar 
   const [tipo, setTipo] = useState<string | undefined>(cuidado?.tipo ?? comecarPor), [titulo, setTitulo] = useState(cuidado?.titulo ?? doCatalogo?.titulo ?? ''), [subarea, setSubarea] = useState(cuidado?.subarea ?? doCatalogo?.subarea ?? SUBAREA_CABELO);
   const [cada, setCada] = useState(cuidado?.cadaDias ?? doCatalogo?.cadaDias ?? 30), [ultima, setUltima] = useState(cuidado?.ultimaVez ?? ''), [quem, setQuem] = useState<QuemFaz>(cuidado?.quem ?? doCatalogo?.quem ?? 'casa');
   const [profissional, setProfissional] = useState<string | null>(cuidado?.profissionalId ?? null), [cadastrando, setCadastrando] = useState(false);
-  const jaTem = new Set(itens.filter((item): item is Manutencao => item.kind === 'manutencao' && !item.arquivado).map(item => item.tipo));
+  const jaTem = new Set(manutencoesDoEspelho(itens).filter(item => !item.arquivado).map(item => item.tipo));
   const sugestoes = catalogoVisivel(ajustes.interruptores).filter(item => !jaTem.has(item.id)), daPessoa = tipo === 'outra';
   const profissionais = profissionaisDe(itens).filter(item => !item.arquivado || item.id === cuidado?.profissionalId);
   const escolher = (id: string) => {

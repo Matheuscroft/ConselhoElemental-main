@@ -422,7 +422,7 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 1. [x] **Fase 1, dentes e rotina** — publicada em 22/12/2026 (`939e08a`), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o olhar de Fábio nas arcadas e conferir num celular de verdade.
 2. [ ] **Fase 2, aparelho e planos** — aparelho, contenção, implante e outros planos por etapas.
 3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
-4. [ ] **Troca da escova** — hoje é um registro só, visível na Boca e no Espelho. Matheus decide se sai do catálogo do Espelho.
+4. [x] **Troca da escova só na Boca** — publicada em 23/12/2026 (`47d7939`), decisão de Matheus: sai das telas, do cartão e dos recados do Espelho; mesmo registro, histórico e pontos.
 
 ## AF. Listas: mercado, desejos e outras (Matheus, 22/12/2026)
 

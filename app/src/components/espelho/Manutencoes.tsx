@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Archive, Check, Plus } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { catalogoVisivel } from '@/lib/espelho/catalogo';
+import { catalogoVisivel, manutencoesDoEspelho } from '@/lib/espelho/catalogo';
 import { ferramentaDoCuidado } from '@/lib/espelho/ferramentas';
 import { noEspelho } from '@/lib/espelho/no-espelho';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
@@ -25,7 +25,7 @@ type Janela = { tipo: 'ficha' | 'ajustar'; id: string } | { tipo: 'fui'; id: str
 /** A aba Cuidados: o espelho vivo com um cuidado por vez, a lista de todos e quem cuida de mim. Cada um conta "da última vez". */
 export function Manutencoes({ ajustes }: { ajustes: AjustesDoEspelho }) {
   const itens = useAppStore(state => state.espelhoItens), habits = useAppStore(state => state.habits), hoje = dailyDateKey(new Date());
-  const todas = useMemo(() => itens.filter((item): item is Manutencao => item.kind === 'manutencao').map(cuidado => {
+  const todas = useMemo(() => manutencoesDoEspelho(itens).map(cuidado => {
     const relogio = relogioDaManutencao(cuidado, diasDoCiclo(habits, cuidado.id), hoje);
     return { cuidado, relogio, vidro: noEspelho(relogio, cuidado.cadaDias), ferramenta: ferramentaDoCuidado(cuidado) };
   }), [itens, habits, hoje]);
