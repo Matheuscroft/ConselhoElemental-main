@@ -15,7 +15,7 @@ export function PorNaLista({ origem, nome, className = 'ds-elo', tipo }: { orige
   return <button type="button" className={className} data-tipo={tipo} aria-label={`Pôr na lista: ${nome}`} onClick={() => useAppStore.getState().pedirNaLista(origem)}><ListPlus size={16} aria-hidden="true" />Pôr na lista</button>;
 }
 
-/** Na Morada e no Jardim não há estoque: a pessoa escreve a peça do bem ou o que acabou. */
+/** Na Morada, no Jardim e no Bestiário não há estoque: a pessoa escreve a peça do bem ou o que acabou. */
 export function EscreverNaLista({ origem, rotulo, exemplo }: { origem: OrigemDoItem; rotulo: string; exemplo: string }) {
   const [aberto, setAberto] = useState(false), [texto, setTexto] = useState(''), [aviso, setAviso] = useState<{ texto: string; erro?: boolean } | null>(null);
   const enviar = () => {

@@ -11,6 +11,8 @@ import { Encargos, Presentes, NoAstrolabio } from '@/components/lacos/DaPessoa';
 import { dataCurta, diaDaSemana, diaEMes, faz, proximaOcorrencia, quandoSera } from '@/lib/lacos/datas';
 import { momentosSoCom, proximosRoles, ultimaVezFalou, ultimaVezJuntos, ultimaVezViu } from '@/lib/lacos/regras';
 import { CIRCULOS, TIPOS_DE_MOMENTO, gruposDe, nomeDoRitmo, pessoasDe, type DataAnual, type Grupo, type Momento, type Pessoa } from '@/lib/lacos/tipos';
+import { useDescartarFotosDosBichos } from '@/components/bestiario/useDescartarFotos';
+import { arquivosDosBichos } from '@/lib/bestiario/memoria';
 import { useAppStore } from '@/stores/appStore';
 import './lacos.css';
 
@@ -26,7 +28,7 @@ function Fichas({ pessoas }: { pessoas: Pessoa[] }) {
 }
 
 function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
-  const lacos = useLacos(), abrir = useAbrirJanela(), navigate = useNavigate();
+  const lacos = useLacos(), abrir = useAbrirJanela(), navigate = useNavigate(), descartarFotos = useDescartarFotosDosBichos();
   const grupos = gruposDe(lacos.itens).filter(g => g.membros.includes(pessoa.id));
   const circulo = CIRCULOS.find(c => c.id === pessoa.circulo)?.nome ?? '';
   const guardar = (parte: Partial<Pessoa>) => useAppStore.getState().guardarItemDoLacos({ ...pessoa, ...parte });
@@ -35,8 +37,8 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
     const n = momentosSoCom(lacos.momentos, pessoa.id).length;
     abrir({
       tipo: 'confirmar', titulo: `Apagar ${pessoa.apelido}?`, rotulo: 'Apagar pessoa',
-      texto: `${n === 0 ? 'Nenhum momento será apagado' : n === 1 ? '1 momento, que era só com essa pessoa, será apagado' : `${n} momentos, que eram só com essa pessoa, serão apagados`}. Os momentos com mais gente continuam.${noBestiario ? ' Sai também do Bestiário, com os cuidados, as vacinas, as consultas e o peso. Os pontos já ganhos ficam.' : ''}`,
-      aoConfirmar: () => { navigate('/lacos?aba=pessoas', { replace: true }); useAppStore.getState().apagarPessoaDoLacos(pessoa.id); },
+      texto: `${n === 0 ? 'Nenhum momento será apagado' : n === 1 ? '1 momento, que era só com essa pessoa, será apagado' : `${n} momentos, que eram só com essa pessoa, serão apagados`}. Os momentos com mais gente continuam.${noBestiario ? ' Sai também do Bestiário, com as fotos, os cuidados, as vacinas, as consultas e o peso. Os pontos já ganhos ficam.' : ''}`,
+      aoConfirmar: () => { const fotos = arquivosDosBichos(useAppStore.getState().bestiarioRegistros, pessoa.id); navigate('/lacos?aba=pessoas', { replace: true }); useAppStore.getState().apagarPessoaDoLacos(pessoa.id); descartarFotos(fotos); },
     });
   };
   return <>

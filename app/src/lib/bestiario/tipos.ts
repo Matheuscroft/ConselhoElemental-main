@@ -42,10 +42,12 @@ export type ItemDoBestiario = FichaDoBicho | ItemDaRotina | CuidadoDoBicho;
 
 export interface RegistroDaRotina { id: string; kind: 'feito'; /** O item da rotina. */ paiId: string; dia: string; vez: number; quem: QuemCuidou }
 /** Uma dose tomada (`dia`), a próxima que o veterinário marcou, ou as duas. */
-export interface Vacina { id: string; kind: 'vacina'; paiId: string; nome: string; dia?: string; proxima?: string; lote?: string; nota?: string; /** O encargo da próxima dose. */ tarefaId?: string }
-export interface Consulta { id: string; kind: 'consulta'; paiId: string; dia: string; motivo: string; situacao: 'marcada' | 'aconteceu'; nota?: string; /** Centavos. */ valor?: number; tarefaId?: string }
+export interface Vacina { id: string; kind: 'vacina'; paiId: string; nome: string; dia?: string; proxima?: string; lote?: string; nota?: string; /** Centavos. */ valor?: number; /** O encargo da próxima dose. */ tarefaId?: string; /** O lançamento do Cofre com este valor. */ noCofre?: string }
+export interface Consulta { id: string; kind: 'consulta'; paiId: string; dia: string; motivo: string; situacao: 'marcada' | 'aconteceu'; nota?: string; /** Centavos. */ valor?: number; tarefaId?: string; noCofre?: string }
 export interface Peso { id: string; kind: 'peso'; paiId: string; dia: string; gramas: number }
-export type RegistroDoBestiario = RegistroDaRotina | Vacina | Consulta | Peso;
+/** Uma foto do bicho ou uma página da carteirinha. A mais nova do bicho é o retrato dele. */
+export interface FotoGuardada { id: string; kind: 'foto'; paiId: string; dia: string; /** `foto:<pasta>/<arquivo>`, no espaço privado. */ foto: string; de: 'bicho' | 'carteirinha'; nota?: string }
+export type RegistroDoBestiario = RegistroDaRotina | Vacina | Consulta | Peso | FotoGuardada;
 
 export const idDoFeito = (itemId: string, dia: string, vez: number) => `${itemId}:${dia}:${vez}`;
 export const idDoPeso = (bichoId: string, dia: string) => `peso:${bichoId}:${dia}`;

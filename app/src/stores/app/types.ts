@@ -531,6 +531,11 @@ export interface AppState {
   updateConsulta: (id: string, entrada: import('./bestiario').EntradaDeConsulta) => number;
   registrarPeso: (bichoId: string, gramas: number, dia?: string) => import('@/lib/bestiario/tipos').Peso;
   removerDaSaude: (id: string) => void;
+  lancarDaSaudeNoCofre: (id: string) => string;
+  lancarCuidadoNoCofre: (id: string, valor: number, dia?: string) => string;
+  addFotoDoBicho: (bichoId: string, entrada: import('./bestiario').EntradaDeFoto) => import('@/lib/bestiario/tipos').FotoGuardada;
+  updateFotoDoBicho: (id: string, mudanca: { dia: string; nota?: string }) => void;
+  removerFotoDoBicho: (id: string) => string[];
   acertarBestiario: () => void;
   rotinaDosBichosPaga: (date: Date) => boolean;
   apagarTudoDoBestiario: () => void;
