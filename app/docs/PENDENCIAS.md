@@ -391,7 +391,7 @@ Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: roti
 2. [x] **Fase 2, profissionais e serviços** — publicada em 22/12/2026 (`ffa1d2f`): profissionais, o "Fui" que registra o serviço e paga a base 5 do ciclo, o que foi pedido, fotos de referência e de resultado (balde `espelho`), "o corte que deu certo" e "Lançar no Cofre"; sem regra de pontos nova; SQL `sync_espelho_servicos` e `fotos_do_espelho` aplicados em 22/12/2026. Falta teste em aparelho real, com foto de verdade.
 3. [x] **Fase 3, prateleira** — publicada em 22/12/2026 (`3ee5ce2`): produtos, validade depois de aberto, potes e previsão de quando acaba, lista de compras, "Lançar no Cofre", cartão e recados; nada paga; SQL `sync_espelho_produtos` aplicado em 22/12/2026. Falta teste em aparelho real.
 4. [x] **Fase 4, guarda-roupa** — publicada em 22/12/2026 (`13b0662`): peças com foto, "usei hoje", paradas, looks, diário do que vesti, ligação com o Laços, encargo de costureira e lista de desejos; SQL `sync_espelho_guarda_roupa` aplicado em 22/12/2026. Falta teste em aparelho real, com foto de verdade.
-5. [ ] **Fase 5, fotos de progresso** — moldura guiada e comparação lado a lado.
+5. [x] **Fase 5, fotos de progresso** — publicada em 22/12/2026 (`1427b2f`): aba Fotos, câmera com moldura guiada e comparação lado a lado; SQL `sync_espelho_progresso` aplicado em 22/12/2026. Falta teste em aparelho real, com câmera e conta.
 6. [ ] **Revisão visual do Fábio, em três entregas** — **Cuidados, com o espelho vivo**, publicada em 22/12/2026 (`1a1c73c`, testes em `tests/espelho/espelho-vivo.test.mjs`); faltam Rotinas com Prateleira, e Roupas com o cartão do Santuário.
 
 ## AC. Arcádia: lazer (Matheus, 20/12/2026)
