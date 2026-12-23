@@ -71,6 +71,31 @@ export function situacaoDoProduto(produto: Pick<Produto, 'potes' | 'duracaoDias'
   return { aberto, fim, faltam, validade, vencido: !!validade && hoje > validade, perto: faltam !== null && faltam <= AVISA_FIM_EM_DIAS };
 }
 
+/** Quanto resta no pote, de 0 a 1, pela conta dos dias; nulo quando não há conta a fazer. Sem pote aberto, não resta nada. */
+export function restaNoPote(produto: Pick<Produto, 'potes' | 'duracaoDias'>, situacao: SituacaoDoProduto): number | null {
+  if (!situacao.aberto) return 0;
+  const dias = duracaoEmDias(produto);
+  return dias && situacao.faltam !== null ? Math.min(1, Math.max(0, situacao.faltam / dias)) : null;
+}
+/** Uma linha sobre o pote, para ler de relance. */
+export function comoEsta(situacao: SituacaoDoProduto): string {
+  if (!situacao.aberto) return 'Nenhum pote aberto';
+  if (situacao.vencido) return 'Passou da validade depois de aberto';
+  const { faltam } = situacao;
+  if (faltam === null) return 'Aberto, sem previsão de fim';
+  return faltam < 0 ? 'Já deve ter acabado' : faltam === 0 ? 'Acaba hoje, pela sua conta' : faltam === 1 ? 'Acaba amanhã, pela sua conta' : `Dá para mais ${faltam} dias`;
+}
+/** A ordem fixa da prateleira: por tipo e depois por nome, para cada frasco ficar sempre no mesmo lugar. */
+export const naPrateleira = (produtos: readonly Produto[]): Produto[] => {
+  const lugar = (produto: Produto) => { const onde = TIPOS_DE_PRODUTO.findIndex(tipo => tipo.id === produto.tipo); return onde < 0 ? TIPOS_DE_PRODUTO.length : onde; };
+  return [...produtos].sort((a, b) => lugar(a) - lugar(b) || a.nome.localeCompare(b.nome));
+};
+/** Quem pede atenção primeiro: o vencido, depois o que acaba antes. Sem nenhum, o primeiro da prateleira. */
+export function quemOlharPrimeiro(produtos: readonly Produto[], hoje: string): string | undefined {
+  const vencido = produtos.find(produto => situacaoDoProduto(produto, hoje).vencido);
+  return (vencido ?? proximoAAcabar(produtos, hoje)?.produto ?? produtos[0])?.id;
+}
+
 export interface ProdutoComSituacao { produto: Produto; situacao: SituacaoDoProduto }
 /** O pote aberto que acaba primeiro (para o cartão do Santuário). */
 export const proximoAAcabar = (produtos: readonly Produto[], hoje: string): ProdutoComSituacao | null => produtos

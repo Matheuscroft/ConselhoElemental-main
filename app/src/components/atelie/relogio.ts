@@ -30,6 +30,9 @@ export const useRelogios = () => useSyncExternalStore(assinar, agoraTodos, agora
 /** Uma arte tirada leva os relógios dela. */
 export const esquecerRelogios = (arteId: string) => trocar((['sessao', 'blocos', 'croqui'] as const).reduce((mapa, tipo) => apagarRelogio(mapa, chaveDoRelogio(tipo, arteId)), agoraTodos()));
 
+/** Pausa ou retoma um relógio, de qualquer lugar do app. */
+export const alternarRelogio = (chave: string) => trocar(agoraTodos()[chave]?.desde != null ? pausarRelogio(agoraTodos(), chave, Date.now()) : ligarRelogio(agoraTodos(), chave, Date.now()));
+
 /** Um relógio do Ateliê, guardado no aparelho: fechar a janela não perde o tempo, e ele continua até ser pausado. */
 export function useRelogio(chave: string) {
   const guardado = useRelogios()[chave] as Relogio | undefined, rodando = guardado?.desde != null;

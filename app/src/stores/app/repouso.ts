@@ -8,6 +8,9 @@ import {
   AREA_SONO, BASE_DO_REPOUSO, DIAS_PARA_TRAS, SUBAREA_ROTINA_DE_SONO, bateuAMeta, chaveDoDia, dataDaChave, diasAntes, lerRepouso,
   metaEm, noiteDoDia, validarSono, type EntradaDeSono, type RegistroDeSono, type RepousoSettings,
 } from '@/lib/repouso/noites';
+import {
+  AREA_SONHOS, BASE_DO_SONHO, SUBAREA_SONHOS, ehSonho, podeAnotarSonho, tentativaDoDia, tentativaSemSonho, temSonhoNoDia, validarSonho, type EntradaDeSonho,
+} from '@/lib/repouso/sonhos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { getBirthDatePreference } from '@/lib/sanctuary/zodiac';
 import { habitMatchesDate } from '@/lib/temporal/habit-schedule';
@@ -21,6 +24,15 @@ export const findRepousoHabit = (habits: readonly Habit[]): Habit | undefined =>
 /** O ciclo está valendo: existe e não foi encerrado. */
 export const repousoNosCiclos = (habits: readonly Habit[], hoje = new Date()): Habit | undefined => {
   const habit = findRepousoHabit(habits);
+  return habit && !(habit.recurrenceConfig.until && habit.recurrenceConfig.until < dailyDateKey(hoje)) ? habit : undefined;
+};
+
+export const findSonhosHabit = (habits: readonly Habit[]): Habit | undefined =>
+  habits.find(habit => habit.sourceModule === 'modulo_sonhos' && !habit.parentId);
+
+/** O ciclo "Anotar o sonho" está valendo: existe e não foi encerrado. */
+export const sonhosNosCiclos = (habits: readonly Habit[], hoje = new Date()): Habit | undefined => {
+  const habit = findSonhosHabit(habits);
   return habit && !(habit.recurrenceConfig.until && habit.recurrenceConfig.until < dailyDateKey(hoje)) ? habit : undefined;
 };
 
@@ -45,6 +57,19 @@ export function createRepousoSlice(set: StoreSet, get: StoreGet) {
     if (bateu && !completed && recente && habitMatchesDate(habit, date)) get().completeHabit(habit.id, 0, date);
     else if (!bateu && completed) get().uncompleteHabit(habit.id, date);
   };
+
+  /** O ciclo dos sonhos acompanha o diário: um sonho com texto no dia conclui; sem ele, desfaz. A tentativa ("não lembro") não conclui. */
+  const settleSonho = (dia: string) => {
+    const habit = findSonhosHabit(get().habits);
+    if (!habit) return;
+    const date = dataDaChave(dia);
+    const tem = temSonhoNoDia(get().sleepEntries, dia);
+    const completed = isHabitCompletedOnDate(habit, date);
+    const recente = dia >= chaveDoDia(diasAntes(new Date(), DIAS_PARA_TRAS));
+    if (tem && !completed && recente && habitMatchesDate(habit, date)) get().completeHabit(habit.id, 0, date);
+    else if (!tem && completed) get().uncompleteHabit(habit.id, date);
+  };
+  const acertar = (dia: string) => { settleDay(dia); settleSonho(dia); };
 
   const garantirCiclo = (): Habit => {
     const existing = findRepousoHabit(get().habits);
@@ -77,7 +102,7 @@ export function createRepousoSlice(set: StoreSet, get: StoreGet) {
     /** Corrige um registro: o dia, o tipo e a meta daquela noite ficam; o resto muda. */
     updateSono: (id: string, entrada: EntradaDeSono): RegistroDeSono => {
       const atual = get().sleepEntries.find(item => item.id === id);
-      if (!atual) throw new Error('Registro não encontrado.');
+      if (!atual || atual.tipo === 'sonho') throw new Error('Registro não encontrado.');
       const registro = validarSono({ ...entrada, tipo: atual.tipo, dia: atual.dia }, atual.id, atual.metaMinutos);
       set(state => ({ sleepEntries: state.sleepEntries.map(item => item.id === id ? registro : item) }));
       settleDay(registro.dia);
@@ -88,16 +113,49 @@ export function createRepousoSlice(set: StoreSet, get: StoreGet) {
       const atual = get().sleepEntries.find(item => item.id === id);
       if (!atual) return;
       set(state => ({ sleepEntries: state.sleepEntries.filter(item => item.id !== id) }));
-      settleDay(atual.dia);
+      acertar(atual.dia);
     },
 
     /** Dado sensível: apaga os registros, desfaz as conclusões que dependiam deles e tira a data de nascimento da conta. */
     removeAllSono: () => {
       const dias = [...new Set(get().sleepEntries.map(item => item.dia))];
       set({ sleepEntries: [] });
-      dias.forEach(settleDay);
+      dias.forEach(acertar);
       const { metaMinutos } = settings();
       salvar(metaMinutos === undefined ? {} : { metaMinutos });
+    },
+
+    /** Anota um sonho com texto. Uma tentativa ("não lembro") do mesmo dia sai: o sonho vale mais. */
+    addSonho: (entrada: EntradaDeSonho): RegistroDeSono => {
+      if (entrada.dia > chaveDoDia(new Date())) throw new Error('Esse dia ainda não chegou.');
+      if (!podeAnotarSonho(entrada.dia)) throw new Error(`Dá para anotar até ${DIAS_PARA_TRAS} dias atrás.`);
+      const registro = validarSonho(entrada, crypto.randomUUID());
+      const tentativa = tentativaDoDia(get().sleepEntries, entrada.dia);
+      set(state => ({ sleepEntries: [...state.sleepEntries.filter(item => item.id !== tentativa?.id), registro] }));
+      settleSonho(registro.dia);
+      return registro;
+    },
+
+    /** Corrige um sonho: o dia fica; texto, etiquetas e selos mudam. Sem texto, não é mais sonho: o ciclo desfaz. */
+    updateSonho: (id: string, entrada: Omit<EntradaDeSonho, 'dia'>): RegistroDeSono => {
+      const atual = get().sleepEntries.find(item => item.id === id);
+      if (!atual || !ehSonho(atual) || !atual.sonho.lembrou) throw new Error('Sonho não encontrado.');
+      const registro = { ...validarSonho({ ...entrada, dia: atual.dia }, atual.id), inicio: atual.inicio, fim: atual.fim };
+      set(state => ({ sleepEntries: state.sleepEntries.map(item => item.id === id ? registro : item) }));
+      settleSonho(registro.dia);
+      return registro;
+    },
+
+    /** "Não lembro do sonho": marca a tentativa do dia. Não pontua; se o dia já tem sonho, nada muda. */
+    marcarNaoLembro: (dia: string): RegistroDeSono | null => {
+      if (dia > chaveDoDia(new Date())) throw new Error('Esse dia ainda não chegou.');
+      if (!podeAnotarSonho(dia)) throw new Error(`Dá para anotar até ${DIAS_PARA_TRAS} dias atrás.`);
+      if (temSonhoNoDia(get().sleepEntries, dia)) return null;
+      const existente = tentativaDoDia(get().sleepEntries, dia);
+      if (existente) return existente;
+      const registro = tentativaSemSonho(dia, crypto.randomUUID());
+      set(state => ({ sleepEntries: [...state.sleepEntries, registro] }));
+      return registro;
     },
 
     /** A meta escolhida, sempre dentro da faixa da idade; vale das próximas noites em diante. */
@@ -117,6 +175,28 @@ export function createRepousoSlice(set: StoreSet, get: StoreGet) {
       }
       settleDay(chaveDoDia(new Date()));
       return get().habits.find(item => item.id === habit.id) ?? habit;
+    },
+
+    putSonhosInCycles: (): Habit => {
+      const existing = findSonhosHabit(get().habits);
+      const habit = existing ?? get().addHabit({
+        title: 'Anotar o sonho', description: 'Guardar o sonho da noite. Os sonhos ficam no módulo Repouso.',
+        areaId: AREA_SONHOS, subareaId: SUBAREA_SONHOS, elementId: 'agua', recurrenceType: 'DAILY',
+        sourceModule: 'modulo_sonhos', effortLevel: 1, baseValue: BASE_DO_SONHO, plannedPoints: BASE_DO_SONHO, plannedTimeMinutes: 0,
+      });
+      if (habit.recurrenceConfig.until) {
+        const resto = { ...habit.recurrenceConfig };
+        delete resto.until;
+        get().updateHabit(habit.id, { recurrenceConfig: resto });
+      }
+      settleSonho(chaveDoDia(new Date()));
+      return get().habits.find(item => item.id === habit.id) ?? habit;
+    },
+
+    takeSonhosOutOfCycles: () => {
+      const habit = sonhosNosCiclos(get().habits);
+      if (!habit) return;
+      get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: dailyDateKey(diasAntes(new Date(), 1)) } });
     },
 
     /** "Tirar dos Ciclos": a agenda termina ontem; o histórico e os pontos já ganhos ficam, e as noites novas deixam de pontuar. */

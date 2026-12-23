@@ -1,13 +1,13 @@
 /**
- * Módulo Arcádia, fase 1 (ADR-025; Matheus, 20 e 22/12/2026). A fila em `arcadiaItens` e os momentos em `arcadiaRegistros`.
+ * Módulo Arcádia (ADR-025; Matheus, 20 e 22/12/2026). A fila e os tetos em `arcadiaItens`, os momentos em `arcadiaRegistros`.
  * Registrar não dá pontos. Só o ciclo opcional "Tirar um tempo pra mim" paga: 1× por semana, base 5, e só um registro daqui o
  * conclui (um rolê do Laços já conclui "Cultivar um laço"). O excesso nunca tira ponto. Sem Prana.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { lazerNaSemana } from '@/lib/arcadia/regras';
 import {
-  AREA_LAZER, LIMITES, MODULO_DA_ARCADIA, SUBAREAS_DO_LAZER, TIPOS_DA_FILA,
-  type ItemDaArcadia, type ItemDaFila, type MomentoDeLazer, type SituacaoDaFila,
+  AREA_LAZER, LIMITES, MODULO_DA_ARCADIA, SUBAREAS_DO_LAZER, TIPOS_DA_FILA, filaDe,
+  type ItemDaArcadia, type ItemDaFila, type MomentoDeLazer, type SituacaoDaFila, type TetoDoDia,
 } from '@/lib/arcadia/tipos';
 import type { Habit } from '@/types';
 import { cicloAtivo, cicloSemanal, conclusoesDaSemana } from './ciclo-semanal';
@@ -19,6 +19,7 @@ export const podeConcluirArcadia = (habit: Habit, registros: readonly MomentoDeL
   lazerNaSemana(registros, dia).length > 0 && conclusoesDaSemana(habit, dia).length === 0;
 
 export type EntradaDeMomento = Omit<MomentoDeLazer, 'id' | 'kind'> & { id?: string };
+export type EntradaDoTeto = Pick<TetoDoDia, 'subarea' | 'por' | 'limite'>;
 export type EntradaDaFila = Pick<ItemDaFila, 'titulo' | 'tipo'> & { id?: string; situacao?: SituacaoDaFila };
 
 const texto = (valor: string | undefined, limite: number) => valor?.trim().slice(0, limite) || undefined;
@@ -51,7 +52,7 @@ export function createArcadiaSlice(set: StoreSet, get: StoreGet) {
       });
       set(state => ({
         arcadiaRegistros: trocar(state.arcadiaRegistros, momento),
-        ...(situacao && momento.filaId ? { arcadiaItens: state.arcadiaItens.map(item => item.id === momento.filaId ? { ...item, situacao } : item) } : {}),
+        ...(situacao && momento.filaId ? { arcadiaItens: state.arcadiaItens.map(item => item.kind === 'fila' && item.id === momento.filaId ? { ...item, situacao } : item) } : {}),
       }));
       ciclo.acertarSemanas([momento.dia, ...(antes ? [antes.dia] : [])]);
       return momento;
@@ -68,12 +69,12 @@ export function createArcadiaSlice(set: StoreSet, get: StoreGet) {
       const titulo = texto(entrada.titulo, LIMITES.titulo);
       if (!titulo) throw new Error('Dê um nome ao que você quer ver, jogar ou visitar.');
       if (!TIPOS_DA_FILA.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo.');
-      const antes = get().arcadiaItens.find(item => item.id === entrada.id);
+      const antes = filaDe(get().arcadiaItens).find(item => item.id === entrada.id);
       const item: ItemDaFila = {
         id: entrada.id ?? crypto.randomUUID(), kind: 'fila', titulo, tipo: entrada.tipo,
         situacao: entrada.situacao ?? antes?.situacao ?? 'quero', cadastro: antes?.cadastro ?? dailyDateKey(new Date()),
       };
-      set(state => ({ arcadiaItens: trocar(state.arcadiaItens, item) }));
+      set(state => ({ arcadiaItens: trocar<ItemDaArcadia>(state.arcadiaItens, item) }));
       return item;
     },
     /** Os momentos que saíram dele continuam, só perdem a ligação. */
@@ -86,6 +87,19 @@ export function createArcadiaSlice(set: StoreSet, get: StoreGet) {
         return solto;
       }),
     })),
+    /** Um teto por subárea: guardar de novo troca o limite. */
+    guardarTeto: (entrada: EntradaDoTeto): TetoDoDia => {
+      if (!SUBAREAS_DO_LAZER.some(item => item.id === entrada.subarea)) throw new Error('Escolha para o que é o limite.');
+      const maximo = entrada.por === 'minutos' ? LIMITES.minutos : LIMITES.registros;
+      if (!Number.isInteger(entrada.limite) || entrada.limite < 1 || entrada.limite > maximo) {
+        throw new Error(entrada.por === 'minutos' ? 'O limite vai de 1 minuto a 24 horas.' : `O limite vai de 1 a ${LIMITES.registros} registros.`);
+      }
+      const id = `teto-${entrada.subarea}`, antes = get().arcadiaItens.find(item => item.id === id);
+      const teto: TetoDoDia = { id, kind: 'teto', subarea: entrada.subarea, por: entrada.por, limite: entrada.limite, cadastro: antes?.cadastro ?? dailyDateKey(new Date()) };
+      set(state => ({ arcadiaItens: trocar<ItemDaArcadia>(state.arcadiaItens, teto) }));
+      return teto;
+    },
+    apagarTeto: (id: string) => set(state => ({ arcadiaItens: state.arcadiaItens.filter(item => item.kind !== 'teto' || item.id !== id) })),
     apagarTudoDaArcadia: () => {
       const dias = get().arcadiaRegistros.map(item => item.dia);
       set({ arcadiaItens: [], arcadiaRegistros: [] });

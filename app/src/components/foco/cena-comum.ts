@@ -5,7 +5,16 @@ import type { Tinta } from '@/lib/atelie/tintas';
 /** Uma segunda cor misturada na primeira, e quanto dela. */
 export interface Veio { cor: string; parte: number }
 
-export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio; /** O instante que os ponteiros mostram na pausa, em ms, para o relógio do Ofício. */ hora?: number }
+export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio; /** O instante que os ponteiros mostram na pausa, em ms, para o relógio do Ofício. */ hora?: number;
+  /** Para o Espelho: o que aparece no vidro, o que está escrito na névoa e o dedo que limpa. */ objeto?: string; escrito?: string; toque?: { readonly current: { x: number; y: number } | null };
+  /** A névoa do vidro, quando ela não acompanha a fração (nas Rotinas, as contas contam os passos feitos). */ nevoa?: number;
+  /** Para a Prateleira: os frascos, qual está na frente e onde o dedo levou a prateleira (em frascos, com casas decimais). */ prateleira?: { frascos: readonly FrascoEmCena[]; onde: { readonly current: number } };
+  /** Para o Guarda-roupa: as peças no varão, ou os looks montados, e onde o dedo levou a fila. */ guarda?: { pecas?: readonly RoupaEmCena[]; looks?: readonly LookEmCena[]; onde: { readonly current: number } } }
+/** Uma peça no guarda-roupa vivo. `tipo` é um `TipoDeRoupa`. */
+export interface RoupaEmCena { id: string; tipo: string; cor: string; /** Meio ano sem uso. */ parada: boolean; hoje: boolean; /** Na costureira, na lavanderia ou no sapateiro. */ cuidando: boolean }
+export interface LookEmCena { id: string; hoje: boolean; pecas: readonly Pick<RoupaEmCena, 'id' | 'tipo' | 'cor'>[] }
+/** Um produto na prateleira viva. */
+export interface FrascoEmCena { id: string; tipo: string; /** De 0 (vazio) a 1 (cheio). */ nivel: number; vencido: boolean; naLista: boolean }
 export interface Palco { x: number; y: number; largura: number; altura: number }
 export interface AmpulhetaEmCena {
   /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */
