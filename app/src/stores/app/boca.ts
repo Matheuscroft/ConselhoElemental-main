@@ -3,13 +3,20 @@
  *
  * Dente é só registro e nunca paga. Escovar e passar fio pagam pela conclusão do ciclo, uma vez no dia, ao chegar à meta; tanto
  * faz marcar aqui ou nos Ciclos.
+ *
+ * Fase 2: aparelho e planos também são só registro. O que se repete por causa do aparelho é ciclo comum, sem regra nova.
  */
 import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { depoisDaIda, idDoDente, prepararDente, registroDoDente, type DadosDoDente, type FeitoNaIda } from '@/lib/enfermaria/dentes';
-import { MODULO_DA_ENFERMARIA, meioDia, somarDias } from '@/lib/enfermaria/regras';
 import {
-  CUIDADOS_DA_BOCA, META_MAXIMA, SUBAREA_BUCAL, UNIDADE_DA_BOCA, cicloDoCuidado, cuidadoDoCiclo, metaDaBoca, metaValida, refDoCuidado, vezesNoDia, type CuidadoDaBocaId,
+  aparelhosEmUso, conferirAparelho, conferirPlano, dentesDepoisDoPlano, faseDoAparelho, prepararAparelho, prepararPlano,
+} from '@/lib/enfermaria/planos';
+import { MODULO_DA_ENFERMARIA, foiNoDia, meioDia, somarDias, type CicloLido } from '@/lib/enfermaria/regras';
+import {
+  CUIDADOS_DA_BOCA, INTERVALO_MAXIMO, INTERVALO_MINIMO, META_MAXIMA, REF_DO_ALINHADOR, SUBAREA_BUCAL, TROCA_DO_ALINHADOR, UNIDADE_DA_BOCA,
+  cicloDoAlinhador, cicloDoCuidado, cuidadoDoCiclo, cuidadosPara, estaLigado, metaDaBoca, metaValida, refDoCuidado, vezesNoDia, type CuidadoDaBocaId,
 } from '@/lib/enfermaria/rotina-da-boca';
+import { aparelhosDe, planosDe, type Aparelho, type EtapaDoPlano, type Plano, type SituacaoDoPlano } from '@/lib/enfermaria/tipos';
 import type { Habit } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
@@ -28,6 +35,26 @@ export function createBocaSlice(set: StoreSet, get: StoreGet) {
     const chegou = vezesNoDia(habit, dia) >= metaDaBoca(habit, dia), feito = isHabitCompletedOnDate(habit, dia);
     if (chegou && !feito) get().completeHabit(habit.id, 0, dia);
     else if (!chegou && feito) get().uncompleteHabit(habit.id, dia);
+  };
+  /** Sem histórico, o ciclo é apagado; com histórico, a agenda termina ontem e o que já pagou fica. */
+  const encerrar = (habit: Habit) => {
+    if (!habit.completions?.length && !habit.dailyEntries?.length) get().deleteHabit(habit.id);
+    else get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: somarDias(dailyDateKey(new Date()), -1) } });
+  };
+  const exigirPlano = (id: string): Plano => {
+    const plano = planosDe(get().saudeItens).find(p => p.id === id);
+    if (!plano) throw new Error('Este plano não está mais aqui.');
+    return plano;
+  };
+  /** Sem o aparelho em uso, os cuidados que só existiam por causa dele param. O histórico fica. */
+  const pararOsDoAparelho = () => {
+    const hoje = dailyDateKey(new Date()), emUso = aparelhosEmUso(get().saudeItens).map(a => a.aparelho), cabem = cuidadosPara(emUso);
+    for (const cuidado of CUIDADOS_DA_BOCA) {
+      const habit = cicloDoCuidado(get().habits, cuidado.id);
+      if (habit && !cabem.includes(cuidado) && estaLigado(habit, hoje)) encerrar(habit);
+    }
+    const alinhador = cicloDoAlinhador(get().habits);
+    if (alinhador && !emUso.includes('alinhador') && estaLigado(alinhador, hoje)) encerrar(alinhador);
   };
   const somar = (habit: Habit, dia: Date, vezes = 1, doCiclo = false) => get().recordHabitQuantity(habit.id, dia, { quantity: vezes, target: metaDaBoca(habit, dia), ...(doCiclo ? { fromCheck: true } : {}) });
 
@@ -56,9 +83,7 @@ export function createBocaSlice(set: StoreSet, get: StoreGet) {
 
     /** Sai da rotina. Sem histórico, o ciclo é apagado; com histórico, a agenda termina ontem e o que já pagou fica. */
     desligarCuidadoDaBoca: (id: CuidadoDaBocaId): void => {
-      const habit = exigir(id);
-      if (!habit.completions?.length && !habit.dailyEntries?.length) { get().deleteHabit(habit.id); return; }
-      get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: somarDias(dailyDateKey(new Date()), -1) } });
+      encerrar(exigir(id));
     },
 
     /** Mais uma vez no dia. */
@@ -108,6 +133,60 @@ export function createBocaSlice(set: StoreSet, get: StoreGet) {
     /** "Fizeram algo nestes dentes?": entra em cada um, com o dia e a ida. Não paga: a ida já pagou no "Fui". */
     anotarFeitosDaIda: (dentes: readonly number[], feitos: readonly FeitoNaIda[], dia: string, atendimentoId: string): void => {
       if (feitos.length) for (const numero of dentes) get().guardarDente(numero, depoisDaIda(registroDoDente(get().saudeItens, numero), feitos, dia, atendimentoId));
+    },
+
+    /** Cria ou muda um plano. Só registro: não paga nem mexe no dente. */
+    guardarPlano: (plano: Plano): void => {
+      const erro = conferirPlano(plano);
+      if (erro) throw new Error(erro);
+      get().guardarItemDaEnfermaria(prepararPlano(plano, dailyDateKey(new Date())));
+    },
+    mudarSituacaoDoPlano: (id: string, situacao: SituacaoDoPlano): void => get().guardarPlano({ ...exigirPlano(id), situacao, fechadoEm: undefined }),
+    mudarEtapaDoPlano: (id: string, etapaId: string, mudanca: Partial<Pick<EtapaDoPlano, 'feita' | 'previsao' | 'atendimentoId'>>): void => {
+      const plano = exigirPlano(id);
+      get().guardarPlano({ ...plano, etapas: plano.etapas?.map(e => e.id === etapaId ? { ...e, ...mudanca } : e) });
+    },
+    /** A pessoa confirmou que terminou. Com `anotar`, o resultado entra em cada dente. Não paga. */
+    concluirPlano: (id: string, anotar: boolean): void => {
+      const plano = exigirPlano(id), hoje = dailyDateKey(new Date());
+      if (anotar) for (const { numero, dados } of dentesDepoisDoPlano(get().saudeItens, plano, hoje)) get().guardarDente(numero, dados);
+      get().guardarPlano({ ...plano, situacao: 'feito', fechadoEm: hoje });
+    },
+    /** As idas ligadas às etapas ficam: são atendimentos como os outros. */
+    apagarPlano: (id: string): void => set(state => ({ saudeItens: state.saudeItens.filter(item => item.id !== id || !planosDe([item]).length) })),
+
+    /** Aparelho é só registro. Quando nenhum do tipo está mais em uso, os cuidados dele param. */
+    guardarAparelho: (aparelho: Aparelho): void => {
+      const erro = conferirAparelho(aparelho, dailyDateKey(new Date()));
+      if (erro) throw new Error(erro);
+      const antes = aparelhosDe(get().saudeItens).find(a => a.id === aparelho.id);
+      get().guardarItemDaEnfermaria(prepararAparelho(aparelho));
+      if (antes && faseDoAparelho(antes) === 'em_uso') pararOsDoAparelho();
+    },
+    apagarAparelho: (id: string): void => {
+      set(state => ({ saudeItens: state.saudeItens.filter(item => item.id !== id || !aparelhosDe([item]).length) }));
+      pararOsDoAparelho();
+    },
+
+    /** "A cada N dias, da última vez", como ciclo comum. `proxima` só vale enquanto não houve nenhuma troca. */
+    ligarTrocaDoAlinhador: (cadaDias: number, proxima?: string): void => {
+      if (!Number.isInteger(cadaDias) || cadaDias < INTERVALO_MINIMO || cadaDias > INTERVALO_MAXIMO) throw new Error(`A troca do alinhador vai de ${INTERVALO_MINIMO} a ${INTERVALO_MAXIMO} dias.`);
+      const hoje = dailyDateKey(new Date()), existente = cicloDoAlinhador(get().habits), anchor = proxima || existente?.recurrenceConfig?.anchor || somarDias(hoje, cadaDias);
+      const recurrenceConfig = { everyDays: cadaDias, fromLast: true, anchor };
+      if (existente) get().updateHabit(existente.id, { recurrenceConfig });
+      else get().addHabit({
+        title: TROCA_DO_ALINHADOR, description: '', areaId: 'area-saude-fisica', subareaId: SUBAREA_BUCAL, elementId: 'terra', recurrenceType: 'INTERVAL', recurrenceConfig,
+        sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: REF_DO_ALINHADOR, effortLevel: 1, plannedTimeMinutes: 0, startDate: meioDia(hoje),
+      });
+    },
+    desligarTrocaDoAlinhador: (): void => { const habit = cicloDoAlinhador(get().habits); if (habit) encerrar(habit); },
+    /** Troquei, ou desfazer a de hoje. É a mesma conclusão que a caixinha dos Ciclos. */
+    trocarAlinhador: (trocou: boolean): void => {
+      const habit = cicloDoAlinhador(get().habits), hoje = dailyDateKey(new Date());
+      if (!habit) throw new Error('A troca do alinhador não está na sua rotina.');
+      const feito = foiNoDia(habit as unknown as CicloLido, hoje);
+      if (trocou && !feito) get().completeHabit(habit.id, 0, meioDia(hoje));
+      else if (!trocou && feito) get().uncompleteHabit(habit.id, meioDia(hoje));
     },
   };
 }

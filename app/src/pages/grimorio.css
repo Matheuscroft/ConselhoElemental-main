@@ -181,7 +181,7 @@
 .gr-cena .grimoire-portrait > img, .gr-cena .grimoire-portrait > .mago[data-quadro] { translate: calc(var(--par-x, 0) * 7px) calc(var(--par-y, 0) * 4px); animation: gr-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
 .gr-cena .grimoire-portrait-ring { translate: calc(var(--par-x, 0) * -4px) calc(var(--par-y, 0) * -3px); }
 .gr-cena .grimoire-portrait-ring::before { animation: gr-girar calc(var(--ds-duration-conjure) * 40) linear infinite; }
-.gr-cena @keyframes gr-respirar { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.012); } }
+@keyframes gr-respirar { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.012); } }
 @keyframes gr-girar { to { transform: rotate(360deg); } }
 
 /* ---------- The meters: a thicker thread, a gradient and a glint that keeps passing ---------- */

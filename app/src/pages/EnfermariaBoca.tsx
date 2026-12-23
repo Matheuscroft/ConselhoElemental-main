@@ -4,6 +4,7 @@ import { MapaDosDentes } from '@/components/enfermaria/Dentes';
 import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/components/enfermaria/Entrada';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
+import { SecaoDoAparelho, SecaoDosPlanos } from '@/components/enfermaria/Planos';
 import { RotinaDaBoca } from '@/components/enfermaria/RotinaDaBoca';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
 import { AppLayout } from '@/components/layout';
@@ -43,6 +44,8 @@ function Conteudo() {
       <Secao titulo="Em aberto" acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema', local: { parte: 'boca-dentes' }, especialidade: 'odontologia' })} vazio={!problemas.length && 'Nada em aberto na boca. Cárie, sensibilidade, gengiva: anote quando aparecer.'}>
         <ul className="enf-lista">{problemas.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
       </Secao>
+      <SecaoDosPlanos />
+      <SecaoDoAparelho />
       <Dentista />
       <button type="button" className="ds-elo enf-rodape" onClick={() => abrir({ tipo: 'privacidade' })}>Privacidade e dados</button>
     </div>}

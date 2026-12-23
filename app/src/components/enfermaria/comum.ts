@@ -16,7 +16,11 @@ export type PedidoDeJanela =
   | { tipo: 'dente'; numero: number }
   | { tipo: 'dente-editar'; numero: number }
   | { tipo: 'rotina-da-boca' }
-  | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string; dentes?: number[] }
+  | { tipo: 'aparelho'; id?: string }
+  | { tipo: 'plano'; id: string }
+  | { tipo: 'plano-editar'; id?: string; dentes?: number[] }
+  | { tipo: 'plano-fim'; id: string }
+  | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string; dentes?: number[]; /** A etapa do plano que esta ida cumpre. */ etapa?: { planoId: string; etapaId: string }; /** Já abre repetindo uma vez por mês (manutenção do aparelho). */ todoMes?: boolean }
   | { tipo: 'profissional'; id?: string }
   | { tipo: 'nota'; problemaId: string; id?: string }
   | { tipo: 'remarcar'; id: string }
