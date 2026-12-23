@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
+import { createAccountDatabase } from '../backup/load-account-db.mjs';
 
 const out = await build({ stdin: { contents: `export * from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent', alias: { '@': `${process.cwd()}/src` } });
 const mod = { exports: {} };
@@ -85,4 +86,13 @@ test('planejamento: o de um encargo feito fica e conta no teto; o de um nunca fe
     s().completeTask(feito.id, 5);
     s().deleteTask(feito.id);
   }
+});
+
+test('o banco aceita o evento guardado e continua recusando tipo desconhecido', async () => {
+  const db = await createAccountDatabase();
+  try {
+    const { rows } = await db.query("select pg_get_constraintdef(oid) as regra from pg_constraint where conrelid = 'progress_sync.events'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%day_close%'");
+    assert.equal(rows.length, 1, 'uma só regra de tipos');
+    assert.match(rows[0].regra, /'kept_points'/);
+  } finally { await db.close(); }
 });
