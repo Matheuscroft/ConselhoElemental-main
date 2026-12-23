@@ -534,6 +534,26 @@ export interface AppState {
   acertarBestiario: () => void;
   rotinaDosBichosPaga: (date: Date) => boolean;
   apagarTudoDoBestiario: () => void;
+  // Altar (ADR-031).
+  altarItens: import('@/lib/altar/tipos').ItemDoAltar[];
+  altarRegistros: import('@/lib/altar/tipos').RegistroDoAltar[];
+  alternarCaminho: (catalogo: string) => void;
+  addCaminho: (entrada: import('./altar').EntradaDeCaminho) => import('@/lib/altar/tipos').Caminho;
+  updateCaminho: (id: string, entrada: import('./altar').EntradaDeCaminho) => void;
+  removerCaminho: (id: string) => void;
+  observarRoda: (entrada: { observa: readonly import('@/lib/altar/tipos').Observancia[]; hemisferio: 'north' | 'south' }) => void;
+  registrarFesta: (chave: string) => import('@/lib/altar/tipos').Feito;
+  addRitual: (entrada: import('./altar').EntradaDeRitual) => import('@/lib/altar/tipos').Ritual;
+  updateRitual: (id: string, entrada: import('./altar').EntradaDeRitual) => void;
+  guardarRitual: (id: string, guardado: boolean) => void;
+  removerRitual: (id: string) => void;
+  registrarRitual: (id: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
+  registrarPratica: (praticaId: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
+  updateFeito: (id: string, detalhe: Omit<import('./altar').DetalheDoFeito, 'dia'> & { retorno?: string }) => void;
+  addPalpite: (frase: string) => import('@/lib/altar/tipos').Palpite;
+  conferirPalpite: (id: string, resposta: import('@/lib/altar/tipos').Resposta | null) => void;
+  removerDoDiarioDoAltar: (id: string) => void;
+  apagarTudoDoAltar: () => void;
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];
   jardimRegistros: import('@/lib/jardim/tipos').RegistroDoJardim[];

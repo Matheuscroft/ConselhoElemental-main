@@ -1,0 +1,56 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowLeft, Check } from 'lucide-react';
+import { toast } from 'sonner';
+import { formatTime } from '@/constants';
+import { tentar } from '@/components/liceu/comum';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { LIMITES, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
+import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
+import { useAppStore } from '@/stores/appStore';
+import { EscolhaDoSentir } from './comum';
+
+/** O tempo de um passo, pelo relógio do aparelho. É só companhia: a pessoa segue quando quiser. O ritmo do ar é o suave dos Chakras. */
+function Tempo({ passo }: { passo: Passo }) {
+  const [desde, setDesde] = useState<number | null>(null), [agora, setAgora] = useState(0), total = (passo.minutos ?? 0) * 60;
+  const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, respirar = passo.tipo === 'respiracao';
+  useEffect(() => { if (!correndo) return; const bater = window.setInterval(() => setAgora(Date.now()), 250); return () => window.clearInterval(bater); }, [correndo]);
+  const ritmo = RITMOS[0], ar = faseDaRespiracao(ritmo, segundos);
+  if (!total) return null;
+  return <div className="altar-tempo">
+    {respirar && <i className="altar-sopro" data-fase={correndo ? ar.fase : 'parada'} style={{ '--altar-passo': `${ritmo.inspirar}s` } as CSSProperties} aria-hidden="true" />}
+    {respirar && correndo && <p aria-live="polite">{ar.fase === 'inspirar' ? 'Inspire' : 'Solte'}</p>}
+    {fim ? <p role="status">O tempo passou. Siga quando quiser.</p>
+      : correndo ? <p className="altar-relogio" role="timer">{formatTime(Math.ceil(total - segundos))}</p>
+        : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const inicio = Date.now(); setAgora(inicio); setDesde(inicio); }}>Contar {passo.minutos} min</button>}
+  </div>;
+}
+
+/** O ritual em tela cheia, um passo por vez. Todo passo pode ser pulado; no fim, a pessoa anota se quiser. */
+export function FazerRitual({ ritual, aoFechar }: { ritual: Ritual; aoFechar: () => void }) {
+  const [i, setI] = useState(0), [nota, setNota] = useState(''), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), guia = useRef<HTMLParagraphElement>(null);
+  const passo: Passo | undefined = ritual.passos[i], total = ritual.passos.length;
+  useEffect(() => { guia.current?.focus({ preventScroll: true }); }, [i]);
+  const concluir = () => { const falha = tentar(() => useAppStore.getState().registrarRitual(ritual.id, { nota, sentir })); setErro(falha); if (!falha) { toast('Anotado no diário.'); aoFechar(); } };
+  return <Dialog open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
+    <DialogContent className="elemental-system liceu liceu-janela modulo-altar ds-folha altar-janela" data-element={passo?.elemento ?? 'agua'}>
+      <DialogHeader><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}${ritual.intencao ? ` · ${ritual.intencao}` : ''}` : 'Fim do ritual'}</DialogDescription></DialogHeader>
+      <div className="altar-andamento" aria-hidden="true">{ritual.passos.map((outro, n) => <i key={outro.id} data-feito={n < i ? '' : undefined} data-agora={n === i ? '' : undefined} />)}</div>
+      {passo ? <div className="altar-cena" key={passo.id}>
+        <small>{nomeDoPasso(passo.tipo)}</small>
+        <p ref={guia} tabIndex={-1} className="altar-guia">{passo.texto}</p>
+        {passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
+        <Tempo passo={passo} />
+      </div> : <div className="altar-cena">
+        <p ref={guia} tabIndex={-1} className="altar-guia">Fique um instante antes de seguir.</p>
+        <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} maxLength={LIMITES.nota} value={nota} onChange={e => setNota(e.target.value)} /></label>
+        <EscolhaDoSentir valor={sentir} aoMudar={setSentir} />
+        {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      </div>}
+      <div className="altar-pe">
+        {i > 0 ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setI(i - 1)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Sair</button>}
+        {passo ? <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setI(i + 1)}>{i === total - 1 ? 'Encerrar' : 'Seguir'}</button>
+          : <button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}><Check size={16} aria-hidden="true" />Anotar no diário</button>}
+      </div>
+    </DialogContent>
+  </Dialog>;
+}
