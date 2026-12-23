@@ -15,12 +15,12 @@ export function PorNaLista({ origem, nome, className = 'ds-elo', tipo }: { orige
   return <button type="button" className={className} data-tipo={tipo} aria-label={`Pôr na lista: ${nome}`} onClick={() => useAppStore.getState().pedirNaLista(origem)}><ListPlus size={16} aria-hidden="true" />Pôr na lista</button>;
 }
 
-/** Na Morada não há estoque: a pessoa escreve a peça do bem ou o produto que acabou. */
-export function EscreverNaLista({ bemId, rotulo, exemplo }: { bemId?: string; rotulo: string; exemplo: string }) {
+/** Na Morada e no Jardim não há estoque: a pessoa escreve a peça do bem ou o que acabou. */
+export function EscreverNaLista({ origem, rotulo, exemplo }: { origem: OrigemDoItem; rotulo: string; exemplo: string }) {
   const [aberto, setAberto] = useState(false), [texto, setTexto] = useState(''), [aviso, setAviso] = useState<{ texto: string; erro?: boolean } | null>(null);
   const enviar = () => {
     let jaEstava = false;
-    const falha = tentar(() => { ({ jaEstava } = useAppStore.getState().pedirNaLista({ modulo: 'morada', ...(bemId ? { id: bemId } : {}) }, texto)); });
+    const falha = tentar(() => { ({ jaEstava } = useAppStore.getState().pedirNaLista(origem, texto)); });
     setAviso(falha ? { texto: falha, erro: true } : { texto: `${texto.trim()} ${jaEstava ? 'já estava na' : 'foi para a'} lista de mercado.` });
     if (!falha) setTexto('');
   };

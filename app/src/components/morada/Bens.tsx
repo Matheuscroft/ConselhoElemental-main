@@ -61,7 +61,7 @@ function CartaoDoBem({ bem, garagem, pedaladas, aoEditar }: { bem: Bem; garagem:
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setLendo(true)}><Gauge size={16} aria-hidden="true" />Anotar {bem.unidade}</button></p>}
     {cuidados.length ? <ul className="liceu-lista liceu-fios">{cuidados.map(cuidado => <li key={cuidado.id}><LinhaDoCuidado cuidado={cuidado} bem={bem} contexto={contexto} /></li>)}</ul> : <p className="liceu-nota">Sem cuidados ainda.</p>}
     <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Cuidado</button>
-      <EscreverNaLista bemId={bem.id} rotulo="Pôr peça na lista" exemplo="Refil, lâmpada, óleo…" /></div>
+      <EscreverNaLista origem={{ modulo: 'morada', id: bem.id }} rotulo="Pôr peça na lista" exemplo="Refil, lâmpada, óleo…" /></div>
     <FichaDoBem bem={bem} />
     {garagem && <DocumentosDoBem bem={bem} />}
     {garagem && <CustoDoBem bem={bem} pedaladas={pedaladas} />}

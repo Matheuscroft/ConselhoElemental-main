@@ -1,5 +1,5 @@
 /**
- * A câmera das fotos para comparar (Espelho e Boca): uma moldura, a foto anterior por cima, bem clara, e a escolha de uma foto do
+ * A câmera das fotos para comparar (Espelho, Boca e Jardim): uma moldura, a foto anterior por cima, bem clara, e a escolha de uma foto do
  * aparelho. Não sabe onde a foto é guardada: quem usa recebe a imagem pronta em `aoGuardar`.
  */
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
@@ -18,13 +18,13 @@ interface Tirada { blob: Blob; url: string; doAparelho: boolean }
 const SETAS: Record<string, readonly [number, number]> = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] };
 const LADO_DO_ENCAIXE = 1600;
 
-/** `ajustar`: depois da foto, dá para aproximar, arrastar e dizer o dia de uma foto antiga. */
-export function Camera({ quadro, moldura, anterior, ajustar, aoGuardar }: {
-  quadro: { largura: number; altura: number }; moldura: Moldura; anterior?: ReactNode; ajustar?: boolean; aoGuardar: (foto: Blob, dia: string) => Promise<void>;
+/** `ajustar`: depois da foto, dá para aproximar, arrastar e dizer o dia de uma foto antiga. `deTras`: começa pela câmera de trás. */
+export function Camera({ quadro, moldura, anterior, ajustar, deTras, aoGuardar }: {
+  quadro: { largura: number; altura: number }; moldura: Moldura; anterior?: ReactNode; ajustar?: boolean; deTras?: boolean; aoGuardar: (foto: Blob, dia: string) => Promise<void>;
 }) {
   const proporcao = quadro.largura / quadro.altura, hoje = dailyDateKey(new Date());
   const video = useRef<HTMLVideoElement>(null), foto = useRef<HTMLImageElement>(null), viva = useRef(true), dedo = useRef<{ x: number; y: number } | null>(null);
-  const [frente, setFrente] = useState(true), [sombra, setSombra] = useState(true);
+  const [frente, setFrente] = useState(!deTras), [sombra, setSombra] = useState(true);
   const [pronta, setPronta] = useState(false), [falhaDaCamera, setFalhaDaCamera] = useState('');
   const semCamera = !navigator.mediaDevices?.getUserMedia ? 'Este navegador não abre a câmera aqui. Escolha uma foto do aparelho.' : falhaDaCamera;
   // A câmera fecha ao fotografar e ao virar; o botão volta a esperar a imagem.

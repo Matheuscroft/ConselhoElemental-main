@@ -315,7 +315,7 @@ test('a "última vez" informada acerta o relógio e a primeira data sem pagar na
 
 test('arquivar o bem tira os cuidados dos Ciclos e guarda o histórico; tirar o bem apaga o detalhe mas não os pontos', () => {
   const { s } = casa();
-  const bem = s().addBem({ nome: 'Planta', tipo: 'planta', cuidados: [{ titulo: 'Adubar', cadaDias: 60 }] });
+  const bem = s().addBem({ nome: 'Filtro', tipo: 'filtro', cuidados: [{ titulo: 'Trocar o refil', cadaDias: 60 }] });
   const cuidado = s().moradaItens.find(item => item.kind === 'cuidado');
   s().fazerCuidado(cuidado.id, { dia: '2026-02-01', quem: 'eu' });
   const pago = total(s);

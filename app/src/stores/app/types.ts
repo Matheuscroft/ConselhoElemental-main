@@ -504,6 +504,30 @@ export interface AppState {
   removerTodasAsFotosDeProgresso: () => string[];
   apagarTudoDoEspelho: () => void;
   marcarVisitaUnica: (entrada: import('./espelho').EntradaDeVisita) => void;
+  // Jardim (ADR-029).
+  jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];
+  jardimRegistros: import('@/lib/jardim/tipos').RegistroDoJardim[];
+  addPlanta: (entrada: import('./jardim').EntradaDePlanta) => import('@/lib/jardim/tipos').Planta;
+  updatePlanta: (id: string, entrada: import('./jardim').EntradaDePlanta) => void;
+  guardarPlanta: (id: string, guardada: boolean) => void;
+  removerPlanta: (id: string) => string[];
+  regarPlantas: (ids: readonly string[], dia?: string) => number;
+  regarTodas: () => number;
+  plantaUmida: (id: string, dias?: number) => void;
+  desfazerRega: (id: string, dia?: string) => void;
+  addCuidadoDaPlanta: (plantaId: string, entrada: import('./jardim').EntradaDeCuidadoDaPlanta) => import('@/lib/jardim/tipos').CuidadoDaPlanta;
+  updateCuidadoDaPlanta: (id: string, entrada: Omit<import('./jardim').EntradaDeCuidadoDaPlanta, 'tipo'>) => void;
+  removerCuidadoDaPlanta: (id: string) => void;
+  fazerCuidadoDaPlanta: (id: string, nota?: string, dia?: string) => number;
+  desfazerCuidadoDaPlanta: (registroId: string) => void;
+  acertarJardim: () => void;
+  conferirCicloDoJardim: (date: Date) => number;
+  anotarNoDiario: (plantaId: string, entrada: import('./jardim').EntradaDoDiario) => import('@/lib/jardim/tipos').RegistroDeDiario;
+  updateDiario: (id: string, entrada: Omit<import('./jardim').EntradaDoDiario, 'foto'>) => void;
+  removerDoDiario: (id: string) => string[];
+  guardarColheita: (id: string, entrada: import('@/lib/alimentacao/em-casa').EntradaEmCasa) => void;
+  trazerPlantasDaMorada: () => void;
+  apagarTudoDoJardim: () => string[];
   // Listas (ADR-028).
   listasItens: import('@/lib/listas/tipos').RegistroDasListas[];
   criarListaPessoal: (entrada: { titulo: string; tipo: import('@/lib/listas/tipos').TipoDeLista }) => import('@/lib/listas/tipos').Lista;

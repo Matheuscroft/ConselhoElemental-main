@@ -12,6 +12,7 @@ import { JanelaValorEDia } from '@/components/cofre/Janelas';
 import { MODULO_DO_COFRE, REVISAO, periodoDoCiclo } from '@/lib/cofre/ciclos';
 import { ocorrencias } from '@/lib/cofre/datas';
 import type { ItemDoCofre } from '@/lib/cofre/tipos';
+import { MODULO_DO_JARDIM } from '@/lib/jardim/tipos';
 import { toast } from 'sonner';
 import { completionDay } from '@/lib/cycles/completion-day';
 import './lista-do-periodo.css';
@@ -45,16 +46,21 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
       meta: `${habit.sourceModule === MODULO_DO_COFRE ? 'Cofre' : habit.sourceModule === 'modulo_lacos' ? 'Laços' : habit.sourceModule === 'modulo_arcadia' ? 'Arcádia' : 'Ciclo'} · ${status.times > 1 ? `${status.times}× · ` : ''}${windowLabel(habit.recurrenceConfig)}${conta}${status.doneOn ? ` · feito em ${curto(status.doneOn)}` : atual ? ` · ${ESTADO[status.state]}` : ''}` });
   }
   if (range.scope === 'week') for (const habit of habits) {
-    if (!isAfterHabit(habit) || habit.sourceModule) continue;
-    const after = afterHabitStatus(habit, today);
+    const doJardim = habit.sourceModule === MODULO_DO_JARDIM;
+    if (!isAfterHabit(habit) || habit.sourceModule && !doJardim) continue;
+    let after = afterHabitStatus(habit, today);
     if (!after) continue;
+    // Jardim (ADR-029): regar uma parte já conclui o dia, mas a linha fica enquanto faltar planta; `anchor` é o dia da primeira.
+    const primeira = doJardim && habit.recurrenceConfig.anchor;
+    if (primeira) after = { ...after, due: primeira, state: today < primeira ? 'antes' : today === primeira ? 'vence-hoje' : 'atrasado' };
     const feitoEm = (habit.completions ?? []).map(item => item.dateKey ?? toKey(item.completionDate)).filter((key): key is string => !!key && key >= range.start && key <= range.end && key <= today).sort().at(-1) ?? null;
     // This week: pending when due by Sunday; done when done this week and the next one is later. Another week: what falls in it.
     const pendente = atual ? after.due <= range.end : range.start > today && after.due >= range.start && after.due <= range.end;
     const feito = !!feitoEm && after.due > range.end;
     if (!pendente && !feito) continue;
     const quando = feito ? `feito em ${curto(feitoEm!)} · próxima ${curto(after.due)}` : !atual || after.state === 'antes' ? `vence ${curto(after.due)}` : after.state === 'vence-hoje' ? 'vence hoje' : `desde ${curto(after.due)}, sem custo`;
-    out.push({ tipo: 'after', id: habit.id, titulo: habit.title, feito, habit, after, feitoEm, meta: `Ciclo · a cada ${after.every} dias, da última vez · ${quando}` });
+    out.push({ tipo: 'after', id: habit.id, titulo: habit.title, feito, habit, after, feitoEm,
+      meta: doJardim ? `Jardim · ${!feito && atual && after.state !== 'antes' ? 'há plantas para cuidar hoje' : quando}` : `Ciclo · a cada ${after.every} dias, da última vez · ${quando}` });
   }
   return out.sort((a, b) => Number(a.feito) - Number(b.feito) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }
@@ -89,6 +95,8 @@ export function ListaDoPeriodo({ range, hoje = new Date(), compacta = false, soP
       if (linha.feito) uncompleteTask(linha.id); else completeTask(linha.id);
       return;
     }
+    // Regar é dizer qual planta: a linha leva ao Jardim, que é quem conclui e quem desfaz.
+    if (linha.tipo === 'after' && linha.habit.sourceModule === MODULO_DO_JARDIM) { navigate('/jardim'); return; }
     if (linha.tipo === 'after') {
       // Today's check is undone; a done line undoes its day this week; otherwise it is done today.
       if (linha.feitoEm && (linha.feitoEm === today || linha.feito)) uncompleteHabit(linha.id, dateOf(linha.feitoEm));
@@ -158,7 +166,7 @@ export function VistaDoPeriodo({ range, today, linhas, compacta = false, soPende
     {mostradas.length ? <ul>{mostradas.map((linha, index) => <li key={`${linha.tipo}:${linha.id}`} data-feito={linha.feito || undefined} style={{ '--i': Math.min(index, 8) } as CSSProperties}>
       <button type="button" className="lista-periodo-check" aria-pressed={linha.feito} disabled={!atual}
         data-parcial={!linha.feito && linha.tipo === 'habit' && linha.status.days.length > 0 || undefined}
-        aria-label={`${linha.tipo === 'habit' && linha.status.days.includes(today) ? 'Desmarcar hoje em' : linha.feito ? 'Desmarcar' : linha.tipo === 'habit' && linha.status.times > 1 ? 'Marcar hoje em' : 'Concluir'} ${linha.titulo}`} onClick={() => onAlternar(linha)}>
+        aria-label={linha.tipo === 'after' && linha.habit.sourceModule === MODULO_DO_JARDIM ? `Abrir o Jardim: ${linha.titulo}` : `${linha.tipo === 'habit' && linha.status.days.includes(today) ? 'Desmarcar hoje em' : linha.feito ? 'Desmarcar' : linha.tipo === 'habit' && linha.status.times > 1 ? 'Marcar hoje em' : 'Concluir'} ${linha.titulo}`} onClick={() => onAlternar(linha)}>
         {linha.feito ? <Check size={16} aria-hidden="true" /> : linha.tipo === 'habit' && linha.status.days.length > 0 && <span aria-hidden="true">{linha.status.days.length}</span>}
       </button>
       <span><strong>{linha.titulo}</strong><small>{linha.meta}</small></span>

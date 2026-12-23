@@ -66,7 +66,7 @@ export function Faxina({ aberta, aAbrir, aoFechar }: { aberta?: string; aAbrir?:
       <Timer size={22} aria-hidden="true" /><span><strong>Tenho {MINUTOS_DA_RAPIDA} minutos</strong><small>{sugestao.length ? `${sugestao.length === 1 ? 'O item mais atrasado' : `Os ${sugestao.length} itens mais atrasados`} da casa, num cronômetro só` : 'Nada atrasado na casa agora'}</small></span>
     </button>}
 
-    <EscreverNaLista rotulo="Acabou algo da limpeza?" exemplo="Detergente, esponja…" />
+    <EscreverNaLista origem={{ modulo: 'morada' }} rotulo="Acabou algo da limpeza?" exemplo="Detergente, esponja…" />
 
     {(janela && ativa || resumo) && <EmCurso ativa={ativa} resumo={resumo} listas={listas} aoMudar={alterar} aoGuardar={() => { setJanela(false); setResumo(null); aoFechar?.(); }}
       aoEncerrar={fim => { alterar(null); setResumo(fim); setTocado(fim.listas[0].id); }}
