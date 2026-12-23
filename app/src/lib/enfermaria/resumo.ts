@@ -9,6 +9,7 @@ import { dailyDateKey } from '../cycles/daily-tracking';
 import { especialidade, nomeDaEstrutura, nomeDoLocal } from './corpo';
 import { resumoDoCorpo } from './corpo-de-cada-um';
 import { dentesPorExtenso, resumoDaBoca } from './dentes';
+import { resumoDosPlanos } from './planos';
 import { cicloDoAtendimento, meioDia, situacaoDe, somarDias, tituloDoAtendimento, validadeDaReceita, type EstadoDaEnfermaria } from './regras';
 import { atendimentosDe, nomeDaSituacao, notasDe, problemasDe, profissionaisDe, receitasDe, type Atendimento } from './tipos';
 
@@ -94,7 +95,7 @@ export function resumoParaMedico(estado: EstadoDaEnfermaria, hoje: string, opcoe
   }));
 
   if (opcoes.corpo) secao('CORPO', resumoDoCorpo(estado.itens).map(l => `- ${l.texto}${l.desde ? ` (${mes(l.desde)})` : ''}`));
-  if (opcoes.corpo) secao('BOCA', resumoDaBoca(estado.itens));
+  if (opcoes.corpo) secao('BOCA', [...resumoDaBoca(estado.itens), ...resumoDosPlanos(estado)]);
 
   const nomesDos = (ids: readonly string[]) => ids.map(id => problemasDe(estado.itens).find(p => p.id === id)?.nome).filter(Boolean).join(', ');
   const atendimentos = atendimentosDe(estado.registros);

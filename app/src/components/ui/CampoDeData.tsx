@@ -69,7 +69,7 @@ export function CampoDeData({ rotulo, value, defaultValue, onChange, name, id, m
     <button id={id} type="button" className="seletor-ficha data-ficha" disabled={disabled} aria-haspopup="dialog" data-vazio={atual ? undefined : ''}
       aria-invalid={invalido || undefined} aria-describedby={descritoPor}
       aria-label={`${rotulo}: ${atual ? dataCurta(atual) : 'sem data'}`} onClick={() => { setMes(inicial()); setVista('dias'); setAberto(true); }}>
-      <CalendarDays size={18} aria-hidden="true" /><span>{atual ? <><span className="data-longa">{dataCurta(atual)}</span><span className="data-numerica">{atual.slice(8)}/{atual.slice(5, 7)}/{atual.slice(2, 4)}</span></> : vazio}</span><ChevronDown size={18} aria-hidden="true" />
+      <CalendarDays size={18} aria-hidden="true" /><span>{atual ? <><span className="data-longa">{dataCurta(atual).slice(0, -5)}<i> {atual.slice(0, 4)}</i></span><span className="data-numerica">{atual.slice(8)}/{atual.slice(5, 7)}/{atual.slice(2, 4)}</span></> : vazio}</span><ChevronDown size={18} aria-hidden="true" />
     </button>
     {name && <input type="hidden" name={name} value={atual} />}
     <Sheet open={aberto} onOpenChange={setAberto}>

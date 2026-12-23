@@ -2,9 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { chaveDoLocal, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { nomeDoDente } from '@/lib/enfermaria/dentes';
+import { nomeDoPlano } from '@/lib/enfermaria/planos';
+import { planosDe } from '@/lib/enfermaria/tipos';
+import { useAppStore } from '@/stores/appStore';
 import { AbrirJanela, type PedidoDeJanela } from './comum';
 import { FormDoCorpo } from './CorpoDeCadaUm';
 import { FolhaDoDente, FormDoDente } from './Dentes';
+import { FolhaDoPlano, FormDoAparelho, FormDoPlano, JanelaDoFim } from './Planos';
 import { FormDaRotina } from './RotinaDaBoca';
 import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
@@ -17,6 +21,10 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'corpo': return `Seu corpo: ${nomeDoLocal(pedido.local).toLowerCase()}`;
     case 'dente': case 'dente-editar': return nomeDoDente(pedido.numero);
     case 'rotina-da-boca': return 'Sua rotina da boca';
+    case 'aparelho': return pedido.id ? 'Seu aparelho' : 'Anotar aparelho';
+    case 'plano': { const plano = planosDe(useAppStore.getState().saudeItens).find(p => p.id === pedido.id); return plano ? nomeDoPlano(plano) : 'Plano'; }
+    case 'plano-editar': return pedido.id ? 'Mudar o plano' : 'Novo plano';
+    case 'plano-fim': return 'Terminou?';
     case 'problema': return pedido.id ? 'Editar problema' : 'Novo problema';
     case 'atendimento': return pedido.id ? 'Atendimento' : pedido.tipoDeAtendimento === 'retorno' ? 'Retorno' : 'Marcar atendimento';
     case 'profissional': return pedido.id ? 'Editar profissional' : 'Novo profissional';
@@ -38,6 +46,10 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'dente': return <FolhaDoDente numero={pedido.numero} />;
     case 'dente-editar': return <FormDoDente numero={pedido.numero} aoSalvar={fechar} />;
     case 'rotina-da-boca': return <FormDaRotina aoSalvar={fechar} />;
+    case 'aparelho': return <FormDoAparelho id={pedido.id} aoSalvar={fechar} />;
+    case 'plano': return <FolhaDoPlano id={pedido.id} />;
+    case 'plano-editar': return <FormDoPlano id={pedido.id} dentes={pedido.dentes} />;
+    case 'plano-fim': return <JanelaDoFim id={pedido.id} aoSair={fechar} />;
     case 'problema': return <FormDeProblema pedido={pedido} aoSalvar={fechar} />;
     case 'atendimento': return <FormDeAtendimento pedido={pedido} aoSalvar={fechar} />;
     case 'profissional': return <FormDeProfissional id={pedido.id} aoSalvar={fechar} />;

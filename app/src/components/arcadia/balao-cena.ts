@@ -5,7 +5,7 @@
  * O retrato do que está sendo feito (`objeto`) vai nos três medalhões do pano. O céu segue a hora do aparelho (`hora`).
  */
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, RepeatWrapping,
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points,
   SRGBColorSpace, Scene, ShaderMaterial, SphereGeometry, TextureLoader, WebGLRenderer, type IUniform, type Object3D, type Texture,
 } from 'three';
 import { Bancada, aro, bola, criarMateriais, criarReflexo, fio, haste, por, soltar, sorte, torno, tornoMacio, type P2 } from '@/components/reliquias/oficina';
@@ -13,6 +13,8 @@ import { FAISCA_V, PONTO_F, sorteados, suave, type AmpulhetaEmCena } from '@/com
 import { ceuDaHora, seloDoLugar, type LugarDaIlha } from '@/lib/arcadia/lugares';
 import type { ElementId } from '@/types';
 import { CEU_V, NUVEM } from './ceu';
+import { criarGato } from './gato';
+import { criarVime } from './vime';
 import { Monte, VOLTA, chao, coluna, folhagem, naAgua, pintada, rochedo, terreno, type Tufo } from './ilha-pecas';
 
 /** Quanto da cena cabe no palco e para onde a câmera olha. */
@@ -134,9 +136,7 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
   for (let i = 0; i < 3; i++) { const a = i / 3 * VOLTA + .5; ourives.por('ouro', fio([[Math.cos(a) * .05, -1.6, Math.sin(a) * .05], [Math.cos(a) * .15, -1.64, Math.sin(a) * .15], [Math.cos(a) * .25, -1.68, Math.sin(a) * .25]], .008, 12, false, 6)); }
   for (let i = 0; i < 9; i++) { const a = i * 2 / GOMOS * VOLTA, c = Math.cos(a), s = Math.sin(a); cordas.por(pintada(fio([[c * .74, -.52, s * .74], [c * .52, -1.05, s * .52], [c * .25, -1.68, s * .25]], .0055, 14, false, 5), CORDA, .1)); }
   for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * VOLTA, c = Math.cos(a), s = Math.sin(a); cordas.por(pintada(fio([[c * .25, -1.68, s * .25], [c * .27, -1.85, s * .27], [c * .285, -2.02, s * .285]], .008, 8, false, 6), CORDA, .1)); }
-  const trama = document.createElement('canvas'); trama.width = trama.height = 64; const t2 = trama.getContext('2d');
-  if (t2) { t2.fillStyle = '#4a2c12'; t2.fillRect(0, 0, 64, 64); for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) { const g = (i + k) % 2 ? t2.createLinearGradient(i * 32, 0, i * 32 + 32, 0) : t2.createLinearGradient(0, k * 32, 0, k * 32 + 32); g.addColorStop(0, '#7a4d22'); g.addColorStop(.5, '#e0ab64'); g.addColorStop(1, '#7a4d22'); t2.fillStyle = g; if ((i + k) % 2) t2.fillRect(i * 32 + 4, k * 32, 24, 32); else t2.fillRect(i * 32, k * 32 + 4, 32, 24); } }
-  const vime = new CanvasTexture(trama); vime.colorSpace = SRGBColorSpace; vime.wrapS = vime.wrapT = RepeatWrapping; vime.repeat.set(26, 6); vime.anisotropy = 4; const palha = new MeshStandardMaterial({ map: vime, bumpMap: vime, bumpScale: 2.4, roughness: .82, side: DoubleSide }); usados.push(vime, palha);
+  const palha = criarVime(26, 6, usados);
   malha(tornoMacio([[.225, -2.36], [.262, -2.3], [.27, -2.18], [.285, -2.02]], 56, 14), palha, corpo); malha(new CylinderGeometry(.22, .22, .02, 40).translate(0, -2.35, 0), palha, corpo);
   ourives.por('couro', aro(.29, .026, 56), { giro: DEITA, em: [0, -2.02, 0] }).por('ouro', aro(.274, .01, 56), { giro: DEITA, em: [0, -2.1, 0] }).por('ouro', aro(.23, .014, 56), { giro: DEITA, em: [0, -2.35, 0] });
   // Sacos de areia, uma luneta e as bandeirinhas.
@@ -149,14 +149,7 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
   const vela = new MeshStandardMaterial({ color: '#ffdf9e', emissive: '#ff9a3c', emissiveIntensity: 1.6 }); usados.push(vela); const lume = malha(bola(.034), vela, corpo); lume.position.set(-.3, -1.93, .16); const gaiola = new Bancada().por('ouro', aro(.04, .006, 24), { em: [-.3, -1.93, .16] }).por('ouro', aro(.04, .006, 24), { giro: [0, Math.PI / 2, 0], em: [-.3, -1.93, .16] }).por('ouro', fio([[-.3, -1.89, .16], [-.29, -1.82, .15], [-.24, -1.86, .12]], .006, 10, false, 6)); metais(gaiola, corpo);
 
   // ---------- O gato da ilha, que veio junto: olha em volta, pisca e, na pausa, cochila na borda ----------
-  const PELO = '#e39a4c', CLARO = '#f7ead2', carona = new Group(), cabeca = new Group(), olhos = new Group(), patas = new Monte(), cara = new Monte();
-  cara.por(pintada(new SphereGeometry(.082, 26, 20), PELO, .1), { escala: [1.1, .94, .96] }).por(pintada(new SphereGeometry(.036, 16, 12), CLARO, .03), { escala: [1.25, .8, .9], em: [0, -.024, .06] }).por(pintada(new SphereGeometry(.0095, 10, 8), '#8a3d3a', 0), { em: [0, -.008, .094] });
-  for (const l of [-1, 1]) {
-    cara.por(pintada(new ConeGeometry(.033, .062, 4), PELO, .05), { giro: [-.1, 0, l * -.3], em: [l * .052, .082, 0] }).por(pintada(new ConeGeometry(.018, .038, 4), '#e8a99a', 0), { giro: [.05, 0, l * -.3], em: [l * .051, .08, .015] });
-    patas.por(pintada(new SphereGeometry(.03, 16, 12), CLARO, .03), { escala: [1, .85, 1.3], em: [l * .05, 0, 0] }); const olho = malha(new SphereGeometry(.0145, 12, 10), new MeshStandardMaterial({ color: '#20140c', roughness: .12 }), olhos); usados.push(olho.material); olho.position.set(l * .034, .014, .07);
-  }
-  for (const i of [-1, 0, 1]) cara.por(pintada(fio([[i * .02, .078, .03], [i * .016, .06, .056]], .0045, 5, false, 5), '#b56a28', 0));
-  malha(cara.fechar(), tinta, cabeca); cabeca.add(olhos); carona.add(cabeca); malha(patas.fechar(), tinta, carona).position.set(0, -.062, .088); carona.position.set(-.11, -1.925, .185); carona.rotation.y = -.3; corpo.add(carona);
+  const gato = criarGato(tinta, usados), carona = gato.no; carona.position.set(-.11, -1.925, .185); carona.rotation.y = -.3; corpo.add(carona);
 
   // ---------- O fogo ----------
   const folha = new PlaneGeometry(1, 1), fogo = malha(folha, pele(FOLHA_V, FOGO_F, { transparent: true, depthWrite: false }), corpo, 4), halo = malha(folha, pele(FOLHA_V, HALO_F, { soma: true }), corpo, 3); halo.position.set(0, -1.38, 0);
@@ -200,7 +193,7 @@ export function montarBalao(canvas: HTMLCanvasElement, elemento: ElementId): Amp
       fogo.rotation.y = halo.rotation.y = -corpo.rotation.y; const h = .14 + chama * .52; fogo.scale.set(.15 + chama * .13, h, 1); fogo.position.set(0, -1.51 + h / 2, 0); halo.scale.setScalar(1.7 + chama * .8); brasa.intensity = chama * treme * (3.4 - dia * 1.4);
       vela.emissiveIntensity = (1.9 - dia * 1.2) * (parada ? 1 : .92 + Math.sin(t * 9) * .08);
       // De tempos em tempos ele olha para um lado; pisca; com o fogo forte, olha para cima.
-      sono = ir(sono, estado.correndo ? 0 : 1, 1.3); const pisca = !parada && t % 3.7 < .13 ? .1 : 1; olhos.scale.y = Math.max(.1, pisca * (1 - sono * .92)); cabeca.rotation.set(-.1 - suave(sopro) * .3 * (1 - sono) + sono * .34, (suave(Math.sin(t * .43) * 2 + .5) - .5) * 1.1 * (1 - sono), Math.sin(t * .6) * .06 * vento + sono * .22); cabeca.position.y = Math.sin(t * 1.6) * .003 * vento - sono * .022;
+      sono = ir(sono, estado.correndo ? 0 : 1, 1.3); gato.mover(t, sono, suave(sopro), parada);
       const some = suave(alto / .2); ilha.visible = alto < .3; ilha.scale.setScalar(1.02 - some * .74); ilha.position.set(.78 - some * .6, -2.75 - some * .15 - suave((alto - .14) / .14) * 1.2 + (1 - pousado) * .3, -4.6); ilha.rotation.set(.3 + some * .35, .5 + giro * .25 + t * .01, 0);
       const temLimite = (estado.forca ?? 0) > 0; corda.visible = temLimite; if (temLimite) { u.uFolga.value = ir(u.uFolga.value, 1 - Math.min(1, estado.forca!), 1.6); esticou = ir(esticou, estado.cumprido ? 1 : 0, 2); amarra.color.set('#f3e2b8').lerp(outra.set('#ffc45a'), esticou); amarra.emissive.set('#ff9a2c'); amarra.emissiveIntensity = .1 + esticou * .6; }
       u.uAves.value = suave(alto / .06) * (1 - suave((alto - .66) / .2)); bando.visible = u.uAves.value > .01;

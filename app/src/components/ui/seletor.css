@@ -15,6 +15,7 @@
 /* A data se ajusta à largura: por extenso quando cabe, em números quando a ficha divide a linha. */
 .data-ficha { container-type: inline-size; }
 .data-ficha .data-numerica { display: none; }
+.data-longa > i { font-style: normal; }
 @container (max-width: 190px) { .data-ficha .data-longa { display: none; } .data-ficha .data-numerica { display: inline; } }
 @container (max-width: 150px) { .data-ficha > svg:first-child { display: none; } }
 
