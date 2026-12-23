@@ -1,4 +1,5 @@
 /** O que as fontes de recados leem (ADR-023): um recorte do estado do app, já carregado. Puro. */
+import type { AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
 import type { Lancamento as LancamentoDoCaldeirao, Refeicao } from '@/lib/alimentacao/dia';
 import type { Meta } from '@/lib/alimentacao/metas';
 import type { ItemDoCofre, Lancamento } from '@/lib/cofre/tipos';
@@ -53,6 +54,7 @@ export interface EstadoDosRecados {
   treinos?: { sessoes: readonly NativeWorkoutSession[]; templates: readonly WorkoutTemplate[]; medidas: readonly BodyMeasurement[]; catalogo: readonly Exercise[] };
   sleepEntries?: readonly RegistroDeSono[];
   foodEntries?: readonly LancamentoDoCaldeirao[];
+  alimentosEmCasa?: readonly AlimentoEmCasa[];
   saudeItens?: readonly ItemDaEnfermaria[];
   saudeRegistros?: readonly RegistroDaEnfermaria[];
   leiturasDoOraculo?: readonly Leitura[];

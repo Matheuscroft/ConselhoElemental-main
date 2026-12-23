@@ -1,9 +1,10 @@
 /**
  * Recados do Caldeirão (ADR-023): nada registrado hoje, o dia de ontem em aberto, a proteína abaixo da meta na semana e, de
  * cuidado, a mesma regra do apoio do módulo (dias registrados bem abaixo do gasto basal). Sem calorias nem alimentos no texto.
- * Só para quem registrou na última semana. Puro.
+ * Só para quem registrou na última semana. O que está em casa e vence tem um recado próprio, agrupado. Puro.
  */
 import { diaRegistrado, doDia, metaDoDia, somar, sugerirProfissional } from '@/lib/alimentacao/dia';
+import { faixaDe, resumoDaCasa, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
 import type { Recado } from '../tipos';
 import { chaveDoDia, segundaDe, somarDias, type FonteDeRecados } from './comum';
 
@@ -15,7 +16,24 @@ export const PROTEINA_FRACAO = 0.8;
 
 const CALDEIRAO = { rotulo: 'Abrir o Caldeirão', rota: '/caldeirao' };
 
-export const recadosDoCaldeirao: FonteDeRecados = (estado, agora) => {
+/** Em casa: um recado só para tudo que venceu ou vence nesta semana. Só quantidades; quais são, a tela mostra. */
+function recadosDaCasa(itens: readonly AlimentoEmCasa[], hoje: string): Recado[] {
+  const { vencidos, semana, proximo } = resumoDaCasa(itens, hoje), total = vencidos + semana;
+  if (!total) return [];
+  const contar = (quantos: number) => `${quantos} ${quantos === 1 ? 'alimento' : 'alimentos'}`;
+  const ids = itens.filter(item => faixaDe(venceEm(item), hoje) !== 'depois').map(item => item.id).sort();
+  return [{
+    id: `caldeirao:casa:${ids.join(',')}`, modulo: 'alimentacao', tipo: 'atencao', peso: vencidos || proximo === hoje ? 20 : 10,
+    titulo: semana ? `${contar(semana)} ${semana === 1 ? 'vence' : 'vencem'} ${semana === 1 && proximo === hoje ? 'hoje' : 'esta semana'}` : `${contar(vencidos)} ${vencidos === 1 ? 'passou' : 'passaram'} da validade`,
+    ...(semana && vencidos ? { apoio: `${contar(vencidos)} já ${vencidos === 1 ? 'passou' : 'passaram'} da data` } : {}),
+    acao: { rotulo: 'Ver o que está em casa', rota: '/caldeirao?ver=em-casa' }, dispensar: { dias: 3 }, maisTarde: { dias: 1 },
+  }];
+}
+
+export const recadosDoCaldeirao: FonteDeRecados = (estado, agora, opcoes) =>
+  [...recadosDaCasa(estado.alimentosEmCasa ?? [], chaveDoDia(agora)), ...recadosDoDiario(estado, agora, opcoes)];
+
+const recadosDoDiario: FonteDeRecados = (estado, agora) => {
   const lista = estado.foodEntries ?? [], refeicoes = estado.caldeirao?.refeicoes;
   if (!lista.length || !refeicoes) return [];
   const hoje = chaveDoDia(agora), ontem = somarDias(hoje, -1), recados: Recado[] = [];
