@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarPlus } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MapaDosDentes } from '@/components/enfermaria/Dentes';
 import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/components/enfermaria/Entrada';
@@ -9,6 +9,7 @@ import { SecaoDoAparelho, SecaoDosPlanos } from '@/components/enfermaria/Planos'
 import { RotinaDaBoca } from '@/components/enfermaria/RotinaDaBoca';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
 import { AppLayout } from '@/components/layout';
+import { fotosDoSorrisoDe } from '@/lib/enfermaria/tipos';
 import { ehDoDentista, seisMesesDepois, ultimaIdaAoDentista } from '@/lib/enfermaria/dentes';
 import { aMarcar, emAberto, proximos, quando } from '@/lib/enfermaria/regras';
 import { problemasDe } from '@/lib/enfermaria/tipos';
@@ -33,6 +34,16 @@ function Dentista() {
   </Secao>;
 }
 
+/** Diz quantas fotos há, sem mostrar nenhuma: quem abre a Boca para marcar a escovação pode ter alguém ao lado. */
+function Fotos() {
+  const { itens, hoje } = useEnfermaria(), abrir = useAbrirJanela(), dias = fotosDoSorrisoDe(itens).map(f => f.dia).sort(), total = dias.length;
+  return <section className="ds-moldura enf-secao">
+    <h2 className="ds-titulo-ornado">Fotos do sorriso</h2>
+    <p className="enf-nota enf-vazio-curto">{total ? `${total === 1 ? 'Uma foto' : `${total} fotos`}, a mais nova de ${quando(dias[total - 1], hoje)}.` : 'Antes, durante e depois do aparelho ou de um tratamento: a mesma pose a cada vez, para comparar.'}</p>
+    <button type="button" className="ds-botao enf-somar" data-tipo="secundario" onClick={() => abrir({ tipo: 'sorriso' })}><Images size={16} aria-hidden="true" />{total ? 'Ver e comparar' : 'Começar'}</button>
+  </section>;
+}
+
 function Conteudo() {
   const abrir = useAbrirJanela(), { itens } = useEnfermaria(), liberado = useLiberado();
   const problemas = emAberto(problemasDe(itens).filter(p => p.local.parte === 'boca-dentes' || p.dentes?.length));
@@ -48,6 +59,7 @@ function Conteudo() {
       </Secao>
       <SecaoDosPlanos />
       <SecaoDoAparelho />
+      <Fotos />
       <Dentista />
       <button type="button" className="ds-elo enf-rodape" onClick={() => abrir({ tipo: 'privacidade' })}>Privacidade e dados</button>
     </div>}

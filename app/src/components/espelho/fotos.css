@@ -3,7 +3,7 @@
 .ft-moldura { position: relative; inline-size: clamp(200px, (100dvh - 500px) * .75, min(100%, 420px)); margin-inline: auto; padding: 8px; border-radius: 16px; background: linear-gradient(150deg, #8a6a35, #f3dc97 28%, #a87a32 52%, #f0d48a 74%, #6b4c1c); box-shadow: 0 0 0 1px #4a3312, 0 14px 30px rgb(0 0 0 / .4), 0 0 34px rgb(var(--el-gold) / .12); }
 .ft-moldura:has(.ft-cortina, .ft-passagem) { inline-size: clamp(230px, (100dvh - 440px) * .75, min(100%, 420px)); }
 .ft-moldura::after { content: ''; position: absolute; inset: 6px; z-index: 3; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #4a3312, inset 0 0 26px rgb(7 13 32 / .5); pointer-events: none; }
-.ft-moldura .espelho-quadro { display: grid; align-content: center; aspect-ratio: 3 / 4; overflow: clip; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #1c2f66, #0a1330); text-align: center; }
+.ft-moldura .espelho-quadro { display: grid; align-content: center; aspect-ratio: var(--ft-quadro, 3 / 4); overflow: clip; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #1c2f66, #0a1330); text-align: center; }
 .ft-moldura .espelho-foto { border-radius: 0; margin: 0; }
 .ft-cortina { position: relative; display: grid; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
 .ft-cortina > .espelho-quadro { grid-area: 1 / 1; }
@@ -39,7 +39,7 @@
 .ft-carretel ul::-webkit-scrollbar { display: none; }
 .ft-carretel li { position: relative; flex: 0 0 var(--ft-carta); scroll-snap-align: center; }
 .ft-carretel li > button { position: relative; display: block; inline-size: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; transform: perspective(700px) translateX(calc(var(--l, 0) * -30%)) rotateY(calc(var(--l, 0) * -34deg)) scale(calc(1 - var(--a, 0) * .13)); }
-.ft-carretel .espelho-quadro { display: grid; align-content: center; aspect-ratio: 3 / 4; overflow: clip; border: 1.5px solid rgb(var(--el-gold) / .7); border-radius: 12px; background: #0f1c44; box-shadow: 0 12px 26px rgb(0 0 0 / .45); }
+.ft-carretel .espelho-quadro { display: grid; align-content: center; aspect-ratio: var(--ft-quadro, 3 / 4); overflow: clip; border: 1.5px solid rgb(var(--el-gold) / .7); border-radius: 12px; background: #0f1c44; box-shadow: 0 12px 26px rgb(0 0 0 / .45); }
 .ft-carretel li > button::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: #0a1330; opacity: min(.72, var(--a, 0) * .5); pointer-events: none; }
 .ft-carretel .espelho-foto { border-radius: 0; margin: 0; }
 .ft-carretel em { position: absolute; inset-block-end: 10px; inset-inline-start: 50%; translate: -50% 0; padding: 3px 12px; border: 1px solid rgb(var(--el-gold) / .7); border-radius: 12px; background: rgb(7 13 32 / .84); color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); font-style: normal; }
@@ -74,3 +74,10 @@
 .ft-botao:disabled { opacity: .4; cursor: default; }
 .ft-arquivo { justify-self: center; min-block-size: 44px; }
 :is(.ft-botao, .ft-lado):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 3px; }
+/* Depois da foto, quando dá para encaixar: aproximar, arrastar e ver a anterior por cima. */
+.espelho-camera[data-mexendo] { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.espelho-camera[data-mexendo]:active { cursor: grabbing; }
+.espelho-camera[data-mexendo] > img { max-inline-size: none; }
+.espelho-camera[data-mexendo]:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 10px; }
+.ft-ajuste { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.ft-ajuste input { inline-size: 100%; min-block-size: 44px; accent-color: rgb(var(--el-gold)); }

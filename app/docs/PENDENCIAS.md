@@ -422,7 +422,7 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 0. [x] **Decisões de Matheus** — 22/12/2026: fica na Enfermaria, com tela própria; só vale pontos o que for feito de agora em diante, e o que já foi feito é só registro; a escovação se marca na Boca ou nos Ciclos e conclui ao chegar à meta da pessoa; a primeira versão das arcadas é nossa e Fábio revisa depois.
 1. [x] **Fase 1, dentes e rotina** — publicada em 22/12/2026 (`939e08a`), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca.test.mjs`. Falta o olhar de Fábio nas arcadas e conferir num celular de verdade.
 2. [x] **Fase 2, aparelho e planos** — publicada em 23/12/2026 (`f97a456`) (aparelho com lembretes, planos por etapas ligados às idas ao dentista), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca-planos.test.mjs`. **Revisão visual do Fábio** publicada em 23/12/2026 (`fd7c268`): planos desenhados, etapas em caminho, tempo do aparelho e escolha pela figura. Falta conferir num celular de verdade.
-3. [ ] **Fase 3, fotos** — fotos do sorriso, com comparação.
+3. [x] **Fase 3, fotos** — publicada em 23/12/2026 (`98d3f9a`): quatro ângulos, câmera com encaixe, foto antiga com o dia dela, cortina e o tempo passando, sem SQL e sem pontos; testes em `tests/enfermaria/boca-sorriso.test.mjs`. Falta conferir a câmera num celular de verdade.
 4. [x] **Troca da escova só na Boca** — publicada em 23/12/2026 (`47d7939`), decisão de Matheus: sai das telas, do cartão e dos recados do Espelho; mesmo registro, histórico e pontos.
 
 ## AF. Listas: mercado, desejos e outras (Matheus, 22/12/2026)
