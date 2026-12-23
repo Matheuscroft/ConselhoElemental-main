@@ -169,7 +169,7 @@ test('a troca da escova só aparece na Boca: fora do Espelho, com o mesmo regist
   const recados = fonte => fonte(s(), new Date(), { nomes: true });
   assert.deepEqual(recados(lib.recadosDoEspelho).map(r => r.titulo), ['Corte de cabelo: faz 40 dias']);
   const [daBoca, ...resto] = recados(lib.recadosDaEnfermaria);
-  assert.deepEqual([resto.length, daBoca.titulo, daBoca.acao.rota], [0, 'Um cuidado da sua rotina passou do prazo', '/enfermaria/boca']);
+  assert.deepEqual([resto.length, daBoca.titulo, daBoca.apoio, daBoca.acao.rota], [0, 'Um cuidado da sua rotina', 'Já passou do prazo', '/enfermaria/boca']);
   assert.doesNotMatch(JSON.stringify(daBoca), /escova|dente|boca[^"]/i);
   const antes = xp(s);
   s().fazerManutencao(escova.id, HOJE);

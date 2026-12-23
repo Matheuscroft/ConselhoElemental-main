@@ -424,6 +424,7 @@ Tela própria dentro da Enfermaria: mapa dos dentes, o que já foi feito em cada
 2. [x] **Fase 2, aparelho e planos** — publicada em 23/12/2026 (`f97a456`) (aparelho com lembretes, planos por etapas ligados às idas ao dentista), sem SQL e sem regra de pontos nova; testes em `tests/enfermaria/boca-planos.test.mjs`. **Revisão visual do Fábio** publicada em 23/12/2026 (`fd7c268`): planos desenhados, etapas em caminho, tempo do aparelho e escolha pela figura. Falta conferir num celular de verdade.
 3. [x] **Fase 3, fotos** — publicada em 23/12/2026 (`98d3f9a`): quatro ângulos, câmera com encaixe, foto antiga com o dia dela, cortina e o tempo passando, sem SQL e sem pontos; testes em `tests/enfermaria/boca-sorriso.test.mjs`. Falta conferir a câmera num celular de verdade.
 4. [x] **Troca da escova só na Boca** — publicada em 23/12/2026 (`47d7939`), decisão de Matheus: sai das telas, do cartão e dos recados do Espelho; mesmo registro, histórico e pontos.
+5. [x] **Recados da volta ao dentista e do alinhador** — 23/12/2026 (`b773d54`), pedido de Matheus: o que está para marcar avisa de 14 dias antes do prazo em diante (vale para toda a Enfermaria), e a troca do alinhador avisa como a da escova. Texto genérico, sem SQL e sem pontos; testes em `tests/enfermaria/boca-recados.test.mjs`.
 
 ## AF. Listas: mercado, desejos e outras (Matheus, 22/12/2026)
 
