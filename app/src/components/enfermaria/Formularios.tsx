@@ -168,9 +168,10 @@ const QUANDO: ReadonlyArray<{ id: Quando; nome: string }> = [{ id: 'marcado', no
 
 const PASSOS_DO_ATENDIMENTO = ['O que é', 'Quando', 'Para quê'];
 
-function agendaInicial(dia: string, ciclo?: Habit): RecurrenceEditorValue {
+function agendaInicial(dia: string, ciclo?: Habit, todoMes?: boolean): RecurrenceEditorValue {
   if (ciclo) { const config = { ...ciclo.recurrenceConfig }; delete config.until; delete config.time; return { type: ciclo.recurrenceType, config }; }
-  return { type: 'WEEKLY', config: defaultRecurrenceConfig('WEEKLY', meioDia(dia)) };
+  const tipo = todoMes ? 'MONTHLY' : 'WEEKLY';
+  return { type: tipo, config: defaultRecurrenceConfig(tipo, meioDia(dia)) };
 }
 
 export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanela, { tipo: 'atendimento' }>; aoSalvar: () => void }) {
@@ -181,7 +182,7 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   const [tipo, setTipo] = useState<TipoDeAtendimento>(antigo?.tipo ?? pedido.tipoDeAtendimento ?? 'consulta');
   const [quando, setQuando] = useState<SituacaoDoAtendimento>(situacaoAntiga ?? (pedido.retornoDe ? 'a_marcar' : 'marcado'));
   const [dia, setDia] = useState(antigo?.dia ?? ''), [hora, setHora] = useState(antigo?.hora ?? ''), [prazo, setPrazo] = useState(antigo?.prazo ?? '');
-  const [repete, setRepete] = useState(Boolean(antigo?.repete)), [agenda, setAgenda] = useState(() => agendaInicial(antigo?.dia ?? hoje, ciclo));
+  const [repete, setRepete] = useState(Boolean(antigo ? antigo.repete : pedido.todoMes)), [agenda, setAgenda] = useState(() => agendaInicial(antigo?.dia ?? hoje, ciclo, pedido.todoMes));
   const [titulo, setTitulo] = useState(antigo?.titulo ?? ''), [especialidade, setEspecialidade] = useState(antigo?.especialidade ?? pedido.especialidade);
   const [profissionalId, setProfissionalId] = useState(antigo?.profissionalId ?? pedido.profissionalId), [lugar, setLugar] = useState(antigo?.local ?? '');
   const [problemas, setProblemas] = useState<string[]>(antigo?.problemas ?? (pedido.problemaId ? [pedido.problemaId] : []));
@@ -225,6 +226,8 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     try { for (const a of todos) loja().guardarAtendimento(a, vaiRepetir ? agenda : undefined, todos.length === 1 ? ligarEm : undefined); } catch (e) { return setErro(e instanceof Error ? e.message : 'Não deu para guardar.'); }
     if (perguntarFeitos) for (const d of dentes) loja().anotarFeitosDaIda([d], feitos[d] ?? [], dia, atendimento.id);
     aoSalvar();
+    // Marcada a partir de um plano: a ida fica ligada à etapa, e a tela volta para o plano.
+    if (!antigo && pedido.etapa) { loja().mudarEtapaDoPlano(pedido.etapa.planoId, pedido.etapa.etapaId, { atendimentoId: atendimento.id }); abrir({ tipo: 'plano', id: pedido.etapa.planoId }); }
   };
   const apagar = () => abrir({
     tipo: 'confirmar', titulo: 'Apagar este atendimento?', rotulo: 'Apagar',

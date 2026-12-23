@@ -91,7 +91,59 @@ export interface Dente {
   nota?: string;
 }
 
-export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo | Dente;
+export type TipoDePlano = 'implante' | 'coroa' | 'canal' | 'extracao' | 'faceta' | 'clareamento' | 'outro';
+export type SituacaoDoPlano = 'pensando' | 'indicado' | 'andamento' | 'feito' | 'desisti';
+export interface EtapaDoPlano {
+  id: string;
+  nome: string;
+  /** Cirurgia não paga (é um procedimento); a espera não tem ida, só previsão. Sem nada, é uma consulta. */
+  como?: 'cirurgia' | 'espera';
+  feita?: true;
+  /** AAAA-MM, anotada pela pessoa: o app não calcula. */
+  previsao?: string;
+  /** A ida ao dentista em que ela acontece. */
+  atendimentoId?: string;
+}
+/** O que a pessoa planeja para um ou mais dentes, ou para a boca toda (ADR-027, fase 2). Id `plano:<uuid>`. */
+export interface Plano {
+  id: string;
+  kind: 'parte';
+  parte: 'boca-dentes';
+  plano: TipoDePlano;
+  /** Só no "outro". */
+  nome?: string;
+  dentes?: number[];
+  situacao: SituacaoDoPlano;
+  etapas?: EtapaDoPlano[];
+  nota?: string;
+  /** AAAA-MM-DD */
+  criadoEm: string;
+  /** AAAA-MM-DD, quando foi feito ou a pessoa desistiu. */
+  fechadoEm?: string;
+}
+
+/** Feito e desisti saem do mapa e ficam no histórico. */
+export const planoAberto = (plano: Pick<Plano, 'situacao'>) => plano.situacao !== 'feito' && plano.situacao !== 'desisti';
+
+export type TipoDeAparelho = 'fixo' | 'alinhador' | 'movel' | 'contencao' | 'placa';
+export type ArcadaDoAparelho = 'superior' | 'inferior' | 'ambas';
+/** Um estado da boca, e não um problema (ADR-027, fase 2). Id `aparelho:<uuid>`. As datas são AAAA ou AAAA-MM. */
+export interface Aparelho {
+  id: string;
+  kind: 'parte';
+  parte: 'boca-dentes';
+  aparelho: TipoDeAparelho;
+  arcada: ArcadaDoAparelho;
+  /** Ainda não pôs: a pessoa cogita, ou o dentista indicou. */
+  pretende?: 'pensando' | 'indicado';
+  desde?: string;
+  previsao?: string;
+  /** Quando terminou. */
+  ate?: string;
+  nota?: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo | Dente | Plano | Aparelho;
 
 export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
 export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
@@ -204,8 +256,10 @@ export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
-export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte' && !('dente' in item));
+export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte' && !('dente' in item) && !('plano' in item) && !('aparelho' in item));
 export const dentesDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Dente => item.kind === 'parte' && 'dente' in item);
+export const planosDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Plano => item.kind === 'parte' && 'plano' in item);
+export const aparelhosDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Aparelho => item.kind === 'parte' && 'aparelho' in item);
 export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
 export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));

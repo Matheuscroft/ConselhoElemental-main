@@ -352,6 +352,16 @@ export interface AppState {
   desmarcarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, dia?: Date) => void;
   concluirCicloDaBoca: (habitId: string, dia: Date, minutos: number, medido?: { timedSeconds?: number }) => void;
   desfazerCicloDaBoca: (habitId: string, dia: Date) => void;
+  guardarPlano: (plano: import('@/lib/enfermaria/tipos').Plano) => void;
+  mudarSituacaoDoPlano: (id: string, situacao: import('@/lib/enfermaria/tipos').SituacaoDoPlano) => void;
+  mudarEtapaDoPlano: (id: string, etapaId: string, mudanca: Partial<Pick<import('@/lib/enfermaria/tipos').EtapaDoPlano, 'feita' | 'previsao' | 'atendimentoId'>>) => void;
+  concluirPlano: (id: string, anotar: boolean) => void;
+  apagarPlano: (id: string) => void;
+  guardarAparelho: (aparelho: import('@/lib/enfermaria/tipos').Aparelho) => void;
+  apagarAparelho: (id: string) => void;
+  ligarTrocaDoAlinhador: (cadaDias: number, proxima?: string) => void;
+  desligarTrocaDoAlinhador: () => void;
+  trocarAlinhador: (trocou: boolean) => void;
   guardarDente: (numero: number, dados: import('@/lib/enfermaria/dentes').DadosDoDente) => void;
   anotarFeitosDaIda: (dentes: readonly number[], feitos: readonly import('@/lib/enfermaria/dentes').FeitoNaIda[], dia: string, atendimentoId: string) => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
