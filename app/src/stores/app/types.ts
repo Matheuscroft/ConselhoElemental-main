@@ -449,6 +449,7 @@ export interface AppState {
   addRotina: (entrada: import('./espelho').EntradaDeRotina) => import('@/lib/espelho/tipos').Rotina;
   addRotinaDeModelo: (modeloId: string) => import('@/lib/espelho/tipos').Rotina;
   updateRotina: (id: string, entrada: Pick<import('./espelho').EntradaDeRotina, 'titulo' | 'subarea' | 'agenda' | 'periodo'>) => void;
+  ajustarPassosDaRotina: (id: string, passos: readonly (import('@/lib/espelho/tipos').PassoDaRotina & { id?: string })[]) => void;
   arquivarRotina: (id: string, arquivado: boolean) => void;
   removerRotina: (id: string) => void;
   addProfissional: (entrada: import('./espelho').EntradaDeProfissional) => import('@/lib/espelho/tipos').Profissional;

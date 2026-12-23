@@ -125,7 +125,7 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): A
   const fundoDaSala = new Mesh(parede, pele(`varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,.9999,1.); }`, SALA_F)); fundoDaSala.frustumCulled = false; fundoDaSala.renderOrder = -5; (fundoDaSala.material as ShaderMaterial).depthWrite = false; sala.add(fundoDaSala);
   const vela = new DirectionalLight('#ffd9a0', 2.4), luar = new DirectionalLight('#86a8ff', 1.5), mesa = new Group(); vela.position.set(-4, 5, 6); luar.position.set(6, 1, 2); sala.add(vela, luar, mesa);
   let atual: FerramentaId | null = null, ferramenta: Ferramenta | null = null;
-  const por = (id: FerramentaId) => { if (id === atual) return; if (ferramenta) { mesa.remove(ferramenta.grupo); soltar(ferramenta.grupo); } atual = id; ferramenta = criarFerramenta(id, materiais); mesa.add(ferramenta.grupo); };
+  const por = (id: FerramentaId) => { if (id === atual) return; if (ferramenta) { mesa.remove(ferramenta.grupo); soltar(ferramenta.grupo); ferramenta.soltar?.(); } atual = id; ferramenta = criarFerramenta(id, materiais); mesa.add(ferramenta.grupo); };
 
   // A marca do dedo: vermelho é vidro limpo, verde é o que está escrito.
   const papel = document.createElement('canvas'); papel.width = 256; papel.height = 312; const tinta = papel.getContext('2d', { willReadFrequently: false })!, marca = new CanvasTexture(papel); usados.push(marca); u.uMarca.value = marca;
@@ -152,14 +152,14 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): A
     virar: aoChegar => { gesto = 1; if (atual && gira >= 1) { pedido = atual; gira = 0; giraDe = ultimo < 0 ? -1 : 1; } aoChegar?.(); },
     rajada: quanto => { u.uIdade.value = -.75; u.uForca.value = quanto; passada = 0; gesto = 1.6; },
     desenhar: (dt, giro, estado) => {
-      ultimo = giro; const parada = dt === 0, ir = (de: number, para: number, r: number) => parada ? para : de + (para - de) * (1 - Math.exp(-dt * r)), alvo = Math.min(1, Math.max(0, estado.fracao));
+      ultimo = giro; const parada = dt === 0, ir = (de: number, para: number, r: number) => parada ? para : de + (para - de) * (1 - Math.exp(-dt * r)), alvo = Math.min(1, Math.max(0, estado.fracao)), bafo = estado.nevoa ?? alvo;
       const quer = FERRAMENTAS.find(id => id === estado.objeto) ?? 'pente';
       if (!atual || parada) { por(quer); pedido = null; gira = 1; } else if (quer !== (pedido ?? atual)) { pedido = quer; if (gira >= 1) { gira = 0; giraDe = giro < 0 ? -1 : 1; } }
       if (gira < 1) { gira = Math.min(1, gira + dt / .95); if (gira > .42 && pedido) { por(pedido); pedido = null; mao.clearRect(0, 0, 128, 156); suja = true; } }
       // Se ele está girando para outro cuidado, a mão espera ele chegar, com o vidro embaçado.
       const espera = gira < .92 && passada < .02; if (espera) { passada = 0; u.uIdade.value = -.75; nevoa = Math.max(nevoa, .8); } else passada += dt / .85;
       if (!espera && passada < 1.15) { const a = caminho(Math.max(0, passada - dt / .85)), c = caminho(passada); passar(c.x, c.y, .36, a); }
-      nevoa = nevoa < 0 ? alvo : ir(nevoa, passada < 1.1 ? Math.max(nevoa * .98, alvo) : alvo, passada < 4 ? 3.2 : 1.4); feito = feito < 0 ? 0 : ir(feito, alvo, 2.2); if (parada) feito = nevoa = alvo;
+      nevoa = nevoa < 0 ? bafo : ir(nevoa, passada < 1.1 ? Math.max(nevoa * .98, bafo) : bafo, passada < 4 ? 3.2 : 1.4); feito = feito < 0 ? 0 : ir(feito, alvo, 2.2); if (parada) { feito = alvo; nevoa = bafo; }
       cheio = ir(cheio, alvo >= 1 ? 1 : 0, 1.8); u.uT.value += dt; u.uIdade.value += dt; const t = u.uT.value;
       // O dedo, em medidas do vidro; solto, o vidro embaça de novo.
       const toque = estado.toque?.current ?? null; if (toque) { passar(toque.x, toque.y, .2, dedo ?? undefined); dedo = { ...toque }; } else dedo = null;
@@ -172,6 +172,6 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): A
       const volta = giraDe * suave(gira) * VOLTA; corpo.rotation.y = giro + (gira < 1 ? volta : 0) - .1; corpo.rotation.x = -.05 + (parada ? 0 : Math.sin(t * .7) * .018); pendulo.rotation.z = -.045 + (parada ? 0 : Math.sin(t * .9) * .012); u.uLado.value = Math.sin(corpo.rotation.y) * .9;
       renderer.setRenderTarget(tela); renderer.render(sala, olho); renderer.setRenderTarget(null); renderer.render(cena, camera);
     },
-    soltar: () => { grupos.forEach(soltar); if (ferramenta) soltar(ferramenta.grupo); usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+    soltar: () => { grupos.forEach(soltar); if (ferramenta) { soltar(ferramenta.grupo); ferramenta.soltar?.(); } usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

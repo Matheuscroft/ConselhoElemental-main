@@ -13,9 +13,9 @@ let jaLimpou = false;
  * O espelho de mão em 3D, com a ferramenta do cuidado do outro lado do vidro. Quanto mais perto do dia, mais o vidro embaça e mais
  * contas da moldura acendem. No vidro, o dedo desembaça; fora dele, arrastar gira e passa ao outro cuidado; um toque abre a ficha.
  */
-export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, feitos = 0, aoPassar, aoTocar, rotulo, children }: {
+export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, feitos = 0, aoPassar, aoTocar, rotulo, nevoa, oQue = 'cuidado', children }: {
   ferramenta: FerramentaId; fracao: number; escrito?: string; /** Mudou o número, o espelho dá a volta. */ viradas?: number; /** Mudou o número, a mão limpa o vidro. */ feitos?: number;
-  aoPassar?: (passo: 1 | -1) => void; aoTocar?: () => void; rotulo: string; children?: ReactNode;
+  aoPassar?: (passo: 1 | -1) => void; aoTocar?: () => void; rotulo: string; /** O embaçado, quando ele não segue a fração. */ nevoa?: number; /** O que as setas passam. */ oQue?: 'cuidado' | 'passo'; children?: ReactNode;
 }) {
   const palco = useRef<HTMLDivElement>(null), giro = useRef<Giro>({ alvo: 0, agora: 0, puxando: false, impulso: 0 }), toque = useRef<Dedo | null>(null);
   const gesto = useRef<{ x: number; y: number; noVidro: boolean; ativo: boolean; dx: number } | null>(null), arrastou = useRef(false), [dica, setDica] = useState(!jaLimpou);
@@ -44,15 +44,15 @@ export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, fei
   };
   return <div className="ev-palco tp-palco" data-embutido="">
     <div className="tp-peca">
-      <PecaViva carregar={carregar} elemento="terra" fracao={fracao} correndo objeto={ferramenta} escrito={escrito} toque={toque} palco={palco} giro={giro} viradas={viradas} rajada={{ n: feitos, forca: 1 }}
-        simples={<div className="ev-simples"><span style={{ '--ev-fracao': fracao } as React.CSSProperties}><img src={retratoDaFerramenta(ferramenta)} alt="" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span></div>} />
+      <PecaViva carregar={carregar} elemento="terra" fracao={fracao} correndo objeto={ferramenta} escrito={escrito} nevoa={nevoa} toque={toque} palco={palco} giro={giro} viradas={viradas} rajada={{ n: feitos, forca: 1 }}
+        simples={<div className="ev-simples"><span style={{ '--ev-fracao': nevoa ?? fracao } as React.CSSProperties}><img src={retratoDaFerramenta(ferramenta)} alt="" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span></div>} />
     </div>
     <div ref={palco} className="tp-lugar"><button type="button" tabIndex={-1} aria-hidden="true" title={rotulo} {...maos} /></div>
     {aoPassar && <>
-      <button type="button" className="ev-seta" data-lado="antes" aria-label="Cuidado anterior" onClick={() => passar(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
-      <button type="button" className="ev-seta" data-lado="depois" aria-label="Próximo cuidado" onClick={() => passar(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+      <button type="button" className="ev-seta" data-lado="antes" aria-label={oQue === 'passo' ? 'Passo anterior' : 'Cuidado anterior'} onClick={() => passar(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+      <button type="button" className="ev-seta" data-lado="depois" aria-label={oQue === 'passo' ? 'Próximo passo' : 'Próximo cuidado'} onClick={() => passar(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
     </>}
-    {dica && fracao > .45 && aoTocar && <p className="ev-dica" aria-hidden="true">Passe o dedo no vidro</p>}
+    {dica && (nevoa ?? fracao) > .45 && aoTocar && <p className="ev-dica" aria-hidden="true">Passe o dedo no vidro</p>}
     {children}
   </div>;
 }

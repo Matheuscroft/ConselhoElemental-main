@@ -6,7 +6,11 @@ import type { Tinta } from '@/lib/atelie/tintas';
 export interface Veio { cor: string; parte: number }
 
 export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido: boolean; /** Quanto do gesto de concluir já foi segurado, 0 a 1. */ segurar: number; /** Quanto do trabalho já foi feito, 0 a 1, para as peças que mostram isso. */ forca?: number; /** As camadas de tinta, de baixo para cima, para o relógio do Ateliê. */ tintas?: readonly Tinta[]; veio?: Veio; /** O instante que os ponteiros mostram na pausa, em ms, para o relógio do Ofício. */ hora?: number;
-  /** Para o Espelho: o que aparece no vidro, o que está escrito na névoa e o dedo que limpa. */ objeto?: string; escrito?: string; toque?: { readonly current: { x: number; y: number } | null } }
+  /** Para o Espelho: o que aparece no vidro, o que está escrito na névoa e o dedo que limpa. */ objeto?: string; escrito?: string; toque?: { readonly current: { x: number; y: number } | null };
+  /** A névoa do vidro, quando ela não acompanha a fração (nas Rotinas, as contas contam os passos feitos). */ nevoa?: number;
+  /** Para a Prateleira: os frascos, qual está na frente e onde o dedo levou a prateleira (em frascos, com casas decimais). */ prateleira?: { frascos: readonly FrascoEmCena[]; onde: { readonly current: number } } }
+/** Um produto na prateleira viva. */
+export interface FrascoEmCena { id: string; tipo: string; /** De 0 (vazio) a 1 (cheio). */ nivel: number; vencido: boolean; naLista: boolean }
 export interface Palco { x: number; y: number; largura: number; altura: number }
 export interface AmpulhetaEmCena {
   /** O canvas ocupa a tela; `palco` diz onde, dentro dele, a ampulheta fica. */

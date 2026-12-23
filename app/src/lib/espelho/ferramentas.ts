@@ -4,8 +4,13 @@ import {
   type FuncaoDoProfissional, type InterruptorId, type Manutencao,
 } from './tipos';
 
-export type FerramentaId = 'tesoura' | 'navalha' | 'pincel-de-barba' | 'pincel' | 'pincel-de-tinta' | 'pote' | 'cera' | 'pinca' | 'esmalte' | 'cortador' | 'barbeador' | 'escova' | 'pente' | 'conta-gotas' | 'perfume' | 'cabide';
-export const FERRAMENTAS: readonly FerramentaId[] = ['tesoura', 'navalha', 'pincel-de-barba', 'pincel', 'pincel-de-tinta', 'pote', 'cera', 'pinca', 'esmalte', 'cortador', 'barbeador', 'escova', 'pente', 'conta-gotas', 'perfume', 'cabide'];
+/** Um frasco de vidro para cada tipo de produto da prateleira. */
+export type TipoDeFrasco = 'limpador' | 'hidratante' | 'protetor' | 'serum' | 'shampoo' | 'condicionador' | 'pomada' | 'oleo-de-barba' | 'unhas' | 'maquiagem' | 'perfume' | 'higiene' | 'outro';
+export type FrascoId = `frasco-${TipoDeFrasco}`;
+export const TIPOS_DE_FRASCO: readonly TipoDeFrasco[] = ['limpador', 'hidratante', 'protetor', 'serum', 'shampoo', 'condicionador', 'pomada', 'oleo-de-barba', 'unhas', 'maquiagem', 'perfume', 'higiene', 'outro'];
+export const frascoDoTipo = (tipo: string): TipoDeFrasco => TIPOS_DE_FRASCO.find(item => item === tipo) ?? 'outro';
+export type FerramentaId = 'tesoura' | 'navalha' | 'pincel-de-barba' | 'pincel' | 'pincel-de-tinta' | 'pote' | 'cera' | 'pinca' | 'esmalte' | 'cortador' | 'barbeador' | 'escova' | 'pente' | 'conta-gotas' | 'perfume' | 'cabide' | 'toalha' | 'chuveiro' | FrascoId;
+export const FERRAMENTAS: readonly FerramentaId[] = ['tesoura', 'navalha', 'pincel-de-barba', 'pincel', 'pincel-de-tinta', 'pote', 'cera', 'pinca', 'esmalte', 'cortador', 'barbeador', 'escova', 'pente', 'conta-gotas', 'perfume', 'cabide', 'toalha', 'chuveiro', ...TIPOS_DE_FRASCO.map((tipo): FrascoId => `frasco-${tipo}`)];
 
 const POR_TIPO: Readonly<Record<string, FerramentaId>> = {
   'corte-de-cabelo': 'tesoura', 'raiz-ou-tintura': 'pincel-de-tinta', 'hidratacao-profunda': 'pote', 'aparar-a-barba': 'pincel-de-barba', 'desenhar-a-barba': 'navalha', sobrancelha: 'pinca', depilacao: 'cera',
@@ -24,3 +29,17 @@ export const ferramentaDoInterruptor = (id: InterruptorId): FerramentaId => POR_
 export const ferramentaDaFuncao = (id: FuncaoDoProfissional): FerramentaId => POR_FUNCAO[id];
 /** O retrato da ferramenta, já pronto em imagem: aparece mesmo sem WebGL. */
 export const retratoDaFerramenta = (id: FerramentaId) => `/espelho/${id}.webp`;
+/** O retrato do frasco de um tipo de produto. */
+export const retratoDoProduto = (tipo: string) => retratoDaFerramenta(`frasco-${frascoDoTipo(tipo)}`);
+
+const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** O que cada passo pede, pelas palavras dele. A primeira regra que serve ganha, então as mais precisas vêm antes. */
+const POR_PALAVRA: readonly (readonly [RegExp, FerramentaId])[] = [
+  [/dente|fio dental|bochech/, 'escova'], [/remov|demaquil|tirar a maqui/, 'toalha'], [/protetor|filtro solar|fps/, 'frasco-protetor'], [/condicionador/, 'frasco-condicionador'], [/shampoo|xampu|lavar o cabelo/, 'frasco-shampoo'], [/lavar a barba|espuma/, 'pincel-de-barba'],
+  [/ensaboar|sabonete liquido|desodorante/, 'frasco-higiene'], [/pentear|escovar/, 'pente'], [/lavar o corpo|banho|enxag|molhar|chuveiro|ducha/, 'chuveiro'], [/secar|toalha/, 'toalha'], [/mascara/, 'pote'], [/oleo|balm/, 'frasco-oleo-de-barba'],
+  [/serum|tratar|vitamina|acido|retinol/, 'frasco-serum'], [/hidrat|creme/, 'frasco-hidratante'], [/limpar|sabonete|lavar o rosto|tonico/, 'frasco-limpador'], [/pomada|cera de|gel|finaliza/, 'frasco-pomada'], [/barbear|lamina|raspar/, 'barbeador'], [/aparar|cortar o cabelo/, 'tesoura'],
+  [/esmalte/, 'frasco-unhas'], [/unha/, 'cortador'], [/sobrancelha|pinca/, 'pinca'], [/perfume|colonia/, 'frasco-perfume'], [/base|corretivo|batom|rimel|maqui/, 'frasco-maquiagem'], [/lavar/, 'frasco-shampoo'], [/roupa|vestir/, 'cabide'],
+];
+/** A ferramenta de um passo de rotina: pelas palavras dele; sem pista, pela subárea. */
+export const ferramentaDoPasso = (titulo: string, subarea: string): FerramentaId => { const texto = semAcento(titulo); return POR_PALAVRA.find(([regra]) => regra.test(texto))?.[1] ?? POR_SUBAREA[subarea] ?? 'pente'; };
+export const ferramentaDaSubarea = (subarea: string): FerramentaId => POR_SUBAREA[subarea] ?? 'pente';

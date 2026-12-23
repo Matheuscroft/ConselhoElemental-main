@@ -4,9 +4,10 @@
  */
 import { BufferAttribute, CapsuleGeometry, Color, DoubleSide, Group, MeshPhysicalMaterial, MeshStandardMaterial, Path, Shape, SphereGeometry, type BufferGeometry } from 'three';
 import { Bancada, aro, bloco, bola, fio, haste, pedraLapidada, placaDe, sorte, torno, tornoMacio, type Materiais, type P2 } from '@/components/reliquias/oficina';
-import type { FerramentaId } from '@/lib/espelho/ferramentas';
+import type { FerramentaId, FrascoId, TipoDeFrasco } from '@/lib/espelho/ferramentas';
+import { criarFrasco } from './frascos';
 
-export interface Ferramenta { grupo: Group; /** O gesto da peça: `t` em segundos e `forca` de 0 (parada) a 1 (em uso). */ mover?: (t: number, forca: number) => void }
+export interface Ferramenta { grupo: Group; /** O gesto da peça: `t` em segundos e `forca` de 0 (parada) a 1 (em uso). */ mover?: (t: number, forca: number) => void; /** O que ela tem de seu, além das geometrias do grupo. */ soltar?: () => void }
 
 const DEITA = [Math.PI / 2, 0, 0] as const, VOLTA = Math.PI * 2;
 
@@ -166,7 +167,33 @@ const cabide = (m: Materiais) => { const b = new Bancada().por('ouro', fio([[0, 
   b.por('madeira', placaDe(s, .13, .045, 12)).por('ouro', haste(.035, 1.8, 16), { giro: [0, 0, Math.PI / 2], em: [0, -.4, 0] }).por('gema', pedraLapidada(.075, .06), { giro: DEITA, em: [0, .26, .065] });
   return simples(b, m, [0, -.35, 0], -.24); };
 
-const FEITAS: Record<FerramentaId, (m: Materiais) => Ferramenta> = { tesoura, navalha, 'pincel-de-barba': pincelDeBarba, pincel: pincelMacio, 'pincel-de-tinta': pincelDeTinta, pote, cera, pinca, esmalte, cortador, barbeador, escova, pente, 'conta-gotas': contaGotas, perfume, cabide };
+/** A toalha enrolada, com a barra bordada e a fita. */
+const toalha = (m: Materiais) => {
+  const b = new Bancada().por('liquido', tornoMacio([[0, -.86], [.5, -.86], [.68, -.82], [.725, -.68], [.72, -.3], [.73, 0], [.72, .3], [.725, .68], [.68, .82], [.5, .86], [0, .86]], 64, 60), { giro: DEITA });
+  // O rolo, nas duas pontas: uma volta de pano sobre a outra.
+  for (const z of [-.83, .83]) b.por('liquido', fio(Array.from({ length: 90 }, (_, i): [number, number, number] => { const k = i / 89, a = k * 3.1 * VOLTA + 1, r = .05 + k * .59; return [Math.cos(a) * r, Math.sin(a) * r, z]; }), .078, 240, false, 10));
+  for (const z of [-.52, .52]) { b.por('pedra', haste(.742, .17, 64), { giro: DEITA, em: [0, 0, z] }); for (const lado of [-1, 1]) b.por('ouro', aro(.744, .017, 64), { em: [0, 0, z + lado * .085] }); }
+  b.por('ouro', aro(.755, .036, 64)).por('gema', pedraLapidada(.13, .11), { em: [0, .8, 0] }).por('ouro', aro(.13, .02, 28), { giro: DEITA, em: [0, .78, 0] });
+  return simples(b, m, [.3, .72, 0]);
+};
+/** O chuveiro de ouro: as gotas caem quando ele está em uso. */
+function chuveiro(m: Materiais): Ferramenta {
+  const grupo = new Group(), dentro = new Group(), agua = new Group(); dentro.rotation.set(.18, -.35, 0); grupo.add(dentro);
+  const b = new Bancada().por('ouro', torno([[0, .26], [.62, .26], [.68, .3], [.66, .38], [.3, .52], [.13, .62], [.12, .78]], 64)).por('latao', aro(.67, .03, 64), { giro: DEITA, em: [0, .31, 0] }).por('pedra', torno([[0, .255], [.56, .255], [.56, .24], [0, .24]], 56)).por('ouro', fio([[0, .74, 0], [0, .98, 0], [-.16, 1.12, 0], [-.6, 1.14, 0], [-1, 1.12, 0]], .085, 40, false, 18)).por('gema', pedraLapidada(.1, .1), { em: [0, 1.2, 0] }).por('ouro', torno([[0, -.1], [.2, -.1], [.22, 0], [.14, .06], [0, .06]], 40), { giro: [0, 0, Math.PI / 2], em: [-1, 1.12, 0] });
+  for (let i = 0; i < 18; i++) { const a = i * 2.4, r = .1 + Math.sqrt(i / 18) * .44; b.por('ouro', bola(.026), { em: [Math.cos(a) * r, .235, Math.sin(a) * r] }); }
+  dentro.add(b.montar(m), agua); const molde = new Bancada().por('prata', tornoMacio([[0, -.09], [.05, -.06], [.055, -.01], [.02, .08], [0, .13]], 16, 14)).montar(m), quedas: { no: Group; de: number }[] = [];
+  for (let i = 0; i < 16; i++) { const no = molde.clone(), a = i * 2.4, r = .1 + Math.sqrt(i / 16) * .44; no.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); no.scale.setScalar(.7 + sorte(i) * .5); quedas.push({ no, de: sorte(i + 30) }); agua.add(no); }
+  const cair = (t: number) => { for (const { no, de } of quedas) { const k = (t * .55 + de) % 1; no.position.y = .12 - k * k * 1.3; } }; cair(0);
+  return { grupo, mover: (t, forca) => cair(t * (1 + forca * .8)) };
+}
+/** O frasco de um produto, centrado e no tamanho das outras ferramentas; o gesto balança o líquido. */
+function doFrasco(tipo: TipoDeFrasco, m: Materiais): Ferramenta {
+  const frasco = criarFrasco(tipo, m), grupo = new Group(), dentro = new Group(), escala = Math.min(1.16, 2.2 / (frasco.topo - frasco.pe)); frasco.grupo.position.y = -(frasco.topo + frasco.pe) / 2; dentro.add(frasco.grupo); dentro.scale.setScalar(escala); dentro.rotation.x = .16; grupo.add(dentro);
+  return { grupo, mover: (t, forca) => { frasco.onda(Math.sin(t * 5.2) * .2 * forca + Math.sin(t * 1.1) * .02, 0, t); dentro.rotation.z = Math.sin(t * 5.2 - .6) * .07 * forca; }, soltar: frasco.soltar };
+}
 
+const FEITAS: Record<Exclude<FerramentaId, FrascoId>, (m: Materiais) => Ferramenta> = { tesoura, navalha, 'pincel-de-barba': pincelDeBarba, pincel: pincelMacio, 'pincel-de-tinta': pincelDeTinta, pote, cera, pinca, esmalte, cortador, barbeador, escova, pente, 'conta-gotas': contaGotas, perfume, cabide, toalha, chuveiro };
+
+const ehFrasco = (id: FerramentaId): id is FrascoId => id.startsWith('frasco-');
 /** Monta a ferramenta. Os materiais vêm de `materiaisDoCuidado`. */
-export const criarFerramenta = (id: FerramentaId, materiais: Materiais): Ferramenta => FEITAS[id](materiais);
+export const criarFerramenta = (id: FerramentaId, materiais: Materiais): Ferramenta => ehFrasco(id) ? doFrasco(id.slice(7) as TipoDeFrasco, materiais) : FEITAS[id](materiais);
