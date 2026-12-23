@@ -143,7 +143,22 @@ export interface Aparelho {
   nota?: string;
 }
 
-export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo | Dente | Plano | Aparelho;
+export type AnguloDoSorriso = 'sorriso' | 'frente' | 'direita' | 'esquerda';
+/** Uma foto do sorriso (ADR-027, fase 3). Id `sorriso:<uuid>`. */
+export interface FotoDoSorriso {
+  id: string;
+  kind: 'parte';
+  parte: 'boca-dentes';
+  sorriso: AnguloDoSorriso;
+  /** AAAA-MM-DD, o dia em que foi tirada. */
+  dia: string;
+  /** No espaço privado `saude` (`arquivo:<conta>/<id>.jpg`). */
+  arquivo: string;
+  /** Instante do registro, para ordenar no mesmo dia. */
+  criada: string;
+}
+
+export type ItemDaEnfermaria = Problema | Profissional | ParteDoCorpo | Dente | Plano | Aparelho | FotoDoSorriso;
 
 export type TipoDeAtendimento = 'consulta' | 'retorno' | 'exame' | 'sessao' | 'procedimento' | 'pronto_atendimento';
 export const TIPOS_DE_ATENDIMENTO: Record<TipoDeAtendimento, string> = {
@@ -256,10 +271,11 @@ export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
-export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte' && !('dente' in item) && !('plano' in item) && !('aparelho' in item));
+export const partesDoCorpoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is ParteDoCorpo => item.kind === 'parte' && !('dente' in item) && !('plano' in item) && !('aparelho' in item) && !('sorriso' in item));
 export const dentesDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Dente => item.kind === 'parte' && 'dente' in item);
 export const planosDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Plano => item.kind === 'parte' && 'plano' in item);
 export const aparelhosDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Aparelho => item.kind === 'parte' && 'aparelho' in item);
+export const fotosDoSorrisoDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is FotoDoSorriso => item.kind === 'parte' && 'sorriso' in item);
 export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoCiclo => registro.kind === 'atendimento' && 'de' in registro;
 export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));

@@ -1,5 +1,6 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Layers2, LockKeyhole, Play, SwitchCamera, Trash2 } from 'lucide-react';
+import { useCallback, useContext, useState } from 'react';
+import { Camera as IconeDaCamera, LockKeyhole, Play, Trash2 } from 'lucide-react';
+import { Camera } from '@/components/fotos/Camera';
 import { dataCurta } from '@/components/liceu/comum';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmar } from '@/components/morada/useConfirmar';
@@ -45,7 +46,7 @@ export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
       <div className="ft-moldura">{passando ? <Passagem quadros={quadros} aoFim={parar} /> : fotos.length >= 2 ? <Cortina key={`${primeira.id}${segunda.id}`} antes={figura(primeira)} depois={figura(segunda)} rotulos={[nomeDoDia(primeira), nomeDoDia(segunda)]} />
         : fotos[0] ? <div className="espelho-quadro ft-vazia">{figura(fotos[0])}</div> : <RetratoVivo assunto={assunto} />}</div>
       <p className="ft-legenda"><strong id="progresso-titulo">{assunto.nome}</strong><small>{passando ? 'O tempo passando, do primeiro dia até hoje.' : fotos.length >= 2 ? 'Arraste a cortina para comparar.' : fotos.length ? `Ponto de partida: ${dataCurta(fotos[0].dia)}. Com a próxima, dá para comparar.` : assunto.dica}</small></p>
-      {conta ? <div className="ev-acoes ft-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setTirando(true)}><Camera size={18} aria-hidden="true" />{fotos.length ? 'Nova foto' : 'Tirar a primeira'}</button>{fotos.length > 2 && !passando && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassando(true)}><Play size={18} aria-hidden="true" />Ver o tempo</button>}</div>
+      {conta ? <div className="ev-acoes ft-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setTirando(true)}><IconeDaCamera size={18} aria-hidden="true" />{fotos.length ? 'Nova foto' : 'Tirar a primeira'}</button>{fotos.length > 2 && !passando && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassando(true)}><Play size={18} aria-hidden="true" />Ver o tempo</button>}</div>
         : <p className="liceu-nota ev-centro">Para guardar fotos, entre na sua conta.</p>}
       <p className="ft-privado"><LockKeyhole size={16} aria-hidden="true" />Só você vê, e só aqui dentro.</p>
     </section>
@@ -73,75 +74,15 @@ export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
 /** A câmera com a moldura do assunto e, se quiser, a foto anterior por cima, bem clara, para repetir a posição. */
 function FolhaDaCamera({ assunto, anterior, aoFechar }: { assunto: AssuntoDaFoto; anterior?: FotoDeProgresso; aoFechar: () => void }) {
   const conta = useContext(AccountConnectionContext);
-  const video = useRef<HTMLVideoElement>(null), viva = useRef(true);
-  const [frente, setFrente] = useState(true), [sombra, setSombra] = useState(true);
-  const [pronta, setPronta] = useState(false), [falhaDaCamera, setFalhaDaCamera] = useState('');
-  const semCamera = !navigator.mediaDevices?.getUserMedia ? 'Este navegador não abre a câmera aqui. Escolha uma foto do aparelho.' : falhaDaCamera;
-  // A câmera fecha ao fotografar e ao virar; o botão volta a esperar a imagem.
-  const religar = () => { setPronta(false); setFalhaDaCamera(''); };
-  const [tirada, setTirada] = useState<{ blob: Blob; url: string } | null>(null), [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
-
-  useEffect(() => { viva.current = true; return () => { viva.current = false; }; }, []);
-  useEffect(() => () => { if (tirada) URL.revokeObjectURL(tirada.url); }, [tirada]);
-  useEffect(() => {
-    if (tirada) return;
-    let fluxo: MediaStream | null = null, cancelado = false;
-    const pedido = navigator.mediaDevices?.getUserMedia?.({ video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 1440 }, height: { ideal: 1920 } }, audio: false });
-    if (!pedido) return;
-    pedido.then(async recebido => {
-      if (cancelado) { recebido.getTracks().forEach(faixa => faixa.stop()); return; }
-      fluxo = recebido;
-      if (video.current) { video.current.srcObject = recebido; await video.current.play().catch(() => {}); setPronta(true); }
-    }).catch(() => { if (!cancelado) setFalhaDaCamera('A câmera não abriu. Confira a permissão ou escolha uma foto do aparelho.'); });
-    return () => { cancelado = true; fluxo?.getTracks().forEach(faixa => faixa.stop()); };
-  }, [frente, tirada]);
-
-  /** Guarda o mesmo recorte 3:4 que a tela mostra, sem espelhar. */
-  const fotografar = () => {
-    const origem = video.current;
-    if (!origem?.videoWidth) return;
-    const largura = Math.min(origem.videoWidth, origem.videoHeight * 3 / 4), altura = largura * 4 / 3;
-    const quadro = document.createElement('canvas');
-    quadro.width = Math.round(largura); quadro.height = Math.round(altura);
-    quadro.getContext('2d')?.drawImage(origem, (origem.videoWidth - largura) / 2, (origem.videoHeight - altura) / 2, largura, altura, 0, 0, quadro.width, quadro.height);
-    quadro.toBlob(blob => { if (blob && viva.current) setTirada({ blob, url: URL.createObjectURL(blob) }); }, 'image/jpeg', 0.92);
+  const guardar = async (foto: Blob) => {
+    if (!conta) return;
+    const reduzida = await reduzirFotoDoEspelho(foto), { client, userId } = await conta.account();
+    const enviada = await enviarFotoDoEspelho(client as unknown as ClienteDeArquivos, userId, reduzida);
+    useAppStore.getState().addFotoDeProgresso({ assunto: assunto.id, foto: enviada });
+    aoFechar();
   };
-  const guardar = async () => {
-    if (!tirada || !conta || ocupado) return;
-    setOcupado(true); setErro('');
-    try {
-      const reduzida = await reduzirFotoDoEspelho(tirada.blob);
-      const { client, userId } = await conta.account();
-      const enviada = await enviarFotoDoEspelho(client as unknown as ClienteDeArquivos, userId, reduzida);
-      useAppStore.getState().addFotoDeProgresso({ assunto: assunto.id, foto: enviada });
-      aoFechar();
-    } catch (falha) { if (viva.current) { setErro(falha instanceof Error ? falha.message : 'Não foi possível guardar a foto.'); setOcupado(false); } }
-  };
-  const { cx, cy, rx, ry } = assunto.moldura;
-
   return <Janela aoFechar={aoFechar}>
     <DialogHeader><DialogTitle>Foto: {assunto.nome.toLowerCase()}</DialogTitle><DialogDescription>{assunto.dica}</DialogDescription></DialogHeader>
-    <div className="ft-moldura ft-camera"><div className="espelho-camera" data-espelhada={!tirada && frente ? '' : undefined}>
-      {tirada ? <img src={tirada.url} alt="A foto que acabou de tirar" /> : <>
-        <video ref={video} playsInline muted aria-label="Imagem da câmera" />
-        {sombra && anterior && <div className="espelho-sombra" aria-hidden="true"><FotoDoEspelho foto={anterior.foto} alt="" /></div>}
-        <svg viewBox="0 0 300 400" aria-hidden="true"><ellipse cx={cx} cy={cy} rx={rx} ry={ry} /><path d="M150 8v18M150 374v18M8 200h18M274 200h18" /></svg>
-      </>}
-    </div></div>
-    {semCamera && !tirada && <p className="liceu-nota ev-centro" role="status">{semCamera}</p>}
-    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-    {tirada ? <div className="ev-ficha-acoes">
-      <button type="button" className="ds-botao" data-tipo="fantasma" disabled={ocupado} onClick={() => { religar(); setTirada(null); setErro(''); }}>Tirar de novo</button>
-      <button type="button" className="ds-botao" data-tipo="primario" disabled={ocupado} onClick={() => void guardar()}>{ocupado ? 'Guardando…' : 'Guardar'}</button>
-    </div> : <>
-      {!semCamera && <div className="ft-disparo">
-        <button type="button" className="ft-lado" onClick={() => { religar(); setFrente(!frente); }}><SwitchCamera size={22} aria-hidden="true" />{frente ? 'De trás' : 'Da frente'}</button>
-        <button type="button" className="ft-botao" aria-label="Fotografar" disabled={!pronta} onClick={fotografar}><i /></button>
-        {anterior ? <button type="button" className="ft-lado" aria-pressed={sombra} onClick={() => setSombra(!sombra)}><Layers2 size={22} aria-hidden="true" />A anterior</button> : <span />}
-      </div>}
-      <label className="ds-elo liceu-arquivo ft-arquivo"><ImagePlus size={16} aria-hidden="true" />Escolher do aparelho
-        <input type="file" accept="image/*" className="sr-only" aria-label="Escolher uma foto do aparelho"
-          onChange={evento => { const arquivo = evento.target.files?.[0]; evento.target.value = ''; if (arquivo) setTirada({ blob: arquivo, url: URL.createObjectURL(arquivo) }); }} /></label>
-    </>}
+    <Camera quadro={{ largura: 300, altura: 400 }} moldura={assunto.moldura} anterior={anterior && <FotoDoEspelho foto={anterior.foto} alt="" />} aoGuardar={guardar} />
   </Janela>;
 }

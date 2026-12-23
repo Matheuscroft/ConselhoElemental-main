@@ -61,3 +61,10 @@
 .boca-fim small, .enf-form > p > strong + small { display: block; margin-block-start: 4px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .boca-roteiro ol { display: grid; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
 .boca-roteiro li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+
+/* Fotos do sorriso (fase 3): o quadro deitado, do tamanho da boca. */
+.boca-fotos { --ft-quadro: 4 / 3; }
+.boca-fotos .ft-moldura { inline-size: min(100%, 440px); }
+.boca-fotos .ft-carretel { --ft-carta: min(58vw, 230px); }
+.boca-fotos section { min-inline-size: 0; }
+.boca-apagar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }

@@ -21,8 +21,8 @@
 .espelho-riscado { text-decoration: line-through; text-decoration-thickness: 1px; }
 /* Fotos de progresso (fase 5): tudo no mesmo quadro 3:4, para comparar; a câmera da frente aparece espelhada. */
 .espelho-quadro { inline-size: 100%; }
-.espelho-quadro .espelho-foto { inline-size: 100%; block-size: auto; aspect-ratio: 3 / 4; object-fit: cover; max-block-size: none; }
-.espelho-camera { position: relative; flex: none; inline-size: min(100%, 20rem, 36dvh); margin-inline: auto; aspect-ratio: 3 / 4; overflow: clip; border-radius: 12px; background: #000; }
+.espelho-quadro .espelho-foto { inline-size: 100%; block-size: auto; aspect-ratio: var(--ft-quadro, 3 / 4); object-fit: cover; max-block-size: none; }
+.espelho-camera { position: relative; flex: none; inline-size: min(100%, 20rem, 36dvh); margin-inline: auto; aspect-ratio: var(--ft-quadro, 3 / 4); overflow: clip; border-radius: 12px; background: #000; }
 .espelho-camera > video, .espelho-camera > img, .espelho-camera > svg, .espelho-sombra, .espelho-sombra .espelho-foto { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; max-block-size: none; margin: 0; }
 .espelho-camera[data-espelhada] > video, .espelho-camera[data-espelhada] > .espelho-sombra { transform: scaleX(-1); }
 .espelho-sombra { opacity: .3; pointer-events: none; }

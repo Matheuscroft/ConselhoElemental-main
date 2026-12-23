@@ -7,7 +7,7 @@ const passo = (trilho: HTMLElement) => { const [um, dois] = trilho.children as u
 const rolarAte = (trilho: HTMLElement | null, qual: number) => trilho?.scrollTo({ left: qual * passo(trilho), behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
 /** As fotos num carretel: a do meio de frente e as vizinhas viradas, como um álbum que se folheia. É rolagem nativa: o dedo dá o embalo e ela para na mais próxima. */
-export function Carretel({ quadros, escolhido, aoEscolher, aoAbrir }: { quadros: readonly Quadro[]; escolhido: number; aoEscolher: (qual: number) => void; aoAbrir: (id: string) => void }) {
+export function Carretel({ quadros, escolhido, aoEscolher, aoAbrir }: { quadros: readonly Quadro[]; escolhido: number; aoEscolher: (qual: number) => void; /** Sem isto, a do meio só aparece: tocar nela não faz nada. */ aoAbrir?: (id: string) => void }) {
   const lista = useRef<HTMLUListElement>(null), escolha = useRef(escolhido), avisar = useRef(aoEscolher), /** Para onde uma seta está levando: as do caminho não contam como escolha. */ indo = useRef(-1);
   useEffect(() => { avisar.current = aoEscolher; });
   useLayoutEffect(() => {
@@ -25,7 +25,7 @@ export function Carretel({ quadros, escolhido, aoEscolher, aoAbrir }: { quadros:
   }, [quadros.length]);
   const ir = (qual: number) => { indo.current = qual; rolarAte(lista.current, qual); };
   return <div className="ft-carretel">
-    <ul ref={lista} onPointerDown={() => { indo.current = -1; }}>{quadros.map((quadro, i) => <li key={quadro.id}><button type="button" aria-label={i === escolhido ? `Abrir a foto de ${quadro.rotulo}` : `Ir para a foto de ${quadro.rotulo}`} aria-current={i === escolhido || undefined} onClick={() => { if (i === escolhido) aoAbrir(quadro.id); else ir(i); }}>
+    <ul ref={lista} onPointerDown={() => { indo.current = -1; }}>{quadros.map((quadro, i) => <li key={quadro.id}><button type="button" aria-label={i === escolhido ? `${aoAbrir ? 'Abrir a foto' : 'Foto'} de ${quadro.rotulo}` : `Ir para a foto de ${quadro.rotulo}`} aria-current={i === escolhido || undefined} onClick={() => { if (i === escolhido) aoAbrir?.(quadro.id); else ir(i); }}>
       <span className="espelho-quadro">{quadro.figura}</span>{quadro.aviso && <em>{quadro.aviso}</em>}</button></li>)}</ul>
     <Setas escolhido={escolhido} ultimo={quadros.length - 1} antes="Foto anterior" depois="Próxima foto" aoEscolher={ir} />
   </div>;
