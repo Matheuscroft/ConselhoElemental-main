@@ -1,23 +1,111 @@
-/* Em casa (ADR-011): os alimentos por validade, no Caldeirão e no fim das compras. Cores e medidas vêm dos tokens. */
-.casa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 4px 16px; }
-.casa h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
-.casa ul, .casa-compra ul { margin: 0; padding: 0; list-style: none; }
-.casa li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding-block: 8px; border-block-end: 1px solid var(--ds-fio); }
-.casa li:last-child { border-block-end: 0; }
-.casa-nome { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.casa-nome strong, .casa-compra li > strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
-.casa-nome small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.casa li[data-faixa='semana'] small { color: rgb(var(--el-gold)); }
-.casa-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 16px; }
-.casa-acoes .ds-elo, .casa-aviso .ds-elo { min-block-size: 44px; }
-.casa-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; font-size: var(--ds-text-small); }
+/* Em casa (ADR-011): o guarda-comida, os alimentos por validade e a validade no fim das compras. */
+.casa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; scroll-margin-block-start: 72px; }
+.casa h3 { margin: 6px 0 -4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.casa-frase { margin: 0; font-size: var(--ds-text-lead); line-height: 1.4; text-align: center; text-wrap: balance; }
+.casa-convite, .casa-nota { margin: 0; text-align: center; text-wrap: balance; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.casa .casa-anotar { justify-self: center; margin-block-start: 4px; }
+.casa-inteiro { inline-size: 100%; }
+.casa > [role='group'] { display: grid; gap: 6px; }
+.casa-outro, .casa-depois { justify-self: center; min-block-size: 44px; }
+
+/* O armário mede 360 por 380 no desenho: tudo dentro dele anda em centésimos da largura. */
+.casa-armario { position: relative; container-type: inline-size; justify-self: center; inline-size: min(100% + 12px, 420px); margin-inline: -6px; aspect-ratio: 360 / 380; background: url('/caldeirao/armario.webp') 0 0 / 100% 100% no-repeat; perspective: 1100px; perspective-origin: 50% 27%; }
+.casa-armario[data-vazio] { inline-size: 188px; margin: 0; }
+.casa-lume { position: absolute; inset: 22.1% 8.4% 12.2%; background: radial-gradient(70% 52% at 50% 6%, rgb(255 186 98 / .42), transparent), radial-gradient(70% 40% at 50% 66%, rgb(255 178 88 / .3), transparent); mix-blend-mode: screen; pointer-events: none; }
+.casa .casa-semana { position: absolute; inset: 22.1% 8.4% auto; block-size: 40.6%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.casa .casa-semana li { display: grid; padding: 0; border: 0; min-block-size: 0; }
+.casa-armario :is(li > span, button) { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-inline-size: 0; block-size: 100%; margin: 0; padding: 0 0 6.6cqi; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+.casa-armario button { cursor: pointer; }
+.casa-armario button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; border-radius: 12px; }
+.casa-armario small { position: absolute; inset: auto 0 0; display: grid; place-items: center; block-size: 6.6cqi; font-size: var(--ds-text-micro); font-weight: 600; line-height: 1; color: rgb(214 224 248 / .72); }
+.casa-armario button small { color: #f6e3b0; }
+.casa-semana li + li small { border-inline-start: 1px solid rgb(240 185 90 / .28); }
+.casa-semana [data-hoje] small { background: linear-gradient(180deg, #f3dc97, #c59a46); color: #17213f; }
+.casa-pilha { position: relative; display: grid; justify-items: center; inline-size: 100%; margin-block-end: .6cqi; }
+.casa-pilha > i { grid-area: 1 / 1; align-self: end; z-index: calc(3 - var(--i)); filter: drop-shadow(0 1.2cqi 1.4cqi rgb(3 7 20 / .6)); }
+.casa-pilha > i:nth-child(2) { translate: 0 -8.4cqi; scale: .92; }
+.casa-pilha .li-retrato { --li: 14.4cqi; margin-inline: -2cqi; }
+.casa-armario button > b { position: absolute; z-index: 4; inset: auto auto 28cqi 50%; translate: -50% 0; padding: 2px 7px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 999px; background: #0c1734; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); font-weight: 600; line-height: 1.2; }
+.casa-embaixo { position: absolute; inset: 62.7% 8.4% auto; block-size: 31.5%; display: flex; }
+.casa-embaixo > button { flex: 1; }
+.casa-embaixo .casa-pilha { display: flex; justify-content: center; margin-block-end: 2.4cqi; }
+.casa-embaixo .casa-pilha > i:nth-child(2) { translate: none; scale: none; }
+.casa-embaixo .casa-pilha .li-retrato { --li: 15cqi; margin-inline: -1.6cqi; }
+.casa-embaixo > button > b { inset: auto 1cqi 10cqi auto; translate: none; }
+.casa-embaixo [data-canto='vencidos'] { flex: 0 0 35%; }
+.casa-embaixo [data-canto='vencidos'] + button small { border-inline-start: 1px solid rgb(240 185 90 / .28); }
+.casa-embaixo [data-canto='vencidos'] .li-retrato { filter: saturate(.45) brightness(.8); }
+
+/* As portas: duas folhas de vidro presas nos lados, que abrem para fora. */
+.casa-portas { position: absolute; inset: 22.1% 8.33% 12.1%; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; transform-style: preserve-3d; }
+.casa-portas > i { background: url('/caldeirao/porta.webp') 0 0 / 100% 100% no-repeat; transform-origin: 0 50%; backface-visibility: visible; }
+.casa-portas > i:last-child { transform-origin: 100% 50%; background: none; }
+.casa-portas > i:last-child::before { content: ''; display: block; block-size: 100%; background: url('/caldeirao/porta.webp') 0 0 / 100% 100% no-repeat; transform: scaleX(-1); }
+.casa-armario[data-aberto] .casa-portas > i { transform: rotateY(-91deg); }
+.casa-armario[data-aberto] .casa-portas > i:last-child { transform: rotateY(91deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .casa-portas > i { transition: transform calc(var(--ds-duration-conjure) * 2.2) cubic-bezier(.3, .05, .2, 1); }
+  .casa-portas > i:last-child { transition-delay: calc(var(--ds-duration-press) * .8); }
+  .casa-lume { opacity: 0; transition: opacity calc(var(--ds-duration-conjure) * 1.6) ease var(--ds-duration-settle); }
+  .casa-armario[data-aberto] .casa-lume { opacity: 1; animation: casa-lume calc(var(--ds-duration-conjure) * 6) ease-in-out calc(var(--ds-duration-conjure) * 3) infinite alternate; }
+  .casa-armario:not([data-aberto]) .casa-pilha > i { opacity: 0; }
+  .casa-armario[data-aberto] .casa-pilha .li-retrato { animation: casa-pousa var(--ds-duration-conjure) cubic-bezier(.3, 1.3, .5, 1) backwards; }
+  .casa-armario[data-aberto]:not([data-assentado]) .casa-pilha .li-retrato { animation-delay: calc(var(--ds-duration-conjure) + var(--atraso) * 60ms); }
+  .casa-pilha > i[data-saindo] { animation: casa-sobe var(--ds-duration-conjure) var(--ds-ease-exit) both; }
+  .casa-armario button .casa-pilha { transition: translate var(--ds-duration-settle) var(--ds-ease); }
+  .casa-armario button:active .casa-pilha { translate: 0 -1.6cqi; }
+}
+@keyframes casa-pousa { from { opacity: 0; transform: translateY(-14cqi) rotate(-8deg); } 55% { opacity: 1; transform: translateY(0) scale(1.08, .9); } }
+@keyframes casa-sobe { to { opacity: 0; transform: translateY(-22cqi) scale(1.2); filter: brightness(2.2) drop-shadow(0 0 14px rgb(255 214 130 / .9)); } }
+@keyframes casa-lume { to { opacity: .82; } }
+
+/* As linhas. */
+.casa ul { margin: 0; padding: 0; list-style: none; }
+.casa ul > li { display: flex; align-items: center; gap: 8px; min-block-size: 64px; padding-block: 4px; box-sizing: border-box; border-block-start: 1px solid var(--ds-fio); }
+.casa ul > li:first-child { border-block-start: 0; }
+.casa .cald-comida .li-retrato { --li: 44px; }
+.casa .cald-comida small { display: flex; flex-wrap: wrap; column-gap: .35em; margin-block-start: 2px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.casa [aria-label='Esta semana'] .cald-comida small { color: rgb(var(--el-gold)); }
+.casa-usei { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 84px; min-block-size: 44px; padding: 0 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 999px; background: rgb(var(--el-gold) / .07); color: rgb(var(--el-gold)); font: inherit; font-size: var(--ds-text-small); font-weight: 600; white-space: nowrap; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.casa-usei:active { scale: .94; }
+
+/* A folha de um alimento. */
+.casa-ficha { display: grid; justify-items: center; gap: 8px; }
+.casa-retrato .li-retrato { --li: 104px; filter: drop-shadow(0 10px 12px rgb(3 7 20 / .6)); }
+.casa-tem { margin: 0; color: rgb(var(--el-muted)); }
+.casa-quantas { display: grid; grid-template-columns: 48px minmax(120px, auto) 48px; align-items: center; gap: 8px; }
+.casa-quantas button { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); cursor: pointer; }
+.casa-quantas button:disabled { opacity: .4; }
+.casa-quantas output { display: grid; justify-items: center; }
+.casa-quantas strong { font-size: var(--ds-text-display); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.casa-quantas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.casa-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.casa-opcoes button { display: flex; align-items: center; gap: 10px; min-block-size: 52px; padding: 0 14px; border: 1px solid rgb(var(--el-gold) / .22); border-radius: 12px; background: rgb(var(--el-gold) / .04); color: inherit; font: inherit; font-size: var(--ds-text-small); font-weight: 500; text-align: start; cursor: pointer; }
+.casa-opcoes button > svg { flex: none; color: rgb(var(--el-gold)); }
+.casa-opcoes button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+
+/* O campo do alimento, com a figura do que se escreve. */
+.casa-qual > span:last-child { position: relative; display: block; }
+.elemental-system .casa-qual input { inline-size: 100%; padding-inline-start: 54px; }
+.casa-qual .li-escrevendo[data-vazio] { opacity: .28; }
 /* Os prazos prontos numa linha e a data embaixo, na largura toda. */
 .casa-prazo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.casa-prazo > .ds-botao { min-inline-size: 0; padding-inline: 6px; }
-.casa-prazo > .ds-botao[aria-pressed='true'] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
-.casa-prazo > :not(.ds-botao) { grid-column: 1 / -1; }
+.casa-dia { min-inline-size: 0; min-block-size: 48px; padding: 0 4px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; background: rgb(var(--el-gold) / .05); color: inherit; font: inherit; font-size: var(--ds-text-small); font-weight: 600; white-space: nowrap; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.casa-dia:active { scale: .96; }
+.casa-dia[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .18); color: rgb(var(--el-gold)); box-shadow: inset 0 0 0 1px rgb(var(--el-gold)); }
+.casa-prazo > :not(.casa-dia) { grid-column: 1 / -1; }
+.casa-prazo[data-curto] { grid-template-columns: repeat(3, minmax(0, 1fr)) 48px; gap: 6px; }
+.casa-prazo[data-curto] > .seletor-ficha { container-type: normal; grid-column: auto; inline-size: 48px; gap: 0; padding: 0; justify-content: center; }
+.casa-prazo[data-curto] > .seletor-ficha > :is(span, svg:last-child) { display: none; }
+
 .casa-compra { padding-block-start: 4px; border-block-start: 1px solid var(--ds-fio); }
 .casa-compra > summary { display: flex; justify-content: flex-start; align-items: center; gap: 8px; min-block-size: 48px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); cursor: pointer; }
 .casa-compra > summary::after { margin-inline-start: auto; }
-.casa-compra li { display: grid; gap: 8px; padding-block: 12px; border-block-end: 1px solid var(--ds-fio); }
-.caldeirao-consultas summary > .casa-conta { margin-inline: auto 12px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); letter-spacing: 0; text-transform: none; color: rgb(var(--el-gold)); }
+.casa-compra ul { margin: 0; padding: 0; list-style: none; }
+.casa-compra li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 6px 10px; padding-block: 12px; border-block-end: 1px solid var(--ds-fio); }
+.casa-compra li:last-child { border-block-end: 0; }
+.casa-compra li > strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.casa-compra li > .casa-prazo { grid-column: 1 / -1; }
+.casa-compra li[data-posto] { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.casa-posto { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.casa-posto .ds-elo { min-block-size: 44px; margin-inline-start: 6px; }

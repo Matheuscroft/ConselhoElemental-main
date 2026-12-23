@@ -1,80 +1,134 @@
-import { useMemo, useState } from 'react';
-import { CalendarClock, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { CalendarClock, Check, Minus, PackageOpen, PencilLine, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
 import { numero, tentar } from '@/components/liceu/comum';
 import { Folha } from '@/components/listas/pecas';
+import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { CampoDeData } from '@/components/ui/CampoDeData';
-import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, porValidade, prazoFalado, quantoDizer, resumoDaCasa, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
+import { LIMITES_DA_CASA, PRAZOS, diaDoPrazo, porValidade, prazoFalado, saoEmbalagens, venceEm, type AlimentoEmCasa } from '@/lib/alimentacao/em-casa';
+import { porOndeComecar, prateleiras, quantoTem } from '@/lib/alimentacao/prateleira';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { chaveDoNome } from '@/lib/listas/corredores';
+import { sugestoesPara } from '@/lib/listas/escrita';
 import { ID_DO_MERCADO } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Armario, ArmarioFechado } from './Armario';
+import { FiguraDaComida } from './FiguraDaComida';
 import './em-casa.css';
 
+const loja = useAppStore.getState;
+const maiuscula = (texto: string) => texto.charAt(0).toLocaleUpperCase('pt-BR') + texto.slice(1);
+
 /** "3 dias", "1 semana", "1 mês" ou a data da embalagem. Quem diz é sempre a pessoa. */
-export function PrazoOuData({ rotulo, valor, min, aoEscolher }: { rotulo: string; valor: string; min?: string; aoEscolher: (dia: string) => void }) {
+export function PrazoOuData({ rotulo, valor, min, curto, aoEscolher }: { rotulo: string; valor: string; min?: string; /** Tudo numa linha só, com a data num botão de calendário. */ curto?: boolean; aoEscolher: (dia: string) => void }) {
   const hoje = dailyDateKey(new Date());
-  return <div className="casa-prazo" role="group" aria-label={rotulo}>
-    {PRAZOS.map(prazo => { const dia = diaDoPrazo(prazo.id, hoje); return <button key={prazo.id} type="button" className="ds-botao" data-tipo="secundario" aria-pressed={valor === dia} onClick={() => aoEscolher(dia)}>{prazo.nome}</button>; })}
-    <CampoDeData rotulo={`${rotulo}: data`} value={valor} min={min} vazio="Ou a data" onChange={dia => { if (dia) aoEscolher(dia); }} />
+  return <div className="casa-prazo" role="group" aria-label={rotulo} data-curto={curto ? '' : undefined}>
+    {PRAZOS.map(prazo => { const dia = diaDoPrazo(prazo.id, hoje); return <button key={prazo.id} type="button" className="casa-dia" aria-pressed={valor === dia} onClick={() => aoEscolher(dia)}>{prazo.nome}</button>; })}
+    <CampoDeData rotulo={`${rotulo}: data`} value={valor} min={min} vazio="Ou a data da embalagem" onChange={dia => { if (dia) aoEscolher(dia); }} />
   </div>;
 }
 
-/** O texto da dobra: quantos pedem atenção, sem abrir. */
-export function useResumoDaCasa(): string {
-  const itens = useAppStore(state => state.alimentosEmCasa), { vencidos, semana } = resumoDaCasa(itens, dailyDateKey(new Date()));
-  return [semana ? `${semana} ${semana === 1 ? 'vence' : 'vencem'} esta semana` : '', vencidos ? `${vencidos} ${vencidos === 1 ? 'vencido' : 'vencidos'}` : ''].filter(Boolean).join(' · ');
-}
-
-type Aviso = { texto: string; antes?: AlimentoEmCasa; ofereceMercado?: boolean };
-
-/** Em casa (ADR-011): o que a pessoa quer usar antes de vencer. Só mostra a data; não diz se ainda dá para comer. */
-export function EmCasa() {
-  const itens = useAppStore(state => state.alimentosEmCasa), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
-  const grupos = useMemo(() => porValidade(itens, hoje), [itens, hoje]);
-  const [editando, setEditando] = useState<AlimentoEmCasa | 'novo' | null>(null), [abrindo, setAbrindo] = useState<AlimentoEmCasa | null>(null), [aviso, setAviso] = useState<Aviso | null>(null);
-  const tirar = (item: AlimentoEmCasa, usou: boolean, quanto?: number) => {
-    const { acabou } = loja().tirarDeCasa(item.id, quanto);
-    setAviso({ texto: usou ? acabou ? `${item.nome}: usado.` : `${item.nome}: usei ${quanto}.` : `${item.nome} saiu.`, antes: item, ofereceMercado: usou && acabou });
-  };
-  const noMercado = (item: AlimentoEmCasa) => {
+function porNoMercado(item: AlimentoEmCasa) {
+  const falha = tentar(() => {
     const daDespensa = loja().pantryFoods.some(outro => outro.id === item.alimentoId && !outro.arquivado);
     const jaEstava = daDespensa ? loja().pedirNaLista({ modulo: 'caldeirao', id: item.alimentoId }).jaEstava : !loja().addItensNaLista(ID_DO_MERCADO, item.nome).novos.length;
-    setAviso({ texto: `${item.nome} ${jaEstava ? 'já estava na' : 'foi para a'} lista de mercado.` });
+    toast(`${item.nome} ${jaEstava ? 'já estava na' : 'foi para a'} lista de mercado.`);
+  });
+  if (falha) toast.error(falha);
+}
+
+type Tirar = (item: AlimentoEmCasa, usou: boolean, quanto?: number) => void;
+
+/** Em casa (ADR-011): o que a pessoa quer usar antes de vencer. Só mostra a data; não diz se ainda dá para comer. */
+export function EmCasa({ irAte }: { /** Veio do recado do Santuário: a página desce até aqui. */ irAte?: boolean }) {
+  const id = useId(), secao = useRef<HTMLElement>(null), parado = useMotionPreference(), itens = useAppStore(state => state.alimentosEmCasa), hoje = dailyDateKey(new Date());
+  const [aberta, setAberta] = useState<{ titulo: string; ids: string[] } | null>(null), [anotando, setAnotando] = useState(false), [tudo, setTudo] = useState(false), [saindo, setSaindo] = useState<AlimentoEmCasa | null>(null);
+  useEffect(() => { if (irAte) secao.current?.scrollIntoView({ block: 'start' }); }, [irAte]);
+  const grupos = useMemo(() => porValidade(itens, hoje), [itens, hoje]), lugares = useMemo(() => prateleiras(itens, hoje), [itens, hoje]);
+  const noArmario = useMemo(() => saindo && !itens.some(item => item.id === saindo.id) ? prateleiras([...itens, saindo], hoje) : lugares, [itens, saindo, lugares, hoje]);
+  const urgentes = grupos.filter(grupo => grupo.id !== 'depois'), depois = lugares.depois;
+  const tirar: Tirar = (item, usou, quanto) => {
+    const { acabou } = loja().tirarDeCasa(item.id, quanto);
+    if (acabou && !parado) setSaindo(item);
+    toast(usou ? acabou ? `${item.nome}: usado.` : `${item.nome}: usei ${quanto}.` : acabou ? `${item.nome} saiu.` : `${item.nome}: ${quanto} fora.`, {
+      action: { label: 'Desfazer', onClick: () => { setSaindo(null); loja().voltarParaCasa(item); } },
+      ...(usou && acabou ? { cancel: { label: 'Pôr no mercado', onClick: () => porNoMercado(item) } } : {}),
+    });
   };
-  return <div className="casa">
-    <p className="caldeirao-dica">Só o que você quiser acompanhar. Registrar uma refeição não desconta daqui.</p>
-    {aviso && <div className="casa-aviso" role="status"><span>{aviso.texto}</span>
-      {aviso.antes && <button type="button" className="ds-elo" onClick={() => { loja().voltarParaCasa(aviso.antes!); setAviso(null); }}>Desfazer</button>}
-      {aviso.ofereceMercado && <button type="button" className="ds-elo" onClick={() => noMercado(aviso.antes!)}>Pôr no mercado</button>}
-    </div>}
-    {grupos.map(grupo => <section key={grupo.id} aria-label={grupo.nome}>
-      <h3>{grupo.nome}</h3>
-      <ul>{grupo.itens.map(item => {
-        const partes = saoEmbalagens(item);
-        return <li key={item.id} data-faixa={grupo.id}>
-          <div className="casa-nome"><strong>{item.nome}</strong>
-            <small>{[prazoFalado(venceEm(item), hoje), quantoDizer(item), item.aberto ? 'aberto' : ''].filter(Boolean).join(' · ')}</small></div>
-          <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Ajustar ${item.nome}`} onClick={() => setEditando(item)}><Pencil size={16} aria-hidden="true" /></button>
-          <div className="casa-acoes">
-            {partes && <button type="button" className="ds-elo" aria-label={`Usei 1: ${item.nome}`} onClick={() => tirar(item, true, 1)}>Usei 1</button>}
-            <button type="button" className="ds-elo" aria-label={`${partes ? 'Usei tudo' : 'Usei'}: ${item.nome}`} onClick={() => tirar(item, true)}>{partes ? 'Usei tudo' : 'Usei'}</button>
-            {!item.aberto && <button type="button" className="ds-elo" aria-label={`Abri: ${item.nome}`} onClick={() => setAbrindo(item)}>Abri</button>}
-            <button type="button" className="ds-elo" aria-label={`Joguei fora: ${item.nome}`} onClick={() => tirar(item, false, partes ? 1 : undefined)}>{partes ? 'Joguei 1 fora' : 'Joguei fora'}</button>
-          </div>
-        </li>;
-      })}</ul>
-    </section>)}
-    {!itens.length && <div className="ds-convite"><span className="ds-convite-medalhao" aria-hidden="true"><Package size={22} /></span><p>Anote o que tem validade curta e veja aqui o que usar primeiro.</p></div>}
-    <div className="caldeirao-acoes"><button type="button" className="ds-botao" data-tipo={itens.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Anotar alimento</button></div>
-    {editando && <FolhaEmCasa item={editando === 'novo' ? null : editando} aoFechar={() => setEditando(null)} />}
-    {abrindo && <FolhaAbri item={abrindo} aoFechar={() => setAbrindo(null)} />}
-  </div>;
+  const linha = (item: AlimentoEmCasa) => <LinhaDaCasa key={item.id} item={item} hoje={hoje} aoTirar={tirar} aoAbrir={() => setAberta({ titulo: item.nome, ids: [item.id] })} />;
+
+  return <section ref={secao} className="ds-moldura casa" aria-labelledby={`${id}-casa`}>
+    <h2 id={`${id}-casa`} className="ds-titulo-ornado">Em casa</h2>
+    {itens.length || saindo ? <>
+      <p className="casa-frase">{porOndeComecar(lugares, hoje) || 'O armário ficou vazio.'}</p>
+      <Armario lugares={noArmario} saindo={saindo?.id} aoSaiu={() => setSaindo(null)} aoTocar={(titulo, deles) => setAberta({ titulo: deles.length === 1 ? deles[0].nome : titulo, ids: deles.map(item => item.id) })} />
+      {urgentes.map(grupo => <div key={grupo.id} role="group" aria-label={grupo.nome}><h3>{grupo.id === 'vencidos' ? 'Já passou da data' : grupo.nome}</h3><ul>{grupo.itens.map(linha)}</ul></div>)}
+      {depois.length > 0 && <div role="group" aria-label="Depois">
+        {urgentes.length > 0 ? <button type="button" className="ds-elo casa-depois" aria-expanded={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Esconder os de depois' : depois.length === 1 ? 'Ver 1 que vence depois' : `Ver ${depois.length} que vencem depois`}</button> : <h3>Depois</h3>}
+        {(tudo || !urgentes.length) && <ul>{depois.map(linha)}</ul>}
+      </div>}
+    </> : <><ArmarioFechado /><p className="casa-convite">Anote o que tem validade curta e veja aqui o que usar primeiro.</p></>}
+    <button type="button" className="ds-botao casa-anotar" data-tipo={itens.length ? 'secundario' : 'primario'} onClick={() => setAnotando(true)}><Plus size={16} aria-hidden="true" />Anotar alimento</button>
+    {itens.length > 0 && <p className="casa-nota">Só o que você quiser acompanhar. Registrar uma refeição não desconta daqui.</p>}
+    {anotando && <FolhaEmCasa item={null} aoFechar={() => setAnotando(false)} />}
+    {aberta && <FolhaDoLugar {...aberta} hoje={hoje} aoTirar={tirar} aoFechar={() => setAberta(null)} />}
+  </section>;
+}
+
+const detalhes = (item: AlimentoEmCasa, hoje: string) => [prazoFalado(venceEm(item), hoje), quantoTem(item), item.aberto ? 'aberto' : ''].filter(Boolean);
+
+/** A linha: tocar no nome abre as opções, "Usei" resolve na hora. */
+function LinhaDaCasa({ item, hoje, aoTirar, aoAbrir }: { item: AlimentoEmCasa; hoje: string; aoTirar: Tirar; aoAbrir: () => void }) {
+  const partes = saoEmbalagens(item), ditos = detalhes(item, hoje);
+  return <li>
+    <button type="button" className="cald-comida" aria-label={`${item.nome}, ${ditos.join(', ')}. Ver opções`} onClick={aoAbrir}><FiguraDaComida nome={item.nome} /><span><strong>{item.nome}</strong><small>{ditos.map((dito, i) => <span key={dito}>{i < ditos.length - 1 ? `${dito} ·` : dito}</span>)}</small></span></button>
+    <button type="button" className="casa-usei" aria-label={`${partes ? 'Usei 1' : 'Usei'}: ${item.nome}`} onClick={() => aoTirar(item, true, partes ? 1 : undefined)}><Check size={16} aria-hidden="true" />{partes ? 'Usei 1' : 'Usei'}</button>
+  </li>;
+}
+
+/** O que a pessoa tocou no armário: um alimento abre direto; vários aparecem para escolher. */
+function FolhaDoLugar({ titulo, ids, hoje, aoTirar, aoFechar }: { titulo: string; ids: string[]; hoje: string; aoTirar: Tirar; aoFechar: () => void }) {
+  const itens = useAppStore(state => state.alimentosEmCasa).filter(item => ids.includes(item.id)), [escolhido, setEscolhido] = useState<string | null>(ids.length === 1 ? ids[0] : null), [fazendo, setFazendo] = useState<'abrir' | 'ajustar' | null>(null);
+  const item = itens.find(outro => outro.id === escolhido), acabou = !itens.length;
+  useEffect(() => { if (acabou) aoFechar(); }, [acabou, aoFechar]);
+  if (acabou) return null;
+  if (item && fazendo === 'abrir') return <FolhaAbri item={item} aoFechar={aoFechar} />;
+  if (item && fazendo === 'ajustar') return <FolhaEmCasa item={item} aoFechar={aoFechar} />;
+  if (item) return <FolhaDoAlimento key={item.id} item={item} hoje={hoje} aoFazer={setFazendo} aoTirar={(...oque) => { aoTirar(...oque); aoFechar(); }} aoFechar={aoFechar} />;
+  return <Folha titulo={titulo} descricao="Toque no nome para ver as opções." aoFechar={aoFechar}>
+    <div className="casa"><ul>{itens.map(outro => <LinhaDaCasa key={outro.id} item={outro} hoje={hoje} aoTirar={aoTirar} aoAbrir={() => setEscolhido(outro.id)} />)}</ul></div>
+  </Folha>;
+}
+
+/** Um alimento de perto. Com embalagens contadas, a pessoa diz quantas; o resto fica em casa. */
+function FolhaDoAlimento({ item, hoje, aoFazer, aoTirar, aoFechar }: { item: AlimentoEmCasa; hoje: string; aoFazer: (oque: 'abrir' | 'ajustar') => void; aoTirar: Tirar; aoFechar: () => void }) {
+  const partes = saoEmbalagens(item), total = item.quantidade ?? 1, [quantas, setQuantas] = useState(1), quanto = partes ? quantas : undefined;
+  return <Folha titulo={item.nome} descricao={`${maiuscula(prazoFalado(venceEm(item), hoje))}.${item.aberto ? ' Já está aberto.' : ''}`} aoFechar={aoFechar}>
+    <div className="casa-ficha">
+      <span className="casa-retrato"><FiguraDaComida nome={item.nome} /></span>
+      {partes ? <div className="casa-quantas" role="group" aria-label="Quantas">
+        <button type="button" aria-label="Menos uma" disabled={quantas <= 1} onClick={() => setQuantas(quantas - 1)}><Minus size={18} aria-hidden="true" /></button>
+        <output aria-live="polite"><strong>{quantas}</strong><small>de {quantoTem(item)}</small></output>
+        <button type="button" aria-label="Mais uma" disabled={quantas >= total} onClick={() => setQuantas(quantas + 1)}><Plus size={18} aria-hidden="true" /></button>
+      </div> : quantoTem(item) && <p className="casa-tem">{quantoTem(item)}</p>}
+    </div>
+    <button type="button" className="ds-botao casa-inteiro" data-tipo="primario" onClick={() => aoTirar(item, true, quanto)}><Check size={18} aria-hidden="true" />{partes ? quantas === total ? 'Usei tudo' : `Usei ${quantas}` : 'Usei'}</button>
+    <div className="casa-opcoes">
+      {!item.aberto && <button type="button" onClick={() => aoFazer('abrir')}><PackageOpen size={20} aria-hidden="true" />{partes ? 'Abri 1' : 'Abri'}</button>}
+      <button type="button" onClick={() => aoTirar(item, false, quanto)}><Trash2 size={20} aria-hidden="true" />Joguei fora</button>
+      <button type="button" onClick={() => aoFazer('ajustar')}><PencilLine size={20} aria-hidden="true" />Ajustar</button>
+      <button type="button" onClick={() => porNoMercado(item)}><ShoppingBasket size={20} aria-hidden="true" />Pôr na lista</button>
+    </div>
+  </Folha>;
 }
 
 function FolhaEmCasa({ item, aoFechar }: { item: AlimentoEmCasa | null; aoFechar: () => void }) {
-  const [nome, setNome] = useState(item?.nome ?? ''), [validade, setValidade] = useState(item?.validade ?? ''), [erro, setErro] = useState('');
+  const [nome, setNome] = useState(item?.nome ?? ''), [validade, setValidade] = useState(item?.validade ?? ''), [erro, setErro] = useState(''), campo = useRef<HTMLInputElement>(null);
   const [quantidade, setQuantidade] = useState(item?.quantidade ? String(item.quantidade).replace('.', ',') : ''), [unidade, setUnidade] = useState(item?.unidade ?? '');
-  const loja = useAppStore.getState;
-  const salvar = () => {
+  const despensa = useAppStore(state => state.pantryFoods), emCasa = useAppStore(state => state.alimentosEmCasa), escrito = nome.trim();
+  const daDespensa = useMemo(() => despensa.filter(outro => !outro.arquivado && !outro.receita).map(outro => outro.nome), [despensa]);
+  const sugestoes = item ? [] : (escrito ? sugestoesPara(escrito, daDespensa, []).map(outra => maiuscula(outra.nome)) : daDespensa.filter(outro => !emCasa.some(guardado => chaveDoNome(guardado.nome) === chaveDoNome(outro))).slice(0, 8)).filter(outra => chaveDoNome(outra) !== chaveDoNome(escrito));
+  const salvar = (outro: boolean) => {
     const falha = tentar(() => {
       const quanto = numero(quantidade);
       if (Number.isNaN(quanto)) throw new Error('Informe uma quantidade válida.');
@@ -82,21 +136,23 @@ function FolhaEmCasa({ item, aoFechar }: { item: AlimentoEmCasa | null; aoFechar
       if (item) loja().ajustarEmCasa(item.id, entrada); else loja().porEmCasa(entrada);
     });
     setErro(falha);
-    if (!falha) aoFechar();
+    if (falha) return;
+    if (!outro) { aoFechar(); return; }
+    toast(`${escrito} está em casa.`); setNome(''); setValidade(''); setQuantidade(''); setUnidade(''); campo.current?.focus();
   };
   return <Folha titulo={item ? 'Ajustar o alimento' : 'Anotar alimento'} descricao="O nome e até quando ele vale." aoFechar={aoFechar}>
-    <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-      <label className="ds-campo"><span>Alimento</span><input value={nome} maxLength={LIMITES_DA_CASA.nome} placeholder="Iogurte, queijo…" autoComplete="off" onChange={evento => setNome(evento.target.value)} /></label>
+    <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(false); }}>
+      <label className="ds-campo casa-qual"><span>Alimento</span><span><i className="li-escrevendo" key={escrito ? 'com' : 'sem'} data-vazio={escrito ? undefined : ''} aria-hidden="true"><FiguraDaComida nome={escrito || 'leite'} /></i>
+        <input ref={campo} value={nome} maxLength={LIMITES_DA_CASA.nome} placeholder="Iogurte, queijo…" autoComplete="off" onChange={evento => setNome(evento.target.value)} /></span></label>
+      {sugestoes.length > 0 && <div className="li-sempre"><ul aria-label={escrito ? 'Sugestões' : 'Da sua despensa'}>{sugestoes.map(outra => <li key={outra}><button type="button" onMouseDown={evento => evento.preventDefault()} onClick={() => setNome(outra)}><FiguraDaComida nome={outra} />{outra}</button></li>)}</ul></div>}
       <div className="ds-campo"><span>Vale até</span><PrazoOuData rotulo="Vale até" valor={validade} aoEscolher={setValidade} /></div>
       <div className="liceu-duas">
-        <label className="ds-campo"><span>Quantidade (opcional)</span><input value={quantidade} inputMode="decimal" placeholder="2" onChange={evento => setQuantidade(evento.target.value)} /></label>
+        <label className="ds-campo"><span>Quanto tem</span><input value={quantidade} inputMode="decimal" placeholder="Opcional" onChange={evento => setQuantidade(evento.target.value)} /></label>
         <label className="ds-campo"><span>Unidade</span><input value={unidade} maxLength={LIMITES_DA_CASA.unidade} placeholder="caixas, kg…" onChange={evento => setUnidade(evento.target.value)} /></label>
       </div>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-      <div className="liceu-acoes">
-        <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-        {item && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja().tirarDeCasa(item.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
-      </div>
+      <button type="submit" className="ds-botao casa-inteiro" data-tipo="primario">Salvar</button>
+      {!item && <button type="button" className="ds-elo casa-outro" onClick={() => salvar(true)}>Salvar e anotar outro</button>}
     </form>
   </Folha>;
 }
@@ -105,7 +161,7 @@ function FolhaEmCasa({ item, aoFechar }: { item: AlimentoEmCasa | null; aoFechar
 function FolhaAbri({ item, aoFechar }: { item: AlimentoEmCasa; aoFechar: () => void }) {
   const [ate, setAte] = useState(''), [erro, setErro] = useState(''), hoje = dailyDateKey(new Date());
   const salvar = () => {
-    const falha = tentar(() => { if (!ate) throw new Error('Escolha até quando vale depois de aberto.'); useAppStore.getState().abrirEmCasa(item.id, ate); });
+    const falha = tentar(() => { if (!ate) throw new Error('Escolha até quando vale depois de aberto.'); loja().abrirEmCasa(item.id, ate); });
     setErro(falha);
     if (!falha) aoFechar();
   };
@@ -114,7 +170,7 @@ function FolhaAbri({ item, aoFechar }: { item: AlimentoEmCasa; aoFechar: () => v
       <PrazoOuData rotulo="Vale depois de aberto até" valor={ate} min={hoje} aoEscolher={setAte} />
       {ate > item.validade && <p className="liceu-nota">A validade vem antes: continua valendo a data da embalagem.</p>}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-      <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
+      <button type="submit" className="ds-botao casa-inteiro" data-tipo="primario">Salvar</button>
     </form>
   </Folha>;
 }
@@ -122,17 +178,16 @@ function FolhaAbri({ item, aoFechar }: { item: AlimentoEmCasa; aoFechar: () => v
 /** Depois da compra: a validade de cada alimento, para quem quiser. Fica fechado, porque pular é o padrão. */
 export function ValidadeDaCompra({ itens }: { itens: ReadonlyArray<{ id: string; nome: string; quantidade?: number; unidade?: string }> }) {
   const guardados = useAppStore(state => state.alimentosEmCasa), hoje = dailyDateKey(new Date()), [postos, setPostos] = useState<Record<string, string>>({}), [erro, setErro] = useState('');
-  const loja = useAppStore.getState;
   if (!itens.length) return null;
   return <details className="casa-compra"><summary><CalendarClock size={16} aria-hidden="true" />Anotar validade ({itens.length})</summary>
     <p className="liceu-nota">Só do que você quiser acompanhar. Fica em "Em casa", no Caldeirão.</p>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <ul>{itens.map(item => {
       const guardado = guardados.find(outro => outro.id === postos[item.id]);
-      return <li key={item.id}><strong>{item.nome}</strong>
-        {guardado ? <p className="casa-aviso" role="status"><span>Em casa: {prazoFalado(guardado.validade, hoje)}.</span><button type="button" className="ds-elo" aria-label={`Desfazer a validade de ${item.nome}`} onClick={() => loja().tirarDeCasa(guardado.id)}>Desfazer</button></p>
-          : <PrazoOuData rotulo={`${item.nome} vale até`} valor="" aoEscolher={validade => setErro(tentar(() => {
-            const { id } = loja().porEmCasa({ nome: item.nome, validade, quantidade: item.quantidade, unidade: item.unidade });
+      return <li key={item.id} data-posto={guardado ? '' : undefined}><FiguraDaComida nome={item.nome} /><strong>{item.nome}</strong>
+        {guardado ? <p className="casa-posto" role="status"><Check size={16} aria-hidden="true" /><span>{maiuscula(prazoFalado(guardado.validade, hoje))}</span><button type="button" className="ds-elo" aria-label={`Desfazer a validade de ${item.nome}`} onClick={() => loja().tirarDeCasa(guardado.id)}>Desfazer</button></p>
+          : <PrazoOuData curto rotulo={`${item.nome} vale até`} valor="" aoEscolher={validade => setErro(tentar(() => {
+            const { id } = loja().porEmCasa({ nome: maiuscula(item.nome), validade, quantidade: item.quantidade, unidade: item.unidade });
             setPostos(antes => ({ ...antes, [item.id]: id }));
           }))} />}
       </li>;
