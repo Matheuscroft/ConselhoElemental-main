@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
 import { PecaCaldeirao, refeicaoDoMomento } from '@/components/caldeirao/PecaCaldeirao';
@@ -7,7 +7,7 @@ import { Recibo } from '@/components/caldeirao/Recibo';
 import { quantoFalta } from '@/components/caldeirao/Barras';
 import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { FolhaDaMeta } from '@/components/caldeirao/FolhaDaMeta';
-import { EmCasa } from '@/components/caldeirao/EmCasa';
+import { AvisoDaCasa, EmCasa } from '@/components/caldeirao/EmCasa';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
 import { Despensa } from '@/components/caldeirao/Despensa';
 import { SalvarRefeicao } from '@/components/caldeirao/SalvarRefeicao';
@@ -36,7 +36,7 @@ const rotuloDoDia = (chave: string, hoje: string) => chave === hoje ? 'Hoje' : d
 /** O módulo Alimentação (ADR-011): o diário por refeição, a meta, a despensa e as medidas. */
 export function Caldeirao() {
   const id = useId();
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams(), { key: visita, state: caminho } = useLocation();
   const habits = useAppStore(state => state.habits), despensa = useAppStore(state => state.pantryFoods);
   const { lancamentos, refeicoes, resultado, metaAtual, metaPara } = useCaldeirao();
   const agora = new Date(), hoje = chaveDoDia(agora);
@@ -84,6 +84,7 @@ export function Caldeirao() {
         <h1>Caldeirão</h1>
         <p>O que você comeu, a meta do dia e a despensa.</p>
       </header>
+      <AvisoDaCasa />
 
       {apoio && <aside className="caldeirao-aviso" aria-label="Um cuidado">
         Os últimos dias registrados ficaram bem abaixo do que o corpo gasta em repouso. Se isso não é um registro incompleto, vale conversar com um nutricionista ou médico.
@@ -161,8 +162,8 @@ export function Caldeirao() {
       })}
       </section>
 
-      {/* `?ver=em-casa` vem do recado do Santuário. */}
-      <EmCasa irAte={params.get('ver') === 'em-casa'} />
+      {/* `?ver=em-casa` vem do recado do Santuário; `&item=`, da aba "Para vencer" das Listas. */}
+      <EmCasa irAte={params.get('ver') === 'em-casa'} pedido={params.get('item')} visita={visita} doParaVencer={Boolean((caminho as { doParaVencer?: boolean } | null)?.doParaVencer)} />
       <Despensa />
 
       <section className="ds-moldura" aria-labelledby={`${id}-semana`}>

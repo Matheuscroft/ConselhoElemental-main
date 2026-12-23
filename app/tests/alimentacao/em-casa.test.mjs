@@ -32,7 +32,10 @@ test('prazos prontos: 3 dias, 1 semana e 1 mês, sem pular fevereiro', () => {
 test('a data é dita sem julgamento', () => {
   const hoje = '2026-12-23'; // quarta
   assert.deepEqual(['2026-12-20', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-29', '2026-12-30', '2027-02-14'].map(dia => lib.prazoFalado(dia, hoje)),
-    ['venceu em 20/12', 'venceu ontem', 'vence hoje', 'vence amanhã', 'vence sexta', 'vence terça', 'vence em 30/12', 'vence em 14/02/2027']);
+    ['venceu há 3 dias', 'venceu ontem', 'vence hoje', 'vence amanhã', 'vence sexta', 'vence terça', 'vence em 7 dias', 'vence em 14 de fevereiro']);
+  assert.deepEqual(['2027-01-23', '2027-01-24', '2026-11-01', '2028-03-01'].map(dia => lib.prazoFalado(dia, hoje)), ['vence em 31 dias', 'vence em 24 de janeiro', 'venceu em 1º de novembro', 'vence em 1º de março de 2028']);
+  assert.deepEqual(['2027-01-04', '2027-02-14'].map(dia => lib.prazoComData(dia, hoje)), ['vence em 12 dias, 4 de janeiro', 'vence em 14 de fevereiro']);
+  assert.deepEqual(['2026-12-20', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30', '2027-02-14'].map(dia => lib.prazoNaEtiqueta(dia, hoje)), ['Há 3 dias', 'Ontem', 'Hoje', 'Amanhã', 'Sexta', '7 dias', '14 fev']);
 });
 
 test('ordem: vencidos, esta semana (hoje e mais seis dias) e depois; faixa vazia não aparece', () => {

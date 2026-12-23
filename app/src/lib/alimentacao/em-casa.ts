@@ -30,13 +30,30 @@ export const diaDoPrazo = (prazo: PrazoId, hoje: string) => prazo === '1-mes' ? 
 export const venceEm = (item: Pick<AlimentoEmCasa, 'validade' | 'aberto'>) => item.aberto && item.aberto.ate < item.validade ? item.aberto.ate : item.validade;
 
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const curta = (dia: string, hoje: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}${dia.slice(0, 4) === hoje.slice(0, 4) ? '' : `/${dia.slice(0, 4)}`}`;
-/** Só a data, sem julgamento: "venceu ontem", "vence sexta", "vence em 14/02". */
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+/** Até um mês, contar os dias diz mais do que a data. */
+const CONTA_ATE = 31;
+/** "4 de janeiro"; o ano só aparece quando está longe. */
+export function dataFalada(dia: string, hoje: string): string {
+  const [ano, mes, numero] = dia.split('-').map(Number);
+  return `${numero === 1 ? '1º' : numero} de ${MESES[mes - 1]}${Math.abs(faltam(hoje, dia)) > 330 ? ` de ${ano}` : ''}`;
+}
+/** Só a data, sem julgamento: "venceu ontem", "vence sexta", "vence em 12 dias", "vence em 14 de fevereiro". */
 export function prazoFalado(dia: string, hoje: string): string {
   const dias = faltam(hoje, dia);
-  if (dias < 0) return dias === -1 ? 'venceu ontem' : `venceu em ${curta(dia, hoje)}`;
+  if (dias < 0) return dias === -1 ? 'venceu ontem' : dias >= -CONTA_ATE ? `venceu há ${-dias} dias` : `venceu em ${dataFalada(dia, hoje)}`;
   if (dias < 2) return dias === 0 ? 'vence hoje' : 'vence amanhã';
-  return dias < 7 ? `vence ${SEMANA[new Date(ms(dia)).getUTCDay()]}` : `vence em ${curta(dia, hoje)}`;
+  if (dias < 7) return `vence ${SEMANA[new Date(ms(dia)).getUTCDay()]}`;
+  return `vence em ${dias <= CONTA_ATE ? `${dias} dias` : dataFalada(dia, hoje)}`;
+}
+/** O prazo e, quando ele não diz, a data: "vence em 12 dias, 4 de janeiro". */
+export const prazoComData = (dia: string, hoje: string) => Math.abs(faltam(hoje, dia)) > CONTA_ATE ? prazoFalado(dia, hoje) : `${prazoFalado(dia, hoje)}, ${dataFalada(dia, hoje)}`;
+/** Para caber numa etiqueta: "Hoje", "Sexta", "12 dias", "14 fev", "Há 3 dias". */
+export function prazoNaEtiqueta(dia: string, hoje: string): string {
+  const dias = faltam(hoje, dia), maiuscula = (texto: string) => texto.charAt(0).toLocaleUpperCase('pt-BR') + texto.slice(1);
+  if (Math.abs(dias) > CONTA_ATE) return `${Number(dia.slice(8))} ${MESES[Number(dia.slice(5, 7)) - 1].slice(0, 3)}`;
+  if (dias < 0) return dias === -1 ? 'Ontem' : `Há ${-dias} dias`;
+  return dias < 2 ? dias ? 'Amanhã' : 'Hoje' : dias < 7 ? maiuscula(SEMANA[new Date(ms(dia)).getUTCDay()]) : `${dias} dias`;
 }
 
 export type FaixaDaValidade = 'vencidos' | 'semana' | 'depois';
