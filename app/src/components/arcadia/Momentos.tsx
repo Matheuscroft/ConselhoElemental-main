@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, TreePalm } from 'lucide-react';
-import { lugarDaSubarea, retratoDoLugar } from '@/lib/arcadia/lugares';
+import { lugarDaSubarea } from '@/lib/arcadia/lugares';
 import { horas, porMaisNovo } from '@/lib/arcadia/regras';
 import { nomeDaSubarea, type MomentoDeLazer, type SubareaDoLazer } from '@/lib/arcadia/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Cantos } from './Cantos';
 import { Miniatura } from './Miniatura';
+import { Postal } from './Postal';
 import type { Abrir } from './janela';
 
 const POR_VEZ = 30;
@@ -14,7 +15,6 @@ const nomeDo = (momento: MomentoDeLazer) => momento.titulo ?? nomeDaSubarea(mome
 const mesDe = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 /** O mês já está no título do grupo. */
 const diaCurto = (dia: string) => { const data = new Date(`${dia}T12:00:00`); return `${data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')} ${data.getDate()}`; };
-const diaInteiro = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Só por ação da pessoa: baixa tudo do módulo num arquivo. */
 function exportar() {
@@ -26,11 +26,8 @@ function exportar() {
 
 /** A ficha de um momento, como um postal do lugar. */
 export function FichaDoMomento({ momento, abrir }: { momento: MomentoDeLazer; abrir: Abrir }) {
-  const canto = lugarDaSubarea(momento.subarea);
   return <div className="arcadia-form">
-    <figure className="arc-postal"><img src={retratoDoLugar(canto.id)} alt="" width={480} height={480} /><figcaption>{[momento.titulo && nomeDaSubarea(momento.subarea), momento.minutos && horas(momento.minutos)].filter(Boolean).join(' · ') || canto.cena}</figcaption></figure>
-    <p className="arcadia-centro arc-quando">{diaInteiro(momento.dia)}</p>
-    {momento.nota && <p className="arcadia-texto arc-nota">{momento.nota}</p>}
+    <Postal key={momento.id} momento={momento} />
     <div className="arcadia-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'momento', momento })}>Editar</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
@@ -63,7 +60,7 @@ export function Momentos({ abrir }: { abrir: Abrir }) {
         <h2 className="ds-titulo-ornado">{mes}</h2>
         <ol className="arcadia-lista">{dele.map(momento => <li key={momento.id}>
           <button type="button" className="arc-linha" onClick={() => abrir({ tipo: 'verMomento', momento })}><Miniatura subarea={momento.subarea} />
-            <span><strong>{nomeDo(momento)}</strong><small>{[diaCurto(momento.dia), momento.titulo && nomeDaSubarea(momento.subarea), momento.minutos && horas(momento.minutos)].filter(Boolean).join(' · ')}</small>
+            <span><strong>{nomeDo(momento)}</strong><small>{[diaCurto(momento.dia), momento.titulo && lugarDaSubarea(momento.subarea).curto, momento.minutos && horas(momento.minutos)].filter(Boolean).join(' · ')}</small>
               {momento.nota && <small className="arc-trecho">{momento.nota}</small>}</span><ChevronRight size={18} aria-hidden="true" /></button>
         </li>)}</ol>
       </section>)}

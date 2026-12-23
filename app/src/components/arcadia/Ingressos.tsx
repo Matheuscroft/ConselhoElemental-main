@@ -31,6 +31,8 @@ export function Ingressos({ itens, escolhido, aoEscolher, aoAbrir }: { itens: re
       const dt = Math.min(.05, antes ? (instante - antes) / 1000 : .016), falta = onde.current - agora.current; antes = instante;
       const chegou = parado || Math.abs(falta) < .003; agora.current = chegou ? onde.current : agora.current + falta * (1 - Math.exp(-dt * 13));
       ([...leque.children] as HTMLElement[]).forEach((carta, i) => { const l = i - agora.current, a = Math.abs(l); carta.style.setProperty('--l', Math.max(-4, Math.min(4, l)).toFixed(3)); carta.style.setProperty('--perto', Math.max(0, 1 - a).toFixed(3)); carta.style.zIndex = String(30 - Math.round(a * 4)); carta.toggleAttribute('data-longe', a > 3.4); });
+      // Nas pontas, a mão chega para o lado e o leque continua no meio.
+      leque.style.setProperty('--vaga', `${((Math.min(2, agora.current) - Math.min(2, itens.length - 1 - agora.current)) * 13).toFixed(1)}px`);
       quadro = chegou ? 0 : requestAnimationFrame(vestir); if (chegou) antes = 0;
     };
     mexer.current = () => { quadro ||= requestAnimationFrame(vestir); };

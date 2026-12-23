@@ -1,5 +1,5 @@
 /** As peças da ilha da Arcádia, todas feitas por código: o terreno, as folhas, o mármore e o que há em cada canto. */
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, IcosahedronGeometry, LatheGeometry, Matrix4, PlaneGeometry, SphereGeometry, Vector2, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, LatheGeometry, Matrix4, PlaneGeometry, SphereGeometry, Vector2, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fio, por, sorte, tornoMacio, type P2, type Pose } from '@/components/reliquias/oficina';
 
@@ -43,23 +43,24 @@ export class Monte {
 /** O tampo da ilha: grama, trilha e areia, em anéis que afinam na beira. */
 export function terreno(): BufferGeometry {
   const aneis = 60, lados = 150, pos: number[] = [], cor: number[] = [], indice: number[] = [], c = new Color(), outra = new Color();
-  for (let i = 0; i <= aneis; i++) for (let k = 0; k < lados; k++) {
-    const a = k / lados * VOLTA, t = i / aneis, r = t * beiraEm(a), x = Math.sin(a) * r, z = Math.cos(a) * r, y = chao(x, z) - (i === aneis ? .07 : 0), { fora, lado } = naAgua(x, z), n = fractal(x * 3 + 7, z * 3 + 2);
+  for (let i = 0; i <= aneis + 2; i++) for (let k = 0; k < lados; k++) {
+    // Os dois últimos anéis dobram a beira para dentro do rochedo.
+    const a = k / lados * VOLTA, dobra = Math.max(0, i - aneis), t = Math.min(1, i / aneis), r = t * beiraEm(a) * [1, 1.012, .95][dobra], x = Math.sin(a) * r, z = Math.cos(a) * r, y = chao(x, z) - [0, .035, .13][dobra] - (dobra ? ruido(a * 9, 3) * .05 : 0), { fora, lado } = naAgua(x, z), n = fractal(x * 3 + 7, z * 3 + 2);
     pos.push(x, y, z); c.set('#3f7d4c').lerp(outra.set('#86ad4e'), suaveEntre(.35, .75, n)).lerp(outra.set('#24564a'), suaveEntre(.55, .25, n) * .7);
     // A trilha dá a volta no templo e sai para cada canto.
     const raioDaTrilha = Math.abs(r - .56 - Math.sin(a * 6) * .02), canto = Math.abs(((a / (VOLTA / 6)) % 1 + 1.5) % 1 - .5) * r * (VOLTA / 6), trilha = Math.max(1 - suaveEntre(.05, .1, raioDaTrilha), (r > .56 && r < .95 ? 1 : 0) * (1 - suaveEntre(.045, .09, canto))) * (Math.abs(lado) < .4 && fora > .35 ? 0 : 1);
     c.lerp(outra.set('#cdb07c'), trilha * (.7 + n * .3));
-    const penhasco = suaveEntre(.12, .3, y) , margem = fora > .76 ? 1 - suaveEntre(.75, 1.5, Math.abs(lado) / leito(fora)) : 0; c.lerp(outra.set('#7f7a80'), penhasco * .55).lerp(outra.set('#bfa77c'), margem * .8).lerp(outra.set('#5f5a52'), suaveEntre(.95, 1, t) * .7);
+    const penhasco = suaveEntre(.12, .3, y) , margem = fora > .76 ? 1 - suaveEntre(.75, 1.5, Math.abs(lado) / leito(fora)) : 0; c.lerp(outra.set('#7f7a80'), penhasco * .55).lerp(outra.set('#bfa77c'), margem * .8).lerp(outra.set('#5f5a52'), dobra * .28);
     c.multiplyScalar(.86 + n * .3); cor.push(c.r, c.g, c.b);
   }
-  for (let i = 0; i < aneis; i++) for (let k = 0; k < lados; k++) { const a = i * lados + k, b = i * lados + (k + 1) % lados; indice.push(a, a + lados, b, b, a + lados, b + lados); }
+  for (let i = 0; i < aneis + 2; i++) for (let k = 0; k < lados; k++) { const a = i * lados + k, b = i * lados + (k + 1) % lados; indice.push(a, a + lados, b, b, a + lados, b + lados); }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new BufferAttribute(new Float32Array(cor), 3)); g.setIndex(indice); g.computeVertexNormals(); return g;
 }
 /** O rochedo de baixo, em lascas, com veios mais claros. */
 export function rochedo(): BufferGeometry {
   const lados = 44, andares = 13, pos: number[] = [], cor: number[] = [], c = new Color(), outra = new Color(), ponto = (i: number, k: number): [number, number, number] => {
     const a = (k % lados) / lados * VOLTA, t = i / andares, x = Math.sin(a), z = Math.cos(a), n = ruido(x * 2.4 + t * 3 + 20, z * 2.4 + t * 5 + 20), fino = ruido(x * 7 + 3, z * 7 + t * 9);
-    const r = beiraEm(a) * (1 - Math.pow(t, 1.25) * .97) * (1 + (n - .5) * .55 * Math.min(1, t * 5) + (fino - .5) * .2 * Math.min(1, t * 5)), y = i ? -.1 - Math.pow(t, .82) * 1.42 - (fino - .5) * .14 : chao(x * r, z * r) - .02; return [x * r, y, z * r];
+    const r = beiraEm(a) * (1 - Math.pow(t, 1.25) * .97) * (1 + (n - .5) * .55 * Math.min(1, t * 5) + (fino - .5) * .2 * Math.min(1, t * 5)), y = i ? -.1 - Math.pow(t, .82) * 1.42 - (fino - .5) * .14 : chao(x * r, z * r) - .06; return [x * r, y, z * r];
   };
   for (let i = 0; i < andares; i++) for (let k = 0; k < lados; k++) for (const [p, q, s] of [[[i, k], [i + 1, k], [i, k + 1]], [[i, k + 1], [i + 1, k], [i + 1, k + 1]]]) {
     const v = [ponto(p[0], p[1]), ponto(q[0], q[1]), ponto(s[0], s[1])], n = sorte(i * 91 + k * 7 + pos.length * .13); c.set('#5d5560').lerp(outra.set('#8a7a6d'), n * .7).lerp(outra.set('#4a7a4e'), i === 0 ? .55 : i === 1 ? .2 * n : 0).multiplyScalar(1.05 - i / andares * .5 + n * .12);
@@ -124,4 +125,18 @@ export function dado(l: number): BufferGeometry {
   const monte = new Monte().por(pintada(caixa, '#f3e9d6', .03)), q = l * .24, faces: readonly (readonly [readonly [number, number][], (a: number, b: number) => [number, number, number]])[] = [[[[0, 0]], (a, b) => [a, m, b]], [[[-q, -q], [q, q]], (a, b) => [m, a, b]], [[[-q, -q], [0, 0], [q, q]], (a, b) => [a, b, m]], [[[-q, -q], [q, q], [-q, q], [q, -q]], (a, b) => [a, b, -m]], [[[-q, -q], [q, q], [-q, q], [q, -q], [0, 0]], (a, b) => [-m, a, b]], [[[-q, -q], [q, q], [-q, q], [q, -q], [-q, 0], [q, 0]], (a, b) => [a, -m, b]]];
   for (const [pontos, onde] of faces) for (const [a, b] of pontos) monte.por(pintada(new SphereGeometry(l * .085, 8, 6), '#1b3f8f', 0), { em: onde(a, b) });
   return monte.fechar();
+}
+/** Um gato enrolado, dormindo: `corpo` respira e `rabo` mexe a ponta. */
+export function gato(): { corpo: BufferGeometry; rabo: BufferGeometry } {
+  const pelo = '#e39a4c', claro = '#f7ead2', corpo = new Monte()
+    .por(pintada(new SphereGeometry(.062, 24, 18), pelo, .14, .15), { escala: [1.3, .78, 1.02], em: [0, .044, 0] }).por(pintada(new SphereGeometry(.036, 18, 14), claro, .05), { escala: [1, .8, .8], em: [.012, .036, .038] })
+    .por(pintada(new SphereGeometry(.036, 20, 16), pelo, .1), { escala: [1.06, .92, 1], em: [.058, .05, .036] }).por(pintada(new SphereGeometry(.016, 12, 10), claro, .03), { escala: [1.1, .7, .9], em: [.07, .04, .064] }).por(pintada(new SphereGeometry(.005, 8, 6), '#7a3a34', 0), { em: [.072, .046, .078] });
+  for (const l of [-1, 1]) corpo.por(pintada(new ConeGeometry(.015, .03, 4), pelo, .05), { giro: [-.15, 0, l * -.28], em: [.058 + l * .02, .087, .03] }).por(pintada(fio([[.058 + l * .02 - .008, .056, .069], [.058 + l * .02, .053, .071], [.058 + l * .02 + .008, .056, .068]], .0018, 8, false, 5), '#5a2c1c', 0));
+  const rabo = new Monte().por(pintada(fio([[-.07, .03, -.01], [-.09, .024, .03], [-.05, .02, .074], [0, .02, .084]], .014, 24, false, 9), pelo, .1)).por(pintada(new SphereGeometry(.0155, 12, 10), claro, .03), { em: [.004, .02, .084], escala: [1.4, 1, 1] });
+  return { corpo: corpo.fechar(), rabo: rabo.fechar() };
+}
+/** Um barquinho dobrado em papel. */
+export function barquinho(): BufferGeometry {
+  const A = [-.075, .034, 0], B = [.075, .034, 0], C = [-.036, 0, 0], D = [.036, 0, 0], E = [0, .026, .03], F = [0, .026, -.03], V = [0, .085, 0], G = [-.036, .024, 0], H = [.036, .024, 0], faces = [[A, C, E], [C, D, E], [D, B, E], [A, F, C], [C, F, D], [D, F, B], [G, E, V], [E, H, V], [G, V, F], [F, V, H]], g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(faces.flat(2)), 3)); g.computeVertexNormals(); return pintada(g, '#f6f1e4', .03);
 }
