@@ -18,7 +18,7 @@ interface Planned extends PeriodTaskLike { id: string; planningBonus?: PlanningB
  * The stamp an encargo gets now, if any: its own when it already has one (paid once), a new one when it is
  * planned ahead for the first time, or none. `others` are the account's encargos, for the weekly cap.
  */
-export function planningStampFor(task: Planned, others: readonly Planned[], now: Date): PlanningBonus | undefined {
+export function planningStampFor(task: Planned, others: readonly Pick<Planned, 'id' | 'planningBonus'>[], now: Date): PlanningBonus | undefined {
   if (task.planningBonus) return task.planningBonus;
   if (task.isCompleted || !plannedAhead(task, keyOf(now))) return undefined;
   const week = periodOf('week', now);

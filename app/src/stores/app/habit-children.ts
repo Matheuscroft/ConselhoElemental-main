@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /** Subciclos dos ciclos: conclusão, ordem, promoção e a soma da árvore. */
 import { podeConcluirArcadia } from './arcadia';
 import { podeConcluirLacos } from './lacos';
@@ -231,7 +232,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
             }));
         };
 
-        set((current) => {
+        apagandoSemPerder(set, habitId, (current) => {
           const targetHabit = findHabitByIdDeep(current.habits, habitId);
           const idsToRemove = new Set(targetHabit ? collectHabitIdsDeep(targetHabit) : [habitId]);
           const nextMemberships = current.sequenceMemberships.filter(

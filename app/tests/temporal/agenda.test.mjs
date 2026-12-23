@@ -184,7 +184,7 @@ test('all four temporal pages feed own commitments into the shared snapshot inst
   for (const name of ['TemporalWeekPage', 'TemporalMonthPage', 'TemporalYearPage', 'TemporalCalendarPage']) {
     const source = readFileSync(new URL(`../../src/pages/temporal/${name}.tsx`, import.meta.url), 'utf8');
     assert.match(source, /const commitments = useAppStore/);
-    assert.match(source, /\(\{ tasks, habits, cycleSequences, projects, quests, commitments \}\)/);
+    assert.match(source, /\(\{ tasks, habits, cycleSequences, projects, quests, commitments, preservados \}\)/);
     assert.match(source, /buildTemporalCommitments\(snapshot,/);
   }
 });

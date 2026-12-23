@@ -1,3 +1,5 @@
+import { planejadosGuardados } from '@/lib/domain/preservados';
+import { apagandoSemPerder } from './preservando';
 /** Encargos (rituais): criar, concluir, ordenar, duplicar e virar ciclo. Os passos ficam em `task-steps`. */
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { withTaskXpUpdate } from '@/lib/task-rewards';
@@ -57,7 +59,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           sortOrder: taskData.sortOrder ?? (maxOrder + 1),
         };
         // Clareza do Planejamento (ADR-009): a root encargo made for a later day or a period. Steps have no agenda of their own.
-        const planningBonus = newTask.parentId ? undefined : planningStampFor(newTask, state.tasks, new Date());
+        const planningBonus = newTask.parentId ? undefined : planningStampFor(newTask, [...state.tasks, ...planejadosGuardados(state.user)], new Date());
         if (planningBonus) newTask.planningBonus = planningBonus;
         const rootAction: Action = { ...newTask, parentId: null, lifecycleType: 'ACTION', semanticType: null, };
         set((state) => ({ actions: [...state.actions, rootAction], tasks: [newTask, ...state.tasks] }));
@@ -73,7 +75,7 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           updates = { ...updates, ...(dueScope || current?.dueScope || 'dueScope' in updates ? { dueScope } : {}), dueDate: dueScope ? periodDueDate(dueScope, day ?? new Date()) : day };
           // Clareza do Planejamento (ADR-009): paid once, the first time the encargo gets a later day or a period.
           if (current && !current.planningBonus) {
-            const planningBonus = planningStampFor({ ...current, ...updates } as typeof current, get().tasks, new Date());
+            const planningBonus = planningStampFor({ ...current, ...updates } as typeof current, [...get().tasks, ...planejadosGuardados(get().user)], new Date());
             if (planningBonus) updates = { ...updates, planningBonus };
           }
         }
@@ -90,9 +92,9 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
       },
       
       deleteTask: (taskId) => {
-        set((state) => ({
+        apagandoSemPerder(set, taskId, (state) => ({
           actions: state.actions.filter((action) => action.id !== taskId && action.parentId !== taskId),
-        tasks: state.tasks.filter((task) => task.id !== taskId),
+          tasks: state.tasks.filter((task) => task.id !== taskId),
         }));
       },
       

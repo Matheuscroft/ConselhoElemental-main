@@ -43,7 +43,7 @@ export function corredorDaOrigem(registros: readonly RegistroDasListas[], origem
   return sugerido !== 'outros' ? sugerido : origem.modulo === 'caldeirao' ? 'mercearia' : origem.id ? 'outros' : 'limpeza';
 }
 
-const interruptoresDe = (itens: readonly ItemDoEspelho[]) => itens.find((item): item is AjustesDoEspelho => item.kind === 'ajustes')?.interruptores ?? SEM_INTERRUPTORES;
+export const interruptoresDe = (itens: readonly ItemDoEspelho[]) => itens.find((item): item is AjustesDoEspelho => item.kind === 'ajustes')?.interruptores ?? SEM_INTERRUPTORES;
 
 /**
  * Os itens de uma lista com os pedidos dos módulos e os nomes de lá. No Espelho vale a marca "na lista": o pedido gravado só traz

@@ -63,13 +63,12 @@ test('ajustar os passos: muda, põe, tira e reordena, com o tempo da rotina refe
   assert.equal(JSON.stringify(s().habits), antes, 'salvar sem mudar não mexe em nada');
 });
 
-test('ajustar guarda o histórico e os pontos dos passos que ficam; o que sai leva os dele, como nos Ciclos', () => {
+test('ajustar guarda o histórico dos passos que ficam, e tirar um passo não retira os pontos dele', () => {
   const s = loja(), rotina = s().addRotinaDeModelo('pele-manha'), [limpar, hidratar, protetor] = cicloDe(s, rotina.id).childHabits;
   s().completeHabitChild(limpar.id, 2, new Date()); s().completeHabitChild(hidratar.id, 1, new Date());
-  const comum = loja(), igual = comum().addRotinaDeModelo('pele-manha'); comum().completeHabitChild(cicloDe(comum, igual.id).childHabits[0].id, 2, new Date());
   s().ajustarPassosDaRotina(rotina.id, [protetor, hidratar, limpar].map(filho => ({ id: filho.id, titulo: `${filho.title}!`, minutos: 7 }))); assert.equal(s().user.xp_earth, 3, 'renomear, mudar o tempo e a ordem não mexe nos pontos');
   s().ajustarPassosDaRotina(rotina.id, [{ id: protetor.id, titulo: protetor.title, minutos: 1 }, { id: limpar.id, titulo: 'Lavar o rosto', minutos: 2 }]);
-  assert.equal(s().user.xp_earth, comum().user.xp_earth, 'fica só o que o passo que ficou rendeu');
+  assert.equal(s().user.xp_earth, 3, 'o que o passo tirado rendeu continua');
   assert.equal(cicloDe(s, rotina.id).childHabits.find(filho => filho.id === limpar.id).completions.length, 1);
 });
 

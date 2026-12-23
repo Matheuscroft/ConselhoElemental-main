@@ -40,7 +40,7 @@ export const FORMAT2_CORE_LISTS = ['events', 'customAreas', 'actions', 'cycleSeq
 export const ACTION_KINDS = { task: 'tasks', habit: 'habits' } as const;
 export const FORMAT2_CORE_OBJECTS = ['user', 'onboarding', 'customSubareas'] as const;
 
-export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close';
+export type StoredEventKind = 'cycle_completion' | 'daily_entry' | 'task_completion' | 'execution' | 'goal_bonus' | 'clarity' | 'day_close' | 'kept_points';
 export interface StoredEvent {
   /** `<kind>:<id of the record>`. */
   id: string;
@@ -195,7 +195,8 @@ function encodeProfile(profile: Data): Data {
   if (Object.hasOwn(profile, 'projects')) out.projects = projects;
   if (record(profile.user)) {
     for (const close of list(profile.user.dayCloses)) add('day_close', close.id, null, close);
-    out.user = without(profile.user, [...Object.values(XP_FIELDS), ...USER_DERIVED, 'dayCloses']);
+    for (const item of list(profile.user.pontosPreservados)) add('kept_points', item.id, null, item);
+    out.user = without(profile.user, [...Object.values(XP_FIELDS), ...USER_DERIVED, 'dayCloses', 'pontosPreservados']);
   }
   out.events = events;
   // Leitura (ADR-006): an empty shelf is not saved, so what was saved before stays as it was.
@@ -287,10 +288,11 @@ function decodeProfile(saved: Data): Data {
   if (record(profile.user)) {
     // The closed days first: the Harmonia and the milestones are part of the XP.
     const closes = list(profile.events).filter(event => event.kind === 'day_close' && record(event.data)).map(event => event.data as Data);
-    const user: Data = { ...profile.user, ...(closes.length ? { dayCloses: closes } : {}) };
+    const guardados = list(profile.events).filter(event => event.kind === 'kept_points' && record(event.data)).map(event => event.data as Data);
+    const user: Data = { ...profile.user, ...(closes.length ? { dayCloses: closes } : {}), ...(guardados.length ? { pontosPreservados: guardados } : {}) };
     out.user = user;
     const totals = xpByElement(collectLedger({ core: out }));
-    const progress = userProgress({ tasks: list(out.tasks) as unknown as Task[], habits: list(out.habits) as unknown as Habit[], projects: list(out.projects) as unknown as Project[], quests: list(out.quests) as unknown as Quest[] });
+    const progress = userProgress({ tasks: list(out.tasks) as unknown as Task[], habits: list(out.habits) as unknown as Habit[], projects: list(out.projects) as unknown as Project[], quests: list(out.quests) as unknown as Quest[], user });
     out.user = { ...user, ...Object.fromEntries(Object.entries(XP_FIELDS).map(([element, key]) => [key, totals[element as keyof typeof XP_FIELDS]])), ...progress };
   }
   return out;

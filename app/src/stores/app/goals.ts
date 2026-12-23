@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /** Grandes obras, missões e jornadas. */
 import { achievementPlan, achievementXpKeys } from '@/lib/achievement-completion';
 import { collectLedger, goalResonanceBasis, roundXp, RESONANCE } from '@/lib/domain/ledger';
@@ -87,7 +88,7 @@ export const createGoalsSlice = (set: StoreSet, get: StoreGet) => ({
       },
       
       deleteProject: (projectId) => {
-        set((state) => ({
+        apagandoSemPerder(set, projectId, (state) => ({
           projects: state.projects.filter((project) => project.id !== projectId),
         }));
       },
@@ -240,7 +241,7 @@ export const createGoalsSlice = (set: StoreSet, get: StoreGet) => ({
       },
       
       deleteQuest: (questId) => {
-        set((state) => ({
+        apagandoSemPerder(set, questId, (state) => ({
           quests: state.quests.filter((quest) => quest.id !== questId),
         }));
       },

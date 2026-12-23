@@ -248,7 +248,8 @@ O aviso "Atualizar" do app continua onde está: não vira recado.
 |---|---|---|---|
 | "Você tem uma consulta amanhã" | A | `saudeRegistros` | 2 |
 | "O atendimento de ontem: você foi?" | C | encargo do atendimento | 2 |
-| "Um retorno combinado vence este mês" | A | retorno \* | 3 |
+| "Uma consulta para marcar: o prazo está chegando", de 14 dias antes do prazo em diante (23/12/2026) | A | `aMarcarPerto` | 2 |
+| "Um cuidado da sua rotina: já passou do prazo", a troca da escova e a do alinhador, um recado só (23/12/2026) | C | Boca ([ADR-027](ADR-027-Boca-na-Enfermaria.md)) | 2 |
 | "Uma receita vence em breve" | A | receitas \* | 3 |
 
 ### Treinos
