@@ -18,6 +18,7 @@ import {
   atendimentosDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
   receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type Receita, type RegistroDaEnfermaria,
 } from '@/lib/enfermaria/tipos';
+import { arquivosDoSorriso } from '@/lib/enfermaria/sorriso';
 import type { Local } from '@/lib/enfermaria/corpo';
 import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
@@ -257,7 +258,7 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
 
     /** Tudo sai de todos os aparelhos. Os encargos concluídos e o histórico dos ciclos ficam, com os pontos já ganhos. */
     apagarTudoDaEnfermaria: (): string[] => {
-      const arquivos = arquivosDaEnfermaria(get().saudeRegistros);
+      const arquivos = [...arquivosDaEnfermaria(get().saudeRegistros), ...arquivosDoSorriso(get().saudeItens)];
       atendimentosDe(get().saudeRegistros).forEach(desfazerDoCore);
       set({ saudeItens: [], saudeRegistros: [] });
       return arquivos;

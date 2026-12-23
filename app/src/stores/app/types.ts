@@ -362,6 +362,9 @@ export interface AppState {
   ligarTrocaDoAlinhador: (cadaDias: number, proxima?: string) => void;
   desligarTrocaDoAlinhador: () => void;
   trocarAlinhador: (trocou: boolean) => void;
+  guardarFotoDoSorriso: (foto: Pick<import('@/lib/enfermaria/tipos').FotoDoSorriso, 'sorriso' | 'arquivo' | 'dia'>) => void;
+  /** Devolve os arquivos, para apagar do servidor. */
+  apagarFotosDoSorriso: (ids: readonly string[]) => string[];
   guardarDente: (numero: number, dados: import('@/lib/enfermaria/dentes').DadosDoDente) => void;
   anotarFeitosDaIda: (dentes: readonly number[], feitos: readonly import('@/lib/enfermaria/dentes').FeitoNaIda[], dia: string, atendimentoId: string) => void;
   liceuItens: import('@/lib/liceu/tipos').ItemDoLiceu[];
