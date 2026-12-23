@@ -167,7 +167,7 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 - **Mudar a meta** vale de hoje em diante; os dias que passaram ficam com a meta que tinham.
 - **Parar um hábito** encerra o ciclo ontem e guarda o histórico; ligar de novo reabre o mesmo ciclo.
 - Os lembretes são os que os ciclos já têm. A boca não manda notificação própria.
-- **A escova só aparece na Boca (Matheus, 22/12/2026):** usa o registro e o ciclo das manutenções do Espelho, sem criar outro, mas o Espelho não a mostra nem a sugere. Quem já a usava lá a encontra aqui, com o histórico. O recado de prazo é da Enfermaria e não diz o que é.
+- **A escova só aparece na Boca (Matheus, 22/12/2026):** usa o registro e o ciclo das manutenções do Espelho, sem criar outro, mas o Espelho não a mostra nem a sugere. Quem já a usava lá a encontra aqui, com o histórico. O recado de prazo é da Enfermaria e não diz o que é. Também não entra em "Desta semana" (Matheus, 23/12/2026): é um aviso, não algo a cumprir na semana; a troca do alinhador entra.
 
 ### Onde aparece
 
