@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Archive, ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DIAS, tempo, tentar } from '@/components/liceu/comum';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { modeloDeRotina, modelosVisiveis, tempoDaRotina } from '@/lib/espelho/catalogo';
@@ -66,7 +67,7 @@ const PERIODOS: ReadonlyArray<{ id: PeriodoDaRotina | 'qualquer'; rotulo: string
 
 /** Nova rotina (de um modelo ou em branco, com os passos) ou o ajuste de uma que existe (nome, dias e parte do dia). */
 function FolhaDaRotina({ rotina, ajustes, aoFechar }: { rotina: Rotina | null; ajustes: AjustesDoEspelho; aoFechar: () => void }) {
-  const modelos = modelosVisiveis(ajustes.interruptores);
+  const modelos = modelosVisiveis(ajustes.interruptores), [pedir, confirmacao] = useConfirmar();
   const [modeloId, setModeloId] = useState<string>(rotina?.modelo ?? modelos[0]?.id ?? 'branco');
   const modelo = rotina ? undefined : modeloDeRotina(modeloId);
   const [titulo, setTitulo] = useState(rotina?.titulo ?? modelo?.titulo ?? ''), [subarea, setSubarea] = useState(rotina?.subarea ?? modelo?.subarea ?? SUBAREA_PELE);
@@ -119,9 +120,10 @@ function FolhaDaRotina({ rotina, ajustes, aoFechar }: { rotina: Rotina | null; a
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {rotina && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarRotina(rotina.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
-          {rotina && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().removerRotina(rotina.id); aoFechar(); }}><Trash2 size={16} aria-hidden="true" />Tirar a rotina</button>}
+          {rotina && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${rotina.titulo}"?`, texto: 'A rotina sai do Espelho e dos Ciclos, e não dá para desfazer. Os pontos já pagos ficam.', acao: 'Tirar a rotina', aoConfirmar: () => { useAppStore.getState().removerRotina(rotina.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar a rotina</button>}
         </div>
       </form>
+      {confirmacao}
     </SheetContent>
   </Sheet>;
 }

@@ -17,7 +17,8 @@ const lib = mod.exports;
 const plain = value => JSON.parse(JSON.stringify(value));
 const centavos = valor => Math.round(valor * 100);
 const terra = s => s().user.xp_earth, total = s => terra(s) + s().user.xp_water + s().user.xp_fire + s().user.xp_air;
-const hoje = () => new Date().toISOString().slice(0, 10);
+// O dia do aparelho, como no app: em UTC, este teste quebrava à noite no Brasil.
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const espelho = () => { const f = fixture(); return { f, s: () => f.core.getState() }; };
 const barbearia = s => {
