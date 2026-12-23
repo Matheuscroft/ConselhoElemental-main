@@ -60,7 +60,7 @@ Uma tela com interruptores: **Cabelo, Barba, Pele, Unhas, Sobrancelha e pelos, M
 
 É o coração do módulo.
 
-- **Catálogo inicial:** corte de cabelo, aparar a barba, desenhar a barba, sobrancelha, unha da mão, unha do pé, raiz ou tintura, hidratação profunda, depilação, troca da lâmina, troca da escova de dentes, lavar os pincéis de maquiagem.
+- **Catálogo inicial:** corte de cabelo, aparar a barba, desenhar a barba, sobrancelha, unha da mão, unha do pé, raiz ou tintura, hidratação profunda, depilação, troca da lâmina, troca da escova de dentes, lavar os pincéis de maquiagem. **Desde 22/12/2026 a troca da escova só aparece na Boca** ([ADR-027](ADR-027-Boca-na-Enfermaria.md), decisão de Matheus): o registro e o ciclo continuam aqui, com os mesmos pontos.
 - Cada manutenção é um **ciclo "A cada N dias", contando da última vez**. O app sugere o N (corte 30, barba 7, lâmina 14, escova 90) e a pessoa troca.
 - **O relógio:** cada manutenção mostra "último corte há 24 dias · próximo por volta do dia 26". Com três registros ou mais, o app mostra a média real ("você costuma cortar a cada 34 dias") e oferece ajustar o N; nunca ajusta sozinho.
 - **Em casa ou com profissional:** a manutenção diz qual dos dois. Com profissional, o registro abre o "Serviço" (abaixo).

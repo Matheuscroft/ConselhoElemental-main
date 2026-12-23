@@ -10,8 +10,9 @@ import { Rotinas } from '@/components/espelho/Rotinas';
 import { AppLayout } from '@/components/layout';
 import { Abas } from '@/components/ui/Abas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { manutencoesDoEspelho } from '@/lib/espelho/catalogo';
 import { diasDoCiclo, proximaManutencao, relogioDaManutencao } from '@/lib/espelho/relogio';
-import { AREA_CUIDADO, type Manutencao } from '@/lib/espelho/tipos';
+import { AREA_CUIDADO } from '@/lib/espelho/tipos';
 import { ajustesDoEspelho } from '@/stores/app/espelho';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
@@ -29,7 +30,7 @@ export function Espelho() {
   const [params] = useSearchParams(), pedida = params.get('aba');
   const [aba, setAba] = useState<AbaDoEspelho>(ABAS.some(item => item.id === pedida) ? pedida as AbaDoEspelho : 'manutencoes'), [ajustando, setAjustando] = useState(false);
   const ajustes = ajustesDoEspelho(itens), hoje = dailyDateKey(new Date());
-  const proxima = useMemo(() => proximaManutencao(itens.filter((item): item is Manutencao => item.kind === 'manutencao')
+  const proxima = useMemo(() => proximaManutencao(manutencoesDoEspelho(itens)
     .map(manutencao => ({ manutencao, relogio: relogioDaManutencao(manutencao, diasDoCiclo(habits, manutencao.id), hoje) }))), [itens, habits, hoje]);
 
   return <AppLayout>

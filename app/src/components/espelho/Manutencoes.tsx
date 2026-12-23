@@ -5,7 +5,7 @@ import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { catalogoVisivel, itemDoCatalogo } from '@/lib/espelho/catalogo';
+import { catalogoVisivel, itemDoCatalogo, manutencoesDoEspelho } from '@/lib/espelho/catalogo';
 import { linhaDaLua } from '@/lib/espelho/lua';
 import { diasDaManutencao, diasDoCiclo, ofertaDeAjuste, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { MAX_DIAS, MIN_DIAS, nomeDaSubarea, profissionaisDe, SUBAREAS_DO_ESPELHO, SUBAREA_CABELO, type AjustesDoEspelho, type Manutencao, type QuemFaz } from '@/lib/espelho/tipos';
@@ -18,7 +18,7 @@ import '@/pages/espelho.css';
 /** A aba Manutenções: cada cuidado "a cada N dias, contando da última vez", com o relógio, o "Fiz" e a média real. */
 export function Manutencoes({ ajustes }: { ajustes: AjustesDoEspelho }) {
   const itens = useAppStore(state => state.espelhoItens);
-  const lista = useMemo(() => itens.filter((item): item is Manutencao => item.kind === 'manutencao'), [itens]);
+  const lista = useMemo(() => manutencoesDoEspelho(itens), [itens]);
   const [editando, setEditando] = useState<Manutencao | 'nova' | null>(null), [mostrarArquivadas, setMostrarArquivadas] = useState(false);
   const ativas = lista.filter(item => !item.arquivado), arquivadas = lista.filter(item => item.arquivado);
   return <>
@@ -93,7 +93,7 @@ const QUEM: ReadonlyArray<{ id: QuemFaz; rotulo: string }> = [{ id: 'casa', rotu
 /** Novo cuidado (do catálogo ou da pessoa) ou o ajuste de um que existe: nome, "a cada N dias", quem faz e a última vez. */
 function FolhaDaManutencao({ manutencao, ajustes, aoFechar }: { manutencao: Manutencao | null; ajustes: AjustesDoEspelho; aoFechar: () => void }) {
   const itens = useAppStore(state => state.espelhoItens), descartar = useDescartarFotosDoEspelho();
-  const jaTem = new Set(itens.filter((item): item is Manutencao => item.kind === 'manutencao' && !item.arquivado).map(item => item.tipo));
+  const jaTem = new Set(manutencoesDoEspelho(itens).filter(item => !item.arquivado).map(item => item.tipo));
   const sugestoes = catalogoVisivel(ajustes.interruptores).filter(item => !jaTem.has(item.id));
   const [tipo, setTipo] = useState(manutencao?.tipo ?? (sugestoes[0]?.id ?? 'outra'));
   const inicial = manutencao ?? (itemDoCatalogo(tipo) ? { titulo: itemDoCatalogo(tipo)!.titulo, cadaDias: itemDoCatalogo(tipo)!.cadaDias, subarea: itemDoCatalogo(tipo)!.subarea, quem: itemDoCatalogo(tipo)!.quem, ultimaVez: undefined } : null);

@@ -141,7 +141,7 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 | Escovar os dentes | Ciclo diário com meta no dia (sugestão: 3; de 1 a 5) |
 | Passar fio dental | Ciclo diário com meta no dia (sugestão: 1) |
 | Limpar a língua, enxaguante | Ciclos diários, opcionais |
-| Trocar a escova | O cuidado "Troca da escova de dentes" do Espelho, a cada 90 dias da última vez |
+| Trocar a escova | Uma manutenção a cada 90 dias da última vez (a pessoa muda o intervalo e a última troca), guardada com as do Espelho e mostrada só aqui |
 | Voltar ao dentista | Um atendimento "a marcar" com prazo de 6 meses, que aparece 14 dias antes |
 | Contenção, placa, elástico | Só com aparelho marcado (fase 2) |
 
@@ -150,7 +150,7 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 - **Mudar a meta** vale de hoje em diante; os dias que passaram ficam com a meta que tinham.
 - **Parar um hábito** encerra o ciclo ontem e guarda o histórico; ligar de novo reabre o mesmo ciclo.
 - Os lembretes são os que os ciclos já têm. A boca não manda notificação própria.
-- **A escova é um registro só:** a boca mostra e marca o cuidado do Espelho, sem criar outro. Quem o ligou num lugar o vê no outro, e nada paga duas vezes.
+- **A escova só aparece na Boca (Matheus, 22/12/2026):** usa o registro e o ciclo das manutenções do Espelho, sem criar outro, mas o Espelho não a mostra nem a sugere. Quem já a usava lá a encontra aqui, com o histórico. O recado de prazo é da Enfermaria e não diz o que é.
 
 ### Onde aparece
 
@@ -195,7 +195,7 @@ Vale tudo o que o ADR-020 diz sobre dado de saúde.
 
 - **Ciclos e encargos:** como no ADR-020, `sourceModule: 'modulo_enfermaria'`.
 - **Botica:** o remédio receitado depois de uma extração segue o caminho da receita (ADR-020, fase 2).
-- **Espelho ([ADR-024](ADR-024-Modulo-Espelho.md)):** o catálogo de manutenções dele tem "troca da escova de dentes". A boca usa esse mesmo cuidado. Clareamento e faceta ficam aqui, como plano no dente, porque são feitos por dentista.
+- **Espelho ([ADR-024](ADR-024-Modulo-Espelho.md)):** a troca da escova usa o motor de manutenções dele, mas mora na Boca. Clareamento e faceta ficam aqui, como plano no dente, porque são feitos por dentista.
 - **Cofre:** nenhuma ligação por enquanto. O custo do tratamento pode ir numa nota.
 
 ## Dados (sem SQL)
@@ -237,7 +237,7 @@ Tudo cabe nas tabelas e nos `kind` que a Enfermaria já tem ([ADR-005](ADR-005-S
 
 Sem objeção dele, seguem as propostas: nome do dente por extenso com o número ao lado, e as faces do dente fora.
 
-**Troca da escova:** Matheus perguntou se faz sentido no Espelho. O que foi feito é um registro só, visto dos dois lugares; tirar ou não o item do catálogo do Espelho continua com ele.
+5. **Troca da escova:** sai do Espelho e fica só na Boca (Matheus, 22/12/2026, depois da publicação da fase 1).
 
 ## Fora do escopo
 

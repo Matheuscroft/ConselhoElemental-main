@@ -3,6 +3,7 @@
  * que passou da validade depois de aberto (atenção). Nomes de produto e de cuidado seguem "Nomes nos recados"; nunca o de
  * profissional. Só lê o módulo; não conclui nada nem pontua. Puro.
  */
+import { moraNaBoca } from '@/lib/espelho/catalogo';
 import { produtoVisivel, situacaoDoProduto } from '@/lib/espelho/prateleira';
 import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { SEM_INTERRUPTORES, produtosDe, type AjustesDoEspelho, type Manutencao } from '@/lib/espelho/tipos';
@@ -16,7 +17,7 @@ export const recadosDoEspelho: FonteDeRecados = (estado, agora, { nomes }) => {
   const interruptores = itens.find((item): item is AjustesDoEspelho => item.kind === 'ajustes')?.interruptores ?? SEM_INTERRUPTORES;
 
   const passadas = itens.flatMap(item => {
-    if (item.kind !== 'manutencao' || item.arquivado) return [];
+    if (item.kind !== 'manutencao' || item.arquivado || moraNaBoca(item)) return [];
     const manutencao = item as Manutencao, relogio = relogioDaManutencao(manutencao, diasDoCiclo(estado.habits, manutencao.id), hoje);
     return relogio.haDias !== null && relogio.emDias !== null && relogio.emDias < 0 && relogio.proximo ? [{ manutencao, haDias: relogio.haDias, emDias: relogio.emDias, proximo: relogio.proximo }] : [];
   }).sort((a, b) => a.emDias - b.emDias);
