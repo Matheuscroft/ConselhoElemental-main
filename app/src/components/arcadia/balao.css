@@ -1,0 +1,36 @@
+/* O balão do cronômetro e a corda dos limites. */
+.arc-voo { padding-block-start: 12px; scroll-margin-block-start: 72px; }
+/* A cena inteira cabe na primeira tela, com o relógio e a pausa sobre as nuvens. */
+.arc-voo .tp-palco[data-embutido] { block-size: clamp(300px, 100dvh - 404px, 480px); }
+@media (max-height: 700px) { .arc-voo .tp-palco[data-embutido] { block-size: clamp(300px, 100dvh - 345px, 480px); } }
+.arc-voo .tp-palco[data-embutido] .tp-lugar { inset: 34px 0 58px; }
+.arc-voo .tp-tempo[data-embutido] { position: relative; align-self: end; margin: 0 1px 1px; padding: 14px 12px 12px 16px; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, transparent, rgb(7 13 32 / .72) 62%, rgb(7 13 32 / .9)); pointer-events: none; }
+.arc-voo > :is(.tp-palco, .tp-tempo) { grid-area: 1 / 1; }
+.arc-voo .tp-tempo button { pointer-events: auto; }
+.arc-voo .tp-tempo small { color: rgb(var(--el-text) / .86); }
+.arc-voo .tp-lugar button { inline-size: 100%; }
+.arc-voo .tp-palco[data-embutido] { background: linear-gradient(180deg, #12285f, #3f73c4 80%, #a9c4ec); }
+.arc-voo .tp-palco[data-embutido]::before { background: none; }
+.arc-voo .tp-simples { inset-block-end: 4%; }
+.arc-voo-nome { position: absolute; inset-inline: 16px; inset-block-start: 10px; z-index: 2; margin: 0; font-size: var(--ds-text-lead); line-height: 1.25; text-align: center; text-wrap: balance; text-shadow: 0 1px 10px rgb(4 10 34 / .8), 0 0 3px rgb(4 10 34 / .6); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; pointer-events: none; }
+.arc-uso { display: grid; gap: 6px; }
+.arc-uso .arcadia-nota { text-align: center; }
+
+/* Um fio fino que vira corda trançada até onde o dia já foi. */
+.arc-corda { position: relative; display: block; block-size: 12px; margin-block: 2px; }
+.arc-corda::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 5px; block-size: 2px; border-radius: 12px; background: rgb(var(--el-text) / .2); }
+.arc-corda i { position: absolute; inset-block: 2px; inset-inline-start: 0; inline-size: calc(var(--uso) * 100%); border-radius: 12px; background: linear-gradient(180deg, rgb(255 255 255 / .35), transparent 45%, rgb(20 10 0 / .4)), repeating-linear-gradient(118deg, #f3e2b8 0 4px, #b9935a 4px 7px); transition: inline-size var(--ds-duration-conjure) var(--ds-ease); }
+.arc-corda i::after { content: ''; position: absolute; inset-inline-end: -6px; inset-block-start: -2px; box-sizing: border-box; inline-size: 12px; block-size: 12px; border: 3px solid rgb(var(--el-gold)); border-radius: 50%; background: #12244e; }
+.arc-corda[data-passou] i { background: linear-gradient(180deg, rgb(255 255 255 / .4), transparent 45%, rgb(60 20 0 / .35)), repeating-linear-gradient(118deg, #ffd787 0 4px, #e08b2c 4px 7px); box-shadow: 0 0 12px rgb(255 160 60 / .5); }
+.arcadia-janela .arc-cantos { display: flex; justify-content: center; }
+.arcadia-janela .arc-cantos > button { flex: 0 1 60px; }
+.arc-limite .arc-corda { margin: 4px 8px 2px 0; }
+.arc-limite small { font-variant-numeric: tabular-nums; }
+
+.arc-quanto { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; margin-block-end: 12px; }
+.arc-quanto output { text-align: center; font-size: var(--ds-text-hero); line-height: 1.2; font-weight: 300; font-variant-numeric: tabular-nums; }
+.arc-quanto button { display: grid; place-items: center; inline-size: 52px; block-size: 52px; padding: 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); -webkit-tap-highlight-color: transparent; }
+.arc-quanto button:active { scale: .92; }
+.arc-quanto button:disabled { opacity: .4; }
+.arcadia .arc-sugestoes { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .arc-corda i, .arc-quanto button { transition: none; } }

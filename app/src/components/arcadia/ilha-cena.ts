@@ -11,15 +11,12 @@ import { Bancada, aro, bloco, bola, criarMateriais, criarReflexo, fio, haste, pe
 import { FAISCA_V, PONTO_F, sorteados, suave, type AmpulhetaEmCena } from '@/components/foco/cena-comum';
 import { LUGARES, anguloDoLugar, ceuDaHora, type LugarDaIlha } from '@/lib/arcadia/lugares';
 import type { ElementId } from '@/types';
+import { CEU_V, NUVEM } from './ceu';
 import { LONGE, Monte, RAIO, VOLTA, balao, beiraEm, capim, cesto, chao, coluna, dado, folhagem, gato, barquinho, naAgua, pedra, pintada, rede, rochedo, terreno, tronco, type Tufo } from './ilha-pecas';
 
 /** Quanto da cena cabe no palco. */
 const ALTURA = 4.05, LARGURA = 4.3, MEIO = .28, INCLINA = .36, DEITA = [Math.PI / 2, 0, 0] as const;
 
-const CEU_V = `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,.9999,1.); }`;
-const NUVEM = `float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float rd(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
-float fb(vec2 p){ return rd(p)*.5+rd(p*2.03+7.)*.27+rd(p*4.1+3.)*.15+rd(p*8.3)*.08; }`;
 const CEU_F = `uniform float uT,uDia,uTarde,uPasso,uLargo; varying vec2 vU; ${NUVEM}
 void main(){ vec2 p=vec2((vU.x-.5)*uLargo,vU.y); vec3 alto=mix(vec3(.004,.012,.045),vec3(.035,.13,.4),uDia), baixo=mix(vec3(.02,.06,.19),vec3(.24,.46,.8),uDia); alto=mix(alto,vec3(.03,.045,.17),uTarde*.7); baixo=mix(baixo,vec3(.78,.32,.18),uTarde*.75);
  vec3 c=mix(baixo,alto,smoothstep(.12,.95,p.y)); vec2 astro=vec2(-uLargo*.36,.62); float d=length(p-astro);
