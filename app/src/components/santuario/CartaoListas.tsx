@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { useFontesDasListas } from '@/components/listas/fontes';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { itensComPedidos } from '@/lib/listas/origens';
 import { diaDaCompra, diaFalado, resumoDoMercado } from '@/lib/listas/regras';
-import { ID_DO_MERCADO, itensDaLista, listaPorId } from '@/lib/listas/tipos';
+import { ID_DO_MERCADO, listaPorId } from '@/lib/listas/tipos';
 import type { TamanhoCartao } from '@/lib/santuario/painel';
 import { useAppStore } from '@/stores/appStore';
 
 /** O atalho das Listas no Santuário: quantos itens faltam no mercado e o dia da compra. Nunca nomes, desejos ou preços. */
 export function CartaoListas({ tamanho }: { tamanho: TamanhoCartao }) {
-  const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date());
-  const quantos = itensDaLista(registros, ID_DO_MERCADO).filter(item => !item.marcado).length, compra = diaDaCompra(listaPorId(registros, ID_DO_MERCADO), tasks);
+  const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date()), fontes = useFontesDasListas();
+  const quantos = itensComPedidos(registros, ID_DO_MERCADO, fontes).filter(item => !item.marcado).length, compra = diaDaCompra(listaPorId(registros, ID_DO_MERCADO), tasks);
   const vazio = !quantos, nome = resumoDoMercado(quantos), detalhe = compra && !compra.feito && compra.dia ? `Compras: ${diaFalado(compra.dia, hoje)}` : '';
 
   const cabeca = <header className="sp-cabeca"><ArcaneIcon name="listas" size={22} className="sp-sigilo" />

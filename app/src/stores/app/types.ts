@@ -518,6 +518,7 @@ export interface AppState {
   voltarOsDeSempre: (listaId: string, ids: readonly string[]) => number;
   esquecerDeSempre: (id: string) => void;
   escolherDiaDaCompra: (listaId: string, dia: string | null) => void;
+  pedirNaLista: (origem: import('@/lib/listas/tipos').OrigemDoItem, digitado?: string) => { jaEstava: boolean };
   terminarCompras: (listaId: string) => import('./listas').CompraTerminada;
   addDesejoDaLista: (entrada: import('./listas').EntradaDeDesejo) => import('@/lib/listas/tipos').Desejo;
   updateDesejoDaLista: (id: string, entrada: import('./listas').EntradaDeDesejo) => void;

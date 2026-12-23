@@ -51,3 +51,7 @@
 .listas-saidas { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -10px; }
 .listas-saidas .ds-botao { min-inline-size: 0; padding-inline: 10px; font-size: var(--ds-text-small); }
 li.listas-desejo-topo { align-items: center; padding-block: 8px; }
+/* Pedidos dos outros módulos: escrever o que falta na Morada e somar ao estoque da Botica. */
+.listas-pedir { display: grid; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.listas-pedir > p:empty, .listas-painel > p:empty, .caldeirao-itens + p:empty { display: none; }
+.listas-somar { display: grid; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }

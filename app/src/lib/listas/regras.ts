@@ -61,8 +61,8 @@ export function gruposDaLista(lista: Lista, itens: readonly ItemDeLista[]): Grup
 // ── os de sempre ────────────────────────────────────────────────────────────────────────────────
 export const MAX_DE_SEMPRE = 30;
 /** Os mais comprados que não estão na lista agora. O que só guarda um corredor escolhido (nenhuma compra) fica de fora. */
-export function osDeSempre(registros: readonly RegistroDasListas[], listaId: string): DeSempre[] {
-  const naLista = new Set(itensDaLista(registros, listaId).map(item => chaveDoNome(item.nome)));
+export function osDeSempre(registros: readonly RegistroDasListas[], listaId: string, itens: readonly ItemDeLista[] = itensDaLista(registros, listaId)): DeSempre[] {
+  const naLista = new Set(itens.map(item => chaveDoNome(item.nome)));
   return deSempreDe(registros, listaId).filter(item => item.vezes > 0 && !naLista.has(chaveDoNome(item.nome)))
     .sort((a, b) => b.vezes - a.vezes || (b.ultima ?? '').localeCompare(a.ultima ?? '') || a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, MAX_DE_SEMPRE);
 }
