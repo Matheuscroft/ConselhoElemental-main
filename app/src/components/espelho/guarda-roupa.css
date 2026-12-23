@@ -12,8 +12,8 @@
 /* O palco. */
 .gr-modos { justify-content: center; margin-block-end: 2px; }
 .gr-modos.ev-de-hoje > button { flex: 0 1 140px; }
-.ev-principal:has(.gr-palco) .ev-palco.tp-palco[data-embutido] { block-size: clamp(200px, min(45dvh, 100dvh - 546px), 420px); }
-.gr-simples { grid-auto-flow: column; background: radial-gradient(50% 60% at 50% 45%, rgb(255 180 84 / .2), transparent 75%), linear-gradient(180deg, #0c1838, #16264e 86%, #5a3a1c 86%, #3a2411); }
+.ev-principal:has(.gr-palco) .ev-palco.tp-palco[data-embutido] { block-size: clamp(190px, min(45dvh, 100dvh - 546px), 420px); }
+.gr-simples { grid-auto-flow: column; padding-inline: 44px; background: radial-gradient(50% 60% at 50% 45%, rgb(255 180 84 / .2), transparent 75%), linear-gradient(180deg, #0c1838, #16264e 86%, #5a3a1c 86%, #3a2411); }
 .gr-simples > .ev-retrato { inline-size: min(100%, 150px); block-size: auto; aspect-ratio: 1; background: none; }
 .gr-convite { display: grid; justify-items: center; gap: 14px; }
 
@@ -39,7 +39,8 @@
 .ds-fichas.ev-escolha.ev-escolha strong { font-weight: 600; font-size: var(--ds-text-small); }
 .liceu .ds-fichas.ev-escolha small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-text) / .78); }
 .liceu .ds-fichas.ev-escolha small[data-atencao] { font-weight: 600; color: rgb(var(--el-gold)); }
-.ds-moldura > .ev-de-hoje { margin-block-end: 4px; }
+/* A última some aos poucos: dá para ver que a fila continua. */
+.ds-moldura > .ev-de-hoje { margin-block-end: 4px; padding-inline-end: 32px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 
 /* Formulários e fichas. */
 .gr-prova { display: grid; justify-items: center; gap: 8px; }

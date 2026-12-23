@@ -2,13 +2,14 @@
 import { CATEGORIAS_DE_PECA, diarioDe } from './guarda-roupa';
 import type { ItemDoEspelho, Peca, Uso } from './tipos';
 
-export type TipoDeRoupa = 'camiseta' | 'camisa' | 'agasalho' | 'calca' | 'short' | 'vestido' | 'saia' | 'tenis' | 'bota' | 'chapeu' | 'cinto' | 'bolsa' | 'cachecol' | 'gravata' | 'caixinha' | 'dobrada';
-export const TIPOS_DE_ROUPA: readonly TipoDeRoupa[] = ['camiseta', 'camisa', 'agasalho', 'calca', 'short', 'vestido', 'saia', 'tenis', 'bota', 'chapeu', 'cinto', 'bolsa', 'cachecol', 'gravata', 'caixinha', 'dobrada'];
+export type TipoDeRoupa = 'camiseta' | 'regata' | 'camisa' | 'agasalho' | 'jaqueta' | 'moletom' | 'calca' | 'short' | 'vestido' | 'saia' | 'tenis' | 'bota' | 'chapeu' | 'cinto' | 'bolsa' | 'cachecol' | 'gravata' | 'caixinha' | 'dobrada';
+export const TIPOS_DE_ROUPA: readonly TipoDeRoupa[] = ['camiseta', 'regata', 'camisa', 'agasalho', 'jaqueta', 'moletom', 'calca', 'short', 'vestido', 'saia', 'tenis', 'bota', 'chapeu', 'cinto', 'bolsa', 'cachecol', 'gravata', 'caixinha', 'dobrada'];
 
 const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const POR_CATEGORIA: Readonly<Record<string, TipoDeRoupa>> = { camiseta: 'camiseta', camisa: 'camisa', agasalho: 'agasalho', calca: 'calca', short: 'short', vestido: 'vestido', calcado: 'tenis', acessorio: 'caixinha', outro: 'dobrada' };
 /** O nome só decide dentro da categoria que tem mais de um desenho. */
 const PELO_NOME: Readonly<Record<string, readonly (readonly [RegExp, TipoDeRoupa])[]>> = {
+  camiseta: [[/regata|cavada/, 'regata']], agasalho: [[/moletom|sueter|sweater|hoodie|canguru|capuz|trico|cardig|blusao|\bla\b/, 'moletom'], [/jaqueta|jeans|denim|bomber|corta.?vento|parka|colete/, 'jaqueta']],
   vestido: [[/\bsaia/, 'saia']], calcado: [[/\bbot(a|as|ina|inas|inha)\b|coturno|galocha/, 'bota']],
   acessorio: [[/chapeu|bone|gorro|boina|touca|viseira/, 'chapeu'], [/cinto|suspensorio/, 'cinto'], [/bolsa|mochila|pochete|carteira|sacola|mala/, 'bolsa'], [/cachecol|lenco|echarpe|pashmina|manta/, 'cachecol'], [/gravata/, 'gravata']],
 };
@@ -45,7 +46,7 @@ export const retratoDaRoupa = (tipo: TipoDeRoupa) => ({ tecido: `/espelho/roupa-
 
 /** Onde cada roupa fica no mancebo: em cima, embaixo, nos pés, na cabeça ou pendurada do lado. */
 export type LugarNoLook = 'corpo' | 'casaco' | 'pernas' | 'pes' | 'cabeca' | 'pescoco' | 'lado';
-const LUGARES: Readonly<Record<TipoDeRoupa, LugarNoLook>> = { camiseta: 'corpo', camisa: 'corpo', vestido: 'corpo', agasalho: 'casaco', calca: 'pernas', short: 'pernas', saia: 'pernas', tenis: 'pes', bota: 'pes', chapeu: 'cabeca', cachecol: 'pescoco', gravata: 'pescoco', cinto: 'lado', bolsa: 'lado', caixinha: 'lado', dobrada: 'lado' };
+const LUGARES: Readonly<Record<TipoDeRoupa, LugarNoLook>> = { camiseta: 'corpo', regata: 'corpo', camisa: 'corpo', vestido: 'corpo', agasalho: 'casaco', jaqueta: 'casaco', moletom: 'casaco', calca: 'pernas', short: 'pernas', saia: 'pernas', tenis: 'pes', bota: 'pes', chapeu: 'cabeca', cachecol: 'pescoco', gravata: 'pescoco', cinto: 'lado', bolsa: 'lado', caixinha: 'lado', dobrada: 'lado' };
 export const lugarNoLook = (tipo: TipoDeRoupa): LugarNoLook => LUGARES[tipo];
 
 /* ---------- O armário e o diário, para mostrar ---------- */

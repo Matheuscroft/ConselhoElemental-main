@@ -1,7 +1,7 @@
 /**
- * O espelho de mão vivo, em 3D e todo feito por código. O vidro é outro lugar: uma sala de velas onde flutua a ferramenta do próximo
- * cuidado (`objeto`). Conforme os dias passam (`fracao`), as contas da moldura acendem e o vidro embaça, com o número de dias escrito
- * a dedo (`escrito`). O dedo limpa o vidro, que volta a embaçar; `rajada` é o "Fiz": uma mão passa e tudo fica nítido.
+ * O espelho de mão vivo, em 3D e todo feito por código. O vidro é outro lugar, uma sala de velas; a ferramenta do próximo cuidado
+ * (`objeto`) flutua na frente da moldura. Conforme os dias passam (`fracao`), as contas da moldura acendem e o vidro embaça, com o número de dias escrito
+ * a dedo (`escrito`). Do outro lado do vidro está o rosto do personagem: quem limpa o vidro se vê. O dedo limpa o vidro, que volta a embaçar; `rajada` é o "Fiz": a ferramenta passa pelo vidro e tudo fica nítido.
  */
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, HalfFloatType, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry,
@@ -12,10 +12,12 @@ import { FAISCA_V, POEIRA_V, PONTO_F, sorteados, suave, type AmpulhetaEmCena } f
 import { FERRAMENTAS, type FerramentaId } from '@/lib/espelho/ferramentas';
 import type { ElementId } from '@/types';
 import { criarFerramenta, materiaisDoCuidado, type Ferramenta } from './ferramentas';
+import { criarRosto } from './rosto-vivo';
+import type { Forma } from '@/lib/personagem/personagem';
 import { VIDRO, escreverNoVidro } from './vidro';
 
 const VOLTA = Math.PI * 2, { rx: RX, ry: RY, altura: ALTURA, largura: LARGURA, meio: MEIO } = VIDRO, CONTAS = 28;
-const DEITA = [Math.PI / 2, 0, 0] as const;
+const DEITA = [Math.PI / 2, 0, 0] as const, /** Onde a ferramenta descansa, na frente da moldura. */ LADO = { x: 1.42, y: -1.12 };
 
 const PLANO_V = `varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const HALO_F = `uniform float uCheio; varying vec2 vU; void main(){ float d=length((vU-.5)*vec2(2.2,2.)); float a=(exp(-d*d*4.)*.2+exp(-d*d*1.8)*.09)*(1.-smoothstep(.7,1.,d)); gl_FragColor=vec4(mix(vec3(.36,.56,1.),vec3(1.,.72,.36),uCheio*.8),a*(.7+.5*uCheio));
@@ -27,7 +29,7 @@ float h(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){ vec2 p=(vU-.5)*vec2(3.4,4.2); vec3 c=mix(vec3(.012,.026,.075),vec3(.04,.085,.2),smoothstep(-2.,1.8,p.y)); c+=vec3(.1,.2,.46)*exp(-dot(p-vec2(-.5+uLado*.5,.75),p-vec2(-.5+uLado*.5,.75))*.65)*.42; c+=vec3(.42,.2,.06)*exp(-pow(p.y+2.1,2.)*1.4)*.8;
  for(int i=0;i<15;i++){ float n=float(i), z=.45+h(n+3.)*.8; vec2 q=vec2((h(n)-.5)*4.4+uLado*z*1.5,-1.75+h(n+7.)*(n<9.?1.:3.4)); float r=.1+.19*h(n+11.), d=length(p-q); float a=smoothstep(r,r*.86,d)*(.55+.45*smoothstep(r*.5,r,d)); float pisca=.75+.25*sin(uT*(1.+h(n+2.)*2.)+n*4.); c+=mix(vec3(1.,.58,.2),vec3(.5,.72,1.),step(.76,h(n+5.)))*a*pisca*(.16+.3*h(n+9.)); }
  c*=.82+uClaro*.4; gl_FragColor=vec4(c,1.); }`;
-/** O vidro: a sala refletida, a névoa que cobre das beiras para o meio, gotas que dobram a luz e o biselado. */
+/** O vidro: a sala refletida, a névoa que cobre das beiras para o meio (a escrita a dedo a clareia, mas o rosto atrás dela segue turvo), gotas que dobram a luz e o biselado. */
 const VIDRO_V = `varying vec2 vP; varying vec3 vN,vV; void main(){ vP=position.xy; vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*vec3(0.,0.,1.)); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }`;
 const VIDRO_FRAG = `uniform sampler2D uSala,uMarca; uniform float uT,uNevoa,uBrilho,uCheio; uniform vec2 uR; varying vec2 vP; varying vec3 vN,vV;
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -37,10 +39,10 @@ vec3 gotas(vec2 p,float t,float quanto){ vec3 s=vec3(0.); for(int k=0;k<2;k++){ 
 vec3 corre(vec2 p,float t,float quanto){ vec3 s=vec3(0.); for(int k=0;k<5;k++){ float n=float(k); if(h2(vec2(n,4.))>quanto) continue; float v=.045+.05*h2(vec2(n,8.)); float y=1.5-mod(t*v+h2(vec2(n,2.))*3.4,3.4); float x=(h2(vec2(n,6.))-.5)*1.7+sin(p.y*5.+n*3.)*.025; vec2 d=vec2(p.x-x,p.y-y); float g=smoothstep(.052,.02,length(d*vec2(1.,.78))); float rasto=smoothstep(.026,.006,abs(d.x))*step(0.,d.y)*smoothstep(1.1,0.,d.y); s.xy+=d/.05*g; s.z=max(s.z,max(g,rasto*.8)); } return s; }
 void main(){ vec2 e=vP/uR; float r=length(e); vec2 uv=vP/vec2(3.4,4.2)+.5; float bisel=smoothstep(.87,.985,r); vec2 fora=normalize(vP+1e-4);
  vec4 marca=texture2D(uMarca,vP/(uR*2.)+.5); float limpo=smoothstep(.08,.85,marca.r), tinta=marca.g;
- float base=smoothstep(0.,.95,uNevoa*1.5-(1.-r)*.82+(nuvem(vP*1.6+uT*.015)-.5)*.5*(1.-uNevoa*.4)); float n=base*(.62+.38*uNevoa); n*=1.-limpo; n*=1.-tinta*.93;
- vec3 g=gotas(vP,uT,uNevoa*.34)*(1.-limpo)*(1.-tinta), c=corre(vP,uT,uNevoa*.95-.2)*(1.-tinta*.5); n*=1.-max(g.z*.85,c.z*.9);
- vec2 dobra=(g.xy*g.z+c.xy*step(.01,c.z))*-.05+fora*bisel*-.05; vec2 p=uv+dobra; vec3 s; float lod=n*4.;
- if(lod<.35) s=texture2D(uSala,p).rgb; else { s=vec3(0.); float a=h2(gl_FragCoord.xy)*6.28; for(int i=0;i<9;i++){ float f=(float(i)+.5)/9.; a+=2.39996; s+=textureLod(uSala,p+vec2(cos(a),sin(a))*sqrt(f)*n*.036,lod*.62).rgb; } s/=9.; }
+ float base=smoothstep(0.,.95,uNevoa*1.5-(1.-r)*.82+(nuvem(vP*1.6+uT*.015)-.5)*.5*(1.-uNevoa*.4)); float n=base*(.62+.38*uNevoa); n*=1.-limpo; float turvo=n; n*=1.-tinta*.93;
+ vec3 g=gotas(vP,uT,uNevoa*.34)*(1.-limpo)*(1.-tinta), c=corre(vP,uT,uNevoa*.95-.2)*(1.-tinta*.5); float gota=1.-max(g.z*.85,c.z*.9); n*=gota; turvo*=gota;
+ vec2 dobra=(g.xy*g.z+c.xy*step(.01,c.z))*-.05+fora*bisel*-.05; vec2 p=uv+dobra; vec3 s; float lod=turvo*4.;
+ if(lod<.35) s=texture2D(uSala,p).rgb; else { s=vec3(0.); float a=h2(gl_FragCoord.xy)*6.28; for(int i=0;i<9;i++){ float f=(float(i)+.5)/9.; a+=2.39996; s+=textureLod(uSala,p+vec2(cos(a),sin(a))*sqrt(f)*turvo*.036,lod*.62).rgb; } s/=9.; }
  s*=1.-.42*tinta*base; vec3 bafo=mix(vec3(.34,.46,.72),vec3(.66,.58,.56),uCheio*.35)*(.45+.75*nuvem(vP*2.2+vec2(4.,uT*.03))+.3*smoothstep(-1.4,1.4,vP.y)); vec3 k=mix(s,s*.86+bafo*.33,n*.95);
  float beira=tinta*(1.-smoothstep(.2,.95,marca.g))*4.; k+=vec3(.7,.82,1.)*beira*.09*base; k+=vec3(.85,.93,1.)*(pow(g.z,3.)*smoothstep(.35,.0,length(g.xy+vec2(.35,-.4)))*.7+c.z*.05);
  vec3 nn=normalize(vN); float inc=clamp(nn.x*2.2,-1.,1.); float faixa=smoothstep(.2,.0,abs(vP.x*.78+vP.y*.46-.62+inc*2.4))+.55*smoothstep(.06,.0,abs(vP.x*.78+vP.y*.46-.26+inc*2.4)); k+=vec3(.72,.85,1.)*faixa*(.1+.05*n)*(1.-n*.4);
@@ -73,7 +75,7 @@ function folha(longo: number, largo: number) {
 const noOval = (a: number, fora: number) => { const c = Math.cos(a), s = Math.sin(a), l = Math.hypot(RY * c, RX * s); return { x: c * RX + RY * c / l * fora, y: s * RY + RX * s / l * fora, giro: Math.atan2(RX * s, RY * c) }; };
 
 /** Nulo quando o aparelho não tem WebGL: quem chama mostra o desenho simples. */
-export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): AmpulhetaEmCena | null {
+export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, foto: HTMLCanvasElement | null = null, quem: Forma = 'masculino'): AmpulhetaEmCena | null {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch { return null; }
   renderer.setClearColor(0, 0);
@@ -124,6 +126,8 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): A
   usados.push(tela, parede); u.uSala.value = tela.texture; sala.environment = reflexo.textura; sala.environmentIntensity = 1.05; olho.position.z = 9.9;
   const fundoDaSala = new Mesh(parede, pele(`varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,.9999,1.); }`, SALA_F)); fundoDaSala.frustumCulled = false; fundoDaSala.renderOrder = -5; (fundoDaSala.material as ShaderMaterial).depthWrite = false; sala.add(fundoDaSala);
   const vela = new DirectionalLight('#ffd9a0', 2.4), luar = new DirectionalLight('#86a8ff', 1.5), mesa = new Group(); vela.position.set(-4, 5, 6); luar.position.set(6, 1, 2); sala.add(vela, luar, mesa);
+  // O rosto enche o oval e a ferramenta sai do vidro: flutua na frente da moldura, embaixo, à direita. No "Fiz", é ela que passa pelo vidro.
+  const rosto = foto && criarRosto(foto, quem), olhar = { x: 0, y: 0 }; if (rosto) { rosto.grupo.scale.setScalar(1.1); rosto.grupo.position.set(0, quem === 'feminino' ? -.12 : -.24, -1.6); sala.add(rosto.grupo); cena.add(mesa); }
   let atual: FerramentaId | null = null, ferramenta: Ferramenta | null = null;
   const por = (id: FerramentaId) => { if (id === atual) return; if (ferramenta) { mesa.remove(ferramenta.grupo); soltar(ferramenta.grupo); ferramenta.soltar?.(); } atual = id; ferramenta = criarFerramenta(id, materiais); mesa.add(ferramenta.grupo); };
 
@@ -167,11 +171,16 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId): A
       const texto = estado.escrito ?? ''; if (texto !== escrita && gira > .42) { escrita = texto; escreverNoVidro(letras, texto); suja = true; }
       if (suja) { tinta.globalCompositeOperation = 'source-over'; tinta.fillStyle = '#000'; tinta.fillRect(0, 0, 256, 312); tinta.globalCompositeOperation = 'lighter'; tinta.drawImage(letras, 0, 0); tinta.drawImage(limpo, 0, 0, 256, 312); marca.needsUpdate = true; suja = false; }
       gesto = Math.max(0, gesto - dt / 1.6);
-      if (ferramenta) { const f = Math.min(1, gesto * 1.6); ferramenta.mover?.(t, f); ferramenta.grupo.rotation.y = Math.sin(t * .55) * .34 + giro * .9; ferramenta.grupo.rotation.x = Math.sin(t * .43 + 1) * .07; ferramenta.grupo.position.y = Math.sin(t * .8) * .05 + .02; ferramenta.grupo.scale.setScalar(.84 + .05 * f); }
+      if (ferramenta) { const f = Math.min(1, gesto * 1.6); ferramenta.mover?.(t, f); ferramenta.grupo.rotation.y = Math.sin(t * .55) * .34 + giro * .9; ferramenta.grupo.rotation.x = Math.sin(t * .43 + 1) * .07; ferramenta.grupo.position.y = Math.sin(t * .8) * .05 + (rosto ? 0 : .02); ferramenta.grupo.scale.setScalar(rosto ? 1 : .84 + .05 * f); }
+      if (rosto) {
+        const vai = parada || espera ? 0 : suave(Math.min(1, passada / .16)) * (1 - suave(Math.min(1, Math.max(0, (passada - .98) / .5)))), c = caminho(Math.min(1, Math.max(0, passada))), troca = gira < 1 ? Math.abs(gira - .42) < .3 ? .35 + Math.abs(gira - .42) / .3 * .65 : 1 : 1;
+        mesa.position.set(LADO.x + (c.x - LADO.x) * vai, LADO.y + (c.y - LADO.y) * vai, 1.15 - .35 * vai); mesa.rotation.z = -.2 + vai * (.35 + c.x * -.3); mesa.scale.setScalar(.52 * troca * (1 + .12 * vai));
+        olhar.x = toque ? toque.x / RX * 1.2 : vai > .3 ? c.x / RX * .7 : giro * .8; olhar.y = toque ? -toque.y / RY : vai > .3 ? -c.y / RY * .6 : 0; rosto.mover(dt, olhar);
+      }
       const brilho = passada > .85 ? Math.exp(-(passada - .85) * 3.2) : 0; u.uBrilho.value = parada ? 0 : brilho * .5; u.uNevoa.value = nevoa; u.uFeito.value = feito; u.uCheio.value = cheio; u.uClaro.value = 1 - nevoa; calor.intensity = 3.2 * cheio + 2 * brilho; faiscas.visible = u.uIdade.value > 0 && u.uIdade.value < 1.8;
       const volta = giraDe * suave(gira) * VOLTA; corpo.rotation.y = giro + (gira < 1 ? volta : 0) - .1; corpo.rotation.x = -.05 + (parada ? 0 : Math.sin(t * .7) * .018); pendulo.rotation.z = -.045 + (parada ? 0 : Math.sin(t * .9) * .012); u.uLado.value = Math.sin(corpo.rotation.y) * .9;
       renderer.setRenderTarget(tela); renderer.render(sala, olho); renderer.setRenderTarget(null); renderer.render(cena, camera);
     },
-    soltar: () => { grupos.forEach(soltar); if (ferramenta) { soltar(ferramenta.grupo); ferramenta.soltar?.(); } usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+    soltar: () => { rosto?.soltar(); grupos.forEach(soltar); if (ferramenta) { soltar(ferramenta.grupo); ferramenta.soltar?.(); } usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

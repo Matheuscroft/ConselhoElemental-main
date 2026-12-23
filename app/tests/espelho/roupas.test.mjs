@@ -22,6 +22,12 @@ test('o nome escolhe o desenho só dentro da categoria certa', () => {
     ['Bolsa de couro', 'acessorio', 'bolsa'], ['Lenço', 'acessorio', 'cachecol'], ['Relógio', 'acessorio', 'caixinha'], ['Camiseta com gravata', 'camiseta', 'camiseta'], ['Qualquer', 'inventada', 'dobrada']]) assert.equal(lib.roupaDaPeca({ nome, categoria }), tipo, nome);
 });
 
+test('regata, jaqueta e moletom têm desenho próprio e entram no lugar certo do look', () => {
+  for (const [nome, categoria, tipo, lugar] of [['Regata branca', 'camiseta', 'regata', 'corpo'], ['Jaqueta jeans', 'agasalho', 'jaqueta', 'casaco'], ['Moletom cinza', 'agasalho', 'moletom', 'casaco'], ['Blazer', 'agasalho', 'agasalho', 'casaco']]) {
+    assert.equal(lib.roupaDaPeca({ nome, categoria }), tipo, nome); assert.equal(lib.lugarNoLook(tipo), lugar, nome);
+  }
+});
+
 test('a cor escrita vence a do nome; sem pista, linho cru', () => {
   const hex = nome => lib.CORES_DE_ROUPA.find(cor => cor.nome === nome).hex;
   for (const cor of lib.CORES_DE_ROUPA) assert.equal(lib.corEscrita({ nome: 'Peça', cor: cor.nome }), cor.hex, cor.nome);

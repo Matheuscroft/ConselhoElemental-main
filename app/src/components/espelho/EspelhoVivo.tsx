@@ -1,22 +1,28 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { PecaViva, type Giro } from '@/components/foco/PecaViva';
+import { PecaViva, type Giro, type Montar } from '@/components/foco/PecaViva';
 import { retratoDaFerramenta, type FerramentaId } from '@/lib/espelho/ferramentas';
+import { enderecoDoRosto } from '@/lib/espelho/rosto';
+import type { Forma } from '@/lib/personagem/personagem';
+import { useMeuRosto } from './useMeuRosto';
 import { noVidro, type Dedo } from './vidro';
 import '@/components/foco/palco-do-tempo.css';
 import './espelho-vivo.css';
 
-const carregar = () => import('./espelho-cena').then(modulo => modulo.montarEspelho);
+/** Uma função para cada rosto, sempre a mesma: `PecaViva` remonta a cena quando ela muda. */
+const trazer = (forma: Forma, barba: boolean): (() => Promise<Montar>) => () => Promise.all([import('./espelho-cena'), import('./rosto-vivo').then(modulo => modulo.trazerRosto(forma, barba))]).then(([cena, foto]) => (canvas, elemento) => cena.montarEspelho(canvas, elemento, foto, forma));
+const CARREGAR = { feminino: trazer('feminino', false), masculino: trazer('masculino', false), barba: trazer('masculino', true) };
 /** Quem já passou o dedo uma vez não precisa mais da dica. */
 let jaLimpou = false;
 
 /**
- * O espelho de mão em 3D, com a ferramenta do cuidado do outro lado do vidro. Quanto mais perto do dia, mais o vidro embaça e mais
+ * O espelho de mão em 3D: o rosto do personagem do outro lado do vidro e a ferramenta do cuidado na frente da moldura. Quanto mais perto do dia, mais o vidro embaça e mais
  * contas da moldura acendem. No vidro, o dedo desembaça; fora dele, arrastar gira e passa ao outro cuidado; um toque abre a ficha.
  */
 export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, feitos = 0, aoPassar, aoTocar, rotulo, nevoa, oQue = 'cuidado', children }: {
   ferramenta: FerramentaId; fracao: number; escrito?: string; /** Mudou o número, o espelho dá a volta. */ viradas?: number; /** Mudou o número, a mão limpa o vidro. */ feitos?: number;
   aoPassar?: (passo: 1 | -1) => void; aoTocar?: () => void; rotulo: string; /** O embaçado, quando ele não segue a fração. */ nevoa?: number; /** O que as setas passam. */ oQue?: 'cuidado' | 'passo'; children?: ReactNode;
 }) {
+  const { forma, barba } = useMeuRosto(), carregar = CARREGAR[forma === 'masculino' && barba ? 'barba' : forma];
   const palco = useRef<HTMLDivElement>(null), giro = useRef<Giro>({ alvo: 0, agora: 0, puxando: false, impulso: 0 }), toque = useRef<Dedo | null>(null);
   const gesto = useRef<{ x: number; y: number; noVidro: boolean; ativo: boolean; dx: number } | null>(null), arrastou = useRef(false), [dica, setDica] = useState(!jaLimpou);
   const ponto = (e: PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); return noVidro(e.clientX - r.left, e.clientY - r.top, r.width, r.height); };
@@ -45,7 +51,7 @@ export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, fei
   return <div className="ev-palco tp-palco" data-embutido="">
     <div className="tp-peca">
       <PecaViva carregar={carregar} elemento="terra" fracao={fracao} correndo objeto={ferramenta} escrito={escrito} nevoa={nevoa} toque={toque} palco={palco} giro={giro} viradas={viradas} rajada={{ n: feitos, forca: 1 }}
-        simples={<div className="ev-simples"><span style={{ '--ev-fracao': nevoa ?? fracao } as React.CSSProperties}><img src={retratoDaFerramenta(ferramenta)} alt="" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span></div>} />
+        simples={<div className="ev-simples"><span style={{ '--ev-fracao': nevoa ?? fracao } as React.CSSProperties}><img className="ev-meu" src={enderecoDoRosto(forma)} alt="" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span><img src={retratoDaFerramenta(ferramenta)} alt="" /></div>} />
     </div>
     <div ref={palco} className="tp-lugar"><button type="button" tabIndex={-1} aria-hidden="true" title={rotulo} {...maos} /></div>
     {aoPassar && <>

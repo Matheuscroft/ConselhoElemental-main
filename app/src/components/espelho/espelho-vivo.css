@@ -2,6 +2,8 @@
 .ev-trilha { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ev-trilha button { min-block-size: 44px; }
 .espelho > .abas-pagina { margin-block: calc(14px - var(--ds-ritmo-secao)) 0; }
+/* Em telas baixas, o subtítulo cede o lugar para os botões. */
+@media (max-height: 700px) { .espelho > .ds-topo-guia p { display: none; } }
 .ev-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); margin-block-start: calc(16px - var(--ds-ritmo-secao)); }
 .ev-centro { text-align: center; text-wrap: balance; }
 
@@ -16,12 +18,14 @@
 .ev-seta[data-lado='depois'] { inset-inline-end: 0; }
 .ev-seta svg { inline-size: 26px; block-size: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ev-seta:active { scale: .88; }
-.ev-dica { position: absolute; inset-inline-start: 14px; inset-block-start: 12px; z-index: 2; max-inline-size: 9ch; margin: 0; line-height: 1.35; font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .85); text-shadow: 0 1px 6px rgb(7 13 32); pointer-events: none; }
+.ev-dica { position: absolute; inset-inline-start: 14px; inset-block-end: 12px; z-index: 2; max-inline-size: 9ch; margin: 0; line-height: 1.35; font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .85); text-shadow: 0 1px 6px rgb(7 13 32); pointer-events: none; }
 /* Sem WebGL: o mesmo espelho, desenhado. */
 .ev-simples { position: absolute; inset: 0; display: grid; grid-template-rows: 100%; place-items: center; }
 .ev-simples > span { position: relative; display: grid; grid-template-rows: 100%; place-items: center; block-size: 84%; aspect-ratio: .8; border-radius: 50%; border: 10px solid #b98a3c; background: radial-gradient(circle at 50% 40%, rgb(120 156 232 / calc(.25 + .4 * var(--ev-fracao, 0))), #0c1838 78%); box-shadow: 0 0 0 2px #f3dc97, inset 0 0 0 2px #6b4c1c; }
+.ev-simples > span { overflow: clip; }
+.ev-simples .ev-meu { position: absolute; inset-inline-start: 50%; inset-block-start: 4%; block-size: 118%; inline-size: auto; max-inline-size: none; translate: -50% 0; opacity: calc(1 - .55 * var(--ev-fracao, 0)); }
+.ev-simples > img { position: absolute; inset-block-end: 2%; inset-inline-end: 14%; inline-size: auto; block-size: 34%; }
 .ev-palco:has(.ev-simples) .ev-dica { display: none; }
-.ev-simples img { inline-size: 88%; max-inline-size: none; block-size: auto; opacity: calc(1 - .55 * var(--ev-fracao, 0)); }
 .ev-simples b { position: absolute; inset-block-end: 14%; font-size: var(--ds-text-hero); font-weight: 400; color: #fff; text-shadow: 0 2px 10px #0c1838; }
 
 .ev-legenda { display: grid; gap: 2px; text-align: center; }

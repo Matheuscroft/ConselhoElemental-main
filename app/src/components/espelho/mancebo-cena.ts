@@ -9,7 +9,7 @@ import type { RoupaViva } from './roupas';
 
 const CHAO = -2.16, PASSO = 1.85, VOLTA = Math.PI * 2;
 interface Pose { em: readonly [number, number, number]; escala: number }
-const POSES: Record<Exclude<LugarNoLook, 'lado'>, Pose> = { corpo: { em: [0, .34, 0], escala: .96 }, casaco: { em: [0, .35, .01], escala: 1.03 }, pernas: { em: [0, -.96, 0], escala: .84 }, pes: { em: [.02, CHAO + .1, .42], escala: 1 }, cabeca: { em: [0, 1.96, .02], escala: .92 }, pescoco: { em: [0, .36, .16], escala: .96 } };
+const POSES: Record<Exclude<LugarNoLook, 'lado'>, Pose> = { corpo: { em: [0, .34, 0], escala: .96 }, casaco: { em: [0, .35, .01], escala: 1.03 }, pernas: { em: [0, -.96, 0], escala: .84 }, pes: { em: [.02, CHAO + .1, .42], escala: 1 }, cabeca: { em: [0, 1.96, .02], escala: .92 }, pescoco: { em: [0, .52, .2], escala: .74 } };
 /** O chão da bandeja de cada calçado, para o solado encostar no piso do mancebo. */
 const SOLA: Partial<Record<TipoDeRoupa, number>> = { tenis: .72, bota: .86 };
 interface Vestido { grupo: Group; roupas: RoupaViva[]; assinatura: string; p: Pendulo; x: number; vx: number; medalha: Group }
@@ -32,7 +32,7 @@ export function montarMancebo(canvas: HTMLCanvasElement, elemento: ElementId): A
   const vestir = (look: LookEmCena, x: number): Vestido => {
     const assinatura = look.pecas.map(peca => `${peca.id}${peca.tipo}${peca.cor}`).join(), antes = vestidos.get(look.id); if (antes?.assinatura === assinatura) return antes; if (antes) despir(look.id, antes);
     const grupo = new Group(), roupas: RoupaViva[] = [], ocupado = new Set<LugarNoLook>(); let lados = 0; grupo.add(molde.clone());
-    const casaco = look.pecas.some(peca => peca.tipo === 'agasalho');
+    const casaco = look.pecas.some(peca => ['agasalho', 'jaqueta', 'moletom'].includes(peca.tipo));
     for (const peca of look.pecas) {
       const tipo = TIPOS_DE_ROUPA.find(item => item === peca.tipo) ?? 'dobrada', lugar = lugarNoLook(tipo), solto = lugar === 'lado' || ocupado.has(lugar);
       if (solto) { if (lados > 1) continue; const roupa = atelie.criar(tipo, peca.cor), l = lados ? -1 : 1; if (!lados) grupo.add(bracos.clone()); roupa.grupo.scale.setScalar(.46); roupa.grupo.position.set(l * 1.02, 1.12 - 1.42 * .46, .08); roupas.push(roupa); grupo.add(roupa.grupo); lados++; continue; }

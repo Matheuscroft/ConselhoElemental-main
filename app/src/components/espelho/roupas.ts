@@ -20,7 +20,7 @@ const mistura = (a: number, b: number, k: number) => a + (b - a) * k, macio = (a
 /** Um anel do molde: altura, meia largura, meia espessura e, se preciso, o centro. */
 interface Anel { y: number; rx: number; rz: number; x?: number; z?: number }
 interface Corte { lados?: number; passos?: number; /** 2 é um oval; mais que isso, mais chapado. */ quadra?: number; /** O fundo das dobras, na barra. */ dobra?: number; /** Quantas ondas grandes dá a barra. */ ondas?: number; /** De que altura as dobras nascem. */ nasce?: number;
-  /** Quanto a gola desce na frente e se ela é em V. */ decote?: number; emV?: boolean; /** Meia abertura na frente, em radianos, de cima (0) até embaixo (1). */ abre?: (v: number) => number; semente?: number; /** Mexe num ponto pronto. */ ajuste?: (p: Vector3, a: number, v: number) => void }
+  /** Quanto a gola desce na frente e se ela é em V. */ decote?: number; emV?: boolean; /** As rugas que saem da axila. */ axila?: number; /** Meia abertura na frente, em radianos, de cima (0) até embaixo (1). */ abre?: (v: number) => number; semente?: number; /** Mexe num ponto pronto. */ ajuste?: (p: Vector3, a: number, v: number) => void }
 
 /** Dobras de pano pendurado: ondas largas com o vinco para dentro, mais uma ruga fina. De -1 a 1. */
 const dobras = (a: number, y: number, ondas: number, s: number) => {
@@ -29,36 +29,39 @@ const dobras = (a: number, y: number, ondas: number, s: number) => {
 };
 /** O pano que passa por vários anéis, de cima para baixo. Devolve também como achar um ponto dele, para pregar botões e costuras. */
 function molde(aneis: readonly Anel[], corte: Corte = {}) {
-  const { lados = 84, passos = 52, quadra = 2.3, dobra = 0, ondas = 5, nasce = .5, decote = 0, emV = false, abre, semente = 1, ajuste } = corte;
+  const { lados = 84, passos = 52, quadra = 2.3, dobra = 0, ondas = 5, nasce = .5, decote = 0, emV = false, axila = 0, abre, semente = 1, ajuste } = corte;
   const curva = (k: 'y' | 'rx' | 'rz' | 'x' | 'z') => new CatmullRomCurve3(aneis.map((anel, i) => new Vector3(i, anel[k] ?? 0, 0)), false, 'centripetal'), curvas = { y: curva('y'), rx: curva('rx'), rz: curva('rz'), x: curva('x'), z: curva('z') };
   const topo = aneis[0].y, barra = aneis[aneis.length - 1].y, e = 2 / quadra, sinal = (n: number) => Math.sign(n) * Math.pow(Math.abs(n), e);
   const forca = (y: number) => dobra * macio(nasce, barra, y);
+  const puxa = (a: number, y: number) => { const lado = Math.abs(Math.cos(a)); return axila * Math.sin(lado * 9 + (y - .5) * 15 + semente * Math.sign(Math.cos(a))) * Math.exp(-Math.pow((y - .36) / .26, 2)) * macio(.12, .6, lado); };
   const ponto = (a: number, v: number, folga = 0) => {
-    const y = curvas.y.getPoint(v).y, rx = curvas.rx.getPoint(v).y, rz = curvas.rz.getPoint(v).y, c = sinal(Math.cos(a)), s = sinal(Math.sin(a)), d = forca(y) * dobras(a, y, ondas, semente) + folga;
+    const y = curvas.y.getPoint(v).y, rx = curvas.rx.getPoint(v).y, rz = curvas.rz.getPoint(v).y, c = sinal(Math.cos(a)), s = sinal(Math.sin(a)), d = forca(y) * dobras(a, y, ondas, semente) + (axila ? puxa(a, y) : 0) + folga;
     const frente = Math.max(0, Math.sin(a)), desce = decote * (emV ? Math.max(0, 1 - Math.abs(Math.cos(a)) / .78) : Math.pow(frente, 2.2)) * Math.pow(1 - v, 3);
     const p = new Vector3(curvas.x.getPoint(v).y + (rx + d * .55) * c, y - desce, curvas.z.getPoint(v).y + (rz + d) * s); ajuste?.(p, a, v); return p;
   };
   const colunas = lados + 1, pos = new Float32Array(colunas * (passos + 1) * 3), cor = new Float32Array(pos.length), uv = new Float32Array(colunas * (passos + 1) * 2), faces: number[] = [];
   for (let j = 0; j <= passos; j++) for (let i = 0; i <= lados; i++) {
     const v = j / passos, vao = abre?.(v) ?? 0, a = FRENTE + vao + i / lados * (VOLTA - vao * 2), n = j * colunas + i, p = ponto(a, v), y = mistura(topo, barra, v);
-    p.toArray(pos, n * 3); const luz = 1 - .42 * Math.min(1, forca(y) * 11) * (1 - (dobras(a, y, ondas, semente) + 1) / 2); cor[n * 3] = cor[n * 3 + 1] = cor[n * 3 + 2] = luz;
+    p.toArray(pos, n * 3); const luz = 1 - .42 * Math.min(1, forca(y) * 11) * (1 - (dobras(a, y, ondas, semente) + 1) / 2); cor[n * 3] = cor[n * 3 + 1] = cor[n * 3 + 2] = luz * (axila ? 1 + puxa(a, y) * 7 : 1);
     uv[n * 2] = i / lados * 7; uv[n * 2 + 1] = p.y * 3; if (i < lados && j < passos) faces.push(n, n + 1, n + colunas, n + 1, n + colunas + 1, n + colunas);
   }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('color', new BufferAttribute(cor, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setIndex(faces); g.computeVertexNormals();
   // A costura fecha sem risco: a primeira e a última coluna dividem a normal.
   if (!abre) { const m = g.getAttribute('normal'), t = new Vector3(); for (let j = 0; j <= passos; j++) { const um = j * colunas, dois = um + lados; t.set(m.getX(um) + m.getX(dois), m.getY(um) + m.getY(dois), m.getZ(um) + m.getZ(dois)).normalize(); m.setXYZ(um, t.x, t.y, t.z); m.setXYZ(dois, t.x, t.y, t.z); } }
-  return { g, ponto };
+  /** Em que `v` o pano passa por esta altura. */
+  const em = (y: number) => { let de = 0, ate = 1; for (let i = 0; i < 24; i++) { const v = (de + ate) / 2; if (curvas.y.getPoint(v).y > y) de = v; else ate = v; } return (de + ate) / 2; };
+  return { g, ponto, em };
 }
 /** Uma manga, perna de calça ou alça: um tubo de pano achatado que segue uma linha, com rugas atravessadas. */
-function tubo(linha: readonly V3[], raios: readonly number[], { achata = .7, ruga = .012, lados = 40, passos = 44, semente = 2, dobra = 0 }: { achata?: number; ruga?: number; lados?: number; passos?: number; semente?: number; dobra?: number } = {}) {
+function tubo(linha: readonly V3[], raios: readonly number[], { achata = .7, ruga = .012, lados = 40, passos = 44, semente = 2, dobra = 0, canela = 0 }: { achata?: number; ruga?: number; lados?: number; passos?: number; semente?: number; dobra?: number; /** A canelura da ribana. */ canela?: number } = {}) {
   const curva = new CatmullRomCurve3(linha.map(p => new Vector3(...p)), false, 'centripetal'), largura = new CatmullRomCurve3(raios.map((r, i) => new Vector3(i, r, 0)), false, 'centripetal'), z = new Vector3(0, 0, 1);
   const colunas = lados + 1, pos = new Float32Array(colunas * (passos + 1) * 3), cor = new Float32Array(pos.length), uv = new Float32Array(colunas * (passos + 1) * 2), faces: number[] = [], t = new Vector3(), n = new Vector3(), b = new Vector3(), p = new Vector3(), comprido = curva.getLength();
   for (let j = 0; j <= passos; j++) {
     const v = j / passos, c = curva.getPointAt(v), r = largura.getPoint(v).y; curva.getTangentAt(v, t); n.crossVectors(z, t).normalize(); b.crossVectors(t, n).normalize();
     for (let i = 0; i <= lados; i++) {
-      const a = i / lados * VOLTA, k = j * colunas + i, lugar = Math.exp(-Math.pow((v - .5) * 4.2, 2)) * .8 + Math.exp(-Math.pow((v - .93) * 9, 2)) * .55 + .22, onda = (Math.sin(v * comprido * 13 + Math.sin(a * 1 + semente) * 2.6 + semente) * .6 + Math.sin(v * comprido * 21 - Math.cos(a * 2 + semente) * 2.2 + semente * 3) * .4) * lugar * (.45 + .55 * Math.sin(a + semente * 1.7)), pende = dobra * v * Math.sin(a * 3 + semente + v * 2), d = ruga * onda * Math.sin(Math.min(1, v * 5) * FRENTE) * Math.min(1, (1 - v) * 9) + pende;
+      const a = i / lados * VOLTA, k = j * colunas + i, lugar = Math.exp(-Math.pow((v - .5) * 4.2, 2)) * .8 + Math.exp(-Math.pow((v - .93) * 9, 2)) * .55 + .22, onda = (Math.sin(v * comprido * 13 + Math.sin(a * 1 + semente) * 2.6 + semente) * .6 + Math.sin(v * comprido * 21 - Math.cos(a * 2 + semente) * 2.2 + semente * 3) * .4) * lugar * (.45 + .55 * Math.sin(a + semente * 1.7)), pende = dobra * v * Math.sin(a * 3 + semente + v * 2), d = ruga * onda * Math.sin(Math.min(1, v * 5) * FRENTE) * Math.min(1, (1 - v) * 9) + pende + canela * Math.sin(a * Math.round(lados / 5));
       p.copy(c).addScaledVector(n, Math.cos(a) * (r + d)).addScaledVector(b, Math.sin(a) * (r * achata + d)); p.toArray(pos, k * 3);
-      cor[k * 3] = cor[k * 3 + 1] = cor[k * 3 + 2] = .9 + .28 * onda * Math.min(1, ruga * 50); uv[k * 2] = i / lados * 3; uv[k * 2 + 1] = v * comprido * 3; if (i < lados && j < passos) faces.push(k, k + 1, k + colunas, k + 1, k + colunas + 1, k + colunas);
+      cor[k * 3] = cor[k * 3 + 1] = cor[k * 3 + 2] = .9 + .28 * onda * Math.min(1, ruga * 50) + (canela ? .22 * Math.sin(a * Math.round(lados / 5)) : 0); uv[k * 2] = i / lados * 3; uv[k * 2 + 1] = v * comprido * 3; if (i < lados && j < passos) faces.push(k, k + 1, k + colunas, k + 1, k + colunas + 1, k + colunas);
     }
   }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('color', new BufferAttribute(cor, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setIndex(faces); g.computeVertexNormals();
@@ -97,6 +100,65 @@ function tira(ponto: Ponto, meia: number, de: number, ate: number, folga: number
 const forma = (pontos: readonly P2[]) => { const s = new Shape(); pontos.forEach(([x, y], i) => { if (i) s.lineTo(x, y); else s.moveTo(x, y); }); s.closePath(); return s; };
 const botao = (c: Costura, p: Vector3, r = .026) => c.por('metal', bola(r), { escala: [1, 1, .45], em: [p.x, p.y, p.z] });
 
+/** Um retalho pregado sobre o pano: lapela, bolso, aba. Vai de `de(v)` a `ate(v)` em volta do corpo e desce de v0 a v1, com a beira virada para dentro. */
+function remendo(ponto: Ponto, v0: number, v1: number, de: (v: number) => number, ate: (v: number) => number, folga = .014, { passos = 20, largos = 14 }: { passos?: number; largos?: number } = {}) {
+  const colunas = largos + 1, pos: number[] = [], uv: number[] = [], faces: number[] = [];
+  for (let j = 0; j <= passos; j++) for (let i = 0; i <= largos; i++) {
+    const v = mistura(v0, v1, j / passos), x = Math.min(de(v), ate(v)), y = Math.max(de(v), ate(v)), beira = Math.min(1, Math.min(i, largos - i) / 1.2, Math.min(j, passos - j) / 1.2), p = ponto(mistura(x, y, i / largos), v, folga * (.12 + .88 * Math.sqrt(beira))), n = j * colunas + i;
+    pos.push(p.x, p.y, p.z); uv.push(i / largos, (v - v0) * 4); if (i < largos && j < passos) faces.push(n, n + 1, n + colunas, n + 1, n + colunas + 1, n + colunas);
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(faces); g.computeVertexNormals(); return g;
+}
+/** Costura à mostra: pontinhos de linha, um depois do outro. */
+function pesponto(ponto: Ponto, caminho: readonly P2[], fechada = false) {
+  const curva = new CatmullRomCurve3(caminho.map(([a, v]) => ponto(a, v, .004)), fechada, 'centripetal'), n = Math.max(2, Math.round(curva.getLength() / .036)), partes: BufferGeometry[] = [];
+  for (let i = 0; i < n; i++) { const a = curva.getPointAt((i + .2) / n), b = curva.getPointAt(Math.min(1, (i + .78) / n)); partes.push(fio([a.toArray() as unknown as V3, a.clone().lerp(b, .5).toArray() as unknown as V3, b.toArray() as unknown as V3], .0052, 1, false, 4)); }
+  const g = mergeGeometries(partes); partes.forEach(parte => parte.dispose()); return g;
+}
+/** Bolso do peito, com a ponta embaixo; a aba, se tiver, fecha com um botão. */
+function bolsoDe(c: Costura, ponto: Ponto, meio: number, v0: number, largura: number, v1: number, tom: number, aba: boolean) {
+  const meia = largura * .95, bico = (v: number) => meia * (v > v1 - .018 ? Math.max(.04, (v1 - v) / .018) * .5 + .5 : 1); c.por('pano', remendo(ponto, v0, v1, v => meio - bico(v), v => meio + bico(v), .013), undefined, tom);
+  if (!aba) { c.por('pano', linha(ponto, Array.from({ length: 8 }, (_, i): P2 => [meio + mistura(-meia, meia, i / 7), v0 + .028]), .0042, .015), undefined, .7); return; }
+  const cai = (x: number) => .062 + .026 * (1 - Math.abs(x)); c.por('pano', remendo((a, v, folga) => ponto(a, v0 - .006 + (v - v0) * cai((a - meio) / meia) / .08, folga), v0, v0 + .08, () => meio - meia * 1.06, () => meio + meia * 1.06, .026), undefined, tom * 1.05);
+  botao(c, ponto(meio, v0 + .062, .036), .024);
+}
+/** O colarinho: sobe do pescoço e dobra para fora, com as duas pontas na frente. */
+const colarinho = (c: Costura, tom: number, escala = 1) => c.por('pano', molde([{ y: .9, rx: .2, rz: .14 }, { y: 1.0, rx: .195, rz: .135 }, { y: 1.02, rx: .215, rz: .155 }, { y: .9, rx: .275 * escala, rz: .22 * escala }], { passos: 18, lados: 60, quadra: 2, abre: v => .1 + v * .3, ajuste: (p, a, v) => { p.y -= Math.pow(Math.max(0, Math.sin(a)), 4) * .17 * v; p.y += .02 * (1 - Math.max(0, Math.sin(a))); } }).g, undefined, tom);
+/** As mangas continuam a linha do ombro e caem junto do corpo. */
+const curta = (c: Costura, l: number) => {
+  c.por('pano', tubo([[l * .36, .705, 0], [l * .465, .575, .005], [l * .56, .35, .02], [l * .61, .12, .03]], [.125, .162, .172, .18], { achata: .7, ruga: .018, semente: l * 2 }));
+  c.por('pano', fio(Array.from({ length: 30 }, (_, i): V3 => { const a = i / 30 * VOLTA; return [l * .607 + Math.cos(a) * .179, .165 + Math.cos(a) * l * .035, .028 + Math.sin(a) * .126]; }), .005, 60, true, 6), undefined, .66);
+};
+const longa = (c: Costura, l: number, { raios = [.115, .156, .142, .122, .104], ruga = .028, semente = 1, ate = -.78 }: { raios?: number[]; ruga?: number; semente?: number; ate?: number }) => c.por('pano', tubo([[l * .37, .705, 0], [l * .475, .56, .005], [l * .57, .16, .03], [l * .612, -.32, .055], [l * .605, ate, .06]], raios, { achata: .74, ruga, passos: 64, lados: 44, semente }));
+const punho = (c: Costura, l: number, tom: number, largo: number) => { c.por('pano', tubo([[l * .606, -.73, .06], [l * .604, -.9, .06]], [.107 * largo, .102 * largo], { achata: .78, ruga: 0, passos: 8 }), undefined, tom).por('pano', fio(Array.from({ length: 24 }, (_, i): V3 => { const a = i / 24 * VOLTA; return [l * .606 + Math.cos(a) * .108 * largo, -.735, .06 + Math.sin(a) * .085 * largo]; }), .006, 48, true, 6), undefined, .7); };
+/** O cós, com os passadores e o botão. */
+function cos(c: Costura, topo: number, pe: number, rx: number, rz: number) {
+  const { g, ponto } = molde([{ y: topo, rx: rx - .004, rz: rz - .004 }, { y: topo - .01, rx: rx + .008, rz: rz + .01 }, { y: pe + .02, rx: rx + .024, rz: rz + .022 }, { y: pe, rx: rx + .012, rz: rz + .01 }], { passos: 10 }); c.por('pano', g, undefined, 1.06); botao(c, ponto(FRENTE, .5, .014), .032);
+  for (const x of [-1.25, -.5, .5, 1.25, 2.4, -2.4, Math.PI]) c.por('pano', remendo(ponto, 0, 1, () => FRENTE - x - .035, () => FRENTE - x + .035, .02, { passos: 8, largos: 5 }), undefined, 1.12);
+  for (const v of [.2, .82]) c.por('pano', roda(ponto, v, .004, .003), undefined, .66);
+}
+/** Meia calça, do cós à barra: em cima é metade do quadril; abaixo do cavalo, vira uma perna inteira. As duas se encontram na costura do meio. */
+function perna(l: number, bacia: readonly Anel[], pernas: readonly Anel[], cavalo: number, { semente = 1, ruga = .018, passos = 100 }: { semente?: number; ruga?: number; passos?: number }) {
+  const achar = (lista: readonly Anel[], campo: 'rx' | 'rz' | 'x' | 'z') => { const pontos = new CatmullRomCurve3(lista.map(anel => new Vector3(anel.y, anel[campo] ?? 0, 0)), false, 'centripetal').getPoints(120); return (y: number) => { if (y >= pontos[0].x) return pontos[0].y; for (let i = 1; i < pontos.length; i++) if (y >= pontos[i].x) return mistura(pontos[i].y, pontos[i - 1].y, (y - pontos[i].x) / (pontos[i - 1].x - pontos[i].x || 1)); return pontos[pontos.length - 1].y; }; };
+  const bx = achar(bacia, 'rx'), bz = achar(bacia, 'rz'), px = achar(pernas, 'rx'), pz = achar(pernas, 'rz'), cx = achar(pernas, 'x'), cz = achar(pernas, 'z'), FORA = .72, topo = bacia[0].y, barra = pernas[pernas.length - 1].y, lados = 72, colunas = lados + 1;
+  const vinco = (q: number, y: number) => { const a = q * VOLTA; return (Math.sin(y * 23 + Math.sin(a + semente) * 2.6 + semente * 3) * .6 + Math.sin(y * 37 - Math.cos(a * 2 + semente) * 2 + semente) * .4) * (Math.exp(-Math.pow((y - (barra * .36)) / .2, 2)) * .8 + Math.exp(-Math.pow((y - barra - .1) / .13, 2)) * .9 + Math.exp(-Math.pow((y - cavalo + .06) / .13, 2)) * .75 + .16) * (.5 + .5 * Math.sin(a * 1 + semente * 2)); };
+  const ponto = (q: number, y: number, folga = 0) => {
+    const k = macio(cavalo + .1, cavalo - .16, y), s = Math.max(0, (q - FORA) / (1 - FORA)), f = Math.min(1, q / FORA), d = q <= FORA ? FRENTE - l * f * Math.PI : 0, e = 2 / 2.3, sinal = (n: number) => Math.sign(n) * Math.pow(Math.abs(n), e), rx = bx(y), rz = bz(y);
+    const dx = q <= FORA ? sinal(Math.cos(d)) * rx : l * .002, dz = q <= FORA ? sinal(Math.sin(d)) * rz : mistura(-rz, rz, s), a = FRENTE - l * (q <= FORA ? -.5 + (Math.PI + 1) * f : Math.PI + .5 + (Math.PI - 1) * s), x = l * cx(y), z = cz(y);
+    const p = new Vector3(mistura(dx, x + Math.cos(a) * px(y), k), y, mistura(dz, z + Math.sin(a) * pz(y), k)), fora = new Vector3(p.x - x, 0, p.z - z).normalize(); return p.addScaledVector(fora, folga + ruga * vinco(q, y) * Math.min(1, (topo - y) * 3) * (q <= FORA ? Math.min(1, f * 5, (1 - f) * 5) * (1 - k) + k : k));
+  };
+  const pos = new Float32Array(colunas * (passos + 1) * 3), cor = new Float32Array(pos.length), uv = new Float32Array(colunas * (passos + 1) * 2), faces: number[] = [];
+  for (let j = 0; j <= passos; j++) for (let i = 0; i <= lados; i++) {
+    const y = mistura(topo, barra, j / passos), q = i / lados, n = j * colunas + i; ponto(q, y).toArray(pos, n * 3); const entre = macio(.6, .8, q) * macio(1.06, .92, q); cor[n * 3] = cor[n * 3 + 1] = cor[n * 3 + 2] = .94 + .2 * Math.max(-.6, vinco(q, y)) * Math.min(1, ruga * 60) - .3 * entre * Math.exp(-Math.pow((y - cavalo + .2) / .3, 2));
+    uv[n * 2] = q * 4; uv[n * 2 + 1] = y * 3; if (i < lados && j < passos) { if (l < 0) faces.push(n, n + 1, n + colunas, n + 1, n + colunas + 1, n + colunas); else faces.push(n, n + colunas, n + 1, n + 1, n + colunas, n + colunas + 1); }
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('color', new BufferAttribute(cor, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setIndex(faces); g.computeVertexNormals();
+  // Na costura do meio, a normal olha para a frente (ou para trás), e as duas metades parecem uma peça só.
+  const m = g.getAttribute('normal'); for (let j = 0; j <= passos; j++) { const y = mistura(topo, barra, j / passos), k = macio(cavalo + .1, cavalo - .16, y), n = j * colunas, u = n + lados; if (k < .5) { const f = new Vector3(0, m.getY(n), m.getZ(n)).normalize(); m.setXYZ(n, f.x, f.y, f.z); } else { const t = new Vector3(m.getX(n) + m.getX(u), m.getY(n) + m.getY(u), m.getZ(n) + m.getZ(u)).normalize(); m.setXYZ(n, t.x, t.y, t.z); m.setXYZ(u, t.x, t.y, t.z); } }
+  return { g, ponto };
+}
+const linhaDaPerna = (ponto: (q: number, y: number, folga?: number) => Vector3, y: number) => fio(Array.from({ length: 40 }, (_, i): V3 => ponto(i / 40, y, .003).toArray() as unknown as V3), .0045, 90, true, 6);
+
 /** O gancho de ouro; quem pende direto dele usa só isto. */
 const gancho = (c: Costura, ate: number) => c.por('gancho', fio([[-.1, 1.3, 0], [-.13, 1.4, 0], [-.07, 1.49, 0], [.03, 1.5, 0], [.1, 1.43, 0], [.08, 1.33, 0], [.01, 1.25, 0], [0, 1.16, 0], [0, 1.1, 0]], .019, 50, false, 9)).por('suporte', haste(.019, 1.12 - ate, 9), { em: [0, (1.12 + ate) / 2, 0] });
 const cabide = (c: Costura) => {
@@ -117,49 +179,94 @@ const bandeja = (c: Costura, y: number, meia = .62) => {
 
 /* ---------- As peças ---------- */
 interface Peca { topo: number; pe: number; costurar(c: Costura): void; /** Couro ou tecido? */ couro?: boolean }
-const TRONCO: readonly Anel[] = [{ y: .93, rx: .2, rz: .13 }, { y: .865, rx: .34, rz: .155 }, { y: .76, rx: .53, rz: .17 }, { y: .6, rx: .555, rz: .19 }, { y: .3, rx: .5, rz: .2 }];
+const TRONCO: readonly Anel[] = [{ y: .93, rx: .2, rz: .13 }, { y: .87, rx: .34, rz: .155 }, { y: .77, rx: .49, rz: .17 }, { y: .6, rx: .52, rz: .19 }, { y: .3, rx: .485, rz: .2 }];
 const gola = (ponto: Ponto, raio: number) => roda(ponto, .004, raio, .006);
 
 const PECAS: Record<TipoDeRoupa, Peca> = {
-  camiseta: { topo: .93, pe: -.86, costurar: c => {
-    cabide(c); const { g, ponto } = molde([...TRONCO, { y: -.3, rx: .5, rz: .2 }, { y: -.86, rx: .53, rz: .22 }], { decote: .2, dobra: .085, ondas: 4, nasce: .62, semente: 1.3 });
-    c.por('pano', g).por('pano', gola(ponto, .024), undefined, .9).por('pano', roda(ponto, .965, .006), undefined, .7);
-    for (const l of [1, -1]) c.por('pano', tubo([[l * .36, .62, 0], [l * .53, .535, .01], [l * .68, .36, .03], [l * .76, .12, .04]], [.13, .19, .19, .2], { achata: .66, ruga: .02, semente: l * 2 }));
+  camiseta: { topo: .93, pe: -.9, costurar: c => {
+    cabide(c); const { g, ponto } = molde([...TRONCO, { y: -.3, rx: .485, rz: .2 }, { y: -.9, rx: .51, rz: .22 }], { decote: .2, dobra: .085, ondas: 4, nasce: .62, axila: .017, semente: 1.3 });
+    c.por('pano', g).por('pano', gola(ponto, .024), undefined, .9).por('pano', roda(ponto, .002, .008, .028), undefined, .72).por('pano', roda(ponto, .965, .005), undefined, .66).por('pano', roda(ponto, .974, .005), undefined, .66);
+    for (const l of [1, -1]) curta(c, l);
   } },
-  camisa: { topo: .93, pe: -1.02, costurar: c => {
-    cabide(c); const { g, ponto } = molde([...TRONCO, { y: -.3, rx: .5, rz: .2 }, { y: -1.0, rx: .54, rz: .22 }], { decote: .1, emV: true, dobra: .085, ondas: 4, nasce: .6, semente: 2.1, ajuste: (p, a, v) => { p.y += Math.pow(Math.abs(Math.cos(a)), 3) * .16 * macio(.75, 1, v); } });
-    c.por('pano', g).por('pano', tira(ponto, .055, .03, .995, .022), undefined, 1.04); for (const v of [.1, .23, .36, .49, .62, .75, .88]) botao(c, ponto(FRENTE, v, .03), .022);
-    // O colarinho: sobe do pescoço e dobra para fora, com as duas pontas na frente.
-    const colarinho = molde([{ y: .9, rx: .2, rz: .14 }, { y: 1.0, rx: .195, rz: .135 }, { y: 1.02, rx: .215, rz: .155 }, { y: .9, rx: .275, rz: .225 }], { passos: 18, lados: 60, quadra: 2, abre: v => .1 + v * .34, ajuste: (p, a, v) => { p.y -= Math.pow(Math.max(0, Math.sin(a)), 4) * .17 * v; p.y += .02 * (1 - Math.max(0, Math.sin(a))); } });
-    c.por('pano', colarinho.g, undefined, 1.06).por('pano', linha(ponto, Array.from({ length: 12 }, (_, i): P2 => [FRENTE - .62, .24 + i * .001]), .001));
-    const bolso = ponto(FRENTE - .7, .53, .016); c.por('pano', placaDe(forma([[-.1, .1], [.1, .1], [.1, -.08], [0, -.13], [-.1, -.08]]), .012, .004, 2), { giro: [-.03, .3, 0], em: [bolso.x, bolso.y, bolso.z] }, 1.05);
-    for (const l of [1, -1]) c.por('pano', tubo([[l * .36, .62, 0], [l * .53, .5, .01], [l * .66, .08, .04], [l * .71, -.4, .06], [l * .7, -.74, .06]], [.12, .18, .155, .128, .115], { achata: .7, ruga: .034, passos: 60, semente: l * 3 })).por('pano', tubo([[l * .701, -.7, .06], [l * .7, -.88, .06]], [.112, .112], { achata: .7, ruga: 0, passos: 6 }), undefined, 1.06).por('metal', bola(.02), { em: [l * .7 + .03, -.8, .145] });
+  regata: { topo: .93, pe: -.9, costurar: c => {
+    cabide(c); const { g, ponto } = molde([{ y: .92, rx: .33, rz: .09 }, { y: .8, rx: .35, rz: .14 }, { y: .62, rx: .37, rz: .17 }, { y: .42, rx: .47, rz: .19 }, { y: .1, rx: .455, rz: .195 }, { y: -.3, rx: .455, rz: .2 }, { y: -.9, rx: .49, rz: .22 }], { decote: .36, dobra: .08, ondas: 4, nasce: .4, semente: 2.6, quadra: 2.5 });
+    c.por('pano', g).por('pano', gola(ponto, .02), undefined, .84).por('pano', roda(ponto, .966, .005), undefined, .66);
+    for (const l of [1, -1]) c.por('pano', linha(ponto, Array.from({ length: 16 }, (_, i): P2 => [FRENTE - l * mistura(1.0, 1.5, i / 15), mistura(.01, .27, i / 15)]), .013, .004), undefined, .8);
   } },
-  agasalho: { topo: .95, pe: -1.2, costurar: c => {
-    cabide(c); const { g, ponto } = molde([{ y: .95, rx: .22, rz: .15 }, { y: .88, rx: .38, rz: .18 }, { y: .77, rx: .59, rz: .2 }, { y: .58, rx: .62, rz: .23 }, { y: .2, rx: .55, rz: .24 }, { y: -.1, rx: .53, rz: .235 }, { y: -.6, rx: .6, rz: .26 }, { y: -1.2, rx: .67, rz: .29 }], { decote: .62, emV: true, dobra: .1, ondas: 4, nasce: .3, semente: .7 });
-    c.por('pano', g).por('pano', linha(ponto, Array.from({ length: 30 }, (_, i): P2 => [FRENTE + .16, .3 + i / 29 * .695]), .011, .008), undefined, .62).por('pano', roda(ponto, .975, .007), undefined, .7);
+  camisa: { topo: .93, pe: -1.0, costurar: c => {
+    cabide(c); const { g, ponto, em } = molde([...TRONCO, { y: -.3, rx: .485, rz: .2 }, { y: -.96, rx: .52, rz: .22 }], { decote: .1, emV: true, dobra: .085, ondas: 4, nasce: .6, axila: .015, semente: 2.1, ajuste: (p, a, v) => { p.y += Math.pow(Math.abs(Math.cos(a)), 3) * .16 * macio(.75, 1, v); } });
+    c.por('pano', g).por('pano', tira(ponto, .055, .03, .995, .022), undefined, 1.04); for (let i = 0; i < 6; i++) botao(c, ponto(FRENTE, em(.62 - i * .27), .03), .021);
+    colarinho(c, 1.06); // A pala dos ombros e o bolso do peito, com a costura.
+    for (const l of [1, -1]) c.por('pano', linha(ponto, Array.from({ length: 14 }, (_, i): P2 => [FRENTE - l * mistura(.2, 1.35, i / 13), .175 + i * .001]), .0045), undefined, .72);
+    bolsoDe(c, ponto, FRENTE - .6, em(.46), .27, em(.14), 1.05, false);
+    for (const l of [1, -1]) { longa(c, l, { semente: l * 3 }); punho(c, l, 1.05, 1.0); c.por('metal', bola(.018), { escala: [1, 1, .5], em: [l * .605 + .03, -.79, .143] }); }
+  } },
+  agasalho: { topo: .95, pe: -1.02, costurar: c => {
+    // O blazer: aberto em V até o primeiro botão, com o forro à mostra.
+    const fecha = .655, vao = (v: number) => .62 * Math.pow(Math.max(0, 1 - v / fecha), .8) + .01;
+    cabide(c); const { g, ponto, em } = molde([{ y: .95, rx: .2, rz: .14 }, { y: .88, rx: .35, rz: .17 }, { y: .78, rx: .5, rz: .185 }, { y: .6, rx: .54, rz: .215 }, { y: .2, rx: .5, rz: .225 }, { y: -.1, rx: .485, rz: .22 }, { y: -.55, rx: .525, rz: .24 }, { y: -1.0, rx: .555, rz: .25 }], { abre: vao, dobra: .045, ondas: 4, nasce: .1, axila: .012, semente: .7, lados: 96, ajuste: (p, a, v) => { p.y += macio(.8, 1, v) * Math.pow(Math.max(0, Math.sin(a)), 14) * .09; } });
+    c.por('pano', g).por('pano', roda(ponto, .985, .004), undefined, .7);
+    const bico = em(.5), queixo = em(.43);
     for (const l of [1, -1]) {
-      // A lapela, larga em cima e em ponta no primeiro botão.
-      const lapela = placaDe(forma([[l * .2, .97], [l * .33, .84], [l * .42, .66], [l * .31, .63], [l * .36, .55], [l * .02, .2], [l * .1, .52]]), .026, .009, 4), p = lapela.getAttribute('position');
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + .245 - Math.pow(Math.abs(x), 2.2) * .9 + macio(.2, .5, y) * .012 - macio(.7, 1, y) * .1); } lapela.computeVertexNormals(); c.por('pano', lapela, undefined, 1.12);
-      c.por('pano', tubo([[l * .4, .62, 0], [l * .6, .5, .01], [l * .75, .06, .04], [l * .81, -.42, .07], [l * .79, -.86, .08]], [.14, .205, .19, .168, .16], { achata: .76, ruga: .036, passos: 60, semente: l * 4 })).por('metal', bola(.022), { em: [l * .79 + .05, -.76, .19] }).por('metal', bola(.022), { em: [l * .795 + .05, -.68, .19] });
-      const bolso = ponto(FRENTE - l * .66, .72, .012); c.por('pano', bloco(.25, .085, .03, .01), { giro: [0, l * .34, l * -.06], em: [bolso.x, bolso.y, bolso.z] }, 1.1);
-      for (const v of [.46, .57]) { const b = ponto(FRENTE - l * .22, v, .02); botao(c, b, .034); }
+      const beira = (v: number) => FRENTE - l * vao(v), largura = (v: number) => v < bico ? mistura(.1, .3, v / bico) : v < queixo ? mistura(.3, .6, (v - bico) / (queixo - bico)) : .6 * Math.pow(Math.max(0, 1 - (v - queixo) / (fecha - queixo)), .75) + .01;
+      c.por('pano', remendo(ponto, .02, fecha, beira, v => beira(v) - l * largura(v), .034, { passos: 130, largos: 16 }), undefined, 1.2).por('pano', linha(ponto, Array.from({ length: 70 }, (_, i): P2 => { const v = mistura(.03, fecha - .01, i / 69); return [beira(v) - l * (largura(v) + .012), v]; }), .006, .003, 140), undefined, .5);
+      c.por('pano', linha(ponto, Array.from({ length: 24 }, (_, i): P2 => [FRENTE - l * .9 - l * .08 * Math.sin(i / 23 * 3), em(mistura(.25, -.36, i / 23))]), .004), undefined, .74);
+      const bolso = [em(-.36), em(-.47)] as const; c.por('pano', remendo(ponto, bolso[0], bolso[1], () => FRENTE - l * .42, () => FRENTE - l * 1.12, .02), undefined, 1.12).por('pano', linha(ponto, Array.from({ length: 12 }, (_, i): P2 => [FRENTE - l * mistura(.42, 1.12, i / 11), bolso[1]]), .005, .006), undefined, .55);
+      longa(c, l, { raios: [.13, .165, .152, .134, .116], ruga: .02, semente: l * 4 }); for (const y of [-.6, -.66, -.72]) c.por('metal', bola(.016), { em: [l * .607 + .05, y, .14] });
     }
+    // A gola passa por trás do pescoço e assenta sobre as lapelas.
+    c.por('pano', molde([{ y: .9, rx: .2, rz: .14 }, { y: 1.0, rx: .2, rz: .135 }, { y: 1.015, rx: .22, rz: .155 }, { y: .9, rx: .285, rz: .2 }], { passos: 18, lados: 60, quadra: 2, abre: v => .55 + v * .1, ajuste: (p, a, v) => { p.y -= Math.pow(Math.max(0, Math.sin(a)), 2) * .15 * v; } }).g, undefined, 1.1);
+    for (const y of [-.07, -.27]) botao(c, ponto(FRENTE - .06, em(y), .022), .032);
+    const peito = em(.27); c.por('pano', remendo(ponto, peito, em(.21), () => FRENTE - .78, () => FRENTE - 1.12, .022), undefined, 1.14); c.por('proprio', remendo(ponto, em(.305), em(.262), () => FRENTE - .79, () => FRENTE - 1.11, .014, { passos: 8, largos: 10 }), undefined, '#f3ecdc');
+  } },
+  jaqueta: { topo: .95, pe: -.62, costurar: c => {
+    cabide(c); const { g, ponto, em } = molde([{ y: .93, rx: .2, rz: .14 }, { y: .87, rx: .35, rz: .17 }, { y: .77, rx: .51, rz: .185 }, { y: .6, rx: .55, rz: .215 }, { y: .2, rx: .53, rz: .235 }, { y: -.2, rx: .515, rz: .24 }, { y: -.46, rx: .5, rz: .23 }], { decote: .1, emV: true, dobra: .05, ondas: 5, nasce: .45, axila: .018, semente: 1.9 });
+    c.por('pano', g).por('pano', tira(ponto, .06, .03, 1, .024), undefined, 1.08); for (let i = 0; i < 4; i++) botao(c, ponto(FRENTE, em(.58 - i * .28), .034), .03);
+    const barra = molde([{ y: -.44, rx: .5, rz: .23 }, { y: -.47, rx: .51, rz: .24 }, { y: -.58, rx: .505, rz: .238 }, { y: -.62, rx: .495, rz: .23 }], { passos: 10 }); c.por('pano', barra.g, undefined, 1.06); botao(c, barra.ponto(FRENTE, .5, .012), .03);
+    for (const v of [.2, .8]) c.por('metal', pesponto(barra.ponto, Array.from({ length: 48 }, (_, i): P2 => [i / 48 * VOLTA, v]), true));
+    for (const l of [1, -1]) {
+      c.por('metal', pesponto(ponto, Array.from({ length: 24 }, (_, i): P2 => [FRENTE - l * mistura(.16, 1.4, i / 23), em(.5)]))).por('metal', pesponto(ponto, Array.from({ length: 24 }, (_, i): P2 => [FRENTE - l * mistura(.16, 1.4, i / 23), em(.475)])));
+      bolsoDe(c, ponto, FRENTE - l * .64, em(.44), .27, em(.12), 1.05, true);
+      for (const [x, y] of [[.26, .52], [.86, 1.06]]) c.por('metal', pesponto(ponto, Array.from({ length: 24 }, (_, i): P2 => [FRENTE - l * mistura(x, y - .28, i / 23), em(mistura(.1, -.43, i / 23))])));
+      longa(c, l, { raios: [.125, .17, .158, .138, .112], ruga: .03, semente: l * 3.3 }); punho(c, l, 1.08, 1.08); c.por('metal', bola(.02), { escala: [1, 1, .5], em: [l * .605 + .03, -.79, .158] });
+    }
+    colarinho(c, 1.08, 1.12);
+  } },
+  moletom: { topo: .95, pe: -.86, costurar: c => {
+    cabide(c); const { g, ponto, em } = molde([{ y: .92, rx: .21, rz: .15 }, { y: .86, rx: .36, rz: .19 }, { y: .76, rx: .52, rz: .21 }, { y: .58, rx: .565, rz: .24 }, { y: .2, rx: .54, rz: .26 }, { y: -.3, rx: .54, rz: .27 }, { y: -.62, rx: .55, rz: .275 }, { y: -.74, rx: .49, rz: .235 }], { decote: .17, dobra: .05, ondas: 4, nasce: .5, axila: .024, semente: 3.1 });
+    c.por('pano', g).por('pano', tubo([[0, -.7, 0], [0, -.88, 0]], [.49, .475], { achata: .48, ruga: 0, passos: 8, lados: 260, canela: .009 }), undefined, .92);
+    // O bolso canguru, com as bocas em curva.
+    const alto = em(-.12), baixo = em(-.68), boca = (v: number) => mistura(.92, .52, Math.pow(macio(baixo - (baixo - alto) * .25, alto, v), .8)); c.por('pano', remendo(ponto, alto, baixo, v => FRENTE + boca(v), v => FRENTE - boca(v), .026, { passos: 40, largos: 40 }), undefined, 1.05);
+    for (const l of [1, -1]) {
+      c.por('pano', linha(ponto, Array.from({ length: 24 }, (_, i): P2 => { const v = mistura(alto + .005, baixo - .005, i / 23); return [FRENTE - l * (boca(v) - .05), v]; }), .0045, .028), undefined, .68);
+      longa(c, l, { raios: [.13, .185, .178, .16, .142], ruga: .036, semente: l * 2.2, ate: -.7 }); c.por('pano', tubo([[l * .607, -.67, .057], [l * .604, -.86, .06]], [.122, .108], { achata: .74, ruga: 0, passos: 8, lados: 150, canela: .008 }), undefined, .92);
+      // O cordão com a ponteira de ouro.
+      const p = ponto(FRENTE - l * .3, .1, .05); c.por('proprio', fio([[p.x * .9, p.y + .03, p.z - .01], [p.x, p.y - .06, p.z + .035], [p.x * 1.08, p.y - .26, p.z + .035], [p.x * 1.02, p.y - (l > 0 ? .42 : .36), p.z + .03]], .012, 30, false, 8), undefined, '#f1e8d6').por('metal', haste(.017, .06, 10), { em: [p.x * 1.02, p.y - (l > 0 ? .45 : .39), p.z + .03] });
+    }
+    // O capuz, caído para trás: a beira grossa na frente e a sobra nas costas.
+    c.por('pano', molde([{ y: .84, rx: .18, rz: .13 }, { y: .98, rx: .21, rz: .16 }, { y: 1.07, rx: .265, rz: .205 }, { y: 1.05, rx: .31, rz: .245 }, { y: .95, rx: .325, rz: .25 }, { y: .82, rx: .3, rz: .23 }], { passos: 34, lados: 90, quadra: 2, dobra: 0, ajuste: (p, a, v) => { const f = Math.max(0, Math.sin(a)), t = Math.max(0, -Math.sin(a)); p.y -= Math.pow(f, 1.6) * .24 * macio(1, .6, v) * macio(0, .3, v) - Math.pow(f, 1.6) * .1; p.z -= t * .1 * Math.sin(v * Math.PI); p.y += Math.sin(a * 5 + v * 4) * .008; } }).g, undefined, 1.03);
   } },
   calca: { topo: 1.02, pe: -1.28, costurar: c => {
-    prendedores(c, .98, .4); const { g, ponto } = molde([{ y: 1.0, rx: .41, rz: .15 }, { y: .88, rx: .425, rz: .17 }, { y: .55, rx: .49, rz: .22 }, { y: .3, rx: .485, rz: .19 }, { y: .12, rx: .4, rz: .09 }], { passos: 30, dobra: .012, ondas: 3, nasce: .8, semente: 1 });
-    c.por('pano', g).por('pano', roda(ponto, .13, .006), undefined, .66).por('pano', linha(ponto, Array.from({ length: 16 }, (_, i): P2 => [FRENTE - .1 * Math.sin(i / 15 * FRENTE + FRENTE), .14 + i / 15 * .62]), .006), undefined, .66); botao(c, ponto(FRENTE, .06, .018), .03);
-    for (const x of [-1.1, -.42, .42, 1.1]) { const p = ponto(FRENTE - x, .065, .012); c.por('pano', bloco(.035, .13, .022, .005), { giro: [0, x * .55, 0], em: [p.x, p.y, p.z] }, 1.1); }
+    prendedores(c, .98, .4); const bacia: Anel[] = [{ y: 1.0, rx: .4, rz: .15 }, { y: .86, rx: .42, rz: .17 }, { y: .5, rx: .475, rz: .215 }, { y: .2, rx: .485, rz: .215 }, { y: -.1, rx: .48, rz: .21 }], pernas: Anel[] = [{ y: .3, x: .245, rx: .235, rz: .2 }, { y: 0, x: .262, rx: .222, rz: .195 }, { y: -.42, x: .268, rx: .186, rz: .162, z: .02 }, { y: -.9, x: .258, rx: .166, rz: .145, z: .005 }, { y: -1.27, x: .25, rx: .172, rz: .15, z: .02 }];
+    cos(c, 1.01, .885, .405, .155);
     for (const l of [1, -1]) {
-      c.por('pano', linha(ponto, Array.from({ length: 12 }, (_, i): P2 => [FRENTE - l * mistura(.75, 1.25, i / 11), mistura(.14, .42, Math.pow(i / 11, .6))]), .006), undefined, .62);
-      c.por('pano', tubo([[l * .22, .56, 0], [l * .255, .22, .005], [l * .262, -.4, .02], [l * .255, -.9, .01], [l * .25, -1.28, .02]], [.18, .246, .205, .182, .185], { achata: .82, ruga: .024, passos: 70, semente: l * 2.4 })).por('pano', fio(Array.from({ length: 30 }, (_, i): V3 => { const a = i / 30 * VOLTA; return [l * .25 + Math.cos(a) * .188, -1.235, .02 + Math.sin(a) * .152]; }), .006, 60, true, 6), undefined, .62);
+      const { g, ponto } = perna(l, bacia, pernas, .24, { semente: 1 + l * .7, ruga: .02 }); c.por('pano', g);
+      for (const y of [-1.215, -1.225]) c.por('pano', linhaDaPerna(ponto, y), undefined, .66);
+      c.por('pano', fio(Array.from({ length: 14 }, (_, i): V3 => ponto(mistura(.13, .3, i / 13), mistura(.87, .66, Math.pow(i / 13, .5)), .005).toArray() as unknown as V3), .0055, 30, false, 6), undefined, .62).por('metal', bola(.011), { em: ponto(.13, .855, .008).toArray() as unknown as [number, number, number] }).por('metal', bola(.011), { em: ponto(.3, .665, .008).toArray() as unknown as [number, number, number] });
+      c.por('pano', fio(Array.from({ length: 40 }, (_, i): V3 => ponto(.36, mistura(.86, -1.26, i / 39), .003).toArray() as unknown as V3), .0045, 90, false, 6), undefined, .7);
+      // Os bolsos de trás.
+      const volta = [[.52, .74], [.645, .74], [.645, .5], [.583, .44], [.52, .5], [.52, .74]] as const; c.por('pano', fio(volta.map(([q, y]) => ponto(q, y, .006).toArray() as unknown as V3), .006, 60, false, 6), undefined, .62);
     }
+    const { ponto } = perna(1, bacia, pernas, .24, { semente: 1.7, ruga: 0 }); c.por('pano', fio(Array.from({ length: 18 }, (_, i): V3 => { const p = ponto(.075 * Math.pow(Math.sin(Math.min(1, (1 - i / 17) * 2.2) * FRENTE), .8), mistura(.87, .42, i / 17), .006); return [p.x, p.y, p.z]; }), .0055, 40, false, 6), undefined, .6);
   } },
   short: { topo: .92, pe: -.5, costurar: c => {
-    prendedores(c, .88, .44); const { g, ponto } = molde([{ y: .9, rx: .45, rz: .17 }, { y: .74, rx: .47, rz: .19 }, { y: .4, rx: .55, rz: .24 }, { y: .12, rx: .54, rz: .2 }, { y: -.04, rx: .42, rz: .1 }], { passos: 30, dobra: .016, ondas: 4, nasce: .8, semente: 3 });
-    c.por('pano', g).por('pano', roda(ponto, .16, .006), undefined, .66).por('metal', fio([[-.05, .8, .185], [-.09, .62, .24], [-.07, .44, .27]], .012, 20, false, 7)).por('metal', fio([[.05, .8, .185], [.08, .64, .24], [.1, .5, .265]], .012, 20, false, 7)).por('metal', bola(.02), { em: [-.07, .43, .27] }).por('metal', bola(.02), { em: [.1, .49, .265] });
-    for (const l of [1, -1]) c.por('pano', linha(ponto, Array.from({ length: 12 }, (_, i): P2 => [FRENTE - l * mistura(.75, 1.25, i / 11), mistura(.18, .5, Math.pow(i / 11, .6))]), .006), undefined, .62).por('pano', tubo([[l * .22, .42, 0], [l * .285, .06, .01], [l * .32, -.28, .02], [l * .33, -.5, .03]], [.2, .29, .29, .3], { achata: .78, ruga: .016, semente: l * 2, dobra: .014 }));
+    prendedores(c, .88, .44); const bacia: Anel[] = [{ y: .9, rx: .44, rz: .17 }, { y: .76, rx: .465, rz: .195 }, { y: .4, rx: .54, rz: .24 }, { y: .1, rx: .56, rz: .245 }, { y: -.1, rx: .56, rz: .245 }], pernas: Anel[] = [{ y: .3, x: .28, rx: .265, rz: .23 }, { y: 0, x: .305, rx: .268, rz: .23 }, { y: -.48, x: .325, rx: .275, rz: .24, z: .02 }];
+    c.por('pano', tubo([[0, .92, 0], [0, .78, 0]], [.445, .462], { achata: .4, ruga: 0, passos: 8, lados: 220, canela: .009 }), undefined, .92);
+    for (const l of [1, -1]) {
+      const { g, ponto } = perna(l, bacia, pernas, .14, { semente: 2 + l, ruga: .02, passos: 60 }); c.por('pano', g).por('pano', linhaDaPerna(ponto, -.43), undefined, .66);
+      c.por('pano', fio(Array.from({ length: 14 }, (_, i): V3 => ponto(mistura(.2, .33, i / 13), mistura(.76, .42, Math.pow(i / 13, .7)), .005).toArray() as unknown as V3), .006, 30, false, 6), undefined, .62);
+      c.por('proprio', fio([[l * .04, .85, .2], [l * .07, .68, .255], [l * .06, l > 0 ? .5 : .46, .28]], .012, 20, false, 8), undefined, '#f1e8d6').por('metal', haste(.016, .055, 10), { em: [l * .06, (l > 0 ? .5 : .46) - .025, .281] });
+    }
   } },
   vestido: { topo: .93, pe: -1.26, costurar: c => {
     cabide(c); const { g, ponto } = molde([{ y: .66, rx: .4, rz: .2 }, { y: .46, rx: .4, rz: .225 }, { y: .16, rx: .315, rz: .175 }, { y: .04, rx: .305, rz: .17 }, { y: -.16, rx: .4, rz: .23 }, { y: -.7, rx: .6, rz: .36 }, { y: -1.26, rx: .76, rz: .46 }], { decote: .12, emV: true, dobra: .1, ondas: 7, nasce: .06, semente: 1.1, passos: 64, lados: 120, quadra: 2.05 });
@@ -223,7 +330,7 @@ function par(c: Costura, chao: number, bota: boolean) {
   const pe = (lado: 1 | -1) => {
     const pose: Pose = { giro: [0, GIRO, 0], escala: bota ? .92 : 1.14, em: [lado * (bota ? .27 : .24) - .1, chao, lado * (bota ? -.1 : -.14) + .04] }, anel = (y: number, atras: number, frente: number, rx: number): Anel => ({ y, rx, rz: (frente - atras) / 2, z: (frente + atras) / 2 });
     const bico = (p: Vector3, _a: number, v: number) => { const k = Math.max(0, p.z / .5); p.x *= 1 - k * k * .22 * (1 - v * .4); };
-    const cabedal = molde(bota ? [anel(1.02, -.2, .13, .16), anel(.9, -.2, .14, .165), anel(.56, -.2, .1, .145), anel(.42, -.22, .14, .15), anel(.33, -.23, .28, .165), anel(.24, -.24, .42, .18), anel(.14, -.24, .5, .185), anel(.07, -.24, .5, .18)] : [anel(.33, -.27, -.03, .095), anel(.29, -.275, .0, .105), anel(.245, -.27, .13, .125), anel(.2, -.27, .29, .148), anel(.15, -.275, .44, .166), anel(.09, -.275, .505, .172), anel(.05, -.27, .5, .168)], { quadra: 2.1, dobra: bota ? .012 : .004, ondas: 3, nasce: 1, ajuste: bico, lados: 64 });
+    const cabedal = molde(bota ? [anel(1.06, -.2, .13, .165), anel(.94, -.205, .13, .168), anel(.6, -.19, .1, .142), anel(.44, -.195, .115, .132), anel(.36, -.22, .21, .148), anel(.29, -.235, .4, .168), anel(.2, -.245, .505, .186), anel(.11, -.25, .525, .19), anel(.05, -.25, .52, .186)] : [anel(.33, -.27, -.03, .095), anel(.29, -.275, .0, .105), anel(.245, -.27, .13, .125), anel(.2, -.27, .29, .148), anel(.15, -.275, .44, .166), anel(.09, -.275, .505, .172), anel(.05, -.27, .5, .168)], { quadra: 2.1, dobra: bota ? .012 : .004, ondas: 3, nasce: 1, ajuste: bico, lados: 64 });
     c.por('pano', cabedal.g, pose).por('pano', roda(cabedal.ponto, .01, .02, .004), pose, .86);
     const sola = molde([anel(.07, bota ? -.28 : -.29, bota ? .5 : .535, bota ? .197 : .188), anel(.055, bota ? -.285 : -.297, bota ? .515 : .55, bota ? .205 : .196), anel(.0, bota ? -.28 : -.29, bota ? .505 : .53, bota ? .2 : .186), anel(-.0, -.02, .02, .01)], { quadra: 2.1, passos: 14, ajuste: bico }); c.por('proprio', sola.g, pose, bota ? '#2a1a10' : '#e9e2d2');
     if (bota) c.por('metal', roda(cabedal.ponto, .1, .012, .01), pose).por('metal', roda(cabedal.ponto, .46, .012, .012), pose).por('metal', aro(.04, .012, 20), { ...por0(pose, [.17, .5, -.02]), giro: [0, GIRO + FRENTE, 0] });
