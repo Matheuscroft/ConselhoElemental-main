@@ -16,6 +16,7 @@ import { recadosDosIdiomas } from './idiomas';
 import { recadosDoLacos } from './lacos';
 import { recadosDaLeitura } from './leitura';
 import { recadosDoLiceu } from './liceu';
+import { recadosDasListas } from './listas';
 import { recadosDaMare } from './mare';
 import { recadosDaMorada } from './morada';
 import { recadosDasMetas } from './metas';
@@ -30,7 +31,7 @@ export type { EstadoDosRecados, OpcoesDosRecados } from './comum';
 export const FONTES: readonly FonteDeRecados[] = [
   recadosDoNucleo, recadosDasMetas, recadosDaMare, recadosDoRepouso, recadosDaHidratacao, recadosDoCaldeirao, recadosDaBotica, recadosDoCofre, recadosDoLacos,
   recadosDosTreinos, recadosDoOficio, recadosDoLiceu, recadosDosIdiomas, recadosDaLeitura, recadosDoAtelie, recadosDaMorada, recadosDoEspelho, recadosDaArcadia,
-  recadosDaEnfermaria, recadosDoAstrolabio, recadosDoOraculo, recadosDosChakras, recadosDasDatas,
+  recadosDaEnfermaria, recadosDoAstrolabio, recadosDoOraculo, recadosDosChakras, recadosDasListas, recadosDasDatas,
 ];
 
 export function recadosDe(estado: EstadoDosRecados, agora: Date, opcoes: OpcoesDosRecados, fontes: readonly FonteDeRecados[] = FONTES): Recado[] {

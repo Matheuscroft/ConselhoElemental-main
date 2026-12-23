@@ -1,0 +1,19 @@
+/* As Listas e o Cofre (ADR-028): o andamento da meta de um desejo e o total da compra. Cores e medidas vêm dos tokens. */
+.li-meta { display: grid; gap: 6px; }
+.li-meta p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0; font-size: var(--ds-text-body); font-variant-numeric: tabular-nums; }
+.li-meta p > svg { flex: none; color: rgb(var(--el-gold)); }
+.li-meta p > .ds-elo { margin-inline-start: auto; min-block-size: 44px; }
+.li-meta progress { appearance: none; inline-size: 100%; block-size: 6px; overflow: hidden; border: 1px solid var(--ds-fio); border-radius: 99px; background: transparent; }
+.li-meta progress::-webkit-progress-bar { background: transparent; }
+.li-meta progress::-webkit-progress-value { background: rgb(var(--el-gold)); }
+.li-meta progress::-moz-progress-bar { background: rgb(var(--el-gold)); }
+.li-juntar { display: grid; gap: 6px; }
+.li-valor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 10px; }
+.li-valor > .liceu-erro { grid-column: 1 / -1; }
+.li-total { border-block-start: 1px solid var(--ds-fio); }
+.li-total > summary { display: flex; justify-content: flex-start; align-items: center; gap: 8px; min-block-size: 48px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); cursor: pointer; }
+.li-total > summary::after { margin-inline-start: auto; }
+.li-total > .liceu-nota { margin-block-end: 10px; }
+.li-anotado { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0; font-size: var(--ds-text-small); }
+.li-anotado > svg { flex: none; color: rgb(var(--el-gold)); }
+.li-anotado > .ds-elo { min-block-size: 44px; }

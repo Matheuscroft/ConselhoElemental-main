@@ -6,13 +6,18 @@
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ehDeComer } from '@/lib/alimentacao/em-casa';
+import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
+import { pessoasDe } from '@/lib/lacos/tipos';
+import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
+import { SENTIDOS } from '@/lib/listas/emprestados';
+import { idDoItemPronto, itensDoModelo, modelosDeMala } from '@/lib/listas/mala';
 import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
   AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, listaPorId,
-  type CorredorId, type DeSempre, type Desejo, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type TipoDeLista,
+  type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
 import type { Task } from '@/types';
@@ -20,6 +25,7 @@ import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeItemDaLista { nome: string; quantidade?: number | null; unidade?: string; corredor?: CorredorId; nota?: string }
 export interface EntradaDeDesejo { nome: string; querer: Querer; link?: string; preco?: number | null; nota?: string }
+export interface EntradaDeEmprestado { sentido: SentidoDoEmprestimo; nome: string; pessoaId?: string; quem?: string; desde: string; ate?: string; nota?: string }
 export interface CompraTerminada {
   comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean;
   /** Itens contáveis da Botica que vieram: a tela oferece somar ao estoque de lá. */ daBotica: Array<{ itemId: string; nome: string }>;
@@ -82,6 +88,22 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     const preco = entrada.preco ?? undefined;
     if (preco !== undefined && !(Number.isInteger(preco) && preco > 0 && preco <= LIMITES.preco)) throw new Error('Informe um preço válido.');
     return { nome, querer: entrada.querer, link: link ?? undefined, preco, nota: texto(entrada.nota, LIMITES.nota) };
+  };
+  const modeloDeMala = (id: string) => {
+    const modelo = modelosDeMala(get().listasItens).find(outro => outro.id === id);
+    if (!modelo) throw new Error('Modelo não encontrado.');
+    return modelo;
+  };
+  const emprestado = (id: string) => achar<Emprestado>(id, 'emprestado', 'Emprestado não encontrado.');
+  const validarEmprestado = (entrada: EntradaDeEmprestado) => {
+    const nome = texto(entrada.nome, LIMITES.nome), pessoa = entrada.pessoaId ? pessoasDe(get().lacosItens).find(outra => outra.id === entrada.pessoaId) : undefined;
+    if (!nome) throw new Error('Diga o que é.');
+    if (!SENTIDOS.some(opcao => opcao.id === entrada.sentido)) throw new Error('Diga quem emprestou.');
+    const quem = pessoa ? pessoa.apelido : texto(entrada.quem, LIMITES.nome);
+    if (!quem) throw new Error('Diga com quem é.');
+    if (!chaveValida(entrada.desde) || entrada.desde > hoje()) throw new Error('O começo é hoje ou um dia que já passou.');
+    if (entrada.ate && (!chaveValida(entrada.ate) || entrada.ate < entrada.desde)) throw new Error('A devolução não pode ser antes do começo.');
+    return { nome, sentido: entrada.sentido, pessoaId: pessoa?.id, quem, desde: entrada.desde, ate: entrada.ate || undefined, nota: texto(entrada.nota, LIMITES.nota) };
   };
 
   return {
@@ -266,7 +288,13 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       return novo;
     },
     updateDesejoDaLista: (id: string, entrada: EntradaDeDesejo) => {
-      trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), ...validarDesejo(entrada) }));
+      const antes = achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), novo = limpo<Desejo>({ ...antes, ...validarDesejo(entrada) });
+      trocar(novo);
+      // A meta acompanha o nome e o preço enquanto forem os do desejo; o que a pessoa mudou no Cofre fica como ela deixou.
+      const meta = metaDoDesejo(novo, get().cofreItens);
+      if (!meta) return;
+      const nome = meta.nome === antes.nome ? novo.nome : meta.nome, valor = meta.valor === antes.preco && novo.preco ? novo.preco : meta.valor;
+      if (nome !== meta.nome || valor !== meta.valor) get().updateItemDoCofre(meta.id, { ...meta, nome, valor });
     },
     /** "Comprei", "Ganhei" ou "Não quero mais": sai da lista e fica no histórico. Nenhum paga. */
     encerrarDesejoDaLista: (id: string, como: SaidaDoDesejo) => {
@@ -275,5 +303,68 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     },
     reabrirDesejoDaLista: (id: string) => { trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: undefined })); },
     removerDesejoDaLista: (id: string) => { achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'); tirar(outro => outro.id === id); },
+
+    // ── mala de viagem (fase 3): nada paga ────────────────────────────────────────────────────────
+    /** "Fazer a mala": uma cópia do modelo, que não muda. Sem nome, a viagem leva o do modelo. */
+    fazerMala: (modeloId: string, titulo?: string): Lista => {
+      const modelo = modeloDeMala(modeloId), mala: Lista = { id: crypto.randomUUID(), kind: 'lista', tipo: 'mala', titulo: texto(titulo, LIMITES.titulo) ?? modelo.titulo, cadastro: hoje() };
+      guardar(mala, ...itensDoModelo(get().listasItens, modeloId).map(item => limpo<ItemDeLista>({ id: crypto.randomUUID(), kind: 'item', paiId: mala.id, ...item, cadastro: hoje() })));
+      return mala;
+    },
+    /** Grava o modelo pronto na primeira vez que a pessoa vai mexer nele. Tirar a lista dele traz o original de volta. */
+    ajustarModeloDeMala: (modeloId: string): Lista => {
+      const { titulo, gravado } = modeloDeMala(modeloId);
+      if (gravado) return achar<Lista>(modeloId, 'lista', 'Modelo não encontrado.');
+      const modelo: Lista = { id: modeloId, kind: 'lista', tipo: 'mala', titulo, modelo: true, cadastro: hoje() };
+      guardar(modelo, ...itensDoModelo(get().listasItens, modeloId).map(item => limpo<ItemDeLista>({ id: idDoItemPronto(modeloId, item.nome), kind: 'item', paiId: modeloId, ...item, cadastro: hoje() })));
+      return modelo;
+    },
+    criarModeloDeMala: (nome: string): Lista => {
+      const titulo = texto(nome, LIMITES.titulo);
+      if (!titulo) throw new Error('Dê um nome ao modelo.');
+      const modelo: Lista = { id: crypto.randomUUID(), kind: 'lista', tipo: 'mala', titulo, modelo: true, cadastro: hoje() };
+      guardar(modelo);
+      return modelo;
+    },
+    /** Na volta, a mesma lista desmarcada, só com o que foi. Voltar para a ida traz tudo, com o que foi marcado. */
+    virarMala: (id: string, volta: boolean) => {
+      const mala = achar<Lista>(id, 'lista', 'Mala não encontrada.');
+      if (mala.tipo !== 'mala' || mala.modelo) throw new Error('Esta lista não é a mala de uma viagem.');
+      if (!!mala.volta === volta) return;
+      if (volta && !itensDaLista(get().listasItens, id).some(outro => outro.marcado)) throw new Error('Marque o que foi na mala.');
+      set(state => ({ listasItens: state.listasItens.map((outro): RegistroDasListas => outro.id === id ? limpo<Lista>({ ...mala, volta: volta || undefined })
+        : outro.kind !== 'item' || outro.paiId !== id ? outro
+          : limpo<ItemDeLista>({ ...outro, marcado: volta || outro.ficou ? undefined : true, ficou: volta && !outro.marcado ? true : undefined })) }));
+    },
+
+    // ── emprestados (fase 3): só registro, nada paga ──────────────────────────────────────────────
+    addEmprestado: (entrada: EntradaDeEmprestado): Emprestado => {
+      const novo = limpo<Emprestado>({ id: crypto.randomUUID(), kind: 'emprestado', ...validarEmprestado(entrada), cadastro: hoje() });
+      guardar(novo);
+      return novo;
+    },
+    updateEmprestado: (id: string, entrada: EntradaDeEmprestado) => { trocar(limpo<Emprestado>({ ...emprestado(id), ...validarEmprestado(entrada) })); },
+    /** Voltou, ou ainda não. Fica no histórico. */
+    marcarDevolvido: (id: string, devolvido: boolean) => { trocar(limpo<Emprestado>({ ...emprestado(id), devolvido: devolvido ? hoje() : undefined })); },
+    removerEmprestado: (id: string) => { emprestado(id); tirar(outro => outro.id === id); },
+
+    // ── o Cofre: o dinheiro mora lá, e nada disto paga ponto ──────────────────────────────────────
+    /** "Juntar para isso": uma meta no Cofre com o nome e o preço, uma por desejo. Encerrar ou apagar o desejo não mexe nela. */
+    juntarParaDesejo: (id: string, preco?: number): ItemDoCofre => {
+      const desejo = achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), existente = metaDoDesejo(desejo, get().cofreItens);
+      if (existente) return existente;
+      if (desejo.saida) throw new Error('Este desejo já saiu da lista.');
+      const certo = validarDesejo({ ...desejo, preco: preco ?? desejo.preco });
+      if (!certo.preco) throw new Error('Informe quanto custa.');
+      const meta = get().addItemDoCofre({ kind: 'goal', nome: desejo.nome, valor: certo.preco, repeticao: 'mensal', primeira: hoje() });
+      trocar({ ...desejo, preco: certo.preco, metaId: meta.id });
+      return meta;
+    },
+    /** O total de uma compra, só se a pessoa disser. A lista não guarda soma. */
+    anotarCompraNoCofre: (listaId: string, valor: number): LancamentoDoCofre => {
+      const lista = listaGravada(listaId);
+      if (lista.tipo !== 'compras') throw new Error('Esta lista não é de compras.');
+      return get().anotarNoCofre({ kind: 'out', valor, dia: hoje(), descricao: descricaoDaCompra(lista) });
+    },
   };
 }

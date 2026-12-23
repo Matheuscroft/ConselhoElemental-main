@@ -24,7 +24,7 @@ import './recados.css';
 const LIMIAR_PX = 90;
 const VOO_MS = 220;
 
-const ICONES: Record<Exclude<ModuloDeRecado, 'botica' | 'oraculo'>, LucideIcon> = {
+const ICONES: Record<Exclude<ModuloDeRecado, 'botica' | 'oraculo' | 'listas'>, LucideIcon> = {
   nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
   treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette, morada: House, espelho: ScanFace, arcadia: TreePalm,
   enfermaria: Stethoscope, astrolabio: Orbit, chakras: Flower2, datas: CalendarHeart,
@@ -33,6 +33,7 @@ const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.i
 
 function Sigilo({ modulo }: { modulo: ModuloDeRecado }) {
   if (modulo === 'botica') return <SigiloBotica size={16} />;
+  if (modulo === 'listas') return <ArcaneIcon name="listas" size={18} />;
   if (modulo === 'oraculo') return <ArcaneIcon name="oraculo" size={18} />;
   const Icone = ICONES[modulo];
   return <Icone size={16} aria-hidden="true" />;
@@ -53,7 +54,7 @@ export function Recados() {
   const lacosItens = useAppStore(s => s.lacosItens), lacosMomentos = useAppStore(s => s.lacosMomentos);
   const cycleSequences = useAppStore(s => s.cycleSequences), sequenceMemberships = useAppStore(s => s.sequenceMemberships);
   const workJobs = useAppStore(s => s.workJobs), workExceptions = useAppStore(s => s.workExceptions), liceuItens = useAppStore(s => s.liceuItens);
-  const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries), alimentosEmCasa = useAppStore(s => s.alimentosEmCasa);
+  const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries), alimentosEmCasa = useAppStore(s => s.alimentosEmCasa), listasItens = useAppStore(s => s.listasItens);
   const workShifts = useAppStore(s => s.workShifts), liceuRegistros = useAppStore(s => s.liceuRegistros), idiomas = useAppStore(s => s.idiomas);
   const books = useAppStore(s => s.books), atelieItens = useAppStore(s => s.atelieItens), atelieRegistros = useAppStore(s => s.atelieRegistros);
   const moradaItens = useAppStore(s => s.moradaItens), moradaRegistros = useAppStore(s => s.moradaRegistros);
@@ -77,7 +78,7 @@ export function Recados() {
   const pilha = useMemo(() => {
     const estado = {
       tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
-      cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa,
+      cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa, listasItens,
       idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros, treinos: { sessoes, templates, medidas, catalogo },
       saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
       caldeirao: { refeicoes, meta: metaAtual, basal },
@@ -87,7 +88,7 @@ export function Recados() {
     // `refeicoes` e `metaAtual` saem novos a cada render do Caldeirão: a chave deles é o conteúdo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
-    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa, idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros,
+    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa, listasItens, idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros,
     sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras,
     dadosDoMapa, nascimento, chaveDoCaldeirao, basal, gravado, now]);
 

@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { PassosDoGuia } from '@/components/ui/PassosDoGuia';
 import { usePassos } from '@/components/ui/usePassos';
 import { lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
+import { metaDoDesejo } from '@/lib/listas/cofre';
 import { LIMITES, QUERERES, type Desejo, type Querer } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { EstrelaDoQuerer } from './Retrato';
@@ -49,7 +50,7 @@ function Formulario({ desejo, aoFechar, aoApagar }: Entrada) {
         <Campo nome="preco" falha={falha}>{marca => <label className="ds-campo"><span>Preço (opcional)</span><input value={preco} inputMode="decimal" autoComplete="off" placeholder="199,90" onChange={evento => { setPreco(evento.target.value); setFalha(null); }} {...marca} /></label>}</Campo>
         <Campo nome="link" falha={falha}>{marca => <label className="ds-campo"><span>Link (opcional)</span><input value={link} inputMode="url" maxLength={LIMITES.link} autoComplete="off" placeholder="loja.com.br/produto" onChange={evento => { setLink(evento.target.value); setFalha(null); }} {...marca} /></label>}</Campo>
         <label className="ds-campo"><span>Nota (opcional)</span><input value={nota} maxLength={LIMITES.nota} placeholder="Cor, tamanho, por que quer…" onChange={evento => setNota(evento.target.value)} /></label>
-        {desejo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => confirmar({ titulo: `Apagar "${desejo.nome}"?`, texto: 'O desejo some de vez, sem ir para o histórico.', acao: 'Apagar', aoConfirmar: () => { loja().removerDesejoDaLista(desejo.id); aoApagar(); } })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
+        {desejo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => confirmar({ titulo: `Apagar "${desejo.nome}"?`, texto: `O desejo some de vez, sem ir para o histórico.${metaDoDesejo(desejo, loja().cofreItens) ? ' A meta continua no Cofre, com o que você guardou.' : ''}`, acao: 'Apagar', aoConfirmar: () => { loja().removerDesejoDaLista(desejo.id); aoApagar(); } })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
       </>}
       <div className="ds-folha-pe liceu-pe">
         {falha && !falha.campo && <p className="liceu-erro" role="alert">{falha.mensagem}</p>}

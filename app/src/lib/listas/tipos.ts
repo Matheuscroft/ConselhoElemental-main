@@ -19,14 +19,16 @@ export const CORREDORES: ReadonlyArray<{ id: CorredorId; nome: string }> = [
 ];
 export const ehCorredor = (id: unknown): id is CorredorId => CORREDORES.some(corredor => corredor.id === id);
 
-/** `compras` tem dia da compra, quantidade e "os de sempre"; `livre` é só marcar. */
-export type TipoDeLista = 'compras' | 'livre';
+/** `compras` tem dia da compra, quantidade e "os de sempre"; `livre` é só marcar; `mala` é a de viagem (fase 3). */
+export type TipoDeLista = 'compras' | 'livre' | 'mala';
 export interface Lista {
   id: string; kind: 'lista'; tipo: TipoDeLista; titulo: string;
   /** Agrupa por corredor (só o mercado, na fase 1). */ porCorredor?: true;
   /** A ordem dos corredores no mercado da pessoa; sem ela, a de `CORREDORES`. */ corredores?: CorredorId[];
   /** O encargo "Fazer compras" do dia escolhido. O dia mora no encargo, não aqui. */ tarefaId?: string;
   /** Quando foi a última compra terminada. */ ultimaCompra?: string;
+  /** Mala: é um modelo, e não a mala de uma viagem. */ modelo?: true;
+  /** Mala de viagem: já é a volta. */ volta?: true;
   cadastro: string;
 }
 /** O item que um módulo pediu para comprar (fase 2). Na Morada, `id` é o bem da peça; sem ele, é coisa da casa. */
@@ -39,6 +41,7 @@ export interface ItemDeLista {
   /** Marcado, mas trouxe menos do que queria: quanto trouxe. */ trouxe?: number;
   /** De que módulo veio: o nome e o estoque são de lá. */ origem?: OrigemDoItem;
   /** O item da lista livre que virou encargo. */ tarefaId?: string;
+  /** Na volta da viagem: não foi na mala. */ ficou?: true;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */
@@ -53,9 +56,18 @@ export const SAIDAS: ReadonlyArray<{ id: SaidaDoDesejo; acao: string; nome: stri
 export interface Desejo {
   id: string; kind: 'desejo'; nome: string; querer: Querer;
   link?: string; /** Em centavos. */ preco?: number; nota?: string;
+  /** A meta do Cofre criada por "Juntar para isso". O dinheiro guardado mora lá. */ metaId?: string;
   saida?: { como: SaidaDoDesejo; dia: string }; cadastro: string;
 }
-export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo;
+export type SentidoDoEmprestimo = 'emprestei' | 'peguei';
+/** O que foi emprestado (fase 3): `emprestei` está com o outro; `peguei` é do outro. */
+export interface Emprestado {
+  id: string; kind: 'emprestado'; nome: string; sentido: SentidoDoEmprestimo;
+  /** Alguém do Laços. */ pessoaId?: string; /** O nome escrito ou o que a pessoa do Laços tinha no dia. */ quem: string;
+  desde: string; /** O dia combinado da devolução. */ ate?: string; nota?: string;
+  /** O dia em que voltou. */ devolvido?: string; cadastro: string;
+}
+export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo | Emprestado;
 
 export const MERCADO_PADRAO: Omit<Lista, 'cadastro'> = { id: ID_DO_MERCADO, kind: 'lista', tipo: 'compras', titulo: 'Mercado', porCorredor: true };
 export const MODELOS_DE_LISTA: ReadonlyArray<{ id: string; titulo: string; tipo: TipoDeLista; dica: string }> = [

@@ -11,6 +11,7 @@ import type { ItemDaMorada, RegistroDaMorada } from '@/lib/morada/tipos';
 import type { ItemDaArcadia, MomentoDeLazer } from '@/lib/arcadia/tipos';
 import type { ItemDoEspelho } from '@/lib/espelho/tipos';
 import type { Idioma } from '@/lib/idiomas/idiomas';
+import type { RegistroDasListas } from '@/lib/listas/tipos';
 import type { Livro } from '@/lib/leitura/livros';
 import type { ItemDoLiceu, RegistroDoLiceu } from '@/lib/liceu/tipos';
 import type { Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
@@ -55,6 +56,7 @@ export interface EstadoDosRecados {
   sleepEntries?: readonly RegistroDeSono[];
   foodEntries?: readonly LancamentoDoCaldeirao[];
   alimentosEmCasa?: readonly AlimentoEmCasa[];
+  listasItens?: readonly RegistroDasListas[];
   saudeItens?: readonly ItemDaEnfermaria[];
   saudeRegistros?: readonly RegistroDaEnfermaria[];
   leiturasDoOraculo?: readonly Leitura[];

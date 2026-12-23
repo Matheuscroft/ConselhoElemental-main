@@ -56,7 +56,9 @@ Uma página própria para as listas que servem **para lembrar**, que também rec
 - **Há quanto tempo está aqui:** "na lista há 3 meses", sem julgamento. Ajuda a separar vontade de impulso.
 - **Ordem:** pelo quanto quer, pelo preço ou pela data.
 - **Saídas:** "Comprei", "Ganhei" ou "Não quero mais". Os três tiram da lista e ficam no histórico.
-- **Juntar para isso (fase 2):** cria uma meta no Cofre com o nome e o preço. O dinheiro guardado mora no Cofre; aqui aparece só o andamento.
+- **Juntar para isso (fase 2):** cria uma meta no Cofre com o nome e o preço (sem preço, pergunta quanto custa). O dinheiro guardado mora no Cofre; aqui aparece só o andamento, que some com os valores do Cofre ocultos.
+  - Mudar o nome ou o preço do desejo muda a meta, menos o que a pessoa já tiver mudado no Cofre.
+  - "Comprei", "Ganhei", "Não quero mais" e apagar o desejo não mexem na meta nem no dinheiro: quem decide é a pessoa, no Cofre. Apagada a meta lá, dá para juntar de novo.
 - **Link:** só `http` ou `https`, como o manual da Morada. O app não abre, não lê e não acompanha preço.
 
 ### 3. Lista livre (fase 1)
@@ -69,7 +71,9 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 
 - **Modelos:** praia, trabalho, fim de semana, frio. A pessoa edita e cria os seus.
 - "Fazer a mala" abre uma cópia para aquela viagem; o modelo não muda.
-- **Na volta:** a mesma lista, desmarcada, para não esquecer nada no hotel.
+- **Na volta:** a mesma lista, desmarcada e só com o que foi levado, para não esquecer nada no hotel. Dá para voltar para a ida sem perder as marcas.
+- **Terminar a viagem** tira a mala da tela; o modelo continua.
+- O modelo pronto só é gravado quando a pessoa o ajusta, com id fixo; tirá-lo traz o original de volta.
 
 ### 5. Emprestados (fase 3)
 
@@ -77,6 +81,9 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 - Vale para os dois lados: "emprestei" e "peguei emprestado".
 - A pessoa pode ser alguém do Laços ou só um nome.
 - **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
+- **Onde fica:** na aba Outras, em dois grupos, "Com os outros" e "Comigo". Primeiro os com dia combinado; depois os mais antigos.
+- **Nome:** o de alguém do Laços acompanha o apelido de lá; se a pessoa sair do Laços, fica o nome que tinha no dia.
+- **Voltou:** "Voltou para mim" ou "Devolvi" leva ao histórico, e dá para reabrir. O que passou do dia só mostra a data, sem cobrança.
 
 ## O que fica onde está
 
@@ -141,7 +148,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 
 ## Cofre
 
-- "Terminei as compras" pode perguntar o total e lançar uma saída no Cofre. É opcional e vem desligado.
+- "Terminei as compras" oferece anotar o total, que vira uma saída no Cofre com a data do dia e o nome da lista. É opcional e vem fechado: sem tocar, nada é lançado. Dá para desfazer na hora.
 - **Compra no cartão não é lançada:** no Cofre ela só sai do saldo quando a fatura é paga ([ADR-016](ADR-016-Modulo-Financas.md)). A pergunta diz isso.
 - A lista não guarda soma de gastos própria.
 
@@ -154,7 +161,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 ## Santuário e recados
 
 - **Cartão:** a lista de mercado em aberto, com um toque para abrir.
-- **Recados** ([ADR-023](ADR-023-Recados-do-Santuario.md)), devolução combinada chegando (fase 3). Mercado e desejos não geram recado. O de alimentos vencendo é do Caldeirão.
+- **Recados** ([ADR-023](ADR-023-Recados-do-Santuario.md)), devolução combinada (fase 3): de dois dias antes em diante, num cartão só. Respeita "Nomes nos recados" e não cita quem está guardado no Laços. Dispensado antes da hora, volta no dia combinado; depois dele, só em 7 dias. Mercado e desejos não geram recado. O de alimentos vencendo é do Caldeirão.
 
 ## Dados
 
@@ -162,11 +169,11 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 | `kind` | O que guarda |
 |---|---|
-| `lista` | Tipo (compras ou livre), título, ordem dos corredores, o encargo do dia da compra (`tarefaId`) e a última compra. O dia mora só no encargo |
-| `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe e, na lista livre, o encargo que ele virou |
+| `lista` | Tipo (compras, livre ou mala), se é modelo de mala, se a mala já está na volta, título, ordem dos corredores, o encargo do dia da compra (`tarefaId`) e a última compra. O dia mora só no encargo |
+| `item` | Lista (`parent_id`), nome, quantidade, unidade, corredor, nota, marcado, quanto trouxe, na lista livre o encargo que ele virou e, na mala, se ficou em casa |
 | `desejo` | Nome, o quanto quer, link, preço em centavos, nota e a saída com o dia |
 | `sempre` | Item já comprado: nome, corredor escolhido, número de vezes e última compra |
-| `emprestado` | (fase 3) O que é, pessoa, sentido, desde, até, devolvido |
+| `emprestado` | (fase 3, SQL `20270103120000_sync_emprestados.sql`) O que é, sentido, pessoa do Laços e nome, desde, até, nota e o dia em que voltou |
 
 - **Cada item é um registro**, e não uma lista dentro da lista: dois aparelhos podem marcar itens diferentes sem um apagar o outro.
 - O item que vem de outro módulo não é gravado aqui.
@@ -177,12 +184,13 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
-2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre. O "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026. Resta o Cofre.
-3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
+2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre, o "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026.
+3. **Mala e emprestados** — emprestados com o Laços e o recado de devolução, e a mala de viagem com modelos, ida e volta (23/12/2026).
 
 ## Decisões em aberto (Matheus)
 
 1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
+2. **SQL** dos Emprestados (`20270103120000_sync_emprestados.sql`): só soma `emprestado` aos tipos aceitos em `list_items`; aplicado em 23/12/2026 com o sim de Matheus. A mala não pediu SQL.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 
