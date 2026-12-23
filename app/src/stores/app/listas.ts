@@ -5,6 +5,7 @@
  * pessoa escolhe o dia na lista e concluído por `completeTask`, como qualquer outro. Ele é um só na lista e nos Ciclos.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { ehDeComer } from '@/lib/alimentacao/em-casa';
 import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
@@ -22,6 +23,7 @@ export interface EntradaDeDesejo { nome: string; querer: Querer; link?: string; 
 export interface CompraTerminada {
   comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean;
   /** Itens contáveis da Botica que vieram: a tela oferece somar ao estoque de lá. */ daBotica: Array<{ itemId: string; nome: string }>;
+  /** Comida e bebida que vieram: a tela oferece anotar a validade ("Em casa", no Caldeirão). */ deComer: Array<{ id: string; nome: string; quantidade?: number; unidade?: string }>;
 }
 
 const hoje = () => dailyDateKey(new Date());
@@ -241,6 +243,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
         const remedio = origem?.modulo === 'botica' ? fontes().botica.itens.find(outro => outro.id === origem.id && !outro.arquivado) : undefined;
         return remedio && formaDe(remedio.forma).contavel ? [{ itemId: remedio.id, nome: remedio.nome }] : [];
       });
+      const deComer = comprados.filter(ehDeComer).map(({ id, nome, quantidade, trouxe, unidade }) => ({ id, nome, ...(quantidade ? { quantidade: trouxe ?? quantidade } : {}), ...(quantidade && unidade ? { unidade } : {}) }));
       for (const { origem, trouxe, quantidade } of comprados) {
         if (origem?.modulo === 'espelho' && !(trouxe && quantidade && trouxe < quantidade)) get().porNaListaDeCompras(origem.id!, false);
       }
@@ -253,7 +256,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
         }),
       }));
       const concluiu = !!compra && !compra.feito, pontos = concluiu ? get().completeTask(compra.tarefaId) : 0;
-      return { comprados: comprados.length, faltaram: itensDe(listaId).map(outro => ({ id: outro.id, nome: outro.nome })), pontos, concluiu, daBotica };
+      return { comprados: comprados.length, faltaram: itensDe(listaId).map(outro => ({ id: outro.id, nome: outro.nome })), pontos, concluiu, daBotica, deComer };
     },
 
     // ── desejos ───────────────────────────────────────────────────────────────────────────────────

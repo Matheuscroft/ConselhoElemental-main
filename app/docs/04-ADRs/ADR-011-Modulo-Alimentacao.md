@@ -146,21 +146,21 @@ Rota própria (`/caldeirao`), aberta pela subárea Alimentação saudável nos P
 - Botica: suplemento com valor nutricional (whey, por exemplo) lançado na Botica pode virar lançamento aqui.
 - Evolução do peso contra a média de kcal das semanas.
 
-## Em casa: o que tem validade (Matheus, 22/12/2026; a construir)
+## Em casa: o que tem validade (Matheus, 22/12/2026; publicado em 23/12/2026)
 
 Matheus quer saber o que está para vencer. A despensa continua sendo o catálogo de rótulos; "Em casa" é uma parte nova do Caldeirão, com o que a pessoa tem agora. Não é um inventário da cozinha: entra só o que ela quiser acompanhar.
 
 - **Entrada:** pela compra ("Terminei as compras" nas Listas, [ADR-028](ADR-028-Modulo-Listas.md), mostra os alimentos trazidos e oferece pôr a validade) ou direto no Caldeirão. Tudo opcional: o que ficar sem validade não entra.
 - **Registro:** nome, validade, quantidade opcional e simples ("2 caixas") e, se houver, o alimento da despensa. Duas compras do mesmo produto são dois registros, cada um com a sua validade.
 - **Validade:** "3 dias", "1 semana", "1 mês" ou a data da embalagem, sempre informada pela pessoa. O código de barras não traz a validade.
-- **Ordem:** vencidos, esta semana e depois.
-- **"Abri":** pede um prazo novo, e vale o que vencer primeiro, o prazo ou a data da embalagem.
-- **"Usei"** e **"Joguei fora":** tiram da lista; com quantidade, dá para tirar uma parte. "Usei" oferece pôr de novo no mercado. "Joguei fora" não tem cobrança nem conta de desperdício.
+- **Ordem:** vencidos, esta semana (hoje e os seis dias seguintes) e depois.
+- **"Abri":** pede um prazo novo, e vale o que vencer primeiro, o prazo ou a data da embalagem. De "2 caixas", abre uma: ela vira um registro próprio e a outra segue com a data dela. Peso e volume ("2 kg") não se dividem assim.
+- **"Usei"** e **"Joguei fora":** tiram da lista; com embalagens contadas, dá para tirar uma de cada vez. O último toque pode ser desfeito. "Usei" oferece pôr de novo no mercado. "Joguei fora" não tem cobrança nem conta de desperdício.
 - **Lançar uma refeição não desconta nada** do que está em casa.
 - O app mostra a data e **não diz se o alimento ainda pode ser comido**.
 - **Pontos:** nada paga. Sem regra nova.
-- **Recado** ([ADR-023](ADR-023-Recados-do-Santuario.md)): um só, agrupado, "3 alimentos vencem esta semana". Remédios e cosméticos ficam com os recados dos módulos deles, para não avisar duas vezes.
-- **Dados:** um registro por embalagem, numa tabela nova por registro ou como um tipo novo numa das que existem; decidir ao escrever o SQL, que é mostrado a Matheus antes.
+- **Recado** ([ADR-023](ADR-023-Recados-do-Santuario.md)): um só, agrupado, "3 alimentos vencem esta semana". Remédios e cosméticos ficam com os recados dos módulos deles, para não avisar duas vezes. O recado não diz quais são os alimentos.
+- **Dados:** um registro por embalagem no campo `alimentosEmCasa`, guardado na tabela nova `progress_sync.pantry_stock` (`20270102120000_sync_em_casa.sql`), com as mesmas colunas e proteções das outras tabelas da sincronização. Tabela própria porque a despensa (`pantry_foods`) é catálogo e não aceita tipo. "Apagar tudo do Caldeirão" leva junto.
 
 Entra na fase 2 das Listas, depois da base delas.
 

@@ -6,6 +6,7 @@
  * Peso e altura são medidas do Treino: quem lê é a tela, que passa a meta pronta para cada lançamento.
  */
 import { validarAlimento, type Alimento, type EntradaDeAlimento } from '@/lib/alimentacao/alimentos';
+import { daDespensa, diaValido, saoEmbalagens, validarEmCasa, type AlimentoEmCasa, type EntradaEmCasa } from '@/lib/alimentacao/em-casa';
 import { montarReceita, type EntradaDeReceita } from '@/lib/alimentacao/receitas';
 import {
   BASE_DO_CALDEIRAO, DIAS_PARA_TRAS, SUBAREA_ALIMENTACAO, diaRegistrado, ehAlimento, lancarAlimento, lancarRapido, lerAlimentacao,
@@ -85,9 +86,17 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
     });
   };
 
+  const emCasa = (id: string): AlimentoEmCasa => {
+    const achado = get().alimentosEmCasa.find(item => item.id === id);
+    if (!achado) throw new Error('Este alimento não está mais em casa.');
+    return achado;
+  };
+  const trocarEmCasa = (novo: AlimentoEmCasa) => set(state => ({ alimentosEmCasa: state.alimentosEmCasa.map(item => item.id === novo.id ? novo : item) }));
+
   return {
     foodEntries: [] as Lancamento[],
     pantryFoods: [] as Alimento[],
+    alimentosEmCasa: [] as AlimentoEmCasa[],
     alimentacaoSettings: settings,
 
     renomearCicloDoCaldeirao: () => {
@@ -184,10 +193,41 @@ export function createAlimentacaoSlice(set: StoreSet, get: StoreGet) {
       settleDay(chaveDoDia(new Date()));
     },
 
-    /** Dado sensível: apaga lançamentos, despensa e perfil do módulo, e desfaz as conclusões que dependiam deles. */
+    // ── em casa (ADR-011): só o que a pessoa quer acompanhar pela validade; nada paga e nenhuma refeição desconta daqui ──
+    porEmCasa: (entrada: EntradaEmCasa): AlimentoEmCasa => {
+      const certo = validarEmCasa(entrada), alimentoId = daDespensa(certo.nome, get().pantryFoods);
+      const novo: AlimentoEmCasa = { id: crypto.randomUUID(), ...certo, ...(alimentoId ? { alimentoId } : {}), cadastro: dailyDateKey(new Date()) };
+      set(state => ({ alimentosEmCasa: [...state.alimentosEmCasa, novo] }));
+      return novo;
+    },
+    ajustarEmCasa: (id: string, entrada: EntradaEmCasa) => {
+      const { aberto, cadastro } = emCasa(id), certo = validarEmCasa(entrada), alimentoId = daDespensa(certo.nome, get().pantryFoods);
+      trocarEmCasa({ id, ...certo, ...(alimentoId ? { alimentoId } : {}), ...(aberto ? { aberto } : {}), cadastro });
+    },
+    /** "Abri": vale o que vencer primeiro, o prazo novo ou a validade. De duas caixas, abre uma; a outra segue com a data dela. */
+    abrirEmCasa: (id: string, ate: string) => {
+      const atual = emCasa(id), dia = dailyDateKey(new Date());
+      if (!diaValido(ate) || ate < dia) throw new Error('Escolha hoje ou um dia que ainda vem.');
+      if (!saoEmbalagens(atual)) { trocarEmCasa({ ...atual, aberto: { dia, ate } }); return; }
+      trocarEmCasa({ ...atual, quantidade: atual.quantidade! - 1 });
+      set(state => ({ alimentosEmCasa: [...state.alimentosEmCasa, { ...atual, id: crypto.randomUUID(), quantidade: 1, aberto: { dia, ate } }] }));
+    },
+    /** "Usei" e "Joguei fora" fazem o mesmo: tiram tudo ou uma parte. Nenhum dos dois é contado. */
+    tirarDeCasa: (id: string, quanto?: number): { acabou: boolean } => {
+      const atual = emCasa(id);
+      if (quanto !== undefined && !(quanto > 0 && atual.quantidade !== undefined && quanto <= atual.quantidade)) throw new Error('Informe uma quantidade válida.');
+      const resta = quanto === undefined ? 0 : Math.round((atual.quantidade! - quanto) * 1000) / 1000;
+      if (resta > 0) { trocarEmCasa({ ...atual, quantidade: resta }); return { acabou: false }; }
+      set(state => ({ alimentosEmCasa: state.alimentosEmCasa.filter(item => item.id !== id) }));
+      return { acabou: true };
+    },
+    /** "Desfazer": o registro volta como estava. */
+    voltarParaCasa: (item: AlimentoEmCasa) => set(state => ({ alimentosEmCasa: [...state.alimentosEmCasa.filter(outro => outro.id !== item.id), item] })),
+
+    /** Dado sensível: apaga lançamentos, despensa, o que está em casa e perfil do módulo, e desfaz as conclusões que dependiam deles. */
     removeAllFood: () => {
       const dias = [...new Set(get().foodEntries.map(item => item.dia))];
-      set({ foodEntries: [], pantryFoods: [] });
+      set({ foodEntries: [], pantryFoods: [], alimentosEmCasa: [] });
       dias.forEach(settleDay);
       get().updateUser({ alimentacao: {} });
     },

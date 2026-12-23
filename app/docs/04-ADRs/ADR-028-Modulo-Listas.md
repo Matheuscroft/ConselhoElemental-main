@@ -100,7 +100,7 @@ O item e o estoque dele **continuam no módulo de origem**; a lista de mercado m
 | Origem | Como entra | Ao marcar "comprei" |
 |---|---|---|
 | Espelho | Produto com "Pôr na lista" (`naLista`, na Prateleira) | Sai da lista. Abrir o pote continua sendo gesto do Espelho |
-| Caldeirão | "Pôr na lista" num alimento da despensa ou "Ingredientes na lista" numa receita | Sai da lista. Quando o "Em casa" existir, oferece a validade |
+| Caldeirão | "Pôr na lista" num alimento da despensa ou "Ingredientes na lista" numa receita | Sai da lista e oferece a validade ("Em casa"), como todo item dos corredores de comida e bebida |
 | Botica | "Pôr na lista" no item, só se a pessoa tocar | Se o item se conta, oferece somar ao estoque, com a quantidade que a pessoa disser |
 | Morada | A pessoa escreve o produto de limpeza (na Faxina) ou a peça de um bem | Sai da lista |
 
@@ -180,7 +180,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 ## Decisões em aberto (Matheus)
 
-1. **SQL** do "Em casa", na fase 2, a mostrar antes de aplicar.
+1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 

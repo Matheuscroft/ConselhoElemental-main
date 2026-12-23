@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { Adicionar } from '@/components/caldeirao/Adicionar';
@@ -7,6 +7,7 @@ import { Recibo } from '@/components/caldeirao/Recibo';
 import { quantoFalta } from '@/components/caldeirao/Barras';
 import { CorpoEMetas } from '@/components/caldeirao/CorpoEMetas';
 import { FolhaDaMeta } from '@/components/caldeirao/FolhaDaMeta';
+import { EmCasa, useResumoDaCasa } from '@/components/caldeirao/EmCasa';
 import { EditarRefeicoes } from '@/components/caldeirao/EditarRefeicoes';
 import { Despensa } from '@/components/caldeirao/Despensa';
 import { SalvarRefeicao } from '@/components/caldeirao/SalvarRefeicao';
@@ -45,6 +46,9 @@ export function Caldeirao() {
   // `?adicionar=` abre a refeição pedida (vem de "Foi diferente", na pergunta da Botica).
   const [adicionando, setAdicionando] = useState<Refeicao | null>(() => refeicoes.find(item => item.id === params.get('adicionar')) ?? null);
   const [apagarTudo, setApagarTudo] = useState(false);
+  // `?ver=em-casa` vem do recado do Santuário: abre a dobra e leva até ela.
+  const daCasa = useResumoDaCasa(), dobraDaCasa = useRef<HTMLDetailsElement>(null), verCasa = params.get('ver') === 'em-casa';
+  useEffect(() => { if (verCasa) dobraDaCasa.current?.scrollIntoView({ block: 'start' }); }, [verCasa]);
   const [mensagem, setMensagem] = useState('');
   const [calculando, setCalculando] = useState(false);
   // A folha grava no perfil; o formulário de "Corpo e metas" recomeça dos valores novos.
@@ -174,6 +178,11 @@ export function Caldeirao() {
 
       <section className="ds-moldura caldeirao-consultas" aria-labelledby={`${id}-consultas`}>
         <h2 id={`${id}-consultas`} className="ds-titulo-ornado">Mais do Caldeirão</h2>
+      <details className="ds-dobra" ref={dobraDaCasa} open={verCasa || undefined}>
+        <summary>Em casa{daCasa && <span className="casa-conta">{daCasa}</span>}</summary>
+        <EmCasa />
+      </details>
+
       <details className="ds-dobra">
         <summary>Mês</summary>
         <Mes lancamentos={lancamentos} refeicoes={refeicoes} aoEscolher={dia => { setFimDaFaixa(dataDaChave(dia)); escolher(dia); window.scrollTo({ top: 0 }); }} />
@@ -212,7 +221,7 @@ export function Caldeirao() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Apagar tudo do Caldeirão?</AlertDialogTitle>
-          <AlertDialogDescription>Lançamentos, despensa e o perfil de meta saem deste aparelho e da sua conta, e os pontos dos dias registrados saem junto. As medidas do corpo ficam no Treino. Não dá para desfazer.</AlertDialogDescription>
+          <AlertDialogDescription>Lançamentos, despensa, o que está em casa e o perfil de meta saem deste aparelho e da sua conta, e os pontos dos dias registrados saem junto. As medidas do corpo ficam no Treino. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>

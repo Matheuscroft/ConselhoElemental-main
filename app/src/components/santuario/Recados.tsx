@@ -53,7 +53,7 @@ export function Recados() {
   const lacosItens = useAppStore(s => s.lacosItens), lacosMomentos = useAppStore(s => s.lacosMomentos);
   const cycleSequences = useAppStore(s => s.cycleSequences), sequenceMemberships = useAppStore(s => s.sequenceMemberships);
   const workJobs = useAppStore(s => s.workJobs), workExceptions = useAppStore(s => s.workExceptions), liceuItens = useAppStore(s => s.liceuItens);
-  const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries);
+  const sleepEntries = useAppStore(s => s.sleepEntries), foodEntries = useAppStore(s => s.foodEntries), alimentosEmCasa = useAppStore(s => s.alimentosEmCasa);
   const workShifts = useAppStore(s => s.workShifts), liceuRegistros = useAppStore(s => s.liceuRegistros), idiomas = useAppStore(s => s.idiomas);
   const books = useAppStore(s => s.books), atelieItens = useAppStore(s => s.atelieItens), atelieRegistros = useAppStore(s => s.atelieRegistros);
   const moradaItens = useAppStore(s => s.moradaItens), moradaRegistros = useAppStore(s => s.moradaRegistros);
@@ -77,7 +77,7 @@ export function Recados() {
   const pilha = useMemo(() => {
     const estado = {
       tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos,
-      cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries,
+      cycleSequences, sequenceMemberships, workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa,
       idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros, treinos: { sessoes, templates, medidas, catalogo },
       saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras, astrologia: { dados: dadosDoMapa, nascimento },
       caldeirao: { refeicoes, meta: metaAtual, basal },
@@ -87,7 +87,7 @@ export function Recados() {
     // `refeicoes` e `metaAtual` saem novos a cada render do Caldeirão: a chave deles é o conteúdo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, habits, user, metasDoCeu, mares, cofreItens, cofreLancamentos, lacosItens, lacosMomentos, cycleSequences, sequenceMemberships,
-    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros,
+    workJobs, workExceptions, workShifts, liceuItens, liceuRegistros, sleepEntries, foodEntries, alimentosEmCasa, idiomas, books, atelieItens, atelieRegistros, moradaItens, moradaRegistros, espelhoItens, arcadiaItens, arcadiaRegistros,
     sessoes, templates, medidas, catalogo, weekStartsOn, saudeItens, saudeRegistros, leiturasDoOraculo, cuidadosDoBaralho, ultimaPraticaDosChakras,
     dadosDoMapa, nascimento, chaveDoCaldeirao, basal, gravado, now]);
 

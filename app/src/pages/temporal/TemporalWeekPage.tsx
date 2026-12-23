@@ -23,11 +23,12 @@ export const TemporalWeekPage = () => {
   const tasks = useAppStore((state) => state.tasks);
   const commitments = useAppStore((state) => state.commitments);
   const habits = useAppStore((state) => state.habits);
+  const preservados = useAppStore(state => state.user.pontosPreservados);
   const cycleSequences = useAppStore((state) => state.cycleSequences);
   const projects = useAppStore((state) => state.projects);
   const quests = useAppStore((state) => state.quests);
   const streak = useAppStore((state) => state.user.streak);
-  const snapshot = useMemo(() => ({ tasks, habits, cycleSequences, projects, quests, commitments }), [tasks, habits, cycleSequences, projects, quests, commitments]);
+  const snapshot = useMemo(() => ({ tasks, habits, cycleSequences, projects, quests, commitments, preservados }), [tasks, habits, cycleSequences, projects, quests, commitments, preservados]);
   const events = useMemo(() => buildTemporalEvents(snapshot), [snapshot]);
   const weekCommitments = useMemo(() => buildTemporalCommitments(snapshot, startOfWeek(anchorDate, weekStartsOn), endOfWeek(anchorDate, weekStartsOn)), [anchorDate, snapshot, weekStartsOn]);
   const interval = useMemo(() => getWeekMetrics(events, weekCommitments, anchorDate, weekStartsOn), [anchorDate, events, weekCommitments, weekStartsOn]);

@@ -1,3 +1,4 @@
+import { apagandoSemPerder } from './preservando';
 /** Estante e livro da vez do módulo de Leitura (ADR-006, fase 1). */
 import { AREA_LEITURA, BASE_DA_LEITURA, SUBAREA_LIVROS, validarLivro, type EntradaLivro, type FocoDaLeitura, type Livro, type PlanoDeLeitura } from '@/lib/leitura/livros';
 import { paginasPorDia } from '@/lib/leitura/meta';
@@ -127,7 +128,7 @@ export const createReadingSlice = (set: StoreSet, get: StoreGet) => {
 
     removeBook: (bookId: string) => {
       if (daVez()?.id === bookId) stopReading();
-      set(state => ({ books: state.books.filter(item => item.id !== bookId) }));
+      apagandoSemPerder(set, bookId, state => ({ books: state.books.filter(item => item.id !== bookId) }));
     },
 
     startReading: (bookId: string, plano: PlanoDeLeitura) => {
