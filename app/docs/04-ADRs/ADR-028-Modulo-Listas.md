@@ -175,7 +175,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
-2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (construídos em 22/12/2026); "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
+2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre. Em seguida, na mesma fase, o "Em casa" do Caldeirão e a visão "Para vencer".
 3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
 
 ## Decisões em aberto (Matheus)
