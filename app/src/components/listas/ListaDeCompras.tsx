@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, History, ListOrdered, Minus, Pencil, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
+import { ValidadeDaCompra } from '@/components/caldeirao/EmCasa';
 import { numero, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
@@ -174,6 +175,7 @@ function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: List
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={tirar}><Trash2 size={16} aria-hidden="true" />Tirar da lista</button>
     </>}
+    <ValidadeDaCompra itens={compra.deComer} />
     {compra.daBotica.map(({ itemId, nome }) => <SomarNaBotica key={itemId} itemId={itemId} nome={nome} fontes={fontes} />)}
   </Folha>;
 }
