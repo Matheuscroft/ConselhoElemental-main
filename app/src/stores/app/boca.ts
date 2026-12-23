@@ -5,6 +5,7 @@
  * faz marcar aqui ou nos Ciclos.
  *
  * Fase 2: aparelho e planos também são só registro. O que se repete por causa do aparelho é ciclo comum, sem regra nova.
+ * Fase 3: fotos do sorriso, também só registro. Apagar devolve os arquivos, para a tela tirá-los do servidor.
  */
 import { dailyDateKey, dailyQuantity } from '@/lib/cycles/daily-tracking';
 import { depoisDaIda, idDoDente, prepararDente, registroDoDente, type DadosDoDente, type FeitoNaIda } from '@/lib/enfermaria/dentes';
@@ -16,7 +17,8 @@ import {
   CUIDADOS_DA_BOCA, INTERVALO_MAXIMO, INTERVALO_MINIMO, META_MAXIMA, REF_DO_ALINHADOR, SUBAREA_BUCAL, TROCA_DO_ALINHADOR, UNIDADE_DA_BOCA,
   cicloDoAlinhador, cicloDoCuidado, cuidadoDoCiclo, cuidadosPara, estaLigado, metaDaBoca, metaValida, refDoCuidado, vezesNoDia, type CuidadoDaBocaId,
 } from '@/lib/enfermaria/rotina-da-boca';
-import { aparelhosDe, planosDe, type Aparelho, type EtapaDoPlano, type Plano, type SituacaoDoPlano } from '@/lib/enfermaria/tipos';
+import { arquivosDoSorriso, conferirFotoDoSorriso } from '@/lib/enfermaria/sorriso';
+import { aparelhosDe, fotosDoSorrisoDe, planosDe, type Aparelho, type EtapaDoPlano, type FotoDoSorriso, type Plano, type SituacaoDoPlano } from '@/lib/enfermaria/tipos';
 import type { Habit } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
@@ -166,6 +168,17 @@ export function createBocaSlice(set: StoreSet, get: StoreGet) {
     apagarAparelho: (id: string): void => {
       set(state => ({ saudeItens: state.saudeItens.filter(item => item.id !== id || !aparelhosDe([item]).length) }));
       pararOsDoAparelho();
+    },
+
+    guardarFotoDoSorriso: (foto: Pick<FotoDoSorriso, 'sorriso' | 'arquivo' | 'dia'>): void => {
+      const erro = conferirFotoDoSorriso(foto, dailyDateKey(new Date()));
+      if (erro) throw new Error(erro);
+      get().guardarItemDaEnfermaria({ id: `sorriso:${crypto.randomUUID()}`, kind: 'parte', parte: 'boca-dentes', sorriso: foto.sorriso, dia: foto.dia, arquivo: foto.arquivo, criada: new Date().toISOString() });
+    },
+    apagarFotosDoSorriso: (ids: readonly string[]): string[] => {
+      const saem = fotosDoSorrisoDe(get().saudeItens).filter(f => ids.includes(f.id));
+      set(state => ({ saudeItens: state.saudeItens.filter(item => !saem.some(f => f.id === item.id)) }));
+      return arquivosDoSorriso(saem);
     },
 
     /** "A cada N dias, da última vez", como ciclo comum. `proxima` só vale enquanto não houve nenhuma troca. */

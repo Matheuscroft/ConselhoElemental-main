@@ -17,6 +17,7 @@ export type PedidoDeJanela =
   | { tipo: 'dente-editar'; numero: number }
   | { tipo: 'rotina-da-boca' }
   | { tipo: 'aparelho'; id?: string }
+  | { tipo: 'sorriso' }
   | { tipo: 'plano'; id: string }
   | { tipo: 'plano-editar'; id?: string; dentes?: number[] }
   | { tipo: 'plano-fim'; id: string }
