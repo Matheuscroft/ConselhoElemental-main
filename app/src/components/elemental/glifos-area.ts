@@ -59,8 +59,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-desenvolvimento-pessoal': { traco: 'M12 3a5.5 6.5 0 1 0 0 13 5.5 6.5 0 1 0 0-13Z M12 16v5.5 M10.5 21.5h3 M12 7.3 12.9 9.5 12 11.7 11.1 9.5Z', nucleo: 'M12 7.3 12.9 9.5 12 11.7 11.1 9.5Z', ornamento: 'M12 4.3a4.2 5.2 0 1 0 0 10.4 4.2 5.2 0 1 0 0-10.4Z' },
   // Emoções & Saúde Mental
   'area-emocoes': { traco: 'M5.5 12.5A3.8 3.8 0 1 1 12 9.8 3.8 3.8 0 1 1 18.5 12.5L12 19.5Z M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0', nucleo: 'M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0L12 19.5Z', ornamento: 'M3 6h.01 M21 6h.01' },
-  // Lazer: a rede entre duas árvores (traço provisório; o desenho final é do Fábio).
-  'area-lazer': { traco: 'M4.5 4V20 M19.5 4V20 M4.5 8A8.5 8.5 0 0 0 19.5 8 M4.5 8A12.5 12.5 0 0 0 19.5 8', nucleo: 'M4.5 8A8.5 8.5 0 0 0 19.5 8A12.5 12.5 0 0 1 4.5 8Z', ornamento: 'M3 21.5h18 M12 4h.01' },
+  // Lazer: a rede entre duas árvores, sob o sol.
+  'area-lazer': { traco: 'M4.5 21V10.5 M19.5 21V10.5 M4.5 10.5A2.2 2.2 0 0 1 2.8 7 2.4 2.4 0 0 1 7.2 6.4 2.2 2.2 0 0 1 6.5 10.5Z M19.5 10.5A2.2 2.2 0 0 0 21.2 7 2.4 2.4 0 0 0 16.8 6.4 2.2 2.2 0 0 0 17.5 10.5Z M4.5 13A9 9 0 0 0 19.5 13 M4.5 13A13 13 0 0 0 19.5 13', nucleo: 'M4.5 13A9 9 0 0 0 19.5 13A13 13 0 0 1 4.5 13Z', ornamento: 'M12 5A1.7 1.7 0 1 0 12 8.4A1.7 1.7 0 1 0 12 5Z M3 21.5H21' },
   // Comunidade & Impacto Social
   'area-comunidade': { traco: 'M12 5.5 18.7 10.3 16.1 18.2H7.9L5.3 10.3Z M12 3.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M18.7 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M16.1 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M7.9 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M5.3 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z', nucleo: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z', ornamento: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z' },
   // Estudos

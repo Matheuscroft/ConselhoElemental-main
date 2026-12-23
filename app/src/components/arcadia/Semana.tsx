@@ -17,6 +17,9 @@ export function useSemana(): Semana {
 
 export const diasDeLazer = (dias: number) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
 
+/** A mesma lanterna de papel da ilha. */
+const Lanterna = () => <svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1v4" /><path className="arc-papel" d="M8 6h10c3.6 3 5 6.6 5 10.5S21.6 24 18 27H8c-3.6-3-5-6.6-5-10.5S4.4 9 8 6Z" /><path d="M8 6h10M8 27h10M9.5 7c-2 6-2 13 0 19M16.5 7c2 6 2 13 0 19M13 28v4" /></svg>;
+
 /** Um espelho, não um juiz: mostra os números lado a lado e não diz qual seria o certo. */
 export function SemanaDeLazer() {
   const semana = useSemana(), { trabalho, lazer, sono, diasComLazer } = semana;
@@ -26,7 +29,7 @@ export function SemanaDeLazer() {
   return <section className="ds-moldura arcadia-secao" aria-labelledby="arcadia-semana">
     <h2 id="arcadia-semana" className="ds-titulo-ornado">Sua semana</h2>
     <ol className="arcadia-dias">{semana.dias.map(({ dia, lazer: teve, futuro }, n) => <li key={dia} data-lazer={teve || undefined} data-futuro={futuro || undefined}>
-      <span aria-hidden="true">{LETRAS[n]}</span><i aria-hidden="true" /><span className="sr-only">{NOMES[n]}: {teve ? 'com lazer' : futuro ? 'ainda não chegou' : 'sem registro de lazer'}</span>
+      <Lanterna /><span aria-hidden="true">{LETRAS[n]}</span><span className="sr-only">{NOMES[n]}: {teve ? 'com lazer' : futuro ? 'ainda não chegou' : 'sem registro de lazer'}</span>
     </li>)}</ol>
     <dl className="arcadia-numeros">
       <div data-qual="lazer"><dt>Lazer</dt><dd>{diasComLazer ? `${diasDeLazer(diasComLazer)}${lazer !== null ? ` · ${horas(lazer)}` : ''}` : 'Nenhum registro ainda'}</dd>{barra(lazer)}</div>

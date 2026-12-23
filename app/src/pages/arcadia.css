@@ -4,6 +4,9 @@
 .arcadia.arcadia-janela { max-width: min(32rem, calc(100% - 1rem)); max-height: 90dvh; overflow-y: auto; }
 .arcadia :is(a, button, input, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .arcadia :is(p, ul, ol, dl, dd) { margin: 0; }
+.arcadia > .ds-topo-guia p { margin-inline: auto; }
+/* Em telas baixas, o subtítulo cede o lugar. */
+@media (max-height: 700px) { .arcadia > .ds-topo-guia p { display: none; } }
 .arcadia :is(ul, ol) { padding: 0; list-style: none; }
 .arcadia small { display: block; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .arcadia-painel, .arcadia-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
@@ -25,13 +28,16 @@
 .arcadia-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); cursor: pointer; }
 .arcadia-marcar input { flex: none; width: 22px; height: 22px; accent-color: var(--arcadia); }
 
-/* Os sete dias: uma gota acesa em cada dia com lazer. Nada marca o dia sem registro como falta. */
+/* Os sete dias: uma lanterna acesa em cada dia com lazer. Nada marca o dia sem registro como falta. */
 .arcadia-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.arcadia-dias li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.arcadia-dias i { width: 14px; height: 14px; border: 1px solid rgb(var(--el-muted) / .5); border-radius: 999px; }
-.arcadia-dias [data-futuro] { opacity: .5; }
-.arcadia-dias [data-lazer] { color: var(--arcadia); }
-.arcadia-dias [data-lazer] i { background: var(--arcadia); border-color: var(--arcadia); box-shadow: 0 0 10px rgb(139 206 227 / .5); }
+.arcadia-dias li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.arcadia-dias svg { inline-size: 30px; block-size: 39px; overflow: visible; fill: none; stroke: rgb(var(--el-muted) / .55); stroke-width: 1.1; stroke-linecap: round; }
+.arcadia-dias .arc-papel { fill: rgb(90 125 200 / .16); }
+.arcadia-dias [data-futuro] { opacity: .6; }
+.arcadia-dias [data-lazer] { color: rgb(var(--el-text)); }
+.arcadia-dias [data-lazer] svg { stroke: #b8651a; }
+.arcadia-dias [data-lazer] .arc-papel { fill: #ffc36b; stroke: #ffdf9e; }
+.arcadia-dias [data-lazer]::before { content: ''; position: absolute; inset-block-start: -10px; inline-size: 60px; block-size: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 165 70 / .42), transparent); pointer-events: none; }
 .arcadia-numeros { display: grid; gap: 0; }
 .arcadia-numeros > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding-block: 8px; border-top: 1px solid var(--ds-fio); }
 .arcadia-numeros dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
@@ -40,9 +46,26 @@
 [data-qual='lazer'] > .arcadia-barra { background: var(--arcadia); }
 
 .arcadia-lista { display: grid; grid-template-columns: minmax(0, 1fr); }
-.arcadia-item { display: grid; gap: 2px; min-width: 0; padding-block: 10px 4px; }
-.arcadia-item + .arcadia-item { border-top: 1px solid var(--ds-fio); }
-.arcadia-item strong { font-weight: 500; }
-.arcadia-momento { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; }
-.arcadia-momento > svg { margin-top: 2px; color: var(--arcadia); }
-.arcadia-acoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
+/* Uma linha inteira que se toca: o retrato do canto, o nome e o resto em letra pequena. */
+.arc-linha { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 72px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.arcadia-lista > li + li { border-top: 1px solid var(--ds-fio); }
+/* Dia da semana com maiúscula. */
+.arc-linha small::first-letter { text-transform: uppercase; }
+.arc-linha strong { font-weight: 500; }
+.arc-linha > svg { color: rgb(var(--el-gold) / .7); }
+.arc-miniatura { display: block; inline-size: 56px; block-size: 56px; overflow: hidden; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 12px; }
+.arc-miniatura img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: scale var(--ds-duration-settle) var(--ds-ease); }
+.arc-linha:active img { scale: 1.12; }
+.arcadia .arc-trecho { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+
+.arc-inicio { padding-block-start: 12px; }
+.arc-mao { position: relative; }
+.arc-previa { --corte: 212px; position: relative; justify-self: center; inline-size: 178px; block-size: 272px; text-align: center; filter: drop-shadow(0 12px 22px rgb(2 5 16 / .6)); }
+.arc-postal { position: relative; margin: 0; overflow: hidden; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 16px; aspect-ratio: 4 / 3; }
+.arc-postal img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.arc-postal figcaption { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 28px 14px 10px; background: linear-gradient(180deg, transparent, rgb(7 13 32 / .85)); font-size: var(--ds-text-small); text-align: center; }
+.arc-quando { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.arc-quando::first-letter { text-transform: uppercase; }
+.arc-nota { padding: 12px 14px; border-inline-start: 2px solid rgb(var(--el-gold) / .6); line-height: 1.55; }
+@media (prefers-reduced-motion: no-preference) { .arc-postal img { animation: arc-postal calc(var(--ds-duration-conjure) * 14) ease-out both; } @keyframes arc-postal { from { scale: 1.14; } } }
+@media (prefers-reduced-motion: reduce) { .arc-miniatura img { transition: none; } }

@@ -9,7 +9,10 @@ export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido
   /** Para o Espelho: o que aparece no vidro, o que está escrito na névoa e o dedo que limpa. */ objeto?: string; escrito?: string; toque?: { readonly current: { x: number; y: number } | null };
   /** A névoa do vidro, quando ela não acompanha a fração (nas Rotinas, as contas contam os passos feitos). */ nevoa?: number;
   /** Para a Prateleira: os frascos, qual está na frente e onde o dedo levou a prateleira (em frascos, com casas decimais). */ prateleira?: { frascos: readonly FrascoEmCena[]; onde: { readonly current: number } };
-  /** Para o Guarda-roupa: as peças no varão, ou os looks montados, e onde o dedo levou a fila. */ guarda?: { pecas?: readonly RoupaEmCena[]; looks?: readonly LookEmCena[]; onde: { readonly current: number } } }
+  /** Para o Guarda-roupa: as peças no varão, ou os looks montados, e onde o dedo levou a fila. */ guarda?: { pecas?: readonly RoupaEmCena[]; looks?: readonly LookEmCena[]; onde: { readonly current: number } };
+  /** Para a ilha da Arcádia. */ ilha?: IlhaEmCena }
+/** A semana e o canto escolhido; a cena escreve em `lugares` onde cada canto está no palco, para o toque. */
+export interface IlhaEmCena { dias: readonly boolean[]; /** De 0 (segunda) a 6. */ hoje: number; /** Um `LugarDaIlha`. */ escolhido?: string; hora: number; lugares: { readonly current: Record<string, { x: number; y: number; frente: number }> } }
 /** Uma peça no guarda-roupa vivo. `tipo` é um `TipoDeRoupa`. */
 export interface RoupaEmCena { id: string; tipo: string; cor: string; /** Meio ano sem uso. */ parada: boolean; hoje: boolean; /** Na costureira, na lavanderia ou no sapateiro. */ cuidando: boolean }
 export interface LookEmCena { id: string; hoje: boolean; pecas: readonly Pick<RoupaEmCena, 'id' | 'tipo' | 'cor'>[] }
