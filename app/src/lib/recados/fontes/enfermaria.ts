@@ -46,14 +46,15 @@ export const recadosDaEnfermaria: FonteDeRecados = (estado, agora) => {
     acao: { rotulo: 'Responder', rota: '/enfermaria' }, dispensar: { dias: 2 }, maisTarde: { horas: 4 },
   });
 
-  // O que ficou para marcar, na mesma conta do início do módulo: de 14 dias antes do prazo em diante.
+  // O que ficou para marcar, na mesma conta do início do módulo: de 14 dias antes do prazo em diante. O título cabe numa linha do
+  // celular; o prazo vai no apoio.
   const marcar = aMarcarPerto(enfermaria, hoje);
   if (marcar.length) {
-    const [primeiro] = marcar, passou = primeiro.emDias! < 0;
+    const [primeiro] = marcar, vencidos = marcar.filter(item => item.emDias! < 0).length;
     recados.push({
       id: `enfermaria:marcar:${marcar.map(item => `${item.atendimento.id}@${item.atendimento.prazo}`).join(',')}`, modulo: 'enfermaria', tipo: 'atencao', peso: 15,
-      titulo: marcar.length === 1 ? `${maiuscula(umDe(primeiro.atendimento.tipo))} para marcar ${passou ? 'passou do prazo' : 'está chegando no prazo'}` : `${marcar.length} atendimentos para marcar`,
-      apoio: 'Os detalhes estão na Enfermaria', acao: ENFERMARIA, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
+      titulo: marcar.length === 1 ? `${maiuscula(umDe(primeiro.atendimento.tipo))} para marcar` : `${marcar.length} atendimentos para marcar`,
+      apoio: !vencidos ? 'O prazo está chegando' : vencidos === marcar.length ? 'O prazo já passou' : vencidos === 1 ? 'Um já passou do prazo' : `${vencidos} já passaram do prazo`, acao: ENFERMARIA, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
     });
   }
 
@@ -67,7 +68,7 @@ export const recadosDaEnfermaria: FonteDeRecados = (estado, agora) => {
   ].flatMap(({ id, relogio }) => relogio.emDias !== null && relogio.emDias < 0 ? [{ id: `${id}@${relogio.proximo}`, atraso: -relogio.emDias }] : []);
   if (passados.length) recados.push({
     id: `enfermaria:cuidado:${passados.map(item => item.id).join(',')}`, modulo: 'enfermaria', tipo: 'convite', peso: Math.min(Math.max(...passados.map(item => item.atraso)), 30) / 5,
-    titulo: passados.length === 1 ? 'Um cuidado da sua rotina passou do prazo' : `${passados.length} cuidados da sua rotina passaram do prazo`,
+    titulo: passados.length === 1 ? 'Um cuidado da sua rotina' : `${passados.length} cuidados da sua rotina`, apoio: passados.length === 1 ? 'Já passou do prazo' : 'Já passaram do prazo',
     acao: { rotulo: passados.length === 1 ? 'Ver o cuidado' : 'Ver os cuidados', rota: '/enfermaria/boca' }, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
   });
   return recados;

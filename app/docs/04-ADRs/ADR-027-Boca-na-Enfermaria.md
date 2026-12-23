@@ -175,7 +175,8 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 - **Folha do dente:** estado, problemas, o que já foi feito, atendimentos e a linha do tempo dele.
 - **Pilares:** a subárea Saúde bucal abre a tela da boca.
 - **Resumo para o médico:** ganha uma seção "Boca", opcional: os dentes ausentes e o que está no lugar, o que já foi feito, os planos em andamento e o aparelho.
-- **Temporal, Santuário e recados:** nada novo. O atendimento aparece como no ADR-020, sem especialidade nem nome por padrão.
+- **Temporal e Santuário:** nada novo. O atendimento aparece como no ADR-020, sem especialidade nem nome por padrão.
+- **Recados (Matheus, 23/12/2026):** saem pela Enfermaria ([ADR-023](ADR-023-Recados-do-Santuario.md)), sem dizer dente, dentista nem aparelho. A volta ao dentista avisa de 14 dias antes do prazo em diante, como qualquer atendimento para marcar; a troca da escova e a do alinhador avisam depois do dia, num recado só. Escovação, planos e fotos não têm recado. Testes em `tests/enfermaria/boca-recados.test.mjs`.
 - **Treinos:** nada. A boca já fica fora do lembrete do ADR-020.
 
 ## Pontuação (aprovada por Matheus em 22/12/2026)
