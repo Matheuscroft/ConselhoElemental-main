@@ -1,7 +1,7 @@
 ---
 title: "ADR-029: Módulo Jardim (plantas)"
 date: "2026-12-23"
-status: "Rascunho — Matheus aprovou em 23/12/2026 o módulo próprio em Terra e a pontuação em três níveis de trabalho. O desenho do resto é proposta. Fases 1 e 2 e as ligações com Listas e Caldeirão construídas no ramo feat/jardim (planta só no Jardim, decisão de Matheus no mesmo dia), sem publicar; os dois SQL (20270104120000_sync_jardim.sql e 20270104130000_fotos_das_plantas.sql) esperam o sim de Matheus"
+status: "Rascunho — Matheus aprovou em 23/12/2026 o módulo próprio em Terra e a pontuação em três níveis de trabalho. O desenho do resto é proposta. Fases 1 e 2 e as ligações com Listas e Caldeirão construídas no ramo feat/jardim (planta só no Jardim, decisão de Matheus no mesmo dia), sem publicar; os dois SQL (20270104120000_sync_jardim.sql e 20270104130000_fotos_das_plantas.sql) foram aprovados por Matheus e aplicados no servidor em 23/12/2026"
 ---
 
 # ADR-029: Módulo Jardim (plantas)
@@ -148,7 +148,7 @@ Duas listas no app (`jardimItens` e `jardimRegistros`), sincronizadas por regist
 - **Um ciclo só**, `jardim-cuidados`, para a rega e os outros cuidados: guarda uma conclusão por dia, **calculada** a partir dos registros, como a faxina da Morada (`src/stores/app/jardim.ts`, regra `jardim-v1`). A agenda dele é "da última vez", com o dia da primeira planta que pedir algo, refeita a cada mudança; sem planta presente, fica encerrado. Marcar o ciclo não paga: quem diz é o Jardim.
 - **Tirar uma planta ou um cuidado mantém os registros**, que são o que sustenta os pontos já ganhos. "Apagar tudo do Jardim" leva tudo e guarda os pontos no personagem; recomeçar no mesmo dia não paga o dia outra vez.
 - **"Ainda úmida"** é um registro à parte, com o dia de voltar: tira a planta da lista sem recomeçar o relógio (`src/lib/jardim/rega.ts`).
-- **SQL:** `supabase/migrations/20270104120000_sync_jardim.sql` (as duas tabelas) e `20270104130000_fotos_das_plantas.sql` (o espaço privado `plantas`, só para a pasta da própria conta), testados só num banco local (`tests/jardim/`). Nada vai ao servidor sem o "sim" de Matheus.
+- **SQL:** `supabase/migrations/20270104120000_sync_jardim.sql` (as duas tabelas) e `20270104130000_fotos_das_plantas.sql` (o espaço privado `plantas`, só para a pasta da própria conta), testados só num banco local (`tests/jardim/`). Aprovados por Matheus e aplicados no servidor em 23/12/2026.
 
 ## Fases
 
