@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarPlus, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MapaDosDentes } from '@/components/enfermaria/Dentes';
 import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/components/enfermaria/Entrada';
+import { Espelhinho, FiguraDoPlano } from '@/components/enfermaria/FiguraDoPlano';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
 import { SecaoDoAparelho, SecaoDosPlanos } from '@/components/enfermaria/Planos';
@@ -25,6 +26,7 @@ function Dentista() {
     id: crypto.randomUUID(), kind: 'atendimento', tipo: 'consulta', situacao: 'a_marcar', especialidade: 'odontologia', problemas: [], prazo: volta && volta > hoje ? volta : undefined,
   });
   return <Secao titulo="Dentista" acao="Marcar dentista" aoAgir={() => abrir({ tipo: 'atendimento', especialidade: 'odontologia' })}>
+    {!ultima && nada && <div className="enf-figura-vazia" aria-hidden="true"><Espelhinho /></div>}
     <p className="enf-nota enf-vazio-curto">{ultima ? `Última ida: ${quando(ultima, hoje)}.` : 'Nenhuma ida anotada. Se já foi antes, dá para anotar com “Já fui”: fica só no histórico.'}</p>
     {vem.length > 0 && <ul className="enf-lista">{vem.map(c => <ItemDeAtendimento key={c.atendimento.id} atendimento={c.atendimento} dia={c.dia} hora={c.hora} />)}</ul>}
     {marcar.length > 0 && <ListaAMarcar lista={marcar} />}
@@ -52,7 +54,7 @@ function Conteudo() {
       <Perguntas so={ehDoDentista} />
       <RotinaDaBoca />
       <MapaDosDentes />
-      <Secao titulo="Em aberto" acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema', local: { parte: 'boca-dentes' }, especialidade: 'odontologia' })} vazio={!problemas.length && 'Nada em aberto na boca. Cárie, sensibilidade, gengiva: anote quando aparecer.'}>
+      <Secao titulo="Em aberto" acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema', local: { parte: 'boca-dentes' }, especialidade: 'odontologia' })} figura={<FiguraDoPlano plano="saudavel" />} vazio={!problemas.length && 'Nada em aberto na boca. Cárie, sensibilidade, gengiva: anote quando aparecer.'}>
         <ul className="enf-lista">{problemas.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
       </Secao>
       <SecaoDosPlanos />

@@ -18,6 +18,8 @@
 .listas-marcar { grid-area: 1 / 1 / auto / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; min-block-size: 52px; padding: 6px 0; text-align: start; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 @supports not (grid-template-columns: subgrid) { .listas-marcar { grid-template-columns: minmax(0, 1fr) 28px; column-gap: 72px; } .listas-marcar > .listas-caixa { grid-column: 2; } }
 .listas-marcar:disabled { cursor: default; }
+/* Já resolvido em outro lugar: a marca fica, sem parecer uma escolha a fazer. */
+.listas-marcar:disabled > * { opacity: .55; }
 .listas-texto { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .listas-acao { grid-area: 1 / 2; z-index: 1; display: flex; align-items: center; }
 .listas-caixa { grid-column: -2; display: grid; place-items: center; inline-size: 28px; block-size: 28px; box-sizing: border-box; color: #1b1508; border: 1px solid rgb(var(--el-gold) / .55); border-radius: 50%; transition: background-color var(--ds-duration-feedback), scale var(--ds-duration-settle) var(--ds-ease); }

@@ -20,7 +20,8 @@ import { Retrato } from './Retrato';
 const EM_OUTROS_MODULOS = [
   { nome: 'Faxina da casa', onde: 'Morada', rota: '/morada', sigilo: 'morada' },
   { nome: 'Ideias de presente e de rolê', onde: 'Laços', rota: '/lacos', sigilo: 'lacos' },
-  { nome: 'Livros que quero ler', onde: 'Biblioteca', rota: '/biblioteca', sigilo: 'biblioteca' },
+  { nome: 'O que quero ver, jogar ou visitar', onde: 'Arcádia', rota: '/arcadia?aba=fila', sigilo: 'arcadia' },
+  { nome: 'Livros que quero ler', onde: 'Biblioteca', rota: '/biblioteca', sigilo: 'livro' },
   { nome: 'Contas a pagar', onde: 'Cofre', rota: '/cofre', sigilo: 'cofre' },
 ];
 

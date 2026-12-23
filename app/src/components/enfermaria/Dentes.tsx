@@ -2,7 +2,7 @@
  * Os dentes nas telas da Enfermaria (ADR-027): o mapa com a ficha do escolhido, a folha de um dente, o que se anota nele e o
  * seletor de dentes dos problemas e das idas. Nada aqui paga.
  */
-import { CalendarPlus, ChevronLeft, ChevronRight, Flag, HeartPulse, Pencil, X } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Flag, HeartPulse, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CampoDeMes } from '@/components/ui/CampoDeMes';
@@ -47,10 +47,10 @@ export function MapaDosDentes() {
     <div className="boca-ficha" aria-live="polite" data-vazia={!escolhido || undefined}>
       {escolhido ? <>
         <button type="button" className="ds-botao" data-tipo="fantasma" data-icone="" disabled={!vizinhos.antes} aria-label="Dente ao lado, à esquerda na tela" onClick={() => setEscolhido(vizinhos.antes!)}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <p><strong>{nomeDoDente(escolhido)}</strong><small>{escolhido} · {descricaoDoDente(marcas.get(escolhido)!)}</small></p>
+        <p><DenteDeAmostra presenca={marcas.get(escolhido)!.presenca} noLugar={marcas.get(escolhido)!.noLugar} feito={marcas.get(escolhido)!.feitos[0]} plano={marcas.get(escolhido)!.planos > 0} tamanho={40} /><strong>{nomeDoDente(escolhido)}</strong><small>{escolhido} · {descricaoDoDente(marcas.get(escolhido)!)}</small></p>
         <button type="button" className="ds-botao" data-tipo="fantasma" data-icone="" disabled={!vizinhos.depois} aria-label="Dente ao lado, à direita na tela" onClick={() => setEscolhido(vizinhos.depois!)}><ChevronRight size={20} aria-hidden="true" /></button>
         <button type="button" className="ds-botao boca-abrir" data-tipo="primario" onClick={() => abrir({ tipo: 'dente', numero: escolhido })}>Abrir este dente</button>
-      </> : <p>Toque num dente para ver ou anotar.</p>}
+      </> : <><DenteDeAmostra tamanho={40} /><p>Toque num dente para ver ou anotar.</p></>}
     </div>
     <Legenda marcas={marcas} aparelhos={aparelhos} />
     <details className="boca-lista"><summary>Ver em lista</summary>
@@ -124,7 +124,7 @@ const SEM_NADA: ReadonlyMap<number, MarcasDoDente> = new Map();
 /** Escolher dentes no mapa, para um problema ou uma ida. Vazio quer dizer a boca toda. */
 export function EscolherDentes({ dentes, aoMudar, vazio = 'Em qual dente? (opcional)' }: { dentes: readonly number[]; aoMudar: (dentes: number[]) => void; vazio?: string }) {
   const alternar = (numero: number) => aoMudar(dentes.includes(numero) ? dentes.filter(d => d !== numero) : DENTES.map(d => d.numero).filter(d => d === numero || dentes.includes(d)));
-  return <details className="boca-escolher"><summary>{dentes.length ? `No ${dentesPorExtenso(dentes)}`.replace('No dentes', 'Nos dentes') : vazio}</summary>
+  return <details className="boca-escolher"><summary><DenteDeAmostra tamanho={28} /><span>{dentes.length ? `No ${dentesPorExtenso(dentes)}`.replace('No dentes', 'Nos dentes') : vazio}</span><ChevronDown size={18} aria-hidden="true" /></summary>
     <Arcadas marcas={SEM_NADA} escolhidos={dentes} aoTocar={alternar} />
     <fieldset className="enf-escolha boca-numeros"><legend>Pelo número</legend>{QUADRANTES.map(q => <div key={q.id} role="group" aria-label={q.nome}><small>{q.nome}</small>
       <div>{DENTES.filter(d => d.arcada === q.arcada && d.lado === q.lado).map(d => <button key={d.numero} type="button" aria-pressed={dentes.includes(d.numero)} aria-label={`${d.nome}, ${d.numero}`} onClick={() => alternar(d.numero)}>{d.numero}</button>)}</div></div>)}</fieldset>

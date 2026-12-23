@@ -2,6 +2,7 @@ import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { horas, semanaDaArcadia, type Semana } from '@/lib/arcadia/regras';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
+import { Lanterna } from './Lanterna';
 
 const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const NOMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
@@ -15,9 +16,6 @@ export function useSemana(): Semana {
 }
 
 export const diasDeLazer = (dias: number) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
-
-/** A mesma lanterna de papel da ilha. */
-const Lanterna = () => <svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1v4" /><path className="arc-papel" d="M8 6h10c3.6 3 5 6.6 5 10.5S21.6 24 18 27H8c-3.6-3-5-6.6-5-10.5S4.4 9 8 6Z" /><path d="M8 6h10M8 27h10M9.5 7c-2 6-2 13 0 19M16.5 7c2 6 2 13 0 19M13 28v4" /></svg>;
 
 /** Um espelho, não um juiz: os números lado a lado, sem dizer qual seria o certo. As lanternas só aparecem aqui quando a ilha está sem 3D. */
 export function SemanaDeLazer() {
