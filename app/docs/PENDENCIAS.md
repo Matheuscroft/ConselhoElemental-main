@@ -401,7 +401,7 @@ Módulo de Terra para cabelo, barba, pele, unhas, roupas e outros cuidados: roti
 
 0. [x] **Decisões de Matheus** — 20/12/2026: área nova em Água, registrar sem pagar, ciclo de período opcional, teto sem penalidade e recados de equilíbrio. 22/12/2026: nome Arcádia, 1× por semana, 14 dias para o "faz tempo" e recados ligados por padrão. SQL (`sync_arcadia`) aprovado e aplicado em 22/12/2026.
 1. [x] **Fase 1, base** — publicada em 22/12/2026 (`55a8172`): área e glifo, registro rápido, fila, ciclo, a semana, cartão no Santuário, sincronização e o recado "faz 2 semanas sem lazer". **Revisão visual do Fábio** publicada em 23/12/2026 (`126f8ca`, testes em `tests/arcadia/lugares.test.mjs`): ilha viva, fila em ingressos, momentos em postais, glifo, sigilo e miniatura do Santuário. Falta o teste em aparelho real.
-2. [x] **Fase 2, equilíbrio** — publicada em 23/12/2026 (`e4ce92d`): recados de semana puxada e de mais lazer que trabalho (sem férias e feriados), teto pessoal, cronômetro. Falta conferir em celular de verdade e o desenho próprio do cronômetro e dos limites por Fábio.
+2. [x] **Fase 2, equilíbrio** — publicada em 23/12/2026 (`e4ce92d`): recados de semana puxada e de mais lazer que trabalho (sem férias e feriados), teto pessoal, cronômetro. **Desenho do cronômetro e dos limites por Fábio** publicado em 23/12/2026 (`bb2353c`, testes em `tests/arcadia/voo.test.mjs`): balão vivo, limites em corda e contas. Falta conferir em celular de verdade.
 3. [ ] **Fase 3, cruzamentos** — lazer com Maré e sono, sem afirmar causa; Prana junto com o item D.5.
 
 ## AD. Morada: casa, bens e veículos (Matheus, 20/12/2026)
