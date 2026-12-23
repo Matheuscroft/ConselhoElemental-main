@@ -310,6 +310,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         if (targetHabit.sourceModule === 'modulo_liceu') return get().concluirCicloDoLiceu(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
         // Ateliê (ADR-022): the same, one cycle per art.
         if (targetHabit.sourceModule === 'modulo_atelie') return get().concluirCicloDoAtelie(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
+        // Jardim (ADR-029): the day comes from the waterings and the plant care recorded there.
+        if (targetHabit.sourceModule === 'modulo_jardim') return get().conferirCicloDoJardim(completionAt);
         // Morada (ADR-026): a cleaning list's day comes from the recorded cleanings; a care's cycle runs through the engine below.
         if (ehCicloDeLista(state.moradaItens, targetHabit)) return get().concluirCicloDaMorada(targetHabit, completionAt);
         // Cofre (ADR-016): a bill's cycle is done once per due date, not once per day (two may be paid on the same day).
@@ -533,6 +535,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         if (doLiceu) { get().desfazerCicloDoLiceu(doLiceu, new Date(completionDate)); return; }
         const doAtelie = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_atelie');
         if (doAtelie) { get().desfazerCicloDoAtelie(doAtelie, new Date(completionDate)); return; }
+        if (get().habits.some((item) => item.id === habitId && item.sourceModule === 'modulo_jardim')) { get().conferirCicloDoJardim(new Date(completionDate)); return; }
         const deLista = get().habits.find((item) => item.id === habitId && ehCicloDeLista(get().moradaItens, item));
         if (deLista) { get().desfazerCicloDaMorada(deLista, new Date(completionDate)); return; }
         // Ofício: the day that was credited from the planned journey leaves with the completion (what came from the ponto stays).

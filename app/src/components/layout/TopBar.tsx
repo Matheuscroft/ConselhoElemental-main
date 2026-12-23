@@ -102,6 +102,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       '/morada': 'Morada',
       '/espelho': 'Espelho',
       '/listas': 'Listas',
+      '/jardim': 'Jardim',
       '/lacos/ano': 'Laços',
       '/panorama': 'Panorama',
       '/lua': 'Lua',
