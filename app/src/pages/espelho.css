@@ -19,14 +19,7 @@
 .espelho-foto { width: 100%; max-height: 220px; object-fit: cover; }
 /* Prateleira (fase 3): o produto que não funcionou vem riscado na lista de compras. */
 .espelho-riscado { text-decoration: line-through; text-decoration-thickness: 1px; }
-/* Guarda-roupa (fase 4): as peças marcáveis e as miniaturas. */
-.espelho-mini { flex: 0 0 auto; inline-size: 64px; }
-.espelho-mini .espelho-foto { inline-size: 64px; block-size: 64px; object-fit: cover; }
-.espelho-pecas { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Fotos de progresso (fase 5): tudo no mesmo quadro 3:4, para comparar; a câmera da frente aparece espelhada. */
-.espelho-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.espelho-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.espelho-galeria li { display: grid; gap: 4px; justify-items: center; }
 .espelho-quadro { inline-size: 100%; }
 .espelho-quadro .espelho-foto { inline-size: 100%; block-size: auto; aspect-ratio: 3 / 4; object-fit: cover; max-block-size: none; }
 .espelho-camera { position: relative; flex: none; inline-size: min(100%, 20rem, 36dvh); margin-inline: auto; aspect-ratio: 3 / 4; overflow: clip; border-radius: 12px; background: #000; }

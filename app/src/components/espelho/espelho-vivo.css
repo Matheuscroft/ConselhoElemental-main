@@ -171,7 +171,7 @@
 .ev-potinho path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; opacity: .8; }
 .ev-potinho text { fill: currentColor; font-size: var(--ds-text-small); font-weight: 600; }
 .ev-trocar { inline-size: 100%; min-block-size: 64px; padding: 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.ev-trocar > span:last-child { color: rgb(var(--el-gold)); font-size: var(--ds-text-small); text-decoration: underline; text-underline-offset: 4px; }
+.ev-trocar > span:last-child { flex: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); text-decoration: underline; text-underline-offset: 4px; }
 .ev-potes { display: grid; margin: 0; padding: 0; list-style: none; }
 .ev-potes > li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px 8px; padding-block: 10px; border-block-start: 1px solid var(--ds-fio); }
 .ev-potes > li > div { display: grid; gap: 2px; }

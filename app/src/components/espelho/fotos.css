@@ -1,0 +1,52 @@
+/* A aba Fotos (22/12/2026): a cortina, a moldura vazia e a galeria. */
+@property --ft-corte { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+.ft-moldura { position: relative; inline-size: clamp(200px, (100dvh - 500px) * .75, min(100%, 420px)); margin-inline: auto; padding: 8px; border-radius: 16px; background: linear-gradient(150deg, #8a6a35, #f3dc97 28%, #a87a32 52%, #f0d48a 74%, #6b4c1c); box-shadow: 0 0 0 1px #4a3312, 0 14px 30px rgb(0 0 0 / .4), 0 0 34px rgb(var(--el-gold) / .12); }
+.ft-moldura:has(.ft-cortina) { inline-size: clamp(230px, (100dvh - 440px) * .75, min(100%, 420px)); }
+.ft-moldura::after { content: ''; position: absolute; inset: 6px; z-index: 3; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #4a3312, inset 0 0 26px rgb(7 13 32 / .5); pointer-events: none; }
+.ft-moldura .espelho-quadro { display: grid; align-content: center; aspect-ratio: 3 / 4; overflow: clip; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #1c2f66, #0a1330); text-align: center; }
+.ft-moldura .espelho-foto { border-radius: 0; margin: 0; }
+.ft-cortina { position: relative; display: grid; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.ft-cortina > .espelho-quadro { grid-area: 1 / 1; }
+.ft-cortina img { pointer-events: none; -webkit-user-drag: none; }
+.ft-antes { clip-path: inset(0 calc(100% - var(--ft-corte)) 0 0); }
+.ft-cortina:not([data-mexeu]) { animation: ft-abre calc(var(--ds-duration-conjure) * 2) var(--ds-ease) backwards; }
+@keyframes ft-abre { from { --ft-corte: 100%; } 60% { --ft-corte: 36%; } }
+.ft-fio { position: absolute; z-index: 2; inset-block: 0; inset-inline-start: var(--ft-corte); inline-size: 3px; margin-inline-start: -1.5px; background: linear-gradient(90deg, #8a6a35, #fff0c4, #8a6a35); box-shadow: 0 0 12px rgb(0 0 0 / .5); pointer-events: none; }
+.ft-fio > b { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; translate: -50% -50%; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1.5px solid #6b4c1c; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff6d8, #d6a64c 68%, #a87a32); color: #2b1d0c; box-shadow: 0 4px 14px rgb(0 0 0 / .5); }
+.ft-fio svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ft-cortina > input { position: absolute; inset: 0; z-index: 2; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.ft-cortina:has(> input:focus-visible) { outline: 2px solid rgb(var(--el-gold)); outline-offset: 10px; }
+.ft-rotulo { position: absolute; z-index: 2; inset-block-end: 12px; padding: 4px 10px; border-radius: 12px; background: rgb(7 13 32 / .78); color: #fff; font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; pointer-events: none; transition: opacity var(--ds-duration-settle); }
+.ft-rotulo[data-lado='antes'] { inset-inline-start: 10px; }
+.ft-rotulo[data-lado='depois'] { inset-inline-end: 10px; }
+.ft-rotulo[data-some] { opacity: 0; }
+/* Sem foto ainda: a moldura com o contorno de onde se encaixar. */
+.ft-vazia { position: relative; display: grid; place-items: center; }
+.ft-vazia svg { inline-size: 100%; block-size: 100%; fill: rgb(150 184 255 / .06); stroke: rgb(var(--el-gold) / .75); stroke-width: 1.6; stroke-dasharray: 6 6; }
+.ft-legenda { display: grid; gap: 2px; margin: 0; text-align: center; }
+.ft-legenda strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
+.ft-legenda small, .liceu .ft-legenda small { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text) / .82); text-wrap: balance; }
+.ft-dias { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ft-galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; margin: 0; padding: 0; list-style: none; }
+.ft-galeria button { display: grid; gap: 6px; justify-items: center; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ft-galeria .espelho-quadro { display: grid; align-content: center; aspect-ratio: 3 / 4; overflow: clip; border: 1.5px solid rgb(var(--el-gold) / .5); border-radius: 12px; background: #0f1c44; }
+.ft-galeria .espelho-foto { border-radius: 0; margin: 0; }
+.ft-galeria small, .liceu .ft-galeria small { font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; }
+.ft-galeria button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.ft-privado { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text) / .82); }
+.ft-privado svg { flex: none; color: rgb(var(--el-gold)); }
+.ft-ver { justify-items: center; }
+@media (prefers-reduced-motion: reduce) { .ft-cortina:not([data-mexeu]) { animation: none; } .ft-rotulo { transition: none; } }
+/* A câmera: o disparo no meio, como em qualquer câmera. */
+.ft-camera { inline-size: min(100%, 38dvh, 340px); }
+.ft-camera .espelho-camera { inline-size: 100%; }
+.ft-disparo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 8px; }
+.ft-lado { display: grid; justify-items: center; gap: 4px; min-inline-size: 72px; min-block-size: 56px; padding: 6px; border: 0; background: none; color: rgb(var(--el-text) / .85); font: inherit; font-size: var(--ds-text-micro); cursor: pointer; }
+.ft-lado svg { color: rgb(var(--el-gold)); }
+.ft-lado[aria-pressed='false'] { opacity: .55; }
+.ft-botao { display: grid; place-items: center; inline-size: 72px; block-size: 72px; padding: 0; border: 3px solid #f3dc97; border-radius: 50%; background: none; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.ft-botao > i { inline-size: 56px; block-size: 56px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff6d8, #d6a64c 75%); }
+.ft-botao:active { scale: .92; }
+.ft-botao:disabled { opacity: .4; cursor: default; }
+.ft-arquivo { justify-self: center; min-block-size: 44px; }
+:is(.ft-botao, .ft-lado):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 3px; }
