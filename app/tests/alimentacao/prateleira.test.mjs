@@ -8,9 +8,10 @@ const lib = await import(`data:text/javascript;base64,${Buffer.from(out.outputFi
 const HOJE = '2026-12-30', item = (nome, validade, extra = {}) => ({ id: nome, nome, validade, cadastro: HOJE, ...extra });
 const nomes = itens => itens.map(i => i.nome);
 
-test('sete lugares a partir de hoje, atravessando o ano, e o resto embaixo', () => {
-  const p = lib.prateleiras([item('Tomate', '2027-01-05'), item('Leite', HOJE), item('Ovos', '2027-01-06'), item('Requeijão', '2026-12-29')], HOJE);
-  assert.deepEqual(p.semana.map(l => l.rotulo), ['Hoje', 'Qui', 'Sex', 'Sáb', 'Dom', 'Seg', 'Ter']);
+test('de hoje a daqui a uma semana, atravessando o ano, e o resto embaixo', () => {
+  const p = lib.prateleiras([item('Tomate', '2027-01-05'), item('Leite', HOJE), item('Queijo', '2027-01-06'), item('Ovos', '2027-01-07'), item('Requeijão', '2026-12-29')], HOJE);
+  assert.deepEqual(p.semana.map(l => l.rotulo), ['Hoje', 'Qui', 'Sex', 'Sáb', 'Dom', 'Seg', 'Ter', 'Qua']);
+  assert.deepEqual(nomes(p.semana[7].itens), ['Queijo'], 'o prazo de "1 semana" fica na prateleira de cima');
   assert.deepEqual(nomes(p.semana[0].itens), ['Leite']);
   assert.deepEqual(nomes(p.semana[6].itens), ['Tomate']);
   assert.deepEqual([nomes(p.vencidos), nomes(p.depois)], [['Requeijão'], ['Ovos']]);
@@ -24,11 +25,16 @@ test('aberto fica no dia do prazo novo, e nenhum alimento some nem aparece duas 
 });
 
 test('a frase fala só do primeiro dia que vem', () => {
-  const frase = (...itens) => lib.porOndeComecar(lib.prateleiras(itens, HOJE), HOJE);
+  const tudo = (...itens) => lib.porOndeComecar(lib.prateleiras(itens, HOJE), HOJE), frase = (...itens) => tudo(...itens).frase;
   assert.equal(frase(item('Leite', HOJE), item('Pão', '2027-01-02')), 'Leite vence hoje.');
   assert.equal(frase(item('Alface', '2026-12-31'), item('Iogurte', '2026-12-31')), 'Alface e Iogurte vencem amanhã.');
   assert.equal(frase(item('A', '2027-01-02'), item('B', '2027-01-02'), item('C', '2027-01-02')), 'A e mais 2 vencem sábado.');
-  assert.equal(frase(item('Requeijão', '2026-12-20')), 'Nada vence nos próximos 7 dias.');
+  assert.equal(frase(item('Mel', '2027-06-01')), 'Nada vence nos próximos 7 dias.');
+  assert.equal(frase(item('iogurte', '2027-01-06')), 'Iogurte vence em 7 dias.');
+  assert.equal(frase(item('Requeijão', '2026-12-20'), item('Mel', '2027-06-01')), 'Requeijão já passou da data.');
+  assert.equal(frase(item('A', '2026-12-20'), item('B', '2026-12-21')), '2 alimentos já passaram da data.');
+  assert.deepEqual(tudo(item('Leite', HOJE), item('A', '2026-12-20'), item('B', '2026-12-21')), { frase: 'Leite vence hoje.', tambem: 'E 2 já passaram da data.' });
+  assert.equal(tudo(item('Leite', HOJE), item('Presunto', '2026-12-29')).tambem, 'Presunto já passou da data.');
   assert.equal(frase(), '');
 });
 

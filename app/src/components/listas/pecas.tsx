@@ -2,6 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useAcimaDoTeclado } from '@/components/ui/useAcimaDoTeclado';
 import { basicoDaLista } from '@/lib/listas/banca';
 import { chaveDoNome, corredorSugerido } from '@/lib/listas/corredores';
 import { separarItens, sugestoesPara } from '@/lib/listas/escrita';
@@ -16,10 +17,11 @@ import '@/pages/liceu.css';
 import '@/pages/listas.css';
 import './banca.css';
 
-/** A folha das Listas: sobe de baixo, no estilo do guia. */
+/** A folha das Listas: sobe de baixo, no estilo do guia, e fica acima do teclado. */
 export function Folha({ titulo, descricao, aoFechar, children }: { titulo: string; descricao: string; aoFechar: () => void; children: ReactNode }) {
+  const acima = useAcimaDoTeclado();
   return <Sheet open onOpenChange={aberta => { if (!aberta) aoFechar(); }}>
-    <SheetContent side="bottom" className="elemental-system liceu listas ds-folha listas-folha">
+    <SheetContent side="bottom" style={acima} data-teclado={acima ? '' : undefined} className="elemental-system liceu listas ds-folha listas-folha">
       <SheetHeader><SheetTitle>{titulo}</SheetTitle><SheetDescription>{descricao}</SheetDescription></SheetHeader>
       <div className="listas-folha-corpo">{children}</div>
     </SheetContent>
