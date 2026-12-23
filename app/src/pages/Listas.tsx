@@ -4,17 +4,18 @@ import { AppLayout } from '@/components/layout';
 import { Desejos } from '@/components/listas/Desejos';
 import { ListaDeCompras } from '@/components/listas/ListaDeCompras';
 import { ListaAberta, Outras } from '@/components/listas/Outras';
+import { ParaVencer } from '@/components/listas/ParaVencer';
 import { Abas } from '@/components/ui/Abas';
 import { ID_DO_MERCADO, listaPorId } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './listas.css';
 
-type AbaDasListas = 'mercado' | 'desejos' | 'outras';
-const ABAS: ReadonlyArray<{ id: AbaDasListas; rotulo: string }> = [{ id: 'mercado', rotulo: 'Mercado' }, { id: 'desejos', rotulo: 'Desejos' }, { id: 'outras', rotulo: 'Outras' }];
+type AbaDasListas = 'mercado' | 'desejos' | 'vencer' | 'outras';
+const ABAS: ReadonlyArray<{ id: AbaDasListas; rotulo: string }> = [{ id: 'mercado', rotulo: 'Mercado' }, { id: 'desejos', rotulo: 'Desejos' }, { id: 'vencer', rotulo: 'Para vencer' }, { id: 'outras', rotulo: 'Outras' }];
 
 /**
- * As Listas (ADR-028): o que lembrar. Mercado, desejos e as listas da pessoa. A página não é de nenhuma área, então volta ao
+ * As Listas (ADR-028): o que lembrar. Mercado, desejos, o que está para vencer e as listas da pessoa. A página não é de nenhuma área, então volta ao
  * Santuário. A aba e a lista aberta ficam no endereço (`?aba=desejos`, `?lista=<id>`), para o encargo dos Ciclos abrir a certa.
  */
 export function Listas() {
@@ -31,6 +32,7 @@ export function Listas() {
       <div role="tabpanel" id="listas-painel" className="listas-painel" aria-labelledby={`listas-aba-${aba}`}>
         {aba === 'mercado' ? <ListaDeCompras lista={listaPorId(registros, ID_DO_MERCADO)!} />
           : aba === 'desejos' ? <Desejos />
+          : aba === 'vencer' ? <ParaVencer />
             : aberta ? <ListaAberta lista={aberta} aoVoltar={() => irPara('outras')} /> : <Outras aoAbrir={id => setParams({ lista: id })} />}
       </div>
     </div>
