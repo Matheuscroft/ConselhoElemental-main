@@ -263,6 +263,10 @@ As fotos de progresso, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; 
 - **Lado a lado:** duas datas à escolha, no mesmo quadro 3:4. Sem nota e sem legenda.
 - **Privacidade:** não aparecem no Santuário nem em recado; dá para apagar uma ou todas. Só com conta.
 
+## Apagar tudo do Espelho (22/12/2026)
+
+Cumpre a promessa de "Privacidade". Em Ajustes, em dois passos: primeiro a pasta de fotos da conta (se o servidor não confirmar, nada é apagado), depois todos os registros do módulo. Os ciclos dele encerram; pontos, histórico, encargos e gastos do Cofre ficam. Não pede SQL. A exportação em JSON já leva os registros do Espelho.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).

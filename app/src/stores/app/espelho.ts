@@ -314,6 +314,15 @@ export function createEspelhoSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ espelhoItens: state.espelhoItens.filter(item => item.id !== id) }));
     },
 
+    /**
+     * Tudo do módulo sai; os ciclos dele encerram (o histórico e os pontos ficam). Encargos e gastos do Cofre são de outros módulos.
+     * As fotos o aparelho apaga antes, pela pasta da conta.
+     */
+    apagarTudoDoEspelho: () => {
+      get().habits.filter(habit => habit.sourceModule === MODULO_DO_ESPELHO).forEach(encerrar);
+      set({ espelhoItens: [] });
+    },
+
     // ── profissionais e serviços (fase 2) ─────────────────────────────────────────────
     addProfissional: (entrada: EntradaDeProfissional): Profissional => {
       const novo = limpo<Profissional>({ id: crypto.randomUUID(), kind: 'profissional', ...dadosDoProfissional(entrada), cadastro: hoje() });

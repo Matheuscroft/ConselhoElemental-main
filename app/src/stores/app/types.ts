@@ -489,6 +489,7 @@ export interface AppState {
   addFotoDeProgresso: (entrada: import('./progresso').EntradaDeProgresso) => import('@/lib/espelho/tipos').FotoDeProgresso;
   removerFotoDeProgresso: (id: string) => string[];
   removerTodasAsFotosDeProgresso: () => string[];
+  apagarTudoDoEspelho: () => void;
   // Listas (ADR-028).
   listasItens: import('@/lib/listas/tipos').RegistroDasListas[];
   criarListaPessoal: (entrada: { titulo: string; tipo: import('@/lib/listas/tipos').TipoDeLista }) => import('@/lib/listas/tipos').Lista;

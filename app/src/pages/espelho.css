@@ -29,3 +29,6 @@
 .espelho-camera > svg { fill: none; stroke: rgb(var(--el-gold) / .8); stroke-width: 1.5; stroke-dasharray: 6 5; pointer-events: none; }
 /* Cinco abas numa linha do celular, sem partir palavra. */
 @media (max-width: 30rem) { .espelho > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; white-space: nowrap; } }
+/* "Apagar tudo": fora do formulário, separado do Salvar. */
+.espelho-apagar { display: grid; gap: 8px; justify-items: start; margin-block-start: 16px; padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
+.espelho-apagar button { min-block-size: 44px; }

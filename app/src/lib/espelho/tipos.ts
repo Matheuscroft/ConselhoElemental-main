@@ -105,6 +105,9 @@ export interface Desejo { id: string; kind: 'desejo'; nome: string; categoria: s
 /** Uma foto de progresso (fase 5): o dia, o que mostra e o arquivo no espaço privado. Sem nota e sem legenda. */
 export interface FotoDeProgresso { id: string; kind: 'progresso'; assunto: string; dia: string; foto: string; /** Instante do registro, para ordenar no mesmo dia. */ criada: string }
 export type ItemDoEspelho = AjustesDoEspelho | Manutencao | Rotina | Profissional | Servico | Produto | Peca | Look | Uso | Desejo | FotoDeProgresso;
+/** Se algum registro aponta para um arquivo no espaço privado. */
+export const temFotos = (itens: readonly ItemDoEspelho[]) => itens.some(item =>
+  item.kind === 'servico' ? !!(item.referencia?.length || item.resultado?.length) : !!('foto' in item && item.foto));
 export const produtosDe = (itens: readonly ItemDoEspelho[]): Produto[] => itens.filter((item): item is Produto => item.kind === 'produto');
 export const servicosDe = (itens: readonly ItemDoEspelho[], manutencaoId?: string): Servico[] =>
   itens.filter((item): item is Servico => item.kind === 'servico' && (manutencaoId === undefined || item.manutencaoId === manutencaoId))
