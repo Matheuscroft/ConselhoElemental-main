@@ -5,7 +5,10 @@ import { DIAS, tempo, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PassosDoGuia } from '@/components/ui/PassosDoGuia';
+import { Seletor } from '@/components/ui/Seletor';
 import { usePassos } from '@/components/ui/usePassos';
+import { readBoticaSettings } from '@/lib/botica/itens';
+import { itensLigaveis } from '@/lib/espelho/botica';
 import { modeloDeRotina, modelosVisiveis, tempoDaRotina } from '@/lib/espelho/catalogo';
 import { ferramentaDaSubarea, ferramentaDoPasso } from '@/lib/espelho/ferramentas';
 import { mudarMinutos } from '@/lib/espelho/rotinas';
@@ -20,7 +23,7 @@ import './espelho-vivo.css';
 const PASSOS = ['Rotina', 'Passos', 'Quando'], MAIS = 20;
 const PARTES = [{ id: 'manha', rotulo: 'Manhã', Icone: Sun }, { id: 'noite', rotulo: 'Noite', Icone: Moon }, { id: null, rotulo: 'Tanto faz', Icone: SunMoon }] as const;
 /** `chave` identifica a linha na tela; `id` só existe no passo que já está nos Ciclos. */
-interface Linha { chave: string; id?: string; titulo: string; minutos: number }
+interface Linha { chave: string; id?: string; titulo: string; minutos: number; remedio?: string }
 const linhaNova = (titulo = '', minutos = 0): Linha => ({ chave: crypto.randomUUID(), titulo, minutos });
 interface Entrada { rotina: Rotina | null; /** O modelo já escolhido na tela. */ comecarPor?: string; ajustes: AjustesDoEspelho; aoFechar: () => void; aoSalvar: (id: string) => void; aoTirar?: () => void }
 
@@ -34,8 +37,9 @@ export function FormularioDaRotina(props: Entrada) {
 function Formulario({ rotina, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar }: Entrada) {
   const inicial = comecarPor ? modeloDeRotina(comecarPor) : undefined, { passo, ir, falha, setFalha, raiz, pergunta } = usePassos(), [pedir, confirmacao] = useConfirmar();
   const [modelo, setModelo] = useState<string | undefined>(rotina?.modelo ?? comecarPor), [titulo, setTitulo] = useState(rotina?.titulo ?? inicial?.titulo ?? ''), [subarea, setSubarea] = useState(rotina?.subarea ?? inicial?.subarea ?? SUBAREA_PELE);
-  const [linhas, setLinhas] = useState<Linha[]>(() => rotina ? (cicloDaRotina(useAppStore.getState().habits, rotina.id)?.childHabits ?? []).map(filho => ({ chave: filho.id, id: filho.id, titulo: filho.title, minutos: filho.plannedTimeMinutes || 0 })) : inicial ? inicial.passos.map(item => linhaNova(item.titulo, item.minutos)) : [linhaNova()]);
+  const [linhas, setLinhas] = useState<Linha[]>(() => rotina ? (cicloDaRotina(useAppStore.getState().habits, rotina.id)?.childHabits ?? []).map(filho => ({ chave: filho.id, id: filho.id, titulo: filho.title, minutos: filho.plannedTimeMinutes || 0, remedio: rotina.remedios?.[filho.id] })) : inicial ? inicial.passos.map(item => linhaNova(item.titulo, item.minutos)) : [linhaNova()]);
   const [agenda, setAgenda] = useState<AgendaDaRotina>(rotina?.agenda ?? inicial?.agenda ?? { tipo: 'diaria' }), [periodo, setPeriodo] = useState<PeriodoDaRotina | null>(rotina?.periodo ?? inicial?.periodo ?? null), [avisoDeOrdem, setAvisoDeOrdem] = useState('');
+  const user = useAppStore(state => state.user), remedios = itensLigaveis(readBoticaSettings(user.botica));
   const escolher = (id: string) => {
     const item = modeloDeRotina(id);
     setModelo(id); setFalha(null); setTitulo(item?.titulo ?? ''); setSubarea(item?.subarea ?? SUBAREA_PELE); setAgenda(item?.agenda ?? { tipo: 'diaria' }); setPeriodo(item?.periodo ?? null); setLinhas(item ? item.passos.map(um => linhaNova(um.titulo, um.minutos)) : [linhaNova()]);
@@ -50,9 +54,14 @@ function Formulario({ rotina, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar }
   const guardar = () => {
     let id = rotina?.id ?? '';
     const erro = tentar(() => {
-      const loja = useAppStore.getState(), passos = cheias.map(linha => ({ id: linha.id, titulo: linha.titulo, minutos: linha.minutos || undefined }));
+      const loja = useAppStore.getState(), passos = cheias.map(linha => ({ id: linha.id, titulo: linha.titulo, minutos: linha.minutos || undefined, remedio: linha.remedio ?? null }));
       if (rotina) { loja.updateRotina(rotina.id, { titulo, subarea, agenda, periodo }); loja.ajustarPassosDaRotina(rotina.id, passos); }
-      else id = loja.addRotina({ titulo, subarea, agenda, periodo, passos: passos.map(item => ({ titulo: item.titulo, minutos: item.minutos })), modelo }).id;
+      else {
+        id = loja.addRotina({ titulo, subarea, agenda, periodo, passos: passos.map(item => ({ titulo: item.titulo, minutos: item.minutos })), modelo }).id;
+        // Só depois de criada os passos têm id; a ligação com a Botica entra por eles, na mesma ordem.
+        const filhos = cicloDaRotina(useAppStore.getState().habits, id)?.childHabits ?? [];
+        if (passos.some(item => item.remedio)) loja.ajustarPassosDaRotina(id, passos.map((item, i) => ({ ...item, id: filhos[i]?.id })));
+      }
     });
     if (erro) setFalha({ campo: '', mensagem: erro }); else aoSalvar(id);
   };
@@ -91,6 +100,8 @@ function Formulario({ rotina, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar }
             <span aria-live="polite">{linha.minutos ? tempo(linha.minutos) : 'Sem tempo'}</span>
             <button type="button" aria-label="Mais tempo" disabled={linha.minutos >= 240} onClick={() => mudar(linha.chave, { minutos: mudarMinutos(linha.minutos, 1) })}><Plus size={16} aria-hidden="true" /></button>
           </div>
+          {remedios.length > 0 && <div className="ev-remedio"><Seletor rotulo={`Remédio da Botica em ${nome}`} value={linha.remedio ?? ''} onChange={valor => mudar(linha.chave, { remedio: valor || undefined })}
+            opcoes={[{ valor: '', rotulo: 'Sem remédio da Botica' }, ...remedios.map(item => ({ valor: item.id, rotulo: item.nome }))]} />{linha.remedio && <small>Aqui este passo não pontua: a dose paga na Botica.</small>}</div>}
           <div className="ev-ordenar">
             <button type="button" aria-label={`Subir ${nome}`} disabled={i === 0} onClick={() => mover(i, i - 1)}><ArrowUp size={18} aria-hidden="true" /></button>
             <button type="button" aria-label={`Descer ${nome}`} disabled={i === linhas.length - 1} onClick={() => mover(i, i + 1)}><ArrowDown size={18} aria-hidden="true" /></button>

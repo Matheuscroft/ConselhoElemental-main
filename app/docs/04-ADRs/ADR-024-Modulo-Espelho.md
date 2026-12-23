@@ -267,6 +267,14 @@ As fotos de progresso, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; 
 
 Cumpre a promessa de "Privacidade". Em Ajustes, em dois passos: primeiro a pasta de fotos da conta (se o servidor não confirmar, nada é apagado), depois todos os registros do módulo. Os ciclos dele encerram; pontos, histórico, encargos e gastos do Cofre ficam. Não pede SQL. A exportação em JSON já leva os registros do Espelho.
 
+## O que tinha ficado para depois (23/12/2026)
+
+Sem SQL.
+
+- **Visita única:** botão em Cuidados; cria um encargo comum na subárea escolhida, com o nome de quem atende se a pessoa quiser. Não cria cuidado nem registro no Espelho.
+- **Atalho para a Enfermaria:** na ficha dos cuidados de cabelo, barba e pelos, pele e unhas. Só leva até lá.
+- **Passo ligado à Botica:** o passo guarda o item (`remedios` na rotina). Matheus, 23/12/2026: **só a Botica paga**. O passo ligado vira estrutural (sem ponto e sem tempo); "Feito" na aba Rotinas também marca a próxima dose do dia. Marcar pelos Ciclos não marca a dose, e desfazer o passo não a desmarca. Só itens com agenda. O que já foi feito antes de ligar mantém os pontos.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).

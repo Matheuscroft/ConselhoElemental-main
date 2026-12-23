@@ -32,3 +32,5 @@
 /* "Apagar tudo": fora do formulário, separado do Salvar. */
 .espelho-apagar { display: grid; gap: 8px; justify-items: start; margin-block-start: 16px; padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
 .espelho-apagar button { min-block-size: 44px; }
+/* A ligação do passo com a Botica ocupa a linha inteira do passo. */
+.ev-linhas > li > .ev-remedio { grid-column: 1 / -1; display: grid; gap: 4px; }

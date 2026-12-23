@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Archive, Check, Plus } from 'lucide-react';
+import { Archive, CalendarPlus, Check, Plus } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { catalogoVisivel, manutencoesDoEspelho } from '@/lib/espelho/catalogo';
@@ -15,6 +15,7 @@ import { NaCadeira } from './NaCadeira';
 import { QuemCuida } from './Profissionais';
 import { Retrato } from './Retrato';
 import { FolhaDoServico } from './Servicos';
+import { VisitaUnica } from './VisitaUnica';
 import '@/pages/liceu.css';
 import '@/pages/espelho.css';
 import './espelho-vivo.css';
@@ -34,7 +35,7 @@ export function Manutencoes({ ajustes }: { ajustes: AjustesDoEspelho }) {
   const lugar = (id: string) => { const onde = ordem.indexOf(id); return onde < 0 ? ordem.length : onde; };
   const ativas = todas.filter(item => !item.cuidado.arquivado).sort((a, b) => lugar(a.cuidado.id) - lugar(b.cuidado.id)), arquivadas = todas.filter(item => item.cuidado.arquivado);
   const [noVidro, setNoVidro] = useState<string | null>(null), [viradas, setViradas] = useState(0), [feitos, setFeitos] = useState(0), [erro, setErro] = useState('');
-  const [janelas, setJanelas] = useState<Janela[]>([]), [mostrarArquivadas, setMostrarArquivadas] = useState(false);
+  const [janelas, setJanelas] = useState<Janela[]>([]), [visita, setVisita] = useState<'aberta' | 'marcada' | null>(null), [mostrarArquivadas, setMostrarArquivadas] = useState(false);
   const atual = ativas.find(item => item.cuidado.id === noVidro) ?? ativas[0], janela = janelas.at(-1);
   const abrir = (nova: Janela) => setJanelas(antes => [...antes, nova]), voltar = () => setJanelas(antes => antes.slice(0, -1)), fecharTudo = () => setJanelas([]);
 
@@ -95,6 +96,11 @@ export function Manutencoes({ ajustes }: { ajustes: AjustesDoEspelho }) {
       </li>)}</ul>}
     </section>}
     <QuemCuida />
+    <div className="liceu-acoes liceu-acoes-centro">
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setVisita('aberta')}><CalendarPlus size={16} aria-hidden="true" />Visita única</button>
+    </div>
+    {visita === 'marcada' && <p className="liceu-nota ev-centro" role="status">Encargo marcado.</p>}
+    {visita === 'aberta' && <VisitaUnica aoFechar={() => setVisita(null)} aoMarcar={() => setVisita('marcada')} />}
 
     {janela?.tipo === 'novo' && <FormularioDoCuidado cuidado={null} comecarPor={janela.item} ajustes={ajustes} aoFechar={voltar} aoSalvar={id => { voltar(); mostrar(id); }} />}
     {daJanela && janela?.tipo === 'ficha' && <FichaDoCuidado cuidado={daJanela.cuidado} ferramenta={daJanela.ferramenta} lua={ajustes.lua} aoFechar={voltar} aoFazer={dia => {

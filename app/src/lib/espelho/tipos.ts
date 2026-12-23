@@ -19,6 +19,8 @@ export const SUBAREAS_DO_ESPELHO: readonly { id: string; nome: string }[] = [
   { id: SUBAREA_CABELO, nome: 'Cabelo' }, { id: SUBAREA_BARBA, nome: 'Barba e pelos' }, { id: SUBAREA_PELE, nome: 'Pele' }, { id: SUBAREA_UNHAS, nome: 'Unhas' },
   { id: SUBAREA_HIGIENE, nome: 'Higiene' }, { id: SUBAREA_MAQUIAGEM, nome: 'Maquiagem' }, { id: SUBAREA_ROUPAS, nome: 'Roupas e estilo' }, { id: SUBAREA_PERFUME, nome: 'Perfume' },
 ];
+/** Onde um problema de saúde (acne, queda, micose) é da Enfermaria: o Espelho só aponta para lá (ADR-024). */
+export const SUBAREAS_DA_ENFERMARIA: readonly string[] = [SUBAREA_CABELO, SUBAREA_BARBA, SUBAREA_PELE, SUBAREA_UNHAS];
 export const nomeDaSubarea = (id: string) => SUBAREAS_DO_ESPELHO.find(item => item.id === id)?.nome ?? 'Cuidado pessoal';
 
 /** Os interruptores da primeira abertura. Nada mais é perguntado, e o gênero nunca. */
@@ -59,6 +61,8 @@ export type PeriodoDaRotina = 'manha' | 'noite';
 /** Uma rotina: um ciclo com passos (`childHabits`), criado pelo Espelho; os passos se ajustam também nos Ciclos. */
 export interface Rotina {
   id: string; kind: 'rotina'; titulo: string; subarea: string; /** O modelo de que veio, se veio de um. */ modelo?: string; agenda: AgendaDaRotina; periodo?: PeriodoDaRotina;
+  /** Passo (id do passo nos Ciclos) → item da Botica. O passo ligado não pontua aqui: quem paga é a dose, na Botica. */
+  remedios?: Record<string, string>;
   arquivado?: boolean; cadastro: string;
 }
 export type FuncaoDoProfissional = 'barbeiro' | 'cabeleireiro' | 'manicure' | 'esteticista' | 'depiladora' | 'maquiador' | 'outro';
