@@ -10,7 +10,11 @@ export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido
   /** A névoa do vidro, quando ela não acompanha a fração (nas Rotinas, as contas contam os passos feitos). */ nevoa?: number;
   /** Para a Prateleira: os frascos, qual está na frente e onde o dedo levou a prateleira (em frascos, com casas decimais). */ prateleira?: { frascos: readonly FrascoEmCena[]; onde: { readonly current: number } };
   /** Para o Guarda-roupa: as peças no varão, ou os looks montados, e onde o dedo levou a fila. */ guarda?: { pecas?: readonly RoupaEmCena[]; looks?: readonly LookEmCena[]; onde: { readonly current: number } };
-  /** Para a ilha da Arcádia. */ ilha?: IlhaEmCena }
+  /** Para a ilha da Arcádia. */ ilha?: IlhaEmCena; /** Para a banca das Listas. */ feira?: FeiraEmCena; /** Para o pote de estrelas dos Desejos. */ pote?: PoteEmCena }
+/** Os itens de uma lista na banca: cada um é uma peça no caixote do corredor dele ou, marcado, na cesta. A cena escreve em `lugares` onde está cada caixote, a cesta e a placa. */
+export interface FeiraEmCena { caixotes: readonly { id: string; itens: readonly { id: string; /** Um `Retrato`. */ retrato: string; naCesta: boolean }[] }[]; /** O que está escrito na lousa: o alto e o dia. */ placa: readonly [string, string]; hora: number; /** De perto, só a cesta: para o modo de compras. */ perto?: boolean; /** O caixote tocado; mudou o número, as peças dele pulam. */ salto?: { id: string; n: number }; lugares: { readonly current: Record<string, { x: number; y: number }> } }
+/** Os desejos abertos, cada um uma estrela no vidro. `querer` vai de 0 (um dia) a 2 (muito). */
+export interface PoteEmCena { estrelas: readonly { id: string; querer: number }[]; escolhida?: string; lugares: { readonly current: Record<string, { x: number; y: number }> } }
 /** A semana e o canto escolhido; a cena escreve em `lugares` onde cada canto está no palco, para o toque. */
 export interface IlhaEmCena { dias: readonly boolean[]; /** De 0 (segunda) a 6. */ hoje: number; /** Um `LugarDaIlha`. */ escolhido?: string; hora: number; lugares: { readonly current: Record<string, { x: number; y: number; frente: number }> } }
 /** Uma peça no guarda-roupa vivo. `tipo` é um `TipoDeRoupa`. */

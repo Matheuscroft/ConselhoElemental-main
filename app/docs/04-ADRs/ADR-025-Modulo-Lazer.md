@@ -267,6 +267,14 @@ commit;
 - **Cronômetro** (`lib/arcadia/cronometro.ts`): "Começar agora" ao lado de "Feito", para qualquer subárea ou item da fila. Um por vez, guardado só no aparelho e por conta, com pausa. "Parar" abre o registro com a duração preenchida, e nada é registrado sem a pessoa confirmar. A sessão que passa da meia-noite fica no dia em que começou.
 - **Pontos:** nada mudou. Teto, cronômetro e recados não pagam nem tiram.
 
+## Como a fase 3 ficou (23/12/2026)
+
+- **"O que anda junto"**, no Início, depois da semana (`lib/arcadia/cruzamentos.ts`): humor e energia da Maré no mesmo dia e o sono do Repouso na noite seguinte, nos dias com lazer e nos dias sem registro de lazer. Rolê do Laços conta como dia de lazer. "Humor por tipo de lazer" compara cada tipo com os dias sem nenhum lazer.
+- **Quando aparece:** só para quem tem momentos na Arcádia e usa a Maré ou o Repouso, com pelo menos 3 dias de cada lado (a mesma regra e o mesmo cálculo da Maré).
+- **O que entra na conta:** os últimos 90 dias, a partir do primeiro momento registrado na Arcádia, porque antes dele "sem lazer" seria só falta de registro. Hoje fica fora: o dia não acabou. Menos de 10 minutos de sono é "sem diferença".
+- **Nunca causa:** a tela diz que é coincidência. Nada paga, tira ponto ou vira recado.
+- **Prana:** segue fora, à espera do item D.5 das pendências.
+
 ## Em aberto
 
 1. **Glifo da área e sigilo do módulo:** traços provisórios (a rede entre duas árvores; a flauta de Pã), à espera do desenho de Fábio.

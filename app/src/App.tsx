@@ -229,10 +229,12 @@ function App() {
         position="top-center"
         toastOptions={{
           style: {
-            background: '#1A1025',
-            border: '1px solid rgba(255,255,255,0.1)',
+            background: '#101c3a',
+            border: '1px solid rgb(214 176 94 / .4)',
+            borderRadius: 12,
             color: 'white',
           },
+          actionButtonStyle: { background: 'transparent', color: '#f0c674', fontWeight: 600, minHeight: 36 },
         }}
       />
     </BrowserRouter>

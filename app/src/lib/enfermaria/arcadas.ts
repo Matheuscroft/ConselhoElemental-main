@@ -5,7 +5,7 @@
  * curva da arcada. A direita da pessoa fica à esquerda da tela. Os pontos saem já no lugar, sem `transform`, para a luz cair do
  * mesmo lado em todos.
  */
-import { DENTES, type Arcada, type FormaDoDente } from './dentes';
+import { DENTES, filaDaArcada, type Arcada, type FormaDoDente } from './dentes';
 
 type Ponto = readonly [number, number];
 export interface DenteDesenhado {
@@ -127,6 +127,14 @@ function gengiva(arcada: Arcada): string {
 
 export const DENTES_DESENHADOS: readonly DenteDesenhado[] = [...desenharArcada('superior'), ...desenharArcada('inferior')];
 export const GENGIVAS: Record<Arcada, string> = { superior: gengiva('superior'), inferior: gengiva('inferior') };
+
+/** Por onde passa um aparelho: pela face da frente, por dentro ou pelo meio dos dentes; de canino a canino ou na arcada toda. */
+function traco(arcada: Arcada, onde: number, soDaFrente: boolean): string {
+  const fila = filaDaArcada(arcada).map(numero => DENTES_DESENHADOS.find(d => d.numero === numero)!);
+  return suave(fila.slice(soDaFrente ? 5 : 1, soDaFrente ? 11 : 15).map((d): Ponto => [n(d.x + d.fora[0] * d.meiaProfundidade * onde), n(d.y + d.fora[1] * d.meiaProfundidade * onde)]), false);
+}
+const nasDuas = (onde: number, soDaFrente = false): Record<Arcada, string> => ({ superior: traco('superior', onde, soDaFrente), inferior: traco('inferior', onde, soDaFrente) });
+export const TRACOS = { frente: nasDuas(.62), frenteCurta: nasDuas(.7, true), dentro: nasDuas(-.72, true), meio: nasDuas(0) };
 
 /** O dente mais perto do toque. Longe de todos, nenhum. */
 export function denteEm(x: number, y: number): number | null {

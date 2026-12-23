@@ -59,4 +59,4 @@
 :is(.gr-varal button, .gr-cores > button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 @media (hover: hover) { .gr-varal button:hover b { color: rgb(var(--el-gold)); } }
 /* O fim da janela respira quando não há rodapé. */
-.espelho.ev-ficha > :last-child, .espelho.ds-folha .liceu-form > .ev-escolha:last-child { margin-block-end: 14px; }
+.espelho.ev-ficha > :last-child, .espelho.ev-ficha > .ev-oferta:has(+ [data-slot='dialog-close']), .espelho.ds-folha .liceu-form > .ev-escolha:last-child { margin-block-end: 14px; }

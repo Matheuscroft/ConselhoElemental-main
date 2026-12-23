@@ -12,7 +12,7 @@ import { completionDay } from '../cycles/completion-day';
 import { dailyDateKey } from '../cycles/daily-tracking';
 import { cicloDoAtendimento, PRIORIDADE, situacaoDe, tituloDoAtendimento, type EstadoDaEnfermaria } from './regras';
 import {
-  atendimentosDe, dentesDe, problemasDe,
+  atendimentosDe, dentesDe, planoAberto, planosDe, problemasDe,
   type Atendimento, type Dente, type FeitoNoDente, type ItemDaEnfermaria, type MotivoDaFalta, type NoLugarDoDente, type PresencaDoDente, type Problema, type SituacaoDoProblema, type TrabalhoNoDente,
 } from './tipos';
 
@@ -123,16 +123,18 @@ export interface MarcasDoDente {
   feitos: TrabalhoNoDente[];
   situacao?: SituacaoDoProblema;
   problemas: number;
+  /** Quantos planos em aberto. */
+  planos: number;
 }
 export const problemasDoDente = (problemas: readonly Problema[], numero: number) => problemas.filter(p => p.dentes?.includes(numero));
 
 export function marcasDosDentes(itens: readonly ItemDaEnfermaria[]): Map<number, MarcasDoDente> {
-  const registros = new Map(dentesDe(itens).map(d => [d.dente, d])), abertos = problemasDe(itens).filter(p => p.situacao !== 'resolvido' && p.dentes?.length);
+  const registros = new Map(dentesDe(itens).map(d => [d.dente, d])), abertos = problemasDe(itens).filter(p => p.situacao !== 'resolvido' && p.dentes?.length), planos = planosDe(itens).filter(planoAberto);
   return new Map(DENTES.map(({ numero }) => {
     const registro = registros.get(numero), aqui = problemasDoDente(abertos, numero);
     return [numero, {
       presenca: registro?.presenca, noLugar: registro?.noLugar, feitos: registro?.presenca === 'ausente' ? [] : TRABALHOS.filter(t => registro?.feitos?.some(f => f.tipo === t.id)).map(t => t.id),
-      situacao: PRIORIDADE.find(s => aqui.some(p => p.situacao === s)), problemas: aqui.length,
+      situacao: PRIORIDADE.find(s => aqui.some(p => p.situacao === s)), problemas: aqui.length, planos: planos.filter(p => p.dentes?.includes(numero)).length,
     }];
   }));
 }
@@ -144,13 +146,14 @@ export function descricaoDoDente(marcas: MarcasDoDente): string {
     marcas.presenca === 'ausente' ? marcas.noLugar ? NO_LUGAR.find(n => n.id === marcas.noLugar)!.nome : 'Não tenho' : PRESENCAS.find(p => p.id === marcas.presenca)?.nome,
     ...marcas.feitos.map(nomeDoTrabalho),
     marcas.situacao && (marcas.problemas > 1 ? `${marcas.problemas} problemas, ${MINUSCULA[marcas.situacao]}` : `Problema ${MINUSCULA[marcas.situacao]}`),
+    marcas.planos > 0 && (marcas.planos > 1 ? `${marcas.planos} planos em aberto` : 'Plano em aberto'),
   ].filter(Boolean) as string[];
   return partes.length ? partes.map((p, i) => i ? p.charAt(0).toLowerCase() + p.slice(1) : p).join(', ') : 'Nada anotado';
 }
 
 // ---------- A história de um dente e as idas ao dentista ----------
 
-export interface PontoDoDente { dia: string; texto: string; abre?: { tipo: 'atendimento' | 'problema'; id: string } }
+export interface PontoDoDente { dia: string; texto: string; abre?: { tipo: 'atendimento' | 'problema' | 'plano'; id: string } }
 
 /** Do mais novo para o mais antigo; o que não tem data vai para o fim. */
 export function linhaDoDente(estado: EstadoDaEnfermaria, numero: number): PontoDoDente[] {

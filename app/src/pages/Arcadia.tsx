@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
+import { AndaJunto } from '@/components/arcadia/AndaJunto';
 import { EmAndamento } from '@/components/arcadia/EmAndamento';
 import { FichaDoItem, Fila, FormDaFila } from '@/components/arcadia/Fila';
 import { FormDoLimite, Limites, aoTirarLimite } from '@/components/arcadia/Limites';
@@ -54,6 +55,7 @@ function Inicio({ abrir, cronometro, comecar }: { abrir: Abrir; cronometro: Cron
       <p className="arcadia-nota arcadia-centro">Foi com alguém? <Link to="/lacos">Registre no Laços</Link>.</p>
     </section>}
     <SemanaDeLazer />
+    <AndaJunto />
     <Limites abrir={abrir} />
     <CicloSemanal />
   </>;

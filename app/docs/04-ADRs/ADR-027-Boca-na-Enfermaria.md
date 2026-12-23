@@ -1,7 +1,7 @@
 ---
 title: "ADR-027: Boca na Enfermaria (mapa dos dentes)"
 date: "2026-12-20"
-status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL"
+status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL. Fase 2 (aparelho e planos) publicada em 23/12/2026, também sem SQL"
 ---
 
 # ADR-027: Boca na Enfermaria (mapa dos dentes)
@@ -90,7 +90,9 @@ Implante, coroa, canal, extração, faceta, clareamento, ou um nome livre. Cada 
 | Feito | Passa a "o que já foi feito" quando a pessoa confirma |
 | Desisti | Sai do mapa e fica no histórico |
 
-**O estado só muda quando a pessoa muda.** Concluir uma etapa não troca o dente sozinho: o app pergunta, por exemplo, "O dente 36 agora tem implante?".
+Um plano pode valer para vários dentes (os quatro sisos numa ida só) ou para a boca toda (clareamento). Com o plano em aberto, o mapa mostra uma bandeirinha do lado de dentro do dente.
+
+**O estado só muda quando a pessoa muda.** Concluir uma etapa não troca o dente sozinho: o app pergunta, por exemplo, "O dente 36 agora tem implante?". Dá para encerrar o plano sem anotar nada no dente, desistir e retomar.
 
 ### Problemas no dente
 
@@ -110,17 +112,20 @@ Aparelho é um estado da boca, e não um problema, assim como a prótese é um e
 
 - **Tipos:** fixo, alinhador transparente, móvel, contenção e placa noturna (para bruxismo).
 - **Campos:** arcada (de cima, de baixo ou as duas), desde, previsão de término opcional e até quando, ao terminar. Os aparelhos que terminaram ficam no histórico, para a linha do tempo mostrar "aparelho de 2024 a 2026, contenção desde então".
-- **No mapa:** uma linha discreta sobre a arcada com aparelho.
+- **"Pretendo pôr":** quem ainda não usa marca o aparelho como pensado ou indicado. Ele não aparece no mapa até estar em uso.
+- **No mapa:** um traço discreto sobre a arcada, com forma própria para cada tipo: fio com bráquetes, fio por dentro, arco da frente ou faixa translúcida.
 - **O que se repete vira ciclo**, ligado ao aparelho como os ciclos de tratamento ligados a um problema:
   - manutenção mensal (atendimento que se repete);
   - troca do alinhador a cada 14 dias;
   - elástico todo dia;
   - contenção ou placa toda noite.
+- **Os lembretes do aparelho só são oferecidos a quem usa um,** e param quando o último daquele tipo termina ou é apagado. O histórico e os pontos ficam. A manutenção que se repete não para sozinha: é um atendimento, e a pessoa encerra por lá.
+- **A troca do alinhador** conta da última troca, como a da escova. O intervalo é da pessoa (de 2 a 90 dias; sugestão: 14).
 - **Fotos do sorriso:** foto opcional no início e durante o tratamento, no espaço `saude`, para comparar antes e depois.
 
 ### Implante e outros tratamentos em etapas
 
-Um plano no dente pode ter **etapas**, e cada etapa é um atendimento ligado ao dente. Para o implante, o app oferece um roteiro para a pessoa aceitar, tirar ou mudar:
+Um plano no dente pode ter **etapas**. A etapa se marca à mão ou ganha uma ida ao dentista pelo botão "Marcar": quando a ida acontece, a etapa conta como feita, e desfazer o "Fui" a devolve. Quem paga, quando paga, é a ida. Para o implante, o app oferece um roteiro para a pessoa aceitar, tirar ou mudar:
 
 1. Avaliação e tomografia
 2. Extração, se houver
@@ -143,7 +148,8 @@ No alto da tela da boca. Nada vem ligado: a pessoa escolhe o que quer e quantas 
 | Limpar a língua, enxaguante | Ciclos diários, opcionais |
 | Trocar a escova | Uma manutenção a cada 90 dias da última vez (a pessoa muda o intervalo e a última troca), guardada com as do Espelho e mostrada só aqui |
 | Voltar ao dentista | Um atendimento "a marcar" com prazo de 6 meses, que aparece 14 dias antes |
-| Contenção, placa, elástico | Só com aparelho marcado (fase 2) |
+| Elástico, contenção, placa | Ciclos diários, só para quem marcou o aparelho em uso (fase 2) |
+| Trocar o alinhador | Ciclo a cada 14 dias da última troca (de 2 a 90), só com alinhador em uso (fase 2) |
 
 - São ciclos com `sourceModule: 'modulo_enfermaria'`, `sourceRefId: 'boca:<hábito>'` e área Saúde Física › Saúde bucal. Continuam da pessoa se a Enfermaria for apagada.
 - **Marcar nos dois lugares (Matheus, 22/12/2026):** cada escovação se marca na boca ou no cartão do ciclo. Ao chegar à meta do dia, o ciclo conclui sozinho; abaixo dela, a conclusão se desfaz. A caixinha do ciclo marca de uma vez o que falta para a meta, como na Hidratação.
@@ -204,16 +210,17 @@ Tudo cabe nas tabelas e nos `kind` que a Enfermaria já tem ([ADR-005](ADR-005-S
 
 | Registro | Tabela e `kind` | Id | Campos novos em `data` |
 |---|---|---|---|
-| Dente | `health_items`, `parte` | `dente:<número>` (`dente:36`), igual em todos os aparelhos | `parte: 'boca-dentes'`, `dente`, presença, motivo, o que está no lugar, desde, o que já foi feito (com o atendimento de origem), planos com situação e etapas, nota |
-| Boca | `health_items`, `parte` | `boca`, e não `parte:boca-dentes` (ver abaixo) | `parte: 'boca-dentes'`, aparelhos (tipo, arcada, desde, previsão, até), ciclos ligados |
+| Dente | `health_items`, `parte` | `dente:<número>` (`dente:36`), igual em todos os aparelhos | `parte: 'boca-dentes'`, `dente`, presença, motivo, o que está no lugar, desde, o que já foi feito (com o atendimento de origem), nota |
+| Plano | `health_items`, `parte` | `plano:<uuid>` | `parte: 'boca-dentes'`, `plano` (tipo), nome, dentes, situação, etapas (nome, feita, previsão, atendimento ligado), nota, criado em, fechado em |
+| Aparelho | `health_items`, `parte` | `aparelho:<uuid>` | `parte: 'boca-dentes'`, `aparelho` (tipo), arcada, pretende, desde, previsão, até, nota |
 | Problema | `health_items`, `problema` | o de sempre | `dentes?: number[]` |
 | Atendimento | `health_records`, `atendimento` | o de sempre | `dentes?: number[]`, `soRegistro?: true` (ida de Odontologia que já tinha passado) |
 
 - **O catálogo dos 32 dentes é código do app,** sem tabela, com número, nome, arcada, quadrante e tipo (incisivo, canino, pré-molar, molar).
 - **Calculados, não guardados:** a aparência do mapa, a linha do tempo do dente e a seção "Boca" do resumo.
-- **Planos dentro do registro do dente:** se duas pessoas mexerem no mesmo dente em dois aparelhos ao mesmo tempo, vale a última gravação. Planos mudam pouco, então isso é aceitável. As notas do dente continuam como registros `nota`, que se somam.
-- **Por que a boca não usa `parte:boca-dentes`:** o formulário de "Corpo de cada um" (`prepararParteDoCorpo`) monta o registro da parte do zero, só com falta, órgãos e nota, e o apaga quando os três estão vazios. Uma versão antiga que salvasse a parte "Boca e dentes" apagaria os aparelhos. Com ids próprios (`boca` e `dente:<número>`), esse formulário nunca encontra os registros da boca.
-- **Versões antigas do app** recebem registros `parte` com `dente` e `aparelhos`:
+- **Cada plano e cada aparelho é um registro próprio** (mudou na construção da fase 2; o desenho anterior guardava os planos dentro do dente e os aparelhos num registro `boca`). Assim um plano vale para vários dentes ou para a boca toda, mexer num dente não toca nos planos dele, e dois aparelhos da pessoa editando coisas diferentes não se sobrescrevem.
+- **Por que a boca não usa `parte:boca-dentes`:** o formulário de "Corpo de cada um" (`prepararParteDoCorpo`) monta o registro da parte do zero, só com falta, órgãos e nota, e o apaga quando os três estão vazios. Uma versão antiga que salvasse a parte "Boca e dentes" apagaria os aparelhos. Com ids próprios (`dente:<número>`, `plano:` e `aparelho:`), esse formulário nunca encontra os registros da boca.
+- **Versões antigas do app** recebem registros `parte` com `dente`, `plano` ou `aparelho`:
   - "Seu corpo" (`resumoDoCorpo`) e `ausencias()` já os ignoram, porque a boca não é membro e não tem órgão retirado (conferido no código em 20/12/2026);
   - editar um problema numa versão antiga apaga os campos que o formulário não mostra, e apagaria `dentes`. O mesmo defeito já apagava os remédios e ciclos ligados ao problema, e o resultado e os arquivos de um exame. Corrigido na loja em 22/12/2026: o que o formulário não manda fica como estava. A correção deve ser publicada antes do mapa.
 
@@ -225,7 +232,7 @@ Tudo cabe nas tabelas e nos `kind` que a Enfermaria já tem ([ADR-005](ADR-005-S
    - Folha do dente com a linha do tempo, e a seção "Boca" no resumo.
    - Rotina da boca, marcada aqui ou nos Ciclos.
    - Testes em `tests/enfermaria/boca.test.mjs`.
-2. **Aparelho e planos:** aparelhos da boca com os ciclos ligados, planos por dente com situação ("pretendo pôr aparelho", implante), roteiro do implante e de outros tratamentos em etapas.
+2. **Aparelho e planos:** aparelhos da boca com os ciclos ligados, planos por dente com situação ("pretendo pôr aparelho", implante), roteiro do implante e de outros tratamentos em etapas. Testes em `tests/enfermaria/boca-planos.test.mjs`.
 3. **Fotos do sorriso,** com comparação.
 
 ## Decisões de Matheus (22/12/2026)
