@@ -1,7 +1,7 @@
 ---
 title: "ADR-027: Boca na Enfermaria (mapa dos dentes)"
 date: "2026-12-20"
-status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL. Fase 2 (aparelho e planos) publicada em 23/12/2026, também sem SQL"
+status: "Aceito — desenho e pontos aprovados por Matheus em 22/12/2026. Fase 1 (dentes e rotina da boca) publicada em 22/12/2026, sem SQL. Fase 2 (aparelho e planos) publicada em 23/12/2026, também sem SQL. Fase 3 (fotos do sorriso) publicada em 23/12/2026, sem SQL"
 ---
 
 # ADR-027: Boca na Enfermaria (mapa dos dentes)
@@ -121,7 +121,18 @@ Aparelho é um estado da boca, e não um problema, assim como a prótese é um e
   - contenção ou placa toda noite.
 - **Os lembretes do aparelho só são oferecidos a quem usa um,** e param quando o último daquele tipo termina ou é apagado. O histórico e os pontos ficam. A manutenção que se repete não para sozinha: é um atendimento, e a pessoa encerra por lá.
 - **A troca do alinhador** conta da última troca, como a da escova. O intervalo é da pessoa (de 2 a 90 dias; sugestão: 14).
-- **Fotos do sorriso:** foto opcional no início e durante o tratamento, no espaço `saude`, para comparar antes e depois.
+
+### Fotos do sorriso
+
+Fotos opcionais antes, durante e depois do aparelho ou de um tratamento, para a pessoa comparar.
+
+- **Quatro ângulos:** sorriso, dentes juntos, lado direito e lado esquerdo. Cada um só se compara com ele mesmo.
+- **Tirar ou escolher:** a câmera é a mesma do Espelho ([ADR-024](ADR-024-Modulo-Espelho.md)), com uma moldura deitada, do tamanho da boca. Dá para escolher uma foto antiga do aparelho e dizer o dia dela.
+- **Encaixar:** depois da foto, a pessoa aproxima e arrasta até a boca caber na moldura, com a foto anterior por cima, bem clara. Só o pedaço encaixado é guardado, e não o rosto inteiro.
+- **Comparar:** uma cortina entre dois dias, a escolha de qual foto é o antes e qual é o depois, e o tempo passando de uma à outra.
+- **Só por toque:** a tela da Boca diz quantas fotos há e de quando é a mais nova, sem mostrar nenhuma. Quem abre a Boca para marcar a escovação pode ter alguém ao lado.
+- **Sem análise:** o app não dá nota, não escreve legenda sobre os dentes e não manda a foto para IA. As fotos não entram no resumo para o médico, no Santuário nem em recados.
+- **Precisa de conta e internet,** porque a foto fica no servidor. Apagar tira o arquivo do servidor, e "Apagar tudo da Enfermaria" leva todas.
 
 ### Implante e outros tratamentos em etapas
 
@@ -213,14 +224,15 @@ Tudo cabe nas tabelas e nos `kind` que a Enfermaria já tem ([ADR-005](ADR-005-S
 | Dente | `health_items`, `parte` | `dente:<número>` (`dente:36`), igual em todos os aparelhos | `parte: 'boca-dentes'`, `dente`, presença, motivo, o que está no lugar, desde, o que já foi feito (com o atendimento de origem), nota |
 | Plano | `health_items`, `parte` | `plano:<uuid>` | `parte: 'boca-dentes'`, `plano` (tipo), nome, dentes, situação, etapas (nome, feita, previsão, atendimento ligado), nota, criado em, fechado em |
 | Aparelho | `health_items`, `parte` | `aparelho:<uuid>` | `parte: 'boca-dentes'`, `aparelho` (tipo), arcada, pretende, desde, previsão, até, nota |
+| Foto do sorriso | `health_items`, `parte` | `sorriso:<uuid>` | `parte: 'boca-dentes'`, `sorriso` (ângulo), dia, arquivo (caminho no espaço `saude`), criada em |
 | Problema | `health_items`, `problema` | o de sempre | `dentes?: number[]` |
 | Atendimento | `health_records`, `atendimento` | o de sempre | `dentes?: number[]`, `soRegistro?: true` (ida de Odontologia que já tinha passado) |
 
 - **O catálogo dos 32 dentes é código do app,** sem tabela, com número, nome, arcada, quadrante e tipo (incisivo, canino, pré-molar, molar).
 - **Calculados, não guardados:** a aparência do mapa, a linha do tempo do dente e a seção "Boca" do resumo.
 - **Cada plano e cada aparelho é um registro próprio** (mudou na construção da fase 2; o desenho anterior guardava os planos dentro do dente e os aparelhos num registro `boca`). Assim um plano vale para vários dentes ou para a boca toda, mexer num dente não toca nos planos dele, e dois aparelhos da pessoa editando coisas diferentes não se sobrescrevem.
-- **Por que a boca não usa `parte:boca-dentes`:** o formulário de "Corpo de cada um" (`prepararParteDoCorpo`) monta o registro da parte do zero, só com falta, órgãos e nota, e o apaga quando os três estão vazios. Uma versão antiga que salvasse a parte "Boca e dentes" apagaria os aparelhos. Com ids próprios (`dente:<número>`, `plano:` e `aparelho:`), esse formulário nunca encontra os registros da boca.
-- **Versões antigas do app** recebem registros `parte` com `dente`, `plano` ou `aparelho`:
+- **Por que a boca não usa `parte:boca-dentes`:** o formulário de "Corpo de cada um" (`prepararParteDoCorpo`) monta o registro da parte do zero, só com falta, órgãos e nota, e o apaga quando os três estão vazios. Uma versão antiga que salvasse a parte "Boca e dentes" apagaria os aparelhos. Com ids próprios (`dente:<número>`, `plano:`, `aparelho:` e `sorriso:`), esse formulário nunca encontra os registros da boca.
+- **Versões antigas do app** recebem registros `parte` com `dente`, `plano`, `aparelho` ou `sorriso`:
   - "Seu corpo" (`resumoDoCorpo`) e `ausencias()` já os ignoram, porque a boca não é membro e não tem órgão retirado (conferido no código em 20/12/2026);
   - editar um problema numa versão antiga apaga os campos que o formulário não mostra, e apagaria `dentes`. O mesmo defeito já apagava os remédios e ciclos ligados ao problema, e o resultado e os arquivos de um exame. Corrigido na loja em 22/12/2026: o que o formulário não manda fica como estava. A correção deve ser publicada antes do mapa.
 
@@ -233,7 +245,7 @@ Tudo cabe nas tabelas e nos `kind` que a Enfermaria já tem ([ADR-005](ADR-005-S
    - Rotina da boca, marcada aqui ou nos Ciclos.
    - Testes em `tests/enfermaria/boca.test.mjs`.
 2. **Aparelho e planos:** aparelhos da boca com os ciclos ligados, planos por dente com situação ("pretendo pôr aparelho", implante), roteiro do implante e de outros tratamentos em etapas. Testes em `tests/enfermaria/boca-planos.test.mjs`.
-3. **Fotos do sorriso,** com comparação.
+3. **Fotos do sorriso,** com comparação. Testes em `tests/enfermaria/boca-sorriso.test.mjs`.
 
 ## Decisões de Matheus (22/12/2026)
 

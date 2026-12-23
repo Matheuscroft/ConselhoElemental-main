@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { chaveDoLocal, nomeDoLocal } from '@/lib/enfermaria/corpo';
 import { nomeDoDente } from '@/lib/enfermaria/dentes';
@@ -15,6 +15,9 @@ import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema,
 import '@/pages/enfermaria.css';
 import '@/pages/boca.css';
 
+/** A câmera e as fotos só carregam quando alguém as abre. */
+const JanelaDoSorriso = lazy(() => import('./Sorriso'));
+
 function titulo(pedido: PedidoDeJanela): string {
   switch (pedido.tipo) {
     case 'parte': return nomeDoLocal(pedido.local);
@@ -22,6 +25,7 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'dente': case 'dente-editar': return nomeDoDente(pedido.numero);
     case 'rotina-da-boca': return 'Sua rotina da boca';
     case 'aparelho': return pedido.id ? 'Seu aparelho' : 'Anotar aparelho';
+    case 'sorriso': return 'Fotos do sorriso';
     case 'plano': { const plano = planosDe(useAppStore.getState().saudeItens).find(p => p.id === pedido.id); return plano ? nomeDoPlano(plano) : 'Plano'; }
     case 'plano-editar': return pedido.id ? 'Mudar o plano' : 'Novo plano';
     case 'plano-fim': return 'Terminou?';
@@ -47,6 +51,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'dente-editar': return <FormDoDente numero={pedido.numero} aoSalvar={fechar} />;
     case 'rotina-da-boca': return <FormDaRotina aoSalvar={fechar} />;
     case 'aparelho': return <FormDoAparelho id={pedido.id} aoSalvar={fechar} />;
+    case 'sorriso': return <Suspense fallback={<p className="enf-nota">Abrindo as fotos…</p>}><JanelaDoSorriso /></Suspense>;
     case 'plano': return <FolhaDoPlano id={pedido.id} />;
     case 'plano-editar': return <FormDoPlano id={pedido.id} dentes={pedido.dentes} />;
     case 'plano-fim': return <JanelaDoFim id={pedido.id} aoSair={fechar} />;
