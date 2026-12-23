@@ -1,11 +1,12 @@
 /**
  * "A cada N dias, da última vez" dos módulos na linha "Desta semana" (ADR-009 §8): os cuidados e as listas de limpeza da Morada
- * (ADR-026), as manutenções do Espelho (ADR-024), as plantas do Jardim (ADR-029) e, na Boca (ADR-027), a troca do alinhador. Esses ciclos nunca são
+ * (ADR-026), as manutenções do Espelho (ADR-024), as plantas do Jardim (ADR-029), os cuidados dos bichos do Bestiário (ADR-030) e, na Boca (ADR-027), a troca do alinhador. Esses ciclos nunca são
  * "do dia"; sem a linha, não aparecem. Os outros módulos ficam de fora (a Botica tem contagem própria), e a troca da escova também: é
  * um aviso da Boca, não algo a cumprir na semana (Matheus, 23/12/2026).
  *
  * O toque passa pela ação do módulo, sem regra de pontos aqui. O que só o módulo conclui (a faxina, o "Fui", regar) apenas leva até lá.
  */
+import { MODULO_DO_BESTIARIO, idDoCicloDoBicho } from '@/lib/bestiario/tipos';
 import { MODULO_DA_ENFERMARIA } from '@/lib/enfermaria/regras';
 import { REF_DO_ALINHADOR } from '@/lib/enfermaria/rotina-da-boca';
 import { moraNaBoca } from '@/lib/espelho/catalogo';
@@ -17,7 +18,7 @@ import type { AppState } from '@/stores/app/types';
 import type { Habit } from '@/types';
 
 export interface CuidadoDoModulo {
-  tipo: 'cuidado' | 'lista' | 'manutencao' | 'alinhador' | 'jardim';
+  tipo: 'cuidado' | 'lista' | 'manutencao' | 'alinhador' | 'jardim' | 'bicho';
   /** O nome que abre a linha ("Morada · a cada 90 dias…"). */
   nome: string;
   rota: string;
@@ -41,11 +42,12 @@ export function cuidadoDoModulo(habit: Habit, espelhoItens: readonly ItemDoEspel
   }
   // Regar é dizer qual planta: a linha leva ao Jardim, que é quem conclui e quem desfaz.
   if (habit.sourceModule === MODULO_DO_JARDIM) return { tipo: 'jardim', nome: 'Jardim', rota: '/jardim', soAbre: 'Abrir o Jardim' };
+  if (habit.sourceModule === MODULO_DO_BESTIARIO) return habit.id === idDoCicloDoBicho(ref) ? { tipo: 'bicho', nome: 'Bestiário', rota: '/bestiario' } : null;
   if (habit.sourceModule === MODULO_DA_ENFERMARIA && ref === REF_DO_ALINHADOR) return { tipo: 'alinhador', nome: 'Boca', rota: '/enfermaria/boca' };
   return null;
 }
 
-type Acoes = Pick<AppState, 'moradaItens' | 'moradaRegistros' | 'fazerCuidado' | 'desfazerCuidado' | 'fazerManutencao' | 'desfazerManutencao' | 'trocarAlinhador' | 'uncompleteHabit'>;
+type Acoes = Pick<AppState, 'moradaItens' | 'moradaRegistros' | 'fazerCuidado' | 'desfazerCuidado' | 'fazerManutencao' | 'desfazerManutencao' | 'trocarAlinhador' | 'fazerCuidadoDoBicho' | 'desfazerCuidadoDoBicho' | 'uncompleteHabit'>;
 /** Para onde ir. Com `aviso`, a tela só oferece o caminho; sem ele, vai direto. */
 export interface IdaAoModulo { rota: string; aviso?: string }
 
@@ -60,6 +62,10 @@ export function alternarCuidadoDoModulo(linha: { habit: Habit; modulo?: CuidadoD
   const desfazer = feitoEm && (feitoEm === today || linha.feito) ? feitoEm : null;
   if (modulo.tipo === 'manutencao') {
     if (desfazer) acoes.desfazerManutencao(ref, desfazer); else acoes.fazerManutencao(ref, today);
+    return null;
+  }
+  if (modulo.tipo === 'bicho') {
+    if (desfazer) acoes.desfazerCuidadoDoBicho(ref, desfazer); else acoes.fazerCuidadoDoBicho(ref, today);
     return null;
   }
   if (modulo.tipo === 'alinhador') {

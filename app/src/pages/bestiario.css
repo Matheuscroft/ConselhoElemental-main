@@ -1,0 +1,25 @@
+/* Bestiário (ADR-030): só o que o guia (liceu.css, elemental-blocos.css) não traz. Acento: água. Cores e medidas vêm dos tokens. */
+.liceu.bestiario { --liceu: var(--element-agua, rgb(var(--el-gold))); }
+.liceu.bestiario:not(.bestiario-folha) { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.bestiario-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-width: 0; }
+.bestiario-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
+.bestiario-linha > div:first-child { display: grid; gap: 2px; flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.bestiario-linha[data-feita] strong { color: rgb(var(--el-muted)); }
+.bestiario-linha small:empty { display: none; }
+.bestiario-respostas { display: flex; flex-wrap: wrap; gap: 8px; }
+.bestiario-tarefa { display: grid; gap: 2px; min-width: 0; }
+.bestiario-tarefa + .bestiario-tarefa { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); }
+.bestiario-tarefa > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; }
+.bestiario-tarefa h3, .bestiario-historico h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.bestiario-quieto, .bestiario-pontos { text-align: center; }
+.bestiario-pontos strong { color: rgb(var(--el-gold)); }
+.bestiario-lembrar { margin: 0; padding-inline-start: 18px; list-style: disc; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.bestiario-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.bestiario-folha.ds-folha { inline-size: 100%; margin-inline: auto; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+/* O título alinha com os campos, com lugar para o fechar; a legenda do grupo é igual ao rótulo dos campos. */
+.bestiario-folha > div:first-child { padding: 0 36px 0 0; }
+.bestiario-folha .ds-campo > legend, .bestiario-folha .lacos-escolha > legend { margin-bottom: 6px; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.bestiario-folha .lacos-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: 8px; align-items: center; }
+.ds-fichas.bestiario-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.bestiario-dias > button { padding-inline: 0; justify-content: center; text-align: center; }
+.bestiario-ciclo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-width: 0; font-size: var(--ds-text-small); }

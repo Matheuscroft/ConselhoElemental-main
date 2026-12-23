@@ -90,3 +90,18 @@ test('os outros módulos continuam com a contagem deles', () => {
   s().addHabit({ title: 'Frasco da Botica', elementId: 'terra', sourceModule: 'modulo_botica', sourceRefId: 'x', recurrenceType: 'INTERVAL', recurrenceConfig: { everyDays: 30, anchor: dia(-3), fromLast: true } });
   assert.equal(linha('Frasco da Botica'), undefined, 'ADR-009: a Botica tem contagem própria');
 });
+
+test('Bestiário: o cuidado de cada bicho é uma linha, conclui pela ação do módulo e paga base 5 por bicho', () => {
+  const [nina, rex] = ['Nina', 'Rex'].map(apelido => s().addBicho({ apelido, especie: 'gato' }, []));
+  s().addCuidadoDoBicho([nina, rex], { titulo: 'Antipulgas', cadaDias: 30, ultimaVez: dia(-33) });
+  assert.match(linha('Antipulgas · Nina').meta, /^Bestiário · a cada 30 dias, da última vez · desde/);
+  const antes = s().user.xp_water;
+  assert.equal(tocar('Antipulgas · Nina'), null);
+  tocar('Antipulgas · Rex');
+  assert.equal(s().user.xp_water - antes, 10);
+  assert.equal(linha('Antipulgas · Nina').feito, true);
+  tocar('Antipulgas · Nina');
+  assert.equal(s().user.xp_water - antes, 5, 'tocar de novo desfaz só o dela');
+  s().guardarBicho(rex, true);
+  assert.equal(linha('Antipulgas · Rex')?.feito ?? true, true, 'bicho guardado não deixa nada pendente');
+});

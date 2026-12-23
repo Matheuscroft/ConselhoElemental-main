@@ -504,6 +504,36 @@ export interface AppState {
   removerTodasAsFotosDeProgresso: () => string[];
   apagarTudoDoEspelho: () => void;
   marcarVisitaUnica: (entrada: import('./espelho').EntradaDeVisita) => void;
+  // Bestiário (ADR-030).
+  bestiarioItens: import('@/lib/bestiario/tipos').ItemDoBestiario[];
+  bestiarioRegistros: import('@/lib/bestiario/tipos').RegistroDoBestiario[];
+  addBicho: (entrada: import('./bestiario').EntradaDeBicho, rotina?: readonly import('./bestiario').EntradaDeRotina[]) => string;
+  updateBicho: (id: string, entrada: import('./bestiario').EntradaDeBicho) => void;
+  guardarBicho: (id: string, guardado: boolean) => void;
+  aplicarGuardado: (id: string, guardado: boolean) => void;
+  conferirBichos: () => void;
+  removerBicho: (id: string) => void;
+  tirarDoBestiario: (id: string) => void;
+  addRotinaDoBicho: (bichoId: string, entrada: import('./bestiario').EntradaDeRotina) => import('@/lib/bestiario/tipos').ItemDaRotina;
+  updateRotinaDoBicho: (id: string, entrada: import('./bestiario').EntradaDeRotina) => void;
+  removerRotinaDoBicho: (id: string) => void;
+  marcarRotina: (id: string, quem?: import('@/lib/bestiario/tipos').QuemCuidou, dia?: string) => number;
+  marcarVarios: (ids: readonly string[], quem?: import('@/lib/bestiario/tipos').QuemCuidou, dia?: string) => number;
+  desmarcarRotina: (registroId: string) => void;
+  addCuidadoDoBicho: (bichosIds: readonly string[], entrada: import('./bestiario').EntradaDeCuidadoDoBicho) => import('@/lib/bestiario/tipos').CuidadoDoBicho[];
+  updateCuidadoDoBicho: (id: string, entrada: import('./bestiario').EntradaDeCuidadoDoBicho) => void;
+  removerCuidadoDoBicho: (id: string) => void;
+  fazerCuidadoDoBicho: (id: string, dia?: string) => number;
+  desfazerCuidadoDoBicho: (id: string, dia?: string) => void;
+  addVacina: (bichoId: string, entrada: import('./bestiario').EntradaDeVacina) => number;
+  updateVacina: (id: string, entrada: import('./bestiario').EntradaDeVacina) => void;
+  addConsulta: (bichoId: string, entrada: import('./bestiario').EntradaDeConsulta) => import('@/lib/bestiario/tipos').Consulta;
+  updateConsulta: (id: string, entrada: import('./bestiario').EntradaDeConsulta) => number;
+  registrarPeso: (bichoId: string, gramas: number, dia?: string) => import('@/lib/bestiario/tipos').Peso;
+  removerDaSaude: (id: string) => void;
+  acertarBestiario: () => void;
+  rotinaDosBichosPaga: (date: Date) => boolean;
+  apagarTudoDoBestiario: () => void;
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];
   jardimRegistros: import('@/lib/jardim/tipos').RegistroDoJardim[];

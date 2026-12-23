@@ -7,6 +7,7 @@ import type { ItemDoLacos, Momento } from '@/lib/lacos/tipos';
 import type { RegistroMare } from '@/lib/mare/registros';
 import type { MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import type { ItemDoAtelie, RegistroDoAtelie } from '@/lib/atelie/tipos';
+import type { ItemDoBestiario, RegistroDoBestiario } from '@/lib/bestiario/tipos';
 import type { ItemDoJardim, RegistroDoJardim } from '@/lib/jardim/tipos';
 import type { ItemDaMorada, RegistroDaMorada } from '@/lib/morada/tipos';
 import type { ItemDaArcadia, MomentoDeLazer } from '@/lib/arcadia/tipos';
@@ -51,6 +52,8 @@ export interface EstadoDosRecados {
   moradaRegistros?: readonly RegistroDaMorada[];
   jardimItens?: readonly ItemDoJardim[];
   jardimRegistros?: readonly RegistroDoJardim[];
+  bestiarioItens?: readonly ItemDoBestiario[];
+  bestiarioRegistros?: readonly RegistroDoBestiario[];
   arcadiaItens?: readonly ItemDaArcadia[];
   arcadiaRegistros?: readonly MomentoDeLazer[];
   espelhoItens?: readonly ItemDoEspelho[];
