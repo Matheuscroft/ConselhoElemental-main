@@ -60,12 +60,11 @@ test('Espelho, com profissional: só o "Fui" paga, então a linha leva ao Espelh
   assert.equal(conclusoes('Corte de cabelo').length, 0, 'nada foi concluído');
 });
 
-test('a troca da escova é do Espelho, mas mora na Boca', () => {
-  s().addManutencaoDoCatalogo('troca-da-escova', dia(-90));
+test('a troca da escova não entra na semana: é só um aviso na Boca, mesmo atrasada (Matheus, 23/12/2026)', () => {
+  s().addManutencaoDoCatalogo('troca-da-escova', dia(-120));
   const { titulo } = s().espelhoItens.find(item => item.tipo === 'troca-da-escova');
-  assert.match(linha(titulo).meta, /^Boca · a cada 90 dias, da última vez · vence hoje$/);
-  tocar(titulo);
-  assert.equal(conclusoes(titulo).length, 1);
+  assert.ok(s().habits.some(item => item.title === titulo), 'o ciclo continua, com o relógio da Boca');
+  assert.equal(linha(titulo), undefined);
 });
 
 test('Boca: a troca do alinhador aparece, conclui e desfaz pela linha', () => {

@@ -1,7 +1,8 @@
 /**
  * "A cada N dias, da última vez" dos módulos na linha "Desta semana" (ADR-009 §8): os cuidados e as listas de limpeza da Morada
- * (ADR-026), as manutenções do Espelho (ADR-024) e, na Boca (ADR-027), a troca do alinhador e a da escova. Esses ciclos nunca são
- * "do dia"; sem a linha, não aparecem. Os outros módulos ficam de fora (a Botica tem contagem própria).
+ * (ADR-026), as manutenções do Espelho (ADR-024) e, na Boca (ADR-027), a troca do alinhador. Esses ciclos nunca são
+ * "do dia"; sem a linha, não aparecem. Os outros módulos ficam de fora (a Botica tem contagem própria), e a troca da escova também: é
+ * um aviso da Boca, não algo a cumprir na semana (Matheus, 23/12/2026).
  *
  * O toque passa pela ação do módulo, sem regra de pontos aqui. O que só o módulo conclui (a faxina, o "Fui") apenas leva até lá.
  */
@@ -33,7 +34,7 @@ export function cuidadoDoModulo(habit: Habit, espelhoItens: readonly ItemDoEspel
   }
   if (habit.sourceModule === MODULO_DO_ESPELHO && habit.id === idDoCicloDaManutencao(ref)) {
     const manutencao = espelhoItens.find((item): item is Manutencao => item.kind === 'manutencao' && item.id === ref);
-    if (manutencao && moraNaBoca(manutencao)) return { tipo: 'manutencao', nome: 'Boca', rota: '/enfermaria/boca' };
+    if (manutencao && moraNaBoca(manutencao)) return null;
     // Com profissional, só o "Fui" paga (ADR-024): ele pergunta com quem foi, o preço e as fotos.
     return { tipo: 'manutencao', nome: 'Espelho', rota: '/espelho', ...(manutencao?.quem === 'profissional' ? { soAbre: 'Abrir o Espelho' } : {}) };
   }
