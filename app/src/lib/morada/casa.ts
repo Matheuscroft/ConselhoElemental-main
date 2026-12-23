@@ -25,7 +25,7 @@ export const COMODOS: readonly Comodo[] = [
   doModelo('area-de-servico', 'servico', [{ titulo: 'Esvaziar o cesto de roupa' }, { titulo: 'Limpar o filtro da máquina', cadaDias: 30 }, { titulo: 'Organizar os produtos', cadaDias: 60 }]),
   { id: 'escritorio', nome: 'Escritório', titulo: 'Faxina do escritório', esforco: 2, itens: ['Tirar o pó', 'Organizar a mesa', 'Varrer ou aspirar', 'Passar pano no chão'].map(titulo => ({ titulo })),
     extras: [{ titulo: 'Limpar o teclado e a tela', cadaDias: 15 }, { titulo: 'Organizar os papéis', cadaDias: 30 }, VIDROS] },
-  { id: 'varanda', nome: 'Varanda', titulo: 'Faxina da varanda', esforco: 2, itens: ['Varrer', 'Passar pano no chão', 'Limpar a mesa e as cadeiras', 'Cuidar das plantas'].map(titulo => ({ titulo })),
+  { id: 'varanda', nome: 'Varanda', titulo: 'Faxina da varanda', esforco: 2, itens: ['Varrer', 'Passar pano no chão', 'Limpar a mesa e as cadeiras'].map(titulo => ({ titulo })),
     extras: [VIDROS, { titulo: 'Lavar o piso', cadaDias: 30 }] },
   { id: 'outro', nome: 'Outro cômodo', titulo: '', esforco: 2, itens: ['Tirar o pó', 'Varrer', 'Passar pano no chão'].map(titulo => ({ titulo })), extras: [VIDROS, { titulo: 'Organizar os armários', cadaDias: 60 }] },
 ];

@@ -1,22 +1,23 @@
 /**
  * "A cada N dias, da última vez" dos módulos na linha "Desta semana" (ADR-009 §8): os cuidados e as listas de limpeza da Morada
- * (ADR-026), as manutenções do Espelho (ADR-024) e, na Boca (ADR-027), a troca do alinhador. Esses ciclos nunca são
+ * (ADR-026), as manutenções do Espelho (ADR-024), as plantas do Jardim (ADR-029) e, na Boca (ADR-027), a troca do alinhador. Esses ciclos nunca são
  * "do dia"; sem a linha, não aparecem. Os outros módulos ficam de fora (a Botica tem contagem própria), e a troca da escova também: é
  * um aviso da Boca, não algo a cumprir na semana (Matheus, 23/12/2026).
  *
- * O toque passa pela ação do módulo, sem regra de pontos aqui. O que só o módulo conclui (a faxina, o "Fui") apenas leva até lá.
+ * O toque passa pela ação do módulo, sem regra de pontos aqui. O que só o módulo conclui (a faxina, o "Fui", regar) apenas leva até lá.
  */
 import { MODULO_DA_ENFERMARIA } from '@/lib/enfermaria/regras';
 import { REF_DO_ALINHADOR } from '@/lib/enfermaria/rotina-da-boca';
 import { moraNaBoca } from '@/lib/espelho/catalogo';
 import { MODULO_DO_ESPELHO, idDoCicloDaManutencao, type ItemDoEspelho, type Manutencao } from '@/lib/espelho/tipos';
+import { MODULO_DO_JARDIM } from '@/lib/jardim/tipos';
 import { MODULO_DA_MORADA, idDoCicloDaLista, idDoCicloDoCuidado, type Cuidado, type RegistroDeCuidado } from '@/lib/morada/tipos';
 import { dateOf } from '@/lib/temporal/periodo';
 import type { AppState } from '@/stores/app/types';
 import type { Habit } from '@/types';
 
 export interface CuidadoDoModulo {
-  tipo: 'cuidado' | 'lista' | 'manutencao' | 'alinhador';
+  tipo: 'cuidado' | 'lista' | 'manutencao' | 'alinhador' | 'jardim';
   /** O nome que abre a linha ("Morada · a cada 90 dias…"). */
   nome: string;
   rota: string;
@@ -38,6 +39,8 @@ export function cuidadoDoModulo(habit: Habit, espelhoItens: readonly ItemDoEspel
     // Com profissional, só o "Fui" paga (ADR-024): ele pergunta com quem foi, o preço e as fotos.
     return { tipo: 'manutencao', nome: 'Espelho', rota: '/espelho', ...(manutencao?.quem === 'profissional' ? { soAbre: 'Abrir o Espelho' } : {}) };
   }
+  // Regar é dizer qual planta: a linha leva ao Jardim, que é quem conclui e quem desfaz.
+  if (habit.sourceModule === MODULO_DO_JARDIM) return { tipo: 'jardim', nome: 'Jardim', rota: '/jardim', soAbre: 'Abrir o Jardim' };
   if (habit.sourceModule === MODULO_DA_ENFERMARIA && ref === REF_DO_ALINHADOR) return { tipo: 'alinhador', nome: 'Boca', rota: '/enfermaria/boca' };
   return null;
 }

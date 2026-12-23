@@ -25,6 +25,7 @@ export const MODULOS_DE_RECADO = [
   { id: 'leitura', nome: 'Biblioteca' },
   { id: 'atelie', nome: 'Ateliê' },
   { id: 'morada', nome: 'Morada' },
+  { id: 'jardim', nome: 'Jardim' },
   { id: 'espelho', nome: 'Espelho' },
   { id: 'arcadia', nome: 'Arcádia' },
   { id: 'listas', nome: 'Listas' },

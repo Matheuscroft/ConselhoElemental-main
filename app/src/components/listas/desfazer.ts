@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { tentar } from '@/components/liceu/comum';
 import { chaveDoNome } from '@/lib/listas/corredores';
-import { itensDaLista, type ItemDeLista } from '@/lib/listas/tipos';
+import { itensDaLista, pedidoEscrito, type ItemDeLista } from '@/lib/listas/tipos';
 import { idDoPedido } from '@/lib/listas/origens';
 import { useAppStore } from '@/stores/appStore';
 
@@ -11,8 +11,8 @@ const loja = useAppStore.getState;
 function porDeVolta({ paiId, nome, origem }: ItemDeLista): string | undefined {
   if (!origem) return loja().addItensNaLista(paiId, nome).novos[0]?.id;
   loja().pedirNaLista(origem, nome);
-  if (origem.modulo !== 'morada') return idDoPedido(origem);
-  return itensDaLista(loja().listasItens, paiId).find(outro => outro.origem?.modulo === 'morada' && outro.origem.id === origem.id && chaveDoNome(outro.nome) === chaveDoNome(nome))?.id;
+  if (!pedidoEscrito(origem.modulo)) return idDoPedido(origem);
+  return itensDaLista(loja().listasItens, paiId).find(outro => outro.origem?.modulo === origem.modulo && outro.origem.id === origem.id && chaveDoNome(outro.nome) === chaveDoNome(nome))?.id;
 }
 function devolver(item: ItemDeLista) {
   const falha = tentar(() => {

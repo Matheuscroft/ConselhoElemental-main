@@ -39,7 +39,7 @@ O catálogo já tem a área **Terra › Casa & Ambiente** (`area-casa`), com as 
 
 ### 1. Bens e cuidados
 
-- **Bem:** algo que a pessoa tem e cuida. Tipos com modelos: eletrodoméstico, ar-condicionado, caixa d'água, filtro, planta, casa (o imóvel) e veículo. Campos: nome, tipo, cômodo (opcional), marca e modelo (opcionais), nota.
+- **Bem:** algo que a pessoa tem e cuida. Tipos com modelos: eletrodoméstico, ar-condicionado, caixa d'água, filtro, casa (o imóvel) e veículo. Campos: nome, tipo, cômodo (opcional), marca e modelo (opcionais), nota.
 - **Cuidado:** um ciclo "A cada N dias" ligado ao bem, por padrão **contando da última vez** (`fromLast`, ADR-009 §8). O modelo sugere o N, que a pessoa troca:
   - ar-condicionado: limpar o filtro a cada 90 dias, manutenção a cada 365;
   - caixa d'água: limpar a cada 180;
@@ -67,7 +67,7 @@ Os veículos ficam numa seção própria do módulo, o **Estábulo**, com as "mo
 ### 4. Listas de limpeza
 
 - **A lista é um modelo reutilizável:** "Faxina do banheiro" com os itens esfregar o box, vaso, pia, espelho, chão, trocar as toalhas. Há listas prontas por cômodo para começar; a pessoa edita ou monta as suas.
-- **Cada lista tem** cômodo (opcional), subárea (Limpeza por padrão; pode ser Organização ou Jardinagem) e esforço (o modelo sugere; vale dali para frente, como no Ofício).
+- **Cada lista tem** cômodo (opcional), subárea (Limpeza por padrão; pode ser Organização; Jardinagem só nas listas que já pagavam lá, desde o [ADR-029](ADR-029-Modulo-Jardim.md)) e esforço (o modelo sugere; vale dali para frente, como no Ofício).
 - **Ritmo opcional:** "todo sábado" ou "a cada 7 dias, da última vez". Com ritmo, a lista aparece na Lista Diária como os ciclos de período; sem ritmo, é usada quando a pessoa quiser.
 - **"Começar faxina"** abre a lista com o cronômetro correndo. A pessoa marca os itens e encerra. Sem cronômetro, dá para só marcar os itens.
 - **Lista pela metade** paga o que foi feito. Os itens que ficaram aparecem primeiro na próxima vez.
@@ -236,6 +236,7 @@ Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados, a fase 1 e
 ## Fora do escopo
 
 - Estoque de produtos de limpeza e lista de compras (talvez com o Espelho, fase 3 dele).
-- Pets: seres sob cuidado pedem desenho próprio.
+- Pets: seres sob cuidado pedem desenho próprio, no [ADR-030](ADR-030-Modulo-Bestiario.md) (Bestiário, rascunho).
+- Rega e cuidado das plantas: são do [ADR-029](ADR-029-Modulo-Jardim.md) (Jardim). "Planta" deixou de ser tipo de bem, e as que estavam aqui passam para lá.
 - Contas da casa (luz, água, aluguel): já são do Cofre.
 - IA: funcionalidade futura do app todo.

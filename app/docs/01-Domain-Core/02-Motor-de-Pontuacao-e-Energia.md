@@ -175,6 +175,8 @@ A conclusão do Ateliê (`atelie-v1`) junta as sessões do dia de uma arte e reg
 
 A conclusão da Morada (`morada-v1`) é o dia de uma lista de limpeza e leva **uma só parte**, 100% na subárea da lista (Terra › Casa & Ambiente). A conta (`lib/morada/pontos.ts`, fora de `calculateTaskScore`) é `itens × 1 + 5 × régua de tempo (§2.2) × multiplicador de esforço (§2.1)`; sem cronômetro só os itens pagam; uma faxina paga por dia por lista, com cada item pagando uma vez no dia e a régua aplicada uma vez sobre os minutos do dia; com cronômetro, no máximo 1 item pago a cada 2 minutos cronometrados; o total respeita o teto da §2.4. O cuidado de um bem ("a cada N dias, da última vez") não tem regra própria: é um ciclo comum, base 5, igual para quem fez em casa e para o profissional (ADR-026).
 
+A conclusão do Jardim (`jardim-v1`, [ADR-029](../04-ADRs/ADR-029-Modulo-Jardim.md)) é o dia de cuidados e leva **uma só parte**, 100% em Terra › Casa & Ambiente › Jardinagem. A conta (`lib/jardim/pontos.ts`, fora de `calculateTaskScore`) soma por tipo de cuidado, com cada planta valendo uma vez: leve `min(50, 5 × ⌈plantas ÷ 5⌉)`, médio `min(50, 5 × ⌈plantas ÷ 2⌉)`, pesado `min(100, 10 × plantas)`. Rega ou adubo antes do prazo não soma; Prana, nada.
+
 ### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
 
 Regra em `src/lib/areas/sem-area.ts` e `src/lib/domain/ledger.ts`.

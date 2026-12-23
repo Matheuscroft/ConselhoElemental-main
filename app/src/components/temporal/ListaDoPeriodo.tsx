@@ -51,8 +51,11 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
     const modulo = habit.sourceModule ? cuidadoDoModulo(habit, espelhoItens) ?? undefined : undefined, { until, dueBy } = habit.recurrenceConfig;
     // Of a module: only the ones it lists here, and not after it was archived (its agenda ended, even if it was late).
     if (habit.sourceModule && (!modulo || until && until < today)) continue;
-    const after = afterHabitStatus(habit, today);
+    let after = afterHabitStatus(habit, today);
     if (!after) continue;
+    // Jardim (ADR-029): regar uma parte já conclui o dia, mas a linha fica enquanto faltar planta; `anchor` é o dia da primeira.
+    const doJardim = modulo?.tipo === 'jardim', primeira = doJardim && habit.recurrenceConfig.anchor;
+    if (primeira) after = { ...after, due: primeira, state: today < primeira ? 'antes' : today === primeira ? 'vence-hoje' : 'atrasado' };
     const feitoEm = (habit.completions ?? []).map(item => item.dateKey ?? toKey(item.completionDate)).filter((key): key is string => !!key && key >= range.start && key <= range.end && key <= today).sort().at(-1) ?? null;
     // This week: pending when due by Sunday; done when done this week and the next one is later. Another week: what falls in it.
     const pendente = atual ? after.due <= range.end : range.start > today && after.due >= range.start && after.due <= range.end;
@@ -60,7 +63,7 @@ export function linhasDoPeriodo(tasks: readonly Task[], habits: readonly Habit[]
     if (!pendente && !feito) continue;
     const quando = feito ? `feito em ${curto(feitoEm!)} · próxima ${curto(after.due)}` : !atual || after.state === 'antes' ? `vence ${curto(after.due)}` : after.state === 'vence-hoje' ? 'vence hoje' : `desde ${curto(after.due)}, sem custo`;
     out.push({ tipo: 'after', id: habit.id, titulo: habit.title, feito, habit, after, feitoEm, modulo,
-      meta: `${modulo?.nome ?? 'Ciclo'} · ${!feito && dueBy && after.due === dueBy ? 'pelo uso' : `a cada ${after.every} dias, da última vez`} · ${quando}` });
+      meta: doJardim ? `Jardim · ${!feito && atual && after.state !== 'antes' ? 'há plantas para cuidar hoje' : quando}` : `${modulo?.nome ?? 'Ciclo'} · ${!feito && dueBy && after.due === dueBy ? 'pelo uso' : `a cada ${after.every} dias, da última vez`} · ${quando}` });
   }
   return out.sort((a, b) => Number(a.feito) - Number(b.feito) || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }
