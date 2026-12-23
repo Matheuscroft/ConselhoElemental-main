@@ -56,7 +56,9 @@ Uma página própria para as listas que servem **para lembrar**, que também rec
 - **Há quanto tempo está aqui:** "na lista há 3 meses", sem julgamento. Ajuda a separar vontade de impulso.
 - **Ordem:** pelo quanto quer, pelo preço ou pela data.
 - **Saídas:** "Comprei", "Ganhei" ou "Não quero mais". Os três tiram da lista e ficam no histórico.
-- **Juntar para isso (fase 2):** cria uma meta no Cofre com o nome e o preço. O dinheiro guardado mora no Cofre; aqui aparece só o andamento.
+- **Juntar para isso (fase 2):** cria uma meta no Cofre com o nome e o preço (sem preço, pergunta quanto custa). O dinheiro guardado mora no Cofre; aqui aparece só o andamento, que some com os valores do Cofre ocultos.
+  - Mudar o nome ou o preço do desejo muda a meta, menos o que a pessoa já tiver mudado no Cofre.
+  - "Comprei", "Ganhei", "Não quero mais" e apagar o desejo não mexem na meta nem no dinheiro: quem decide é a pessoa, no Cofre. Apagada a meta lá, dá para juntar de novo.
 - **Link:** só `http` ou `https`, como o manual da Morada. O app não abre, não lê e não acompanha preço.
 
 ### 3. Lista livre (fase 1)
@@ -141,7 +143,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 
 ## Cofre
 
-- "Terminei as compras" pode perguntar o total e lançar uma saída no Cofre. É opcional e vem desligado.
+- "Terminei as compras" oferece anotar o total, que vira uma saída no Cofre com a data do dia e o nome da lista. É opcional e vem fechado: sem tocar, nada é lançado. Dá para desfazer na hora.
 - **Compra no cartão não é lançada:** no Cofre ela só sai do saldo quando a fatura é paga ([ADR-016](ADR-016-Modulo-Financas.md)). A pergunta diz isso.
 - A lista não guarda soma de gastos própria.
 
@@ -177,7 +179,7 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 
 0. **Decisões** — tomadas em 22/12/2026; SQL `sync_listas` aplicado no mesmo dia.
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
-2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre. O "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026. Resta o Cofre.
+2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre, o "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026.
 3. **Mala e emprestados** — modelos de mala, emprestados com o Laços e o recado de devolução.
 
 ## Decisões em aberto (Matheus)
