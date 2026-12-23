@@ -440,9 +440,9 @@ Página própria (`/listas`), fora das áreas, para as listas de lembrar: mercad
 Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista só com quem precisa de água hoje, "ainda úmida" para adiar sem regar, outros cuidados e diário. As plantas da Morada passam para cá; a Garagem fica lá. Rascunho em [ADR-029](04-ADRs/ADR-029-Modulo-Jardim.md).
 
 0. [x] **Decisões de Matheus** — 23/12/2026: módulo próprio e pontuação em três níveis, por tipo de cuidado no dia: leve (regar, adubar, girar) 5 a cada 5 plantas, teto 50; médio (pragas, podar, limpar folhas) 5 a cada 2 plantas, teto 50; pesado (trocar de vaso) 10 por planta, teto 100. Regar ou adubar antes do prazo não soma. SQL a mostrar na fase 1.
-1. [ ] **Fase 1, base** (construída em 23/12/2026 no ramo local `feat/jardim`, sem publicar; SQL aprovado e aplicado em 23/12/2026; faltam a publicação, um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
-2. [ ] **Fase 2, diário** (construída em 23/12/2026 no mesmo ramo local, sem publicar; SQL do espaço das fotos aprovado e aplicado em 23/12/2026; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
-3. [ ] **Fase 3, ligações** (Listas e colheita no Caldeirão construídas em 23/12/2026 no mesmo ramo; falta a planta tóxica para os bichos, que espera o Bestiário e uma lista com fonte confiável).
+1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
+2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
+3. [ ] **Fase 3, ligações** (Listas e colheita no Caldeirão prontas em 23/12/2026; falta a planta tóxica para os bichos, que espera o Bestiário e uma lista com fonte confiável).
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 

@@ -1,7 +1,7 @@
 ---
 title: "ADR-029: Módulo Jardim (plantas)"
 date: "2026-12-23"
-status: "Rascunho — Matheus aprovou em 23/12/2026 o módulo próprio em Terra e a pontuação em três níveis de trabalho. O desenho do resto é proposta. Fases 1 e 2 e as ligações com Listas e Caldeirão construídas no ramo feat/jardim (planta só no Jardim, decisão de Matheus no mesmo dia), sem publicar; os dois SQL (20270104120000_sync_jardim.sql e 20270104130000_fotos_das_plantas.sql) foram aprovados por Matheus e aplicados no servidor em 23/12/2026"
+status: "Rascunho — Matheus aprovou em 23/12/2026 o módulo próprio em Terra e a pontuação em três níveis de trabalho. O desenho do resto é proposta. Fases 1 e 2 e as ligações com Listas e Caldeirão construídas em 23/12/2026 (planta só no Jardim, decisão de Matheus no mesmo dia); os dois SQL (20270104120000_sync_jardim.sql e 20270104130000_fotos_das_plantas.sql) foram aprovados por Matheus e aplicados no servidor em 23/12/2026"
 ---
 
 # ADR-029: Módulo Jardim (plantas)
