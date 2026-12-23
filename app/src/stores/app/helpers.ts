@@ -239,6 +239,6 @@ export function xpFromLedger(core: Record<string, unknown>, user: User): User {
 
 /** The character's streak and points from the records (item 13); the same object when nothing changed. */
 export function progressOf(user: User, state: Parameters<typeof userProgress>[0]): User {
-  const derived = userProgress(state);
+  const derived = userProgress({ ...state, user });
   return user.totalScore === derived.totalScore && user.streak === derived.streak && user.longestStreak === derived.longestStreak ? user : { ...user, ...derived };
 }

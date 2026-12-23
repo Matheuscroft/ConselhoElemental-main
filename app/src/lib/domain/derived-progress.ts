@@ -59,29 +59,49 @@ function runOfDays(days: ReadonlySet<number>, now: Date) {
 }
 
 /** The character's derived values, with the formulas the app used when it saved them. */
-export function userProgress(state: { tasks: readonly Task[]; habits: readonly Habit[]; projects: readonly Project[]; quests: readonly Quest[] }, now = new Date()) {
-  const taskScore = state.tasks.reduce((sum, task) => {
+type ProgressState = { tasks: readonly Task[]; habits: readonly Habit[]; projects: readonly Project[]; quests: readonly Quest[]; user?: unknown };
+/** O que foi guardado de itens apagados (preservados.ts). */
+const kept = (state: ProgressState): { total?: number; dias?: number[] }[] => {
+  const list = (state.user as { pontosPreservados?: unknown } | undefined)?.pontosPreservados;
+  return Array.isArray(list) ? list : [];
+};
+
+/** The days on which something was done, deleted items included. */
+export function progressDays(state: ProgressState): Set<number> {
+  const days = new Set<number>();
+  const walk = (habit: Habit) => {
+    for (const completion of habit.completions ?? []) {
+      const day = toDayStamp(completionDay(completion));
+      if (day != null) days.add(day);
+    }
+    for (const child of habit.childHabits ?? []) walk(child);
+  };
+  (state.habits ?? []).forEach(walk);
+  (state.tasks ?? []).forEach(task => { if (task.isCompleted) { const day = toDayStamp(task.updatedAt); if (day != null) days.add(day); } });
+  kept(state).forEach(item => item.dias?.forEach(day => days.add(day)));
+  return days;
+}
+
+export function userProgress(state: ProgressState, now = new Date()) {
+  const taskScore = (state.tasks ?? []).reduce((sum, task) => {
     if (!task.isCompleted) return sum;
     if (task.sourceModule === 'modulo_treino') return sum + (task.completedScore ?? 0);
     return sum + Math.round((task.baseValue || 1) * EFFORT_MULTIPLIERS[task.effortLevel || 1]);
   }, 0);
   let habitScore = 0;
-  const days = new Set<number>();
   const walk = (habit: Habit, root: boolean) => {
     for (const completion of habit.completions ?? []) {
       if (root) {
         const recorded = nonNegative(completion.executedScore) ?? nonNegative(completion.scoreEarned);
         habitScore += recorded ?? ((completedOn(habit, completionDay(completion)) ? basePoints(habit) : 0) + descendantsScore(habit.childHabits, completionDay(completion)));
       }
-      const day = toDayStamp(completionDay(completion));
-      if (day != null) days.add(day);
     }
     for (const child of habit.childHabits ?? []) walk(child, false);
   };
-  state.habits.forEach(habit => walk(habit, true));
-  state.tasks.forEach(task => { if (task.isCompleted) { const day = toDayStamp(task.updatedAt); if (day != null) days.add(day); } });
-  const goalScore = [...state.projects, ...state.quests].reduce((sum, goal) => sum + (goal.isCompleted ? goal.completionBonus?.amount ?? goal.xpBonus ?? 0 : 0), 0);
-  return { totalScore: taskScore + habitScore + goalScore, ...runOfDays(days, now) };
+  (state.habits ?? []).forEach(habit => walk(habit, true));
+  const keptScore = kept(state).reduce((sum, item) => sum + (nonNegative(item.total) ?? 0), 0);
+  const goalScore = [...(state.projects ?? []), ...(state.quests ?? [])].reduce((sum, goal) => sum + (goal.isCompleted ? goal.completionBonus?.amount ?? goal.xpBonus ?? 0 : 0), 0);
+  return { totalScore: taskScore + habitScore + goalScore + keptScore, ...runOfDays(progressDays(state), now) };
 }
 
 /** A ciclo's derived fields, by the schedule of its root (children follow the root's agenda). */

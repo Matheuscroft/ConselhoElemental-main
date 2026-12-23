@@ -485,6 +485,8 @@ export interface User {
   reminderState?: import('@/lib/reminders/profile-reminders').ProfileReminders;
   /** Each past day closed with what was due (Harmonia do dia and milestones are read from them). */
   dayCloses?: import('@/lib/domain/day-close').DayClose[];
+  /** O que itens apagados já tinham pago (src/lib/domain/preservados.ts). */
+  pontosPreservados?: import('@/lib/domain/preservados').Preservado[];
   /** Energia canônica; perfis anteriores iniciam em 100 ao primeiro despacho. */
   pranaLevel?: number;
   /** Módulo de Hidratação: recipientes, perfil da meta e o ciclo do módulo. */

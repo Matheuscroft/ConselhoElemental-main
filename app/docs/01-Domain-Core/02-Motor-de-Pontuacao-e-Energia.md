@@ -187,6 +187,10 @@ Regra em `src/lib/areas/sem-area.ts` e `src/lib/domain/ledger.ts`.
 - Conclusões antigas que já pagaram Terra ficam como estão.
 - O aviso de conclusão diz "guardados" e pede uma área; o painel de pontos mostra o total guardado.
 
+### Apagar nunca retira pontos (Matheus, 23/12/2026)
+
+Ponto já pago só sai quando a pessoa **desmarca uma execução**. Apagar encargo, ciclo, jornada, obra, livro ou curso, ou tirar um passo, não muda saldo, total nem histórico, em nenhum módulo. Antes de o item sumir, o que ele pagava é guardado no personagem (`user.pontosPreservados`, `src/lib/domain/preservados.ts`) e sincronizado como evento `kept_points`. Exceção, que não é execução: o ponto de planejamento (ADR-009) de um encargo nunca feito continua saindo junto com ele, para criar e apagar não render sem limite; o de um encargo feito fica e conta no teto da semana.
+
 ## 4. Prana — Energia Vital
 
 `prana_level` representa a energia vital disponível ao usuário, limitado ao intervalo `[0, 100]`. O Prana não é uma recompensa de interface nem um prêmio por limpar listas: a única operação de domínio que o recupera é a conclusão de uma tarefa ou hábito com `task_energy_type = 'RESTORATIVE'`, processada pelas regras desta seção. Conclusões comuns, Ressonância, bônus diários, Marcos de Consistência, badges, Quests e Projetos nunca restauram Prana. Débitos por esforço e reversões explícitas por Undo continuam permitidos. O delta efetivamente aplicado deve ser registrado em cada execução.
