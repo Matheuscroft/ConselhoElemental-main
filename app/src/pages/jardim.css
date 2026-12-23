@@ -1,0 +1,26 @@
+/* Jardim (ADR-029): só o que o guia (liceu.css, elemental-blocos.css) não traz. Cores e medidas vêm dos tokens. */
+.liceu.jardim:not(.jardim-folha) { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.jardim-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-width: 0; }
+.jardim-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
+.jardim-linha > div:first-child { display: grid; gap: 2px; flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; }
+.jardim-linha[data-feita] strong { color: rgb(var(--el-muted)); }
+.jardim-respostas { display: flex; flex-wrap: wrap; gap: 8px; }
+.jardim-quieto, .jardim-pontos { text-align: center; }
+.jardim-pontos strong { color: rgb(var(--el-gold)); }
+.jardim-planta { display: grid; gap: 4px; padding-block: 8px; min-width: 0; }
+.jardim-planta > .jardim-linha { padding-block: 4px; }
+.jardim-cuidados { margin-block-start: 6px; }
+.jardim-linha small:empty { display: none; }
+.jardim-lembrar { margin: 4px 0 0; padding-inline-start: 18px; list-style: disc; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.jardim-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.jardim-folha.ds-folha { inline-size: 100%; margin-inline: auto; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+.jardim-ficha { display: grid; gap: 4px; }
+.jardim-ficha .ds-elo { margin-inline-end: 12px; }
+.jardim-historico h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.jardim-fotos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.jardim-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); white-space: pre-line; }
+/* O título alinha com os campos, com lugar para o fechar; a legenda do grupo é igual ao rótulo dos campos. */
+.jardim-folha > div:first-child { padding: 0 36px 0 0; }
+.jardim-folha .ds-campo > legend { margin-bottom: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold) / .85); }
+.ds-fichas.jardim-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.jardim-meses > button { padding-inline: 0; justify-content: center; text-align: center; }

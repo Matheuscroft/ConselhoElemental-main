@@ -434,3 +434,21 @@ Página própria (`/listas`), fora das áreas, para as listas de lembrar: mercad
 1. [x] **Fase 1, base** (publicada em 22/12/2026, `27e005e`; revisão visual e sigilo em 23/12/2026, `b24805a`; falta conferir num celular de verdade) — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. [x] **Fase 2, ligações** (falta conferir num celular de verdade) — itens vindos do Espelho, do Caldeirão, da Botica e da Morada e roupas do Espelho em Desejos: publicados em 23/12/2026 (`2aa8d8c`); a cesta da Despensa e a escolha dos ingredientes de uma receita, também em 23/12/2026 (`8884496`, testes em `tests/listas/ingredientes.test.mjs`). A meta de um desejo e o total da compra no Cofre, também em 23/12/2026 (`5dd2be9`, testes em `tests/listas/cofre.test.mjs`). O "Em casa" do Caldeirão, publicado em 23/12/2026 (`4bebb32`; alimentos com validade, [ADR-011](04-ADRs/ADR-011-Modulo-Alimentacao.md)), com o SQL aplicado; **revisão visual do Fábio** em 23/12/2026 (`88a90cc`, `97f1cc9`, testes em `tests/alimentacao/prateleira.test.mjs`): guarda-comida, lista curta e receita que usa o que vence. Falta conferir num celular de verdade. A visão "Para vencer" (`6923034`), que junta Caldeirão, Botica e Espelho, também em 23/12/2026.
 3. [x] **Fase 3, mala e emprestados** — emprestados com o Laços e recado de devolução, em 23/12/2026 (`9aebf01`, testes em `tests/listas/emprestados.test.mjs`; falta conferir num celular de verdade). Mala de viagem no mesmo dia (`81e1e0e`, testes em `tests/listas/mala.test.mjs`; também falta o celular de verdade).
+
+## AG. Jardim: plantas (Matheus, 23/12/2026)
+
+Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista só com quem precisa de água hoje, "ainda úmida" para adiar sem regar, outros cuidados e diário. As plantas da Morada passam para cá; a Garagem fica lá. Rascunho em [ADR-029](04-ADRs/ADR-029-Modulo-Jardim.md).
+
+0. [x] **Decisões de Matheus** — 23/12/2026: módulo próprio e pontuação em três níveis, por tipo de cuidado no dia: leve (regar, adubar, girar) 5 a cada 5 plantas, teto 50; médio (pragas, podar, limpar folhas) 5 a cada 2 plantas, teto 50; pesado (trocar de vaso) 10 por planta, teto 100. Regar ou adubar antes do prazo não soma. SQL a mostrar na fase 1.
+1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
+2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
+3. [ ] **Fase 3, ligações** (Listas e colheita no Caldeirão prontas em 23/12/2026; falta a planta tóxica para os bichos, que espera o Bestiário e uma lista com fonte confiável).
+
+## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
+
+Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a cada N", consultas e peso. O cadastro é o mesmo do círculo Bichos do Laços, que segue com datas e lembranças. Rascunho em [ADR-030](04-ADRs/ADR-030-Modulo-Bestiario.md).
+
+0. [x] **Decisões de Matheus** — 23/12/2026: nome e módulo próprio; a rotina paga um ciclo por dia (não por bicho), base 5, com o dia resolvido e ao menos um item seu, fora da Harmonia; cuidado como antipulgas paga base 5 por bicho; o passeio paga no Treinos ou aqui, nunca nos dois. SQL a mostrar na fase 1.
+1. [ ] **Fase 1, base** — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
+2. [ ] **Fase 2, carteirinha e ligações** — fotos, Listas, Cofre e passeio no Treinos (pede a caminhada no catálogo).
+3. [ ] **Fase 3, memória** — a linha do tempo do bicho, com as lembranças do Laços.

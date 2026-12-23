@@ -34,7 +34,7 @@ O capítulo [07-Principios-de-UX-e-Fluxos](../02-Platform-Architecture/07-Princi
 | Campo | Detalhe |
 |---|---|
 | Apelido | Obrigatório, até 40 letras, como em Relações do Astrolábio |
-| Círculo | Família, Amor, Amigos, Outros ou Bichos |
+| Círculo | Família, Amor, Amigos, Outros ou Bichos (os cuidados do bicho ficam no Bestiário, [ADR-030](ADR-030-Modulo-Bestiario.md), rascunho) |
 | Vínculo | Opcional: mãe, irmão, namorada, amigo da faculdade |
 | Aniversário | Dia e mês; o ano é opcional, e sem ele a idade não aparece |
 | Outras datas | Começo do namoro, casamento, dia em que o gato chegou |

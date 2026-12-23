@@ -146,7 +146,7 @@ function Formulario({ lista, comodoInicial, aoFechar, aoSalvar, aoTirar }: { lis
         <div className="ds-campo"><span>Esforço</span><div className="ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Esforço da lista">
           {ESFORCOS.map(opcao => <button key={opcao.id} type="button" role="radio" aria-checked={opcao.id === esforco} onClick={() => setEsforco(opcao.id)}>{opcao.nome}</button>)}
         </div><small>Cada item vale 1 ponto. Com cronômetro, o tempo soma conforme o esforço.</small></div>
-        <label className="ds-campo"><span>Onde paga</span><Seletor rotulo="Onde paga" value={subarea} onChange={setSubarea} opcoes={SUBAREAS_DA_LISTA.map(opcao => ({ valor: opcao.id, rotulo: `Casa & Ambiente, ${opcao.nome}` }))} /></label>
+        <label className="ds-campo"><span>Onde paga</span><Seletor rotulo="Onde paga" value={subarea} onChange={setSubarea} opcoes={SUBAREAS_DA_LISTA.filter(opcao => opcao.id !== 'sub-casa-jardinagem' || lista?.subarea === opcao.id).map(opcao => ({ valor: opcao.id, rotulo: `Casa & Ambiente, ${opcao.nome}` }))} /></label>
         {lista && aoTirar && <button type="button" className="ds-botao mv-tirar-lista" data-tipo="perigo" onClick={() => pedir({ titulo: `Tirar "${lista.titulo}"?`, texto: 'A lista e os itens saem da casa e não dá para desfazer. Os pontos das faxinas já feitas ficam.', acao: 'Tirar a lista', aoConfirmar: () => { useAppStore.getState().removerLista(lista.id); aoTirar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar a lista</button>}
       </>}
 

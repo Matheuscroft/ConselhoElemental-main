@@ -110,6 +110,7 @@ O item e o estoque dele **continuam no módulo de origem**; a lista de mercado m
 | Caldeirão | "Pôr na lista" num alimento da despensa ou "Ingredientes na lista" numa receita | Sai da lista e oferece a validade ("Em casa"), como todo item dos corredores de comida e bebida |
 | Botica | "Pôr na lista" no item, só se a pessoa tocar | Se o item se conta, oferece somar ao estoque, com a quantidade que a pessoa disser |
 | Morada | A pessoa escreve o produto de limpeza (na Faxina) ou a peça de um bem | Sai da lista |
+| Jardim | A pessoa escreve o que falta (adubo, terra, vaso) | Sai da lista |
 
 - "Os de sempre" não guarda o que veio da Botica nem do Espelho: esses são pedidos de novo no módulo deles, e nome de remédio não fica num histórico de compras.
 - As roupas que a pessoa quer aparecem em Desejos, num quadro próprio, enquanto o interruptor Roupas do Espelho estiver ligado. "Comprei" leva para as peças do guarda-roupa.

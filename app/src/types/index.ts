@@ -125,7 +125,7 @@ export interface Action extends BaseItem {
   /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
   planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_sonhos' | 'modulo_alimentacao' | 'modulo_idiomas' | 'modulo_atelie' | 'modulo_cofre' | 'modulo_liceu' | 'modulo_lacos' | 'modulo_enfermaria' | 'modulo_morada' | 'modulo_espelho' | 'modulo_arcadia' | 'modulo_listas';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_sonhos' | 'modulo_alimentacao' | 'modulo_idiomas' | 'modulo_atelie' | 'modulo_cofre' | 'modulo_liceu' | 'modulo_lacos' | 'modulo_enfermaria' | 'modulo_morada' | 'modulo_espelho' | 'modulo_arcadia' | 'modulo_listas' | 'modulo_jardim';
   /** Liceu encargos (ADR-018): the kind and the subject's theme at the time, for the 70/30 split. */
   liceu?: import('@/lib/liceu/registros').EncargoDoLiceu;
   sourceRefId?: string;
@@ -278,7 +278,7 @@ export interface HabitCompletion {
   /** Actual XP credited by this receipt. Absent on historical, unreconciled completions. */
   xpAwarded?: number;
   xpElementId?: ElementId;
-  xpRuleset?: 'cycle-xp-v1' | 'oficio-v1' | 'liceu-v1' | 'atelie-v1' | 'morada-v1';
+  xpRuleset?: 'cycle-xp-v1' | 'oficio-v1' | 'liceu-v1' | 'atelie-v1' | 'morada-v1' | 'jardim-v1';
   /** Liceu only (ADR-018): what the day was made of, by class or by subject. */
   liceu?: import('@/lib/liceu/registros').ConclusaoDoLiceu;
   /** Ateliê only (ADR-022): what the day was made of, by session type. */

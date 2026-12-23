@@ -87,7 +87,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     }
     if (['xpAwarded', 'xpElementId', 'xpRuleset'].some(name => name in item)
       && (!nonnegative(item.xpAwarded) || !element(item.xpElementId) || typeof item.xpRuleset !== 'string'
-        || (item.xpRuleset !== 'cycle-xp-v1' && item.xpRuleset !== 'oficio-v1' && item.xpRuleset !== 'liceu-v1' && item.xpRuleset !== 'atelie-v1' && item.xpRuleset !== 'morada-v1'))) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
+        || (item.xpRuleset !== 'cycle-xp-v1' && item.xpRuleset !== 'oficio-v1' && item.xpRuleset !== 'liceu-v1' && item.xpRuleset !== 'atelie-v1' && item.xpRuleset !== 'morada-v1' && item.xpRuleset !== 'jardim-v1'))) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
     if ('xpShares' in item && !recordedShares(item)) add(path, 'Divisão do XP por área incompleta ou incompatível.');
     if ('recurrenceConfig' in item && shape(item.recurrenceConfig, `${path}.recurrenceConfig`)) {
       if ('until' in item.recurrenceConfig && !validDayKey(item.recurrenceConfig.until)) add(path, 'Data final de recorrência inválida.');
@@ -118,7 +118,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     for (const name of rootLists) list(value[name], `${path}.${name}`);
     if ('books' in value) list(value.books, `${path}.books`);
     if ('mares' in value) list(value.mares, `${path}.mares`);
-    for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo', 'notasDoOraculo', 'tiragensDoOraculo', 'cuidadosDoBaralho', 'estudoDoOraculo', 'baralhosDoOraculo', 'metasDoCeu', 'pessoasDoAstrolabio', 'diarioDoCeu', 'cofreItens', 'cofreLancamentos', 'leiturasDosChakras', 'liceuItens', 'liceuRegistros', 'lacosItens', 'lacosMomentos', 'saudeItens', 'saudeRegistros', 'atelieItens', 'atelieRegistros', 'moradaItens', 'moradaRegistros', 'espelhoItens', 'arcadiaItens', 'arcadiaRegistros', 'listasItens', 'alimentosEmCasa']) if (name in value) list(value[name], `${path}.${name}`);
+    for (const name of ['workJobs', 'workExceptions', 'workShifts', 'sleepEntries', 'foodEntries', 'pantryFoods', 'idiomas', 'leiturasDoOraculo', 'notasDoOraculo', 'tiragensDoOraculo', 'cuidadosDoBaralho', 'estudoDoOraculo', 'baralhosDoOraculo', 'metasDoCeu', 'pessoasDoAstrolabio', 'diarioDoCeu', 'cofreItens', 'cofreLancamentos', 'leiturasDosChakras', 'liceuItens', 'liceuRegistros', 'lacosItens', 'lacosMomentos', 'saudeItens', 'saudeRegistros', 'atelieItens', 'atelieRegistros', 'moradaItens', 'moradaRegistros', 'espelhoItens', 'arcadiaItens', 'arcadiaRegistros', 'listasItens', 'alimentosEmCasa', 'jardimItens', 'jardimRegistros']) if (name in value) list(value[name], `${path}.${name}`);
   }
   // Any app version from 0.1.85 on (Matheus, 30/11/2026): the format is guarded by
   // schemaVersion and the structure checks, not by a list of reviewed app versions.

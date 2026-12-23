@@ -13,7 +13,7 @@ import { corredorDe } from './regras';
 import { ID_DO_MERCADO, itensDaLista, type CorredorId, type ItemDeLista, type ModuloDeOrigem, type OrigemDoItem, type RegistroDasListas } from './tipos';
 
 export interface FontesDasListas { espelhoItens: readonly ItemDoEspelho[]; botica: BoticaSettings; pantryFoods: readonly Alimento[]; moradaItens: readonly ItemDaMorada[] }
-const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada' };
+const DE_ONDE: Record<ModuloDeOrigem, string> = { espelho: 'Do Espelho', botica: `D${DA_BOTICA.slice(1)}`, caldeirao: 'Do Caldeirão', morada: 'Da Morada', jardim: 'Do Jardim' };
 
 /** Id fixo por item de origem: dois aparelhos que pedem a mesma coisa chegam a um pedido só. A Morada pede várias peças por bem. */
 export const idDoPedido = (origem: OrigemDoItem) => `pedido:${origem.modulo}:${origem.id}`;
@@ -40,7 +40,7 @@ export function seloDaOrigem(fontes: FontesDasListas, item: Pick<ItemDeLista, 'o
 export function corredorDaOrigem(registros: readonly RegistroDasListas[], origem: OrigemDoItem, nome: string): CorredorId {
   if (origem.modulo === 'espelho' || origem.modulo === 'botica') return 'higiene';
   const sugerido = corredorDe(registros, ID_DO_MERCADO, nome);
-  return sugerido !== 'outros' ? sugerido : origem.modulo === 'caldeirao' ? 'mercearia' : origem.id ? 'outros' : 'limpeza';
+  return sugerido !== 'outros' ? sugerido : origem.modulo === 'caldeirao' ? 'mercearia' : origem.id || origem.modulo === 'jardim' ? 'outros' : 'limpeza';
 }
 
 export const interruptoresDe = (itens: readonly ItemDoEspelho[]) => itens.find((item): item is AjustesDoEspelho => item.kind === 'ajustes')?.interruptores ?? SEM_INTERRUPTORES;
