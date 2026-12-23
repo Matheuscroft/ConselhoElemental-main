@@ -14,6 +14,7 @@ import { useAppStore } from '@/stores/appStore';
 import { tirarComVolta } from './desfazer';
 import { Emprestados } from './Emprestados';
 import { ListaDeCompras } from './ListaDeCompras';
+import { MalaAberta, MalaDeViagem, aoTirarMala } from './Mala';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
 
@@ -29,7 +30,7 @@ const EM_OUTROS_MODULOS = [
 /** A aba Outras: as listas que a pessoa criou e os atalhos das que moram em outros módulos. */
 export function Outras({ aoAbrir, verEmprestados }: { aoAbrir: (id: string) => void; verEmprestados?: boolean }) {
   const registros = useAppStore(state => state.listasItens), [criando, setCriando] = useState(false);
-  const listas = useMemo(() => listasDe(registros).filter(lista => lista.id !== ID_DO_MERCADO), [registros]);
+  const listas = useMemo(() => listasDe(registros).filter(lista => lista.id !== ID_DO_MERCADO && lista.tipo !== 'mala'), [registros]);
   const prontos = MODELOS_DE_LISTA.filter(modelo => modelo.titulo);
   const conta = (lista: Lista) => { const itens = itensDaLista(registros, lista.id), feitos = itens.filter(item => item.marcado).length, faltam = itens.length - feitos; return { total: itens.length, feitos, texto: `${lista.tipo === 'compras' ? 'Compras' : 'Lista livre'} · ${faltam ? `${faltam} ${faltam === 1 ? 'item' : 'itens'}` : itens.length ? 'tudo marcado' : 'vazia'}` }; };
   return <>
@@ -42,6 +43,7 @@ export function Outras({ aoAbrir, verEmprestados }: { aoAbrir: (id: string) => v
           <ul className="li-basico" data-colunas="3" aria-label="Modelos: toque para criar a lista">{prontos.map(modelo => <li key={modelo.id}><button type="button" aria-label={`Criar a lista ${modelo.titulo}`} onClick={() => aoAbrir(useAppStore.getState().criarListaPessoal(modelo).id)}><Retrato qual={retratoDaLista(modelo)} />{modelo.titulo}</button></li>)}</ul></>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true" />{listas.length ? 'Nova lista' : 'Criar a minha'}</button></div>
     </section>
+    <MalaDeViagem aoAbrir={aoAbrir} />
     <Emprestados focar={verEmprestados} />
     <section className="ds-moldura" aria-labelledby="listas-modulos">
       <h2 id="listas-modulos" className="ds-titulo-ornado">Em outros módulos</h2>
@@ -70,7 +72,7 @@ function NovaLista({ jaTem, aoFechar, aoCriar }: { /** Os nomes que já existem:
 }
 
 /** Uma lista aberta pela aba Outras, com a volta, o nome e o tirar. */
-export function ListaAberta({ lista, aoVoltar }: { lista: Lista; aoVoltar: () => void }) {
+export function ListaAberta({ lista, aoVoltar, aoAbrir }: { lista: Lista; aoVoltar: () => void; aoAbrir: (id: string) => void }) {
   const [renomeando, setRenomeando] = useState(false), [nome, setNome] = useState(lista.titulo), [erro, setErro] = useState(''), [confirmar, janela] = useConfirmar();
   return <>
     <div className="listas-cabeca">
@@ -78,12 +80,12 @@ export function ListaAberta({ lista, aoVoltar }: { lista: Lista; aoVoltar: () =>
       <span>
         <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Mudar o nome de ${lista.titulo}`} onClick={() => { setNome(lista.titulo); setErro(''); setRenomeando(true); }}><Pencil size={16} aria-hidden="true" /></button>
         <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Tirar a lista ${lista.titulo}`} onClick={() => confirmar({
-          titulo: `Tirar "${lista.titulo}"?`, texto: 'A lista e os itens dela saem. O que já virou encargo continua em Encargos, menos o dia de compra ainda aberto.', acao: 'Tirar a lista',
+          ...(lista.tipo === 'mala' ? aoTirarMala(lista) : { titulo: `Tirar "${lista.titulo}"?`, texto: 'A lista e os itens dela saem. O que já virou encargo continua em Encargos, menos o dia de compra ainda aberto.', acao: 'Tirar a lista' }),
           aoConfirmar: () => { aoVoltar(); useAppStore.getState().removerListaPessoal(lista.id); },
         })}><Trash2 size={16} aria-hidden="true" /></button>
       </span>
     </div>
-    {lista.tipo === 'compras' ? <ListaDeCompras key={lista.id} lista={lista} /> : <ListaLivre key={lista.id} lista={lista} />}
+    {lista.tipo === 'mala' ? <MalaAberta key={lista.id} lista={lista} aoAbrir={aoAbrir} aoVoltar={aoVoltar} /> : lista.tipo === 'compras' ? <ListaDeCompras key={lista.id} lista={lista} /> : <ListaLivre key={lista.id} lista={lista} />}
     {renomeando && <Folha titulo="Mudar o nome" descricao="Como você chama esta lista." aoFechar={() => setRenomeando(false)}>
       <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().renomearListaPessoal(lista.id, nome)); setErro(falha); if (!falha) setRenomeando(false); }}>
         <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.titulo} onChange={evento => setNome(evento.target.value)} /></label>
