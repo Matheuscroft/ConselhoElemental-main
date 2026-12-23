@@ -617,6 +617,12 @@ export interface AppState {
   // ========== ALIMENTAÇÃO (src/stores/app/alimentacao.ts) ==========
   foodEntries: Lancamento[];
   pantryFoods: Alimento[];
+  alimentosEmCasa: import('@/lib/alimentacao/em-casa').AlimentoEmCasa[];
+  porEmCasa: (entrada: import('@/lib/alimentacao/em-casa').EntradaEmCasa) => import('@/lib/alimentacao/em-casa').AlimentoEmCasa;
+  ajustarEmCasa: (id: string, entrada: import('@/lib/alimentacao/em-casa').EntradaEmCasa) => void;
+  abrirEmCasa: (id: string, ate: string) => void;
+  tirarDeCasa: (id: string, quanto?: number) => { acabou: boolean };
+  voltarParaCasa: (item: import('@/lib/alimentacao/em-casa').AlimentoEmCasa) => void;
   alimentacaoSettings: () => AlimentacaoSettings;
   renomearCicloDoCaldeirao: () => void;
   addFood: (destino: Destino, alimento: Alimento, origem: 'taco' | 'despensa' | 'receita', quanto: Quantidade) => Lancamento;

@@ -175,6 +175,7 @@ export const useAppStore = create<AppState>()(
         arcadiaItens: state.arcadiaItens,
         arcadiaRegistros: state.arcadiaRegistros,
         listasItens: state.listasItens,
+        alimentosEmCasa: state.alimentosEmCasa,
       }),
     }
   )

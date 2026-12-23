@@ -1,0 +1,23 @@
+/* Em casa (ADR-011): os alimentos por validade, no Caldeirão e no fim das compras. Cores e medidas vêm dos tokens. */
+.casa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 4px 16px; }
+.casa h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.casa ul, .casa-compra ul { margin: 0; padding: 0; list-style: none; }
+.casa li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding-block: 8px; border-block-end: 1px solid var(--ds-fio); }
+.casa li:last-child { border-block-end: 0; }
+.casa-nome { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.casa-nome strong, .casa-compra li > strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
+.casa-nome small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.casa li[data-faixa='semana'] small { color: rgb(var(--el-gold)); }
+.casa-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 16px; }
+.casa-acoes .ds-elo, .casa-aviso .ds-elo { min-block-size: 44px; }
+.casa-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; font-size: var(--ds-text-small); }
+/* Os prazos prontos numa linha e a data embaixo, na largura toda. */
+.casa-prazo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.casa-prazo > .ds-botao { min-inline-size: 0; padding-inline: 6px; }
+.casa-prazo > .ds-botao[aria-pressed='true'] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
+.casa-prazo > :not(.ds-botao) { grid-column: 1 / -1; }
+.casa-compra { padding-block-start: 4px; border-block-start: 1px solid var(--ds-fio); }
+.casa-compra > summary { display: flex; justify-content: flex-start; align-items: center; gap: 8px; min-block-size: 48px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); cursor: pointer; }
+.casa-compra > summary::after { margin-inline-start: auto; }
+.casa-compra li { display: grid; gap: 8px; padding-block: 12px; border-block-end: 1px solid var(--ds-fio); }
+.caldeirao-consultas summary > .casa-conta { margin-inline: auto 12px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); letter-spacing: 0; text-transform: none; color: rgb(var(--el-gold)); }
