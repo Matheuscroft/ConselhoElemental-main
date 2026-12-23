@@ -1,60 +1,72 @@
-import { useContext, useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Trash2 } from 'lucide-react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Camera, ImagePlus, Layers2, LockKeyhole, Play, SwitchCamera, Trash2 } from 'lucide-react';
 import { dataCurta } from '@/components/liceu/comum';
-import { Seletor } from '@/components/ui/Seletor';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { enviarFotoDoEspelho, reduzirFotoDoEspelho } from '@/lib/espelho/foto';
 import { assuntosVisiveis, fotosDe, type AssuntoDaFoto } from '@/lib/espelho/progresso';
 import type { AjustesDoEspelho, FotoDeProgresso } from '@/lib/espelho/tipos';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { useAppStore } from '@/stores/appStore';
+import { Carretel } from './Carretel';
+import { Cortina } from './Cortina';
 import { FotoDoEspelho, useDescartarFotosDoEspelho } from './Fotos';
+import { Passagem } from './Passagem';
+import { RetratoVivo } from './RetratoVivo';
+import { Janela } from './roupa-comum';
 import '@/pages/liceu.css';
 import '@/pages/espelho.css';
+import './espelho-vivo.css';
+import './fotos.css';
 
-/** A aba Fotos: a mesma moldura a cada vez e dois dias lado a lado. Sem nota e sem legenda; nada sai do Espelho. */
+/** A aba Fotos: a mesma moldura a cada vez, dois dias comparados por uma cortina e o tempo passando de uma foto a outra. Sem nota e sem legenda; nada sai do Espelho. */
 export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
-  const itens = useAppStore(state => state.espelhoItens), conta = useContext(AccountConnectionContext), descartar = useDescartarFotosDoEspelho();
+  const itens = useAppStore(state => state.espelhoItens), conta = useContext(AccountConnectionContext), descartar = useDescartarFotosDoEspelho(), [pedir, confirmacao] = useConfirmar();
   const assuntos = assuntosVisiveis(ajustes.interruptores);
-  const [escolhido, setEscolhido] = useState<string>('rosto'), [tirando, setTirando] = useState(false);
-  const [de, setDe] = useState(''), [ate, setAte] = useState('');
+  const [escolhido, setEscolhido] = useState<string>('rosto'), [tirando, setTirando] = useState(false), [vendo, setVendo] = useState('');
+  const [de, setDe] = useState(''), [ate, setAte] = useState(''), [naFila, setNaFila] = useState<number | null>(null), [passando, setPassando] = useState(false);
+  const parar = useCallback(() => setPassando(false), [setPassando]);
   const assunto = assuntos.find(item => item.id === escolhido) ?? assuntos[0];
-  const fotos = fotosDe(itens, assunto.id);
+  const fotos = fotosDe(itens, assunto.id), aberta = fotos.find(item => item.id === vendo);
   const primeira = fotos.find(item => item.id === de) ?? fotos[0], segunda = fotos.find(item => item.id === ate) ?? fotos[fotos.length - 1];
-  const opcoes = fotos.map((item, indice) => ({ valor: item.id, rotulo: fotos.filter(outra => outra.dia === item.dia).length > 1 ? `${dataCurta(item.dia)} (${indice + 1})` : dataCurta(item.dia) }));
+  const nomeDoDia = (foto: FotoDeProgresso) => fotos.filter(outra => outra.dia === foto.dia).length > 1 ? `${dataCurta(foto.dia)} (${fotos.indexOf(foto) + 1})` : dataCurta(foto.dia);
   const total = itens.filter(item => item.kind === 'progresso').length;
-  const apagar = (foto: FotoDeProgresso) => { if (window.confirm(`Apagar a foto de ${dataCurta(foto.dia)}? Não dá para desfazer.`)) descartar(useAppStore.getState().removerFotoDeProgresso(foto.id)); };
+  const figura = (foto: FotoDeProgresso) => <FotoDoEspelho key={foto.foto} foto={foto.foto} alt={`${assunto.nome} em ${dataCurta(foto.dia)}`} />;
+  const qual = Math.min(naFila ?? fotos.length - 1, fotos.length - 1), doMeio = fotos[qual], iPrimeira = fotos.indexOf(primeira), iSegunda = fotos.indexOf(segunda), quadros = fotos.map(foto => ({ id: foto.id, rotulo: nomeDoDia(foto), aviso: fotos.length < 2 ? undefined : foto === primeira ? 'Antes' : foto === segunda ? 'Depois' : undefined, figura: figura(foto) }));
+  // O antes vem sempre primeiro: se a troca inverter os dias, a outra ponta anda junto.
+  const comparar = (lado: 'antes' | 'depois') => { if (lado === 'antes') { setDe(doMeio.id); if (qual >= iSegunda) setAte(fotos[fotos.length - 1].id); } else { setAte(doMeio.id); if (qual <= iPrimeira) setDe(fotos[0].id); } };
+  const apagar = (foto: FotoDeProgresso) => pedir({ titulo: 'Apagar esta foto?', texto: `A foto de ${dataCurta(foto.dia)} sai daqui e da sua conta, e não dá para desfazer.`, acao: 'Apagar a foto', aoConfirmar: () => { setVendo(''); descartar(useAppStore.getState().removerFotoDeProgresso(foto.id)); } });
+  const apagarTodas = () => pedir({ titulo: total === 1 ? 'Apagar a sua foto?' : `Apagar as ${total} fotos?`, texto: 'Saem as fotos de progresso de todos os assuntos, daqui e da sua conta, e não dá para desfazer.', acao: total === 1 ? 'Apagar a foto' : 'Apagar todas', aoConfirmar: () => descartar(useAppStore.getState().removerTodasAsFotosDeProgresso()) });
 
   return <>
-    <section className="ds-moldura" aria-labelledby="progresso-titulo">
-      <h2 id="progresso-titulo" className="ds-titulo-ornado">Fotos de progresso</h2>
-      <p>Só você vê, e só aqui dentro: não vão para o Santuário nem para recados.</p>
-      <div className="ds-fichas ds-fichas--linha" role="group" aria-label="O que acompanhar">
-        {assuntos.map(item => <button key={item.id} type="button" aria-pressed={item.id === assunto.id} onClick={() => { setEscolhido(item.id); setDe(''); setAte(''); }}>{item.nome}</button>)}
-      </div>
-      {conta ? <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setTirando(true)}><Camera size={16} aria-hidden="true" />Nova foto</button></div>
-        : <p className="liceu-nota">Para guardar fotos, entre na sua conta.</p>}
+    <section className="ev-principal" aria-labelledby="progresso-titulo">
+      {assuntos.length > 1 && <div className="ev-de-hoje" role="group" aria-label="O que acompanhar">{assuntos.map(item => <button key={item.id} type="button" aria-pressed={item.id === assunto.id} onClick={() => { setEscolhido(item.id); setDe(''); setAte(''); setNaFila(null); setPassando(false); }}>{item.nome}</button>)}</div>}
+      <div className="ft-moldura">{passando ? <Passagem quadros={quadros} aoFim={parar} /> : fotos.length >= 2 ? <Cortina key={`${primeira.id}${segunda.id}`} antes={figura(primeira)} depois={figura(segunda)} rotulos={[nomeDoDia(primeira), nomeDoDia(segunda)]} />
+        : fotos[0] ? <div className="espelho-quadro ft-vazia">{figura(fotos[0])}</div> : <RetratoVivo assunto={assunto} />}</div>
+      <p className="ft-legenda"><strong id="progresso-titulo">{assunto.nome}</strong><small>{passando ? 'O tempo passando, do primeiro dia até hoje.' : fotos.length >= 2 ? 'Arraste a cortina para comparar.' : fotos.length ? `Ponto de partida: ${dataCurta(fotos[0].dia)}. Com a próxima, dá para comparar.` : assunto.dica}</small></p>
+      {conta ? <div className="ev-acoes ft-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setTirando(true)}><Camera size={18} aria-hidden="true" />{fotos.length ? 'Nova foto' : 'Tirar a primeira'}</button>{fotos.length > 2 && !passando && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassando(true)}><Play size={18} aria-hidden="true" />Ver o tempo</button>}</div>
+        : <p className="liceu-nota ev-centro">Para guardar fotos, entre na sua conta.</p>}
+      <p className="ft-privado"><LockKeyhole size={16} aria-hidden="true" />Só você vê, e só aqui dentro.</p>
     </section>
-    {fotos.length >= 2 && <section className="ds-moldura" aria-labelledby="progresso-lado">
-      <h2 id="progresso-lado" className="ds-titulo-ornado">Lado a lado</h2>
-      <div className="espelho-lado">{[{ foto: primeira, mudar: setDe, rotulo: 'Primeiro dia' }, { foto: segunda, mudar: setAte, rotulo: 'Segundo dia' }].map(({ foto, mudar, rotulo }) => <div key={rotulo}>
-        <Seletor rotulo={rotulo} value={foto.id} onChange={mudar} opcoes={opcoes} />
-        <div className="espelho-quadro"><FotoDoEspelho foto={foto.foto} alt={`${assunto.nome} em ${dataCurta(foto.dia)}`} /></div>
-      </div>)}</div>
+    {total > 0 && <section className="ds-moldura" aria-labelledby="progresso-todas">
+      <h2 id="progresso-todas" className="ds-titulo-ornado">Todas as fotos</h2>
+      {fotos.length ? <><Carretel key={assunto.id} quadros={quadros} escolhido={qual} aoEscolher={setNaFila} aoAbrir={setVendo} />
+        <p className="ft-legenda" aria-live="polite"><strong>{nomeDoDia(doMeio)}</strong></p>
+        {fotos.length > 2 && <div className="ft-lados" role="group" aria-label="Comparar esta foto na cortina">
+          <button type="button" aria-pressed={doMeio === primeira} disabled={qual === fotos.length - 1} onClick={() => comparar('antes')}>Usar como antes</button>
+          <button type="button" aria-pressed={doMeio === segunda} disabled={qual === 0} onClick={() => comparar('depois')}>Usar como depois</button></div>}</> : <p className="liceu-nota ev-centro">Nenhuma foto de {assunto.nome.toLowerCase()} ainda.</p>}
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagarTodas}><Trash2 size={16} aria-hidden="true" />Apagar todas as fotos</button></div>
     </section>}
-    <section className="ds-moldura" aria-labelledby="progresso-todas">
-      <h2 id="progresso-todas" className="ds-titulo-ornado">{assunto.nome}</h2>
-      {fotos.length ? <ul className="espelho-galeria">{[...fotos].reverse().map(foto => <li key={foto.id}>
-        <div className="espelho-quadro"><FotoDoEspelho foto={foto.foto} alt={`${assunto.nome} em ${dataCurta(foto.dia)}`} /></div>
-        <small>{dataCurta(foto.dia)}</small>
-        <button type="button" className="ds-elo" aria-label={`Apagar a foto de ${dataCurta(foto.dia)}`} onClick={() => apagar(foto)}>Apagar</button>
-      </li>)}</ul> : <div className="ds-convite"><p>{assunto.dica} A primeira foto é o ponto de partida.</p></div>}
-      {total > 0 && <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
-        if (window.confirm(`Apagar as ${total} fotos de progresso, de todos os assuntos? Não dá para desfazer.`)) descartar(useAppStore.getState().removerTodasAsFotosDeProgresso());
-      }}><Trash2 size={16} aria-hidden="true" />Apagar todas as fotos de progresso</button></div>}
-    </section>
+    {aberta && <Janela aoFechar={() => setVendo('')} className="ev-ficha">
+      <DialogHeader className="ev-ficha-topo"><DialogTitle>{assunto.nome}</DialogTitle><DialogDescription>{nomeDoDia(aberta)}</DialogDescription></DialogHeader>
+      <div className="ft-moldura"><div className="espelho-quadro">{figura(aberta)}</div></div>
+      <div className="liceu-acoes liceu-acoes-centro">
+        <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => apagar(aberta)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
+      </div>
+    </Janela>}
     {tirando && <FolhaDaCamera assunto={assunto} anterior={fotos[fotos.length - 1]} aoFechar={() => setTirando(false)} />}
+    {confirmacao}
   </>;
 }
 
@@ -107,33 +119,29 @@ function FolhaDaCamera({ assunto, anterior, aoFechar }: { assunto: AssuntoDaFoto
   };
   const { cx, cy, rx, ry } = assunto.moldura;
 
-  return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
-    <SheetContent side="bottom" className="elemental-system liceu espelho ds-folha espelho-folha">
-      <SheetHeader><SheetTitle>Foto: {assunto.nome}</SheetTitle><SheetDescription>{assunto.dica}</SheetDescription></SheetHeader>
-      <div className="liceu-form espelho-folha-corpo">
-        <div className="espelho-camera" data-espelhada={!tirada && frente ? '' : undefined}>
-          {tirada ? <img src={tirada.url} alt="A foto que acabou de tirar" /> : <>
-            <video ref={video} playsInline muted aria-label="Imagem da câmera" />
-            {sombra && anterior && <div className="espelho-sombra" aria-hidden="true"><FotoDoEspelho foto={anterior.foto} alt="" /></div>}
-            <svg viewBox="0 0 300 400" aria-hidden="true"><ellipse cx={cx} cy={cy} rx={rx} ry={ry} /><path d="M150 8v18M150 374v18M8 200h18M274 200h18" /></svg>
-          </>}
-        </div>
-        {semCamera && !tirada && <p className="liceu-nota" role="status">{semCamera}</p>}
-        {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-        <div className="liceu-acoes">
-          {tirada ? <>
-            <button type="button" className="ds-botao" data-tipo="primario" disabled={ocupado} onClick={() => void guardar()}>{ocupado ? 'Guardando…' : 'Guardar'}</button>
-            <button type="button" className="ds-botao" data-tipo="fantasma" disabled={ocupado} onClick={() => { religar(); setTirada(null); setErro(''); }}>Tirar de novo</button>
-          </> : <>
-            {!semCamera && <button type="button" className="ds-botao" data-tipo="primario" disabled={!pronta} onClick={fotografar}><Camera size={16} aria-hidden="true" />Fotografar</button>}
-            {!semCamera && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { religar(); setFrente(!frente); }}>{frente ? 'Usar a câmera de trás' : 'Usar a câmera da frente'}</button>}
-            {!semCamera && anterior && <button type="button" className="ds-botao" data-tipo="fantasma" aria-pressed={sombra} onClick={() => setSombra(!sombra)}>Mostrar a anterior</button>}
-            <label className="ds-elo liceu-arquivo"><ImagePlus size={16} aria-hidden="true" />Escolher do aparelho
-              <input type="file" accept="image/*" className="sr-only" aria-label="Escolher uma foto do aparelho"
-                onChange={evento => { const arquivo = evento.target.files?.[0]; evento.target.value = ''; if (arquivo) setTirada({ blob: arquivo, url: URL.createObjectURL(arquivo) }); }} /></label>
-          </>}
-        </div>
-      </div>
-    </SheetContent>
-  </Sheet>;
+  return <Janela aoFechar={aoFechar}>
+    <DialogHeader><DialogTitle>Foto: {assunto.nome.toLowerCase()}</DialogTitle><DialogDescription>{assunto.dica}</DialogDescription></DialogHeader>
+    <div className="ft-moldura ft-camera"><div className="espelho-camera" data-espelhada={!tirada && frente ? '' : undefined}>
+      {tirada ? <img src={tirada.url} alt="A foto que acabou de tirar" /> : <>
+        <video ref={video} playsInline muted aria-label="Imagem da câmera" />
+        {sombra && anterior && <div className="espelho-sombra" aria-hidden="true"><FotoDoEspelho foto={anterior.foto} alt="" /></div>}
+        <svg viewBox="0 0 300 400" aria-hidden="true"><ellipse cx={cx} cy={cy} rx={rx} ry={ry} /><path d="M150 8v18M150 374v18M8 200h18M274 200h18" /></svg>
+      </>}
+    </div></div>
+    {semCamera && !tirada && <p className="liceu-nota ev-centro" role="status">{semCamera}</p>}
+    {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    {tirada ? <div className="ev-ficha-acoes">
+      <button type="button" className="ds-botao" data-tipo="fantasma" disabled={ocupado} onClick={() => { religar(); setTirada(null); setErro(''); }}>Tirar de novo</button>
+      <button type="button" className="ds-botao" data-tipo="primario" disabled={ocupado} onClick={() => void guardar()}>{ocupado ? 'Guardando…' : 'Guardar'}</button>
+    </div> : <>
+      {!semCamera && <div className="ft-disparo">
+        <button type="button" className="ft-lado" onClick={() => { religar(); setFrente(!frente); }}><SwitchCamera size={22} aria-hidden="true" />{frente ? 'De trás' : 'Da frente'}</button>
+        <button type="button" className="ft-botao" aria-label="Fotografar" disabled={!pronta} onClick={fotografar}><i /></button>
+        {anterior ? <button type="button" className="ft-lado" aria-pressed={sombra} onClick={() => setSombra(!sombra)}><Layers2 size={22} aria-hidden="true" />A anterior</button> : <span />}
+      </div>}
+      <label className="ds-elo liceu-arquivo ft-arquivo"><ImagePlus size={16} aria-hidden="true" />Escolher do aparelho
+        <input type="file" accept="image/*" className="sr-only" aria-label="Escolher uma foto do aparelho"
+          onChange={evento => { const arquivo = evento.target.files?.[0]; evento.target.value = ''; if (arquivo) setTirada({ blob: arquivo, url: URL.createObjectURL(arquivo) }); }} /></label>
+    </>}
+  </Janela>;
 }

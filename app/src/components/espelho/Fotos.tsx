@@ -16,8 +16,8 @@ export function useDescartarFotosDoEspelho() {
   };
 }
 
-/** Uma foto do espaço privado, aberta por um endereço temporário. Nunca aparece fora do Espelho. */
-export function FotoDoEspelho({ foto, alt }: { foto: string; alt: string }) {
+/** O endereço temporário de uma foto do espaço privado. */
+export function useEnderecoDaFoto(foto: string) {
   const conta = useContext(AccountConnectionContext);
   const [url, setUrl] = useState<string | null>(null), [falhou, setFalhou] = useState(false);
   useEffect(() => {
@@ -28,7 +28,13 @@ export function FotoDoEspelho({ foto, alt }: { foto: string; alt: string }) {
       .catch(() => { if (vivo) setFalhou(true); });
     return () => { vivo = false; };
   }, [conta, foto]);
-  if (!conta) return <p className="liceu-nota">Entre na conta para ver a foto.</p>;
+  return { semConta: !conta, url, falhou };
+}
+
+/** Uma foto do espaço privado, aberta por um endereço temporário. Nunca aparece fora do Espelho. */
+export function FotoDoEspelho({ foto, alt }: { foto: string; alt: string }) {
+  const { semConta, url, falhou } = useEnderecoDaFoto(foto);
+  if (semConta) return <p className="liceu-nota">Entre na conta para ver a foto.</p>;
   if (falhou) return <p className="liceu-nota">Não foi possível abrir a foto. Confira a internet.</p>;
   return url ? <img className="liceu-foto espelho-foto" src={url} alt={alt} /> : <p className="liceu-nota">Abrindo a foto…</p>;
 }

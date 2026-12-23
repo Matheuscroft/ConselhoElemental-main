@@ -1,305 +1,168 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check, Plus, Shirt } from 'lucide-react';
+import { toast } from 'sonner';
 import { dataCurta, tentar } from '@/components/liceu/comum';
-import { Abas } from '@/components/ui/Abas';
-import { CampoDeData } from '@/components/ui/CampoDeData';
-import { Seletor } from '@/components/ui/Seletor';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import type { LookEmCena, RoupaEmCena } from '@/components/foco/cena-comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import {
-  CATEGORIAS_DE_PECA, CUIDADOS_DA_PECA, ESTACOES_DA_PECA, OCASIOES, SAIDAS, diarioDe, idDoUso, nomeNaLista, pecasParadas, ultimoUsoPorPeca,
-  type CuidadoDaPeca,
-} from '@/lib/espelho/guarda-roupa';
+import { CATEGORIAS_DE_PECA, OCASIOES, SAIDAS, diarioDe, diasSemUsar, idDoUso, nomeNaLista, pecasParadas, ultimoUsoPorPeca } from '@/lib/espelho/guarda-roupa';
+import { arrumarNoVarao, corDaRoupa, diasComPecas, roupaDaPeca, seteDiasDoDiario } from '@/lib/espelho/roupas';
 import type { Desejo, Look, Peca, Uso } from '@/lib/espelho/tipos';
 import { TIPOS_DE_MOMENTO } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
-import { CampoDeFotos, FotoDoEspelho, useDescartarFotosDoEspelho } from './Fotos';
-import { emCentavos, reais } from './Servicos';
+import { FichaDaPeca, FichaDoDesejo, FichaDoLook, FolhaDaSaida, FolhaDoCuidado } from './FichaDaPeca';
+import { FormularioDaPeca, FormularioDoDesejo, FormularioDoDia, FormularioDoLook } from './FormulariosDaRoupa';
+import { GuardaRoupaVivo } from './GuardaRoupaVivo';
+import { FilaDeRetratos, RetratoDaPeca, RetratoDaRoupa } from './RetratoDaPeca';
+import { reais } from './Servicos';
 import '@/pages/liceu.css';
 import '@/pages/espelho.css';
+import './espelho-vivo.css';
+import './guarda-roupa.css';
 
-const SEM = 'nenhum';
-const ABAS = [{ id: 'pecas', rotulo: 'Peças' }, { id: 'looks', rotulo: 'Looks' }, { id: 'diario', rotulo: 'Diário' }, { id: 'desejos', rotulo: 'Desejos' }] as const;
-type Sub = (typeof ABAS)[number]['id'];
-const opcoes = (lista: ReadonlyArray<{ id: string; nome: string }>) => lista.map(item => ({ valor: item.id, rotulo: item.nome }));
-const comNenhum = (lista: ReadonlyArray<{ id: string; nome: string }>, rotulo: string) => [{ valor: SEM, rotulo }, ...opcoes(lista)];
-const ou = (valor: string) => valor === SEM ? undefined : valor;
+type Aberta = { tipo: 'ficha' | 'ajustar' | 'cuidar' | 'saida' | 'look' | 'ajustar-look' | 'desejo'; id: string } | { tipo: 'nova'; categoria?: string } | { tipo: 'novo-look' | 'novo-desejo' } | { tipo: 'dia'; dia?: string };
+const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], SAIU = { doada: 'Doada', vendida: 'Vendida', guardada: 'Guardada longe' } as const, POR_VEZ = 30;
+const extenso = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }), aoMeioDia = (dia: string) => new Date(`${dia}T12:00:00Z`);
+const loja = () => useAppStore.getState();
 
-/** A aba Guarda-roupa: peças, looks, o diário do que vesti e a lista de desejos. Só registra; nada paga. */
+/** A aba Roupas: o armário vivo, os looks montados, o diário do que vesti e os desejos. Só registra; nada paga. */
 export function GuardaRoupa() {
-  const itens = useAppStore(state => state.espelhoItens);
-  const [sub, setSub] = useState<Sub>('pecas');
-  const todas = useMemo(() => itens.filter((item): item is Peca => item.kind === 'peca'), [itens]);
-  return <>
-    <Abas abas={ABAS} ativa={sub} aoMudar={setSub} rotulo="Partes do guarda-roupa" base="roupa" />
-    <div role="tabpanel" id="roupa-painel" aria-labelledby={`roupa-aba-${sub}`}>
-      {sub === 'pecas' ? <Pecas todas={todas} /> : sub === 'looks' ? <Looks todas={todas} /> : sub === 'diario' ? <Diario todas={todas} /> : <Desejos />}
-    </div>
-  </>;
-}
+  const itens = useAppStore(state => state.espelhoItens), tarefas = useAppStore(state => state.tasks), momentos = useAppStore(state => state.lacosMomentos), hoje = dailyDateKey(new Date());
+  const { pecas, saidas, looks, desejos, diario, ultimos, paradas, deHoje } = useMemo(() => {
+    const todas = arrumarNoVarao(itens.filter((item): item is Peca => item.kind === 'peca'));
+    return {
+      pecas: todas.filter(peca => !peca.saida), saidas: todas.filter(peca => peca.saida), looks: itens.filter((item): item is Look => item.kind === 'look'), desejos: itens.filter((item): item is Desejo => item.kind === 'desejo'),
+      diario: diarioDe(itens), ultimos: ultimoUsoPorPeca(itens), paradas: pecasParadas(itens, hoje), deHoje: itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje))?.pecaIds ?? [],
+    };
+  }, [itens, hoje]);
+  const [modo, setModo] = useState<'pecas' | 'looks'>('pecas'), [naFrente, setNaFrente] = useState(() => diario.flatMap(uso => uso.pecaIds).find(id => pecas.some(peca => peca.id === id)) ?? ''), [lookNaFrente, setLookNaFrente] = useState('');
+  const [pilha, setPilha] = useState<Aberta[]>([]), [rajadas, setRajadas] = useState(0), [filtro, setFiltro] = useState(''), [verSaidas, setVerSaidas] = useState(false), [quantos, setQuantos] = useState(0);
+  const janela = pilha.at(-1), abrir = (nova: Aberta) => setPilha(antes => [...antes, nova]), voltar = () => setPilha(antes => antes.slice(0, -1)), fechar = () => setPilha([]);
 
-function Folha({ titulo, descricao, aoFechar, aoSalvar, erro, salvar = 'Salvar', children, extra }: {
-  titulo: string; descricao: string; aoFechar: () => void; aoSalvar: () => void; erro: string; salvar?: string; children: ReactNode; extra?: ReactNode;
-}) {
-  return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
-    <SheetContent side="bottom" className="elemental-system liceu espelho ds-folha espelho-folha">
-      <SheetHeader><SheetTitle>{titulo}</SheetTitle><SheetDescription>{descricao}</SheetDescription></SheetHeader>
-      <form className="liceu-form espelho-folha-corpo" onSubmit={evento => { evento.preventDefault(); aoSalvar(); }}>
-        {children}
-        {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-        <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario">{salvar}</button>{extra}</div>
-      </form>
-    </SheetContent>
-  </Sheet>;
-}
-
-/** Guarda as fotos enviadas com a folha aberta: ao fechar, as que não ficaram são apagadas do servidor. */
-function useFotoDaFolha(inicial: string | undefined) {
-  const descartar = useDescartarFotosDoEspelho(), enviadas = useRef<string[]>([]);
-  const [fotos, setFotos] = useState<string[]>(inicial ? [inicial] : []);
-  return {
-    foto: fotos[0], fechar: (guardou: boolean, soltas: readonly string[] = []) => descartar([...enviadas.current.filter(item => !guardou || item !== fotos[0]), ...soltas]),
-    campo: <CampoDeFotos rotulo="Foto" max={1} fotos={fotos} aoMudar={setFotos} aoEnviar={foto => enviadas.current.push(foto)} />,
+  const encargoDe = (peca: Peca) => tarefas.find(tarefa => tarefa.id === peca.encargoId && !tarefa.isCompleted), achar = (id: string) => pecas.find(peca => peca.id === id) ?? saidas.find(peca => peca.id === id), asPecas = (ids: readonly string[]) => arrumarNoVarao(ids.map(achar).filter((peca): peca is Peca => !!peca));
+  const haQuanto = (dia: string) => { const dias = diasSemUsar(dia, hoje); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias <= 60 ? `há ${dias} dias` : `em ${dataCurta(dia)}`; };
+  /** Como uma peça está, em poucas palavras. */
+  const comoEsta = (peca: Peca): { texto: string; atencao: boolean } => {
+    const encargo = encargoDe(peca), parada = paradas.find(item => item.peca.id === peca.id), ultimo = ultimos.get(peca.id);
+    if (peca.saida) return { texto: SAIU[peca.saida], atencao: false };
+    if (encargo) return { texto: `${encargo.title.split(' · ')[0]}${encargo.dueDate ? ` até ${dataCurta(String(encargo.dueDate).slice(0, 10))}` : ''}`, atencao: false };
+    if (parada) return { texto: `Sem uso há ${parada.dias} dias`, atencao: true };
+    return { texto: ultimo ? `Usada ${haQuanto(ultimo)}` : 'Ainda sem uso anotado', atencao: false };
   };
-}
+  const vestir = (ids: readonly string[], nome: string) => {
+    const antes = itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje)), erro = tentar(() => loja().usei([...ids]));
+    if (erro) return void toast.error(erro);
+    setRajadas(vez => vez + 1);
+    toast(`${nome} no diário de hoje`, { action: { label: 'Desfazer', onClick: () => { const falha = tentar(() => loja().salvarUso(antes ? { ...antes, pecaIds: antes.pecaIds } : { dia: hoje, pecaIds: [] })); if (falha) toast.error(falha); } } });
+  };
+  const role = (id: string | undefined) => { const momento = momentos.find(item => item.id === id); return momento ? momento.titulo || TIPOS_DE_MOMENTO[momento.tipo] : null; };
 
-function EscolhaDePecas({ todas, escolhidas, aoMudar }: { todas: readonly Peca[]; escolhidas: readonly string[]; aoMudar: (ids: string[]) => void }) {
-  const disponiveis = todas.filter(peca => !peca.saida || escolhidas.includes(peca.id)).sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome));
-  return <fieldset className="ds-campo"><legend>Peças</legend>
-    {disponiveis.length ? <div className="ds-fichas ds-fichas--linha espelho-pecas" role="group" aria-label="Peças">
-      {disponiveis.map(peca => <button key={peca.id} type="button" aria-pressed={escolhidas.includes(peca.id)}
-        onClick={() => aoMudar(escolhidas.includes(peca.id) ? escolhidas.filter(id => id !== peca.id) : [...escolhidas, peca.id])}>{peca.nome}</button>)}
-    </div> : <small>Cadastre uma peça primeiro, na parte Peças.</small>}
-  </fieldset>;
-}
+  const cenaDasPecas = useMemo(() => pecas.map((peca): RoupaEmCena => ({ id: peca.id, tipo: roupaDaPeca(peca), cor: corDaRoupa(peca), parada: paradas.some(item => item.peca.id === peca.id), hoje: deHoje.includes(peca.id), cuidando: tarefas.some(tarefa => tarefa.id === peca.encargoId && !tarefa.isCompleted) })), [pecas, paradas, deHoje, tarefas]);
+  const cenaDosLooks = useMemo(() => looks.map((look): LookEmCena => ({ id: look.id, hoje: look.pecaIds.every(id => deHoje.includes(id)), pecas: [...pecas, ...saidas].filter(peca => look.pecaIds.includes(peca.id)).map(peca => ({ id: peca.id, tipo: roupaDaPeca(peca), cor: corDaRoupa(peca) })) })), [looks, pecas, saidas, deHoje]);
+  const qualPeca = Math.max(0, pecas.findIndex(peca => peca.id === naFrente)), peca = pecas[qualPeca], qualLook = Math.max(0, looks.findIndex(look => look.id === lookNaFrente)), look = looks[qualLook];
+  const categorias = CATEGORIAS_DE_PECA.filter(item => pecas.some(outra => outra.categoria === item.id)), filtra = pecas.length > 6 && categorias.length > 1, visiveis = pecas.filter(outra => !filtra || !filtro || outra.categoria === filtro);
+  const estado = peca && comoEsta(peca), vestidaHoje = !!peca && deHoje.includes(peca.id), lookHoje = !!look && look.pecaIds.every(id => deHoje.includes(id)), juntos = look ? diasComPecas(itens, look.pecaIds) : [];
+  const daJanela = janela && 'id' in janela ? achar(janela.id) : undefined, lookDaJanela = janela && 'id' in janela ? looks.find(item => item.id === janela.id) : undefined, desejoDaJanela = janela && 'id' in janela ? desejos.find(item => item.id === janela.id) : undefined;
+  const comprar = (desejo: Desejo) => { const nova = loja().comprarDesejo(desejo.id); fechar(); setModo('pecas'); setNaFrente(nova.id); toast(`${desejo.nome} foi para o armário`, { action: { label: 'Dizer a cor', onClick: () => abrir({ tipo: 'ajustar', id: nova.id }) } }); };
+  const semana = seteDiasDoDiario(itens, hoje);
 
-function Pecas({ todas }: { todas: Peca[] }) {
-  const itens = useAppStore(state => state.espelhoItens), tarefas = useAppStore(state => state.tasks);
-  const [editando, setEditando] = useState<Peca | 'nova' | null>(null), [cuidando, setCuidando] = useState<Peca | null>(null);
-  const [categoria, setCategoria] = useState(SEM), [verSaidas, setVerSaidas] = useState(false), [anuncio, setAnuncio] = useState('');
-  const hoje = dailyDateKey(new Date()), ultimos = ultimoUsoPorPeca(itens), paradas = pecasParadas(itens, hoje);
-  const deHoje = itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje))?.pecaIds ?? [];
-  const ativas = todas.filter(peca => !peca.saida), saidas = todas.filter(peca => peca.saida);
-  const visiveis = ativas.filter(peca => categoria === SEM || peca.categoria === categoria);
-  const usei = (peca: Peca) => { const erro = tentar(() => useAppStore.getState().usei([peca.id])); setAnuncio(erro || `${peca.nome}: anotada no diário de hoje.`); };
   return <>
-    <p className="sr-only" aria-live="polite">{anuncio}</p>
+    {!pecas.length ? <section className="ds-moldura" aria-labelledby="roupa-vazia">
+      <h2 id="roupa-vazia" className="ds-titulo-ornado">O que você mais usa?</h2>
+      <p className="liceu-nota ev-centro">Guarde uma peça. Depois, um toque em "Usei hoje" conta a história dela.</p>
+      <ul className="ds-fichas ev-escolha" data-colunas="3">{CATEGORIAS_DE_PECA.map(item => <li key={item.id}><button type="button" onClick={() => abrir({ tipo: 'nova', categoria: item.id })}><RetratoDaRoupa tipo={roupaDaPeca({ nome: '', categoria: item.id })} />{item.nome}</button></li>)}</ul>
+    </section> : <section className="ev-principal" aria-labelledby="roupa-na-frente">
+      <div className="ev-de-hoje gr-modos" role="group" aria-label="O que mostrar"><button type="button" aria-pressed={modo === 'pecas'} onClick={() => setModo('pecas')}>Peças</button><button type="button" aria-pressed={modo === 'looks'} onClick={() => setModo('looks')}>Looks</button></div>
+      {modo === 'pecas' && peca && estado ? <>
+        <GuardaRoupaVivo key="pecas" pecas={cenaDasPecas} escolhido={qualPeca} rajadas={rajadas} aoEscolher={qual => setNaFrente(pecas[qual]?.id)} aoTocar={() => abrir({ tipo: 'ficha', id: peca.id })} />
+        <div className="ev-legenda" aria-live="polite">
+          <h2 id="roupa-na-frente"><button type="button" onClick={() => abrir({ tipo: 'ficha', id: peca.id })}>{peca.nome}</button></h2>
+          <p data-atencao={estado.atencao || undefined}>{estado.texto}</p>
+        </div>
+        <div className="ev-acoes">
+          <button type="button" className="ds-botao" data-tipo="primario" disabled={vestidaHoje} onClick={() => vestir([peca.id], peca.nome)}>{vestidaHoje && <Check size={18} aria-hidden="true" />}{vestidaHoje ? 'Usada hoje' : 'Usei hoje'}</button>
+          {estado.atencao ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'saida', id: peca.id })}>Decidir</button>
+            : <button type="button" className="ds-botao" data-tipo="secundario" disabled={!!encargoDe(peca)} onClick={() => abrir({ tipo: 'cuidar', id: peca.id })}>{encargoDe(peca) ? 'Já mandou' : 'Mandar cuidar'}</button>}
+        </div>
+      </> : look ? <>
+        <GuardaRoupaVivo key="looks" looks={cenaDosLooks} escolhido={qualLook} rajadas={rajadas} aoEscolher={qual => setLookNaFrente(looks[qual]?.id)} aoTocar={() => abrir({ tipo: 'look', id: look.id })} />
+        <div className="ev-legenda" aria-live="polite">
+          <h2 id="roupa-na-frente"><button type="button" onClick={() => abrir({ tipo: 'look', id: look.id })}>{look.nome}</button></h2>
+          <p>{juntos[0] ? `Usado ${haQuanto(juntos[0])}` : 'Ainda não usado junto'}</p>
+        </div>
+        <div className="ev-acoes">
+          <button type="button" className="ds-botao" data-tipo="primario" disabled={lookHoje} onClick={() => vestir(look.pecaIds, look.nome)}>{lookHoje && <Check size={18} aria-hidden="true" />}{lookHoje ? 'Usado hoje' : 'Usei hoje'}</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'novo-look' })}><Plus size={18} aria-hidden="true" />Novo look</button>
+        </div>
+      </> : <div className="ds-moldura gr-convite">
+        <h2 id="roupa-na-frente" className="ds-titulo-ornado">Monte um look</h2>
+        <FilaDeRetratos pecas={pecas} />
+        <p className="liceu-nota ev-centro">Guarde as combinações que dão certo, para repetir sem pensar.</p>
+        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => abrir({ tipo: 'novo-look' })}><Plus size={16} aria-hidden="true" />Montar o primeiro</button>
+      </div>}
+    </section>}
+
+    {pecas.length > 0 && <section className="ds-moldura" aria-labelledby="roupa-diario">
+      <h2 id="roupa-diario" className="ds-titulo-ornado">O que vesti</h2>
+      <ol className="gr-varal">{semana.map(({ dia, uso }) => { const doDia = uso ? asPecas(uso.pecaIds) : []; return <li key={dia} data-hoje={dia === hoje || undefined}>
+        <button type="button" aria-label={`${extenso.format(aoMeioDia(dia))}: ${doDia.length ? doDia.map(outra => outra.nome).join(', ') : 'nada anotado'}`} onClick={() => abrir({ tipo: 'dia', dia })}>
+          <b>{LETRAS[aoMeioDia(dia).getUTCDay()]}</b>
+          <span>{doDia.length ? <>{doDia.slice(0, 3).map(outra => <RetratoDaPeca key={outra.id} peca={outra} tamanho="pequeno" />)}{doDia.length > 3 && <small>+{doDia.length - 3}</small>}</> : <i><Plus size={16} aria-hidden="true" /></i>}</span>
+        </button></li>; })}</ol>
+      {quantos > 0 && <ul className="ev-lista ev-lista-produtos">{diario.slice(0, quantos).map(uso => { const doDia = asPecas(uso.pecaIds); return <li key={uso.id}><button type="button" className="ev-abrir gr-dia" onClick={() => abrir({ tipo: 'dia', dia: uso.dia })}>
+        <FilaDeRetratos pecas={doDia} ate={3} />
+        <span><strong>{dataCurta(uso.dia)}</strong><small>{doDia.map(outra => outra.nome).join(', ')}</small>{(uso.ocasiao || role(uso.momentoId)) && <small>{[nomeNaLista(OCASIOES, uso.ocasiao), role(uso.momentoId)].filter(Boolean).join(' · ')}</small>}{uso.nota && <small>{uso.nota}</small>}</span>
+      </button></li>; })}</ul>}
+      <div className="liceu-acoes liceu-acoes-centro">
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'dia' })}><Plus size={16} aria-hidden="true" />Outro dia</button>
+        {diario.length > quantos && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setQuantos(quantos + POR_VEZ)}>{quantos ? 'Ver mais' : `Ver o diário (${diario.length})`}</button>}
+        {quantos > 0 && diario.length <= quantos && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setQuantos(0)}>Esconder o diário</button>}
+      </div>
+    </section>}
+
     {paradas.length > 0 && <section className="ds-moldura" aria-labelledby="roupa-paradas">
       <h2 id="roupa-paradas" className="ds-titulo-ornado">Paradas há meio ano</h2>
-      <p>Doar, vender ou consertar? A decisão é sua.</p>
-      <ul className="liceu-lista liceu-fios">{paradas.map(({ peca, dias, nunca }) => <li key={peca.id} className="espelho-linha">
-        <div><strong>{peca.nome}</strong><small>{nunca ? `Sem uso anotado há ${dias} dias` : `Usada pela última vez há ${dias} dias`}</small></div>
-        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Decidir sobre ${peca.nome}`} onClick={() => setEditando(peca)}>Decidir</button>
+      <p className="liceu-nota ev-centro">Doar, vender ou consertar? A decisão é sua.</p>
+      <ul className="ev-lista gr-paradas">{paradas.map(({ peca: outra, dias }) => <li key={outra.id}>
+        <button type="button" className="ev-abrir" onClick={() => abrir({ tipo: 'ficha', id: outra.id })}><RetratoDaPeca peca={outra} /><span><strong>{outra.nome}</strong><small>Sem uso há {dias} dias</small></span></button>
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Decidir sobre ${outra.nome}`} onClick={() => abrir({ tipo: 'saida', id: outra.id })}>Decidir</button>
       </li>)}</ul>
     </section>}
-    <section className="ds-moldura" aria-labelledby="roupa-pecas">
-      <h2 id="roupa-pecas" className="ds-titulo-ornado">Peças</h2>
-      {ativas.length > 6 && <label className="ds-campo"><span>Mostrar</span><Seletor rotulo="Mostrar" value={categoria} onChange={setCategoria} opcoes={comNenhum(CATEGORIAS_DE_PECA, 'Todas')} /></label>}
-      {ativas.length ? <ul className="liceu-lista liceu-fios">{visiveis.map(peca => {
-        const ultimo = ultimos.get(peca.id), usada = deHoje.includes(peca.id), encargo = tarefas.find(tarefa => tarefa.id === peca.encargoId && !tarefa.isCompleted);
-        return <li key={peca.id}><div className="espelho-manutencao">
-          {peca.foto && <div className="espelho-mini"><FotoDoEspelho foto={peca.foto} alt={`Foto de ${peca.nome}`} /></div>}
-          <div>
-            <strong>{peca.nome}</strong>
-            <small>{[nomeNaLista(CATEGORIAS_DE_PECA, peca.categoria), peca.cor, nomeNaLista(OCASIOES, peca.ocasiao), nomeNaLista(ESTACOES_DA_PECA, peca.estacao)].filter(Boolean).join(' · ')}</small>
-            <small>{ultimo ? `Última vez: ${dataCurta(ultimo)}` : 'Ainda sem uso anotado'}</small>
-            {encargo && <small>{encargo.title}{encargo.dueDate ? ` · até ${dataCurta(String(encargo.dueDate).slice(0, 10))}` : ''}</small>}
-          </div>
-          <div className="liceu-acoes">
-            <button type="button" className="ds-botao" data-tipo="secundario" disabled={usada} aria-label={`${usada ? 'Usada hoje' : 'Usei hoje'}: ${peca.nome}`} onClick={() => usei(peca)}>{usada && <Check size={16} aria-hidden="true" />}{usada ? 'Usada hoje' : 'Usei hoje'}</button>
-            {!encargo && <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Mandar cuidar: ${peca.nome}`} onClick={() => setCuidando(peca)}>Mandar cuidar</button>}
-            <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar ${peca.nome}`} onClick={() => setEditando(peca)}><Pencil size={16} aria-hidden="true" /></button>
-          </div>
-        </div></li>;
-      })}</ul> : <div className="ds-convite"><p>Nenhuma peça ainda. Comece pelas que você mais usa: depois, um toque em "Usei hoje" conta a história.</p></div>}
-      <div className="liceu-acoes">
-        <button type="button" className="ds-botao" data-tipo={ativas.length ? 'secundario' : 'primario'} onClick={() => setEditando('nova')}><Plus size={16} aria-hidden="true" />Nova peça</button>
+
+    {(pecas.length > 0 || saidas.length > 0) && <section className="ds-moldura" aria-labelledby="roupa-pecas">
+      <h2 id="roupa-pecas" className="ds-titulo-ornado">Tudo no armário</h2>
+      {filtra && <div className="ev-de-hoje" role="group" aria-label="Mostrar">{[{ id: '', nome: `Todas (${pecas.length})` }, ...categorias].map(item => <button key={item.id} type="button" aria-pressed={filtro === item.id} onClick={() => setFiltro(item.id)}>{item.nome}</button>)}</div>}
+      <ul className="ds-fichas ev-escolha" data-colunas="3">{visiveis.map(outra => { const { texto, atencao } = comoEsta(outra); return <li key={outra.id}><button type="button" onClick={() => abrir({ tipo: 'ficha', id: outra.id })}><RetratoDaPeca peca={outra} /><strong>{outra.nome}</strong><small data-atencao={atencao || undefined}>{texto}</small></button></li>; })}</ul>
+      <div className="liceu-acoes liceu-acoes-centro">
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'nova' })}><Plus size={16} aria-hidden="true" />Nova peça</button>
         {saidas.length > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" aria-expanded={verSaidas} onClick={() => setVerSaidas(!verSaidas)}>Que saíram ({saidas.length})</button>}
       </div>
-      {verSaidas && <ul className="liceu-lista liceu-fios">{saidas.map(peca => <li key={peca.id} className="espelho-linha">
-        <div><strong>{peca.nome}</strong><small>{peca.saida === 'doada' ? 'Doada' : peca.saida === 'vendida' ? 'Vendida' : 'Guardada longe'}</small></div>
-        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Trazer de volta: ${peca.nome}`} onClick={() => useAppStore.getState().darSaidaNaPeca(peca.id, null)}>Trazer de volta</button>
+      {verSaidas && <ul className="ev-lista gr-paradas">{saidas.map(outra => <li key={outra.id}>
+        <div className="ev-abrir"><RetratoDaPeca peca={outra} /><span><strong>{outra.nome}</strong><small>{SAIU[outra.saida!]}</small></span></div>
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Trazer de volta: ${outra.nome}`} onClick={() => loja().darSaidaNaPeca(outra.id, null)}>Trazer</button>
       </li>)}</ul>}
+    </section>}
+
+    <section className="ds-moldura" aria-labelledby="roupa-desejos">
+      <h2 id="roupa-desejos" className="ds-titulo-ornado">Desejos</h2>
+      {desejos.length ? <ul className="ev-lista">{desejos.map(desejo => <li key={desejo.id}>
+        <button type="button" className="ev-abrir" onClick={() => abrir({ tipo: 'desejo', id: desejo.id })}><RetratoDaPeca peca={desejo} /><span><strong>{desejo.nome}</strong><small>{desejo.preco ? reais(desejo.preco) : nomeNaLista(CATEGORIAS_DE_PECA, desejo.categoria)}</small></span></button>
+        <button type="button" className="ev-marcar" aria-label={`Comprei: ${desejo.nome}`} onClick={() => comprar(desejo)}><Shirt size={20} aria-hidden="true" /></button>
+      </li>)}</ul> : <p className="liceu-nota ev-centro">A peça que você quer, com o link e o preço, para não comprar por impulso duas vezes.</p>}
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'novo-desejo' })}><Plus size={16} aria-hidden="true" />Novo desejo</button></div>
     </section>
-    {editando && <FolhaDaPeca peca={editando === 'nova' ? null : editando} aoFechar={() => setEditando(null)} />}
-    {cuidando && <FolhaDoCuidado peca={cuidando} aoFechar={() => setCuidando(null)} />}
+
+    {janela?.tipo === 'nova' && <FormularioDaPeca peca={null} comecarPor={janela.categoria} aoFechar={voltar} aoSalvar={id => { fechar(); setModo('pecas'); setNaFrente(id); setRajadas(vez => vez + 1); }} />}
+    {daJanela && janela?.tipo === 'ficha' && <FichaDaPeca peca={daJanela} estado={comoEsta(daJanela).texto} atencao={comoEsta(daJanela).atencao} usadaHoje={deHoje.includes(daJanela.id)} cuidando={!!encargoDe(daJanela)} aoFechar={voltar}
+      aoUsar={() => { fechar(); setModo('pecas'); setNaFrente(daJanela.id); vestir([daJanela.id], daJanela.nome); }} aoCuidar={() => abrir({ tipo: 'cuidar', id: daJanela.id })} aoSair={() => abrir({ tipo: 'saida', id: daJanela.id })} aoAjustar={() => abrir({ tipo: 'ajustar', id: daJanela.id })} />}
+    {daJanela && janela?.tipo === 'ajustar' && <FormularioDaPeca peca={daJanela} aoFechar={voltar} aoSalvar={voltar} aoTirar={fechar} />}
+    {daJanela && janela?.tipo === 'cuidar' && <FolhaDoCuidado peca={daJanela} aoFechar={voltar} aoCriar={() => { fechar(); toast(`Encargo criado para ${daJanela.nome}`); }} />}
+    {daJanela && janela?.tipo === 'saida' && <FolhaDaSaida peca={daJanela} parada={paradas.find(item => item.peca.id === daJanela.id)?.dias} cuidando={!!encargoDe(daJanela)} aoFechar={voltar} aoCuidar={() => abrir({ tipo: 'cuidar', id: daJanela.id })} aoUsar={() => { fechar(); setModo('pecas'); setNaFrente(daJanela.id); vestir([daJanela.id], daJanela.nome); }}
+      aoSair={saida => { const { id, nome } = daJanela; fechar(); loja().darSaidaNaPeca(id, saida); toast(`${nome}: ${nomeNaLista(SAIDAS, saida)?.toLowerCase()}`, { action: { label: 'Desfazer', onClick: () => loja().darSaidaNaPeca(id, null) } }); }} />}
+    {janela?.tipo === 'novo-look' && <FormularioDoLook look={null} aoFechar={voltar} aoSalvar={id => { fechar(); setModo('looks'); setLookNaFrente(id ?? ''); setRajadas(vez => vez + 1); }} />}
+    {lookDaJanela && janela?.tipo === 'look' && <FichaDoLook look={lookDaJanela} pecas={asPecas(lookDaJanela.pecaIds)} usadoHoje={lookDaJanela.pecaIds.every(id => deHoje.includes(id))} aoFechar={voltar} aoUsar={() => { fechar(); vestir(lookDaJanela.pecaIds, lookDaJanela.nome); }} aoAjustar={() => abrir({ tipo: 'ajustar-look', id: lookDaJanela.id })} aoAbrirPeca={id => abrir({ tipo: 'ficha', id })} />}
+    {lookDaJanela && janela?.tipo === 'ajustar-look' && <FormularioDoLook look={lookDaJanela} aoFechar={voltar} aoSalvar={voltar} aoTirar={fechar} />}
+    {janela?.tipo === 'dia' && <FormularioDoDia key={janela.dia ?? 'livre'} dia={janela.dia} aoFechar={voltar} aoSalvar={fechar} />}
+    {janela?.tipo === 'novo-desejo' && <FormularioDoDesejo aoFechar={voltar} aoSalvar={fechar} />}
+    {desejoDaJanela && janela?.tipo === 'desejo' && <FichaDoDesejo desejo={desejoDaJanela} aoFechar={voltar} aoComprar={() => comprar(desejoDaJanela)} aoTirar={() => { loja().removerDesejo(desejoDaJanela.id); fechar(); }} />}
   </>;
-}
-
-function FolhaDaPeca({ peca, aoFechar }: { peca: Peca | null; aoFechar: () => void }) {
-  const [nome, setNome] = useState(peca?.nome ?? ''), [categoria, setCategoria] = useState(peca?.categoria ?? 'camiseta'), [cor, setCor] = useState(peca?.cor ?? '');
-  const [estacao, setEstacao] = useState(peca?.estacao ?? SEM), [ocasiao, setOcasiao] = useState(peca?.ocasiao ?? SEM), [onde, setOnde] = useState(peca?.onde ?? '');
-  const [compradaEm, setCompradaEm] = useState(peca?.compradaEm ?? ''), [erro, setErro] = useState('');
-  const foto = useFotoDaFolha(peca?.foto), hoje = dailyDateKey(new Date());
-  const fechar = (guardou = false, soltas: readonly string[] = []) => { foto.fechar(guardou, soltas); aoFechar(); };
-  const salvar = () => {
-    let soltas: string[] = [];
-    const falha = tentar(() => {
-      const entrada = { nome, categoria, cor, estacao: ou(estacao), ocasiao: ou(ocasiao), onde, compradaEm, foto: foto.foto };
-      if (peca) soltas = useAppStore.getState().updatePeca(peca.id, entrada); else useAppStore.getState().addPeca(entrada);
-    });
-    setErro(falha);
-    if (!falha) fechar(true, soltas);
-  };
-  return <Folha titulo={peca ? 'Ajustar a peça' : 'Nova peça'} descricao="Só o nome e a categoria são necessários." aoFechar={() => fechar()} aoSalvar={salvar} erro={erro}
-    extra={peca && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
-      if (!window.confirm('Apagar esta peça, também dos looks e do diário? Para só tirar do armário, use Doei, Vendi ou Guardei.')) return;
-      fechar(false, useAppStore.getState().removerPeca(peca.id));
-    }}><Trash2 size={16} aria-hidden="true" />Apagar</button>}>
-    <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={80} placeholder="Calça azul" /></label>
-    <label className="ds-campo"><span>Categoria</span><Seletor rotulo="Categoria" value={categoria} onChange={setCategoria} opcoes={opcoes(CATEGORIAS_DE_PECA)} /></label>
-    <label className="ds-campo"><span>Cor (opcional)</span><input value={cor} onChange={e => setCor(e.target.value)} maxLength={40} /></label>
-    <label className="ds-campo"><span>Ocasião (opcional)</span><Seletor rotulo="Ocasião" value={ocasiao} onChange={setOcasiao} opcoes={comNenhum(OCASIOES, 'Qualquer')} /></label>
-    <label className="ds-campo"><span>Estação (opcional)</span><Seletor rotulo="Estação" value={estacao} onChange={setEstacao} opcoes={comNenhum(ESTACOES_DA_PECA, 'Qualquer')} /></label>
-    <label className="ds-campo"><span>Onde comprou (opcional)</span><input value={onde} onChange={e => setOnde(e.target.value)} maxLength={80} /></label>
-    <label className="ds-campo"><span>Quando comprou (opcional)</span><CampoDeData rotulo="Quando comprou" value={compradaEm} max={hoje} onChange={setCompradaEm} /></label>
-    {foto.campo}
-    {peca && !peca.saida && <fieldset className="ds-campo"><legend>Saiu do armário?</legend>
-      <div className="ds-fichas ds-fichas--linha">{SAIDAS.map(saida => <button key={saida.id} type="button" onClick={() => { useAppStore.getState().darSaidaNaPeca(peca.id, saida.id); fechar(); }}>{saida.nome}</button>)}</div>
-    </fieldset>}
-  </Folha>;
-}
-
-function FolhaDoCuidado({ peca, aoFechar }: { peca: Peca; aoFechar: () => void }) {
-  const hoje = dailyDateKey(new Date()), [cuidado, setCuidado] = useState<CuidadoDaPeca>('costureira'), [dia, setDia] = useState(hoje), [erro, setErro] = useState('');
-  const salvar = () => {
-    const falha = tentar(() => useAppStore.getState().pedirCuidadoDaPeca(peca.id, cuidado, dia));
-    setErro(falha);
-    if (!falha) aoFechar();
-  };
-  return <Folha titulo={`Mandar cuidar: ${peca.nome}`} descricao="Vira um encargo com data, que paga como qualquer encargo quando você concluir." aoFechar={aoFechar} aoSalvar={salvar} erro={erro} salvar="Criar encargo">
-    <label className="ds-campo"><span>Quem vai cuidar</span><Seletor rotulo="Quem vai cuidar" value={cuidado} onChange={valor => setCuidado(valor as CuidadoDaPeca)} opcoes={opcoes(CUIDADOS_DA_PECA)} /></label>
-    <label className="ds-campo"><span>Até quando</span><CampoDeData rotulo="Até quando" value={dia} min={hoje} required onChange={setDia} /></label>
-  </Folha>;
-}
-
-function Looks({ todas }: { todas: Peca[] }) {
-  const itens = useAppStore(state => state.espelhoItens);
-  const looks = itens.filter((item): item is Look => item.kind === 'look');
-  const [editando, setEditando] = useState<Look | 'novo' | null>(null), [anuncio, setAnuncio] = useState('');
-  const nomes = (ids: readonly string[]) => ids.map(id => todas.find(peca => peca.id === id)?.nome).filter(Boolean).join(', ');
-  return <section className="ds-moldura" aria-labelledby="roupa-looks">
-    <h2 id="roupa-looks" className="ds-titulo-ornado">Looks</h2>
-    <p className="sr-only" aria-live="polite">{anuncio}</p>
-    {looks.length ? <ul className="liceu-lista liceu-fios">{looks.map(look => <li key={look.id}><div className="espelho-manutencao">
-      {look.foto && <div className="espelho-mini"><FotoDoEspelho foto={look.foto} alt={`Foto do look ${look.nome}`} /></div>}
-      <div><strong>{look.nome}</strong><small>{nomes(look.pecaIds)}</small></div>
-      <div className="liceu-acoes">
-        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Usei hoje: ${look.nome}`} onClick={() => { const erro = tentar(() => useAppStore.getState().usei(look.pecaIds)); setAnuncio(erro || `${look.nome}: anotado no diário de hoje.`); }}>Usei hoje</button>
-        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar ${look.nome}`} onClick={() => setEditando(look)}><Pencil size={16} aria-hidden="true" /></button>
-      </div>
-    </div></li>)}</ul> : <div className="ds-convite"><p>Guarde as combinações que dão certo para repetir sem pensar.</p></div>}
-    <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo={looks.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />Novo look</button></div>
-    {editando && <FolhaDoLook look={editando === 'novo' ? null : editando} todas={todas} aoFechar={() => setEditando(null)} />}
-  </section>;
-}
-
-function FolhaDoLook({ look, todas, aoFechar }: { look: Look | null; todas: Peca[]; aoFechar: () => void }) {
-  const [nome, setNome] = useState(look?.nome ?? ''), [pecaIds, setPecaIds] = useState<string[]>(look?.pecaIds ?? []), [erro, setErro] = useState('');
-  const foto = useFotoDaFolha(look?.foto);
-  const fechar = (guardou = false, soltas: readonly string[] = []) => { foto.fechar(guardou, soltas); aoFechar(); };
-  const salvar = () => {
-    let soltas: string[] = [];
-    const falha = tentar(() => { soltas = useAppStore.getState().salvarLook({ nome, pecaIds, foto: foto.foto }, look?.id); });
-    setErro(falha);
-    if (!falha) fechar(true, soltas);
-  };
-  return <Folha titulo={look ? 'Ajustar o look' : 'Novo look'} descricao="Um nome e as peças que vão juntas." aoFechar={() => fechar()} aoSalvar={salvar} erro={erro}
-    extra={look && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { if (window.confirm('Apagar este look? As peças ficam.')) fechar(false, useAppStore.getState().removerLook(look.id)); }}><Trash2 size={16} aria-hidden="true" />Apagar</button>}>
-    <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={80} placeholder="Reunião de segunda" /></label>
-    <EscolhaDePecas todas={todas} escolhidas={pecaIds} aoMudar={setPecaIds} />
-    {foto.campo}
-  </Folha>;
-}
-
-function Diario({ todas }: { todas: Peca[] }) {
-  const itens = useAppStore(state => state.espelhoItens), momentos = useAppStore(state => state.lacosMomentos);
-  const dias = diarioDe(itens), [aberto, setAberto] = useState<Uso | 'novo' | null>(null), [quantos, setQuantos] = useState(30);
-  const role = (id: string | undefined) => { const momento = momentos.find(item => item.id === id); return momento ? momento.titulo || TIPOS_DE_MOMENTO[momento.tipo] : null; };
-  return <section className="ds-moldura" aria-labelledby="roupa-diario">
-    <h2 id="roupa-diario" className="ds-titulo-ornado">Diário do que vesti</h2>
-    {dias.length ? <ul className="liceu-lista liceu-fios">{dias.slice(0, quantos).map(uso => <li key={uso.id} className="espelho-linha">
-      <div>
-        <strong>{dataCurta(uso.dia)}</strong>
-        <small>{uso.pecaIds.map(id => todas.find(peca => peca.id === id)?.nome).filter(Boolean).join(', ')}</small>
-        {(uso.ocasiao || role(uso.momentoId)) && <small>{[nomeNaLista(OCASIOES, uso.ocasiao), role(uso.momentoId)].filter(Boolean).join(' · ')}</small>}
-        {uso.nota && <small>{uso.nota}</small>}
-      </div>
-      <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar o dia ${dataCurta(uso.dia)}`} onClick={() => setAberto(uso)}><Pencil size={16} aria-hidden="true" /></button>
-    </li>)}</ul> : <div className="ds-convite"><p>Cada "Usei hoje" aparece aqui. Ligado a um rolê do Laços, dá para lembrar o que você usou.</p></div>}
-    <div className="liceu-acoes">
-      <button type="button" className="ds-botao" data-tipo={dias.length ? 'secundario' : 'primario'} onClick={() => setAberto('novo')}><Plus size={16} aria-hidden="true" />Anotar um dia</button>
-      {dias.length > quantos && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setQuantos(quantos + 30)}>Ver mais</button>}
-    </div>
-    {aberto && <FolhaDoDia uso={aberto === 'novo' ? null : aberto} todas={todas} aoFechar={() => setAberto(null)} />}
-  </section>;
-}
-
-function FolhaDoDia({ uso, todas, aoFechar }: { uso: Uso | null; todas: Peca[]; aoFechar: () => void }) {
-  const itens = useAppStore(state => state.espelhoItens), momentos = useAppStore(state => state.lacosMomentos);
-  const hoje = dailyDateKey(new Date()), inicial = uso ?? itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje));
-  const [dia, setDia] = useState(inicial?.dia ?? hoje), [pecaIds, setPecaIds] = useState<string[]>(inicial?.pecaIds ?? []), [ocasiao, setOcasiao] = useState(inicial?.ocasiao ?? SEM);
-  const [momentoId, setMomentoId] = useState(inicial?.momentoId ?? SEM), [nota, setNota] = useState(inicial?.nota ?? ''), [erro, setErro] = useState('');
-  const doDia = momentos.filter(momento => momento.dia === dia && momento.situacao !== 'nao_rolou');
-  // Ao trocar de dia, a folha mostra o que já está anotado nele, para não apagar sem querer.
-  const trocarDia = (novo: string) => {
-    const anotado = itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(novo));
-    setDia(novo); setPecaIds(anotado?.pecaIds ?? []); setOcasiao(anotado?.ocasiao ?? SEM); setMomentoId(anotado?.momentoId ?? SEM); setNota(anotado?.nota ?? '');
-  };
-  const salvar = () => {
-    const falha = tentar(() => {
-      if (!uso && !pecaIds.length) throw new Error('Escolha ao menos uma peça.');
-      useAppStore.getState().salvarUso({ dia, pecaIds, ocasiao: ou(ocasiao), momentoId: doDia.some(item => item.id === momentoId) ? momentoId : undefined, nota });
-    });
-    setErro(falha);
-    if (!falha) aoFechar();
-  };
-  return <Folha titulo={uso ? `O que vesti em ${dataCurta(uso.dia)}` : 'Anotar um dia'} descricao={uso ? 'Sem nenhuma peça marcada, o dia sai do diário.' : 'Um registro por dia.'} aoFechar={aoFechar} aoSalvar={salvar} erro={erro}>
-    {!uso && <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" value={dia} max={hoje} required onChange={trocarDia} /></label>}
-    <EscolhaDePecas todas={todas} escolhidas={pecaIds} aoMudar={setPecaIds} />
-    <label className="ds-campo"><span>Ocasião (opcional)</span><Seletor rotulo="Ocasião" value={ocasiao} onChange={setOcasiao} opcoes={comNenhum(OCASIOES, 'Nenhuma')} /></label>
-    {doDia.length > 0 && <label className="ds-campo"><span>Rolê do Laços (opcional)</span><Seletor rotulo="Rolê do Laços" value={momentoId} onChange={setMomentoId}
-      opcoes={[{ valor: SEM, rotulo: 'Nenhum' }, ...doDia.map(item => ({ valor: item.id, rotulo: item.titulo || TIPOS_DE_MOMENTO[item.tipo] }))]} /></label>}
-    <label className="ds-campo"><span>Nota (opcional)</span><textarea value={nota} onChange={e => setNota(e.target.value)} maxLength={300} rows={2} /></label>
-  </Folha>;
-}
-
-function Desejos() {
-  const itens = useAppStore(state => state.espelhoItens);
-  const desejos = itens.filter((item): item is Desejo => item.kind === 'desejo');
-  const [novo, setNovo] = useState(false), [anuncio, setAnuncio] = useState('');
-  return <section className="ds-moldura" aria-labelledby="roupa-desejos">
-    <h2 id="roupa-desejos" className="ds-titulo-ornado">Lista de desejos</h2>
-    <p className="sr-only" aria-live="polite">{anuncio}</p>
-    {desejos.length ? <ul className="liceu-lista liceu-fios">{desejos.map(item => <li key={item.id}><div className="espelho-manutencao">
-      <div>
-        <strong>{item.nome}</strong>
-        <small>{[nomeNaLista(CATEGORIAS_DE_PECA, item.categoria), item.preco ? reais(item.preco) : null].filter(Boolean).join(' · ')}</small>
-        {item.link && <a className="ds-elo" href={item.link} target="_blank" rel="noreferrer noopener" aria-label={`Abrir o link de ${item.nome}`}>Abrir o link</a>}
-      </div>
-      <div className="liceu-acoes">
-        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Comprei: ${item.nome}`} onClick={() => { useAppStore.getState().comprarDesejo(item.id); setAnuncio(`${item.nome} foi para as peças.`); }}>Comprei</button>
-        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Tirar ${item.nome} dos desejos`} onClick={() => useAppStore.getState().removerDesejo(item.id)}>Tirar</button>
-      </div>
-    </div></li>)}</ul> : <div className="ds-convite"><p>A peça que você quer, com o link e o preço, para não comprar por impulso duas vezes.</p></div>}
-    <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo={desejos.length ? 'secundario' : 'primario'} onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Novo desejo</button></div>
-    {novo && <FolhaDoDesejo aoFechar={() => setNovo(false)} />}
-  </section>;
-}
-
-function FolhaDoDesejo({ aoFechar }: { aoFechar: () => void }) {
-  const [nome, setNome] = useState(''), [categoria, setCategoria] = useState('camiseta'), [link, setLink] = useState(''), [preco, setPreco] = useState(''), [erro, setErro] = useState('');
-  const salvar = () => {
-    const valor = emCentavos(preco);
-    if (Number.isNaN(valor)) { setErro('Informe um valor válido.'); return; }
-    const falha = tentar(() => useAppStore.getState().addDesejo({ nome, categoria, link, preco: valor }));
-    setErro(falha);
-    if (!falha) aoFechar();
-  };
-  return <Folha titulo="Novo desejo" descricao="Comprar não paga pontos." aoFechar={aoFechar} aoSalvar={salvar} erro={erro}>
-    <label className="ds-campo"><span>O que você quer</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={80} /></label>
-    <label className="ds-campo"><span>Categoria</span><Seletor rotulo="Categoria" value={categoria} onChange={setCategoria} opcoes={opcoes(CATEGORIAS_DE_PECA)} /></label>
-    <label className="ds-campo"><span>Link (opcional)</span><input type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} maxLength={500} placeholder="https://" /></label>
-    <label className="ds-campo"><span>Preço (opcional)</span><input value={preco} onChange={e => setPreco(e.target.value)} inputMode="decimal" placeholder="89,90" /></label>
-  </Folha>;
 }
