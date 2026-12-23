@@ -453,5 +453,6 @@ Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a ca
 
 0. [x] **Decisões de Matheus** — 23/12/2026: nome e módulo próprio; a rotina paga um ciclo por dia (não por bicho), base 5, com o dia resolvido e ao menos um item seu, fora da Harmonia; cuidado como antipulgas paga base 5 por bicho; o passeio paga no Treinos ou aqui, nunca nos dois. SQL a mostrar na fase 1.
 1. [x] **Fase 1, base** (23/12/2026, `a30aee6`, testes em `tests/bestiario/`; SQL `sync_bestiario` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
-2. [ ] **Fase 2, carteirinha e ligações** — fotos, carteirinha, Listas e Cofre construídos em 23/12/2026 no ramo `feat/bestiario-ligacoes` (testes em `tests/bestiario/bestiario-memoria.test.mjs`); SQL `fotos_dos_bichos` aplicado em 23/12/2026; falta publicar. O passeio no Treinos espera Matheus dizer quanto vale a caminhada.
-3. [ ] **Fase 3, memória** (construída em 23/12/2026 no mesmo ramo; falta publicar) — a linha do tempo do bicho, com as lembranças do Laços.
+2. [x] **Fase 2, carteirinha e ligações** (23/12/2026, `f27a4d3`, testes em `tests/bestiario/bestiario-memoria.test.mjs`; SQL `fotos_dos_bichos` aplicado; falta enviar uma foto de verdade num celular) — fotos, carteirinha, Listas e Cofre.
+3. [x] **Fase 3, memória** (23/12/2026, `f27a4d3`) — a linha do tempo do bicho, com as lembranças do Laços.
+4. [ ] **Passeio no Treinos** — espera Matheus dizer quanto vale a caminhada; ela também precisa entrar no catálogo.
