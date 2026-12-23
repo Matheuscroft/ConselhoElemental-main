@@ -53,6 +53,7 @@ export const SAIDAS: ReadonlyArray<{ id: SaidaDoDesejo; acao: string; nome: stri
 export interface Desejo {
   id: string; kind: 'desejo'; nome: string; querer: Querer;
   link?: string; /** Em centavos. */ preco?: number; nota?: string;
+  /** A meta do Cofre criada por "Juntar para isso". O dinheiro guardado mora lá. */ metaId?: string;
   saida?: { como: SaidaDoDesejo; dia: string }; cadastro: string;
 }
 export type RegistroDasListas = Lista | ItemDeLista | DeSempre | Desejo;

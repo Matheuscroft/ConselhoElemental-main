@@ -21,6 +21,7 @@ import { useFontesDasListas } from './fontes';
 import { Corredores, PeDaCesta } from './LinhaDoItem';
 import { mandarLista } from './mandar';
 import { ModoDeCompras } from './ModoDeCompras';
+import { TotalNoCofre } from './NoCofre';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
 
@@ -177,9 +178,10 @@ function FolhaDaCompra({ lista, itens, fontes, compra, aoFechar }: { lista: List
   };
   return <Folha titulo="Compras feitas" descricao={`${compra.comprados} ${compra.comprados === 1 ? 'item comprado' : 'itens comprados'}.${faltaram.length ? '' : ' Veio tudo.'}${compra.concluiu ? ' O encargo do dia foi concluído.' : ''}`} aoFechar={aoFechar}>
     <div className="li-vieram" aria-hidden="true">{compra.vieram.slice(0, 7).map((item, i) => <span key={item.id} style={{ '--i': i } as CSSProperties}><Retrato qual={retratoDoItem(item)} /></span>)}{compra.vieram.length > 7 && <b>+{compra.vieram.length - 7}</b>}</div>
-    {/* Antes das saídas: fechar a folha perderia a chance de somar ou de anotar a validade. */}
+    {/* Antes das saídas: fechar a folha perderia a chance de somar, de anotar a validade ou o total. */}
     {compra.daBotica.length > 0 && <div className="li-somar">{compra.daBotica.map(({ itemId, nome }) => <SomarNaBotica key={itemId} itemId={itemId} nome={nome} fontes={fontes} />)}</div>}
     <ValidadeDaCompra itens={compra.deComer} />
+    <TotalNoCofre lista={lista} />
     {faltaram.length === 0 ? <button type="button" className="ds-botao" data-tipo="primario" onClick={aoFechar}>Fechar</button> : <>
       <h3 className="listas-faltaram">{faltaram.length === 1 ? 'Faltou 1 item' : `Faltaram ${faltaram.length} itens`}</h3>
       <ul className="li-faltou">{faltaram.map(item => <li key={item.id}><Retrato qual={retratoDoItem(ainda.get(item.id) ?? { nome: item.nome, corredor: corredorSugerido(item.nome) })} />{item.nome}</li>)}</ul>

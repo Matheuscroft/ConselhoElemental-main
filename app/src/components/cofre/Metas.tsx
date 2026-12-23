@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PencilLine, Plus } from 'lucide-react';
 import { dataDe } from '@/lib/cofre/datas';
 import { emReais, paraCampo } from '@/lib/cofre/dinheiro';
@@ -18,12 +19,15 @@ type Aberta = { tipo: 'meta'; meta?: ItemDoCofre; reserva: boolean } | { tipo: '
 export function Metas({ oculto, aoApagar }: { oculto: boolean; aoApagar: (meta: ItemDoCofre) => void }) {
   const itens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos);
   const [aberta, setAberta] = useState<Aberta>(null);
+  // `?ver=metas` vem de um desejo das Listas: leva até aqui.
+  const [params] = useSearchParams(), secao = useRef<HTMLElement>(null), verMetas = params.get('ver') === 'metas';
+  useEffect(() => { if (verMetas) secao.current?.scrollIntoView({ block: 'start' }); }, [verMetas]);
   const hoje = hojeLocal(), fixo = gastoFixoPorMes(itens);
   const metas = itens.filter(item => item.kind === 'goal').sort((a, b) => Number(!!b.reserva) - Number(!!a.reserva));
   const reais = (valor: number) => emReais(valor, oculto);
   const temReserva = metas.some(meta => meta.reserva);
 
-  return <section className="ds-moldura" aria-labelledby="cofre-metas">
+  return <section ref={secao} className="ds-moldura" aria-labelledby="cofre-metas">
     <h2 id="cofre-metas" className="ds-titulo-ornado">Reserva e metas</h2>
     {!metas.length && <p className="cofre-nota">Dinheiro separado para um imprevisto ou para algo que você quer. O que você guarda sai do saldo disponível.</p>}
     <div className="cofre-metas">

@@ -6,6 +6,8 @@
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ehDeComer } from '@/lib/alimentacao/em-casa';
+import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
+import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
 import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
@@ -266,7 +268,13 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       return novo;
     },
     updateDesejoDaLista: (id: string, entrada: EntradaDeDesejo) => {
-      trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), ...validarDesejo(entrada) }));
+      const antes = achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), novo = limpo<Desejo>({ ...antes, ...validarDesejo(entrada) });
+      trocar(novo);
+      // A meta acompanha o nome e o preço enquanto forem os do desejo; o que a pessoa mudou no Cofre fica como ela deixou.
+      const meta = metaDoDesejo(novo, get().cofreItens);
+      if (!meta) return;
+      const nome = meta.nome === antes.nome ? novo.nome : meta.nome, valor = meta.valor === antes.preco && novo.preco ? novo.preco : meta.valor;
+      if (nome !== meta.nome || valor !== meta.valor) get().updateItemDoCofre(meta.id, { ...meta, nome, valor });
     },
     /** "Comprei", "Ganhei" ou "Não quero mais": sai da lista e fica no histórico. Nenhum paga. */
     encerrarDesejoDaLista: (id: string, como: SaidaDoDesejo) => {
@@ -275,5 +283,24 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     },
     reabrirDesejoDaLista: (id: string) => { trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: undefined })); },
     removerDesejoDaLista: (id: string) => { achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'); tirar(outro => outro.id === id); },
+
+    // ── o Cofre: o dinheiro mora lá, e nada disto paga ponto ──────────────────────────────────────
+    /** "Juntar para isso": uma meta no Cofre com o nome e o preço, uma por desejo. Encerrar ou apagar o desejo não mexe nela. */
+    juntarParaDesejo: (id: string, preco?: number): ItemDoCofre => {
+      const desejo = achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), existente = metaDoDesejo(desejo, get().cofreItens);
+      if (existente) return existente;
+      if (desejo.saida) throw new Error('Este desejo já saiu da lista.');
+      const certo = validarDesejo({ ...desejo, preco: preco ?? desejo.preco });
+      if (!certo.preco) throw new Error('Informe quanto custa.');
+      const meta = get().addItemDoCofre({ kind: 'goal', nome: desejo.nome, valor: certo.preco, repeticao: 'mensal', primeira: hoje() });
+      trocar({ ...desejo, preco: certo.preco, metaId: meta.id });
+      return meta;
+    },
+    /** O total de uma compra, só se a pessoa disser. A lista não guarda soma. */
+    anotarCompraNoCofre: (listaId: string, valor: number): LancamentoDoCofre => {
+      const lista = listaGravada(listaId);
+      if (lista.tipo !== 'compras') throw new Error('Esta lista não é de compras.');
+      return get().anotarNoCofre({ kind: 'out', valor, dia: hoje(), descricao: descricaoDaCompra(lista) });
+    },
   };
 }

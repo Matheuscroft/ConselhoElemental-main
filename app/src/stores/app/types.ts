@@ -528,6 +528,8 @@ export interface AppState {
   encerrarDesejoDaLista: (id: string, como: import('@/lib/listas/tipos').SaidaDoDesejo) => void;
   reabrirDesejoDaLista: (id: string) => void;
   removerDesejoDaLista: (id: string) => void;
+  juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
+  anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).
   atelieItens: import('@/lib/atelie/tipos').ItemDoAtelie[];
   atelieRegistros: import('@/lib/atelie/tipos').RegistroDoAtelie[];

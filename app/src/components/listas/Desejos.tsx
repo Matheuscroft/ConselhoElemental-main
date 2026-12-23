@@ -12,11 +12,13 @@ import { emReais } from '@/lib/cofre/dinheiro';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { CATEGORIAS_DE_PECA, nomeNaLista } from '@/lib/espelho/guarda-roupa';
 import type { Desejo as DesejoDeRoupa } from '@/lib/espelho/tipos';
+import { metaDoDesejo } from '@/lib/listas/cofre';
 import { roupasDesejadas } from '@/lib/listas/origens';
 import { ORDENS, ordenarDesejos, tempoNaLista, type OrdemDosDesejos } from '@/lib/listas/regras';
 import { QUERERES, SAIDAS, desejosDe, type Desejo, type SaidaDoDesejo } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { FormularioDoDesejo } from './FormularioDoDesejo';
+import { JuntarParaIsso, useGuardado } from './NoCofre';
 import { Folha } from './pecas';
 import { PoteVivo } from './PoteVivo';
 import { EstrelaDoQuerer } from './Retrato';
@@ -41,8 +43,10 @@ export function Desejos() {
   const comprarRoupa = (desejo: DesejoDeRoupa) => { loja().comprarDesejo(desejo.id); setRoupaAberta(''); toast(`${desejo.nome} foi para o armário do Espelho.`); };
   const tirarRoupa = (desejo: DesejoDeRoupa) => { loja().removerDesejo(desejo.id); setRoupaAberta('');
     toast(`${desejo.nome} saiu dos desejos.`, { action: { label: 'Desfazer', onClick: () => loja().addDesejo({ nome: desejo.nome, categoria: desejo.categoria, preco: desejo.preco, link: desejo.link }) } }); };
-  const encerrar = (id: string, como: SaidaDoDesejo) => { loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1);
-    toast(FOI[como](desejosDe(loja().listasItens).find(desejo => desejo.id === id)!.nome), { action: { label: 'Desfazer', onClick: () => loja().reabrirDesejoDaLista(id) } }); };
+  const guardado = useGuardado();
+  // A meta fica: quem decide o que fazer com o dinheiro guardado é a pessoa, no Cofre.
+  const encerrar = (id: string, como: SaidaDoDesejo) => { const desejo = desejosDe(loja().listasItens).find(item => item.id === id)!, comMeta = metaDoDesejo(desejo, loja().cofreItens); loja().encerrarDesejoDaLista(id, como); setAberto(''); if (como !== 'desisti') setRajadas(n => n + 1);
+    toast(FOI[como](desejo.nome), { ...(comMeta ? { description: 'A meta continua no Cofre, com o que você guardou.' } : {}), action: { label: 'Desfazer', onClick: () => loja().reabrirDesejoDaLista(id) } }); };
   return <>
     <PoteVivo desejos={noPote} escolhido={escolhido?.id} aoEscolher={setAberto} aoCriar={() => setEditando('novo')} rajadas={rajadas} />
     <section className="ds-moldura" aria-labelledby="listas-desejos">
@@ -50,7 +54,7 @@ export function Desejos() {
       {abertos.length > 1 && <Seletor forma="trilho" rotulo="Ordem" value={ordem} onChange={valor => setOrdem(valor as OrdemDosDesejos)} opcoes={ORDENS.map(item => ({ valor: item.id, rotulo: CURTO[item.id] ?? item.nome, detalhe: item.nome }))} />}
       {abertos.length ? <ul className="liceu-lista liceu-fios">{abertos.map(desejo => <li key={desejo.id}><button type="button" className="listas-abrir" aria-haspopup="dialog" onClick={() => setAberto(desejo.id)}>
         <EstrelaDoQuerer querer={desejo.querer} />
-        <span className="listas-nome"><strong>{desejo.nome}</strong><small><span className="sr-only">Quanto quer: </span>{nomeDoQuerer(desejo)} · {tempoNaLista(desejo.cadastro, hoje).replace('Na lista ', '')}</small></span>
+        <span className="listas-nome"><strong>{desejo.nome}</strong><small><span className="sr-only">Quanto quer: </span>{nomeDoQuerer(desejo)} · {tempoNaLista(desejo.cadastro, hoje).replace('Na lista ', '')}{guardado(desejo) && ` · ${guardado(desejo)}`}</small></span>
         {desejo.preco && <span className="li-quanto">{emReais(desejo.preco)}</span>}
         <ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
         : <div className="ds-convite"><p>O pote está vazio. Cada coisa que você quer algum dia vira uma estrela lá dentro.</p></div>}
@@ -76,6 +80,7 @@ export function Desejos() {
     {escolhido && !editando && <Folha titulo={escolhido.nome} descricao={`${nomeDoQuerer(escolhido)} · ${tempoNaLista(escolhido.cadastro, hoje)}`} aoFechar={() => setAberto('')}>
       {(escolhido.preco || escolhido.nota) && <div className="li-desejo">{escolhido.preco && <strong>{emReais(escolhido.preco)}</strong>}{escolhido.nota && <p>{escolhido.nota}</p>}</div>}
       {escolhido.link && <a className="ds-botao" data-tipo="secundario" href={escolhido.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />Abrir o link</a>}
+      <JuntarParaIsso key={escolhido.id} desejo={escolhido} />
       <div className="ds-fichas" data-colunas="3" role="group" aria-label="O que aconteceu com ele">{SAIDAS.map(saida => { const Icone = ICONES[saida.id]; return <button key={saida.id} type="button" onClick={() => encerrar(escolhido.id, saida.id)}><Icone size={22} aria-hidden="true" />{saida.acao}</button>; })}</div>
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEditando(escolhido)}><Pencil size={16} aria-hidden="true" />Ajustar</button>
     </Folha>}
