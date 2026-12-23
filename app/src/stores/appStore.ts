@@ -37,6 +37,7 @@ import { createAtelieSlice } from './app/atelie';
 import { createMoradaSlice } from './app/morada';
 import { createEspelhoSlice } from './app/espelho';
 import { createGuardaRoupaSlice } from './app/guarda-roupa';
+import { createProgressoSlice } from './app/progresso';
 import { createListasSlice } from './app/listas';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
@@ -98,6 +99,7 @@ export const useAppStore = create<AppState>()(
       ...createMoradaSlice(set, get),
       ...createEspelhoSlice(set, get),
       ...createGuardaRoupaSlice(set, get),
+      ...createProgressoSlice(set, get),
       ...createListasSlice(set, get),
       ...createChakrasSlice(set),
       ...createLacosSlice(set, get),

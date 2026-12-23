@@ -253,6 +253,16 @@ O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas lig
 - **Desejos:** nome, categoria, link e preço. "Comprei" vira peça; não paga e não vai ao Cofre.
 - **Fica para depois:** a peça viva (visual com Fábio).
 
+## Fase 5, como foi construída (22/12/2026)
+
+As fotos de progresso, numa aba do Espelho. Nada paga. Construída e testada; **publicação e SQL aguardam o ok de Matheus**.
+
+- **Mesma tabela:** `kind` passa a aceitar `progresso` (migração `sync_espelho_progresso`). Os arquivos usam o balde privado `espelho`, então excluir a conta já apaga tudo.
+- **Assuntos:** rosto (sempre), cabelo, barba e pele, cada um atrás do seu interruptor, com o lembrete de luz e ângulo.
+- **Moldura guiada:** câmera dentro do app com o contorno do assunto e, se quiser, a foto anterior por cima, bem clara. Sem câmera, escolhe-se uma foto do aparelho. A foto só é enviada no "Guardar".
+- **Lado a lado:** duas datas à escolha, no mesmo quadro 3:4. Sem nota e sem legenda.
+- **Privacidade:** não aparecem no Santuário nem em recado; dá para apagar uma ou todas. Só com conta.
+
 ## Fases
 
 0. **Decisões** — tomadas por Matheus em 20/12/2026 (abaixo).
