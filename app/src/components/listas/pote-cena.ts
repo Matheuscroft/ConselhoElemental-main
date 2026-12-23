@@ -8,13 +8,13 @@ import {
   type IUniform, type Material, type Object3D,
 } from 'three';
 import { Bancada, aro, bloco, bola, criarMateriais, criarReflexo, fio, placaDe, soltar, sorte, torno, tornoMacio, type P2 } from '@/components/reliquias/oficina';
-import { FAISCA_V, PONTO_F, VIDRO_F, VIDRO_V, sorteados, suave, type AmpulhetaEmCena, type PoteEmCena } from '@/components/foco/cena-comum';
+import { FAISCA_V, PONTO_F, VIDRO_V, sorteados, suave, type AmpulhetaEmCena, type PoteEmCena } from '@/components/foco/cena-comum';
 import { CEU_V, NUVEM } from '@/components/arcadia/ceu';
 import { criarGato } from '@/components/arcadia/gato';
 import { Monte, VOLTA, folhagem, pintada, type Tufo } from '@/components/arcadia/ilha-pecas';
 import type { ElementId } from '@/types';
 
-const ALTURA = 3.1, LARGURA = 3, MEIO = 1.22, DEITA = [Math.PI / 2, 0, 0] as const, CABEM = 26;
+const ALTURA = 2.86, LARGURA = 3, MEIO = 1.16, DEITA = [Math.PI / 2, 0, 0] as const, CABEM = 26;
 /** Um dia, médio e muito: a cor, a cor da luz e o tamanho. */
 const QUERER = [{ cor: '#b79cf0', luz: '#8f6cf0', porte: .2 }, { cor: '#a9d4ff', luz: '#4f9dff', porte: .26 }, { cor: '#ffd06a', luz: '#ffa22e', porte: .34 }] as const;
 
@@ -30,6 +30,9 @@ void main(){ vec2 p=vec2((vU.x-.5)*uLargo,vU.y); vec3 c=mix(vec3(.035,.09,.28),v
 }`;
 const HALO_V = `uniform float uRaio; varying vec2 vU; void main(){ vU=uv; vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.); float porte=length(modelMatrix[0].xyz); m.xy+=(uv-.5)*uRaio*porte; gl_Position=projectionMatrix*m; }`;
 const HALO_F = `uniform vec3 uCor; uniform float uForca; varying vec2 vU; void main(){ float d=length(vU*2.-1.); gl_FragColor=vec4(uCor,(exp(-d*d*6.)-.0025)*uForca*smoothstep(1.,.7,d)); }`;
+
+/** O vidro do pote: some no meio, clareia na borda e leva um reflexo comprido de cada lado. */
+const VIDRO_DO_POTE = `uniform vec3 uCor; uniform float uForca; varying vec3 vN,vV; void main(){ vec3 n=normalize(vN), v=normalize(vV); float r=1.-abs(dot(n,v)); float borda=pow(r,3.2), risco=smoothstep(.05,.0,abs(n.x+.62))*.5+smoothstep(.025,.0,abs(n.x+.76))*.3+smoothstep(.03,.0,abs(n.x-.8))*.22; risco*=smoothstep(.6,.2,abs(n.y)); gl_FragColor=vec4(mix(uCor,vec3(1.),risco*.6),(borda*.55+risco*.42+.018)*uForca); }`;
 
 /** A estrela de cinco pontas, gordinha e de pontas redondas. */
 function estrela(): BufferGeometry {
@@ -66,15 +69,18 @@ export function montarPote(canvas: HTMLCanvasElement, elemento: ElementId): Ampu
 
   // ---------- O pote ----------
   const perfil: readonly P2[] = [[.02, .03], [.62, .035], [.74, .1], [.79, .3], [.79, 1.2], [.74, 1.42], [.56, 1.58], [.5, 1.64], [.5, 1.78], [.53, 1.8]], vidroG = tornoMacio(perfil, 72, 48);
-  const vidro = (forca: number, side: 0 | 1) => { const m = new ShaderMaterial({ vertexShader: VIDRO_V, fragmentShader: VIDRO_F, uniforms: { uCor: { value: new Color('#9cc4ff') }, uForca: { value: forca } }, transparent: true, depthWrite: false, side }); usados.push(m); return m; };
+  const vidro = (forca: number, side: 0 | 1) => { const m = new ShaderMaterial({ vertexShader: VIDRO_V, fragmentShader: VIDRO_DO_POTE, uniforms: { uCor: { value: new Color('#9cc4ff') }, uForca: { value: forca } }, transparent: true, depthWrite: false, side }); usados.push(m); return m; };
   malha(vidroG, vidro(.55, 1), pote, 1); malha(vidroG, vidro(1.05, 0), pote, 6);
-  const joia = new Bancada(); joia.por('ouro', aro(.53, .026, 64), { giro: DEITA, em: [0, 1.8, 0] }).por('ouro', aro(.51, .016, 64), { giro: DEITA, em: [0, 1.66, 0] }).por('ouro', torno([[.6, .0], [.8, .0], [.82, .03], [.8, .07], [.76, .09], [.74, .06]], 64)).por('ouro', fio([[.5, 1.66, .1], [.58, 1.5, .22], [.56, 1.28, .56]], .008, 16, false, 6));
+  const joia = new Bancada(); joia.por('ouro', aro(.53, .026, 64), { giro: DEITA, em: [0, 1.8, 0] }).por('ouro', aro(.51, .016, 64), { giro: DEITA, em: [0, 1.66, 0] }).por('ouro', torno([[.6, .0], [.8, .0], [.82, .03], [.8, .07], [.76, .09], [.74, .06]], 64)).por('ouro', fio([[.5, 1.66, .1], [.66, 1.52, .22], [.68, 1.29, .44]], .008, 16, false, 6));
   const tampa = new Group(), rolha = new Bancada(); rolha.por('ouro', torno([[0, .14], [.5, .14], [.56, .1], [.57, .03], [.55, 0], [0, 0]], 64)).por('ouro', torno([[0, .3], [.05, .3], [.07, .25], [.04, .2], [.12, .15], [0, .14]], 32)).por('gema', bola(.075), { em: [0, .36, 0] }); metais(rolha, tampa); tampa.position.set(0, 1.8, 0); pote.add(tampa);
   const formaG = estrela(); usados.push(formaG); metais(joia, pote);
   // A etiqueta, uma estrelinha de ouro pendurada.
-  { const brilho = new MeshStandardMaterial({ color: '#e0a13c', emissive: '#8a5312', emissiveIntensity: .6, roughness: .4, metalness: .35 }); usados.push(brilho); const no = new Mesh(formaG, brilho); no.scale.setScalar(.26); no.position.set(.56, 1.17, .58); no.rotation.set(0, .7, .1); pote.add(no); }
-  // A areia de estrelas no fundo.
-  { const m = new MeshStandardMaterial({ color: '#2f55b4', emissive: '#16307c', emissiveIntensity: .3, roughness: .9 }); usados.push(m); malha(tornoMacio([[0, .06], [.6, .065], [.7, .12], [.72, .19], [.5, .22], [.2, .25], [0, .24]], 56, 18), m, pote, 0); }
+  { const brilho = new MeshStandardMaterial({ color: '#e0a13c', emissive: '#8a5312', emissiveIntensity: .6, roughness: .4, metalness: .35 }); usados.push(brilho); const no = new Mesh(formaG, brilho); no.scale.setScalar(.2); no.position.set(.68, 1.2, .44); no.rotation.set(0, .9, .1); pote.add(no); }
+  // A areia de estrelas no fundo: um montinho escuro que cintila em ouro, azul e lilás.
+  { const m = new MeshStandardMaterial({ color: '#1b2f7a', emissive: '#0c1a52', emissiveIntensity: .5, roughness: .95 }); usados.push(m);
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = `varying vec3 vAreia;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreia=position;'); s.fragmentShader = `varying vec3 vAreia; uniform float uT; ${NUVEM}\n${s.fragmentShader}`.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      diffuseColor.rgb*=.7+.6*rd(vAreia.xz*9.); for(int k=0;k<2;k++){ vec2 g=vAreia.xz*(k==0?13.:23.)+float(k)*7.; vec2 i=floor(g), e=fract(g)-.5-(vec2(h(i+2.),h(i+6.))-.5)*.5; float n=h(i); vec3 tom=mix(vec3(1.,.78,.36),mix(vec3(.5,.74,1.),vec3(.78,.6,1.),step(.75,n)),step(.45,n)); totalEmissiveRadiance+=tom*exp(-dot(e,e)*(k==0?90.:60.))*step(.58,h(i+9.))*smoothstep(.19,.24,vAreia.y)*(.35+1.25*pow(.5+.5*sin(uT*(.8+n*2.)+n*60.),3.)); }`); };
+    const monte = tornoMacio([[0, .06], [.6, .065], [.7, .12], [.72, .2], [.55, .25], [.3, .31], [.1, .33], [0, .33]], 72, 30), p = monte.getAttribute('position'); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y > .16) p.setY(i, y + (Math.sin(x * 7 + 1) * Math.cos(z * 6) * .03 + Math.sin(x * 15 + z * 11) * .01) * Math.min(1, (.74 - Math.hypot(x, z)) * 5)); } monte.computeVertexNormals(); malha(monte, m, pote, 0); }
 
   // ---------- O gato ----------
   const gato = criarGato(tinta, usados); gato.no.scale.setScalar(2.9); gato.no.position.set(1.3, .22, .5); gato.no.rotation.set(-.08, -.62, 0); mesa.add(gato.no);
@@ -86,7 +92,7 @@ export function montarPote(canvas: HTMLCanvasElement, elemento: ElementId): Ampu
   const vagas = new BufferGeometry(); vagas.setAttribute('position', new BufferAttribute(new Float32Array(46 * 3), 3)); vagas.setAttribute('aG', new BufferAttribute(sorteados(46, 21), 4)); const poeira = new ShaderMaterial({ vertexShader: `attribute vec4 aG; uniform float uT,uPx; varying float vF; varying float vC; void main(){ float r=sqrt(aG.x)*.68, a=aG.y+uT*.06*(.5+aG.w); vec3 p=vec3(cos(a)*r,.2+mod(aG.z*1.3+uT*.03*(.4+aG.w),1.3),sin(a)*r); vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; vC=aG.w; vF=.55*(.5+.5*sin(uT*(1.+aG.w)+aG.y*9.)); gl_PointSize=uPx*(.012+.022*aG.w)/-m.z; }`, fragmentShader: PONTO_F, uniforms: u, transparent: true, depthWrite: false, blending: AdditiveBlending }); usados.push(vagas, poeira); { const no = new Points(vagas, poeira); no.renderOrder = 3; no.frustumCulled = false; pote.add(no); }
   const estouro = new BufferGeometry(); estouro.setAttribute('position', new BufferAttribute(new Float32Array(70 * 3), 3)); estouro.setAttribute('aG', new BufferAttribute(sorteados(70, 5), 4)); const brilhos = new ShaderMaterial({ vertexShader: FAISCA_V, fragmentShader: PONTO_F, uniforms: u, transparent: true, depthWrite: false, blending: AdditiveBlending }); usados.push(estouro, brilhos); const faiscas = new Points(estouro, brilhos); faiscas.position.set(0, 1.9, 0); faiscas.scale.setScalar(.6); faiscas.renderOrder = 8; faiscas.frustumCulled = false; pote.add(faiscas);
 
-  let tela = { largura: 1, altura: 1, palco: { x: 0, y: 0, largura: 1, altura: 1 } }, nitidez = 1, leve = false, soma = 0, vezes = 0, abre = 0, olha = 0, visto: PoteEmCena | null = null; const vivas = new Map<string, Estrela>(), ponto = new Vector3();
+  let tela = { largura: 1, altura: 1, palco: { x: 0, y: 0, largura: 1, altura: 1 } }, nitidez = 1, leve = false, soma = 0, vezes = 0, abre = 0, olha = 0, cresce = 1.3, visto: PoteEmCena | null = null; const vivas = new Map<string, Estrela>(), ponto = new Vector3();
   const arrumar = (estado: PoteEmCena, seco: boolean) => {
     const mostra = estado.estrelas.slice(0, CABEM), ids = new Set(mostra.map(item => item.id));
     mostra.forEach((item, i) => {
@@ -111,13 +117,13 @@ export function montarPote(canvas: HTMLCanvasElement, elemento: ElementId): Ampu
       const dela = estado.pote; if (!dela) return; const seco = dt === 0, ir = (de: number, para: number, r: number) => seco ? para : de + (para - de) * (1 - Math.exp(-dt * r)); u.uT.value += dt; u.uIdade.value += dt; const t = u.uT.value;
       if (dela !== visto) { arrumar(dela, seco); visto = dela; }
       if (!leve && dt && dt < .05) { soma += dt; if (++vezes === 60) { if (soma / vezes > 1 / 42) { leve = true; renderer.setPixelRatio(Math.min(1.4, nitidez)); renderer.setSize(tela.largura, tela.altura, false); } vezes = soma = 0; } }
-      pote.rotation.y = giro; let passando = false, brilho = 0;
+      pote.rotation.y = giro; let passando = false, brilho = 0; cresce = ir(cresce, 1 + .42 * Math.max(0, 1 - (vivas.size - 1) / 9), 3);
       for (const [id, ela] of vivas) {
         if (ela.chega < 1) { passando = true; if (seco) ela.chega = 1; else if (ela.espera > 0) ela.espera -= dt; else ela.chega = Math.min(1, ela.chega + dt / 1.15); }
         if (ela.sai) { passando = true; ela.sai += dt / 1.3; if (ela.sai >= 1) { ceuDoPote.remove(ela.no); vivas.delete(id); continue; } }
         const escolhida = dela.escolhida === id; ela.perto = ir(ela.perto, escolhida ? 1 : 0, 4); ela.em.lerp(ela.casa, seco ? 1 : 1 - Math.exp(-dt * 2.4));
         // A escolhida vem para o vidro da frente, onde quer que o pote esteja.
-        const boia = seco ? 0 : 1, s = ela.semente, porte = QUERER[ela.querer].porte * (1 + ela.perto * .55); ponto.set(Math.sin(-pote.rotation.y) * .3, .95, Math.cos(-pote.rotation.y) * .3).lerp(ela.em, 1 - suave(ela.perto));
+        const boia = seco ? 0 : 1, s = ela.semente, porte = QUERER[ela.querer].porte * cresce * (1 + ela.perto * .55); ponto.set(Math.sin(-pote.rotation.y) * .3, .95, Math.cos(-pote.rotation.y) * .3).lerp(ela.em, 1 - suave(ela.perto));
         let x = ponto.x + Math.sin(t * .5 + s) * .035 * boia, y = ponto.y + Math.sin(t * .8 + s * 2) * .045 * boia, z = ponto.z + Math.cos(t * .45 + s) * .035 * boia;
         if (ela.chega < 1) { const k = ela.chega, entra = suave(k / .62), desce = suave((k - .5) / .5), c = Math.cos(-pote.rotation.y), q = Math.sin(-pote.rotation.y), fx = -1.7 * (1 - entra); x = x * desce + fx * c; z = z * desce - fx * q; y = y * desce + (1 - desce) * (2.05 + (1 - entra) * .9 + Math.sin(entra * Math.PI) * .2); }
         if (ela.sai) { const k = ela.sai, sobe = suave(k / .4), voa = Math.max(0, k - .3) / .7; x *= 1 - sobe; z *= 1 - sobe; y += (2 - y) * sobe + voa * voa * 2.2; x += Math.sin(voa * 5) * .18 * voa; }

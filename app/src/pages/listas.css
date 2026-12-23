@@ -1,5 +1,5 @@
 /* Listas (ADR-028): só o que o guia (liceu.css, elemental-blocos.css) não traz. Cores e medidas vêm dos tokens. */
-.liceu.listas:not(.listas-folha) { inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.liceu.listas:not(.listas-folha) { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
 .listas-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-width: 0; }
 /* A folha já rola por inteiro (.ds-folha). Presa embaixo e centrada, sem o vão da direita. */
 .listas-folha.ds-folha { inline-size: 100%; margin-inline: auto; gap: 14px; border-end-start-radius: 0; border-end-end-radius: 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
@@ -10,20 +10,35 @@
 .listas-acrescentar .ds-botao { min-block-size: 48px; min-inline-size: 48px; }
 .listas-acrescentar > p { grid-column: 1 / -1; }
 .listas-acrescentar > p:empty { display: none; }
-/* A linha de marcar: o toque vale na linha inteira. */
+/* A linha de marcar: o toque vale na linha inteira, a ação do meio fica por cima e a marca, sempre na ponta. */
 .listas-grupo { display: grid; gap: 2px; }
 .listas-grupo > h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); display: flex; justify-content: space-between; align-items: baseline; }
-.listas-linha { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 8px; min-width: 0; }
-.listas-marcar { flex: 1 1 8rem; display: flex; align-items: center; gap: 12px; min-width: 0; min-block-size: 52px; padding: 6px 0; text-align: start; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.listas-grupo > h3 > small { font-variant-numeric: tabular-nums; }
+.listas-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; align-items: center; column-gap: 8px; min-width: 0; }
+.listas-marcar { grid-area: 1 / 1 / auto / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; min-block-size: 52px; padding: 6px 0; text-align: start; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+@supports not (grid-template-columns: subgrid) { .listas-marcar { grid-template-columns: minmax(0, 1fr) 28px; column-gap: 72px; } .listas-marcar > .listas-caixa { grid-column: 2; } }
 .listas-marcar:disabled { cursor: default; }
-.listas-caixa { flex: none; display: grid; place-items: center; inline-size: 26px; block-size: 26px; color: #1b1508; border: 1px solid rgb(var(--el-gold) / .55); border-radius: 6px; }
+.listas-texto { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.listas-acao { grid-area: 1 / 2; z-index: 1; display: flex; align-items: center; }
+.listas-caixa { grid-column: -2; display: grid; place-items: center; inline-size: 28px; block-size: 28px; box-sizing: border-box; color: #1b1508; border: 1px solid rgb(var(--el-gold) / .55); border-radius: 50%; transition: background-color var(--ds-duration-feedback), scale var(--ds-duration-settle) var(--ds-ease); }
+.listas-caixa > svg { inline-size: 100%; block-size: 100%; }
+.listas-caixa path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--ds-duration-reveal) var(--ds-ease); }
+.listas-marcar:active .listas-caixa { scale: .82; }
 .listas-marcar[aria-checked='true'] .listas-caixa { background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.listas-marcar[aria-checked='true'] .listas-caixa path { stroke-dashoffset: 0; opacity: 1; }
 .listas-nome { flex: 1; display: grid; gap: 2px; min-width: 0; text-align: start; }
 .listas-nome strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
-.listas:not(.listas-folha) .liceu-lista > .listas-linha[data-marcado] .listas-nome strong { color: rgb(var(--el-muted)); }
+/* O risco atravessa o nome quando o item é marcado. */
+.listas-linha .listas-nome strong > span { background: linear-gradient(currentColor, currentColor) 0 56% / 0 1px no-repeat; transition: background-size var(--ds-duration-settle) var(--ds-ease), color var(--ds-duration-settle); }
+.listas:not(.listas-folha) .listas-linha[data-marcado] .listas-nome strong > span { color: rgb(var(--el-muted)); background-size: 100% 1px; }
+/* O brilho passa um pouco da linha, para o texto não encostar na borda. */
+.listas-linha[data-nova] { border-radius: 12px; animation: listas-acende var(--ds-duration-vidro-brilho) var(--ds-ease); }
+@keyframes listas-acende { from { background-color: rgb(var(--el-gold) / .2); box-shadow: 0 0 0 6px rgb(var(--el-gold) / .2); } to { background-color: transparent; box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { /* O brilho passa um pouco da linha, para o texto não encostar na borda. */
+.listas-linha[data-nova] { border-radius: 12px; animation: none; } .listas-caixa, .listas-caixa path, .listas-linha .listas-nome strong > span { transition: none; } }
 /* "Trouxe 1 de 2". */
-.listas-trouxe { display: inline-flex; align-items: center; gap: 4px; }
-.listas-trouxe button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; color: rgb(var(--el-gold)); background: none; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 50%; cursor: pointer; }
+.listas-trouxe { display: inline-flex; align-items: center; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 999px; }
+.listas-trouxe button { display: grid; place-items: center; inline-size: 40px; block-size: 44px; color: rgb(var(--el-gold)); background: none; border: 0; cursor: pointer; }
 .listas-trouxe button:disabled { opacity: .35; cursor: default; }
 .listas-trouxe output { min-inline-size: 4.5ch; text-align: center; font-size: var(--ds-text-small); }
 .listas-ordem { display: flex; align-items: center; gap: 4px; min-block-size: 48px; }

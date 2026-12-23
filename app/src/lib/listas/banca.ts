@@ -1,9 +1,23 @@
 /** O que a banca mostra: os caixotes, na ordem dos corredores da pessoa, e o que a lousa diz. Puro. */
-import { diaFalado, ordemDosCorredores, type DiaDaCompra } from './regras';
+import { diaFalado, gruposDaLista, ordemDosCorredores, type DiaDaCompra, type GrupoDaLista } from './regras';
 import { retratoDoItem, type Retrato } from './retratos';
 import type { ItemDeLista, Lista } from './tipos';
 
 export interface Caixote { id: string; itens: { id: string; retrato: Retrato; naCesta: boolean }[] }
+/** Os itens por corredor com os marcados no lugar deles: marcar risca, e nenhuma linha pula debaixo do dedo. */
+export function corredoresDaLista(lista: Lista, itens: readonly ItemDeLista[]): GrupoDaLista[] {
+  const deVerdade = new Map(itens.map(item => [item.id, item]));
+  return gruposDaLista(lista, itens.map(item => ({ ...item, marcado: undefined }))).map(grupo => ({ ...grupo, itens: grupo.itens.map(item => deVerdade.get(item.id)!) }));
+}
+
+/** Para quem abre o Mercado pela primeira vez, sem nada "de sempre" ainda. */
+export const O_BASICO = ['arroz', 'leite', 'ovos', 'pão', 'café', 'banana', 'tomate', 'papel higiênico'] as const;
+/** O básico que ainda dá para sugerir: some quando a pessoa escreve algo dela. */
+export function basicoQueFalta(itens: readonly Pick<ItemDeLista, 'nome'>[]): string[] {
+  const nomes = new Set(itens.map(item => item.nome));
+  return [...nomes].every(nome => (O_BASICO as readonly string[]).includes(nome)) ? O_BASICO.filter(nome => !nomes.has(nome)) : [];
+}
+
 /** Numa lista sem corredores, quantos itens dividem um caixote e quantos caixotes cabem. */
 const POR_CAIXOTE = 4, CAIXOTES = 8;
 

@@ -20,8 +20,8 @@ import { Despensa } from './mantimentos';
 
 type Trio = readonly [number, number, number];
 /** O que cabe no palco: a banca inteira ou, de perto, a cesta e a lousa. */
-const LONGE = { largura: 4.05, altura: 3.94, x: 0, y: 1.57, z: .7 }, PERTO = { largura: 3.1, altura: 1.5, x: -.08, y: .62, z: 1.75 };
-const INCLINA = .2;
+const LONGE = { largura: 4.02, altura: 3.74, x: 0, y: 1.6, z: .7 }, PERTO = { largura: 3.1, altura: 1.5, x: -.08, y: .62, z: 1.75 };
+const INCLINA = .13;
 const CESTA: Trio = [.78, .02, 1.95], LOUSA: Trio = [-1.02, 0, 1.85];
 /** Quantas peças cada caixote e a cesta mostram; o resto está na lista. */
 const NO_CAIXOTE = 6, NO_LARGO = 8, NA_CESTA = 18;
@@ -66,15 +66,21 @@ function caixote(): BufferGeometry {
   for (const y of [.065, .165, .265]) { ripa(1, .082, .026, [0, y, .27], Math.round(y * 30)); ripa(1, .082, .026, [0, y, -.27], Math.round(y * 20)); for (const l of [-1, 1]) ripa(.026, .082, .52, [l * .487, y, 0], Math.round(y * 40)); }
   for (const l of [-1, 1]) for (const z of [-.245, .245]) ripa(.045, .3, .045, [l * .465, .16, z], 1);
   monte.por(pintada(bloco(.96, .03, .53, .006), '#5a3a1c', .1), { em: [0, .02, 0] });
-  for (let i = 0; i < 90; i++) { const x = (sorte(i) - .5) * .88, z = (sorte(i + 200) - .5) * .44, a = sorte(i + 400) * VOLTA, l = .05 + sorte(i + 600) * .05, y = .075 + sorte(i + 800) * .05; monte.por(pintada(fio([[x - Math.cos(a) * l, y, z - Math.sin(a) * l * .7], [x, y + .025, z], [x + Math.cos(a) * l, y, z + Math.sin(a) * l * .7]], .006, 4, false, 4), i % 3 ? '#dcb35e' : '#c4963f', .1)); }
+  for (let i = 0; i < 90; i++) { const x = (sorte(i) - .5) * .88, z = (sorte(i + 200) - .5) * .44, a = sorte(i + 400) * VOLTA, l = .05 + sorte(i + 600) * .05, y = .13 + sorte(i + 800) * .05; monte.por(pintada(fio([[x - Math.cos(a) * l, y, z - Math.sin(a) * l * .7], [x, y + .025, z], [x + Math.cos(a) * l, y, z + Math.sin(a) * l * .7]], .006, 4, false, 4), i % 3 ? '#dcb35e' : '#c4963f', .1)); }
   return monte.fechar();
 }
-/** Quanto do tamanho do caixote cada peça usa e onde ela fica: as de trás mais altas. */
-function casas(quantas: number, largura: number, teto: number): { em: Trio; tamanho: number }[] {
-  const colunas = largura > 1.3 ? Math.min(4, quantas <= 4 ? quantas : Math.ceil(quantas / 2)) : quantas <= 1 ? 1 : quantas <= 4 ? 2 : 3, filas = Math.max(1, Math.ceil(quantas / colunas)), tamanho = Math.min(teto, filas > 1 ? .48 : .64, (largura - .08) * (colunas === 1 ? .74 : 1.04) / Math.max(1, colunas));
-  return Array.from({ length: quantas }, (_, i) => { const fila = Math.floor(i / colunas), nesta = Math.min(colunas, quantas - fila * colunas), x = nesta < 2 ? 0 : ((i % colunas) / (nesta - 1) - .5) * (largura - .1 - tamanho * .86); return { em: [x, .09 + (filas - 1 - fila) * .17, filas === 1 ? -.02 : -.13 + fila * .17] as Trio, tamanho }; });
+/** Onde ficam as peças de um caixote. Com até três produtos, cada um ganha a sua pilha, como numa feira: atrás mais alto, na frente mais baixo. Com mais, uma peça de cada. */
+function casas(larguras: readonly number[], largura: number, teto: number): { em: Trio; tamanho: number }[][] {
+  const quantas = larguras.length, util = largura - .1;
+  if (quantas <= (largura > 1.3 ? 5 : 3)) return larguras.map((larga, i) => {
+    const zona = util / Math.max(1, quantas), tamanho = Math.min(teto, zona * 1.02 / larga), cabem = Math.max(1, Math.min(quantas === 1 ? 4 : 3, Math.floor(zona / (larga * tamanho * .8)))), meio = (i - (quantas - 1) / 2) * zona, passo = cabem < 2 ? 0 : (zona - larga * tamanho) / (cabem - 1);
+    const fila = (n: number, y: number, z: number) => Array.from({ length: n }, (_, k) => ({ em: [meio + (k - (n - 1) / 2) * passo, y, z] as Trio, tamanho }));
+    return [...fila(cabem, .15, .1), ...fila(Math.max(1, cabem - (cabem > 2 ? 1 : 0)), .28, -.13)];
+  });
+  const colunas = largura > 1.3 ? Math.min(4, Math.ceil(quantas / 2)) : quantas <= 4 ? 2 : 3, filas = Math.ceil(quantas / colunas), tamanho = Math.min(teto, .5, (largura - .08) * 1.04 / colunas);
+  return larguras.map((_, i) => { const fila = Math.floor(i / colunas), nesta = Math.min(colunas, quantas - fila * colunas), x = nesta < 2 ? 0 : ((i % colunas) / (nesta - 1) - .5) * (util - tamanho * .86); return [{ em: [x, .15 + (filas - 1 - fila) * .15, filas === 1 ? -.02 : -.13 + fila * .2] as Trio, tamanho }]; });
 }
-interface Peca { no: Mesh; pe: number; casa: Vector3; casaT: number; cesta: Vector3; cestaT: number; vai: number; alvo: number; nasce: number; espera: number; sai: number; pulo: number; caixa: string; semente: number }
+interface Peca { no: Mesh; casa: Vector3; casaT: number; cesta: Vector3; cestaT: number; vai: number; alvo: number; nasce: number; espera: number; sai: number; pulo: number; caixa: string; semente: number }
 
 /** Nulo quando o aparelho não tem WebGL: quem chama mostra o desenho simples. */
 export function montarFeira(canvas: HTMLCanvasElement, elemento: ElementId): AmpulhetaEmCena | null {
@@ -121,7 +127,7 @@ export function montarFeira(canvas: HTMLCanvasElement, elemento: ElementId): Amp
   const vela = new MeshStandardMaterial({ color: '#ffe0a3', emissive: '#ff9f3d', emissiveIntensity: 1.8 }), halo = new ShaderMaterial({ vertexShader: HALO_V, fragmentShader: HALO_F, uniforms: u, transparent: true, depthWrite: false, blending: AdditiveBlending }); usados.push(vela, halo);
   const lampioes = [-1, 1].map(l => {
     const no = new Group(), b = new Bancada(); b.por('ouro', fio([[0, 0, 0], [0, -.14, 0]], .008, 2, false, 6)).por('ouro', torno([[0, -.13], [.03, -.14], [.09, -.2], [.1, -.215], [0, -.215]], 24)).por('ouro', torno([[0, -.41], [.05, -.4], [.095, -.375], [.1, -.36], [0, -.36]], 24)); for (let i = 0; i < 6; i++) { const a = i / 6 * VOLTA; b.por('ouro', haste(.006, .15, 6), { em: [Math.cos(a) * .085, -.288, Math.sin(a) * .085] }); }
-    metais(b, no); malha(bola(.062), vela, no, false).position.y = -.288; const brilho = malha(new PlaneGeometry(1, 1), halo, no, false); brilho.position.y = -.288; brilho.renderOrder = 6; brilho.frustumCulled = false; const luz = new PointLight('#ffa552', 1, 4.2, 1.6); luz.position.y = -.3; no.add(luz); no.position.set(l * 1.42, 2.5, 1.02); banca.add(no); return { no, luz };
+    metais(b, no); malha(bola(.062), vela, no, false).position.y = -.288; const brilho = malha(new PlaneGeometry(1, 1), halo, no, false); brilho.position.y = -.288; brilho.renderOrder = 6; brilho.frustumCulled = false; const luz = new PointLight('#ffa552', 1, 4.2, 1.6); luz.position.y = -.3; no.add(luz); no.position.set(l * 1.67, 2.5, 1.04); banca.add(no); return { no, luz };
   });
 
   // ---------- As prateleiras e os caixotes: tantos quantos forem os corredores ----------
@@ -130,9 +136,9 @@ export function montarFeira(canvas: HTMLCanvasElement, elemento: ElementId): Amp
     caixas.forEach(caixa => estantes.remove(caixa.no)); caixas = []; if (tabuas) { estantes.remove(tabuas); soltar(tabuas); }
     const filas = ids.length <= 2 ? 1 : ids.length <= 8 ? 2 : 3, porFila = Math.ceil(ids.length / filas), b = new Bancada();
     for (let fila = 0; fila < filas; fila++) {
-      const deles = ids.slice(fila * porFila, (fila + 1) * porFila), desce = filas - 1 - fila, y = filas === 1 ? 1.02 : [.72, filas === 3 ? 1.2 : 1.34, 1.66][desce], z = filas === 1 ? .5 : [.76, .26, -.14][desce], largura = Math.min(ids.length === 1 ? 2.5 : 1.68, 3.5 / porFila - .05);
+      const deles = ids.slice(fila * porFila, (fila + 1) * porFila), desce = filas - 1 - fila, y = filas === 1 ? 1.02 : (filas === 3 ? [.7, 1.12, 1.54] : [.72, 1.38])[desce], z = filas === 1 ? .5 : [.76, .26, -.14][desce], largura = Math.min(ids.length === 1 ? 2.5 : 1.68, 3.5 / porFila - .05);
       if (y > .8) b.por('madeira', bloco(3.6, .05, .62, .012), { em: [0, y - .03, z] }).por('ouro', bloco(3.6, .014, .012, .004), { em: [0, y - .03, z + .316] });
-      deles.forEach((id, i) => { const no = new Group(); no.position.set((i - (deles.length - 1) / 2) * (largura + .05), y + .03, z); no.rotation.x = .22; const m = new Mesh(ripas, tinta); m.scale.set(largura, 1, 1); m.castShadow = m.receiveShadow = true; no.add(m); estantes.add(no); caixas.push({ id, no, largura }); });
+      deles.forEach((id, i) => { const no = new Group(); no.position.set((i - (deles.length - 1) / 2) * (largura + .05), y + .03, z); no.rotation.x = .3; const m = new Mesh(ripas, tinta); m.scale.set(largura, 1, 1); m.castShadow = m.receiveShadow = true; no.add(m); estantes.add(no); caixas.push({ id, no, largura }); });
     }
     tabuas = b.montar(base); tabuas.traverse(no => { no.castShadow = no.receiveShadow = true; }); estantes.add(tabuas);
   };
@@ -168,20 +174,25 @@ export function montarFeira(canvas: HTMLCanvasElement, elemento: ElementId): Amp
 
   let tela = { largura: 1, altura: 1, palco: { x: 0, y: 0, largura: 1, altura: 1 } }, nitidez = 1, leve = false, soma = 0, vezes = 0, zoom = -1, olha = 0, sono = 0, incha = 0, salto = 0, visto: FeiraEmCena | null = null, chave = '', fonte = false;
   const pecas = new Map<string, Peca>(), medida = new Box3(), ponto = new Vector3(), aux = new Color(), outra = new Color();
+  const medidas = new Map<BufferGeometry, { pe: number; larga: number }>(), medir = (g: BufferGeometry) => { let dela = medidas.get(g); if (!dela) { medida.setFromBufferAttribute(g.getAttribute('position') as BufferAttribute); dela = { pe: -medida.min.y, larga: Math.max(.3, medida.max.x - medida.min.x) }; medidas.set(g, dela); } return dela; };
   const arrumar = (feira: FeiraEmCena, seco: boolean) => {
     const ids = feira.caixotes.map(caixa => caixa.id), nova = ids.join(); if (nova !== chave || !caixas.length) { chave = nova; armar(ids.length ? ids : ['', ' ', '  ', '   ']); }
     if (feira.placa.join() !== escrito) { escrito = feira.placa.join(); escrever(feira.placa); }
     const naCesta = feira.caixotes.flatMap(caixa => caixa.itens.filter(item => item.naCesta)).slice(-NA_CESTA), pilhaDela = pilha(naCesta.length), vistos = new Set<string>(); let ordem = 0;
     for (const caixa of feira.caixotes) {
-      const dela = caixas.find(outro => outro.id === caixa.id)!, itens = caixa.itens.slice(0, dela.largura > 1.3 ? NO_LARGO : NO_CAIXOTE), lugaresDela = casas(itens.length, dela.largura, caixas.length > 8 ? .4 : 1); dela.no.updateMatrix();
+      const dela = caixas.find(outro => outro.id === caixa.id)!, itens = caixa.itens.slice(0, dela.largura > 1.3 ? NO_LARGO : NO_CAIXOTE); dela.no.updateMatrix();
+      const lugaresDela = casas(itens.map(item => medir(despensa.pegar(item.retrato as Retrato)).larga), dela.largura, caixas.length > 8 ? .46 : caixas.length > 2 ? .6 : .74);
       for (const item of caixa.itens) {
-        const i = itens.indexOf(item), k = naCesta.indexOf(item); if (i < 0 && k < 0) continue; vistos.add(item.id);
-        let peca = pecas.get(item.id); const g = despensa.pegar(item.retrato as Retrato), semente = [...item.id].reduce((n, letra) => (n * 31 + letra.charCodeAt(0)) % 997, 7);
-        if (!peca) { medida.setFromBufferAttribute(g.getAttribute('position') as BufferAttribute); const no = new Mesh(g, despensa.pele); no.castShadow = no.receiveShadow = true; banca.add(no); peca = { no, pe: -medida.min.y, casa: new Vector3(), casaT: 0, cesta: new Vector3(), cestaT: 0, vai: item.naCesta ? 1 : 0, alvo: 0, nasce: seco ? 1 : 0, espera: visto ? 0 : ordem * .045, sai: 0, pulo: 0, caixa: caixa.id, semente }; pecas.set(item.id, peca); }
-        else if (peca.no.geometry !== g) { peca.no.geometry = g; medida.setFromBufferAttribute(g.getAttribute('position') as BufferAttribute); peca.pe = -medida.min.y; }
-        ordem++; peca.sai = 0; peca.caixa = caixa.id; peca.alvo = item.naCesta ? 1 : 0; if (seco) peca.vai = peca.alvo;
-        const onde = lugaresDela[Math.max(0, i)]; peca.casaT = i < 0 ? 0 : onde.tamanho; peca.casa.set(onde.em[0], onde.em[1] + peca.pe * onde.tamanho, onde.em[2]).applyMatrix4(dela.no.matrix);
-        if (k >= 0) { const la = pilhaDela[k]; peca.cestaT = la.tamanho; peca.cesta.set(CESTA[0] + la.em[0], CESTA[1] + la.em[1] + peca.pe * la.tamanho * .8, CESTA[2] + la.em[2]); }
+        const i = itens.indexOf(item), k = naCesta.indexOf(item); if (i < 0 && k < 0) continue;
+        const g = despensa.pegar(item.retrato as Retrato), { pe } = medir(g), la = k >= 0 ? pilhaDela[k] : null;
+        // A primeira peça é o item; as outras são o resto da pilha, e só encolhem para dentro da cesta junto com ela.
+        (lugaresDela[i] ?? [null]).forEach((onde, n) => {
+          const id = n ? `${item.id}/${n}` : item.id; vistos.add(id); let peca = pecas.get(id);
+          if (!peca) { const no = new Mesh(g, despensa.pele); no.castShadow = no.receiveShadow = true; banca.add(no); peca = { no, casa: new Vector3(), casaT: 0, cesta: new Vector3(), cestaT: 0, vai: item.naCesta ? 1 : 0, alvo: 0, nasce: seco ? 1 : 0, espera: (visto ? 0 : ordem * .02) + n * .05, sai: 0, pulo: 0, caixa: caixa.id, semente: [...id].reduce((soma, letra) => (soma * 31 + letra.charCodeAt(0)) % 997, 7) }; pecas.set(id, peca); }
+          ordem++; peca.no.geometry = g; peca.sai = 0; peca.caixa = caixa.id; if (peca.alvo !== +item.naCesta) { peca.alvo = +item.naCesta; peca.espera = Math.max(peca.espera, n * .05); } if (seco) peca.vai = peca.alvo;
+          peca.casaT = onde?.tamanho ?? 0; if (onde) peca.casa.set(onde.em[0], onde.em[1] + pe * onde.tamanho, onde.em[2]).applyMatrix4(dela.no.matrix);
+          peca.cestaT = n ? 0 : la?.tamanho ?? 0; if (la) peca.cesta.set(CESTA[0] + la.em[0], CESTA[1] + la.em[1] + pe * la.tamanho * .8, CESTA[2] + la.em[2]); else peca.cesta.set(CESTA[0], .35, CESTA[2]);
+        });
       }
     }
     for (const [id, peca] of pecas) if (!vistos.has(id) && !peca.sai) { if (seco) { banca.remove(peca.no); pecas.delete(id); } else peca.sai = .001; }
@@ -207,7 +218,7 @@ export function montarFeira(canvas: HTMLCanvasElement, elemento: ElementId): Amp
       let mexe = false;
       for (const [id, peca] of pecas) {
         const no = peca.no; if (peca.nasce < 1) { mexe = true; if (seco) peca.nasce = 1; else if (peca.espera > 0) peca.espera -= dt; else peca.nasce = Math.min(1, peca.nasce + dt / .5); }
-        if (peca.vai !== peca.alvo) { mexe = true; const antes = peca.vai; peca.vai = seco ? peca.alvo : peca.vai < peca.alvo ? Math.min(1, peca.vai + dt / .72) : Math.max(0, peca.vai - dt / .6); if (peca.vai === 1 && antes < 1) { incha = 1; } olha = Math.max(olha, .6); }
+        if (peca.vai !== peca.alvo) { mexe = true; const antes = peca.vai; if (peca.nasce === 1 && peca.espera > 0 && !seco) peca.espera -= dt; else peca.vai = seco ? peca.alvo : peca.vai < peca.alvo ? Math.min(1, peca.vai + dt / .72) : Math.max(0, peca.vai - dt / .6); if (peca.vai === 1 && antes < 1 && peca.cestaT) incha = 1; olha = Math.max(olha, .6); }
         if (peca.pulo > 0) { mexe = true; peca.pulo = Math.max(0, peca.pulo - dt / .55); }
         if (peca.sai) { mexe = true; peca.sai += dt / .8; if (peca.sai >= 1) { banca.remove(no); pecas.delete(id); continue; } }
         const k = suave(peca.vai), cai = 1 - peca.nasce, quica = Math.abs(Math.sin(peca.nasce * Math.PI * 1.5)) * cai * .3, tamanho = (peca.casaT + (peca.cestaT - peca.casaT) * k) * suave(peca.nasce * 3) * (1 - suave(peca.sai)), vira = (sorte(peca.semente) - .5) * .7;

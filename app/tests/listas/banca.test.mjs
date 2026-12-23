@@ -51,3 +51,19 @@ test('a lousa mostra o dia e não cobra', () => {
   assert.equal(lousa({ tarefaId: 't', dia: '2026-12-23', feito: true }), 'Que dia?');
   assert.doesNotMatch(lousa({ tarefaId: 't', dia: '2026-12-20', feito: false }), /atras/i);
 });
+
+test('o corredor guarda o marcado no lugar dele: marcar não tira nem reordena nenhuma linha', () => {
+  const lista = { id: 'l', kind: 'lista', titulo: 'Mercado', tipo: 'compras', porCorredor: true, corredores: ['pet', 'padaria'] }, solta = { ...lista, porCorredor: false };
+  const antes = [item('a', 'padaria'), item('b', 'pet'), item('c', 'padaria'), item('d')], depois = [item('a', 'padaria', true), ...antes.slice(1)];
+  const linhas = (de, itens) => lib.corredoresDaLista(de, itens).map(grupo => [grupo.corredor, ...grupo.itens.map(dele => dele.id)]);
+  for (const de of [lista, solta]) assert.deepEqual(linhas(de, depois), linhas(de, antes));
+  assert.equal(lib.corredoresDaLista(lista, depois).flatMap(grupo => grupo.itens).find(dele => dele.id === 'a').marcado, '2026-12-23');
+  assert.deepEqual(lib.corredoresDaLista(lista, []), []);
+});
+
+test('o básico sugere só o que falta, some com um item da pessoa e cada um tem a sua figura', () => {
+  assert.equal(lib.basicoQueFalta([]).length, lib.O_BASICO.length);
+  assert.ok(!lib.basicoQueFalta([{ nome: 'leite' }]).includes('leite'));
+  assert.deepEqual(lib.basicoQueFalta([{ nome: 'leite' }, { nome: 'pilha' }]), []);
+  assert.equal(new Set(lib.O_BASICO.map(figura)).size, lib.O_BASICO.length);
+});

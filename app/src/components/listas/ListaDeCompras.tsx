@@ -4,15 +4,15 @@ import { numero, tentar } from '@/components/liceu/comum';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { lousaDaLista } from '@/lib/listas/banca';
+import { basicoQueFalta, lousaDaLista } from '@/lib/listas/banca';
 import { corredorSugerido } from '@/lib/listas/corredores';
-import { diaDaCompra, diaFalado, gruposDaLista, ordemDosCorredores, osDeSempre } from '@/lib/listas/regras';
+import { diaDaCompra, diaFalado, ordemDosCorredores, osDeSempre } from '@/lib/listas/regras';
 import { retratoDoCorredor, retratoDoItem } from '@/lib/listas/retratos';
-import { CORREDORES, LIMITES, itensDaLista, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
+import { CORREDORES, ID_DO_MERCADO, LIMITES, itensDaLista, type CorredorId, type ItemDeLista, type Lista } from '@/lib/listas/tipos';
 import type { CompraTerminada } from '@/stores/app/listas';
 import { useAppStore } from '@/stores/appStore';
 import { FeiraViva } from './FeiraViva';
-import { LinhaDoItem, PeDaCesta } from './LinhaDoItem';
+import { Corredores, PeDaCesta } from './LinhaDoItem';
 import { ModoDeCompras } from './ModoDeCompras';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
 import { Retrato } from './Retrato';
@@ -24,18 +24,20 @@ const UNIDADES = ['kg', 'g', 'L', 'pacote', 'caixa', 'dúzia'];
 export function ListaDeCompras({ lista }: { lista: Lista }) {
   const registros = useAppStore(state => state.listasItens), tasks = useAppStore(state => state.tasks), hoje = dailyDateKey(new Date());
   const itens = useMemo(() => itensDaLista(registros, lista.id), [registros, lista.id]);
-  const grupos = useMemo(() => gruposDaLista(lista, itens), [lista, itens]), carrinho = itens.filter(item => item.marcado);
+  const trouxe = itens.filter(item => item.marcado).length, [novos, setNovos] = useState<string[]>([]);
   const sempre = useMemo(() => osDeSempre(registros, lista.id), [registros, lista.id]);
   const [editando, setEditando] = useState<ItemDeLista | null>(null), [folha, setFolha] = useState<'sempre' | 'ordem' | null>(null), [comprando, setComprando] = useState(false);
   const [terminada, setTerminada] = useState<CompraTerminada | null>(null), [erro, setErro] = useState(''), [rajadas, setRajadas] = useState(0), raiz = useRef<HTMLDivElement>(null);
   const loja = useAppStore.getState, placa = lousaDaLista(lista, diaDaCompra(lista, tasks), hoje);
   const terminar = () => { const falha = tentar(() => setTerminada(loja().terminarCompras(lista.id))); setErro(falha); if (!falha) { setComprando(false); setRajadas(n => n + 1); } };
   const irAte = (onde: string) => {
+    if (onde === 'cesta') return itens.length ? setComprando(true) : undefined;
     if (onde === 'placa') return raiz.current?.querySelector<HTMLElement>('.li-dia button')?.click();
     const alvo = raiz.current?.querySelector<HTMLElement>(`[data-lugar="${onde.startsWith('caixote-') ? 'todos' : onde}"]`);
     alvo?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  const linha = (item: ItemDeLista) => <LinhaDoItem key={item.id} item={item} aoAjustar={() => setEditando(item)} />;
+  const basico = lista.id === ID_DO_MERCADO && !sempre.length ? basicoQueFalta(itens) : [];
+  const por = (nome: string) => setNovos(loja().addItensNaLista(lista.id, nome).novos.map(item => item.id));
 
   return <div ref={raiz} className="li-lista">
     {/* No modo de compras a banca de trás descansa: uma cena viva por vez. */}
@@ -45,26 +47,19 @@ export function ListaDeCompras({ lista }: { lista: Lista }) {
     </DiaDaCompra>
     <section className="ds-moldura" aria-labelledby="listas-compras">
       <h2 id="listas-compras" className="ds-titulo-ornado">{lista.titulo}</h2>
-      <Acrescentar listaId={lista.id} exemplo="2 leite, 1 kg de tomate…" comRetrato />
+      <Acrescentar listaId={lista.id} exemplo="2 leite, 1 kg de tomate…" comRetrato aoEntrar={setNovos} />
       {sempre.length > 0 && <div className="li-sempre">
         <ul aria-label="Os de sempre: toque para pôr na lista">{sempre.slice(0, 8).map(item => <li key={item.id}><button type="button" aria-label={`Pôr ${item.nome} na lista`} onClick={() => loja().voltarOsDeSempre(lista.id, [item.id])}>
           <Retrato qual={retratoDoItem({ nome: item.nome, corredor: item.corredor ?? corredorSugerido(item.nome) })} />{item.nome}</button></li>)}
           <li><button type="button" className="li-todos" onClick={() => setFolha('sempre')}><History size={18} aria-hidden="true" />Os de sempre</button></li></ul>
       </div>}
-      {grupos.map(grupo => <div key={grupo.corredor ?? 'todos'} className="listas-grupo" data-lugar={grupo.corredor ?? 'todos'}>
-        {grupo.nome && <h3>{grupo.nome}{grupo.itens.length > 1 && <small>{grupo.itens.length}</small>}</h3>}
-        <ul className="liceu-lista liceu-fios">{grupo.itens.map(linha)}</ul>
-      </div>)}
       {!itens.length && <div className="ds-convite"><p>Nada na lista. Escreva o que falta em casa ou cole uma lista pronta, uma linha por item.</p></div>}
-      {itens.length > 0 && !grupos.length && <p className="liceu-nota li-tudo">Tudo na cesta.</p>}
+      {basico.length > 0 && <ul className="li-basico" aria-label="O básico: toque para pôr na lista">{basico.map(nome => <li key={nome}><button type="button" aria-label={`Pôr ${nome} na lista`} onClick={() => por(nome)}><Retrato qual={retratoDoItem({ nome, corredor: corredorSugerido(nome) })} />{nome}</button></li>)}</ul>}
+      <Corredores lista={lista} itens={itens} novos={novos} aoAjustar={setEditando} aoFechar={() => setRajadas(n => n + 1)} />
       {lista.porCorredor && itens.length > 0 && <button type="button" className="ds-elo li-ordem" onClick={() => setFolha('ordem')}><ListOrdered size={16} aria-hidden="true" />Ordem dos corredores</button>}
     </section>
-    {carrinho.length > 0 && <section className="ds-moldura" aria-labelledby="listas-carrinho" data-lugar="cesta">
-      <h2 id="listas-carrinho" className="ds-titulo-ornado">Na cesta</h2>
-      <ul className="liceu-lista liceu-fios">{carrinho.map(linha)}</ul>
-    </section>}
-    {carrinho.length > 0 && !comprando && <PeDaCesta trouxe={carrinho.length} total={itens.length} erro={erro} aoTerminar={terminar} />}
-    {comprando && <ModoDeCompras lista={lista} itens={itens} placa={placa} erro={erro} aoTerminar={terminar} aoFechar={() => { setComprando(false); setErro(''); }} />}
+    {trouxe > 0 && !comprando && <PeDaCesta trouxe={trouxe} total={itens.length} erro={erro} aoTerminar={terminar} />}
+    {comprando && <ModoDeCompras lista={lista} itens={itens} placa={placa} erro={erro} aoAjustar={setEditando} aoTerminar={terminar} aoFechar={() => { setComprando(false); setErro(''); }} />}
     {editando && <FolhaDoItem item={editando} comCorredor={!!lista.porCorredor} aoFechar={() => setEditando(null)} />}
     {folha === 'sempre' && <FolhaDosDeSempre lista={lista} aoFechar={() => setFolha(null)} />}
     {folha === 'ordem' && <FolhaDaOrdem lista={lista} aoFechar={() => setFolha(null)} />}
@@ -80,7 +75,7 @@ function DiaDaCompra({ lista, children }: { lista: Lista; children: ReactNode })
   return <div className="li-dia">
     <CampoDeData rotulo="Dia da compra" value={aberta?.dia ?? ''} min={hoje} vazio="Dia da compra" onChange={escolher} />
     {children}
-    <p className="liceu-nota">{!aberta ? 'Escolha o dia e ele aparece nos seus Ciclos.' : !aberta.dia ? 'Compras sem dia nos seus Ciclos.' : aberta.dia < hoje ? `As compras eram para ${diaFalado(aberta.dia, hoje)}.` : `Compras ${diaFalado(aberta.dia, hoje)}, nos seus Ciclos.`}</p>
+    <p className="liceu-nota">{!aberta ? 'Escolha o dia e ele aparece nos seus Ciclos.' : !aberta.dia ? 'Compras sem dia nos seus Ciclos.' : aberta.dia < hoje ? `As compras eram para ${diaFalado(aberta.dia, hoje)}.` : '“Fazer compras” está nos seus Ciclos.'}</p>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </div>;
 }

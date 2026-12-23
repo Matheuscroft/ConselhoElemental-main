@@ -9,7 +9,7 @@
 
 /* As figuras: uma folha só, recortada. */
 .li-retrato { --li: 40px; flex: none; display: block; inline-size: var(--li); block-size: var(--li); background: url('/listas/retratos.webp') 0 0 / 600% 600% no-repeat; transition: opacity var(--ds-duration-reveal), filter var(--ds-duration-reveal); }
-.li-retrato[data-apagado] { opacity: .7; filter: saturate(.7); }
+.li-retrato[data-apagado] { opacity: .5; filter: saturate(.6); }
 .li-estrela { flex: none; inline-size: 28px; block-size: 28px; padding: 1px; overflow: visible; }
 .li-estrela path { fill: #ffd06a; stroke: #fff0c4; stroke-width: 1; filter: drop-shadow(0 0 4px rgb(255 170 50 / .7)); }
 .li-estrela[data-querer='medio'] { padding: 3px; }
@@ -21,6 +21,8 @@
 .li-dia { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: -8px; }
 .li-dia > :first-child { flex: 1 1 150px; min-inline-size: 0; }
 .li-dia > .ds-botao { flex: 1 1 140px; padding-inline: 12px; white-space: nowrap; }
+.li-dia .data-ficha .data-longa { display: inline; }
+.li-dia .data-ficha .data-numerica, .li-dia .data-longa > i { display: none; }
 .li-dia > p { flex: 1 0 100%; text-align: center; }
 
 /* Escrever: a figura do item aparece dentro do campo. */
@@ -44,13 +46,30 @@
 .li-lista .listas-grupo > h3 { margin: 4px 0 -2px; }
 .listas .listas-trouxe output { white-space: nowrap; }
 .listas-grupo { scroll-margin-block-start: 76px; }
-.li-lista [data-lugar='cesta'] { scroll-margin-block-start: 76px; }
 .li-quanto { flex: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Quanto do item: também é o botão que abre o ajuste. */
+button.li-quanto { position: relative; display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: 0 12px; border: 0; background: none; font-family: inherit; cursor: pointer; }
+button.li-quanto::before { content: ''; position: absolute; inset: 6px 0; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; background: rgb(var(--el-gold) / .06); }
+button.li-quanto:has(> svg) { opacity: .5; }
+button.li-quanto:has(> svg)::before { content: none; }
+.listas-linha[data-marcado] button.li-quanto { opacity: .55; }
+.li-filtro { min-block-size: 44px; padding: 0 14px; position: relative; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; }
+.li-filtro::before { content: ''; position: absolute; inset: 7px 0; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; }
+.li-filtro[aria-pressed='true'] { color: rgb(var(--el-gold)); }
+.li-filtro[aria-pressed='true']::before { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.li-basico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.li-basico button { inline-size: 100%; min-block-size: 88px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; border: 1px solid rgb(var(--el-gold) / .25); border-radius: 12px; background: rgb(var(--el-gold) / .05); color: inherit; font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.li-basico button:active { scale: .95; }
+.li-basico .li-retrato { --li: 44px; }
 .listas-marcar .li-retrato { transition: translate var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-reveal); }
 .listas-marcar:active .li-retrato { translate: 0 -4px; }
-.li-ajustar.ds-botao[data-icone] { margin-inline: -4px -10px; opacity: .7; }
 .li-ordem { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; border: 0; background: none; font: inherit; cursor: pointer; }
-.li-tudo { margin: 0; padding-block: 10px; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); }
+.li-conta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: -6px; }
+.li-conta > p { margin: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.li-conta[data-tudo] { justify-content: center; }
+.li-conta[data-tudo] > p { min-block-size: 44px; display: grid; place-items: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); }
+.li-conta[data-tudo] > .li-filtro { display: none; }
+.li-filtro:disabled { opacity: 0; }
 
 /* O pé: quanto já está na cesta e o "Terminei", ao alcance do polegar. */
 .li-pe { position: sticky; inset-block-end: calc(68px + env(safe-area-inset-bottom) * .4); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 10px 13px 16px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 16px; background: linear-gradient(180deg, #1a2c58, #0f1c3d); box-shadow: 0 14px 34px rgb(3 7 20 / .65); overflow: hidden; animation: li-sobe var(--ds-duration-settle) var(--ds-ease); }
@@ -58,6 +77,9 @@
 /* Em tela baixa ela cobriria o "Ir às compras": fica no fim da lista. */
 @media (max-height: 700px) { .li-lista > .li-pe { position: relative; inset-block-end: auto; } }
 .li-pe p { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-text) / .86); font-variant-numeric: tabular-nums; }
+.li-pe[data-cheia] { border-color: #ffd98a; }
+.li-pe[data-cheia] .ds-botao { animation: li-chama var(--ds-duration-vidro-brilho) ease-in-out infinite alternate; }
+@keyframes li-chama { to { box-shadow: 0 0 22px 2px rgb(255 205 120 / .55); } }
 .li-pe strong { color: rgb(var(--el-gold)); font-size: var(--ds-text-body); }
 .li-pe .liceu-erro { grid-column: 1 / -1; }
 .li-pe > i { position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 3px; background: linear-gradient(90deg, #b9843a, #ffd98a); transition: inline-size var(--ds-duration-settle) var(--ds-ease); }
@@ -73,7 +95,8 @@
 .li-corredores .listas-marcar { min-block-size: 64px; }
 .li-corredores .li-retrato { --li: 48px; }
 .li-corredores .listas-nome strong { font-size: var(--ds-text-lead); }
-.li-corredores .listas-caixa { inline-size: 32px; block-size: 32px; border-radius: 50%; }
+.li-corredores .listas-linha { grid-template-columns: minmax(0, 1fr) auto 36px; }
+.li-corredores .listas-caixa { inline-size: 36px; block-size: 36px; }
 .li-modo .li-pe { position: relative; inset: auto; flex: none; border-width: 1px 0 0; border-radius: 0; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgb(3 7 20 / .6); }
 
 /* Ajustar um item. */
@@ -82,8 +105,8 @@
 .li-contador { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 4px; }
 .li-contador button { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); cursor: pointer; }
 .li-contador button:disabled { opacity: .4; }
-.liceu .li-contador input { inline-size: 100%; padding: 0; border: 0; background: none; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-display); font-weight: 300; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
-.liceu .li-contador input::placeholder { color: rgb(var(--el-muted) / .5); }
+.elemental-system.liceu .li-contador label > input { inline-size: 100%; padding: 0; border: 0; background: none; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-display); font-weight: 300; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+.elemental-system.liceu .li-contador label > input::placeholder { color: rgb(var(--el-muted) / .5); }
 .li-unidades { margin-block-end: 8px; }
 
 /* Desejos. */
@@ -115,4 +138,7 @@
 .li-papel { display: grid; grid-template-rows: 1fr; animation: li-desenrola var(--ds-duration-conjure) var(--ds-ease); }
 .li-papel > div { min-block-size: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 22px 16px 24px; border-inline: 1px solid rgb(var(--el-gold) / .3); background: linear-gradient(180deg, rgb(3 7 20 / .55), transparent 22px calc(100% - 22px), rgb(3 7 20 / .5)), linear-gradient(90deg, rgb(3 7 20 / .35), transparent 8% 92%, rgb(3 7 20 / .35)), #101d42; }
 @keyframes li-desenrola { from { grid-template-rows: 0fr; } }
-@media (prefers-reduced-motion: reduce) { .li-escrevendo, .li-pe, .li-papel { animation: none; } .li-retrato, .listas-marcar .li-retrato, .li-pe > i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .li-escrevendo, .li-pe, .li-papel, .li-pe[data-cheia] .ds-botao { animation: none; } .li-retrato, .listas-marcar .li-retrato, .li-pe > i { transition: none; } }
+
+/* Esquecer é raro: fica discreto ao lado da marca. */
+.listas-acao > .ds-botao[data-icone] { opacity: .6; }

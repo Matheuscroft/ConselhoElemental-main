@@ -102,7 +102,7 @@ function ListaLivre({ lista }: { lista: Lista }) {
       const dia = tarefa ? diaDoEncargo(tarefa) : null;
       return <LinhaDeMarcar key={item.id} nome={item.nome} detalhe={[item.nota, tarefa ? feito ? 'Encargo feito' : `Virou encargo${dia ? ` · ${diaFalado(dia, hoje)}` : ''}` : ''].filter(Boolean).join(' · ')}
         marcado={feito} travado={!!tarefa} aoMarcar={() => loja().marcarItemDaLista(item.id, !item.marcado)}>
-        <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Ajustar ${item.nome}`} onClick={() => setEditando(item)}><Pencil size={16} aria-hidden="true" /></button>
+        <button type="button" className="li-quanto" aria-label={`Ajustar ${item.nome}`} onClick={() => setEditando(item)}><Pencil size={15} aria-hidden="true" /></button>
       </LinhaDeMarcar>;
     })}</ul> : <div className="ds-convite"><p>Nada aqui ainda. Escreva o primeiro item ou cole vários, um por linha.</p></div>}
     {feitos > 0 && <div className="liceu-acoes">
