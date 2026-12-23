@@ -7,14 +7,16 @@
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ehDeComer } from '@/lib/alimentacao/em-casa';
 import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
+import { pessoasDe } from '@/lib/lacos/tipos';
 import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
+import { SENTIDOS } from '@/lib/listas/emprestados';
 import { formaDe } from '@/lib/botica/itens';
 import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
   AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, listaPorId,
-  type CorredorId, type DeSempre, type Desejo, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type TipoDeLista,
+  type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
 import type { Task } from '@/types';
@@ -22,6 +24,7 @@ import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeItemDaLista { nome: string; quantidade?: number | null; unidade?: string; corredor?: CorredorId; nota?: string }
 export interface EntradaDeDesejo { nome: string; querer: Querer; link?: string; preco?: number | null; nota?: string }
+export interface EntradaDeEmprestado { sentido: SentidoDoEmprestimo; nome: string; pessoaId?: string; quem?: string; desde: string; ate?: string; nota?: string }
 export interface CompraTerminada {
   comprados: number; faltaram: Array<{ id: string; nome: string }>; pontos: number; /** Concluiu agora o encargo do dia. */ concluiu: boolean;
   /** Itens contáveis da Botica que vieram: a tela oferece somar ao estoque de lá. */ daBotica: Array<{ itemId: string; nome: string }>;
@@ -84,6 +87,17 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     const preco = entrada.preco ?? undefined;
     if (preco !== undefined && !(Number.isInteger(preco) && preco > 0 && preco <= LIMITES.preco)) throw new Error('Informe um preço válido.');
     return { nome, querer: entrada.querer, link: link ?? undefined, preco, nota: texto(entrada.nota, LIMITES.nota) };
+  };
+  const emprestado = (id: string) => achar<Emprestado>(id, 'emprestado', 'Emprestado não encontrado.');
+  const validarEmprestado = (entrada: EntradaDeEmprestado) => {
+    const nome = texto(entrada.nome, LIMITES.nome), pessoa = entrada.pessoaId ? pessoasDe(get().lacosItens).find(outra => outra.id === entrada.pessoaId) : undefined;
+    if (!nome) throw new Error('Diga o que é.');
+    if (!SENTIDOS.some(opcao => opcao.id === entrada.sentido)) throw new Error('Diga quem emprestou.');
+    const quem = pessoa ? pessoa.apelido : texto(entrada.quem, LIMITES.nome);
+    if (!quem) throw new Error('Diga com quem é.');
+    if (!chaveValida(entrada.desde) || entrada.desde > hoje()) throw new Error('O começo é hoje ou um dia que já passou.');
+    if (entrada.ate && (!chaveValida(entrada.ate) || entrada.ate < entrada.desde)) throw new Error('A devolução não pode ser antes do começo.');
+    return { nome, sentido: entrada.sentido, pessoaId: pessoa?.id, quem, desde: entrada.desde, ate: entrada.ate || undefined, nota: texto(entrada.nota, LIMITES.nota) };
   };
 
   return {
@@ -283,6 +297,17 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     },
     reabrirDesejoDaLista: (id: string) => { trocar(limpo<Desejo>({ ...achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'), saida: undefined })); },
     removerDesejoDaLista: (id: string) => { achar<Desejo>(id, 'desejo', 'Desejo não encontrado.'); tirar(outro => outro.id === id); },
+
+    // ── emprestados (fase 3): só registro, nada paga ──────────────────────────────────────────────
+    addEmprestado: (entrada: EntradaDeEmprestado): Emprestado => {
+      const novo = limpo<Emprestado>({ id: crypto.randomUUID(), kind: 'emprestado', ...validarEmprestado(entrada), cadastro: hoje() });
+      guardar(novo);
+      return novo;
+    },
+    updateEmprestado: (id: string, entrada: EntradaDeEmprestado) => { trocar(limpo<Emprestado>({ ...emprestado(id), ...validarEmprestado(entrada) })); },
+    /** Voltou, ou ainda não. Fica no histórico. */
+    marcarDevolvido: (id: string, devolvido: boolean) => { trocar(limpo<Emprestado>({ ...emprestado(id), devolvido: devolvido ? hoje() : undefined })); },
+    removerEmprestado: (id: string) => { emprestado(id); tirar(outro => outro.id === id); },
 
     // ── o Cofre: o dinheiro mora lá, e nada disto paga ponto ──────────────────────────────────────
     /** "Juntar para isso": uma meta no Cofre com o nome e o preço, uma por desejo. Encerrar ou apagar o desejo não mexe nela. */

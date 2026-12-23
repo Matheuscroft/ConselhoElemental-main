@@ -349,6 +349,12 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
 | "Jogos: passou do limite" | C | tetos em `arcadiaItens` | Arcádia 2 (ADR-025) |
 | "4 semanas seguidas de lazer" | F | ciclo da Arcádia | Arcádia 2 (ADR-025) |
 
+### Listas
+
+| Recado | Tipo | De onde vem | Fase |
+|---|---|---|---|
+| "Devolução combinada amanhã" / "Uma devolução passou do dia" / "3 devoluções combinadas" | A | `emAberto` em `listasItens` | Listas 3 (ADR-028) |
+
 ### Astrolábio
 
 | Recado | Tipo | De onde vem | Fase |
