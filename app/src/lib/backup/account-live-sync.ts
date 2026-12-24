@@ -13,6 +13,7 @@ import { apagarFotosDosObjetosDaConta } from '../altar/foto';
 import { apagarFotosDosBichosDaConta } from '../bestiario/foto';
 import { apagarFotosDasPlantasDaConta } from '../jardim/foto';
 import { apagarNotasDaMoradaDaConta } from '../morada/arquivos';
+import { apagarArquivosDosDocumentosDaConta } from '../documentos/arquivos';
 import { apagarCapasDaConta, type ClienteDeArquivos } from '../leitura/capa-foto';
 import { changeAccountPassword, type PasswordClient } from './account-password';
 import { createRecordSync, type BaseStore, type SyncTransport } from '@/lib/sync/record-sync';
@@ -217,7 +218,7 @@ export function createLiveAccountSync(options: Options) {
     try {
       const token = ++generation; cancelRetry?.(); cancelRetry = undefined;
       const live = await connected(token);
-      // As fotos das capas, dos certificados, da Enfermaria, das notas da Morada, do Espelho e das plantas não saem junto com a conta: saem antes.
+      // As fotos das capas, dos certificados, da Enfermaria, das notas da Morada, dos Documentos, do Espelho e das plantas não saem junto com a conta: saem antes.
       const arquivos = live.client as unknown as Partial<ClienteDeArquivos>;
       if (arquivos.storage) {
         await apagarCapasDaConta(arquivos as ClienteDeArquivos, userId);
@@ -225,6 +226,7 @@ export function createLiveAccountSync(options: Options) {
         await apagarFotosDoAtelieDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarArquivosDaSaudeDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarNotasDaMoradaDaConta(arquivos as ClienteDeArquivos, userId);
+        await apagarArquivosDosDocumentosDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDoEspelhoDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDasPlantasDaConta(arquivos as ClienteDeArquivos, userId);
         await apagarFotosDosBichosDaConta(arquivos as ClienteDeArquivos, userId);

@@ -37,10 +37,10 @@ export type EntradaDeConsulta = Pick<Consulta, 'arte' | 'dia'> & Partial<Omit<Co
 export const LIMITES_DA_CONSULTA = { pergunta: 300, onde: 80, texto: 4000 } as const;
 
 export const POSICOES_DAS_RUNAS: Readonly<Record<1 | 3, readonly string[]>> = { 1: ['Sua runa'], 3: ['Onde você está', 'O que pede atenção', 'Por onde seguir'] };
-/** Sem repetir, como quem tira de um saquinho. As simétricas nunca saem invertidas. */
-export function tirarRunas(quantas: 1 | 3, acaso: Acaso = acasoDoAparelho): RunaTirada[] {
+/** Sem repetir, como quem tira de um saquinho. Invertidas só se a pessoa quiser (Matheus, 24/12/2026: é leitura moderna); as simétricas, nunca. */
+export function tirarRunas(quantas: 1 | 3, comInvertidas = false, acaso: Acaso = acasoDoAparelho): RunaTirada[] {
   const saco = [...RUNAS];
-  return Array.from({ length: quantas }, () => { const [runa] = saco.splice(inteiroAte(saco.length, acaso), 1); return { runa: runa.id, invertida: !runa.simetrica && inteiroAte(2, acaso) === 1 }; });
+  return Array.from({ length: quantas }, () => { const [runa] = saco.splice(inteiroAte(saco.length, acaso), 1); return { runa: runa.id, invertida: comInvertidas && !runa.simetrica && inteiroAte(2, acaso) === 1 }; });
 }
 /** Três moedas por linha: cara vale 3 e coroa, 2. */
 export const jogarMoedas = (acaso: Acaso = acasoDoAparelho): number[] => Array.from({ length: 6 }, () => [0, 0, 0].reduce(soma => soma + 2 + inteiroAte(2, acaso), 0));

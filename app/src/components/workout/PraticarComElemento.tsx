@@ -1,7 +1,7 @@
 /** "Praticar com o elemento" (ADR-031): marca de um treino de luta, sempre da pessoa. O total de pontos não muda. */
 import { SeletorElemento } from '@/components/elemental/SeletorElemento';
 import { ELEMENTS } from '@/constants';
-import { DIVISAO_DA_LUTA, LIMITE_DA_INTENCAO, sugestaoDaSessao, temLuta, type PraticaDaLuta } from '@/lib/altar/lutas';
+import { divisaoDaLuta, LIMITE_DA_INTENCAO, sugestaoDaSessao, temLuta, type PraticaDaLuta } from '@/lib/altar/lutas';
 import type { NativeWorkoutSession } from '@/types/workout';
 import './praticar-com-elemento.css';
 
@@ -17,7 +17,9 @@ export function PraticarComElemento({ exercicios, valor, aoMudar, desativado = f
     <SeletorElemento valor={valor?.elementId ?? null} opcional rotulo="Elemento deste treino"
       onChange={elementId => aoMudar(elementId ? { ...valor, elementId } : undefined)} />
     {valor && <>
-      <p role="status">{misto ? 'Na parte de luta: ' : ''}{DIVISAO_DA_LUTA[valor.elementId].map(([id, parte]) => `${ELEMENTS[id].name} ${parte}%`).join(' · ')}</p>
+      <label className="praticar-espiritual"><input type="checkbox" checked={!!valor.espiritual} onChange={event => aoMudar({ ...valor, espiritual: event.target.checked || undefined })} />
+        <span>É também prática espiritual</span></label>
+      <p role="status">{misto ? 'Na parte de luta: ' : ''}{divisaoDaLuta(valor).map(([id, parte]) => `${ELEMENTS[id].name} ${parte}%`).join(' · ')}</p>
       <label>Intenção (opcional)
         <input type="text" maxLength={LIMITE_DA_INTENCAO} value={valor.intencao ?? ''} placeholder="O que você quer levar para este treino"
           onChange={event => aoMudar({ ...valor, intencao: event.target.value || undefined })} />

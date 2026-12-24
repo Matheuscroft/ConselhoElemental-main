@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 
-// Lutas e os elementos (ADR-031, fase 2; Matheus, 23/12/2026): o treino comum é 100% Terra; "praticar com o elemento" divide
-// 60/25/15 (Fogo, Ar) ou 70/30 (Água, Terra), só na parte de luta e só quando a pessoa marca. O total nunca muda.
+// Lutas e os elementos (ADR-031, fase 2; Matheus, 23 e 24/12/2026): o treino comum é 100% Terra; "praticar com o elemento" divide
+// 70/30 (Fogo, Ar, Água; a de Terra segue 100% Terra); como prática espiritual, 60/25/15 (Fogo, Ar) ou 70/30 com a Água (Água, Terra).
+// Só na parte de luta e só quando a pessoa marca. O total nunca muda.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/lutas'; export { MARTIAL_DISCIPLINES } from './src/constants/sport-activities'; export { collectLedger, xpOutsideAreas } from './src/lib/domain/ledger';
   export { detectarEventos } from './src/lib/progresso/eventos'; export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -40,15 +41,23 @@ test('toda luta do Treinos tem um elemento sugerido ou está entre as que a pess
 });
 
 test('divisão: Terra na frente, soma exata; sem luta não há divisão', () => {
-  const partes = (elemento, fracao) => plain(lib.dividirTreino(10, elemento, fracao)).map(parte => [parte.elementId, parte.xp]);
+  const com = (elementId, espiritual) => ({ elementId, espiritual });
+  const partes = (elemento, fracao) => plain(lib.dividirTreino(10, com(elemento, true), fracao)).map(parte => [parte.elementId, parte.xp]);
+  const soElemento = (elemento, fracao) => lib.dividirTreino(10, com(elemento), fracao)?.map(parte => [parte.elementId, parte.xp]);
+  assert.deepEqual(soElemento('fogo'), [['terra', 7], ['fogo', 3]]);
+  assert.deepEqual(soElemento('ar'), [['terra', 7], ['ar', 3]]);
+  assert.deepEqual(soElemento('agua'), [['terra', 7], ['agua', 3]]);
+  assert.equal(soElemento('terra'), undefined, 'luta de Terra com o elemento é toda Terra');
+  assert.deepEqual(soElemento('fogo', .5), [['terra', 8.5], ['fogo', 1.5]]);
+  for (const elemento of ['fogo', 'ar', 'agua', 'terra']) for (const espiritual of [undefined, true]) assert.equal(lib.divisaoDaLuta(com(elemento, espiritual)).reduce((soma, [, parte]) => soma + parte, 0), 100);
   assert.deepEqual(partes('fogo'), [['terra', 6], ['fogo', 2.5], ['agua', 1.5]]);
   assert.deepEqual(partes('ar'), [['terra', 6], ['ar', 2.5], ['agua', 1.5]]);
   assert.deepEqual(partes('agua'), [['terra', 7], ['agua', 3]]);
   assert.deepEqual(partes('terra'), [['terra', 7], ['agua', 3]]);
   assert.deepEqual(partes('fogo', .5), [['terra', 8], ['fogo', 1.25], ['agua', .75]]);
-  assert.equal(lib.dividirTreino(10, 'fogo', 0), undefined);
-  assert.equal(lib.dividirTreino(0, 'fogo'), undefined);
-  for (const total of [1.95, 6.754321, 37.333333]) perto(lib.dividirTreino(total, 'ar').reduce((soma, parte) => soma + parte.xp, 0), total);
+  assert.equal(lib.dividirTreino(10, com('fogo', true), 0), undefined);
+  assert.equal(lib.dividirTreino(0, com('fogo', true)), undefined);
+  for (const total of [1.95, 6.754321, 37.333333]) perto(lib.dividirTreino(total, com('ar', true)).reduce((soma, parte) => soma + parte.xp, 0), total);
 });
 
 test('treino comum de luta continua 100% Terra: o app nunca marca sozinho', () => {
@@ -59,15 +68,26 @@ test('treino comum de luta continua 100% Terra: o app nunca marca sozinho', () =
 });
 
 test('com o elemento: o total é o mesmo do treino comum, dividido; a Faísca não muda; desfazer leva todas as partes', () => {
-  const comum = novo(), dele = novo(), a = treinar(comum, [BOXE]), b = treinar(dele, [BOXE], { elementId: 'fogo', intencao: 'Coragem' });
+  const comum = novo(), dele = novo(), a = treinar(comum, [BOXE]), b = treinar(dele, [BOXE], { elementId: 'fogo', espiritual: true, intencao: 'Coragem' });
   const total = recibo(comum.s, a).executedValue, log = recibo(dele.s, b), ganho = xp(dele.s);
   perto(log.executedValue, total, 'total');
   perto(log.fireSpark, recibo(comum.s, a).fireSpark, 'faísca');
   perto(dele.s().user.totalScore, comum.s().user.totalScore, 'pontuação');
   perto(ganho.terra, total * .6, 'terra'); perto(ganho.agua, total * .15, 'água'); perto(ganho.fogo - log.fireSpark, total * .25, 'fogo');
-  assert.deepEqual(plain(b.pratica), { elementId: 'fogo', intencao: 'Coragem' });
+  assert.deepEqual(plain(b.pratica), { elementId: 'fogo', espiritual: true, intencao: 'Coragem' });
   dele.s().uncompleteTask(log.subjectId);
   assert.deepEqual(xp(dele.s), { terra: 0, fogo: 0, agua: 0, ar: 0 });
+});
+
+test('só com o elemento: 70/30 sem Água, e a luta de Terra segue toda Terra; a marca espiritual some quando desmarcada', () => {
+  const comum = novo(), total = recibo(comum.s, treinar(comum, [BOXE])).executedValue;
+  const fogo = novo(), log = recibo(fogo.s, treinar(fogo, [BOXE], { elementId: 'fogo' })), ganho = xp(fogo.s);
+  perto(log.executedValue, total, 'total'); perto(ganho.terra, total * .7, 'terra'); perto(ganho.fogo - log.fireSpark, total * .3, 'fogo'); assert.equal(ganho.agua, 0);
+  const terra = novo(), daTerra = treinar(terra, [BOXE], { elementId: 'terra' });
+  assert.equal(recibo(terra.s, daTerra).elementShares, undefined); assert.equal(xp(terra.s).agua, 0); assert.equal(daTerra.pratica.elementId, 'terra');
+  terra.t().startSession(null, 3);
+  terra.t().praticarComElemento({ elementId: 'ar', espiritual: true }); terra.t().praticarComElemento({ elementId: 'ar', espiritual: undefined });
+  assert.deepEqual(plain(terra.t().activeNativeSession.pratica), { elementId: 'ar' });
 });
 
 test('sessão mista: só a parte de luta se divide; sem luta, a marca não faz nada', () => {
@@ -94,7 +114,7 @@ test('trocar e tirar a marca antes de terminar; a nota de depois não muda ponto
 });
 
 test('extrato e avisos: um treino só, com as partes; recibo que não fecha volta a ser todo Terra; as cópias guardam a divisão', () => {
-  const c = novo(), antes = c.s(), sessao = treinar(c, [BOXE], { elementId: 'fogo' }), core = plain(c.s()), eventos = lib.collectLedger({ core }).filter(item => item.source === 'native');
+  const c = novo(), antes = c.s(), sessao = treinar(c, [BOXE], { elementId: 'fogo', espiritual: true }), core = plain(c.s()), eventos = lib.collectLedger({ core }).filter(item => item.source === 'native');
   assert.deepEqual(plain(eventos.map(item => [item.element, !!item.extraShare, item.minutes !== null])), [['terra', false, true], ['fogo', true, false], ['agua', true, false]]);
   assert.equal(new Set(eventos.map(item => item.id)).size, 3);
   const estado = s => ({ habits: s.habits, actions: s.actions, executionLogs: s.executionLogs, user: s.user });
@@ -114,11 +134,12 @@ test('pelo ciclo: a marca vale no registro do dia e passa para a sessão com cro
     sets: [{ id: crypto.randomUUID(), setNumber: 1, measureMode: 'duration', targetDurationSeconds: 600, loadFactor: 1 }] }] });
   assert.ok(modelo, 'modelo salvo');
   const habitId = t().scheduleWorkoutAsHabit(modelo.id, [0, 1, 2, 3, 4, 5, 6]);
-  t().praticarComElemento({ elementId: 'fogo' }, habitId);
+  t().praticarComElemento({ elementId: 'fogo', espiritual: true }, habitId);
   const sessao = t().finishHabitCheckin(habitId), log = recibo(s, sessao);
   assert.deepEqual(plain(log.elementShares.map(item => item.elementId)), ['terra', 'fogo', 'agua']);
   perto(xp(s).terra, log.executedValue * .6);
   t().undoHabitWorkout(habitId, new Date());
   assert.deepEqual(xp(s), { terra: 0, fogo: 0, agua: 0, ar: 0 });
-  assert.equal(t().beginHabitWorkout(habitId).pratica.elementId, 'fogo');
+  const { elementId, espiritual } = t().beginHabitWorkout(habitId).pratica;
+  assert.deepEqual([elementId, espiritual], ['fogo', true]);
 });

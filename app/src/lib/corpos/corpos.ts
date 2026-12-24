@@ -24,6 +24,9 @@ const DO_MODULO: Partial<Record<Modulo, CorpoId>> = {
   modulo_oficio: 'vontade', modulo_altar: 'vontade',
 };
 
+/** O corpo que um ciclo alimenta. O criado pela pessoa conta no corpo do elemento dele (Matheus, 24/12/2026). */
+export const corpoDoCiclo = ({ sourceModule, elementId }: Pick<Habit, 'sourceModule' | 'elementId'>): CorpoId | undefined => sourceModule ? DO_MODULO[sourceModule] : CORPOS.find(item => item.elemento === elementId)?.id;
+
 export const JANELA = 28;
 export type Luz = 'neutro' | 'leve' | 'presente' | 'vivo';
 export const LUZES: Readonly<Record<Luz, string>> = { neutro: 'Neutro', leve: 'De leve', presente: 'Presente', vivo: 'Vivo' };
@@ -43,8 +46,7 @@ export function lerCorpos({ habits, tasks, treinos, altar }: FonteDosCorpos, des
   const dias: Record<CorpoId, Set<string>> = { fisico: new Set(), emocional: new Set(), mental: new Set(), vontade: new Set() };
   const somar = (corpo: CorpoId, dia: string) => { if (dia >= desde && dia <= hoje) dias[corpo].add(dia); };
   for (const habit of habits) {
-    // O ciclo criado pela pessoa conta no corpo do elemento dele (Matheus, 24/12/2026).
-    const corpo = habit.sourceModule ? DO_MODULO[habit.sourceModule] : CORPOS.find(item => item.elemento === habit.elementId)?.id;
+    const corpo = corpoDoCiclo(habit);
     if (corpo) for (const feita of habit.completions) somar(corpo, feita.dateKey ?? diaDe(new Date(feita.completionDate)));
   }
   for (const task of tasks) if (task.isCompleted && task.completedAt) somar('vontade', diaDe(new Date(task.completedAt)));

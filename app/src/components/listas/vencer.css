@@ -48,7 +48,7 @@
 .li-vencer section li strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
 .li-vencer section li small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .li-vencer section li small > b { font-weight: 400; }
-.li-vencer [data-faixa='semana'] small > b { color: rgb(var(--el-gold)); }
+.li-vencer :is([data-faixa='semana'], [data-atencao]) small > b { color: rgb(var(--el-gold)); }
 .li-vencer section li > a > svg { flex: none; color: rgb(var(--el-muted)); }
 .li-vencer-todos { justify-self: center; min-block-size: 44px; }
 .li-vencer .ds-moldura > .ds-botao { justify-self: center; }

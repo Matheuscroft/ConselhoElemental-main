@@ -1,7 +1,8 @@
 /**
  * Lutas e os elementos (ADR-031, fase 2; Matheus, 23/12/2026).
  * - Um treino comum de luta continua 100% Terra. A divisão só existe quando a pessoa marca, naquele treino, que praticou
- *   com o elemento: Terra sempre primeiro, depois o elemento e a Água (a intenção).
+ *   com o elemento: Terra sempre primeiro, depois o elemento. A Água da espiritualidade só entra se ela marcar também que
+ *   foi prática espiritual (Matheus, 24/12/2026). A divisão fica no recibo: o treino já feito não muda.
  * - O total do treino não muda. Só a parte da sessão que foi luta se divide; o resto continua Terra.
  * - O elemento de cada luta é uma leitura do app, não doutrina dela (05-Tradicoes, seção 17). Quem pratica pode trocar.
  * Puro.
@@ -10,17 +11,25 @@ import type { ElementId } from '../../types';
 
 export interface ParteDoTreino { elementId: ElementId; xp: number }
 /** O que a pessoa marcou na sessão. A intenção vem antes; a nota, depois. */
-export interface PraticaDaLuta { elementId: ElementId; intencao?: string; nota?: string }
+export interface PraticaDaLuta { elementId: ElementId; /** Só gravada quando a pessoa marca. */ espiritual?: true; intencao?: string; nota?: string }
 
 export const LIMITE_DA_INTENCAO = 200;
 export const LIMITE_DA_NOTA = 600;
 
-export const DIVISAO_DA_LUTA: Record<ElementId, readonly (readonly [ElementId, number])[]> = {
+type Divisao = Record<ElementId, readonly (readonly [ElementId, number])[]>;
+const COM_ELEMENTO: Divisao = {
+  fogo: [['terra', 70], ['fogo', 30]],
+  ar: [['terra', 70], ['ar', 30]],
+  agua: [['terra', 70], ['agua', 30]],
+  terra: [['terra', 100]],
+};
+const ESPIRITUAL: Divisao = {
   fogo: [['terra', 60], ['fogo', 25], ['agua', 15]],
   ar: [['terra', 60], ['ar', 25], ['agua', 15]],
   agua: [['terra', 70], ['agua', 30]],
   terra: [['terra', 70], ['agua', 30]],
 };
+export const divisaoDaLuta = ({ elementId, espiritual }: Pick<PraticaDaLuta, 'elementId' | 'espiritual'>) => (espiritual ? ESPIRITUAL : COM_ELEMENTO)[elementId];
 
 const LUTAS: Record<ElementId, readonly string[]> = {
   agua: ['Tai chi', 'Aikido', 'Judô', 'Jiu-jitsu', 'Jiu-jitsu tradicional', 'Hapkido'],
@@ -58,10 +67,10 @@ export function fracaoDeLuta(exercicios: readonly { modality?: string }[], volum
 
 const milesimos = (valor: number) => Math.round(valor * 1000) / 1000;
 
-/** As partes do treino, a Terra primeiro e com o resto, para a soma ser o total. Sem luta, `undefined`: tudo Terra. */
-export function dividirTreino(total: number, elementId: ElementId, fracao = 1): ParteDoTreino[] | undefined {
+/** As partes do treino, a Terra primeiro e com o resto, para a soma ser o total. Sem luta, ou só com Terra, `undefined`: tudo Terra. */
+export function dividirTreino(total: number, pratica: Pick<PraticaDaLuta, 'elementId' | 'espiritual'>, fracao = 1): ParteDoTreino[] | undefined {
   if (!(total > 0) || !(fracao > 0)) return undefined;
-  const outras = DIVISAO_DA_LUTA[elementId].slice(1).map(([id, parte]) => ({ elementId: id, xp: milesimos(total * Math.min(1, fracao) * parte / 100) })).filter(parte => parte.xp > 0);
+  const outras = divisaoDaLuta(pratica).slice(1).map(([id, parte]) => ({ elementId: id, xp: milesimos(total * Math.min(1, fracao) * parte / 100) })).filter(parte => parte.xp > 0);
   if (!outras.length) return undefined;
   return [{ elementId: 'terra', xp: total - outras.reduce((soma, parte) => soma + parte.xp, 0) }, ...outras];
 }

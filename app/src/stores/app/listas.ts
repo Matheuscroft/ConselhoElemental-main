@@ -11,7 +11,6 @@ import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/t
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
 import { aindaParaDoar, idDaDoacao, idDaDoacaoDe, nomeDeOrigem, separadoPara, tituloDaEntrega } from '@/lib/listas/doacoes';
-import { conferirDocumento, type EntradaDeDocumentoPessoal } from '@/lib/listas/documentos';
 import { SENTIDOS } from '@/lib/listas/emprestados';
 import { idDoItemPronto, itensDoModelo, modelosDeMala } from '@/lib/listas/mala';
 import { formaDe } from '@/lib/botica/itens';
@@ -19,7 +18,7 @@ import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
-  AREA_DA_DOACAO, AREA_DAS_COMPRAS, ID_DA_DOACAO, ID_DO_MERCADO, ID_DOS_DOCUMENTOS, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DA_DOACAO, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
+  AREA_DA_DOACAO, AREA_DAS_COMPRAS, ID_DA_DOACAO, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DA_DOACAO, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
   type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDaDoacao, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
@@ -403,16 +402,6 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     },
     /** "Não vou mais doar", ou apagar do histórico. A peça, o bem, o livro e os pontos da entrega ficam como estão. */
     tirarDaDoacao: (id: string) => tirar(outro => outro.id === id && outro.kind === 'item' && outro.paiId === ID_DA_DOACAO),
-
-    // ── documentos pessoais: o nome e a validade, sem número. Nada paga ─────────────────────────────
-    guardarDocumentoPessoal: (entrada: EntradaDeDocumentoPessoal, id?: string): ItemDeLista => {
-      const antes = id ? get().listasItens.find((outro): outro is ItemDeLista => outro.id === id && outro.kind === 'item' && !!outro.documento) : undefined;
-      if (id && !antes) throw new Error('Este documento não está mais aqui.');
-      const novo: ItemDeLista = { id: id ?? crypto.randomUUID(), kind: 'item', paiId: ID_DOS_DOCUMENTOS, ...conferirDocumento(entrada), cadastro: antes?.cadastro ?? hoje() };
-      if (antes) trocar(novo); else guardar(novo);
-      return novo;
-    },
-    removerDocumentoPessoal: (id: string) => tirar(outro => outro.id === id && outro.kind === 'item' && !!outro.documento),
 
     // ── o Cofre: o dinheiro mora lá, e nada disto paga ponto ──────────────────────────────────────
     /** "Juntar para isso": uma meta no Cofre com o nome e o preço, uma por desejo. Encerrar ou apagar o desejo não mexe nela. */

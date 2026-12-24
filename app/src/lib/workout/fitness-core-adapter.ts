@@ -51,7 +51,7 @@ export function completeFitnessSession(session: NativeWorkoutSession, habitId?: 
     sessionId: session.id, coreEntityId: habitId ? undefined : session.coreEntityId, habitId, title: session.nameSnapshot,
     baseValue: session.baseValue, durationSeconds: session.durationSeconds, completedAt: session.completedAt, effortLevel: session.effortLevel,
     declaredPlannedExecution: session.executionMode === 'CHECKIN',
-    luta: session.pratica ? { elementId: session.pratica.elementId, fracao: fracaoDeLuta(session.exerciseResults, exerciseVolumes(session.exerciseResults)) } : undefined,
+    luta: session.pratica ? { elementId: session.pratica.elementId, espiritual: session.pratica.espiritual, fracao: fracaoDeLuta(session.exerciseResults, exerciseVolumes(session.exerciseResults)) } : undefined,
     fullCompletion: session.exerciseResults.every((exercise) => exercise.sets.every((series) => series.completed && !series.skipped)),
   });
   return { ...session, coreEntityId: log.subjectId as UUIDv4, coreExecutionLogId: log.id as UUIDv4 };

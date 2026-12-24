@@ -677,8 +677,13 @@ export interface AppState {
   entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => number;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
-  guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
-  removerDocumentoPessoal: (id: string) => void;
+  // Documentos (ADR-033).
+  guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
+  renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;
+  juntarArquivoNoDocumento: (id: string, arquivo: string) => void;
+  tirarArquivoDoDocumento: (id: string, arquivo: string) => void;
+  removerAnteriorDoDocumento: (id: string, anteriorId: string) => void;
+  removerDocumento: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).
