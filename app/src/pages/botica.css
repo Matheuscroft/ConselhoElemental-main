@@ -408,3 +408,33 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-eixo:first-child { animation: bot-eixo-sobe .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes bot-eixo-sobe { from { transform: translateY(6px) scaleX(.94); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bot-eixo:first-child { animation: none; } }
+
+/* Dias de pausa (21 com, 7 sem): no cadastro e no dia aberto. */
+.elemental-system :is(.botica-pausa, .botica-horarios) .botica-limites { margin-block-start: 0; padding-block-start: 0; border: 0; }
+.botica-pausa .botica-form-duas > :last-child { grid-column: 1 / -1; }
+.botica-pausa { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.bot-descanso { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-block-start: 1px solid rgb(var(--el-gold) / .2); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.bot-descanso li { display: flex; align-items: center; gap: 8px; }
+.bot-descanso svg { flex: none; color: rgb(var(--el-gold)); }
+.bot-descanso strong { font-weight: 600; color: rgb(var(--el-text)); }
+.bot-lista-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* A lista no papel: só ela, em preto no branco. */
+.bot-impresso { display: none; }
+@media print {
+  body:has(> .bot-impresso) > :not(.bot-impresso) { display: none !important; }
+  html:has(.bot-impresso), body:has(> .bot-impresso) { background: #fff !important; overflow: visible !important; block-size: auto !important; }
+  .bot-impresso { display: block; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, serif; font-size: var(--ds-text-body); line-height: 1.5; color: #000; background: #fff; }
+}
+
+/* Dose que muda por fase: no cadastro e no item. */
+.botica-fases { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.botica-fases > li { display: grid; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
+.botica-fases .botica-form-duas > :last-child { grid-column: auto; }
+.botica-fases > li > strong { font-size: var(--ds-text-small); font-weight: 600; }
+.botica-fases > li > .ds-elo { justify-self: start; }
+.bot-dose-nova { color: rgb(var(--el-gold)); }
+.bot-plano { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; font-size: var(--ds-text-small); }
+.bot-plano li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 4px 8px; border-inline-start: 2px solid rgb(var(--el-gold) / .25); }
+.bot-plano li[aria-current] { border-inline-start-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.bot-plano strong { font-weight: 600; }

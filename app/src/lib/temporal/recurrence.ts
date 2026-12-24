@@ -8,6 +8,28 @@ export interface RecurrenceSchedule {
   startDate?: Date | string;
 }
 
+// Calendar-day difference through UTC day numbers, so DST never shifts the count.
+const dayNumber = (item: Date) => Math.floor(Date.UTC(item.getFullYear(), item.getMonth(), item.getDate()) / 86400000);
+
+export interface FaseDaPausa {
+  /** O dia cai na parte sem. */
+  emPausa: boolean;
+  /** Que dia é da parte em que está, a partir de 1, e quantos ela tem. */
+  dia: number; de: number;
+  /** Quantos dias faltam para a outra parte começar. */
+  faltam: number;
+}
+/** Em que parte de "N dias com, M sem" cai o dia; `null` quando a agenda não tem pausa. Antes da referência a conta segue para trás. */
+export function faseDaPausa(config: RecurrenceConfig, inicio: Date | string, data: Date): FaseDaPausa | null {
+  const { onDays: com, restDays: sem } = config;
+  if (!Number.isInteger(com) || !Number.isInteger(sem) || com! < 1 || sem! < 1) return null;
+  const referencia = operationalDate(config.restAnchor) ?? operationalDate(inicio);
+  if (!referencia) return null;
+  const total = com! + sem!, posicao = (((dayNumber(data) - dayNumber(referencia)) % total) + total) % total;
+  return posicao < com! ? { emPausa: false, dia: posicao + 1, de: com!, faltam: com! - posicao }
+    : { emPausa: true, dia: posicao - com! + 1, de: sem!, faltam: total - posicao };
+}
+
 /** Read-only projection; never rewrites legacy configurations or completion receipts. */
 export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date | string | number): boolean {
   const date = toValidDate(value);
@@ -23,6 +45,7 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
   switch (schedule.recurrenceType) {
     case 'DAILY':
     case 'WEEKLY':
+      if (faseDaPausa(config, start, date)?.emPausa) return false;
       return config.daysOfWeek?.includes(date.getDay()) ?? true;
     case 'MONTHLY':
       // Preserve older empty schedules. New forms must supply explicit days.
@@ -40,8 +63,6 @@ export function recurrenceMatchesDate(schedule: RecurrenceSchedule, value: Date 
       if (config.fromLast) return false;
       const anchor = config.anchor ? operationalDate(config.anchor) : start;
       if (!anchor) return false;
-      // Calendar-day difference through UTC day numbers, so DST never shifts the count.
-      const dayNumber = (item: Date) => Math.floor(Date.UTC(item.getFullYear(), item.getMonth(), item.getDate()) / 86400000);
       const gap = dayNumber(date) - dayNumber(anchor);
       return gap >= 0 && gap % every! === 0;
     }
@@ -67,6 +88,13 @@ export function validateRecurrence(type: RecurrenceType, config: RecurrenceConfi
     const until = dateFromInput(config.until);
     if (!until) throw new Error('Escolha a data final da recorrência.');
     if (startDate && toDayStamp(until)! < toDayStamp(startDate)!) throw new Error('A data final deve ser igual ou posterior ao início.');
+  }
+  if (config.onDays !== undefined || config.restDays !== undefined) {
+    if (type !== 'DAILY' && type !== 'WEEKLY') throw new Error('Os dias de pausa valem para todo dia ou para dias da semana.');
+    for (const dias of [config.onDays, config.restDays]) {
+      if (!Number.isInteger(dias) || dias! < 1 || dias! > 365) throw new Error('Nos dias de pausa, use de 1 a 365 dias em cada parte.');
+    }
+    if (config.restAnchor !== undefined && !dateFromInput(config.restAnchor)) throw new Error('Escolha o primeiro dia da contagem da pausa.');
   }
   if (type === 'DAILY' || type === 'WEEKLY' || type === 'MONTHLY') {
     const days = type === 'MONTHLY' ? config.daysOfMonth : config.daysOfWeek;
