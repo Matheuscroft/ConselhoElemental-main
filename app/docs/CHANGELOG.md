@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `8a7cc3d` · Chakras (ADR-031): o ciclo antigo "Prática do chakra" e a prática anotada do mesmo chakra pagam uma vez só por dia, por decisão de Matheus. Feito o ciclo, vale o dele; o que já foi ganho não muda. Sem SQL.
 - 24/12/2026 · `eba90fb` · Oráculo, outras artes (ADR-031, fase 9): runas, I Ching e números tirados no app ou anotados; pêndulo, baralho comum e Lenormand, borra de café, mãos, livro, espelho e búzios só como registro. Histórico por arte e exportação. Sem pontos e sem previsão. SQL: o tipo `consulta` em `oracle_entries`.
 - 24/12/2026 · `3d9cf58` · Altar, fase 8, primeira parte (ADR-031): Magnum Opus, uma transformação interior acompanhada pelas fases da alquimia (nigredo, albedo, citrinitas opcional e rubedo), com notas, rituais ligados e a pedra que muda de cor. Vem com o ritual "Do que sinto ao que quero sentir". Sem prazo, sem pontos e sem ligação com as Grandes Obras; só os rituais feitos pagam, pela regra que já existe.
 - 24/12/2026 · `7db3f69` · Altar, fase 7 (ADR-031): o momento, com o dia do planeta, a hora planetária pelo sol da cidade do Santuário e a Lua; mapa e prática lado a lado, sem porcentagem; e os títulos que os caminhos dão (bruxa, alquimista, benzedor e outros). É convite: todo ritual vale em qualquer hora, e nada disso muda pontos.
