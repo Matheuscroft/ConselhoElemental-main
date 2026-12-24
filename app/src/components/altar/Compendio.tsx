@@ -3,21 +3,25 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
-import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
+import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias/hermetismo';
+import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
+import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { Cenas } from './Cenas';
 import { DesenhoSagrado } from './DesenhoSagrado';
 import { fazer } from './fazer';
+import { GuiaDaTradicao } from './GuiaDaTradicao';
 
 const para = (id: string) => `/altar?compendio=${id}`;
 
-export function Compendio({ aberto }: { aberto: string }) {
-  const ficha = fichaPorId(aberto), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, acervo = acervoPorId(aberto), dentro = ficha || tema || acervo, [busca, setBusca] = useState(''), comItem = useSearchParams()[0].has('item');
-  // Quem vem da busca para uma pedra ou erva vai direto a ela (`AcervoAberto`).
+export function Compendio({ aberto: pedido }: { aberto: string }) {
+  const aberto = enderecoAtual(pedido), ficha = fichaPorId(aberto), pai = fichaPorId(paiDaVertente(aberto)), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, acervo = acervoPorId(aberto), dentro = ficha || tema || acervo, [busca, setBusca] = useState(''), comItem = useSearchParams()[0].has('item');
+  // Quem vem para uma pedra, uma erva ou uma lei vai direto a ela (`AcervoAberto`, `Cenas`).
   useEffect(() => { if (!comItem) window.scrollTo({ top: 0 }); }, [aberto, comItem]);
   return <>
-    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={dentro ? '/altar?compendio' : '/altar?aba=caminhos'}><ArrowLeft size={16} aria-hidden="true" />{dentro ? 'Compêndio' : 'Altar'}</Link></nav>
-    {ficha ? <FichaAberta ficha={ficha} /> : tema ? <TemaAberto tema={tema} /> : acervo ? <AcervoAberto key={acervo.id} acervo={acervo} /> : <Indice busca={busca} aoBuscar={setBusca} />}
+    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={pai ? para(pai.id) : dentro ? '/altar?compendio' : '/altar?aba=caminhos'}><ArrowLeft size={16} aria-hidden="true" />{pai ? pai.nome : dentro ? 'Compêndio' : 'Altar'}</Link></nav>
+    {ficha ? <FichaAberta key={ficha.id} ficha={ficha} /> : tema ? <TemaAberto tema={tema} /> : acervo ? <AcervoAberto key={acervo.id} acervo={acervo} /> : <Indice busca={busca} aoBuscar={setBusca} />}
   </>;
 }
 
@@ -32,24 +36,26 @@ function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) 
     {temas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
       <ul className="liceu-lista liceu-fios">{temas.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>}
     {fichas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
-      {buscando ? <Lista fichas={fichas} comGrupo /> : GRUPOS_DE_CAMINHO.map(grupo => { const daqui = fichas.filter(item => item.grupo === grupo.id); return <details key={grupo.id} className="altar-grupo"><summary>{grupo.nome} <small>{daqui.length}</small></summary><Lista fichas={daqui} /></details>; })}</section>}
+      {buscando ? <Lista fichas={fichas} comGrupo /> : GRUPOS_DE_CAMINHO.map(grupo => { const daqui = semVertentes(fichas).filter(item => item.grupo === grupo.id); return <details key={grupo.id} className="altar-grupo"><summary>{grupo.nome} <small>{daqui.length}</small></summary><Lista fichas={daqui} /></details>; })}</section>}
     {!fichas.length && !temas.length && !naturais.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
     <p className="liceu-nota altar-quieto">Religião não é tipo de magia: aqui ela aparece como religião. Nada disto substitui tratamento de saúde.</p>
   </>;
 }
-const Lista = ({ fichas, comGrupo }: { fichas: readonly Ficha[]; comGrupo?: boolean }) => <ul className="liceu-lista liceu-fios">{fichas.map(ficha => <li key={ficha.id}><Link className="altar-pratica" to={para(ficha.id)}><strong>{ficha.nome}</strong>{comGrupo && <small>{nomeDoGrupo(ficha.grupo)}</small>}</Link></li>)}</ul>;
+const Lista = ({ fichas, comGrupo }: { fichas: readonly Ficha[]; comGrupo?: boolean }) => <ul className="liceu-lista liceu-fios">{fichas.map(ficha => <li key={ficha.id}><Link className="altar-pratica" to={para(ficha.id)}><strong>{ficha.nome}</strong>{comGrupo ? <small>{fichaPorId(paiDaVertente(ficha.id))?.nome ?? nomeDoGrupo(ficha.grupo)}</small> : VERTENTES[ficha.id] && <small>Com {VERTENTES[ficha.id].length} vertentes</small>}</Link></li>)}</ul>;
 
 function FichaAberta({ ficha }: { ficha: Ficha }) {
   const escolhido = caminhosDe(useAppStore(state => state.altarItens)).some(caminho => caminho.id === idDoCaminho(ficha.id));
   return <article className="compendio-ficha">
     <header className="ds-topo-guia"><h1>{ficha.nome}</h1><p>{nomeDoGrupo(ficha.grupo)}</p></header>
+    {GUIAS[ficha.id] && <GuiaDaTradicao id={ficha.id} />}
+    {SEQUENCIAS[ficha.id] && <Cenas ficha={ficha.id} sequencia={SEQUENCIAS[ficha.id]} />}
     <div className="ds-moldura">
       <p>{ponto(ficha.texto)}</p>
       <dl>
         {ficha.longa && <><div><dt>História</dt><dd>{ficha.longa.historia}</dd></div><div><dt>No que acredita</dt><dd>{ficha.longa.crencas}</dd></div></>}
         {ficha.praticas && <div><dt>Práticas e objetos</dt><dd>{ponto(ficha.praticas)}</dd></div>}
         <div><dt>{NIVEIS[ficha.nivel].nome}</dt><dd>{NIVEIS[ficha.nivel].oQue}</dd></div>
-        <Fontes fontes={[...ficha.fontes, ...(ficha.longa?.fontes ?? [])]} />
+        <Fontes fontes={[...ficha.fontes, ...(ficha.longa?.fontes ?? []), ...(GUIAS[ficha.id]?.fontes ?? [])]} />
       </dl>
       {ficha.emRevisao && <p className="altar-nota altar-aviso">Ficha em revisão: {ficha.nivel === 'R' ? 'falta o olhar de quem vive esta tradição.' : 'falta uma fonte melhor.'}</p>}
     </div>
