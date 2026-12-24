@@ -495,7 +495,7 @@ Ideias de que Matheus gostou, para desenhar uma por vez, cada módulo com seu AD
 **Dentro do que já existe**
 
 6. [ ] **Reforma na Morada** — etapas, orçamentos comparados, previsto e gasto (Cofre), profissionais, materiais (Listas), fotos de antes e depois. Usar "Reforma", para não confundir com Grandes Obras.
-7. [ ] **Viagens** — roteiro por dia, lugares, links, reservas, documentos e gastos, juntando a mala (Listas), a meta (Cofre) e a viagem da Arcádia ou do Laços, onde ela já paga.
+7. [x] **Viagens** — plano de viagem na Arcádia ([ADR-025](04-ADRs/ADR-025-Modulo-Lazer.md)), publicado em 24/12/2026 (`c2d83e3`, testes em `tests/arcadia/viagens.test.mjs`; falta conferir num celular de verdade): datas, roteiro por dia, links, valores, mala (Listas) e meta (Cofre), sem pontos e sem SQL. Depois: planejar a partir do Laços e recado perto da ida.
 8. [x] **Terapia na Enfermaria** — publicada como "Caderno das sessões"; ver o item X.7. **Pergunta para Matheus:** a sessão paga em Emoções › Regulação emocional, a área da especialidade; o catálogo também tem Desenvolvimento pessoal › Terapia. Continua como está até ele escolher.
 9. [x] **Aprendizados na Biblioteca** — publicado; ver o item J.6. No Liceu as anotações já existem.
 10. [ ] **Projetos pessoais** — sem módulo novo: Grandes Obras já faz projetos longos em capítulos. Ver o que falta lá.
