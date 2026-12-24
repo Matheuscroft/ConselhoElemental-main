@@ -1,0 +1,16 @@
+/* Negócio próprio (ADR-035): usa as peças do guia e as da Carreira (carreira.css); aqui, só o que é de dinheiro. */
+.neg-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.neg-numeros > div { display: grid; gap: 2px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); background: var(--ds-surface-raised); }
+.neg-numeros dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.neg-numeros dd { margin: 0; font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.liceu .neg-valor { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
+.neg-total { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-block-start: 10px; border-block-start: 1px solid rgb(var(--el-gold) / .5); font-variant-numeric: tabular-nums; }
+.neg-pago { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 56px; }
+.neg-pago > span, .neg-dados { display: grid; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
+.neg-pago strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.neg-dados { text-align: center; }
+.neg-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.liceu-form > .neg-marcar { display: flex; align-items: flex-start; gap: 12px; min-block-size: 44px; cursor: pointer; }
+.neg-marcar > input { flex: none; inline-size: 22px; block-size: 22px; margin: 0; accent-color: rgb(var(--el-gold)); }
+.neg-marcar > span { display: grid; gap: 2px; }
+.neg-marcar small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

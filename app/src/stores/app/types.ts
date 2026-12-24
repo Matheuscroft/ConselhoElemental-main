@@ -699,6 +699,19 @@ export interface AppState {
   alternarNoCurriculo: (id: string) => void;
   guardarTrabalho: (entrada: import('@/lib/carreira/curriculo').EntradaDeTrabalho, opcoes?: { id?: string; de?: import('@/lib/listas/tipos').TrabalhoDoPortfolio['de'] }) => import('@/lib/carreira/curriculo').Trabalho;
   removerDaCarreira: (id: string) => void;
+  // Negócio próprio (ADR-035).
+  guardarDadosDoNegocio: (entrada: import('@/lib/negocio/regras').EntradaDosDados) => import('@/lib/negocio/regras').Dados;
+  guardarServico: (entrada: import('@/lib/negocio/regras').EntradaDeServico, id?: string) => import('@/lib/negocio/regras').Servico;
+  pararServico: (id: string, parado: boolean) => void;
+  guardarCliente: (entrada: import('@/lib/negocio/regras').EntradaDeCliente, id?: string) => import('@/lib/negocio/regras').Cliente;
+  guardarTrabalhoDoNegocio: (entrada: import('@/lib/negocio/regras').EntradaDeTrabalhoDoNegocio, id?: string) => import('@/lib/negocio/regras').TrabalhoFeito;
+  mudarEtapaDoTrabalho: (id: string, etapa: import('@/lib/listas/tipos').EtapaDoTrabalho) => void;
+  guardarLinhaDoTrabalho: (id: string, entrada: import('@/lib/negocio/regras').EntradaDeLinha, linhaId?: string) => void;
+  tirarLinhaDoTrabalho: (id: string, linhaId: string) => void;
+  receberDoTrabalho: (id: string, entrada: { valor?: number | null; dia: string; noCofre: boolean }) => void;
+  tirarRecebido: (id: string, recebidoId: string) => void;
+  entregaNosEncargos: (id: string) => Task;
+  removerDoNegocio: (id: string) => void;
   // Documentos (ADR-033).
   guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
   renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;
