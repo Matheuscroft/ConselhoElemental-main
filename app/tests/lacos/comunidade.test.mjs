@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 
-// Comunidade (ADR-019): cada ação é um encargo comum em Voluntariado e paga exatamente como ele; nada próprio.
+// Comunidade (ADR-019): cada ação é um encargo comum em Voluntariado, com o mesmo total dele; com uma segunda área, o total se divide 70/30.
 const out = await build({ stdin: { contents: `export * from './src/lib/lacos/comunidade'; export { AREAS } from './src/constants';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
@@ -30,6 +30,30 @@ test('paga como o mesmo encargo feito à mão, e desfazer devolve tudo', () => {
   s().completeTask(acao.id); mao().completeTask(igual.id);
   assert.deepEqual(pontos(s), pontos(mao)); assert.notDeepEqual(pontos(s), antes);
   s().uncompleteTask(acao.id); assert.deepEqual(pontos(s), antes);
+});
+
+test('com a segunda área o mesmo total se divide 70/30, nela e nos passos; desfazer devolve cada parte', () => {
+  const s = loja(), xp = () => { const u = s().user; return { terra: u.xp_earth, agua: u.xp_water, fogo: u.xp_fire, ar: u.xp_air }; }, perto = (a, b) => assert.ok(Math.abs(a - b) < 0.001, `${a} ≠ ${b}`);
+  const elemento = id => lib.AREAS.find(area => area.id === id)?.elementId;
+  assert.ok(lib.TAMBEM.every(area => ['terra', 'fogo', 'ar'].includes(elemento(area.id))), 'nenhuma de Água');
+  assert.ok(lib.ACOES.flatMap(grupo => grupo.acoes).every(acao => !acao.tambem || lib.TAMBEM.some(area => area.id === acao.tambem)));
+  for (const { id } of lib.TAMBEM) {
+    const antes = xp(), acao = s().addTask({ ...lib.encargoDaAcao({ nome: 'Ação', tambem: id }), baseValue: 10 }), total = s().completeTask(acao.id), depois = xp(), el = elemento(id);
+    const faisca = s().tasks.find(task => task.id === acao.id).completionXp;
+    assert.deepEqual([total, faisca.amount], [12, 12]);
+    perto(depois.agua - antes.agua, total * 0.7); perto(depois[el] - antes[el] - (el === 'fogo' ? faisca.fireSpark : 0), total * 0.3); // a Faísca de Fogo é à parte, como em todo encargo
+    assert.deepEqual(faisca.xpShares.map(parte => [parte.areaId, parte.subareaId]), [['area-comunidade', 'sub-comunidade-voluntariado'], [id, null]]);
+    s().uncompleteTask(acao.id);
+    for (const chave of Object.keys(antes)) perto(xp()[chave], antes[chave]);
+  }
+  // Num passo, a divisão é a do encargo.
+  const inicio = xp(), pai = s().addTask(lib.encargoDaAcao({ nome: 'Mutirão', tambem: 'area-natureza' }));
+  s().addTaskItem(pai.id, { title: 'Levar as mudas', baseValue: 10 });
+  s().completeTaskItem(pai.id, s().tasks.find(task => task.id === pai.id).childItems[0].id);
+  perto(xp().agua - inicio.agua, 8.4); perto(xp().terra - inicio.terra, 3.6);
+  // Só o voluntariado divide: um encargo de outra área com segunda área continua inteiro na principal.
+  const antes = xp(), outro = s().addTask({ title: 'Outro', areaId: 'area-familia', subareaId: 'sub-familia-pais', areaSecondaryId1: 'area-natureza', baseValue: 10 }), total = s().completeTask(outro.id);
+  perto(xp().agua - antes.agua, total); perto(xp().terra, antes.terra);
 });
 
 test('combinadas em ordem de dia, feitas da mais nova para a mais antiga, e só as da subárea', () => {
