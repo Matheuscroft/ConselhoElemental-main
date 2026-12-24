@@ -72,6 +72,14 @@ Falta também definir o que é "largar" em cada módulo e em quanto tempo.
 
 **O que as fontes dizem (pesquisa pedida por Matheus em 24/12/2026).** Em Leadbeater, a mancha vem de emoção e de hábito, não de tarefa largada: raiva em vermelho, ódio em nuvens pretas, depressão em cinza-chumbo. A emoção passa e a cor some, mas cada explosão deixa um pequeno acréscimo. À parte há a "aura da saúde", de linhas retas, que se embaralham ou caem com a doença e se alinham na recuperação; cansaço excessivo, ferimento, abatimento extremo e excessos a enfraquecem ([*Man Visible and Invisible*](https://www.anandgholap.net/Man_Visible_And_Invisible-CWL.htm)). São crenças da teosofia; testes controlados não comprovaram auras ([Aura](https://en.wikipedia.org/wiki/Aura_(paranormal))). Seguir a fonte ao pé da letra contraria a regra 3, que protege quem está triste ou doente. A regra continua até Matheus decidir.
 
+**Vício, falta de ação e dever (segunda pesquisa, 24/12/2026).** Há tradição que liga mancha a eles:
+
+- **Vício.** Uma aula do Lar Fraterno Nosso Lar, espírita, diz que as drogas "introduzem impurezas no Perispírito", vistas por médiuns como manchas escuras sobre os órgãos; no fumo, levaria em geral o tempo do hábito para sair ([Vícios e dependências](https://www.nossolar.org.br/courses/aula-30---v%C3%ADcios-e-depend%C3%AAncias-)). O livro de origem não foi conferido.
+- **Inércia.** No hinduísmo, *tamas* quer dizer escuridão e é a qualidade da inércia e da preguiça ([Tamas](https://en.wikipedia.org/wiki/Tamas_(philosophy)), [Bhagavad Gita 14:8](https://www.holy-bhagavad-gita.org/chapter/14/verse/8)). Não fala de mancha na aura.
+- **Omissão.** No catolicismo há a "mancha do pecado" na alma ([Suma Teológica I-II, q. 86](https://www.newadvent.org/summa/2086.htm)), e a preguiça é pecado capital ([Sloth](https://en.wikipedia.org/wiki/Sloth_(deadly_sin))). Também é ideia próxima, não a mesma.
+
+Nenhuma fala de tarefa de aplicativo. **Proposta, à espera de Matheus:** a Maré dá uma cor que passa, sem ser mancha; a mancha leve vem só de largar o que a pessoa escolheu cuidar; vício entra só se ela mesma marcar.
+
 ## Onde fica
 
 Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está em `src/lib/corpos/corpos.ts`; os testes, em `tests/corpos/`.
@@ -86,6 +94,6 @@ Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está
 
 ## Decisões em aberto
 
-1. **Matheus:** as regras da mancha; os limites da luz (10 e 19 dias em 28); se os ciclos comuns, que não vêm de um módulo, também devem contar, cada um no corpo do seu elemento.
+1. **Matheus:** as regras da mancha; os limites da luz (10 e 19 dias em 28). **Decidido em 24/12/2026:** os ciclos comuns, que não vêm de um módulo, também contam, cada um no corpo do seu elemento.
 2. **Fábio:** o desenho.
 3. **Quem revisa** os textos dos três sistemas de fora.

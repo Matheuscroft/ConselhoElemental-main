@@ -168,7 +168,7 @@ Pedido de Matheus em 16/12/2026 (item 10 da seção Q), com um protótipo aprova
 
 Hoje o app só conhece Recife e Olinda (`src/lib/temporal/sanctuary-city.ts`). O módulo precisa de uma lista com latitude, longitude e fuso: todos os municípios do Brasil e as maiores cidades do mundo, dentro do app e carregada só nessa página. Candidata: GeoNames; **conferir a licença e a atribuição antes de usar**. Quem não achar a cidade informa coordenadas e fuso à mão.
 
-Essa lista não muda a cidade do céu do Santuário, que é outra preferência.
+Desde 24/12/2026 a mesma lista serve ao lugar de onde a pessoa olha o céu (`src/lib/temporal/localizacao.ts`), que continua sendo outra preferência.
 
 ## Textos
 

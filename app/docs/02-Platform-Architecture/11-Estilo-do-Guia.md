@@ -53,11 +53,11 @@ A Lua e as Estações são duas páginas irmãs com a mesma estrutura (`componen
 
 - **`PaginaDoCeu`** traz a trilha, o topo e a troca entre as duas. O `tests/design/estilo-guia.test.mjs` confere o guia nela.
 - **`PalcoDoCeu`** traz a cena, a superfície do dedo e o controle deslizante preso ao Sol. No canto direito, o botão "Agora"; no esquerdo, o do jeito de ver: dia ou noite na ilha, a Lua de longe ou de perto. São duas dicas de gesto, e a segunda só aparece depois de feito o primeiro. Quem usa decide o que arrastar, tocar e teclar significam.
-- **`CaminhoNoCeu`** desenha o arco do Sol ou da Lua na cidade do Santuário, com a hora em que nasce e se põe. Dentro do arco cabe só um título curto; a frase fica abaixo do horizonte, para o astro nunca passar por cima das letras.
+- **`CaminhoNoCeu`** desenha o arco do Sol ou da Lua na cidade em que a pessoa está, com a hora em que nasce e se põe. Dentro do arco cabe só um título curto; a frase fica abaixo do horizonte, para o astro nunca passar por cima das letras.
 - **`useViagemNoTempo`** guarda o instante mostrado. A cena o segue quadro a quadro; o texto anda de passo em passo.
 - **Material:** esmalte azul-marinho com aro de ouro (`aro-esmalte.ts`), o mesmo do interruptor de hemisfério.
 
-A ordem é sempre a mesma: a cena, o nome, a leitura do dia e, depois, o que a pessoa escreve. O céu começa atrás do cabeçalho, vai de ponta a ponta, sem moldura, e some no pé para virar a página. Se é dia ou noite, quem diz é a hora de verdade na cidade do Santuário. Sem WebGL, um desenho simples ocupa o mesmo lugar com os mesmos gestos; com movimento reduzido, a cena fica parada e só muda quando a data muda.
+A ordem é sempre a mesma: a cena, o nome, a leitura do dia e, depois, o que a pessoa escreve. O céu começa atrás do cabeçalho, vai de ponta a ponta, sem moldura, e some no pé para virar a página. Se é dia ou noite, quem diz é a hora de verdade na cidade em que a pessoa está. Sem WebGL, um desenho simples ocupa o mesmo lugar com os mesmos gestos; com movimento reduzido, a cena fica parada e só muda quando a data muda.
 
 ## O que não fazer
 
