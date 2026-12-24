@@ -456,4 +456,4 @@ Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a ca
 1. [x] **Fase 1, base** (23/12/2026, `a30aee6`, testes em `tests/bestiario/`; SQL `sync_bestiario` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
 2. [x] **Fase 2, carteirinha e ligações** (23/12/2026, `f27a4d3`, testes em `tests/bestiario/bestiario-memoria.test.mjs`; SQL `fotos_dos_bichos` aplicado; falta enviar uma foto de verdade num celular) — fotos, carteirinha, Listas e Cofre.
 3. [x] **Fase 3, memória** (23/12/2026, `f27a4d3`) — a linha do tempo do bicho, com as lembranças do Laços.
-4. [ ] **Passeio no Treinos** — espera Matheus dizer quanto vale a caminhada; ela também precisa entrar no catálogo.
+4. [x] **Passeio no Treinos** (23/12/2026, `552836c`, testes em `tests/bestiario/bestiario-passeio.test.mjs`) — vale 10 pontos de Terra, decisão de Matheus; "Caminhada" entrou no catálogo. A figura animada da caminhada espera o olhar de Fábio.

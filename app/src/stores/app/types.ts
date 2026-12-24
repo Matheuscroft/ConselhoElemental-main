@@ -519,6 +519,8 @@ export interface AppState {
   removerRotinaDoBicho: (id: string) => void;
   marcarRotina: (id: string, quem?: import('@/lib/bestiario/tipos').QuemCuidou, dia?: string) => number;
   marcarVarios: (ids: readonly string[], quem?: import('@/lib/bestiario/tipos').QuemCuidou, dia?: string) => number;
+  /** O passeio que já virou sessão no Treinos: resolve os itens sem contar como feito aqui. */
+  marcarPasseioNoTreino: (ids: readonly string[], sessaoId: string) => number;
   desmarcarRotina: (registroId: string) => void;
   addCuidadoDoBicho: (bichosIds: readonly string[], entrada: import('./bestiario').EntradaDeCuidadoDoBicho) => import('@/lib/bestiario/tipos').CuidadoDoBicho[];
   updateCuidadoDoBicho: (id: string, entrada: import('./bestiario').EntradaDeCuidadoDoBicho) => void;

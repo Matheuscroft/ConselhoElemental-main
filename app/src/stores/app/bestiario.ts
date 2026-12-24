@@ -168,12 +168,12 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     if (entrada.comeco && entrada.fim && entrada.fim < entrada.comeco) throw new Error('O fim vem depois do começo.');
     return { tipo: entrada.tipo, titulo, vezes: entrada.vezes, dias: dias && dias.length < 7 ? dias : undefined, comeco: entrada.comeco || undefined, fim: entrada.fim || undefined };
   };
-  const marcarLinhas = (ids: readonly string[], quem: QuemCuidou, dia: string): number => {
+  const marcarLinhas = (ids: readonly string[], quem: RegistroDaRotina['quem'], dia: string, sessaoId?: string): number => {
     if (!chaveValida(dia) || dia > hoje()) throw new Error('Escolha um dia que já chegou.');
     const { linhas } = diaDaRotina(get().bestiarioItens, get().bestiarioRegistros, dia);
     const novos = linhas.filter(linha => ids.includes(linha.item.id)).flatMap((linha): RegistroDaRotina[] => {
       const vez = proximaVez(linha);
-      return vez ? [{ id: idDoFeito(linha.item.id, dia, vez), kind: 'feito', paiId: linha.item.id, dia, vez, quem }] : [];
+      return vez ? [{ id: idDoFeito(linha.item.id, dia, vez), kind: 'feito', paiId: linha.item.id, dia, vez, quem, ...(sessaoId ? { sessaoId } : {}) }] : [];
     });
     if (!novos.length) throw new Error('Este item já está resolvido.');
     set(state => ({ bestiarioRegistros: [...state.bestiarioRegistros, ...novos] }));
@@ -333,6 +333,8 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     marcarRotina: (id: string, quem: QuemCuidou = 'eu', dia = hoje()): number => marcarLinhas([id], quem, dia),
     /** "Comida para todos": uma vez em cada item da lista que ainda falta. */
     marcarVarios: (ids: readonly string[], quem: QuemCuidou = 'eu', dia = hoje()): number => marcarLinhas(ids, quem, dia),
+    /** Chamado por `contarPasseioNoTreino` (`lib/bestiario/passeio.ts`), depois que o Treinos registrou a caminhada. */
+    marcarPasseioNoTreino: (ids: readonly string[], sessaoId: string): number => marcarLinhas(ids, 'treino', hoje(), sessaoId),
     desmarcarRotina: (registroId: string) => {
       const { dia } = registro<RegistroDaRotina>(registroId, 'feito');
       set(state => ({ bestiarioRegistros: state.bestiarioRegistros.filter(item => item.id !== registroId) }));

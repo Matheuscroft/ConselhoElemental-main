@@ -1,7 +1,7 @@
 ---
 title: "ADR-030: Módulo Bestiário (animais de estimação)"
 date: "2026-12-23"
-status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fases 1, 2 (menos o passeio no Treinos) e 3 publicadas em 23/12/2026, com os dois SQL aplicados"
+status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fases 1 a 3 publicadas em 23/12/2026, com os dois SQL aplicados; o passeio no Treinos, valendo 10 pontos, veio em seguida"
 ---
 
 # ADR-030: Módulo Bestiário (animais de estimação)
@@ -115,7 +115,10 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 ### Como fica no app
 
 - **Onde paga:** Família › Animal de estimação. Os marcos da rotina seguem a regra comum.
-- **Passeio (espera Matheus):** ao marcar, a pessoa pode escolher "Contar no Treinos". Ele resolve o item, mas não serve como o "ao menos um feito por você". Uma rotina só de passeio, contado no Treinos, não paga aqui. Hoje o Treinos só tem "Corrida e caminhada"; a caminhada simples precisa entrar no catálogo antes. Medido em 23/12/2026 com "Corrida e caminhada", de 10 a 60 minutos: 10 pontos de Terra com esforço 1 e 50 com esforço 3. É bem mais que a rotina, e por isso o quanto vale a caminhada é decisão dele.
+- **Passeio no Treinos: 10 pontos de Terra** (Matheus, 23/12/2026). "Contar no Treinos", no passeio de hoje, pergunta quem foi e quantos minutos (5 a 600) e registra uma sessão de "Caminhada" em esforço 1. É a conta comum do Treinos, sem fórmula nova. Um passeio com vários bichos é uma sessão só; dois passeios no dia são duas.
+  - Ele resolve o item, mas não serve como o "ao menos um feito por você": uma rotina só de passeio contado no Treinos não paga aqui.
+  - Desfazer a marca do último bicho tira a sessão e os pontos dela. Apagar o bicho não tira.
+  - Quem registra uma caminhada direto no Treinos escolhe o esforço, como em qualquer exercício, e ela paga por ele. O passeio longo não entra nos recordes de corrida.
 - **Vacina e consulta:** encargo com data, paga como qualquer encargo. Registrar uma dose ou uma consulta que não estava marcada não paga.
 - **Não pagam:** cadastro, peso, foto, nota e remédio em separado (ele é item da rotina).
 - **Prana:** nada.
@@ -166,7 +169,7 @@ Duas listas no app (`bestiarioItens` e `bestiarioRegistros`), sincronizadas por 
 2. **Carteirinha e ligações:** foto da carteirinha, fotos do bicho, Listas, Cofre e passeio no Treinos.
 3. **Memória:** a linha do tempo do bicho, com as lembranças do Laços.
 
-Até a fase 2, o passeio é só um item da rotina.
+O passeio no Treinos veio por último, depois que Matheus disse quanto ele vale.
 
 ## Fora do escopo
 
