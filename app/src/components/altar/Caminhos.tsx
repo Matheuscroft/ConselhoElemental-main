@@ -6,8 +6,9 @@ import { ELEMENTS } from '@/constants';
 import { tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { GRUPOS_DE_CAMINHO, buscarCaminhos, verboDoCaminho } from '@/lib/altar/caminhos';
+import { GRUPOS_DE_CAMINHO, buscarCaminhos, caminhoDoCatalogo, verboDoCaminho } from '@/lib/altar/caminhos';
 import { titulosDe } from '@/lib/altar/afinidade';
+import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipos';
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
@@ -45,10 +46,10 @@ export function Caminhos() {
       <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
       <p className="liceu-nota">Toque num nome para ler a ficha e pôr nos seus caminhos. Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
       {GRUPOS_DE_CAMINHO.map(grupo => {
-        const daqui = achados.filter(caminho => caminho.grupo === grupo.id);
+        const daqui = (buscando ? achados : semVertentes(achados)).filter(caminho => caminho.grupo === grupo.id);
         return daqui.length > 0 && <details key={`${grupo.id}-${buscando}`} className="altar-grupo" open={buscando || undefined}>
           <summary>{grupo.nome} <small>{daqui.length}</small></summary>
-          <ul className="liceu-lista liceu-fios">{daqui.map(caminho => <li key={caminho.id}><Link className="altar-pratica" to={`/altar?compendio=${caminho.id}`}><strong>{caminho.nome}</strong>{escolhidos.has(idDoCaminho(caminho.id)) && <small>Nos seus caminhos</small>}</Link></li>)}</ul>
+          <ul className="liceu-lista liceu-fios">{daqui.map(caminho => <li key={caminho.id}><Link className="altar-pratica" to={`/altar?compendio=${caminho.id}`}><strong>{caminho.nome}</strong>{escolhidos.has(idDoCaminho(caminho.id)) ? <small>Nos seus caminhos</small> : VERTENTES[caminho.id] ? <small>Com {VERTENTES[caminho.id].length} vertentes</small> : paiDaVertente(caminho.id) && <small>{caminhoDoCatalogo(paiDaVertente(caminho.id))?.nome}</small>}</Link></li>)}</ul>
         </details>;
       })}
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
