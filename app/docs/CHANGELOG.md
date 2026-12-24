@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `2fb844a` · Altar (ADR-031), página da Roda do Ano: as oito festas num desenho que se toca, com o Sol marcando o dia de hoje e a troca entre Sul e Norte. Cada sabá tem figura própria, data, costumes, o que fazer, como cai no Brasil, de onde vem, um ritual e "Usar na minha vida"; os esbás trazem as próximas Luas novas e cheias. Wicca, paganismo, druidismo e bruxaria lunar levam a ela. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `35522a9` · Altar (ADR-031), ritual em tela cheia: cada passo ganha um fundo vivo, com som se a pessoa quiser; dá para escrever e desenhar no próprio passo, soltar o que se escreveu e terminar num fecho antes de anotar. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `674c357` · Repouso, padrões (N.3 e L.4): no Histórico, o quanto os horários de dormir e acordar variam, o sono ao lado do humor, da energia, do trabalho, do treino, da água e dos pesadelos, e a Lua de cada noite; exportar em planilha ou JSON, com notas e sonhos só se a pessoa marcar. Nada muda pontos.
 - 24/12/2026 · `ad86389` · Elixires, sugestões no nome (H.3): ao digitar três letras, aparecem os remédios com esse nome e o que cada um tem dentro; tocar preenche o nome e os compostos. Lista pública da ANVISA, limpa e guardada no próprio app; o que a pessoa digita não sai do aparelho.
