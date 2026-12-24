@@ -342,8 +342,8 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 ### 15. Livro de feitiços e materiais (pedido de Matheus em 24/12/2026)
 
 - **O livro** mora em `/altar?livro=`: feitiços prontos e os que a pessoa escreve, separados pelo para quê (proteção, coragem, amor-próprio, fartura, sono, limpeza, abrir caminhos e soltar).
-- **Um feitiço é um ritual por dentro** (`kind: 'ritual'`, com `feitico`): passos, a mesma tela cheia e o mesmo formulário. `rituaisDe` não o traz, para que ciclo, círculo e Magnum Opus nunca paguem por ele. Fazer um pronto não o copia; "Fazer do meu jeito" copia.
-- **Pontos:** nenhum. O feitiço feito entra no diário e o livro diz isso. **Se feitiço vale ponto, quem decide é Matheus.**
+- **Um feitiço é um ritual por dentro** (`kind: 'ritual'`, com `feitico`): passos, a mesma tela cheia e o mesmo formulário. `rituaisDe` não o traz: a lista dele é a do livro. Fazer um pronto não o copia; "Fazer do meu jeito" copia.
+- **Pontos (decidido por Matheus em 24/12/2026):** feitiço vale igual a ritual: base 5 com a régua de tempo, a mesma divisão por elemento, uma vez por dia cada um, e pode ir para os Ciclos. Ter um material ou escrever um feitiço não paga.
 - **Regras dos prontos:** textos do app, de costumes comuns, sem falar por tradição nenhuma. Nada para comer ou beber, nada que queime além de vela e incenso, nada sobre a vontade de outra pessoa, nenhuma promessa de resultado, e sempre um gesto na vida real. Um teste confere parte disto.
 - **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
 - **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
@@ -417,6 +417,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
 | **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
 | **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
+| **Feitiço** | Igual a ritual (decidido em 24/12/2026, seção 15) |
 | **Apagar** | Não tira pontos; só desmarcar a execução tira |
 | **Prana** | Nada. Segue parado (item D.5) |
 

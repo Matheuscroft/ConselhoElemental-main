@@ -5,13 +5,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FEITICOS, PARA_QUE, comoRitual, feiticoPorId, nomeDoParaQue, type Feitico } from '@/lib/altar/feiticos';
 import { SEMPRE_TEM, desenhoDoMaterial, nomeDoMaterial, oQueFalta, temEmCasa } from '@/lib/altar/materiais';
-import { feiticosDe, minutosDosPassos, nomeDoPasso, type Ritual } from '@/lib/altar/tipos';
+import { elementosDosPassos, feiticosDe, minutosDosPassos, nomeDoPasso, type Ritual } from '@/lib/altar/tipos';
 import { ID_DO_MERCADO } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { FazerRitual } from './FazerRitual';
 import { FolhaDoRitual, type Rascunho } from './FolhaDoRitual';
 import { Marca } from './Marca';
 import { MATERIAIS_DO_LIVRO, MeusMateriais } from './Materiais';
+import { SelosDosElementos } from './comum';
 import { fazer } from './fazer';
 
 const para = (id: string) => `/altar?livro=${encodeURIComponent(id)}`;
@@ -44,7 +45,7 @@ function Indice({ aoEditar }: { aoEditar: (rascunho: Rascunho) => void }) {
     </section>}
     <section className="ds-moldura" aria-labelledby="livro-prontos"><h2 id="livro-prontos" className="ds-titulo-ornado">Prontos</h2>
       <ul className="livro-lista">{prontos.map(item => <Cartao key={item.id} id={item.id} nome={item.nome} linha={item.resumo} materiais={item.materiais} tem={tem} />)}</ul></section>
-    <p className="liceu-nota altar-quieto">São costumes simples, escritos para o app: não falam por nenhuma tradição nem prometem resultado. Um feitiço feito entra no diário e, por enquanto, não dá pontos.</p>
+    <p className="liceu-nota altar-quieto">São costumes simples, escritos para o app: não falam por nenhuma tradição nem prometem resultado. Um feitiço feito entra no diário e vale como um ritual.</p>
   </>;
 }
 
@@ -75,6 +76,7 @@ function Pagina({ ritual, pronto, aoFazer, aoEditar }: { ritual: Ritual; pronto?
       {falta.length > 0 && <div className="livro-falta"><button type="button" className="ds-botao" data-tipo="secundario" onClick={comprar}><ListPlus size={16} aria-hidden="true" />Pôr o que falta na lista</button><small>Vai só o nome de cada coisa, sem dizer para quê.</small></div>}
     </section>}
     <section className="ds-moldura" aria-labelledby="livro-passos"><h2 id="livro-passos" className="ds-titulo-ornado">Como se faz</h2>
+      <div className="livro-selos"><SelosDosElementos elementos={elementosDosPassos(ritual.passos)} /></div>
       {(modelo?.quando || minutos > 0) && <p className="liceu-nota altar-quieto">{[modelo?.quando && `Bom momento: ${modelo.quando}`, minutos > 0 && `${minutos} min de pausa`].filter(Boolean).join(' · ')}</p>}
       <ol className="livro-passos">{ritual.passos.map(passo => <li key={passo.id}><small>{nomeDoPasso(passo.tipo)}{passo.minutos ? `, ${passo.minutos} min` : ''}{passo.vezes ? `, ${passo.vezes} vezes` : ''}</small><p>{passo.texto}</p></li>)}</ol>
     </section>

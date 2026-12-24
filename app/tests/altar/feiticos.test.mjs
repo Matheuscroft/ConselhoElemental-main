@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// O livro de feitiços e os materiais (ADR-031, seção 15): catálogo, textos e leitura. Nada aqui paga.
+// O livro de feitiços e os materiais (ADR-031, seção 15): catálogo, textos e leitura.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/materiais'; export * from './src/lib/altar/feiticos'; export * from './src/lib/altar/mesa'; export { MODELOS } from './src/lib/altar/modelos'; export { ACERVOS } from './src/lib/altar/compendio'; export { LIMITES, rituaisDe, feiticosDe } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', tsconfig: 'tsconfig.app.json', logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -42,7 +42,7 @@ test('água nunca falta; o resto falta até a pessoa marcar', () => {
   assert.deepEqual([...oQueFalta(['agua', 'sal', 'vela'], temEmCasa([tenho('sal')]))], ['vela']);
 });
 
-test('feitiço não entra na lista dos rituais, que é a que paga', () => {
+test('feitiço tem lista própria, fora da dos rituais', () => {
   const ritual = { id: 'r', kind: 'ritual', nome: 'r', passos: [] }, feitico = comoRitual(FEITICOS[0]);
   assert.deepEqual(rituaisDe([ritual, feitico]).map(item => item.id), ['r']); assert.deepEqual(feiticosDe([ritual, feitico]).map(item => item.id), [feitico.id]);
 });

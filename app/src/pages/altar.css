@@ -360,6 +360,7 @@
 .livro-pecas > img + img { margin-inline-start: -20px; }
 .livro-pecas > img:first-child:not(:only-child) { z-index: 1; inline-size: 56px; block-size: 56px; }
 .livro-passos { display: grid; gap: 14px; counter-reset: passo; }
+.livro-selos { display: flex; justify-content: center; }
 .livro-passos > li { position: relative; padding-inline-start: 40px; counter-increment: passo; }
 .livro-passos > li::before { content: counter(passo); position: absolute; inset-inline-start: 0; inset-block-start: 2px; display: grid; place-items: center; inline-size: 28px; aspect-ratio: 1; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
 .livro-passos p { margin: 0; }

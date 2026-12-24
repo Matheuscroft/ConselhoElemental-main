@@ -2,24 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from '../backup/load-progress.mjs';
 
-// Feitiços e materiais na loja (ADR-031, seção 15). Se feitiço vale ponto, quem decide é Matheus: até lá, só o diário.
+// Feitiços e materiais na loja (ADR-031, seção 15). Feitiço vale ponto igual a ritual (Matheus, 24/12/2026).
 const novo = () => { const f = fixture(); return () => f.core.getState(); };
 const entrada = { nome: 'Nó', feitico: true, materiais: ['Fita ou linha', 'fita', 'Concha'], passos: [{ tipo: 'gesto', texto: 'Dê um nó.', elemento: 'fogo', minutos: 5 }] };
+const parcelas = s => s().habits.flatMap(habit => habit.completions.flatMap(feita => (feita.xpShares ?? []).map(parte => [parte.elementId, parte.xp])));
 
-test('fazer um feitiço, da pessoa ou pronto, entra no diário e não paga', () => {
-  const s = novo(), antes = s().user.totalScore, feitico = s().addRitual(entrada);
-  assert.deepEqual([feitico.feitico, [...feitico.materiais]], [true, ['fita', 'Concha']]);
-  const feitos = [s().registrarFeitico(feitico, { minutos: 30 }), s().registrarRitual(feitico.id), s().registrarFeitico({ ...feitico, id: 'feitico:pote-da-casa' })];
-  assert.ok(feitos.every(feito => !feito.paga && !feito.ciclo)); assert.equal(s().altarRegistros.filter(item => item.kind === 'feito').length, 3); assert.equal(s().user.totalScore, antes);
-  s().removerDoDiarioDoAltar(feitos[0].id); assert.equal(s().user.totalScore, antes);
-  assert.throws(() => s().registrarFeitico({ ...feitico, feitico: undefined }), /feitiço/);
+test('feitiço da pessoa, feitiço pronto e ritual pagam o mesmo, com a mesma divisão', () => {
+  const ganho = fazer => { const s = novo(), antes = s().user.totalScore; fazer(s); return [s().user.totalScore - antes, parcelas(s)]; };
+  const ritual = ganho(s => s().registrarRitual(s().addRitual({ ...entrada, feitico: undefined }).id, { minutos: 30 }));
+  assert.ok(ritual[0] > 0); assert.deepEqual(ritual[1].map(([id]) => id).sort(), ['agua', 'fogo']);
+  assert.deepEqual(ganho(s => s().registrarRitual(s().addRitual(entrada).id, { minutos: 30 })), ritual);
+  assert.deepEqual(ganho(s => s().registrarFeitico({ ...s().addRitual(entrada), id: 'feitico:pote-da-casa' }, { minutos: 30 })), ritual);
 });
 
-test('um ritual comum continua pagando, e só ele vai para os Ciclos', () => {
-  const s = novo(), antes = s().user.totalScore, ritual = s().addRitual({ ...entrada, feitico: undefined }), feitico = s().addRitual(entrada);
-  s().registrarRitual(ritual.id); assert.ok(s().user.totalScore > antes);
-  assert.throws(() => s().repetirNoAltar(`ritual:${feitico.id}`, { nome: 'x', agenda: { type: 'DAILY', config: {} } }), /Ciclos/);
-  s().updateRitual(feitico.id, { ...entrada, feitico: undefined, nome: 'Outro' }); assert.equal(s().altarItens.find(item => item.id === feitico.id).feitico, true, 'editar não o transforma em ritual');
+test('o mesmo feitiço paga uma vez por dia, e apagar do diário não tira pontos', () => {
+  const s = novo(), pronto = { ...s().addRitual(entrada), id: 'feitico:pote-da-casa' }, feito = s().registrarFeitico(pronto), depois = s().user.totalScore;
+  const outro = s().registrarFeitico(pronto); assert.equal(s().user.totalScore, depois);
+  s().removerDoDiarioDoAltar(outro.id); s().removerDoDiarioDoAltar(feito.id); assert.equal(s().user.totalScore, depois);
+  assert.throws(() => s().registrarFeitico({ ...pronto, feitico: undefined }), /feitiço/);
+});
+
+test('cadastrar e ter material não pagam; o da pessoa pode ir para os Ciclos, e editar não o tira do livro', () => {
+  const s = novo(), antes = s().user.totalScore, feitico = s().addRitual(entrada);
+  assert.deepEqual([feitico.feitico, [...feitico.materiais]], [true, ['fita', 'Concha']]);
+  s().terMaterial('fita', true); assert.equal(s().user.totalScore, antes);
+  s().repetirNoAltar(`ritual:${feitico.id}`, { nome: 'Nó', agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } } });
+  const ciclo = s().habits.find(habit => habit.sourceRefId === `ritual:${feitico.id}`); s().completeHabit(ciclo.id, 0, new Date());
+  const pago = s().user.totalScore; assert.ok(pago > antes); s().registrarRitual(feitico.id); assert.equal(s().user.totalScore, pago, 'não paga de novo no Altar');
+  s().updateRitual(feitico.id, { ...entrada, feitico: undefined, nome: 'Outro' }); assert.equal(s().altarItens.find(item => item.id === feitico.id).feitico, true);
 });
 
 test('ter, pôr no altar, mover, tirar e acabar', () => {

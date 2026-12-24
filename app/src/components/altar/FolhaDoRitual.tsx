@@ -18,7 +18,7 @@ import { EscolhaDosMateriais } from './Materiais';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 import type { ElementId } from '@/types';
 
-export interface Rascunho { ritual?: Ritual; modelo?: Modelo; /** Para o livro de feitiços: o mesmo formulário, sem ciclos. */ feitico?: boolean }
+export interface Rascunho { ritual?: Ritual; modelo?: Modelo; /** Para o livro de feitiços: o mesmo formulário. */ feitico?: boolean }
 type Linha = Omit<Passo, 'minutos' | 'vezes'> & { minutos: string; vezes: string };
 const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, cicloId: passo?.cicloId, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
 const OPCOES_DE_TIPO = TIPOS_DE_PASSO.map(tipo => ({ valor: tipo.id, rotulo: tipo.nome }));
@@ -30,7 +30,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico
   const feitico = ritual ? !!ritual.feitico : !!novoFeitico, coisa = feitico ? 'feitiço' : 'ritual', base = ritual ?? modelo, itens = useAppStore(state => state.altarItens), caminhos = caminhosDe(itens), [pedir, confirmacao] = useConfirmar();
   const [nome, setNome] = useState(base?.nome ?? ''), [intencao, setIntencao] = useState(base?.intencao ?? ''), [passos, setPassos] = useState<Linha[]>(() => base ? base.passos.map(passo => linha(passo)) : [linha()]);
   const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [plantaIds, setPlantaIds] = useState<string[]>(ritual?.plantaIds ?? []), [materiais, setMateriais] = useState<string[]>([...(base?.materiais ?? [])]), [marca, setMarca] = useState(ritual?.marca), [erro, setErro] = useState('');
-  const habits = useAppStore(state => state.habits), ciclos = feitico ? [] : habits.filter(habit => podeLigar(habit, dailyDateKey(new Date()))).map(habit => ({ valor: habit.id, rotulo: habit.title })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
+  const habits = useAppStore(state => state.habits), ciclos = habits.filter(habit => podeLigar(habit, dailyDateKey(new Date()))).map(habit => ({ valor: habit.id, rotulo: habit.title })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
   const mudar = (id: string, parte: Partial<Linha>) => setPassos(passos.map(passo => passo.id === id ? { ...passo, ...parte } : passo));
   const mover = (i: number, para: number) => { const nova = [...passos], [tirado] = nova.splice(i, 1); nova.splice(para, 0, tirado); setPassos(nova); };
   const concluir = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); if (!falha) aoFechar(); };
@@ -49,7 +49,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico
         <section className="altar-passos" aria-label="Passos">
           <h3>Passos</h3>
           <p className="liceu-nota">Marque um elemento só quando o passo é sobre ele. Olhar a chama é Fogo; rezar com uma vela acesa é Água, como o resto.</p>
-          {ciclos.length > 0 && <p className="liceu-nota">Se um passo já é um ciclo seu, ligue os dois: no fim do ritual você marca o ciclo ali mesmo.</p>}
+          {ciclos.length > 0 && <p className="liceu-nota">Se um passo já é um ciclo seu, ligue os dois: no fim do {coisa} você marca o ciclo ali mesmo.</p>}
           <ol>{passos.map((passo, i) => <li key={passo.id} className="altar-passo">
             <header><b>{i + 1}</b><div className="altar-botoes">
               <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Subir o passo ${i + 1}`} disabled={!i} onClick={() => mover(i, i - 1)}><ArrowUp size={16} aria-hidden="true" /></button>
@@ -73,12 +73,12 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico
         <EscolhaDaMarca valor={marca} aoMudar={setMarca} />
         <EscolhaDasPlantas valor={plantaIds} aoMudar={setPlantaIds} />
         {caminhos.length > 0 && <div className="ds-campo"><span>Caminho (opcional)</span><Seletor rotulo="Caminho" opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...caminhos.map(caminho => ({ valor: caminho.id, rotulo: caminho.nome }))]} value={caminhoId} onChange={setCaminhoId} /></div>}
-        {ritual && !ritual.guardado && !feitico && <RepetirNosCiclos chave={chaveDoRitual(ritual.id)} nomeSugerido={ritual.nome} minutosSugeridos={minutosDosPassos(ritual.passos)} />}
+        {ritual && !ritual.guardado && <RepetirNosCiclos chave={chaveDoRitual(ritual.id)} nomeSugerido={ritual.nome} minutosSugeridos={minutosDosPassos(ritual.passos)} />}
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => concluir(() => useAppStore.getState().guardarRitual(ritual.id, !ritual.guardado))}>{ritual.guardado ? 'Trazer de volta' : 'Guardar'}</button>}
-          {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${ritual.nome}"?`, texto: feitico ? 'O feitiço sai do livro. O que você já fez continua no diário.' : 'O ritual sai da lista e da rotina. O que você já fez continua no diário, com os pontos.', acao: 'Apagar', aoConfirmar: () => concluir(() => useAppStore.getState().removerRitual(ritual.id)) })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
+          {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${ritual.nome}"?`, texto: feitico ? 'O feitiço sai do livro e da rotina. O que você já fez continua no diário, com os pontos.' : 'O ritual sai da lista e da rotina. O que você já fez continua no diário, com os pontos.', acao: 'Apagar', aoConfirmar: () => concluir(() => useAppStore.getState().removerRitual(ritual.id)) })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
         </div>
       </form>
       {confirmacao}

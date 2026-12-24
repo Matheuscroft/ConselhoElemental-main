@@ -425,7 +425,6 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */
     registrarRitual: (id: string, detalhe: DetalheDoFeito = {}): Feito => {
       const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.');
-      if (ritual.feitico) return get().registrarFeitico(ritual, detalhe);
       const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
       const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(id)), ...dados });
       const feito = gravarFeito(novo);
@@ -435,11 +434,11 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }
       return feito;
     },
-    /** Um feitiço feito, da pessoa ou pronto. Entra no diário e não paga: se feitiço vale ponto, quem decide é Matheus. */
+    /** Um feitiço pronto, que não está na lista da pessoa. Paga como ritual (Matheus, 24/12/2026); o dela passa por `registrarRitual`. */
     registrarFeitico: (feitico: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
       if (!feitico.feitico) throw new Error('Isto não é um feitiço.');
       const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? feitico.intencao });
-      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: feitico.nome, paiId: feitico.id, elementos: elementosDosPassos(feitico.passos), minutos: minutosDe(detalhe.minutos), ...dados }));
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: feitico.nome, paiId: feitico.id, elementos: elementosDosPassos(feitico.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(feitico.id)), ...dados }));
     },
     /** O ritual de um encontro do círculo (ADR-038). Não entra na lista de rituais; no diário e nos pontos vale como qualquer ritual, com a mesma identidade para todos. */
     registrarRitualDoCirculo: (ritual: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
@@ -486,7 +485,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     /** Põe um ritual ou uma prática nos Ciclos, com o nome que a pessoa escolher. Chamar de novo muda os dias e o nome. */
     repetirNoAltar: (chave: string, entrada: EntradaDeRepeticao) => {
       const [tipo, id] = [chave.slice(0, chave.indexOf(':')), chave.slice(chave.indexOf(':') + 1)], pratica = tipo === 'pratica' ? praticaPorId(id) : undefined;
-      if (tipo === 'ritual') { if (achar<Ritual>(id, 'ritual', 'Ritual não encontrado.').feitico) throw new Error('Feitiço ainda não vai para os Ciclos.'); } else if (!pratica) throw new Error('Prática não encontrada.');
+      if (tipo === 'ritual') achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'); else if (!pratica) throw new Error('Prática não encontrada.');
       const nome = texto(entrada.nome, LIMITES.nome), { type, config } = entrada.agenda;
       if (!nome) throw new Error('Dê um nome ao ciclo.');
       if (type === 'WEEKLY' && !config.daysOfWeek?.length) throw new Error('Escolha ao menos um dia da semana.');

@@ -92,7 +92,7 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
   const concluir = () => {
     const falha = tentar(() => {
       if (grupo) { useAppStore.getState().registrarRitualDoCirculo(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
-      if (ritual.feitico) { useAppStore.getState().registrarFeitico(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
+      if (ritual.feitico && !itens.some(item => item.id === ritual.id)) { useAppStore.getState().registrarFeitico(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
       useAppStore.getState().registrarRitual(ritual.id, { dia, nota: escrito, sentir, minutos: numero(minutos), ciclos: ligados.filter(ciclo => !fora.includes(ciclo.id)).map(ciclo => ciclo.id) });
       if (objeto) useAppStore.getState().renovarConsagrado(objeto.id, dia);
     });
