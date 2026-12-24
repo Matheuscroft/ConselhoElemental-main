@@ -13,7 +13,7 @@ import { chaveDaPratica, jaFoiPaga } from '@/lib/altar/pontos';
 import { LIMITES, type Sentir } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { AvisoDaAyahuasca } from './AvisoDaAyahuasca';
-import { CampoDeMinutos, EscolhaDoSentir, SelosDosElementos } from './comum';
+import { ApoioDoCvv, CampoDeMinutos, EscolhaDoSentir, SelosDosElementos } from './comum';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 
 /** Uma prática do catálogo: o que é, quem faz, o cuidado e o registro. A respiração e a meditação com guia são as dos Chakras. */
@@ -29,7 +29,7 @@ export function FolhaDaPratica({ pratica, aoFechar }: { pratica: Pratica; aoFech
         <p className="altar-ficha"><SelosDosElementos elementos={elementos} /><span>{elementos.map(id => ELEMENTS[id].name).join(' e ')} · {QUEM_FAZ[pratica.quem]}</span></p>
         {pratica.aviso && <p className="liceu-nota altar-aviso">{pratica.aviso}</p>}
         {PODE_TER_AYAHUASCA.includes(pratica.id) && <AvisoDaAyahuasca />}
-        {pratica.id === 'sombra' && <p className="liceu-nota">Precisa conversar? O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a>.</p>}
+        {pratica.id === 'sombra' && <><ApoioDoCvv /><Link className="ds-elo" to="/altar?aba=diario" onClick={aoFechar}>Seguir os quatro passos, em Sombras</Link></>}
         {(pratica.id === 'respiracao' || pratica.id === 'meditacao') && <Link className="ds-elo" to="/chakras">Praticar com guia, nos Chakras</Link>}
         <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
         {repetida && <p className="liceu-nota" role="status">Já anotada neste dia. Anotar de novo soma o tempo, mas não paga outra vez.</p>}

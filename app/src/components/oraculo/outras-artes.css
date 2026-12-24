@@ -1,0 +1,32 @@
+/* Outras artes do Oráculo (ADR-031, fase 9). Desenho provisório, até o olhar de Fábio. */
+.orac-artes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.orac-artes .orac-titulo { margin-bottom: 0; }
+.orac-nova-consulta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.orac-nova-consulta > .ds-botao { justify-self: center; }
+.orac-ja-tirei > summary, .orac-consulta > summary { min-block-size: 44px; cursor: pointer; }
+.orac-ja-tirei > summary { display: flex; align-items: center; color: rgb(var(--el-gold)); }
+.orac-ja-tirei[open] { display: grid; gap: 12px; }
+.orac-runas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 8px; }
+.orac-runas-grade button { display: grid; justify-items: center; gap: 2px; min-block-size: 60px; padding: 6px 2px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; }
+.orac-runas-grade button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.orac-runas-grade button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.orac-runas-grade b { font-size: var(--ds-text-title); font-weight: 400; line-height: 1.2; }
+.orac-runas-grade small, .orac-artes li small, .orac-iching small, .orac-iching span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-marcar { display: flex; align-items: center; gap: 10px; min-block-size: 44px; }
+.orac-marcar input { inline-size: 20px; block-size: 20px; accent-color: rgb(var(--el-gold)); }
+.orac-runas, .orac-numeros { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.orac-runas li, .orac-numeros li { display: flex; align-items: center; gap: 14px; }
+.orac-runas li > b { display: grid; flex: none; place-items: center; inline-size: 60px; block-size: 72px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 46% 54% 50% 50% / 42% 44% 56% 58%; background: radial-gradient(circle at 40% 30%, rgb(255 255 255 / .14), rgb(0 0 0 / .35)); font-size: var(--ds-text-display); font-weight: 400; line-height: 1; color: rgb(var(--el-gold)); }
+.orac-runas li > b[data-invertida] { transform: rotate(180deg); }
+.orac-runas li > div, .orac-numeros li > span, .orac-iching > div > p { display: grid; gap: 2px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.orac-numeros b { flex: none; min-inline-size: 3rem; font: 500 var(--ds-text-display)/1 var(--ds-font-heading); text-align: center; color: rgb(var(--el-gold)); }
+.orac-iching { display: grid; gap: 18px; }
+.orac-iching > div { display: flex; align-items: center; gap: 18px; }
+.orac-iching .orac-nota { margin: 0; }
+.orac-hexagrama { display: flex; flex: none; flex-direction: column-reverse; gap: 7px; inline-size: 76px; }
+.orac-hexagrama i { --linha: var(--el-text); block-size: 7px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--linha)) 42%, transparent 42% 58%, rgb(var(--linha)) 58%); }
+.orac-hexagrama i[data-inteira] { background: rgb(var(--linha)); }
+.orac-hexagrama i[data-muda] { --linha: var(--el-gold); }
+.orac-consulta > summary { display: grid; align-content: center; gap: 2px; padding-block: 8px; overflow-wrap: anywhere; }
+.orac-consulta > div { display: grid; gap: 12px; padding-block: 4px 14px; overflow-wrap: anywhere; }
+.orac-consulta p { margin: 0; white-space: pre-line; }

@@ -155,7 +155,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 
 ### 6. Corpos (fase 6, página própria)
 
-Terá ADR próprio quando chegar a vez. O que já se sabe:
+O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for dos Corpos. O ponto de partida foi este:
 
 - **Quatro corpos em camadas** em volta do mago: físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). O mental pode ser geométrico, sem forma humana.
 - **Trocar de sistema:** 3 (espiritismo), 4 (app), 5 (Vedanta), 7 (teosofia), com os Chakras por cima.
@@ -182,6 +182,13 @@ Terá ADR próprio quando chegar a vez. O que já se sabe:
 - **Mapa e prática, lado a lado:** "seu mapa sugere Água; você pratica mais com Fogo". Não se soma aos pontos elementais, como já manda o [ADR-013](ADR-013-Modulo-Astrologia.md).
 - **Títulos, e não classes:** todos são magos. O caminho dá um título: bruxo, feiticeiro, alquimista, cerimonialista, benzedor, místico, oraculista, druida, tecnomago. Pode haver mais de um. Não muda pontos nem tranca nada. **"Xamã", "pajé" e cargos de terreiro não são títulos do app**, porque se recebem de uma comunidade.
 
+**Como foi construído (24/12/2026):**
+
+- **O momento**, na aba Hoje: dia do planeta, hora planetária e Lua. O dia começa ao nascer do sol. O sol é o da **cidade do Santuário** (`sanctuary-city.ts`), e a tela diz qual é. Onde o sol não nasce, fica só o dia do planeta.
+- **Mapa e prática**, na aba Caminhos. A tendência é o elemento de maior peso no mapa; empate mostra os dois; tudo igual não mostra nenhum. "Você pratica mais" aparece com cinco registros. Como toda magia é Água, a Água só conta quando a prática não foi também de outro elemento.
+- **Títulos** saem dos caminhos escolhidos, na forma do mago que a pessoa criou; sem mago, aparecem as duas formas. Oraculista vem de ter leitura guardada no Oráculo. Só os caminhos escolhidos do catálogo dão título.
+- Código em `src/lib/altar/momento.ts` e `afinidade.ts`; testes em `tests/altar/momento.test.mjs`.
+
 ### 8. Compêndio (fase 8)
 
 - Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
@@ -197,6 +204,8 @@ Terá ADR próprio quando chegar a vez. O que já se sabe:
 | Santo Graal | É **outra lenda**, a do rei Artur. Entra no compêndio, sem ligação forçada |
 
 Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigredo** (o que se desfaz), **albedo** (o que se limpa), **citrinitas** (o que clareia, opcional) e **rubedo** (o que se completa). Tem notas e rituais ligados, sem prazo, sem pontos e sem vínculo com as Grandes Obras. A pedra muda de cor a cada fase.
+
+**Como foi construída (24/12/2026):** seção Magnum Opus na aba Diário, depois das Sombras. Cada fase tem uma pergunta e um texto, e as fases vão e voltam. A citrinitas entra só se a pessoa marcar. "De" e "para" são opcionais e guardam a transmutação mental, cujo ritual já nasce ligado à obra. Completar é decisão da pessoa, sem bônus, e dá para voltar atrás. Código em `src/lib/altar/opus.ts`; testes em `tests/altar/opus.test.mjs`.
 
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
@@ -262,9 +271,19 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 - Sombra não é mal. O app não a chama de trevas, demônio ou obsessor.
 - Nada de sombra aparece em recado, Santuário ou painel.
 
+**Como foi construído (24/12/2026):**
+
+- Mora na aba Diário. Os quatro passos são quatro fichas de uma folha só, abertas em qualquer ordem; ela abre no primeiro passo ainda em branco. Só o nome é obrigatório.
+- As pistas de cada porta são perguntas ("Costuma falar de… Isso conversa com você?"). No Oráculo entram as últimas cartas viradas e invertidas. Sem mapa ou sem carta, a porta leva ao Astrolábio ou ao Oráculo.
+- O **ritual de integração** é um modelo ("Integrar uma sombra", sete passos), que vira um ritual da pessoa no primeiro uso.
+- O **gesto** vira encargo com um toque, sem área nem valor escolhidos, como na lista livre, e leva só o texto do gesto.
+- Toda sessão fecha com a volta ao corpo e, se a pessoa quiser, é anotada como a prática "Escrita de sombra", que paga. Nos sete passos do ritual, o último também volta ao corpo.
+- A sombra tem um fio escuro com o brilho do elemento, e o fio acende quando ela é integrada. A marca no mago fica para os Corpos.
+
 ### 11. Outros oráculos (fase 9) e em grupo (fase 10)
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
+  - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; as que são iguais de cabeça para baixo não saem invertidas. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
 - **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
 
 ### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
@@ -468,7 +487,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `servidor` | nome, função, prazo, sigilo, se foi encerrado | itens | 4 |
 | `presenca` | nome, quem é, dia, oferenda, oração, rituais | itens | 4 |
 | `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
-| `sombra` | nome dado pela pessoa, porta, elemento, passo, dom, notas, se aparece no mago | itens | 5 |
+| `sombra` | nome dado pela pessoa, porta, elemento, o que se escutou, dom, gesto, notas, o dia em que foi integrada | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
@@ -483,11 +502,11 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
-| **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
-| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
-| **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |
-| **8. Compêndio** | fichas de todas as tradições, temas, Opus | levantamento conferido |
-| **9. Outros oráculos** | runas, I Ching e demais | Oráculo |
+| **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
+| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base construída em 24/12/2026; falta a mancha (Matheus) e o visual (Fábio) |
+| **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
+| **8. Compêndio** (Opus construída em 24/12/2026) | fichas de todas as tradições, temas, Opus | levantamento conferido |
+| **9. Outros oráculos** (construída em 24/12/2026) | runas, I Ching e demais | Oráculo |
 | **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
 
 ## Decisões em aberto (Matheus)

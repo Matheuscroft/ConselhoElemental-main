@@ -21,6 +21,7 @@ import { Diario, LinhaDaLeitura } from './Diario';
 import { EditorDeTiragem } from './EditorDeTiragem';
 import { LeituraNaMesa } from './LeituraNaMesa';
 import { Miniatura } from './Miniatura';
+import { OutrasArtes } from './OutrasArtes';
 import { NovaLeitura } from './NovaLeitura';
 import { MeusBaralhos } from './MeusBaralhos';
 import { Velas } from './Velas';
@@ -65,6 +66,13 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
       aoFechar={() => irPara('cartas')} />
   </div>;
 
+  const arte = params.get('arte');
+  if (arte !== null) return <div className="elemental-system orac">
+    <Cosmos />
+    <button type="button" className="ds-elo orac-voltar" onClick={() => irPara('ler')}><ArrowLeft size={16} aria-hidden="true" /> Voltar</button>
+    <OutrasArtes arte={arte} hoje={hoje} consultas={acervo.consultas} aoEscolher={id => setParams({ arte: id }, { replace: true })} aoGuardar={acervo.guardarConsulta} aoApagar={acervo.apagarConsulta} />
+  </div>;
+
   if (editando) {
     const inicial = acervo.tiragens.find(item => item.id === editando);
     return <div className="elemental-system orac">
@@ -93,8 +101,8 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
         <TabsTrigger value="diario">Diário</TabsTrigger>
         <TabsTrigger value="cartas">Cartas</TabsTrigger>
       </TabsList>
-      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} /></TabsContent>
-      <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} baralhos={acervo.baralhos} exportar={{ leituras: acervo.leituras, notas: acervo.notas, tiragens: acervo.tiragens, cuidados: acervo.cuidados, estudo: acervo.estudo, baralhos: acervo.baralhos }} hoje={hoje} aoAbrir={abrir} aoApagarTodas={() => { acervo.apagarTodas(); void apagarTodasAsFotos(); }} aoComecar={() => irPara('ler')} /></TabsContent>
+      <TabsContent value="ler"><Ler leituras={acervo.leituras} hoje={hoje} aoAbrir={abrir} aoComecar={comecar} aoPerguntar={perguntar} aoVerDiario={() => irPara('diario')} tiragens={acervo.tiragens} aoEditar={editar} aoVerArtes={() => { setParams({ arte: 'runas' }); window.scrollTo({ top: 0 }); }} /></TabsContent>
+      <TabsContent value="diario"><Diario leituras={acervo.leituras} mares={acervo.mares} baralhos={acervo.baralhos} exportar={{ leituras: acervo.leituras, notas: acervo.notas, tiragens: acervo.tiragens, cuidados: acervo.cuidados, estudo: acervo.estudo, baralhos: acervo.baralhos, consultas: acervo.consultas }} hoje={hoje} aoAbrir={abrir} aoApagarTodas={() => { acervo.apagarTodas(); void apagarTodasAsFotos(); }} aoComecar={() => irPara('ler')} /></TabsContent>
       <TabsContent value="cartas">
         <section className="ds-moldura orac-estudar" aria-label="Estudar as cartas">
           <p><strong>Estudar as cartas</strong> {textoDoResumo(resumoDoEstudo(acervo.estudo, 'todas', hoje), hoje)}</p>
@@ -106,11 +114,11 @@ export function Oraculo({ acervo, hoje }: { acervo: Acervo; hoje: string }) {
         <CuidadoDoBaralho key={acervo.baralhos.filter(item => !item.guardado).map(item => item.id).join()} cuidados={acervo.cuidados} baralhos={acervo.baralhos} hoje={hoje} aoRegistrar={acervo.registrarCuidado} aoApagar={acervo.apagarCuidado} />
       </TabsContent>
     </Tabs>
-    <p className="orac-nota orac-rodape">O tarô aqui é um convite à reflexão: não prevê nada e não dá pontos.</p>
+    <p className="orac-nota orac-rodape">O Oráculo é um convite à reflexão: não prevê nada e não dá pontos.</p>
   </div>;
 }
 
-function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tiragens, aoEditar }: { leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void; aoPerguntar: (tiragem: string) => void; aoVerDiario: () => void; tiragens: Tiragens['proprias']; aoEditar: (id: string) => void }) {
+function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tiragens, aoEditar, aoVerArtes }: { aoVerArtes: () => void; leituras: readonly Leitura[]; hoje: string; aoAbrir: (id: string) => void; aoComecar: (leitura: Leitura) => void; aoPerguntar: (tiragem: string) => void; aoVerDiario: () => void; tiragens: Tiragens['proprias']; aoEditar: (id: string) => void }) {
   const doDia = cartaDoDia(leituras, hoje), item = doDia?.mesa.find(carta => carta.virada), carta = item && cartaPorId(item.carta);
   const emAndamento = emOrdem(leituras).filter(leitura => leitura.estado === 'aberta' && leitura !== doDia);
   const paraRevisitar = revisitasPendentes(leituras, hoje);
@@ -174,5 +182,9 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tir
     <div className="orac-entrada-botoes">
       <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => aoEditar('nova')}><Plus size={16} aria-hidden="true" />Criar uma tiragem</button></span>
     </div>
+    <section className="ds-moldura orac-estudar" aria-label="Outras artes">
+      <p><strong>Outras artes</strong> Runas, I Ching, números, pêndulo, borra de café e mais.</p>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoVerArtes}>Abrir</button>
+    </section>
   </>;
 }
