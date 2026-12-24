@@ -54,7 +54,12 @@ export interface Lista {
  * qualquer encargo. Ao pagar, a Garagem oferece renová-lo para o próximo vencimento, que cria o encargo seguinte.
  */
 export interface Documento { id: string; kind: 'documento'; paiId: string; titulo: string; tarefaId?: string; arquivado?: boolean; cadastro: string }
-export type ItemDaMorada = Bem | Cuidado | Lista | Documento;
+/** Uma reforma (fase 5). `previsto` em centavos; `listaId` é a lista de materiais, que mora nas Listas. */
+export interface Reforma { id: string; kind: 'reforma'; nome: string; comodo?: string; previsto?: number; prazo?: string; nota?: string; /** O dia em que acabou. */ terminou?: string; listaId?: string; cadastro: string }
+export interface EtapaDaReforma { id: string; kind: 'etapa'; paiId: string; titulo: string; ordem: number; /** O dia em que ficou pronta. */ feita?: string; cadastro: string }
+/** Um orçamento de um serviço ("Pintura"). Os do mesmo serviço se comparam, e só um deles é o escolhido. */
+export interface Orcamento { id: string; kind: 'orcamento'; paiId: string; servico: string; quem: string; contato?: string; /** Centavos. */ valor: number; nota?: string; escolhido?: true; cadastro: string }
+export type ItemDaMorada = Bem | Cuidado | Lista | Documento | Reforma | EtapaDaReforma | Orcamento;
 export const DOCUMENTOS_DO_VEICULO: Readonly<Record<string, readonly string[]>> = {
   carro: ['IPVA', 'Licenciamento', 'Seguro', 'Financiamento'], moto: ['IPVA', 'Licenciamento', 'Seguro', 'Financiamento'], bike: ['Seguro'], patinete: ['Seguro'],
 };
@@ -74,7 +79,7 @@ export interface RegistroDeLeitura { id: string; kind: 'leitura'; paiId: string;
 export interface RegistroDeFaxina {
   id: string; kind: 'faxina'; paiId: string; dia: string; minutos: number; marcados: string[]; total: number;
 }
-/** Um gasto do veículo que não é um cuidado (o pagamento de um documento, uma multa, o estacionamento): valor em centavos. */
+/** Um gasto do veículo que não é um cuidado (o pagamento de um documento, uma multa, o estacionamento) ou de uma reforma: valor em centavos. */
 export interface RegistroDeGasto { id: string; kind: 'gasto'; paiId: string; dia: string; valor: number; titulo: string; documentoId?: string; noCofre?: string }
 /** A pedalada do Treinos atribuída a uma bike (só quando há mais de uma). `ref` é `<sessão>:<exercício>` no Treinos. */
 export interface RegistroDePedalada { id: string; kind: 'pedalada'; paiId: string; dia: string; ref: string }

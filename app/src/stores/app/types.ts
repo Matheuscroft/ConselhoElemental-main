@@ -437,6 +437,17 @@ export interface AppState {
   arquivarBem: (id: string, arquivado: boolean) => void;
   /** Devolve os arquivos de nota fiscal do bem, para quem chama apagar do servidor. */
   removerBem: (id: string) => string[];
+  addReforma: (entrada: import('@/lib/morada/reforma').EntradaDeReforma) => import('@/lib/morada/tipos').Reforma;
+  updateReforma: (id: string, entrada: import('@/lib/morada/reforma').EntradaDeReforma) => void;
+  terminarReforma: (id: string, terminou: boolean) => void;
+  removerReforma: (id: string) => void;
+  addEtapaDaReforma: (reformaId: string, titulo: string) => import('@/lib/morada/tipos').EtapaDaReforma;
+  marcarEtapaDaReforma: (id: string, feita: boolean) => void;
+  addOrcamento: (reformaId: string, entrada: import('@/lib/morada/reforma').EntradaDeOrcamento) => import('@/lib/morada/tipos').Orcamento;
+  updateOrcamento: (id: string, entrada: import('@/lib/morada/reforma').EntradaDeOrcamento) => void;
+  escolherOrcamento: (id: string, escolhido: boolean) => void;
+  removerDaReforma: (id: string) => void;
+  listaDeMateriais: (reformaId: string) => string;
   guardarFichaDoBem: (bemId: string, entrada: import('@/lib/morada/ficha').EntradaDaFicha) => void;
   arquivosDaNotaDoBem: (bemId: string, arquivos: string[]) => void;
   addCuidado: (bemId: string, entrada: import('./morada').EntradaDeCuidado) => import('@/lib/morada/tipos').Cuidado;
@@ -654,7 +665,7 @@ export interface AppState {
   marcarDevolvido: (id: string, devolvido: boolean) => void;
   removerEmprestado: (id: string) => void;
   separarParaDoar: (nome: string, doar?: import('@/lib/listas/tipos').OrigemDaDoacao) => import('@/lib/listas/tipos').ItemDeLista;
-  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
+  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => number;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
   guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
