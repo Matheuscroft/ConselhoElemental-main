@@ -30,7 +30,7 @@ test('o que não pode mudar sem reler a fonte: os perigos graves', () => {
   const todos = 'cachorro gato ave roedor', doisSo = 'cachorro gato';
   assert.deepEqual(grave, {
     lirio: 'gato', 'lirio-de-um-dia': 'gato', cica: doisSo, espirradeira: todos, 'rosa-do-deserto': todos, 'flor-da-fortuna': todos, azaleia: todos, gloriosa: todos, ciclame: todos,
-    amarilis: todos, clivia: todos, narciso: todos, jacinto: todos, tulipa: todos, camara: doisSo, cinamomo: 'cachorro ave roedor', nandina: doisSo, 'cebola-e-alho': doisSo, abacateiro: 'ave roedor', filodendro: 'gato',
+    amarilis: todos, clivia: todos, narciso: todos, jacinto: todos, tulipa: todos, camara: doisSo, cinamomo: 'cachorro ave roedor', mamona: doisSo, nandina: doisSo, 'cebola-e-alho': doisSo, abacateiro: 'ave roedor', filodendro: 'gato',
   });
 });
 
@@ -42,6 +42,8 @@ test('o nome escrito à mão: acento, hífen, plural e apelido no meio; nome com
   assert.deepEqual(ids('espada de santa bárbara'), ['espada-de-sao-jorge']);
   assert.deepEqual(ids("Pau d’água do quarto"), ['dracena']);
   assert.deepEqual(ids('Lírio da paz'), ['lirio-da-paz']);
+  assert.deepEqual(ids('Mamoneira'), []);
+  assert.deepEqual(ids('mamonas'), ['mamona']);
   assert.deepEqual(ids('cebolinhas'), ['cebola-e-alho']);
 });
 

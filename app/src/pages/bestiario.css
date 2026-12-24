@@ -36,3 +36,36 @@
 .bestiario-miniatura .espelho-foto { inline-size: 64px; block-size: 64px; border-radius: 8px; object-fit: cover; }
 .bestiario-miniatura .liceu-nota { font-size: var(--ds-text-micro); }
 .bestiario-gasto { display: grid; gap: 8px; justify-items: start; margin-block-start: 12px; }
+/* O peso ao longo do tempo. */
+.bestiario-grafico { display: grid; gap: 8px; min-width: 0; padding-block-end: 10px; }
+.bestiario-grafico-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.bestiario-grafico-cabeca strong { font-weight: 600; font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
+.bestiario-grafico :is(small, .bestiario-grafico-pe) { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.bestiario-grafico-area { position: relative; margin-inline: 6px; touch-action: pan-y; cursor: crosshair; }
+.bestiario-grafico-area > svg { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 300 / 96; overflow: visible; }
+.bestiario-grafico polyline { fill: none; stroke: var(--liceu); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.bestiario-grafico circle { fill: var(--liceu); stroke: rgb(var(--el-canvas)); stroke-width: 1.5; }
+.bestiario-grafico-area > i { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); inline-size: 12px; block-size: 12px; translate: -50% -50%; border-radius: 50%; background: var(--liceu); box-shadow: 0 0 0 2px rgb(var(--el-canvas)); pointer-events: none; }
+.bestiario-grafico-area > i[data-foco]::before { content: ''; position: absolute; inset-inline-start: 50%; inset-block: -100px; inline-size: 1px; background: color-mix(in srgb, var(--liceu) 45%, transparent); }
+.bestiario-grafico-area:has(> i[data-foco]) { overflow-y: clip; }
+.bestiario-grafico-pe { display: flex; justify-content: space-between; gap: 12px; }
+.bestiario-grafico-pe span { display: grid; }
+.bestiario-grafico-pe span:last-child { text-align: end; }
+.bestiario-grafico-pe b { font-weight: 500; color: rgb(var(--el-text)); }
+/* A folha para quem cuida e o resumo da consulta: como vai ficar e, na impressora, só ela, em preto no branco. */
+.bestiario-papel { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid rgb(var(--el-gold) / .3); background: var(--ds-surface-raised); overflow-wrap: anywhere; }
+.bestiario-papel :is(h3, h4, p, ul) { margin: 0; }
+.bestiario-papel h3 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.bestiario-papel h4 { font-weight: 700; font-size: var(--ds-text-small); }
+.bestiario-papel header p { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.bestiario-papel ul { padding-inline-start: 18px; list-style: disc; font-size: var(--ds-text-small); line-height: 1.5; }
+.bestiario-impresso { display: none; }
+@media print {
+  body:has(> .bestiario-impresso) > :not(.bestiario-impresso) { display: none !important; }
+  html:has(.bestiario-impresso), body:has(> .bestiario-impresso) { background: #fff !important; overflow: visible !important; block-size: auto !important; }
+  .bestiario-impresso { display: block; padding: 0; font: 12pt/1.5 Georgia, serif; color: #000; background: #fff; }
+  .bestiario-impresso h3 { margin: 0; font-size: 18pt; }
+  .bestiario-impresso h4 { margin: 14pt 0 4pt; font-size: 13pt; break-after: avoid; }
+  .bestiario-impresso ul { margin: 0; padding-inline-start: 16pt; list-style: disc; }
+  .bestiario-impresso li { break-inside: avoid; }
+}
