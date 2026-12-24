@@ -56,7 +56,7 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInic
   /** The example of the creation guide that filled this invocation, and how many were chosen (each one reopens the sheet on the review). */
   const [preenchimento, setPreenchimento] = useState<PreenchimentoDoExemplo | null>(() => preenchimentoDoExemplo(exemploInicial));
   const [vezDoExemplo, setVezDoExemplo] = useState(0);
-  const [entityType, setEntityType] = useState<InvocationKind>(preenchimento?.tipo ?? tipoInicial);
+  const [entityType, setEntityType] = useState<InvocationKind>(preenchimento?.tipo ?? tipoInicial);
   const intencao = useIntencao(entityType === 'HABIT' ? 'ciclo' : 'encargo');
 
   // Common fields
