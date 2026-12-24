@@ -2310,7 +2310,7 @@ export const Ciclos: React.FC = () => {
                 type LinhaHorario = { card: (typeof orderedVisibleCards)[number] } | { dose: LinhaDeDose };
                 const linhas: LinhaHorario[] = orderedVisibleCards.flatMap((card): LinhaHorario[] => {
                   if (card.type === 'habit' && card.habit.sourceModule === 'modulo_botica') {
-                    const doses = linhasDeDose(card.habit, useAppStore.getState().user.botica);
+                    const doses = linhasDeDose(card.habit, useAppStore.getState().user.botica, selectedDate);
                     if (doses.length) return doses.map(dose => ({ dose }));
                   }
                   return [{ card }];
