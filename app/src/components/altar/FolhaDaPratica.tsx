@@ -32,14 +32,14 @@ export function FolhaDaPratica({ pratica, aoFechar }: { pratica: Pratica; aoFech
         {pratica.id === 'sombra' && <><ApoioDoCvv /><Link className="ds-elo" to="/altar?aba=diario" onClick={aoFechar}>Seguir os quatro passos, em Sombras</Link></>}
         {(pratica.id === 'respiracao' || pratica.id === 'meditacao') && <Link className="ds-elo" to="/chakras">Praticar com guia, nos Chakras</Link>}
         <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
-        {repetida && <p className="liceu-nota" role="status">Já anotada neste dia. Anotar de novo soma o tempo, mas não paga outra vez.</p>}
-        <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />
+        {repetida && <p className="liceu-nota" role="status">{pratica.semTempo ? 'Já anotada neste dia. Anotar de novo não paga outra vez.' : 'Já anotada neste dia. Anotar de novo soma o tempo, mas não paga outra vez.'}</p>}
+        {!pratica.semTempo && <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />}
         <label className="ds-campo"><span>Intenção (opcional)</span><input value={intencao} maxLength={LIMITES.nome} onChange={e => setIntencao(e.target.value)} /></label>
         <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} maxLength={LIMITES.nota} value={nota} onChange={e => setNota(e.target.value)} /></label>
         <EscolhaDoSentir valor={sentir} aoMudar={setSentir} />
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario"><Check size={16} aria-hidden="true" />{!ehHoje ? 'Anotar neste dia' : pratica.quem === 'sozinho' ? 'Fiz hoje' : 'Anotar hoje'}</button></div>
-        <RepetirNosCiclos chave={chaveDaPratica(pratica.id)} nomeSugerido={pratica.nome} />
+        <RepetirNosCiclos chave={chaveDaPratica(pratica.id)} nomeSugerido={pratica.nome} semTempo={pratica.semTempo} />
       </form>
     </SheetContent>
   </Sheet>;
