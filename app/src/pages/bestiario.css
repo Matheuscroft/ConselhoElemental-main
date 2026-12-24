@@ -63,9 +63,9 @@
 @media print {
   body:has(> .bestiario-impresso) > :not(.bestiario-impresso) { display: none !important; }
   html:has(.bestiario-impresso), body:has(> .bestiario-impresso) { background: #fff !important; overflow: visible !important; block-size: auto !important; }
-  .bestiario-impresso { display: block; padding: 0; font: 12pt/1.5 Georgia, serif; color: #000; background: #fff; }
-  .bestiario-impresso h3 { margin: 0; font-size: 18pt; }
-  .bestiario-impresso h4 { margin: 14pt 0 4pt; font-size: 13pt; break-after: avoid; }
+  .bestiario-impresso { display: block; padding: 0; font-family: Georgia, serif; font-size: var(--ds-text-body); line-height: 1.5; color: #000; background: #fff; }
+  .bestiario-impresso h3 { margin: 0; font-size: var(--ds-text-title); }
+  .bestiario-impresso h4 { margin: 14pt 0 4pt; font-size: var(--ds-text-body); break-after: avoid; }
   .bestiario-impresso ul { margin: 0; padding-inline-start: 16pt; list-style: disc; }
   .bestiario-impresso li { break-inside: avoid; }
 }
