@@ -140,7 +140,7 @@ export function classificarMovimento(ex: ExercicioClassificavel): Classificacao 
     return { padrao: 'mobilidade', motivo: 'fallback' };
   }
   switch (categoria) {
-    case 'running': return { padrao: 'corrida', motivo: 'categoria' };
+    case 'running': return familia === 'caminhada' ? { padrao: 'caminhada', motivo: 'palavra' } : { padrao: 'corrida', motivo: 'categoria' };
     case 'cycling': return { padrao: 'pedalada', motivo: 'categoria' };
     case 'swimming': {
       const padrao = /peito/.test(nome) ? 'nado-peito' : /costas/.test(nome) ? 'nado-costas' : /borboleta/.test(nome) ? 'nado-borboleta' : 'nado-crawl';
