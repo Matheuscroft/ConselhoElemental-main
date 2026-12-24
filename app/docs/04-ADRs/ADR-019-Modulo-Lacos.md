@@ -115,8 +115,23 @@ Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laç
 
 - **Ações prontas:** com gente, no bairro, com o que você sabe e doar, mais "Outra ação". A pessoa combina um dia ou diz "Já fiz hoje".
 - **Sem registro próprio:** cada ação é um encargo comum em Água › Comunidade & Impacto Social › Voluntariado. A página só lê esses encargos: os combinados e os feitos.
-- **Divisão (decidida por Matheus em 24/12/2026):** 70% Comunidade e 30% na área do que se fez, dividindo o total, sem somar. Plantar e limpar um lugar público, Natureza; ensinar, Comunicação; oferecer o trabalho, Profissão; organizar, Liderança. As outras ações ficam inteiras em Comunidade. A pessoa pode trocar a área ao combinar. Vale só para encargos de Voluntariado com segunda área; os outros encargos continuam pagando só na principal.
-- **Valor (em aberto):** Matheus acha que voluntariado pode valer mais de 10, porque dá mais trabalho. **Proposta:** a régua do Ofício e da aula, 10 pontos por hora × esforço, com o esforço começando em Moderado. Uma hora vale 15 e duas valem 30; em Forte, 20 por hora. Sem hora informada, conta uma hora. Até ele aprovar, a página fica fora da `main` e o código paga como o encargo comum.
+- **Divisão (decidida por Matheus em 24/12/2026):** 70% Comunidade e 30% na área do que se fez, dividindo o total, sem somar. Vale só para encargos de Voluntariado com segunda área; os outros encargos continuam pagando só na principal.
+- **Ações já configuradas (pedido dele):** cada ação pronta vem com área, tempo e esforço, e a pessoa pode mudar. Na ação própria, ela escolhe a área entre todas do catálogo.
+
+| Ação | Os 30% vão para | Tempo | Esforço |
+|---|---|---|---|
+| Distribuir comida | Nutrição (Terra) | 2 h | Moderado |
+| Visitar quem está só, Ouvir quem precisa, Ensinar algo de graça | Comunicação (Ar) | 1 h | Moderado |
+| Ajudar um vizinho | Casa & Ambiente (Terra) | 1 h | Moderado |
+| Plantar na praça | Natureza (Terra) | 2 h | Moderado |
+| Limpar um lugar público | Natureza (Terra) | 2 h | Forte |
+| Cuidar de animais de rua | Natureza (Terra) | 1 h | Moderado |
+| Participar de um mutirão | Projetos Pessoais (Fogo) | 4 h | Forte |
+| Oferecer seu trabalho | Profissão (Fogo) | 2 h | Moderado |
+| Organizar uma ação | Liderança (Fogo) | 3 h | Moderado |
+| Doar sangue | Saúde Física (Terra) | 1 h | Moderado |
+
+- **Valor (falta Matheus confirmar a conta):** ele pediu pelo menos 20 pontos com o esforço e perguntou de 10 vezes o tempo. A conta junta os dois: **10 por hora, no mínimo 20, vezes o esforço**. Em Moderado, até duas horas valem 30, três valem 45 e quatro valem 60. O tempo cronometrado vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum. Até ele confirmar, a página fica fora da `main`.
 - **Entregar coisas** não é uma ação daqui: quem paga é a entrega de "Para doar", para não pagar duas vezes.
 - **Dinheiro** não aparece entre as ações: doação nunca vale pelo valor. Objetos ficam em "Para doar", nas [Listas](ADR-028-Modulo-Listas.md).
 - **Sem SQL.**

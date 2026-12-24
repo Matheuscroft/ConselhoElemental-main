@@ -1,7 +1,7 @@
 ---
 title: "ADR-033: Módulo Documentos"
 date: "2026-12-24"
-status: "Proposta — pedido por Matheus em 24/12/2026; nada construído. Nome, proteção e SQL esperam a aprovação dele"
+status: "Proposta — pedido por Matheus em 24/12/2026; nada construído. Nome provisório, sem senha extra e com documentos de outras pessoas, decididos por ele no mesmo dia; falta o SQL"
 ---
 
 # ADR-033: Módulo Documentos
@@ -25,7 +25,7 @@ Só o nome é obrigatório.
 - **Tipo:** RG, CPF, CNH, passaporte, visto, título de eleitor, certidão, carteira de trabalho, diploma, contrato, seguro ou outro.
 - **Número**, órgão que emitiu, dia da emissão e validade, com quantos dias antes avisar.
 - **Arquivos:** fotos (frente e verso) ou PDF.
-- **De quem é:** da própria pessoa ou de alguém da casa, como um filho.
+- **De quem é:** da própria pessoa ou de outra (Matheus, 24/12/2026), como um filho ou os pais. O nome pode vir do Laços; a lista filtra por pessoa.
 - **Observação:** onde está o original, por exemplo.
 
 ### As telas
@@ -52,9 +52,7 @@ São os dados mais sensíveis do app: servem para fraude.
 5. **Apagar** o documento apaga os arquivos; excluir a conta apaga tudo antes.
 6. **Limite honesto, dito na tela:** isso protege de outras contas, mas quem administra o servidor consegue, tecnicamente, ler os dados.
 
-**Opção mais forte, para decidir:** uma senha só dos documentos, que embaralha número e arquivos no aparelho antes de enviar. Nem o servidor lê. O custo: quem esquece a senha perde os arquivos, e ninguém recupera.
-
-**Recomendação:** começar pelos itens 1 a 6 e deixar a senha para uma fase própria.
+**Senha só dos documentos: fica para depois** (Matheus, 24/12/2026). Seria uma senha que embaralha número e arquivos no aparelho antes de enviar. Nem o servidor lê. O custo: quem esquece a senha perde os arquivos, e ninguém recupera.
 
 ### Pontos
 
@@ -64,11 +62,9 @@ Nenhum. Guardar documento é registro. Se renovar der trabalho, a pessoa cria um
 
 1. **Documentos:** cadastro, arquivos, número escondido, avisos e a mudança dos que estão em Listas. Pede SQL.
 2. **Ligações:** fatura e comprovante no Cofre, viagem e links dos outros módulos.
-3. **Senha dos documentos**, se for aprovada.
+3. **Senha dos documentos**, se um dia ele quiser.
 
 ## Decisões em aberto (Matheus)
 
-1. **Nome:** "Documentos" é provisório.
-2. **Proteção:** começar sem a senha extra ou já com ela.
-3. **Documentos de outras pessoas da casa:** entram na fase 1?
-4. **SQL** da fase 1, quando estiver escrito.
+1. **Nome:** "Documentos" por enquanto. Ele perguntou por um nome místico. Sugestões: **Tabulário** (o arquivo oficial da Roma antiga), **Pergaminhos** ou **Relicário**.
+2. **SQL** da fase 1, quando estiver escrito.
