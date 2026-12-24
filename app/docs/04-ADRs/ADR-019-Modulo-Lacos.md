@@ -109,6 +109,16 @@ Uma festa é um momento com mais três listas:
 - **O que falta:** comprar, levar, reservar. Cada item pode virar encargo.
 - **Gasto:** opcional, ligado a uma saída do Cofre. O valor mora no Cofre.
 
+### Comunidade (construída em 24/12/2026, espera a decisão dos pontos)
+
+Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laços, `/lacos/comunidade`, e não um módulo novo; abre pelo Início do Laços e pela subárea Voluntariado nos Pilares.
+
+- **Ações prontas:** com gente, no bairro, com o que você sabe e doar, mais "Outra ação". A pessoa combina um dia ou diz "Já fiz hoje".
+- **Sem registro próprio:** cada ação é um encargo comum em Água › Comunidade & Impacto Social › Voluntariado. A página só lê esses encargos: os combinados e os feitos.
+- **Pontos (proposta):** os do encargo comum, 100% em Comunidade, sem regra nova. **Em aberto:** a divisão 70% Comunidade e 30% na área do que se fez.
+- **Dinheiro** não aparece entre as ações: doação nunca vale pelo valor. Objetos ficam em "Para doar", nas [Listas](ADR-028-Modulo-Listas.md).
+- **Sem SQL.**
+
 ### Onde aparece
 
 - **Página `/lacos`**, com três abas:
