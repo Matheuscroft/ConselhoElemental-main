@@ -108,6 +108,6 @@ Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está
 
 ## Decisões em aberto
 
-1. **Matheus:** os limites da luz (10 e 19 dias em 28). **Decidido em 24/12/2026:** as regras da aura e os números de "largar"; e os ciclos comuns, que não vêm de um módulo, também contam, cada um no corpo do seu elemento.
+1. **Matheus: decidido em 24/12/2026.** Os limites da luz (10 e 19 dias em 28), as regras da aura e os números de "largar"; e os ciclos comuns, que não vêm de um módulo, também contam, cada um no corpo do seu elemento.
 2. **Fábio:** o desenho.
 3. **Quem revisa** os textos dos três sistemas de fora.

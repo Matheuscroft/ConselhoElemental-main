@@ -2,6 +2,8 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `fc4b288` · Altar (ADR-031), Compêndio: uma ficha para cada uma das 217 tradições, com história, crenças, práticas e fontes, mais temas, pedras e ervas. O nome da tradição abre a ficha. Publicado sem revisão prévia, por decisão de Matheus: as fichas de tradição viva dizem na tela que falta o olhar de quem as pratica. Sem pontos e sem SQL.
+- 24/12/2026 · `92336bf` · Altar (ADR-031), passo do ritual ligado a um ciclo: no fim do ritual, os ciclos da pessoa que fazem parte dele aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `1b5e796` · Ciclo menstrual (ADR-037), dentro da Enfermaria e desligado até a pessoa ligar: dias, fluxo, como se sentiu, nota, o mês, os ciclos anteriores e a previsão em faixa de dias, pelos ciclos dela. Ligado, ganha o cartão "Meu ciclo" no Santuário; desligar esconde e guarda. Sem pontos, sem avisos e sem SQL.
 - 24/12/2026 · `811257c` · Meu diário (ADR-036), módulo novo em Água: páginas de escrita livre que se guardam sozinhas, com busca, perguntas para quem está sem ideia e "Neste dia". Os Reunidos mostram por data o que já foi escrito em livros, cursos e outros módulos; o que é íntimo só aparece se a pessoa ligar. Sem pontos e sem SQL.
 - 24/12/2026 · `7a21832` · Altar (ADR-031), práticas de Sol: "Saudar o Sol" e "Banho de sol", com 70% Água e 30% Fogo, uma vez por dia cada, sem contar minutos e com aviso de vista e pele, por decisão de Matheus. Sem SQL.

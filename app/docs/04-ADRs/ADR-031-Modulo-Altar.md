@@ -75,7 +75,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
-- **Um passo pode ser um ciclo** que já existe (previsto para a fase 2, **ainda não feito**). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
+- **Um passo pode ser um ciclo** que já existe (construído em 24/12/2026). No fim do ritual, os ciclos ligados aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos: não há regra nova de pontos. Só se ligam ciclos criados pela própria pessoa e que se marcam num toque; os dos módulos concluem pelos registros deles. Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
 
 **Modelos da fase 1**, para mostrar que cabe de tudo. Os textos são rascunho até a revisão. A última coluna diz de onde vêm os pontos:
 
@@ -195,6 +195,7 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 - Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
 - **Temas transversais:** elementais (gnomos, ondinas, silfos, salamandras, e o duende como folclore), energia vital, planetas, egrégora, obsessão, medicinas, as três cabalas, as sete leis do Caibalion e o Corpus Hermeticum.
 - Tradição nova é ficha nova, sem mudar o módulo.
+- **Como foi construído (24/12/2026; publicado sem revisão prévia, por decisão de Matheus):** `/altar?compendio`, com entrada pela aba Caminhos. As fichas saem do [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md) por `scripts/gerar-compendio.mjs`, e um teste acusa se ficarem para trás. Sem fonte adequada, ou de nível R, a ficha diz que está em revisão. Os temas têm abertura escrita à mão e oito desenhos próprios para contemplar. Código em `src/lib/altar/compendio.ts`; testes em `tests/altar/compendio.test.mjs`.
 
 **A obra alquímica.** A **Grande Obra do app fica como está**. Na alquimia, "Grande Obra" é a tradução de *magnum opus*, então o nome precisa ser outro:
 
@@ -396,8 +397,8 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 
 | Regra | Proposta |
 |---|---|
-| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (falta confirmar) |
-| **Uma vez só** | Construído assim (falta confirmar): a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
+| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (confirmado em 24/12/2026) |
+| **Uma vez só** | Confirmado em 24/12/2026: a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
 | **Limite por dia** | Nenhum (decidido). Toda prática diferente paga |
 | **Elemento comum** | 100% Água, na subárea da prática (Oração, Meditação, Ritual ou Magia) |
 | **Prática elementar** | 70% Água e 30% no outro elemento (decidido) |
@@ -471,7 +472,7 @@ De 23 a 24/12/2026, "com o elemento" pagava pela última coluna. O treino já fe
 - Sem dose, preparo ou indicação de medicinas; sem sugestão de duração de jejum; nada para ingerir.
 - Aviso curto sobre fogo, fumaça e alergia nos modelos que os usam.
 - O app nunca diz que há obsessor, maldição ou espírito. Relato que assusta recebe uma sugestão de procurar ajuda.
-- Textos de tradição viva passam por alguém que a pratique antes de publicar.
+- Textos de tradição viva pedem o olhar de alguém que a pratique. Matheus decidiu publicar o Compêndio antes disso (24/12/2026); até lá, essas fichas dizem na tela que estão em revisão.
 
 ## Dados
 
@@ -503,7 +504,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | Fase | Entrega | Depende de |
 |---|---|---|
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
-| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
+| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. As repetições contadas saíram na fase 4, e o passo ligado a um ciclo, em 24/12/2026 | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
@@ -542,6 +543,10 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
    - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
    - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
+   - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos.
+   - **Fichas longas (pedido de Matheus, 24/12/2026):** cada uma das 217 tradições tem "História" e "No que acredita", além das práticas. Os textos ficam em `src/lib/altar/fichas/<grupo>.ts`, com as nossas palavras, a partir das fontes da ficha. O teste acusa tradição sem ficha longa. Ficam em rascunho até a revisão dele.
+   - **O Sol (ideia de Matheus, 24/12/2026):** tema no Compêndio e práticas "Saudar o Sol" e "Banho de sol" (70/30, Água e Fogo), com aviso de nunca olhar direto para o Sol. **Aprovado por Matheus em 24/12/2026:** as duas não pedem minutos (`semTempo`) e ficam na base, para mais tempo de Sol não valer mais pontos. Como cuidado do corpo, é a "Luz da manhã", na Enfermaria ([ADR-020](ADR-020-Modulo-Enfermaria.md)).
+   - **Textos em rascunho:** Sombras (menos os gestos), fases da Magnum Opus, tendências, títulos, artes e todo o Compêndio.
 
 ## Fora do escopo
 
