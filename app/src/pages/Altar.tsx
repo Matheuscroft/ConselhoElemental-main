@@ -25,7 +25,7 @@ import './altar.css';
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
-/** O módulo Altar (ADR-031), fases 1 a 4: práticas do dia, rituais, objetos consagrados, diário, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
+/** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
   const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = MODELOS.find(item => item.id === params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
@@ -47,7 +47,7 @@ export function Altar() {
         {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
             : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
-            : aba === 'diario' ? <Diario hoje={hoje} /> : <Caminhos />}
+            : aba === 'diario' ? <><Diario hoje={hoje} aoFazer={fazer} /><p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/corpos">Ver os seus corpos</Link></p></> : <Caminhos />}
       </div>
     </div>
     {rascunho && <FolhaDoRitual rascunho={rascunho} aoFechar={() => setRascunho(null)} />}

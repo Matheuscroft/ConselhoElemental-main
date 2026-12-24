@@ -11,11 +11,6 @@ import {
   rememberAwakeningSeen,
   setOpeningName,
 } from '@/lib/sanctuary/first-run';
-import {
-  getSanctuaryCityPreference,
-  setSanctuaryCityPreference,
-  type SanctuaryCityId,
-} from '@/lib/temporal/sanctuary-city';
 import { setBirthDatePreference } from '@/lib/sanctuary/zodiac';
 import './primeiro-acesso.css';
 
@@ -45,9 +40,8 @@ export function PrimeiroAcesso() {
   }, []);
 
   const responder = useCallback(
-    ({ nome, cidade, nascimento }: { nome: string; cidade: SanctuaryCityId; nascimento: string }) => {
+    ({ nome, nascimento }: { nome: string; nascimento: string }) => {
       setOpeningName(nome);
-      setSanctuaryCityPreference(cidade);
       setBirthDatePreference(nascimento || null);
       setStep('foco');
     },
@@ -84,7 +78,6 @@ export function PrimeiroAcesso() {
   if (step === 'pesquisa') {
     return (
       <PesquisaInicial
-        cidadeInicial={getSanctuaryCityPreference()}
         despertou={despertou}
         onConcluir={responder}
         onPular={() => setStep('entrada')}

@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, type LucideIcon,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, Layers, type LucideIcon, IdCard, Milestone,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -33,6 +33,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'oraculo', label: 'Oráculo', path: '/oraculo', group: 'Núcleo', icon: GalleryHorizontalEnd, description: 'Tarô: leituras, diário e cartas', sidebar: true, mobile: 'more' },
   { id: 'chakras', label: 'Chakras', path: '/chakras', group: 'Núcleo', icon: Flower, description: 'Leitura, foco e os sete', sidebar: true, mobile: 'more' },
   { id: 'altar', label: 'Altar', path: '/altar', group: 'Núcleo', icon: Flame, description: 'Rituais, práticas e diário', mobile: 'more' },
+  { id: 'corpos', label: 'Corpos', path: '/corpos', group: 'Núcleo', icon: Layers, description: 'Os corpos em volta do mago', mobile: 'more' },
   { id: 'panorama', label: 'Panorama', path: '/panorama', group: 'Núcleo', icon: BarChart3, description: 'Ritmo e equilíbrio dos elementos', sidebar: true, mobile: 'more' },
   { id: 'laboratorio', label: 'Laboratório', path: '/laboratorio', group: 'Núcleo', icon: FlaskConical, description: 'Testar efeitos sem ganhar pontos' },
   { id: 'mapa', label: 'Mapa de páginas', path: '/mapa', group: 'Núcleo', icon: MapIcon, description: 'Todas as páginas do app', sidebar: true, mobile: 'more' },
@@ -52,6 +53,8 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'jardim', label: 'Jardim', path: '/jardim', group: 'Domínios', icon: Sprout, description: 'Plantas, rega e cuidados', mobile: 'more' },
   { id: 'espelho', label: 'Espelho', path: '/espelho', group: 'Domínios', icon: ScanFace, description: 'Cabelo, barba, pele e rotinas', mobile: 'more' },
   { id: 'listas', label: 'Listas', path: '/listas', group: 'Domínios', icon: ListChecks, description: 'Mercado, desejos e o que lembrar', mobile: 'more' },
+  { id: 'carreira', label: 'Carreira', path: '/carreira', group: 'Domínios', icon: Milestone, description: 'Trajetória, metas, vagas e contatos', mobile: 'more' },
+  { id: 'documentos', label: 'Documentos', path: '/documentos', group: 'Domínios', icon: IdCard, description: 'Números, validade e arquivos', mobile: 'more' },
   { id: 'lacos', label: 'Laços', path: '/lacos', group: 'Domínios', icon: HeartHandshake, description: 'Família, amigos e rolês', mobile: 'more' },
   { id: 'bestiario', label: 'Bestiário', path: '/bestiario', group: 'Domínios', icon: PawPrint, description: 'Seus bichos: rotina e cuidados', mobile: 'more' },
   { id: 'arcadia', label: 'Arcádia', path: '/arcadia', group: 'Domínios', icon: TreePalm, description: 'Lazer, descanso e hobbies', mobile: 'more' },

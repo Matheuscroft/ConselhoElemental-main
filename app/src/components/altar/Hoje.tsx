@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
@@ -14,6 +14,9 @@ import { ComVoceHoje } from './Objetos';
 import { PresencasDeHoje } from './Presencas';
 import { RodaDoAno } from './RodaDoAno';
 import { Servidores } from './Sigilos';
+
+/** À parte: traz a conta do céu. */
+const Momento = lazy(() => import('./Momento'));
 
 /** A aba Hoje: o que já foi feito no dia, os rituais à mão, o catálogo de práticas e um palpite. */
 export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoIr: (aba: 'rituais' | 'diario') => void }) {
@@ -44,6 +47,7 @@ export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: stri
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => aoIr('rituais')}>{rituais.length ? 'Ver todos e os modelos' : 'Ver os modelos'}</button></div>
     </section>
 
+    <Suspense fallback={null}><Momento hoje={hoje} /></Suspense>
     <RodaDoAno hoje={hoje} />
 
     <section className="ds-moldura" aria-labelledby="altar-praticas">

@@ -6,6 +6,7 @@ import type { RegistroMare } from '@/lib/mare/registros';
 import type { Mapa } from '@/lib/astrologia/mapa';
 import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
+import type { Consulta } from '@/lib/oraculo/outras-artes';
 
 /**
  * De onde a tela lê e onde ela grava as leituras. A tela grava a cada gesto (ADR-014) e não sabe onde: quando a
@@ -41,6 +42,10 @@ export interface Acervo {
   baralhos: readonly MeuBaralho[];
   salvarBaralho: (baralho: MeuBaralho) => void;
   apagarBaralho: (id: string) => void;
+  /** Outras artes: runas, I Ching, números e as que a pessoa só registra. */
+  consultas: readonly Consulta[];
+  guardarConsulta: (consulta: Consulta) => void;
+  apagarConsulta: (id: string) => void;
 }
 
 /** O que a nova leitura precisa das tiragens próprias: a lista e as ações do editor. */

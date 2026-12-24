@@ -4,26 +4,18 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
 } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { FundoGrimorio } from '@/components/entry/FundoGrimorio';
-import { SigiloDaCidade } from '@/components/entry/pesquisa-sigilos';
+import { EscolhaDoLugar } from '@/components/temporal/EscolhaDoLugar';
 import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
 import { MAX_NAME_LENGTH, normaliseName } from '@/lib/sanctuary/first-run';
 import { DURATION } from '@/lib/motion/motion';
-import { SANCTUARY_CITIES, type SanctuaryCityId } from '@/lib/temporal/sanctuary-city';
 import { parseBirthDate, zodiacProfileAt } from '@/lib/sanctuary/zodiac';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 
 const ELEMENTO_NOME: Record<string, string> = {
   fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água',
-};
-
-/** What each city adds to the card, in a word: the sky it looks up at. */
-const CEU_DA_CIDADE: Record<SanctuaryCityId, string> = {
-  recife: 'Mar e pontes',
-  olinda: 'Colinas e torres',
 };
 
 /** The gold the aura burns until a birth date gives it a sign. */
@@ -41,35 +33,31 @@ const pedeMenosMovimento = (): boolean =>
 
 /**
  * The questions the opening asks, one at a time. The name is how the app
- * addresses the person; the city decides the sky the sanctuary is lit by; the
+ * addresses the person; the place decides the sky the sanctuary is lit by; the
  * birth date decides the colour of the aura, which lights up beside the
  * question the moment the date is complete. Every one can be skipped, and
  * none is required to use the app.
  */
 export interface PesquisaInicialProps {
-  readonly cidadeInicial: SanctuaryCityId;
   /** True when the person actually woke the four, rather than skipping. */
   readonly despertou?: boolean;
-  readonly onConcluir: (resposta: { nome: string; cidade: SanctuaryCityId; nascimento: string }) => void;
+  readonly onConcluir: (resposta: { nome: string; nascimento: string }) => void;
   readonly onPular: () => void;
 }
 
 export function PesquisaInicial({
-  cidadeInicial,
   despertou = false,
   onConcluir,
   onPular,
 }: PesquisaInicialProps) {
   const [passo, setPasso] = useState(0);
   const [nome, setNome] = useState('');
-  const [cidade, setCidade] = useState<SanctuaryCityId>(cidadeInicial);
   const [nascimento, setNascimento] = useState('');
   const [selando, setSelando] = useState(false);
   /** Counts keystrokes in the name, so each one can send a ripple through the orb. */
   const [toques, setToques] = useState(0);
 
   const raizRef = useRef<HTMLElement>(null);
-  const cidadesRef = useRef<Array<HTMLButtonElement | null>>([]);
   const primeiroPasso = useRef(true);
   const adiamento = useRef<number | null>(null);
 
@@ -103,7 +91,7 @@ export function PesquisaInicial({
 
   const concluir = () => {
     if (selando) return;
-    const resposta = { nome: saudacao, cidade, nascimento };
+    const resposta = { nome: saudacao, nascimento };
     if (pedeMenosMovimento()) {
       onConcluir(resposta);
       return;
@@ -119,25 +107,6 @@ export function PesquisaInicial({
     else concluir();
   };
 
-  const escolherCidade = (indice: number, foco: boolean) => {
-    const opcao = SANCTUARY_CITIES[(indice + SANCTUARY_CITIES.length) % SANCTUARY_CITIES.length];
-    setCidade(opcao.id);
-    if (foco) {
-      const posicao = SANCTUARY_CITIES.indexOf(opcao);
-      cidadesRef.current[posicao]?.focus();
-    }
-  };
-
-  const aoTeclarCidade = (evento: KeyboardEvent<HTMLButtonElement>, indice: number) => {
-    const passoDaSeta: Record<string, number> = {
-      ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1,
-    };
-    const salto = passoDaSeta[evento.key];
-    if (!salto) return;
-    evento.preventDefault();
-    escolherCidade(indice + salto, true);
-  };
-
   const estado = (indice: number) => (indice === passo ? 'atual' : indice < passo ? 'antes' : 'depois');
 
   const estilo = { '--pesq-cor': signo?.colour ?? OURO } as CSSProperties;
@@ -149,7 +118,6 @@ export function PesquisaInicial({
       aria-label="Perguntas rápidas"
       data-passo={passo}
       data-signo={signo ? 'sim' : 'nao'}
-      data-cidade={cidade}
       data-nome={saudacao ? '' : undefined}
       data-selando={selando ? '' : undefined}
       style={estilo}
@@ -238,29 +206,10 @@ export function PesquisaInicial({
                 inert={passo !== 1}
               >
                 <h1 className="pesquisa-pergunta" id={cidadeId}>De onde você olha o céu?</h1>
-                <div className="pesquisa-cidades" role="radiogroup" aria-labelledby={cidadeId}>
-                  {SANCTUARY_CITIES.map((opcao, indice) => (
-                    <button
-                      key={opcao.id}
-                      ref={(no) => { cidadesRef.current[indice] = no; }}
-                      data-foco={cidade === opcao.id ? '' : undefined}
-                      type="button"
-                      role="radio"
-                      aria-checked={cidade === opcao.id}
-                      tabIndex={cidade === opcao.id ? 0 : -1}
-                      className="pesquisa-cidade"
-                      onClick={() => setCidade(opcao.id)}
-                      onKeyDown={(evento) => aoTeclarCidade(evento, indice)}
-                    >
-                      <SigiloDaCidade cidade={opcao.id} />
-                      <strong>{opcao.name}</strong>
-                      <small>{CEU_DA_CIDADE[opcao.id]}</small>
-                    </button>
-                  ))}
-                </div>
                 <p className="pesquisa-ajuda">
-                  O sol, a lua e a estação do santuário são calculados para essa cidade.
+                  O sol, a lua, a estação e as horas do santuário seguem o céu de onde você está.
                 </p>
+                <EscolhaDoLugar />
               </div>
 
               <div

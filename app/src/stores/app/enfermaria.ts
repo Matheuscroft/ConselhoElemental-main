@@ -21,6 +21,7 @@ import {
 } from '@/lib/enfermaria/tipos';
 import { arquivosDoSorriso } from '@/lib/enfermaria/sorriso';
 import type { Local } from '@/lib/enfermaria/corpo';
+import { CICLO_DA_LUZ, NOME_DA_LUZ, PONTOS_DA_LUZ, REF_DA_LUZ, cicloDaLuz } from '@/lib/enfermaria/luz-da-manha';
 import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
 import { conferirVacina, vacinasDe, type EntradaDeVacina } from '@/lib/enfermaria/vacinas';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
@@ -113,6 +114,26 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
   return {
     saudeItens: [] as ItemDaEnfermaria[],
     saudeRegistros: [] as RegistroDaEnfermaria[],
+
+    /** Luz da manhã: um ciclo de todo dia. Ligar de novo reabre o mesmo. */
+    ligarLuzDaManha: () => {
+      const atual = cicloDaLuz(get().habits);
+      if (atual) {
+        const recurrenceConfig = { ...atual.recurrenceConfig };
+        delete recurrenceConfig.until;
+        get().updateHabit(atual.id, { recurrenceConfig });
+        return;
+      }
+      const criado = get().addHabit({
+        title: NOME_DA_LUZ, description: '', areaId: 'area-saude-fisica', elementId: 'terra', recurrenceType: 'DAILY', sourceModule: MODULO_DA_ENFERMARIA, sourceRefId: REF_DA_LUZ,
+        effortLevel: 1, baseValue: PONTOS_DA_LUZ, plannedPoints: PONTOS_DA_LUZ, plannedTimeMinutes: 0, startDate: meioDia(hoje()),
+      });
+      set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id: CICLO_DA_LUZ } : outro) }));
+    },
+    desligarLuzDaManha: () => {
+      const atual = cicloDaLuz(get().habits);
+      if (atual) encerrarCiclo(atual as unknown as CicloLido);
+    },
 
     /**
      * O que não veio fica como estava: cada formulário manda só os campos dele, e o tratamento (remédios e ciclos) de um problema

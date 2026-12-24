@@ -10,7 +10,7 @@ import { AllRoutesSheet } from './AllRoutesSheet';
 import './elemental-topbar.css';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useWeekStartsOnPreference } from '@/lib/temporal';
-import { SANCTUARY_CITIES, useSanctuaryCityPreference } from '@/lib/temporal/sanctuary-city';
+import { EscolhaDoLugar } from '@/components/temporal/EscolhaDoLugar';
 import { useSigno } from '@/components/sanctuary/useSigno';
 
 const ELEMENTO_DA_AURA: Record<string, string> = {
@@ -61,7 +61,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const [googleEmail, setGoogleEmail] = React.useState<string | null>(null);
   const [googleStatusMessage, setGoogleStatusMessage] = React.useState<string>('');
   const { weekStartsOn, setWeekStartsOn } = useWeekStartsOnPreference();
-  const { cityId: sanctuaryCityId, setCity: setSanctuaryCity } = useSanctuaryCityPreference();
   // Only the first open asks for this, and whoever already had progress never
   // saw that survey: without it here their aura would stay gold for good.
   const { profile: signo, birthDate: nascimento, setBirthDate: setNascimento } = useSigno();
@@ -102,9 +101,12 @@ export const TopBar: React.FC<TopBarProps> = ({
       '/morada': 'Morada',
       '/espelho': 'Espelho',
       '/listas': 'Listas',
+      '/documentos': 'Documentos',
+      '/carreira': 'Carreira',
       '/jardim': 'Jardim',
       '/bestiario': 'Bestiário',
       '/altar': 'Altar',
+      '/corpos': 'Corpos',
       '/lacos/ano': 'Laços',
       '/panorama': 'Panorama',
       '/lua': 'Lua',
@@ -217,21 +219,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
 
           <div className="space-y-3 rounded-lg border border-white/15 p-3">
-            <p className="text-sm font-medium text-white">Cidade do santuário</p>
-            <p className="text-xs text-white/70">O sol, a lua e a estação da cena são calculados para ela.</p>
-            <div className="inline-flex rounded-lg border border-white/20 bg-white/5 p-1 text-xs">
-              {SANCTUARY_CITIES.map((opcao) => (
-                <button
-                  key={opcao.id}
-                  type="button"
-                  onClick={() => setSanctuaryCity(opcao.id)}
-                  aria-pressed={sanctuaryCityId === opcao.id}
-                  className={`rounded-md px-2 py-1 ${sanctuaryCityId === opcao.id ? 'bg-mystic-gold/20 text-mystic-gold' : 'text-white/70'}`}
-                >
-                  {opcao.name}
-                </button>
-              ))}
-            </div>
+            <p className="text-sm font-medium text-white">De onde você olha o céu</p>
+            <p className="text-xs text-white/70">O sol, a lua, as estações e as horas do app seguem este lugar.</p>
+            <EscolhaDoLugar />
             <a href="/despertar" className="inline-flex min-h-[44px] items-center text-xs text-white/70 underline underline-offset-4">
               Rever a introdução
             </a>

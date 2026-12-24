@@ -16,7 +16,7 @@ export const TIPOS_DE_PARADA: ReadonlyArray<{ id: TipoDeParada; nome: string; ex
 ];
 export const tipoDeParada = (id: TipoDeParada) => TIPOS_DE_PARADA.find(tipo => tipo.id === id) ?? TIPOS_DE_PARADA[TIPOS_DE_PARADA.length - 1];
 
-export interface EntradaDoPlano { ida?: string; volta?: string; previsto?: number; nota?: string }
+export interface EntradaDoPlano { ida?: string; volta?: string; previsto?: number; nota?: string; exterior?: boolean }
 export interface EntradaDeParada { nome: string; tipo: TipoDeParada; dia?: string; hora?: string; onde?: string; link?: string; valor?: number; nota?: string }
 
 const VALOR_MAX = 99_999_999;
@@ -28,7 +28,7 @@ const valorCerto = (valor: number | undefined) => { if (valor !== undefined && !
 export function conferirPlano(entrada: EntradaDoPlano) {
   const ida = diaCerto(entrada.ida), volta = diaCerto(entrada.volta);
   if (ida && volta && volta < ida) throw new Error('A volta não pode ser antes da ida.');
-  return semVazios({ ida, volta, previsto: valorCerto(entrada.previsto), nota: escrito(entrada.nota, 1000) });
+  return semVazios({ ida, volta, previsto: valorCerto(entrada.previsto), nota: escrito(entrada.nota, 1000), exterior: entrada.exterior });
 }
 export function conferirParada(entrada: EntradaDeParada): { nome: string; nota?: string; parada: ParadaDaViagem } {
   const nome = escrito(entrada.nome, 80), link = entrada.link?.trim() ? linkValido(entrada.link) : undefined, dia = diaCerto(entrada.dia);

@@ -20,8 +20,9 @@ function fixture(){
     if(id==='./RestoreComparison')return {RestoreComparison:()=>null};
     if(id==='./AccountPreparation')return {AccountPreparation:()=>null};
     if(id.endsWith('.css'))return {};
+    if(id==='@/lib/documentos/regras')return {copiaSemNumeros:copia=>({...copia,semNumeros:true})};
     if(id.includes('capture-progress'))return {captureProgress(origin){captures.push(origin);return {createdAt:summary.createdAt};}};
-    if(id.includes('progress-backup'))return {MAX_BACKUP_BYTES:1000,createProgressBackup(){const pending=deferred();exports.push(pending);return pending.promise;},async inspectProgressBackup(value){inspections.push(value);if(value==='bad')throw new Error('Arquivo inválido');return {summary};}};
+    if(id.includes('progress-backup'))return {MAX_BACKUP_BYTES:1000,createProgressBackup(copia){assert.equal(copia.semNumeros,true,'os números dos documentos não vão na cópia');const pending=deferred();exports.push(pending);return pending.promise;},async inspectProgressBackup(value){inspections.push(value);if(value==='bad')throw new Error('Arquivo inválido');return {summary};}};
     return require(id);
   },mod,mod.exports,{location:{origin:'http://fixture.test'}},{body:{append(){}},createElement(){return {remove(){},click(){downloads.push(this.download);}};}},{createObjectURL:()=> 'blob:test',revokeObjectURL:url=>revoked.push(url)},fn=>timers.push(fn));
   function render(){si=ri=0;tree=mod.exports.ProgressBackup();mounted=true;}

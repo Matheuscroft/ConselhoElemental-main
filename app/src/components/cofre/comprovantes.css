@@ -1,0 +1,14 @@
+/* Fatura e comprovante (ADR-033, fase 2): só o que cofre.css e documentos.css não trazem. */
+.cofre-papeis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-inline-size: 0; }
+.cofre-papeis > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cofre-papeis > section + section { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); }
+.cofre-papeis h3, .cofre-mes-guardado > h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
+.cofre-mes-guardado > h3::first-letter { text-transform: uppercase; }
+.cofre-mes-guardado > details > summary { min-block-size: 56px; }
+.cofre-mes-guardado > details + details { border-block-start: 1px solid var(--ds-fio); }
+.cofre-mes-guardado > details > summary > span { display: grid; gap: 2px; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.cofre-mes-guardado > details > summary strong { font-size: var(--ds-text-body); font-weight: 500; }
+.cofre-mes-guardado > details > summary small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.cofre-mes-guardado > details > .cofre-papeis { padding-block: 4px 16px; }
+.cofre-linha-acoes:has(> .cofre-anexo) { flex: 1 1 100%; align-items: center; }
+.cofre-linha-acoes > .cofre-anexo { min-block-size: 44px; margin-inline-end: auto; }

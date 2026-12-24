@@ -87,7 +87,7 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 - **Separar não tira do lugar.** A peça fica no armário como "Separada para doar", com o nome de lá. Desistir só tira da lista.
 - **Entreguei:** tudo ou só o marcado, com o dia e, se quiser, para quem ou onde. A peça sai do armário como doada e o bem fica arquivado; o livro continua na estante, com o que foi lido. Desfazer devolve tudo.
 - Uma peça que já saiu por outro caminho ("Doei", "Vendi") some da lista sozinha.
-- **Não paga nada, nem ao separar nem ao entregar.** A proposta de a entrega pagar uma vez, como encargo, espera Matheus.
+- **Separar não paga; entregar paga como encargo** (Matheus, 24/12/2026). A entrega cria e conclui "Entregar doação" em Água › Comunidade & Impacto Social › Voluntariado: um encargo por dia e lugar, não um por coisa. Desfazer a entrega inteira desmarca o encargo; apagar do histórico não tira pontos. Entregas de antes da mudança não pagam. "Doei", direto no guarda-roupa, continua só registro.
 - Sem SQL: são itens comuns de `list_items`, com um `parent_id` fixo (`doacao`). Uma versão antiga do app os guarda sem mostrar.
 - **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
 - **Onde fica:** na aba Outras, em dois grupos, "Com os outros" e "Comigo". Primeiro os com dia combinado; depois os mais antigos.
@@ -140,12 +140,12 @@ Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da
 - É a aba "Para vencer" (`?aba=vencer`), construída em 23/12/2026. As contas de validade são as de cada módulo; do Espelho entra só o pote aberto, em uso e de interruptor ligado.
 - **Tela (Fábio, 23/12/2026):** um varal de etiquetas na praça da feira, do mais urgente ao mais distante, com no máximo oito itens; do que já passou da data entra só o mais recente, a não ser que não haja mais nada. A lista logo abaixo diz tudo em texto, então o varal fica fora do teclado e do leitor de telas. Remédio nunca vai para o varal. O alimento abre já na ficha dele (`/caldeirao?ver=em-casa&item=<id>`; `item=novo` abre a folha de anotar), e lá um "Para vencer" no alto do armário traz de volta ao mesmo lugar da lista.
 - Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
-- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. A exceção são os documentos pessoais, que moram aqui.
+- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. Os documentos avisam pelo módulo deles ([ADR-033](ADR-033-Modulo-Documentos.md)).
 - "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
 
 ### Documentos pessoais (24/12/2026)
 
-Ideia de Matheus de 23/12/2026 (item AJ.11). O lugar foi escolhido pela IA e espera a confirmação dele.
+Ideia de Matheus de 23/12/2026 (item AJ.11). No mesmo dia da publicação ele pediu um módulo próprio: o cadastro, a ficha, o recado e a renovação passaram para Documentos ([ADR-033](ADR-033-Modulo-Documentos.md)). Aqui fica só a lista dos que têm validade, com link para a ficha. O texto abaixo é o da primeira versão.
 
 - **O que guarda:** só o nome, até quando vale e quantos dias antes avisar (de uma semana a seis meses). Não há campo para o número nem foto, de propósito.
 - **Prontos para escolher:** identidade, carteira de motorista, passaporte, visto, contrato de aluguel e certificado digital, cada um com uma antecedência sugerida que a pessoa muda.
@@ -162,6 +162,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 | Desejo comprado, ganho ou descartado | Não paga |
 | Validade anotada, "Usei", "Abri", "Joguei fora" | Não paga |
 | Mala feita, coisa devolvida | Não paga |
+| Doação entregue ("Para doar", 24/12/2026) | Paga como qualquer encargo, em Água › Comunidade & Impacto Social › Voluntariado, uma vez por dia e lugar |
 | Encargo "Fazer compras", com o dia escolhido na lista | Paga como qualquer encargo, em Terra › Logística › Compras |
 | Terminar as compras sem dia escolhido | Não paga: não há encargo |
 

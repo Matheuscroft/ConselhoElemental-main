@@ -17,29 +17,34 @@ import {
 } from '@/lib/altar/pontos';
 import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
 import { elementosDaPratica, praticaPorId, subareaDaPratica } from '@/lib/altar/praticas';
+import { FASES_DA_OPUS, faseValida } from '@/lib/altar/opus';
+import { desenhoDaMarca } from '@/lib/altar/simbolos';
+import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
-  type Sigilo, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
+  type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
 } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { preservadosDe } from '@/lib/domain/preservados';
 import { somarDias } from '@/lib/temporal/ultima-vez';
-import type { ElementId, Habit, HabitCompletion, RecurrenceConfig, RecurrenceType } from '@/types';
+import type { ElementId, Habit, HabitCompletion, RecurrenceConfig, RecurrenceType, Task } from '@/types';
 import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
-export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; caminhoId?: string; modelo?: string }
+export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; caminhoId?: string; modelo?: string; marca?: string }
 export interface EntradaDeConsagrado {
   nome: string; tipo: TipoDeObjeto; paraQue?: string; quem?: string; como?: string; dia?: string; poder?: PoderId; frase?: string; hora?: string; alvoId?: string;
-  ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string;
+  ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string; marca?: string;
 }
 export interface EntradaDeSigilo { nome: string; frase?: string; tracos: readonly (readonly number[])[] }
 export interface EntradaDeServidor { nome: string; funcao: string; ate: string; sigiloId?: string }
 export interface EntradaDePresenca { nome: string; tipo: TipoDePresenca; semana?: number; data?: string; oferece?: string; oracao?: string; nota?: string; ritualIds?: readonly string[] }
+export interface EntradaDeOpus { nome: string; fase: FaseDaOpus; comCitrinitas?: boolean; de?: string; para?: string; notas?: Partial<Record<FaseDaOpus, string>>; rituais?: readonly string[] }
+export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: string; elemento?: ElementId; luz?: boolean; vicio?: boolean; escuta?: string; protege?: string; dom?: string; gesto?: string; nota?: string }
 export interface EntradaDePreparo { nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; plantaIds?: readonly string[]; feito?: string; guardarAte?: string; beber?: boolean; achou?: string }
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
@@ -73,6 +78,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     return { nome, verbo: texto(entrada.verbo, 30), elementos: Object.keys(elementos).length ? elementos : undefined };
   };
   const plantasValidas = (ids: readonly string[] = []) => { const achadas = [...new Set(ids)].filter(id => get().jardimItens.some(item => item.kind === 'planta' && item.id === id)); return achadas.length ? achadas : undefined; };
+  const marcaValida = (marca?: string) => desenhoDaMarca(marca, get().altarItens) ? marca : undefined;
   const validarRitual = (entrada: EntradaDeRitual) => {
     const nome = texto(entrada.nome, LIMITES.nome);
     if (!nome) throw new Error('Dê um nome ao ritual.');
@@ -89,7 +95,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (passos.length > LIMITES.passos) throw new Error(`Um ritual tem até ${LIMITES.passos} passos.`);
     const associacoes = [...new Set((entrada.associacoes ?? []).flatMap(item => texto(item, LIMITES.associacao) ?? []))].slice(0, LIMITES.associacoes);
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
-    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined };
+    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined, marca: marcaValida(entrada.marca) };
   };
   /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
   const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado'> => {
@@ -109,7 +115,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       alvoId: alvos.some(item => item.id === entrada.alvoId) ? entrada.alvoId : undefined,
       ritualId: estado.altarItens.some(item => item.kind === 'ritual' && item.id === entrada.ritualId) ? entrada.ritualId : undefined, renovaEmMeses: entrada.renovaEmMeses,
       pecaId: estado.espelhoItens.some(item => item.kind === 'peca' && item.id === entrada.pecaId) ? entrada.pecaId : undefined,
-      baralhoId: estado.baralhosDoOraculo.some(item => item.id === entrada.baralhoId) ? entrada.baralhoId : undefined, foto: entrada.foto,
+      baralhoId: estado.baralhosDoOraculo.some(item => item.id === entrada.baralhoId) ? entrada.baralhoId : undefined, foto: entrada.foto, marca: marcaValida(entrada.marca),
     };
   };
   const validarSigilo = (entrada: EntradaDeSigilo) => {
@@ -337,16 +343,60 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       gravarItem(novo);
       return novo;
     },
+    /** Reconhecer, escutar, achar o dom: cada passo é um texto, em qualquer ordem. Não paga; quem paga é a sessão, pela prática `sombra`. */
+    guardarSombra: (entrada: EntradaDeSombra, id?: string): Sombra => {
+      const atual = id ? achar<Sombra>(id, 'sombra', 'Sombra não encontrada.') : undefined, nome = texto(entrada.nome, LIMITES.nome), gesto = texto(entrada.gesto, LIMITES.nome);
+      if (!nome) throw new Error('Dê um nome a ela.');
+      if (!PORTAS.some(porta => porta.id === entrada.porta)) throw new Error('Escolha de onde ela veio.');
+      if (entrada.elemento && !ELEMENTOS.includes(entrada.elemento)) throw new Error('Escolha um dos quatro elementos.');
+      const novo = limpo<Sombra>({
+        id: atual?.id ?? crypto.randomUUID(), kind: 'sombra', nome, porta: entrada.porta, pista: texto(entrada.pista, LIMITES.nome), elemento: entrada.elemento, luz: entrada.luz || undefined, vicio: (entrada.vicio && !entrada.luz) || undefined,
+        escuta: texto(entrada.escuta, LIMITES.nota), protege: texto(entrada.protege, LIMITES.nota), dom: texto(entrada.dom, LIMITES.nota), gesto, tarefaId: gesto && gesto === atual?.gesto ? atual.tarefaId : undefined, nota: texto(entrada.nota, LIMITES.nota),
+        integrada: atual?.integrada, guardada: atual?.guardada, cadastro: atual?.cadastro ?? hoje(),
+      });
+      gravarItem(novo);
+      return novo;
+    },
+    /** Só a pessoa decide que integrou, e pode voltar atrás. Não dá bônus. */
+    integrarSombra: (id: string, integrada: boolean) => gravarItem(limpo<Sombra>({ ...achar<Sombra>(id, 'sombra', 'Sombra não encontrada.'), integrada: integrada ? hoje() : undefined })),
+    /** O encargo leva só o gesto, nada da sombra. */
+    gestoViraEncargo: (id: string): Task => {
+      const atual = achar<Sombra>(id, 'sombra', 'Sombra não encontrada.');
+      if (!atual.gesto) throw new Error('Escreva o gesto.');
+      if (atual.tarefaId && get().tasks.some(task => task.id === atual.tarefaId)) throw new Error('Este gesto já é um encargo.');
+      const tarefa = get().addTask({ title: atual.gesto, elementId: atual.elemento });
+      gravarItem(limpo<Sombra>({ ...atual, tarefaId: tarefa.id }));
+      return tarefa;
+    },
+
+    /** Uma Magnum Opus: não paga e não tem ligação com as Grandes Obras. O que paga são os rituais feitos. */
+    guardarOpus: (entrada: EntradaDeOpus, id?: string): Opus => {
+      const atual = id ? achar<Opus>(id, 'opus', 'Obra não encontrada.') : undefined, nome = texto(entrada.nome, LIMITES.nome);
+      if (!nome) throw new Error('Escreva o que está mudando.');
+      if (!FASES_DA_OPUS.some(fase => fase.id === entrada.fase)) throw new Error('Escolha uma das fases.');
+      const notas = limpo(Object.fromEntries(FASES_DA_OPUS.map(fase => [fase.id, texto(entrada.notas?.[fase.id], LIMITES.nota)]))), rituais = [...new Set(entrada.rituais)].filter(outro => get().altarItens.some(item => item.id === outro && item.kind === 'ritual'));
+      const nova = limpo<Opus>({
+        id: atual?.id ?? crypto.randomUUID(), kind: 'opus', nome, fase: faseValida(entrada.fase, entrada.comCitrinitas), comCitrinitas: entrada.comCitrinitas || undefined, de: texto(entrada.de, LIMITES.associacao), para: texto(entrada.para, LIMITES.associacao),
+        notas: Object.keys(notas).length ? notas : undefined, rituais: rituais.length ? rituais : undefined, completa: atual?.completa, guardada: atual?.guardada, cadastro: atual?.cadastro ?? hoje(),
+      });
+      gravarItem(nova);
+      return nova;
+    },
+    /** Só a pessoa decide que completou, e pode voltar atrás. Não dá bônus. */
+    completarOpus: (id: string, completa: boolean) => gravarItem(limpo<Opus>({ ...achar<Opus>(id, 'opus', 'Obra não encontrada.'), completa: completa ? hoje() : undefined })),
+
     /** Acabou ou não serve mais: sai da frente, sem perder a receita. */
     arquivarNoAltar: (id: string, arquivar: boolean) => {
       const item = get().altarItens.find(outro => outro.id === id);
       if (item?.kind === 'presenca') gravarItem(limpo<Presenca>({ ...item, guardada: arquivar || undefined }));
       else if (item?.kind === 'preparo') gravarItem(limpo<Preparo>({ ...item, guardado: arquivar || undefined }));
+      else if (item?.kind === 'sombra') gravarItem(limpo<Sombra>({ ...item, guardada: arquivar || undefined }));
+      else if (item?.kind === 'opus') gravarItem(limpo<Opus>({ ...item, guardada: arquivar || undefined }));
       else throw new Error('Não encontrado.');
     },
-    /** Apaga um sigilo, servidor, presença ou preparo. O diário e os pontos ficam. */
+    /** Apaga um sigilo, servidor, presença, preparo, sombra ou obra. O diário e os pontos ficam. */
     removerDaCamada: (id: string) => set(state => ({
-      altarItens: state.altarItens.filter(item => item.id !== id || !['sigilo', 'servidor', 'presenca', 'preparo'].includes(item.kind)).map(item => item.kind === 'servidor' && item.sigiloId === id ? limpo<Servidor>({ ...item, sigiloId: undefined }) : item),
+      altarItens: state.altarItens.filter(item => item.id !== id || !['sigilo', 'servidor', 'presenca', 'preparo', 'sombra', 'opus'].includes(item.kind)).map(item => item.kind === 'servidor' && item.sigiloId === id ? limpo<Servidor>({ ...item, sigiloId: undefined }) : item),
     })),
 
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */

@@ -382,7 +382,7 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 **Energia vital:** *qi* ou *chi* (China) e *ki* (Japão) são a mesma palavra; *prana* (Índia) é o sopro vital ([Qi](https://en.wikipedia.org/wiki/Qi), [Prana](https://en.wikipedia.org/wiki/Prana)). *Mana*, da Oceania, é outra coisa: força e autoridade que pessoas e objetos podem ter ([Mana](https://en.wikipedia.org/wiki/Mana_(Oceanian_cultures))). No app, **"Prana" é a energia do jogo**; o conteúdo do Altar diz "energia vital".
 
-**Aura:** campo que envolveria pessoas e objetos, segundo tradições espirituais ([Aura](https://en.wikipedia.org/wiki/Aura_(paranormal))). As cores por emoção vêm em boa parte de Leadbeater, *Man Visible and Invisible*, 1902 ([digitalização](https://digi.ub.uni-heidelberg.de/diglit/leadbeater1902/0004)).
+**Aura:** campo que envolveria pessoas e objetos, segundo tradições espirituais ([Aura](https://en.wikipedia.org/wiki/Aura_(paranormal))). As cores por emoção vêm em boa parte de Leadbeater, *Man Visible and Invisible*, 1902 ([digitalização](https://digi.ub.uni-heidelberg.de/diglit/leadbeater1902/0004)). O que ele e outras tradições dizem das manchas, do vício e da inércia está no [ADR-032](../04-ADRs/ADR-032-Corpos.md).
 
 **Elementais**, de Paracelso, século XVI: gnomos (Terra), ondinas (Água), silfos (Ar), salamandras (Fogo) ([Elemental](https://en.wikipedia.org/wiki/Elemental)). O **duende** é do folclore ibérico e latino-americano, parecido com o gnomo, mas não é um dos quatro ([Duende](https://en.wikipedia.org/wiki/Duende)).
 

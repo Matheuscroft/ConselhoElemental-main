@@ -5,11 +5,11 @@ import { prazoFalado } from '@/lib/alimentacao/em-casa';
 import { fraseDosPrazos, maiuscula } from '@/lib/alimentacao/prateleira';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { ROTA_DOS_DOCUMENTOS, comValidade, pedeAtencao, rotaDoDocumento, validadeFalada } from '@/lib/documentos/regras';
 import { seloDaOrigem } from '@/lib/listas/origens';
 import { retratoDoItem } from '@/lib/listas/retratos';
 import { DO_PARA_VENCER, ROTA_PARA_ANOTAR, noVaral, paraVencer, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
 import { useAppStore } from '@/stores/appStore';
-import { Documentos } from './Documentos';
 import { useFontesDasListas } from './fontes';
 import { Retrato } from './Retrato';
 import { useVoltarAoLugar } from './useVoltarAoLugar';
@@ -46,6 +46,18 @@ export function ParaVencer() {
       {/* Fechado e só com a quantidade: nome de remédio não fica à vista. */}
       {remedios.length > 0 && <details><summary>{NOME_DA_BOTICA} ({remedios.length})</summary>{linhas(remedios)}</details>}
     </section>
-    <Documentos />
+    <DocumentosAVencer hoje={hoje} aoSair={aoSair} />
   </div>;
+}
+
+/** Os documentos com validade, só para ler: a ficha, o cadastro e a renovação são do módulo Documentos (ADR-033). */
+function DocumentosAVencer({ hoje, aoSair }: { hoje: string; aoSair: () => void }) {
+  const documentos = comValidade(useAppStore(state => state.listasItens));
+  return <section className="ds-moldura" aria-labelledby="listas-documentos">
+    <h2 id="listas-documentos" className="ds-titulo-ornado">Documentos</h2>
+    {documentos.length ? <ul>{documentos.map(item => <li key={item.id}><Link to={rotaDoDocumento(item.id)} state={DO_PARA_VENCER} onClick={aoSair} data-atencao={pedeAtencao(item.documento, hoje) || undefined}>
+      <span><strong>{item.nome}</strong><small><b>{validadeFalada(item.documento, hoje)}</b></small></span><ChevronRight size={18} aria-hidden="true" /></Link></li>)}</ul>
+      : <div className="ds-convite"><p>Passaporte, carteira de motorista, contrato: anote até quando vale e o app avisa antes.</p></div>}
+    <Link className="ds-botao" data-tipo="secundario" to={documentos.length ? ROTA_DOS_DOCUMENTOS : ROTA_DOS_DOCUMENTOS + '?novo=1'} onClick={aoSair}>{documentos.length ? 'Abrir Documentos' : 'Novo documento'}</Link>
+  </section>;
 }

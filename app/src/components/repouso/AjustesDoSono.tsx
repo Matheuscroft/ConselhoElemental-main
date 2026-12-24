@@ -2,7 +2,6 @@ import { ChevronDown, CloudMoon, Minus, Moon, Orbit, Plus, Trash2 } from 'lucide
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import type { AvisoDePush } from '@/lib/push/avisos';
 import { PASSO_DA_META, duracao } from '@/lib/repouso/noites';
 
 const FONTES = [
@@ -12,10 +11,10 @@ const FONTES = [
 ] as const;
 
 /** Os ajustes do sono numa folha: a meta, o lembrete, os Ciclos e os dados, um cartão para cada assunto. */
-export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, avisos, aoAvisar, noCiclo, aoMudarCiclo, noCicloSonhos, aoMudarCicloSonhos, temRegistros, aoApagarTudo }: {
+export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, aoAvisar, noCiclo, aoMudarCiclo, noCicloSonhos, aoMudarCicloSonhos, temRegistros, aoApagarTudo }: {
   aberta: boolean; aoFechar: () => void;
   meta: number; faixa: { minimo: number; maximo: number; rotulo: string }; idade: number | null; aoMudarMeta: (minutos: number) => void;
-  lembrete: string; aoMudarLembrete: (hora: string) => void; sugestao: string; avisos: readonly AvisoDePush[]; aoAvisar: (texto: string) => void;
+  lembrete: string; aoMudarLembrete: (hora: string) => void; sugestao: string; aoAvisar: (texto: string) => void;
   noCiclo: boolean; aoMudarCiclo: () => void; noCicloSonhos: boolean; aoMudarCicloSonhos: () => void; temRegistros: boolean; aoApagarTudo: () => void;
 }) {
   const parte = (meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100;
@@ -48,7 +47,7 @@ export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMet
         </div>
         {lembrete && <>
           <CarrosselDeHora rotulo="Hora de dormir" value={lembrete} onChange={aoMudarLembrete} />
-          <AvisosDePush sincronizar={false} avisos={avisos} aoAvisar={aoAvisar} explicacao="Ligue as notificações para o aviso chegar com o app fechado."
+          <AvisosDePush aoAvisar={aoAvisar} explicacao="Ligue as notificações para o aviso chegar com o app fechado."
             semSuporte={<p className="ajuste-nota">Este aparelho ou versão do app ainda não recebe avisos com o app fechado.</p>} />
         </>}
       </section>

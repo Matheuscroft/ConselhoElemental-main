@@ -191,6 +191,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 12.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6Z',
     ornamento: 'M12 1.8h.01 M3 4.5h.01 M21 4.5h.01',
   },
+  // A carreira: os degraus que sobem até a estrela acesa (traço provisório; o desenho final passa por Fábio).
+  carreira: {
+    traco: 'M3 20H7.5V16H12V12H16.5V8H21 M3 20V21.5H21V8 M17.8 4.4 18.9 2 20 4.4 22.4 5 20 5.6',
+    nucleo: 'M18.9 2 19.7 4.2 21.9 5 19.7 5.8 18.9 8 18.1 5.8 15.9 5 18.1 4.2Z',
+    ornamento: 'M3 13h.01 M7.5 9.5h.01 M12 6h.01',
+  },
   // O repouso: a lua sobre o leito.
   repouso: {
     traco: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z M3 12v8 M3 17h18v3 M21 17v-1.5a2.5 2.5 0 0 0-2.5-2.5H8v4',
@@ -221,6 +227,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 3.6C13.8 5.4 14.4 6.8 14.4 8 14.4 9.4 13.4 10.4 12 10.4 10.6 10.4 9.6 9.4 9.6 8 9.6 6.8 10.2 5.4 12 3.6Z',
     ornamento: 'M12 1.6h.01 M5.4 7.6h.01 M18.6 7.6h.01',
   },
+  // Os corpos: duas camadas em volta do centro, a estrela do éter (traço provisório; o desenho final passa por Fábio).
+  corpos: {
+    traco: 'M12 2.6A7.4 9.4 0 1 0 12 21.4 7.4 9.4 0 1 0 12 2.6Z M12 6.2A4.6 5.8 0 1 0 12 17.8 4.6 5.8 0 1 0 12 6.2Z M12 9.4 12.7 11.3 14.6 12 12.7 12.7 12 14.6 11.3 12.7 9.4 12 11.3 11.3Z',
+    nucleo: 'M12 9.4 12.7 11.3 14.6 12 12.7 12.7 12 14.6 11.3 12.7 9.4 12 11.3 11.3Z',
+    ornamento: 'M2.4 12h.01 M21.6 12h.01 M3.8 5h.01 M20.2 5h.01 M3.8 19h.01 M20.2 19h.01',
+  },
   // O bestiário: a pegada, com a almofada acesa (traço provisório; o desenho final passa por Fábio).
   bestiario: {
     traco: 'M12 11.8C9.3 11.8 6.8 14.4 6.8 16.9 6.8 18.8 8.2 19.8 9.7 19.8 10.7 19.8 11.2 19.3 12 19.3 12.8 19.3 13.3 19.8 14.3 19.8 15.8 19.8 17.2 18.8 17.2 16.9 17.2 14.4 14.7 11.8 12 11.8Z M8.9 4.2A1.7 2.3 0 1 0 8.9 8.8 1.7 2.3 0 1 0 8.9 4.2Z M15.1 4.2A1.7 2.3 0 1 0 15.1 8.8 1.7 2.3 0 1 0 15.1 4.2Z M4.7 9A1.5 2 0 1 0 4.7 13 1.5 2 0 1 0 4.7 9Z M19.3 9A1.5 2 0 1 0 19.3 13 1.5 2 0 1 0 19.3 9Z',
@@ -232,6 +244,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     traco: 'M3.5 4h17 M3.5 20h17 M5.8 4v16 M18.2 4v16 M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z M13.8 9.4h2 M8.5 14h7 M8.5 17h4.5',
     nucleo: 'M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z',
     ornamento: 'M1.8 4h.01 M22.2 4h.01 M1.8 20h.01 M22.2 20h.01 M12 1.6h.01 M12 22.4h.01',
+  },
+  // Os documentos: a ficha com o retrato aceso e as linhas do lado (traço provisório; o desenho final passa por Fábio).
+  documentos: {
+    traco: 'M3.5 5H20.5V19H3.5Z M8.6 8A2 2 0 1 0 8.6 12 2 2 0 1 0 8.6 8Z M5.6 16.2C5.9 14.2 7 13.4 8.6 13.4 10.2 13.4 11.3 14.2 11.6 16.2 M14 9h3.6 M14 12h3.6 M14 15h2',
+    nucleo: 'M8.6 8A2 2 0 1 0 8.6 12 2 2 0 1 0 8.6 8Z',
+    ornamento: 'M1.6 5h.01 M22.4 5h.01 M1.6 19h.01 M22.4 19h.01 M12 2.4h.01 M12 21.6h.01',
   },
   // O ateliê: o pincel com a ponta molhada e as faíscas da criação.
   atelie: {

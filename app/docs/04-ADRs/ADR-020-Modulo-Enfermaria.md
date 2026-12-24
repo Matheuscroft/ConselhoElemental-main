@@ -229,6 +229,7 @@ Pedido de Matheus para a terapia; vale para todo atendimento que se repete, meno
 | Exame de rotina que se repete (sangue todo ano) | Ciclo | Como um ciclo comum, base 5 |
 | Exame único | Encargo | Como qualquer encargo |
 | Pronto atendimento, procedimento e cirurgia | Só registro | Não paga |
+| Luz da manhã | Ciclo de todo dia | Sempre 5, uma vez por dia, 100% Terra, sem contar minutos (Matheus, 24/12/2026) |
 | Problema, receita, nota, parte ausente, mudar a situação | Só registro | Não paga |
 
 - **Só "Fui" paga** (no exame, "Feito"), no dia em que aconteceu. Marcar, remarcar e "Não fui" não pagam. O resultado do exame não paga: o trabalho foi ir fazer.
@@ -236,7 +237,7 @@ Pedido de Matheus para a terapia; vale para todo atendimento que se repete, meno
 - Desmarcar "Fui" ou apagar o atendimento desfaz a conclusão.
 - **"Foi cancelada"** tira o dia da conta dos marcos, como o "não teve" do Liceu: a pessoa não perde por um cancelamento que não foi dela.
 - Uma conclusão por dia em cada ciclo. Duas sessões do mesmo cuidado no dia contam uma vez.
-- **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar.
+- **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar. A psicologia paga em Desenvolvimento pessoal › Terapia (Matheus, 24/12/2026); a psiquiatria continua em Emoções. Uma terapia já marcada passa para a área nova quando for editada e salva.
 - **Harmonia do dia:** o ciclo de consulta entra como um ciclo comum. Um dia cancelado sai só da conta dos marcos e continua contando na Harmonia (decisão de Matheus, 17/12/2026).
 - **Sem pagar duas vezes:** se já existe um encargo com a consulta, o app oferece ligar os dois em vez de criar outro. *Como ficou (18/12/2026):* ao marcar um atendimento único que paga, o app lista os encargos da pessoa do mesmo dia (fora de módulos, sem prazo de período, concluídos inclusive). Ligado, o encargo continua dela e o "Fui" o conclui; sem área, recebe a da Enfermaria. Apagar ou mudar o atendimento solta o encargo como era, em vez de apagá-lo.
 - Adoecer não paga: problema, pronto atendimento e cirurgia ficam de fora para o app não premiar a doença.
@@ -369,6 +370,16 @@ Ideia de Matheus de 23/12/2026 (item AJ.11), nos Papéis.
 - **O app não recomenda:** não há calendário de vacinação nem aviso do que falta. A próxima dose é a que a pessoa anotar, e vale a da última dose.
 - **Recado:** a partir de 14 dias antes, genérico: não diz que é vacina nem qual.
 - **Sem pontos e sem SQL novo:** é um registro `nota` de `health_records`, fora do caderno das sessões e das notas dos problemas.
+
+## Luz da manhã (24/12/2026)
+
+Ideia de Matheus: tomar sol como cuidado do corpo. O lado mágico é a prática "Banho de sol", do Altar ([ADR-031](ADR-031-Modulo-Altar.md)); feitos no mesmo dia, cada um paga o seu.
+
+- **O que é:** sair um pouco ao ar livre de manhã, com a pele protegida. A base é o relógio do corpo e o sono ([fonte](https://en.wikipedia.org/wiki/Health_effects_of_sunlight_exposure)).
+- **Onde fica:** na aba Corpo. Entra nos Ciclos num toque e se marca aqui ou lá.
+- **Pontos (aprovado por Matheus):** sempre 5, uma vez por dia, 100% Terra. O tempo não é guardado nem pago, e o cartão não tem cronômetro, para o app não premiar quem fica mais ao Sol.
+- **O app não promete vitamina D nem dá meta de minutos:** o consenso brasileiro de fotoproteção não indica Sol sem proteção para esse fim ([SBP](https://www.sbp.com.br/fotoprotecao-na-crianca/)).
+- **Sem SQL novo:** é um ciclo comum, de id fixo, para dois aparelhos não criarem dois.
 
 ## Decisões de Matheus (17/12/2026)
 

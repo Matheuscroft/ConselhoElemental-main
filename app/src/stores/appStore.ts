@@ -40,10 +40,13 @@ import { createGuardaRoupaSlice } from './app/guarda-roupa';
 import { createProgressoSlice } from './app/progresso';
 import { createListasSlice } from './app/listas';
 import { createViagensSlice } from './app/viagens';
+import { createDocumentosSlice } from './app/documentos';
+import { createComprovantesSlice } from './app/comprovantes';
+import { createCarreiraSlice } from './app/carreira';
 import { createJardimSlice } from './app/jardim';
 import { createAltarSlice } from './app/altar';
 import { createBestiarioSlice } from './app/bestiario';
-import { createChakrasSlice } from './app/chakras';
+import { acertandoChakras, createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createArcadiaSlice } from './app/arcadia';
 import { createEnfermariaSlice } from './app/enfermaria';
@@ -81,7 +84,7 @@ export const useAppStore = create<AppState>()(
       ...createTasksSlice(set, get),
       ...createTaskStepsSlice(set, get),
       ...createHabitsSlice(set, get),
-      ...createHabitChildrenSlice(set, get),
+      ...acertandoChakras(get, createHabitChildrenSlice(set, get)),
       ...createSequencesSlice(set, get),
       ...createGoalsSlice(set, get),
       ...createDraftsSlice(set, get),
@@ -106,6 +109,9 @@ export const useAppStore = create<AppState>()(
       ...createProgressoSlice(set, get),
       ...createListasSlice(set, get),
       ...createViagensSlice(set, get),
+      ...createDocumentosSlice(set, get),
+      ...createComprovantesSlice(set, get),
+      ...createCarreiraSlice(set, get),
       ...createJardimSlice(set, get),
       ...createBestiarioSlice(set, get),
       ...createAltarSlice(set, get),
@@ -167,6 +173,7 @@ export const useAppStore = create<AppState>()(
         cuidadosDoBaralho: state.cuidadosDoBaralho,
         estudoDoOraculo: state.estudoDoOraculo,
         baralhosDoOraculo: state.baralhosDoOraculo,
+        consultasDoOraculo: state.consultasDoOraculo,
         metasDoCeu: state.metasDoCeu,
         pessoasDoAstrolabio: state.pessoasDoAstrolabio,
         diarioDoCeu: state.diarioDoCeu,

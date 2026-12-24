@@ -1,6 +1,6 @@
 /**
  * Módulo Oráculo (ADR-014): as leituras de tarô, as anotações sobre cada carta, as tiragens próprias e o cuidado do
- * baralho, uma linha cada em `oracle_entries` (`leitura`, `nota`, `tiragem` e `baralho`). Nenhuma ação daqui dá pontos nem toca nos ciclos. A tela grava a cada gesto: a carta que saiu
+ * baralho e as consultas a outras artes, uma linha cada em `oracle_entries` (`leitura`, `nota`, `tiragem`, `baralho` e `consulta`). Nenhuma ação daqui dá pontos nem toca nos ciclos. A tela grava a cada gesto: a carta que saiu
  * não muda depois.
  */
 import type { Gesto, Leitura } from '@/lib/oraculo/leitura';
@@ -9,6 +9,7 @@ import type { TiragemPropria } from '@/lib/oraculo/tiragens-proprias';
 import type { CuidadoDoBaralho } from '@/lib/oraculo/cuidado';
 import type { EstudoDaCarta } from '@/lib/oraculo/estudo';
 import type { MeuBaralho } from '@/lib/oraculo/meus-baralhos';
+import type { Consulta } from '@/lib/oraculo/outras-artes';
 import type { StoreSet } from './types';
 
 export function createOraculoSlice(set: StoreSet) {
@@ -46,5 +47,9 @@ export function createOraculoSlice(set: StoreSet) {
     salvarBaralho: (baralho: MeuBaralho) => { set(state => ({ baralhosDoOraculo: [...state.baralhosDoOraculo.filter(item => item.id !== baralho.id), baralho] })); },
     /** As leituras e os cuidados guardam o nome e continuam iguais. */
     apagarBaralho: (id: string) => { set(state => ({ baralhosDoOraculo: state.baralhosDoOraculo.filter(item => item.id !== id) })); },
+    consultasDoOraculo: [] as Consulta[],
+    /** Cria ou troca, pelo id. A consulta chega montada e conferida (`montarConsulta`). */
+    guardarConsulta: (consulta: Consulta) => { set(state => ({ consultasDoOraculo: [...state.consultasDoOraculo.filter(item => item.id !== consulta.id), consulta] })); },
+    apagarConsulta: (id: string) => { set(state => ({ consultasDoOraculo: state.consultasDoOraculo.filter(item => item.id !== id) })); },
   };
 }

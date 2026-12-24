@@ -232,10 +232,7 @@
 }
 @keyframes pesq-onda { from { opacity: .8; scale: .9; } to { opacity: 0; scale: 1.9; } }
 
-/* The sky chosen tints the rings a little: sea for Recife, warm stone for Olinda. */
 .pesquisa-orbe-anel { transition: border-color var(--ds-duration-settle) var(--ds-ease); }
-.pesquisa[data-passo='1'][data-cidade='recife'] .pesquisa-orbe-anel[data-volta] { border-right-color: rgb(120 200 230 / 80%); }
-.pesquisa[data-passo='1'][data-cidade='olinda'] .pesquisa-orbe-anel[data-volta] { border-right-color: rgb(240 170 120 / 80%); }
 
 .pesquisa-orbe-anel {
   position: absolute;
@@ -449,63 +446,6 @@
 }
 
 /* ---------- The two cities, as two cards ---------- */
-.pesquisa-cidades {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.pesquisa-cidade {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  min-block-size: 140px;
-  padding: 14px 10px 12px;
-  border: 1px solid rgb(244 236 224 / 18%);
-  border-radius: var(--ds-raio-controle);
-  background: rgb(255 255 255 / 4%);
-  color: rgb(244 236 224 / 62%);
-  cursor: pointer;
-  transition:
-    transform var(--ds-duration-settle) var(--ds-ease-conjure),
-    border-color var(--ds-duration-feedback) var(--ds-ease),
-    background-color var(--ds-duration-feedback) var(--ds-ease),
-    color var(--ds-duration-feedback) var(--ds-ease),
-    box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-
-.pesquisa-cidade svg {
-  inline-size: 100%;
-  max-inline-size: 104px;
-  block-size: auto;
-  overflow: visible;
-}
-
-.pesquisa-cidade strong {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: var(--ds-text-lead);
-  font-weight: 400;
-}
-
-.pesquisa-cidade small {
-  font-size: var(--ds-text-small);
-  color: rgb(244 236 224 / 55%);
-}
-
-.pesquisa-cidade:active { transform: scale(0.96); transition-duration: var(--ds-duration-press); }
-
-.pesquisa-cidade[aria-checked='true'] {
-  border-color: rgb(214 182 111 / 80%);
-  background: rgb(214 182 111 / 14%);
-  color: #f0dcad;
-  box-shadow: 0 0 26px rgb(214 182 111 / 22%), inset 0 1px 0 rgb(255 255 255 / 14%);
-}
-
-.pesquisa-cidade[aria-checked='true'] svg { filter: drop-shadow(0 0 8px rgb(214 182 111 / 55%)); }
-.pesquisa-cidade[aria-checked='true'] small { color: rgb(240 220 173 / 80%); }
-
 /* ---------- Actions: Continuar is the weight of the screen ---------- */
 .pesquisa-acoes {
   display: grid;
@@ -588,7 +528,6 @@
 .pesquisa-secundaria:disabled { opacity: 0.5; }
 
 .pesquisa-passo input:focus-visible,
-.pesquisa-cidade:focus-visible,
 .pesquisa-primaria:focus-visible,
 .pesquisa-secundaria:focus-visible {
   outline: 2px solid #d6b66f;
@@ -599,7 +538,6 @@
    unless appearance is cleared, so the borders and radii above would not be
    what renders, and a tap would flash a grey box over the pill. */
 .pesquisa-passo input,
-.pesquisa-cidade,
 .pesquisa-primaria,
 .pesquisa-secundaria {
   -webkit-appearance: none;
@@ -637,7 +575,6 @@
   .pesquisa-orbe { inline-size: 88px; }
   .pesquisa-palco { gap: 10px; }
   .pesquisa-painel { gap: 14px; padding-block: 18px 14px; }
-  .pesquisa-cidade { min-block-size: 124px; }
 }
 
 /* ---------- System preferences ---------- */
@@ -654,7 +591,7 @@
   .pesquisa-passo[data-estado] { translate: none; }
   .pesquisa-saudacao, .pesquisa-saudacao[data-tem-nome] { translate: none; }
   .pesquisa-orbe-onda { display: none; }
-  .pesquisa-cidade, .pesquisa-primaria, .pesquisa-primaria svg,
+  .pesquisa-primaria, .pesquisa-primaria svg,
   .pesquisa-painel::before, .pesquisa-painel::after { transition: none; }
   .pesquisa-primaria::after { display: none; }
 }

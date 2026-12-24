@@ -50,6 +50,8 @@ import type { TaskItem, ElementId } from '@/types';
 
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
 import { APP_ROUTES } from '@/lib/app-routes';
+import { CampoDaIntencao } from '@/components/altar/CampoDaIntencao';
+import { useIntencao } from '@/components/altar/useIntencao';
 import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
 
 const rota = APP_ROUTES.find(r => r.id === 'rituais')!;
@@ -138,6 +140,7 @@ export const Rituais: React.FC = () => {
   const [editElement, setEditElement] = useState<ElementId>('terra');
   const [showQuickEdit, setShowQuickEdit] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const intencaoNova = useIntencao('encargo'), intencaoDoEditado = useIntencao('encargo', editingTaskId);
   const [editingItemId, setEditingItemId] = useState<string | null>(null); // 🎯 ID do TaskItem sendo editado
   const [editingItemTaskId, setEditingItemTaskId] = useState<string | null>(null); // 🎯 TaskId do pai do item
   const [editName, setEditName] = useState('');
@@ -315,7 +318,7 @@ export const Rituais: React.FC = () => {
     if (!quickCreateName.trim()) return;
     
     const area = quickAreaId ? allAreasForEdit.find((entry) => entry.id === quickAreaId) : undefined;
-    addTask({
+    const criado = addTask({
       title: quickCreateName.trim(),
       areaId: area?.id ?? null,
       ...(area && quickSubareaId ? { subareaId: quickSubareaId } : {}),
@@ -324,6 +327,7 @@ export const Rituais: React.FC = () => {
       plannedTimeMinutes: quickMinutes > 0 ? quickMinutes : null, // Sem tempo por padrão
     });
     
+    intencaoNova.gravar(criado.id, criado.title);
     setQuickCreateName('');
     setQuickAreaId(null);
     setQuickSubareaId(null);
@@ -398,6 +402,7 @@ export const Rituais: React.FC = () => {
         baseValue: hasChildren ? 0 : editPoints,
         plannedTimeMinutes: nextPlannedTimeMinutes,
       });
+      intencaoDoEditado.gravar(editingTaskId, editName.trim());
     }
     // Editando um TaskItem (filho/neto)
     else if (editingItemId && editingItemTaskId) {
@@ -864,7 +869,7 @@ export const Rituais: React.FC = () => {
             areas={allAreasForEdit} elemento={quickElement} areaId={quickAreaId}
             onArea={(area) => { setQuickAreaId(area?.id ?? null); setQuickSubareaId(null); if (area) setQuickElement(area.elementId); }}
             subareas={quickAreaId ? getMergedSubareasForArea(quickAreaId) : []} subareaId={quickSubareaId} onSubarea={(sub) => setQuickSubareaId(sub?.id ?? null)}
-            esforco={quickEffort} onEsforco={setQuickEffort} minutos={quickMinutes} onMinutos={setQuickMinutes}
+            esforco={quickEffort} onEsforco={setQuickEffort} minutos={quickMinutes} onMinutos={setQuickMinutes} extra={<CampoDaIntencao intencao={intencaoNova} />}
             onSubmit={handleQuickCreate} onCancel={() => setShowQuickCreate(false)}
             aoCriarExemplo={(exemplo) => { setShowQuickCreate(false); navigate('/invocar', { state: { exemplo } }); }} />
         </DialogContent>
@@ -912,6 +917,7 @@ export const Rituais: React.FC = () => {
               {editDateError && <p role="alert" className="ds-nota" style={{ color: 'var(--ds-perigo)' }}>{editDateError}</p>}
             </div>}
 
+            {editingTaskId && <CampoDaIntencao intencao={intencaoDoEditado} />}
             {editArea === 'none' && !isAggregatorLocked && <RitualElementChoice value={editElement} onChange={setEditElement} />}
             {/* Área Primária e Subárea Primária */}
             <div className="grid grid-cols-2 gap-3 pb-4">

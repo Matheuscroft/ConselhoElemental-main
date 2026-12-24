@@ -9,6 +9,7 @@ import { accountErrorCode } from '@/lib/backup/account-auth-messages';
 import { accessAccount, resendAccountConfirmation, validAccountAccess, validAccountEmail, type AccountAccessMode } from '@/lib/backup/account-access';
 import { takeOAuthReturn, type AccountReturnNotice, type AccountOAuthReturn } from '@/lib/backup/account-return';
 import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthReturnFailure, startAccountOAuth, type AccountOAuthProvider } from '@/lib/backup/account-oauth';
+import { soltarAparelho } from '@/lib/push/push-client';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from '@/lib/backup/account-binding';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -145,7 +146,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     catch{opened.dispose();}
   }
   function clearAccess(forget=false) {
-    if(forget)forgetSavedAccess();
+    if(forget){forgetSavedAccess();void soltarAparelho();}
     const opened=session.current;session.current=null;identity.current=null;
     if(forget&&opened)signOutLocal(opened);else opened?.dispose();setUserId(null);setPassword('');setConfirmation('');setAuthFeedback('');setAuthError('');
   }

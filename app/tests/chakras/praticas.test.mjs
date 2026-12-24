@@ -73,3 +73,28 @@ test('o ciclo comum de um chakra, de antes da ADR-031, continua comum e é recon
   assert.equal(criado.sourceModule, undefined);
   assert.equal(JSON.stringify(s().user), xp);
 });
+
+test('o ciclo comum e a prática do mesmo chakra pagam uma vez só no dia, em qualquer ordem', () => {
+  const montar = () => {
+    const { core } = fixture(), s = () => core.getState();
+    s().addHabit({ title: 'Prática do chakra Raiz', sourceRefId: refDoCiclo('raiz'), areaId: 'area-espiritualidade', elementId: 'agua', recurrenceType: 'DAILY', startDate: new Date(2026, 11, 1) });
+    return { s, id: s().habits.find(h => h.sourceRefId === 'chakra:raiz').id, xp: () => s().user.xp_water };
+  };
+  const dia = new Date(2026, 11, 16, 12), feita = pratica('p1', '2026-12-16T10:00:00.000Z');
+  const so = montar(); so.s().completeHabit(so.id, 0, dia); const doCiclo = so.xp();
+  const avulsa = montar(); avulsa.s().registrarPraticaDosChakras(feita); const daPratica = avulsa.xp();
+  assert.ok(doCiclo > 0 && daPratica > 0);
+
+  const depois = montar(); depois.s().registrarPraticaDosChakras(feita); depois.s().completeHabit(depois.id, 0, dia);
+  assert.equal(depois.xp(), doCiclo, 'prática e depois o ciclo');
+  const antes = montar(); antes.s().completeHabit(antes.id, 0, dia); antes.s().registrarPraticaDosChakras(feita);
+  assert.equal(antes.xp(), doCiclo, 'ciclo e depois a prática');
+  assert.equal(lerPraticasDosChakras(antes.s().leiturasDosChakras).length, 1, 'a prática fica no histórico');
+  antes.s().uncompleteHabit(antes.id, dia);
+  assert.equal(antes.xp(), daPratica, 'desmarcado o ciclo, vale a prática');
+  antes.s().completeHabit(antes.id, 0, dia); antes.s().apagarPraticaDosChakras('p1');
+  assert.equal(antes.xp(), doCiclo, 'apagar não tira pontos');
+
+  const outro = montar(); outro.s().completeHabit(outro.id, 0, dia); outro.s().registrarPraticaDosChakras({ ...feita, chakra: 'cardiaco' });
+  assert.equal(outro.xp(), doCiclo + daPratica, 'outro chakra continua pagando');
+});

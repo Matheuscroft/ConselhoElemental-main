@@ -11,12 +11,21 @@ export const ID_DO_MERCADO = 'mercado';
 
 /** "Para doar" (23/12/2026): os itens apontam para este id. Não há registro de lista: a seção existe sempre. */
 export const ID_DA_DOACAO = 'doacao';
+/** A entrega é um encargo comum daqui (Matheus, 24/12/2026). */
+export const AREA_DA_DOACAO = 'area-comunidade';
+export const SUBAREA_DA_DOACAO = 'sub-comunidade-voluntariado';
 
 /** Os planos de viagem (ADR-025, 24/12/2026): a tela é da Arcádia; aqui só moram as linhas, sem registro de lista. */
 export const ID_DAS_VIAGENS = 'viagens';
 
-/** Os documentos pessoais (24/12/2026): na aba "Para vencer", sem registro de lista. */
+/** Os documentos (ADR-033): a tela é do módulo Documentos; aqui só moram os registros, sem registro de lista. */
 export const ID_DOS_DOCUMENTOS = 'documentos';
+
+/** A fatura e o comprovante dos pagamentos (ADR-033, fase 2): a tela é do Cofre; aqui só moram os registros. */
+export const ID_DOS_COMPROVANTES = 'comprovantes';
+
+/** A Carreira (ADR-034): a tela é do módulo; aqui só moram os registros. */
+export const ID_DA_CARREIRA = 'carreira';
 
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
@@ -48,12 +57,38 @@ export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }
 /** De onde veio o que está separado para doar: o nome é o de lá enquanto existir. */
 export interface OrigemDaDoacao { modulo: 'espelho' | 'morada' | 'biblioteca'; id: string }
 /** O plano de uma viagem da fila da Arcádia. Valores em centavos. */
-export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; previsto?: number; nota?: string; /** A mala, nas Listas. */ malaId?: string; /** A meta, no Cofre. */ metaId?: string }
+export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; previsto?: number; nota?: string; /** A mala, nas Listas. */ malaId?: string; /** A meta, no Cofre. */ metaId?: string; /** Fora do Brasil; sem valor, a pessoa não disse. */ exterior?: boolean }
 export type TipoDeParada = 'transporte' | 'hospedagem' | 'passeio' | 'comida' | 'documento' | 'outro';
 /** Uma linha do roteiro. `noCofre` é o lançamento do valor, uma vez só. */
 export interface ParadaDaViagem { tipo: TipoDeParada; dia?: string; hora?: string; onde?: string; link?: string; valor?: number; noCofre?: string }
-/** Só o nome e até quando vale. O número do documento não é pedido nem tem campo. */
 export interface ValidadeDoDocumento { vence: string; /** Quantos dias antes avisar. */ avisar: number }
+export type TipoDeDocumento = 'rg' | 'cpf' | 'cnh' | 'eleitor' | 'certidao' | 'passaporte' | 'visto' | 'trabalho' | 'diploma' | 'contrato' | 'seguro' | 'outro';
+/** O que valia antes de renovar. */
+export interface DocumentoAnterior { id: string; /** O dia da troca. */ trocado: string; numero?: string; emissao?: string; vence?: string; arquivos?: string[] }
+/** O resto do documento; tudo opcional. `arquivos` são endereços do espaço privado, nunca o conteúdo. */
+export interface FichaDoDocumento {
+  tipo?: TipoDeDocumento; numero?: string; orgao?: string; emissao?: string; arquivos?: string[]; anteriores?: DocumentoAnterior[];
+  /** De outra pessoa: o id no Laços e o nome escrito no dia. Sem os dois, é da própria pessoa. */ pessoaId?: string; dono?: string;
+}
+/** O pagamento de que são os arquivos. `dia` é o vencimento ou, no avulso, o dia do lançamento. */
+export interface ComprovanteDoPagamento { dia: string; itemId?: string; periodo?: string; entrada?: true; faturas?: string[]; comprovantes?: string[] }
+/** Um cargo que já passou. `de` e `ate` são "2019" ou "2019-03". `oficioId`: foi uma mudança dentro de um trabalho do Ofício. */
+export interface CargoPassado { tipo: 'cargo'; empresa?: string; de?: string; ate?: string; oficioId?: string }
+/** O que a pessoa fez de importante num trabalho. `em`: o id do cargo daqui ou `oficio:<id>`. */
+export interface FeitoNoTrabalho { tipo: 'feito'; em: string; texto: string; quando?: string }
+export interface PassoDaMeta { id: string; texto: string; feito?: string; /** O encargo, quando virou um. */ tarefaId?: string }
+export interface MetaDeCarreira { tipo: 'meta'; porque?: string; ate?: string; passos?: PassoDaMeta[]; fim?: { dia: string; como: 'cumpri' | 'soltei' } }
+export type EtapaDaVaga = 'quero' | 'enviada' | 'conversa' | 'proposta' | 'aceita' | 'nao' | 'desisti';
+export interface EncontroDaVaga { id: string; nome: string; dia: string; hora?: string; nota?: string; tarefaId?: string }
+/** `mudou`: o dia em que entrou na etapa de agora. */
+export interface Vaga { tipo: 'vaga'; etapa: EtapaDaVaga; mudou: string; empresa?: string; link?: string; salario?: string; contatoId?: string; sobre?: string; encontros?: EncontroDaVaga[] }
+/** Só o nome é pedido. `pessoaId` é alguém do Laços; `falar`, o jeito de chamar. */
+export interface ContatoDeTrabalho { tipo: 'contato'; pessoaId?: string; empresa?: string; papel?: string; falar?: string; ultima?: string }
+/** O que a pessoa escreve no currículo; o resto é lido na hora. `fora`: os ids que ela tirou. */
+export interface CurriculoGuardado { tipo: 'curriculo'; objetivo?: string; contato?: string; resumo?: string; habilidades?: string; fora?: string[] }
+/** Um trabalho do portfólio. `de`: de onde foi trazido; o texto daqui é da pessoa e não muda o original. */
+export interface TrabalhoDoPortfolio { tipo: 'trabalho'; texto?: string; link?: string; quando?: string; de?: { modulo: 'obra' | 'atelie'; id: string } }
+export type RegistroDaCarreira = CargoPassado | FeitoNoTrabalho | MetaDeCarreira | Vaga | ContatoDeTrabalho | CurriculoGuardado | TrabalhoDoPortfolio;
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -63,9 +98,11 @@ export interface ItemDeLista {
   /** O item da lista livre que virou encargo. */ tarefaId?: string;
   /** Na volta da viagem: não foi na mala. */ ficou?: true;
   /** Só em "Para doar": a peça, o bem ou o livro separado. */ doar?: OrigemDaDoacao;
-  /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. */ entregue?: { dia: string; para?: string };
+  /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. `tarefaId` é o encargo da entrega. */ entregue?: { dia: string; para?: string; tarefaId?: string };
   /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
-  /** Só nos documentos pessoais. */ documento?: ValidadeDoDocumento;
+  /** Só nos documentos: a validade (sem ela, não vence) e o resto. */ documento?: ValidadeDoDocumento; ficha?: FichaDoDocumento;
+  /** Só na fatura e no comprovante de um pagamento do Cofre. */ comprovante?: ComprovanteDoPagamento;
+  /** Só na Carreira. */ carreira?: RegistroDaCarreira;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

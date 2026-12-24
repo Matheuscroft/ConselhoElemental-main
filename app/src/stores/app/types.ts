@@ -278,6 +278,9 @@ export interface AppState {
   baralhosDoOraculo: MeuBaralho[];
   salvarBaralho: (baralho: MeuBaralho) => void;
   apagarBaralho: (id: string) => void;
+  consultasDoOraculo: import('@/lib/oraculo/outras-artes').Consulta[];
+  guardarConsulta: (consulta: import('@/lib/oraculo/outras-artes').Consulta) => void;
+  apagarConsulta: (id: string) => void;
 
   // ========== CHAKRAS (src/stores/app/chakras.ts) ==========
   leiturasDosChakras: LeituraDosChakras[];
@@ -286,6 +289,7 @@ export interface AppState {
   apagarLeituraDosChakras: (id: string) => void;
   apagarLeiturasDosChakras: () => void;
   registrarPraticaDosChakras: (nova: PraticaDosChakras) => void;
+  acertarCicloDoChakra: (id: string, data: Date) => void;
   apagarPraticaDosChakras: (id: string) => void;
   desmarcarPraticaDosChakras: (id: string) => void;
 
@@ -336,6 +340,8 @@ export interface AppState {
   // Enfermaria (ADR-020).
   saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
+  ligarLuzDaManha: () => void;
+  desligarLuzDaManha: () => void;
   guardarItemDaEnfermaria: (item: import('@/lib/enfermaria/tipos').ItemDaEnfermaria) => void;
   guardarParteDoCorpo: (local: import('@/lib/enfermaria/corpo').Local, dados: import('@/lib/enfermaria/corpo-de-cada-um').DadosDaParteDoCorpo) => void;
   guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento, ligarA?: string) => import('@/lib/enfermaria/tipos').Atendimento;
@@ -604,6 +610,11 @@ export interface AppState {
   updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
   encerrarServidor: (id: string) => void;
   guardarPresenca: (entrada: import('./altar').EntradaDePresenca, id?: string) => import('@/lib/altar/tipos').Presenca;
+  guardarSombra: (entrada: import('./altar').EntradaDeSombra, id?: string) => import('@/lib/altar/tipos').Sombra;
+  integrarSombra: (id: string, integrada: boolean) => void;
+  guardarOpus: (entrada: import('./altar').EntradaDeOpus, id?: string) => import('@/lib/altar/tipos').Opus;
+  completarOpus: (id: string, completa: boolean) => void;
+  gestoViraEncargo: (id: string) => Task;
   guardarPreparo: (entrada: import('./altar').EntradaDePreparo, id?: string) => import('@/lib/altar/tipos').Preparo;
   arquivarNoAltar: (id: string, arquivar: boolean) => void;
   removerDaCamada: (id: string) => void;
@@ -665,11 +676,41 @@ export interface AppState {
   marcarDevolvido: (id: string, devolvido: boolean) => void;
   removerEmprestado: (id: string) => void;
   separarParaDoar: (nome: string, doar?: import('@/lib/listas/tipos').OrigemDaDoacao) => import('@/lib/listas/tipos').ItemDeLista;
-  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
+  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => number;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
-  guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
-  removerDocumentoPessoal: (id: string) => void;
+  // Carreira (ADR-034).
+  guardarCargo: (entrada: import('@/lib/carreira/regras').EntradaDeCargo, id?: string) => import('@/lib/carreira/regras').Cargo;
+  mudarDeCargo: (oficioId: string, entrada: { cargo: string; quando: string }) => import('@/lib/carreira/regras').Cargo;
+  guardarFeito: (etapaId: string, entrada: import('@/lib/carreira/regras').EntradaDeFeito, id?: string) => import('@/lib/carreira/regras').Feito;
+  guardarMetaDeCarreira: (entrada: import('@/lib/carreira/regras').EntradaDeMeta, id?: string) => import('@/lib/carreira/regras').Meta;
+  acrescentarPasso: (metaId: string, texto: string) => void;
+  marcarPasso: (metaId: string, passoId: string, feito: boolean) => number;
+  tirarPasso: (metaId: string, passoId: string) => void;
+  passoNosEncargos: (metaId: string, passoId: string) => Task;
+  fecharMetaDeCarreira: (id: string, como: 'cumpri' | 'soltei') => void;
+  reabrirMetaDeCarreira: (id: string) => void;
+  guardarVaga: (entrada: import('@/lib/carreira/regras').EntradaDeVaga, id?: string) => import('@/lib/carreira/regras').VagaGuardada;
+  mudarEtapaDaVaga: (id: string, etapa: import('@/lib/listas/tipos').EtapaDaVaga) => void;
+  guardarEncontro: (vagaId: string, entrada: import('@/lib/carreira/regras').EntradaDeEncontro, id?: string) => void;
+  tirarEncontro: (vagaId: string, id: string) => void;
+  encontroNosEncargos: (vagaId: string, id: string) => Task;
+  guardarContato: (entrada: import('@/lib/carreira/regras').EntradaDeContato, id?: string) => import('@/lib/carreira/regras').Contato;
+  faleiComContato: (id: string, dia: string | null) => void;
+  guardarCurriculo: (entrada: import('@/lib/carreira/curriculo').EntradaDeCurriculo) => import('@/lib/carreira/curriculo').Curriculo;
+  alternarNoCurriculo: (id: string) => void;
+  guardarTrabalho: (entrada: import('@/lib/carreira/curriculo').EntradaDeTrabalho, opcoes?: { id?: string; de?: import('@/lib/listas/tipos').TrabalhoDoPortfolio['de'] }) => import('@/lib/carreira/curriculo').Trabalho;
+  removerDaCarreira: (id: string) => void;
+  // Documentos (ADR-033).
+  guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
+  renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;
+  juntarArquivoNoDocumento: (id: string, arquivo: string) => void;
+  juntarNoPagamento: (alvo: import('@/lib/cofre/comprovantes').AlvoDoComprovante, papel: import('@/lib/cofre/comprovantes').PapelDoPagamento, arquivo: string) => void;
+  tirarDoPagamento: (alvo: import('@/lib/cofre/comprovantes').AlvoDoComprovante, arquivo: string) => void;
+  removerComprovante: (alvo: Pick<import('@/lib/cofre/comprovantes').AlvoDoComprovante, 'id'>) => void;
+  tirarArquivoDoDocumento: (id: string, arquivo: string) => void;
+  removerAnteriorDoDocumento: (id: string, anteriorId: string) => void;
+  removerDocumento: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).

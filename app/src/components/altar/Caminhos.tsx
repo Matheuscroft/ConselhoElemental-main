@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
@@ -6,23 +6,28 @@ import { tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { GRUPOS_DE_CAMINHO, buscarCaminhos, verboDoCaminho } from '@/lib/altar/caminhos';
+import { titulosDe } from '@/lib/altar/afinidade';
 import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipos';
+import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
 import { fazer } from './fazer';
 import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
+const Afinidade = lazy(() => import('./Momento').then(modulo => ({ default: modulo.Afinidade })));
 const ELEMENTOS: readonly ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
 
 /** Os caminhos: um, vários ou nenhum. O que não estiver na lista, a pessoa cria. */
 export function Caminhos() {
   const itens = useAppStore(state => state.altarItens), meus = caminhosDe(itens), escolhidos = new Set(meus.map(caminho => caminho.id));
+  const lePeloOraculo = useAppStore(state => state.leiturasDoOraculo.length > 0), forma = lerPersonagem(useAppStore(state => state.user.personagem))?.forma, titulos = titulosDe(meus, lePeloOraculo, forma);
   const [busca, setBusca] = useState(''), [folha, setFolha] = useState<{ caminho?: Caminho } | null>(null), [pedir, confirmacao] = useConfirmar(), descartar = useDescartarFotosDosObjetos();
   const achados = buscarCaminhos(busca), buscando = !!busca.trim();
   return <>
     <section className="ds-moldura" aria-labelledby="altar-meus-caminhos">
       <h2 id="altar-meus-caminhos" className="ds-titulo-ornado">Seus caminhos</h2>
+      {titulos.length > 0 && <p className="altar-titulos">{titulos.join(' · ')}</p>}
       {meus.length ? <ul className="liceu-lista liceu-fios">{meus.map(caminho => <li key={caminho.id} className="altar-linha">
         <div><strong>{caminho.nome}</strong><small>Você diz “{caminho.verbo ?? verboDoCaminho(caminho.catalogo)}”</small></div>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar: ${caminho.nome}`} onClick={() => setFolha({ caminho })}><Pencil size={16} aria-hidden="true" />Ajustar</button>
@@ -30,6 +35,7 @@ export function Caminhos() {
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Criar o meu</button></div>
     </section>
 
+    <Suspense fallback={null}><Afinidade /></Suspense>
     <Presencas />
 
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
@@ -46,7 +52,7 @@ export function Caminhos() {
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
     </section>
 
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, presenças, rituais, objetos, preparos, sigilos, servidores, intenções, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, presenças, rituais, objetos, preparos, sigilos, servidores, intenções, sombras, obras, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
     {folha && <FolhaDoCaminho caminho={folha.caminho} aoFechar={() => setFolha(null)} />}
     {confirmacao}
   </>;

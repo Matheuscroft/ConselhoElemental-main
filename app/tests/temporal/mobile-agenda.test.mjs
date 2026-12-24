@@ -146,7 +146,7 @@ test('quick cycle uses explicit monthly/yearly input, retains form on error and 
   for (const [type, config, valid] of [['MONTHLY', {}, false], ['MONTHLY', { daysOfMonth: [31] }, true], ['YEARLY', { month: 2, day: 29 }, true]]) {
     const f = fixture(), previousUser = JSON.stringify(f.store.getState().user);
     let closed = false, cleared = false, error;
-    const scope = { quickCreateCycleName: 'Minha atividade', quickCreateCycleSchedule: { type, config }, selectedDate: date, validateRecurrence,
+    const scope = { intencaoNova: { gravar() {} }, quickCreateCycleName: 'Minha atividade', quickCreateCycleSchedule: { type, config }, selectedDate: date, validateRecurrence,
       addHabit: f.store.getState().addHabit, quickCreateAreaId: null, quickCreateSubareaId: null, setQuickCreateSubareaId: () => {}, quickCreateEffort: 1, quickCreateMinutes: 0, allAreasForEdit: [], setQuickCreateElement: () => {}, setQuickCreateAreaId: () => {}, setQuickCreateEffort: () => {}, setQuickCreateMinutes: () => {},
       setQuickCreateCycleName: () => { cleared = true; }, setQuickCreateCycleSchedule: () => {},
       setQuickCreateCycleError: value => { error = value; }, setShowQuickCreateCycle: value => { closed = !value; },
@@ -172,7 +172,7 @@ test('quick cycle is born with the element and category chosen in the form, and 
   const js = ts.transpileModule(`const handler = ${initializer};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
   for (const [areaId, expected] of [['area-carreira', { areaId: 'area-carreira', elementId: 'fogo' }], [null, { areaId: 'sem-categoria', elementId: 'terra' }]]) {
     const f = fixture();
-    const scope = { quickCreateCycleName: 'Revisar metas', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
+    const scope = { intencaoNova: { gravar() {} }, quickCreateCycleName: 'Revisar metas', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
       addHabit: f.store.getState().addHabit, quickCreateAreaId: areaId, quickCreateSubareaId: null, setQuickCreateSubareaId: () => {}, quickCreateEffort: 1, quickCreateMinutes: 0, allAreasForEdit: [{ id: 'area-carreira', elementId: 'fogo' }],
       setQuickCreateElement: () => {}, setQuickCreateAreaId: () => {}, setQuickCreateEffort: () => {}, setQuickCreateMinutes: () => {}, setQuickCreateCycleName: () => {}, setQuickCreateCycleSchedule: () => {},
       setQuickCreateCycleError: () => {}, setShowQuickCreateCycle: () => {} };
@@ -238,7 +238,7 @@ test('quick cycle is born with the effort and time chosen in the form, which dec
   const pagamentos = [];
   for (const [esforco, minutos] of [[1, 0], [3, 15], [5, 60]]) {
     const f = fixture();
-    const scope = { quickCreateCycleName: 'Estudar', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
+    const scope = { intencaoNova: { gravar() {} }, quickCreateCycleName: 'Estudar', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
       addHabit: f.store.getState().addHabit, quickCreateAreaId: 'area-saude', quickCreateSubareaId: null, setQuickCreateSubareaId: () => {}, quickCreateEffort: esforco, quickCreateMinutes: minutos, allAreasForEdit: [{ id: 'area-saude', name: 'Saúde', elementId: 'terra' }],
       setQuickCreateElement: () => {}, setQuickCreateAreaId: () => {}, setQuickCreateEffort: () => {}, setQuickCreateMinutes: () => {}, setQuickCreateCycleName: () => {}, setQuickCreateCycleSchedule: () => {},
       setQuickCreateCycleError: () => {}, setShowQuickCreateCycle: () => {} };
@@ -259,7 +259,7 @@ test('quick cycle keeps the subcategory chosen under its category, so nothing is
   visit(ast);
   const js = ts.transpileModule(`const handler = ${initializer};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
   const f = fixture();
-  const scope = { quickCreateCycleName: 'Treinar costas', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
+  const scope = { intencaoNova: { gravar() {} }, quickCreateCycleName: 'Treinar costas', quickCreateCycleSchedule: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } }, selectedDate: date, validateRecurrence,
     addHabit: f.store.getState().addHabit, quickCreateAreaId: 'area-saude', quickCreateSubareaId: 'sub-saude-musculacao', quickCreateEffort: 1, quickCreateMinutes: 0,
     allAreasForEdit: [{ id: 'area-saude', elementId: 'terra' }], setQuickCreateElement: () => {}, setQuickCreateAreaId: () => {}, setQuickCreateSubareaId: () => {}, setQuickCreateEffort: () => {}, setQuickCreateMinutes: () => {},
     setQuickCreateCycleName: () => {}, setQuickCreateCycleSchedule: () => {}, setQuickCreateCycleError: () => {}, setShowQuickCreateCycle: () => {} };

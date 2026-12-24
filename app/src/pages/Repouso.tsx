@@ -11,8 +11,6 @@ import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { RegistroDeSonho } from '@/components/repouso/RegistroDeSonho';
 import { DiarioDeSonhos } from '@/components/repouso/DiarioDeSonhos';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
-import { AvisosDePush } from '@/components/botica/AvisosDePush';
-import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
 import { Abas } from '@/components/ui/Abas';
 import { Dica } from '@/components/ui/Dica';
 import { AjustesDoSono } from '@/components/repouso/AjustesDoSono';
@@ -70,7 +68,6 @@ export function Repouso() {
   const [ajustes, setAjustes] = useState(false);
   const [lembrar, setLembrar] = useState(() => lerHoraDeDormir());
   const definirLembrete = (hora: string) => { gravarHoraDeDormir(hora); setLembrar(hora); };
-  const avisos = useAvisosDoAparelho({ dormir: lembrar });
   const aba = params.get('aba') === 'historico' ? 'historico' as const : params.get('aba') === 'sonhos' ? 'sonhos' as const : 'noite' as const;
   const [curtoDispensado, setCurtoDispensado] = useState(() => ler(CHAVE_DO_SONO_CURTO) !== null);
   const [curtoAberto, setCurtoAberto] = useState(false);
@@ -286,11 +283,8 @@ export function Repouso() {
 
       </div>}
 
-      {/* Sempre montado (desligar o lembrete também precisa chegar ao servidor); remonta ao fechar os ajustes para reler se os avisos foram ligados. */}
-      <AvisosDePush key={String(ajustes)} avisos={avisos} oculto aoAvisar={texto => setMensagem(texto)} />
-
       <AjustesDoSono aberta={ajustes} aoFechar={() => setAjustes(false)} meta={meta} faixa={faixa} idade={idade} aoMudarMeta={setMetaDoSono}
-        lembrete={lembrar} aoMudarLembrete={definirLembrete} sugestao={costume?.dorme ?? '22:30'} avisos={avisos} aoAvisar={texto => setMensagem(texto)}
+        lembrete={lembrar} aoMudarLembrete={definirLembrete} sugestao={costume?.dorme ?? '22:30'} aoAvisar={texto => setMensagem(texto)}
         noCicloSonhos={!!cicloDosSonhos} aoMudarCicloSonhos={() => {
           if (cicloDosSonhos) { takeSonhosOutOfCycles(); setMensagem('O Anotar o sonho saiu dos Ciclos. Anotar continua funcionando, sem pontos.'); }
           else { putSonhosInCycles(); setMensagem('O Anotar o sonho entrou nos Ciclos. Cada dia com um sonho anotado soma pontos de Água.'); }

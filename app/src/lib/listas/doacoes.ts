@@ -1,6 +1,6 @@
 /**
- * "Para doar" (ADR-028, 23/12/2026): o que a pessoa separou, da casa, do armário ou da estante, até entregar. Só registro: nada
- * paga. O que é de um módulo continua lá, com o nome de lá; a lista guarda a ligação. Puro.
+ * "Para doar" (ADR-028, 23/12/2026): o que a pessoa separou, da casa, do armário ou da estante, até entregar. Separar
+ * não paga; a entrega é um encargo comum, um por dia e lugar (Matheus, 24/12/2026). O que é de um módulo continua lá, com o nome de lá; a lista guarda a ligação. Puro.
  */
 import type { Livro } from '@/lib/leitura/livros';
 import type { ItemDoEspelho } from '@/lib/espelho/tipos';
@@ -30,6 +30,9 @@ export const aindaParaDoar = (registros: readonly RegistroDasListas[], fontes: F
   itensDaLista(registros, ID_DA_DOACAO).filter(item => !item.entregue && !jaSaiu(item, fontes));
 export const separadoPara = (registros: readonly RegistroDasListas[], origem: OrigemDaDoacao, fontes: FontesDaDoacao) =>
   aindaParaDoar(registros, fontes).find(item => item.doar?.modulo === origem.modulo && item.doar.id === origem.id);
+
+/** O título do encargo da entrega. Com o dia, é o que junta no mesmo encargo o que foi ao mesmo lugar. */
+export const tituloDaEntrega = (para?: string) => para ? `Entregar doação · ${para}` : 'Entregar doação';
 
 export interface Entrega { dia: string; para?: string; itens: ItemDeLista[] }
 /** O histórico por entrega (o mesmo dia e o mesmo lugar), da mais nova para a mais antiga. */

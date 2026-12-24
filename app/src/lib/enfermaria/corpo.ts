@@ -65,7 +65,7 @@ export const ESPECIALIDADES: readonly Especialidade[] = [
   { id: 'dermatologia', nome: 'Dermatologia', cuida: 'Pele, cabelo e unhas.', area: { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-pele' } },
   { id: 'alergia', nome: 'Alergia e imunologia', cuida: 'Alergias, rinite, urticária e as defesas do corpo.', area: CHECKUP },
   { id: 'psiquiatria', nome: 'Psiquiatria', cuida: 'Saúde mental, com diagnóstico e remédio quando precisa.', area: { areaId: 'area-emocoes', subareaId: 'sub-emocoes-regulacao' } },
-  { id: 'psicologia', nome: 'Psicologia', cuida: 'Terapia pela conversa: emoções, relações e hábitos.', area: { areaId: 'area-emocoes', subareaId: 'sub-emocoes-regulacao' }, naoMedica: true },
+  { id: 'psicologia', nome: 'Psicologia', cuida: 'Terapia pela conversa: emoções, relações e hábitos.', area: { areaId: 'area-desenvolvimento-pessoal', subareaId: 'sub-desenvolvimento-terapia' }, naoMedica: true },
   { id: 'cirurgia-mao', nome: 'Cirurgia da mão', cuida: 'Punho, mão e dedos: tendões, nervos e fraturas.', area: CHECKUP },
   { id: 'cirurgia-vascular', nome: 'Cirurgia vascular', cuida: 'Cirurgia de veias e artérias, como varizes.', area: CHECKUP },
   { id: 'fisiatria', nome: 'Medicina física e reabilitação', cuida: 'O médico da reabilitação: dor crônica, coluna e recuperação de função.', area: CHECKUP },
