@@ -640,6 +640,7 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 - **O calendário de oito festas é moderno:** foi popularizado na Inglaterra do século XX por um grupo wiccano e um druida. As quatro festas gaélicas são antigas. Litha, Ostara e Mabon receberam esses nomes de Aidan Kelly em 1974.
 - **As datas variam** com a linha, a Lua e o hemisfério.
 - **Esbá:** encontro ou rito fora dos sabás, em geral uma vez por mês, na Lua cheia ou na nova. Pode ser feito sozinho.
+- **Costumes de cada festa**, na página da Roda (`src/lib/altar/guias/roda.ts`): [Samhain](https://en.wikipedia.org/wiki/Samhain), [Yule](https://en.wikipedia.org/wiki/Yule), [Imbolc](https://en.wikipedia.org/wiki/Imbolc), [Ēostre](https://en.wikipedia.org/wiki/%C4%92ostre), [Beltane](https://en.wikipedia.org/wiki/Beltane), [Midsummer](https://en.wikipedia.org/wiki/Midsummer), [Lughnasadh](https://en.wikipedia.org/wiki/Lughnasadh), [Lammas](https://en.wikipedia.org/wiki/Lammas) e [Festa junina](https://pt.wikipedia.org/wiki/Festa_junina). O que cai em cada data no Brasil (ipês, pinhão, uva, chuvas) é conhecimento geral, sem fonte lida.
 
 ## 20. Por conferir
 

@@ -22,6 +22,9 @@ export const SABAS: readonly Saba[] = [
 ];
 export const OBSERVANCIAS: readonly { id: Observancia; nome: string }[] = [{ id: 'sabas', nome: 'Os oito sabás' }, { id: 'cheia', nome: 'Esbá de Lua cheia' }, { id: 'nova', nome: 'Esbá de Lua nova' }];
 
+/** Muita gente celebra na véspera ou no fim de semana: dá para anotar três dias antes ou depois. */
+export const FOLGA = 3;
+
 export interface Festa { /** Igual em todos os aparelhos: "samhain:2027", "cheia:2027-01-22". */ chave: string; nome: string; detalhe: string; dia: string }
 
 /** O dia do sabá num ano civil. */
@@ -31,6 +34,25 @@ export function diaDoSaba(saba: Saba, ano: number, hemisferio: Hemisphere): stri
   const signo = (saba.signo! + giro) % 12;
   return chaveDoDia(viradasDoAno(ano).find(virada => virada.signo === signo)!.quando);
 }
+
+/** O próximo dia do sabá, contando hoje. */
+export function proximoDia(saba: Saba, hoje: string, hemisferio: Hemisphere): string {
+  const ano = Number(hoje.slice(0, 4)), dia = diaDoSaba(saba, ano, hemisferio);
+  return dia >= hoje ? dia : diaDoSaba(saba, ano + 1, hemisferio);
+}
+const emOrdem = (desde: string, hemisferio: Hemisphere) => SABAS.map(saba => ({ saba, dia: proximoDia(saba, desde, hemisferio) })).sort((a, b) => a.dia.localeCompare(b.dia));
+/** O sabá para abrir: o que ainda está nos dias de folga, ou o próximo. */
+export const sabaDaVez = (hoje: string, hemisferio: Hemisphere) => emOrdem(somarDias(hoje, -FOLGA), hemisferio)[0].saba;
+/** O ângulo do sabá no desenho, em graus, no sentido do relógio, com Yule no alto. */
+export const anguloDoSaba = (id: string) => (SABAS.findIndex(saba => saba.id === id) + 7) % 8 * 45;
+/** Onde hoje está no desenho: entre um sabá e o seguinte, na proporção dos dias. */
+export function lugarDeHoje(hoje: string, hemisferio: Hemisphere): number {
+  const { saba: proximo, dia: chega } = emOrdem(hoje, hemisferio)[0], antes = SABAS[(SABAS.indexOf(proximo) + 7) % 8];
+  const ano = Number(chega.slice(0, 4)), noAno = diaDoSaba(antes, ano, hemisferio), passou = noAno < chega ? noAno : diaDoSaba(antes, ano - 1, hemisferio);
+  return (anguloDoSaba(antes.id) + 45 * diasEntre(passou, hoje) / diasEntre(passou, chega)) % 360;
+}
+/** As próximas Luas novas e cheias, observe a pessoa ou não. */
+export const proximasLuas = (hoje: string, dias = 65): Festa[] => [...luas('nova', hoje, somarDias(hoje, dias)), ...luas('cheia', hoje, somarDias(hoje, dias))].sort((a, b) => a.dia.localeCompare(b.dia));
 
 function luas(fase: 'cheia' | 'nova', de: string, ate: string): Festa[] {
   const achadas: Festa[] = [];
@@ -54,8 +76,6 @@ export function festasEntre(roda: Pick<Roda, 'observa' | 'hemisferio'>, de: stri
   return [...sabas, ...(['cheia', 'nova'] as const).flatMap(fase => roda.observa.includes(fase) ? luas(fase, de, ate) : [])].sort((a, b) => a.dia.localeCompare(b.dia));
 }
 
-/** Muita gente celebra na véspera ou no fim de semana: dá para anotar três dias antes ou depois. */
-export const FOLGA = 3;
 export const podeAnotar = (festa: Festa, hoje: string) => Math.abs(diasEntre(hoje, festa.dia)) <= FOLGA;
 /** As próximas, com as que acabaram de passar e ainda podem ser anotadas. */
 export const proximasFestas = (roda: Pick<Roda, 'observa' | 'hemisferio'>, hoje: string, quantas = 4) => festasEntre(roda, somarDias(hoje, -FOLGA), somarDias(hoje, 120)).slice(0, quantas);

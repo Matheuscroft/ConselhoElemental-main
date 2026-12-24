@@ -73,6 +73,8 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 | **Repetição** | uma vez, ou como ciclo (fase 2) |
 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
+- **O ritual como experiência** (construído em 24/12/2026): entrada, passos, fecho ("Está feito") e só então o que anotar. Cada passo tem um fundo vivo (vela, água, terra, ar, Lua ou estrelas), escolhido pelo elemento, pelo que o passo diz ou pelo tipo dele (`lib/altar/cena.ts`). É cenário: não muda o elemento nem os pontos. "Apague a vela" apaga a chama; a Lua é a do dia. O som de cada cena começa desligado.
+- **Escrever e desenhar no passo:** o que se escreve volta nos passos que falam da frase e chega pronto na nota; "Soltar" desfaz as palavras, que não ficam em lugar nenhum. O desenho pode ir para Sigilos. Nada é gravado antes de "Anotar no diário".
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
 - **Um passo pode ser um ciclo** que já existe (construído em 24/12/2026). No fim do ritual, os ciclos ligados aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos: não há regra nova de pontos. Só se ligam ciclos criados pela própria pessoa e que se marcam num toque; os dos módulos concluem pelos registros deles. Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
@@ -132,6 +134,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
 - **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
 - **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
+- **O altar para ver** (24/12/2026), no alto da aba Hoje: uma mesa sob a Lua do dia, com a vela, o cálice, o incenso e o vaso de terra. Cada um se acende no dia em que a pessoa pratica com aquele elemento; com os quatro, o centro também (seção 9). Os objetos consagrados aparecem sobre o pano, até nove, e a pessoa arruma arrastando ou com as setas. O lugar fica na ficha do objeto (`lugar`), sem SQL. A tatuagem não vai à mesa, porque mora no corpo. Não paga nem mede nada. Desenhos próprios em `public/altar`, feitos por `scripts/desenhos/altar.mjs`; regra em `src/lib/altar/mesa.ts`; testes em `tests/altar/mesa.test.mjs`.
 
 ### 5. A camada no resto do app (fase 4)
 
@@ -319,6 +322,16 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 - **Sem cobrança:** festa que passou some, sem falta nem sequência. Não há recado do Santuário nesta fase; se houver, será genérico, porque crença é dado sensível.
 - **Pontos:** nenhum agora. Na fase 2, vale o que valer uma prática.
 
+**A página da Roda (Matheus, 24/12/2026).** Mora em `/altar?roda=<sabá>`; vazio abre a festa da vez.
+
+- **O desenho é o índice:** as oito festas em volta, Yule no alto, no sentido do relógio nos dois hemisférios. O Sol marca onde hoje está; ao trocar Sul e Norte, as figuras ficam e o Sol e as datas mudam de lado. A troca na página é só para ver; o que vale para a aba Hoje é o que a pessoa salva em "Ajustar".
+- **Cada sabá:** data, o que marca, o que se faz, como cai no Brasil ou no Norte, de onde vem, pergunta e cuidado. "Usar na minha vida" leva só o texto do gesto para os Encargos.
+- **Um ritual por sabá**, em `lib/altar/rituais-da-roda.ts`. Ficam fora da lista de modelos da aba Rituais, que ficaria longa, e abrem pela página.
+- **Esbás:** as próximas Luas novas e cheias, o que se faz e o ritual, mesmo para quem não observa nada.
+- **A idade das coisas fica na tela:** a roda de oito festas é do século XX; só as quatro gaélicas são antigas com esses nomes. História e costumes saem das fontes; perguntas, gestos e exemplos daqui são do app, em rascunho.
+- **Desenhos próprios:** `scripts/desenhos/sabas.mjs`, no pincel das ervas.
+- **Pontos:** nada muda. Ler não paga; "Celebrei" e os rituais seguem a regra que já existe.
+
 ### 14. Preparos e transmutação mental (proposta de 23/12/2026)
 
 Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da mente e das emoções. O conteúdo está na [seção 11 do levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#11-alquimia-a-obra-a-pedra-e-o-graal). Nada disto cria pontos.
@@ -335,6 +348,15 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **No app:** um ritual pronto, "do que sinto ao que quero sentir": nomear o estado, achar o oposto, dar um passo na direção dele e anotar.
 - **Com as Sombras (fase 5):** transmutar não é negar. Primeiro se reconhece o que se sente.
 - **Sem promessa:** não trata depressão, ansiedade nem trauma.
+
+### 15. Livro de feitiços e materiais (pedido de Matheus em 24/12/2026)
+
+- **O livro** mora em `/altar?livro=`: feitiços prontos e os que a pessoa escreve, separados pelo para quê (proteção, coragem, amor-próprio, fartura, sono, limpeza, abrir caminhos e soltar).
+- **Um feitiço é um ritual por dentro** (`kind: 'ritual'`, com `feitico`): passos, a mesma tela cheia e o mesmo formulário. `rituaisDe` não o traz: a lista dele é a do livro. Fazer um pronto não o copia; "Fazer do meu jeito" copia.
+- **Pontos (decidido por Matheus em 24/12/2026):** feitiço vale igual a ritual: base 5 com a régua de tempo, a mesma divisão por elemento, uma vez por dia cada um, e pode ir para os Ciclos. Ter um material ou escrever um feitiço não paga.
+- **Regras dos prontos:** textos do app, de costumes comuns, sem falar por tradição nenhuma. Nada para comer ou beber, nada que queime além de vela e incenso, nada sobre a vontade de outra pessoa, nenhuma promessa de resultado, e sempre um gesto na vida real. Um teste confere parte disto.
+- **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
+- **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
 
 ## Cobertura das listas
 
@@ -405,6 +427,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
 | **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
 | **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
+| **Feitiço** | Igual a ritual (decidido em 24/12/2026, seção 15) |
 | **Apagar** | Não tira pontos; só desmarcar a execução tira |
 | **Prana** | Nada. Segue parado (item D.5) |
 
@@ -481,7 +504,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `kind` | O que guarda | Lista | Fase |
 |---|---|---|---|
 | `caminho` | escolhidos e criados, com o verbo e as correspondências | itens | 1 |
-| `ritual` | intenção, passos, associações | itens | 1 |
+| `ritual` | intenção, passos, associações, materiais e se é do livro de feitiços | itens | 1 |
 | `roda` | sabás e esbás que a pessoa observa e o hemisfério | itens | 1 |
 | `feito` | ritual ou prática, dia, elementos, nota, como se sentiu, retorno | registros | 1 |
 | `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
@@ -494,6 +517,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
 | `sombra` | nome dado pela pessoa, porta, elemento, o que se escutou, dom, gesto, notas, o dia em que foi integrada | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
+| `material` | o que a pessoa tem em casa e, se estiver no altar, o lugar | itens | seção 15 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
 

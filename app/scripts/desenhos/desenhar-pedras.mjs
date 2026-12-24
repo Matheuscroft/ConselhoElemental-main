@@ -1,17 +1,19 @@
-/** Desenha as pedras do Compêndio em `public/compendio/pedras`. Uso: node scripts/desenhos/desenhar-pedras.mjs [ids…] [--prova pasta] */
+/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar] [ids…] [--prova pasta] */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { VERTICE, fragmento } from './estudio.mjs';
+import { PECAS } from './altar.mjs';
 import { PEDRAS } from './pedras.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), pasta = prova ?? 'public/compendio/pedras', lado = prova ? 192 : 384, amostras = prova ? 48 : 220;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), FORMAS = altar ? PECAS : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : 'public/compendio/pedras'), amostras = prova ? 48 : 220;
 await mkdir(pasta, { recursive: true });
 const navegador = await puppeteer.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pagina = await navegador.newPage();
-for (const id of ids.length ? ids : Object.keys(PEDRAS)) {
+for (const id of ids.length ? ids : Object.keys(FORMAS)) {
+  const lado = prova ? 192 : FORMAS[id].lado ?? 384, larg = FORMAS[id].larg ?? 320;
   const inicio = Date.now(), r = await pagina.evaluate(async (vert, frag, lado, amostras) => {
     const tela = document.createElement('canvas'); tela.width = tela.height = lado;
     const g = tela.getContext('webgl2', { alpha: true }); g.getExtension('EXT_color_buffer_float'); g.getExtension('EXT_float_blend');
@@ -34,10 +36,10 @@ for (const id of ids.length ? ids : Object.keys(PEDRAS)) {
     for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) { const de = ((lado - 1 - y) * lado + x) * 4, para = (y * lado + x) * 4, a = cheio[de + 3]; for (let c = 0; c < 3; c++) saida[para + c] = a ? 255 * aces(cheio[de + c] / a * .82) ** (1 / 2.2) : 0; saida[para + 3] = 255 * a / amostras; }
     let texto = ''; for (let i = 0; i < saida.length; i += 8192) texto += String.fromCharCode(...saida.subarray(i, i + 8192));
     g.getExtension('WEBGL_lose_context')?.loseContext(); return { dados: btoa(texto) };
-  }, VERTICE, fragmento(PEDRAS[id]), lado, amostras);
+  }, VERTICE, fragmento(FORMAS[id]), lado, amostras);
   if (r.erro) { console.log(id, 'ERRO', r.erro.slice(0, 400)); process.exitCode = 1; continue; }
   const imagem = sharp(Buffer.from(r.dados, 'base64'), { raw: { width: lado, height: lado, channels: 4 } });
-  const pronta = prova ? await imagem.png().toBuffer() : await imagem.resize(320, 320).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
+  const pronta = prova ? await imagem.png().toBuffer() : await (FORMAS[id].larg ? sharp(await imagem.png().toBuffer()).trim() : imagem).resize({ width: larg }).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
   await writeFile(join(pasta, `${id}.${prova ? 'png' : 'webp'}`), pronta);
   console.log(id, `${Date.now() - inicio} ms`, `${(pronta.length / 1024).toFixed(1)} KB`);
 }
