@@ -102,3 +102,12 @@
 .modulo-altar .altar-pistas button[aria-pressed='true'] { border-color: var(--elem-acento, rgb(var(--el-gold))); background: color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 14%, transparent); }
 .modulo-altar .altar-pistas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-pistas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* Momento e afinidade (fase 7). */
+.modulo-altar .altar-horas > summary { justify-content: flex-start; color: rgb(var(--el-gold)); }
+.modulo-altar .altar-horas li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.modulo-altar .altar-horas li[data-agora] { border-radius: 8px; background: rgb(var(--el-gold) / .14); font-weight: 600; }
+.modulo-altar .altar-titulos { margin: 0; font-family: var(--ds-font-heading); text-align: center; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
+.modulo-altar .altar-lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 16px; }
+.modulo-altar .altar-lado-a-lado h3 { margin: 0 0 4px; font-size: var(--ds-text-small); font-weight: 400; color: rgb(var(--el-muted)); }
+.modulo-altar .altar-lado-a-lado p { margin: 4px 0 0; }
