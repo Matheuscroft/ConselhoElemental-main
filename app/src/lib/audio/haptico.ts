@@ -33,7 +33,13 @@ function rotuloDeInterruptor(): HTMLLabelElement | null {
 
 function tiqueDeIos(): void {
   try {
+    const foco = document.activeElement;
     rotuloDeInterruptor()?.click();
+    // Safari moves the focus to the switch. Give it back, or the on-screen keyboard closes and whoever uses keys loses their place.
+    const agora = document.activeElement as HTMLElement | null;
+    if (agora === foco) return;
+    if (foco && foco !== document.body) (foco as HTMLElement).focus({ preventScroll: true });
+    else agora?.blur();
   } catch {
     /* no haptic available */
   }
