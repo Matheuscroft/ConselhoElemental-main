@@ -14,7 +14,10 @@ const entrar = (quem, codigo, nome) => uma(quem, 'select circulo_entrar($1,$2)',
 const RITUAL = { id: conta(77), nome: 'Roda de silêncio', intencao: 'Calma', passos: [{ tipo: 'silencio', texto: 'Fique em silêncio.' }], segredo: 'não vai' };
 const marcar = (quem, id, quando = 'now()', ritual = RITUAL) => uma(quem, `select circulo_marcar($1,$2,${quando})`, [id, JSON.stringify(ritual)]);
 const falha = (promessa, codigo) => assert.rejects(promessa, erro => { assert.match(erro.message, codigo); return true; });
-const grupo = async () => { const id = await criar(ana), codigo = await convidar(ana, id); await entrar(bia, codigo, 'Bia'); await entrar(caio, codigo, 'Caio'); return { id, codigo }; };
+const grupo = async () => { const id = await criar(ana), codigo = await convidar(ana, id); await entrar(bia, codigo, 'Bia'); await entrar(caio, codigo, 'Caio');
+  // O relógio deste banco só conta milissegundos: sem isto, os dois podem entrar no mesmo instante, e a ordem deles vira sorteio.
+  await db.query("update altar_grupo.membros set entrou_em = entrou_em + interval '1 second' where circulo_id = $1 and nome = 'Caio'", [id]);
+  return { id, codigo }; };
 
 before(async () => { db = await createAccountDatabase(); for (let n = 1; n <= 45; n++) await db.query('insert into auth.users(id) values ($1)', [conta(n)]); });
 after(() => db?.close());
