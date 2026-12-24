@@ -1,5 +1,5 @@
 /**
- * Plantas que fazem mal aos bichos (ADR-029, fase 3). Lista curta, só com o que as três revisões em `FONTES` dizem, em palavras nossas.
+ * Plantas que fazem mal aos bichos (ADR-029, fase 3). Lista curta, só com o que os estudos em `FONTES` dizem, em palavras nossas.
  * Mudar uma linha pede reler a fonte. Regras:
  * - `grave`: o esperado é dano ao coração, rins, fígado, sangue ou nervos. `mal`: o esperado é irritação ou mal-estar, mesmo que
  *   casos raros piorem. Na dúvida entre as fontes, vale a mais séria.
@@ -13,6 +13,8 @@ export const FONTES = {
   siroka: { titulo: 'Toxicity of House Plants to Pet Animals', autoria: 'Siroka, 2023', url: 'https://doi.org/10.3390/toxins15050346' },
   nagy: { titulo: 'Emerging Plant Intoxications in Domestic Animals', autoria: 'Nagy e outros, 2023', url: 'https://doi.org/10.3390/toxins15070442' },
   cortinovis: { titulo: 'Household Food Items Toxic to Dogs and Cats', autoria: 'Cortinovis e Caloni, 2016', url: 'https://doi.org/10.3389/fvets.2016.00026' },
+  domina: { titulo: 'Main Poisonous and Allergenic Plant Species in Sicilian Gardens and Parks', autoria: 'Domina e outros, 2024', url: 'https://doi.org/10.3390/plants13071031' },
+  pohanka: { titulo: 'Ricin as a Biothreat Agent', autoria: 'Pohanka, 2026', url: 'https://doi.org/10.1155/bmri/5594252' },
 } as const;
 export type Fonte = keyof typeof FONTES;
 
@@ -51,6 +53,7 @@ export const TOXICAS: readonly PlantaToxica[] = [
   { id: 'tulipa', nome: 'Tulipa', cientifico: 'Tulipa', grave: DE_CASA, efeito: BULBO, fontes: ['siroka'] },
   { id: 'camara', nome: 'Camará ou lantana', cientifico: 'Lantana camara', outros: ['camará', 'cambará', 'lantana'], grave: CAO_E_GATO, efeito: 'Ataca o fígado. Folhas e frutos são as partes mais fortes. Fraqueza e falta de apetite vêm antes dos sinais piores.', fontes: ['nagy'] },
   { id: 'cinamomo', nome: 'Cinamomo ou santa-bárbara', cientifico: 'Melia azedarach', outros: ['cinamomo', 'santa bárbara', 'amargoseira'], grave: ['cachorro', 'ave', 'roedor'], efeito: 'Poucos frutos já podem matar um cão pequeno. Vômito e diarreia em uma ou duas horas, depois tremor e convulsão.', fontes: ['nagy'] },
+  { id: 'mamona', nome: 'Mamona', cientifico: 'Ricinus communis', outros: ['carrapateira', 'rícino'], grave: CAO_E_GATO, efeito: 'A semente tem um veneno muito forte. Vômito, diarreia e dor na barriga em poucas horas, e pode matar.', fontes: ['domina', 'pohanka'] },
   { id: 'nandina', nome: 'Nandina', cientifico: 'Nandina domestica', outros: ['bambu do céu', 'bambu celeste', 'avenca japonesa'], grave: CAO_E_GATO, efeito: 'Folhas e frutos verdes liberam cianeto quando mastigados: vômito, falta de ar e convulsão.', fontes: ['nagy'] },
   { id: 'cebola-e-alho', nome: 'Cebolinha, cebola, alho e alho-poró', cientifico: 'Allium', outros: ['cebolinha', 'cebola', 'alho', 'alho poró', 'ciboulette', 'nirá'], grave: CAO_E_GATO, efeito: SANGUE, fontes: ['cortinovis', 'nagy'] },
   { id: 'abacateiro', nome: 'Abacateiro', cientifico: 'Persea americana', outros: ['abacate'], grave: ['ave', 'roedor'], mal: CAO_E_GATO, efeito: 'Em aves, coelhos e roedores ataca o coração e pode matar em um dia. Cães e gatos costumam ter só vômito e diarreia; o caroço pode entalar.', fontes: ['siroka', 'nagy'] },

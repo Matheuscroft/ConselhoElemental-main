@@ -450,7 +450,7 @@ Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista 
 1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
 2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
 3. [x] **Fase 3, ligações** (23/12/2026) — Listas, colheita no Caldeirão e o aviso de planta que faz mal aos bichos (`e8e949a`, testes em `tests/jardim/toxicas.test.mjs`).
-4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia, mamona e samambaia.
+4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia e samambaia (a mamona entrou em 23/12/2026).
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 
@@ -461,6 +461,8 @@ Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a ca
 2. [x] **Fase 2, carteirinha e ligações** (23/12/2026, `f27a4d3`, testes em `tests/bestiario/bestiario-memoria.test.mjs`; SQL `fotos_dos_bichos` aplicado; falta enviar uma foto de verdade num celular) — fotos, carteirinha, Listas e Cofre.
 3. [x] **Fase 3, memória** (23/12/2026, `f27a4d3`) — a linha do tempo do bicho, com as lembranças do Laços.
 4. [x] **Passeio no Treinos** (23/12/2026, `552836c`, testes em `tests/bestiario/bestiario-passeio.test.mjs`) — vale 10 pontos de Terra, decisão de Matheus; "Caminhada" entrou no catálogo. A figura animada da caminhada espera o olhar de Fábio.
+5. [x] **Fase 4, papéis** (23/12/2026, `340c079`, testes em `tests/bestiario/bestiario-papeis.test.mjs`; sem pontos e sem SQL) — "Deixar com alguém", com a rotina dos bichos e a rega das plantas no período; resumo para a consulta; gráfico do peso; referência de vacinas de cachorro e gato.
+6. [ ] **Conferir com gente:** um veterinário ler a referência de vacinas (`src/lib/bestiario/vacinas.ts`) e testar o mandar e o imprimir num celular de verdade.
 
 ## AI. Altar e Corpos: magia, rituais e objetos consagrados (Matheus, 23/12/2026)
 
