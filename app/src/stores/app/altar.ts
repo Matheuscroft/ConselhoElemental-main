@@ -408,7 +408,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     registrarPratica: (praticaId: string, detalhe: DetalheDoFeito = {}): Feito => {
       const pratica = praticaPorId(praticaId);
       if (!pratica) throw new Error('Prática não encontrada.');
-      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
+      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: pratica.semTempo ? undefined : minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
       return gravarFeito(novo);
     },
     /** Muda a nota, o que sentiu e o retorno ("o que aconteceu depois"). O dia e o nome ficam. */
@@ -449,7 +449,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const nome = texto(entrada.nome, LIMITES.nome), { type, config } = entrada.agenda;
       if (!nome) throw new Error('Dê um nome ao ciclo.');
       if (type === 'WEEKLY' && !config.daysOfWeek?.length) throw new Error('Escolha ao menos um dia da semana.');
-      const agenda = { recurrenceType: type, recurrenceConfig: { ...config, until: config.until && config.until >= hoje() ? config.until : undefined }, plannedTimeMinutes: minutosDe(entrada.minutos) ?? 0 }, ciclo = cicloDe(idDoCicloDoAltar(chave));
+      const agenda = { recurrenceType: type, recurrenceConfig: { ...config, until: config.until && config.until >= hoje() ? config.until : undefined }, plannedTimeMinutes: pratica?.semTempo ? 0 : minutosDe(entrada.minutos) ?? 0 }, ciclo = cicloDe(idDoCicloDoAltar(chave));
       if (ciclo) get().updateHabit(ciclo.id, { ...agenda, title: nome });
       else criarCiclo(idDoCicloDoAltar(chave), { ...agenda, title: nome, sourceRefId: chave, subareaId: pratica ? subareaDaPratica(pratica) : 'sub-espiritualidade-ritual' });
       // Se já foi feito hoje, o ciclo nasce marcado.

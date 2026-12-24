@@ -256,3 +256,16 @@ test('telas: diz se já paga naquele dia, soma o ganho por elemento e respeita a
   s().pararDeRepetirNoAltar(chave);
   assert.ok(ciclo(s, lib.idDoCicloDoAltar(chave)).recurrenceConfig.until < HOJE);
 });
+
+test('Sol: mais tempo não vale mais pontos, nem no Altar nem nos Ciclos', () => {
+  const { s } = novo(), antes = s().user.totalScore;
+  assert.ok(!s().registrarPratica('banho-sol', { minutos: 180 }).minutos);
+  assert.equal(s().user.totalScore - antes, 5);
+  s().registrarPratica('banho-sol', { minutos: 180 });
+  assert.equal(s().user.totalScore - antes, 5, 'uma vez por dia');
+  s().repetirNoAltar('pratica:saudar-sol', { nome: 'Sol', agenda: TODO_DIA, minutos: 60 });
+  const ciclo = s().habits.find(habit => habit.sourceRefId === 'pratica:saudar-sol');
+  assert.ok(!ciclo.plannedTimeMinutes);
+  s().concluirCicloDoAltar(ciclo, new Date(), 180);
+  assert.equal(s().user.totalScore - antes, 10);
+});

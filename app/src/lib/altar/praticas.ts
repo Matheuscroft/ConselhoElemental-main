@@ -14,9 +14,10 @@ export const GRUPOS_DE_PRATICA: readonly { id: GrupoDePratica; nome: string }[] 
   { id: 'natureza', nome: 'Natureza e casa' }, { id: 'simbolo', nome: 'Símbolo e intenção' }, { id: 'encontro', nome: 'Encontro' },
 ];
 
-export interface Pratica { id: string; nome: string; descricao: string; grupo: GrupoDePratica; quem: QuemFaz; sobre?: readonly ElementId[]; aviso?: string }
+export interface Pratica { id: string; nome: string; descricao: string; grupo: GrupoDePratica; quem: QuemFaz; sobre?: readonly ElementId[]; aviso?: string; /** Não pede nem conta minutos: no Sol, mais tempo não pode valer mais. */ semTempo?: true }
 
 const CHAMA = 'Vela longe de tecido, criança e bicho, e nunca acesa sem você por perto.';
+const SOL = 'Nunca olhe direto para o Sol: isso pode ferir a vista para sempre. Proteja a pele e evite o Sol forte, das 10 às 16 horas.';
 const ERVA = 'Confira se a planta é segura para a sua pele. Nada aqui é para beber ou comer.';
 
 export const PRATICAS_DO_ALTAR: readonly Pratica[] = [
@@ -47,7 +48,8 @@ export const PRATICAS_DO_ALTAR: readonly Pratica[] = [
   { id: 'oferenda', nome: 'Oferenda no altar da casa', descricao: 'Flor, água, luz ou alimento, em agradecimento.', grupo: 'natureza', quem: 'sozinho' },
   { id: 'antepassados', nome: 'Memória de quem veio antes', descricao: 'Uma foto, uma luz, uma lembrança.', grupo: 'natureza', quem: 'sozinho' },
   { id: 'festa-do-ano', nome: 'Roda do ano ou Lua', descricao: 'Celebrar a estação, uma data santa ou a fase da Lua.', grupo: 'natureza', quem: 'sozinho' },
-  { id: 'saudar-sol', nome: 'Saudar o Sol', descricao: 'Receber a luz ao amanhecer ou ao entardecer, com uma palavra, um gesto ou silêncio.', grupo: 'natureza', quem: 'sozinho', sobre: ['fogo'], aviso: 'Nunca olhe direto para o Sol: isso pode ferir a vista para sempre. Proteja a pele e evite o Sol forte, das 10 às 16 horas.' },
+  { id: 'saudar-sol', nome: 'Saudar o Sol', descricao: 'Receber a luz ao amanhecer ou ao entardecer, com uma palavra, um gesto ou silêncio.', grupo: 'natureza', quem: 'sozinho', sobre: ['fogo'], aviso: SOL, semTempo: true },
+  { id: 'banho-sol', nome: 'Banho de sol', descricao: 'Deixar o Sol manso tocar a pele, com uma intenção: aquecer, agradecer, renovar.', grupo: 'natureza', quem: 'sozinho', sobre: ['fogo'], aviso: SOL, semTempo: true },
   { id: 'caminhada', nome: 'Caminhada ou peregrinação', descricao: 'Andar com uma intenção, também num labirinto.', grupo: 'natureza', quem: 'sozinho' },
 
   { id: 'vela', nome: 'Vela com intenção', descricao: 'Acender uma vela por alguém ou por algo.', grupo: 'simbolo', quem: 'sozinho', aviso: CHAMA },
