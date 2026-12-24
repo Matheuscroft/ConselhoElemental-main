@@ -236,7 +236,7 @@ Pedido de Matheus para a terapia; vale para todo atendimento que se repete, meno
 - Desmarcar "Fui" ou apagar o atendimento desfaz a conclusão.
 - **"Foi cancelada"** tira o dia da conta dos marcos, como o "não teve" do Liceu: a pessoa não perde por um cancelamento que não foi dela.
 - Uma conclusão por dia em cada ciclo. Duas sessões do mesmo cuidado no dia contam uma vez.
-- **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar.
+- **Área:** Saúde Física › Check-ups médicos, por padrão. O app sugere outra conforme a especialidade (Saúde bucal, Visão, Fisioterapia, Emoções), e a pessoa pode trocar. A psicologia paga em Desenvolvimento pessoal › Terapia (Matheus, 24/12/2026); a psiquiatria continua em Emoções. Uma terapia já marcada passa para a área nova quando for editada e salva.
 - **Harmonia do dia:** o ciclo de consulta entra como um ciclo comum. Um dia cancelado sai só da conta dos marcos e continua contando na Harmonia (decisão de Matheus, 17/12/2026).
 - **Sem pagar duas vezes:** se já existe um encargo com a consulta, o app oferece ligar os dois em vez de criar outro. *Como ficou (18/12/2026):* ao marcar um atendimento único que paga, o app lista os encargos da pessoa do mesmo dia (fora de módulos, sem prazo de período, concluídos inclusive). Ligado, o encargo continua dela e o "Fui" o conclui; sem área, recebe a da Enfermaria. Apagar ou mudar o atendimento solta o encargo como era, em vez de apagá-lo.
 - Adoecer não paga: problema, pronto atendimento e cirurgia ficam de fora para o app não premiar a doença.

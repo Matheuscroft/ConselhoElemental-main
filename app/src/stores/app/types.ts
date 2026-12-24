@@ -665,7 +665,7 @@ export interface AppState {
   marcarDevolvido: (id: string, devolvido: boolean) => void;
   removerEmprestado: (id: string) => void;
   separarParaDoar: (nome: string, doar?: import('@/lib/listas/tipos').OrigemDaDoacao) => import('@/lib/listas/tipos').ItemDeLista;
-  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
+  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => number;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
   guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
