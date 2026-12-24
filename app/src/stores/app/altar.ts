@@ -411,6 +411,11 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }
       return feito;
     },
+    /** O ritual de um encontro do círculo (ADR-038). Não entra na lista de rituais; no diário e nos pontos vale como qualquer ritual, com a mesma identidade para todos. */
+    registrarRitualDoCirculo: (ritual: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: ritual.id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(ritual.id)), ...dados }));
+    },
     registrarPratica: (praticaId: string, detalhe: DetalheDoFeito = {}): Feito => {
       const pratica = praticaPorId(praticaId);
       if (!pratica) throw new Error('Prática não encontrada.');
