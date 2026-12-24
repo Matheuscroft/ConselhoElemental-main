@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { Caminhos } from '@/components/altar/Caminhos';
@@ -22,6 +22,7 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './altar.css';
 
+const Compendio = lazy(() => import('@/components/altar/Compendio'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
@@ -33,6 +34,9 @@ export function Altar() {
   const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', ritual = rituaisDe(itens).find(item => item.id === fazendo?.ritual), objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
   const fazer = (id: string) => setFazendo({ ritual: id });
   const ir = (proxima: Aba) => setParams(proxima === 'hoje' ? {} : { aba: proxima }, { replace: true });
+
+  const compendio = params.get('compendio');
+  if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
 
   return <AppLayout>
     <div className="elemental-system liceu modulo-altar">

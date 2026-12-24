@@ -1,0 +1,132 @@
+/**
+ * O Compêndio do Altar (ADR-031, fase 8): uma ficha por tradição e os temas que atravessam todas. As fichas saem do levantamento por
+ * `scripts/gerar-compendio.mjs`; aqui ficam os temas, os níveis e as ligações com o resto do app. Não ensina rito fechado, não promete e
+ * não dá pontos. Pesado: só a tela do Compêndio importa este arquivo. Puro.
+ */
+import dados from '@/data/compendio.json';
+import { toxicaPorId } from '@/lib/jardim/toxicas';
+import { BRUXARIA } from './fichas/bruxaria';
+import { AFRO } from './fichas/afro';
+import { ANTIGA } from './fichas/antiga';
+import { ASIATICA } from './fichas/asiatica';
+import { CRISTA } from './fichas/crista';
+import { HERMETICA } from './fichas/hermetica';
+import { INDIGENA } from './fichas/indigena';
+import { MODERNA } from './fichas/moderna';
+import { POPULAR } from './fichas/popular';
+import type { TextoLongo } from './fichas/tipos';
+import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
+
+export type Nivel = 'F' | 'M' | 'R';
+export interface Fonte { nome: string; url: string }
+export interface Item { nome: string; texto: string; fontes: readonly Fonte[]; duvida?: boolean }
+export interface Ligacao { rotulo: string; para: string }
+export interface Ficha extends Item { id: string; grupo: GrupoDeCaminho; nivel: Nivel; praticas?: string; ligacoes: readonly Ligacao[]; /** Fonte incompleta, ou tradição viva que pede o olhar de quem a pratica. */ emRevisao: boolean; /** A parte longa (Matheus, 24/12/2026): `fichas/`, por grupo. */ longa?: TextoLongo }
+export interface Tema { id: string; nome: string; abertura: string; aviso?: string; itens: readonly Item[]; ligacoes?: readonly Ligacao[] }
+
+export const NIVEIS: Readonly<Record<Nivel, { nome: string; oQue: string }>> = {
+  F: { nome: 'Para conhecer', oQue: 'Aqui você lê sobre ela. O que vivenciar, pode anotar no Diário.' },
+  M: { nome: 'Dá para praticar só', oQue: 'Você pode criar rituais e práticas do seu jeito, na aba Rituais.' },
+  R: { nome: 'Pede mestre, iniciação ou comunidade', oQue: 'O app não ensina o rito. Você anota o que viveu, e aprende com quem pode ensinar.' },
+};
+
+const OBJETOS: Ligacao = { rotulo: 'Objetos e sigilos', para: '/altar?aba=objetos' }, RODA: Ligacao = { rotulo: 'Roda do Ano', para: '/altar' }, OPUS: Ligacao = { rotulo: 'Magnum Opus', para: '/altar?aba=diario' };
+const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligacao = { rotulo: 'Runas no Oráculo', para: '/oraculo?arte=runas' }, REPOUSO: Ligacao = { rotulo: 'Repouso', para: '/repouso' }, CHAKRAS: Ligacao = { rotulo: 'Chakras', para: '/chakras' };
+const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao = { rotulo: 'Jardim', para: '/jardim' }, ASTROLABIO: Ligacao = { rotulo: 'Astrolábio', para: '/astrolabio' }, MOMENTO: Ligacao = { rotulo: 'O momento, no Altar', para: '/altar' };
+/** Pelo id do caminho. */
+export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
+  'alquimia-ocidental': [OPUS], caibalion: [OPUS], paracelsismo: [OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS],
+  wicca: [RODA, OBJETOS], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [RUNAS], 'magia-runica': [RUNAS], 'bruxaria-verde': [JARDIM], 'bruxaria-lunar': [MOMENTO], 'bruxaria-de-cristais': [OBJETOS],
+  'magia-do-caos': [OBJETOS], sigilos: [OBJETOS], servidores: [OBJETOS], 'tecnomagia-e-tecnopaganismo': [OBJETOS], 'projecao-astral': [REPOUSO], conscienciologia: [REPOUSO], 'yoga-dos-sonhos': [REPOUSO], 'banho-de-ervas': [JARDIM], defumacao: [JARDIM],
+  'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS],
+};
+
+export const LONGOS: Readonly<Record<string, TextoLongo>> = { ...BRUXARIA, ...HERMETICA, ...MODERNA, ...POPULAR, ...AFRO, ...INDIGENA, ...CRISTA, ...ASIATICA, ...ANTIGA };
+const brutas = new Map(dados.fichas.map(item => [item.nome, item]));
+export const FICHAS: readonly Ficha[] = CAMINHOS.flatMap(({ id, nome, grupo }) => {
+  const bruta = brutas.get(nome);
+  return bruta ? [{ ...bruta, id, grupo, nivel: bruta.nivel as Nivel, ligacoes: LIGACOES[id] ?? [], longa: LONGOS[id], emRevisao: !!(bruta as Item).duvida || bruta.nivel === 'R' }] : [];
+});
+export const fichaPorId = (id: string | null | undefined) => FICHAS.find(ficha => ficha.id === id);
+
+const wiki = (nome: string, pagina: string, lingua = 'en'): Fonte => ({ nome, url: `https://${lingua}.wikipedia.org/wiki/${pagina}` });
+const l = dados.listas as Readonly<Record<keyof typeof dados.listas, readonly Item[]>>;
+/** Os textos de abertura resumem o levantamento, seções 5 a 19. Em rascunho, até Matheus revisar. */
+export const TEMAS: readonly Tema[] = [
+  { id: 'alquimia', nome: 'Alquimia: a obra e a pedra', abertura: 'A obra é o processo e a pedra é o resultado. O Graal é outra lenda. As fases são nigredo, albedo, citrinitas e rubedo; depois do século XV, muitos autores juntaram as duas últimas.', itens: [...l.obra,
+    { nome: 'Sal, enxofre e mercúrio', texto: 'Os três princípios: o fixo, o corpo; o que queima, a alma; o volátil, o espírito', fontes: [{ nome: 'Oxford, Cabinet', url: 'https://www.cabinet.ox.ac.uk/node/3388' }] }], ligacoes: [OPUS] },
+  { id: 'preparos', nome: 'Poções, garrafadas e banhos', abertura: 'Nomes parecidos para coisas diferentes.', aviso: 'O app não ensina nada para ingerir. Planta também faz mal e pode mexer com remédio.', itens: l.preparos, ligacoes: [OBJETOS, JARDIM] },
+  { id: 'leis', nome: 'As sete leis do Caibalion', abertura: 'Do livro de 1908, e não da Antiguidade. Os textos antigos atribuídos a Hermes não trazem esta lista.', itens: l.leis.map(item => ({ ...item, fontes: [{ nome: 'The Kybalion, no Gutenberg', url: 'https://www.gutenberg.org/cache/epub/14209/pg14209-images.html' }] })), ligacoes: [OPUS] },
+  { id: 'cabalas', nome: 'As três cabalas', abertura: 'Três tradições com o mesmo nome de raiz e propósitos diferentes.', itens: [
+    { nome: 'Judaica', texto: 'A de origem: a mística do judaísmo, estudada em geral com mestre', fontes: [wiki('Kabbalah', 'Kabbalah')] },
+    { nome: 'Cristã', texto: 'Nasce no Renascimento, com Pico della Mirandola e Reuchlin', fontes: [wiki('Christian Kabbalah', 'Christian_Kabbalah')] },
+    { nome: 'Hermética', texto: 'Leitura ocidental que soma planetas, tarô e alquimia. Não é a cabala judaica', fontes: [wiki('Hermetic Qabalah', 'Hermetic_Qabalah')] }], ligacoes: [ORACULO] },
+  { id: 'planetas', nome: 'Planetas, dias e metais', abertura: 'Em muitas línguas os dias levam o nome dos sete planetas clássicos. O dia planetário começa ao nascer do sol.', itens: l.planetas.map(item => ({ ...item, fontes: [wiki('Classical planet', 'Classical_planet'), { nome: 'Agrippa, livro I', url: 'https://www.esotericarchives.com/agrippa/agripp1b.htm' }, { nome: 'Yeats Vision', url: 'https://yeatsvision.com/Cabbala.html' }] })), ligacoes: [MOMENTO, ASTROLABIO] },
+  { id: 'elementos', nome: 'Os elementos pelo mundo', abertura: 'Éter, espaço e vazio são parentes, não a mesma coisa. Luz e trevas não são elementos nesses sistemas: são um par de opostos.', itens: l.elementos },
+  { id: 'elementais', nome: 'Elementais e duendes', abertura: 'Paracelso, no século XVI, deu a cada elemento um ser. São quatro: o éter não tem o seu.', itens: [
+    ...([['Gnomos', 'Terra'], ['Ondinas', 'Água'], ['Silfos', 'Ar'], ['Salamandras', 'Fogo']] as const).map(([nome, texto]) => ({ nome, texto, fontes: [wiki('Elemental', 'Elemental')] })),
+    { nome: 'Duende', texto: 'Do folclore ibérico e latino-americano, parecido com o gnomo. Não é um dos quatro', fontes: [wiki('Duende', 'Duende')] }] },
+  { id: 'corpos', nome: 'Corpos sutis, energia vital e aura', abertura: 'Cada tradição conta os corpos de um jeito, e as listas não se encaixam uma na outra.', itens: [...l.corpos,
+    { nome: 'Qi, chi, ki e prana', texto: 'Qi ou chi, na China, e ki, no Japão, são a mesma palavra. Prana, na Índia, é o sopro vital. Aqui no app, Prana é a energia do jogo', fontes: [wiki('Qi', 'Qi'), wiki('Prana', 'Prana')] },
+    { nome: 'Mana', texto: 'Na Oceania, a força e a autoridade que pessoas e objetos podem ter. É outra coisa', fontes: [wiki('Mana', 'Mana_(Oceanian_cultures)')] },
+    { nome: 'Aura', texto: 'Campo que envolveria pessoas e objetos. As cores por emoção vêm em boa parte de um livro de Leadbeater, de 1902', fontes: [wiki('Aura', 'Aura_(paranormal)')] }], ligacoes: [CORPOS, CHAKRAS] },
+  { id: 'sombra', nome: 'Luz, trevas e sombra', abertura: 'O escuro não é o mal. Em cada tradição o par tem um sentido.', itens: [
+    { nome: 'Yin e yang', texto: 'Claro e escuro se completam', fontes: [wiki('Yin and yang', 'Yin_and_yang')] }, { nome: 'Maniqueísmo', texto: 'Luz é o bem e trevas, o mal', fontes: [wiki('Manichaeism', 'Manichaeism')] },
+    { nome: 'Sombra, em Jung', texto: 'A parte de si que a pessoa não reconhece. O alvo é reconhecer, não eliminar', fontes: [wiki('Shadow', 'Shadow_(psychology)')] }], ligacoes: [{ rotulo: 'Sombras, no Diário', para: '/altar?aba=diario' }] },
+  { id: 'geometria', nome: 'Geometria sagrada', abertura: 'Formas para contemplar ou desenhar com calma. O sentido é de cada tradição.', itens: l.geometria },
+  { id: 'simbolos', nome: 'Símbolos', abertura: 'De onde vem cada um. Um mesmo sinal pode ter mais de uma casa.', itens: l.simbolos, ligacoes: [OBJETOS] },
+  { id: 'numeros', nome: 'Números', abertura: 'Não há um sentido único. Ver um número repetido e sentir que ele diz algo é o que Jung chamou de sincronicidade.', aviso: 'Se os sinais começarem a mandar em você ou a assustar, converse com alguém de confiança ou com um profissional.', itens: l.numeros, ligacoes: [{ rotulo: 'Números no Oráculo', para: '/oraculo?arte=numeros' }] },
+  { id: 'sons', nome: 'Sons e frequências', abertura: 'Som acompanha oração e meditação em muitos lugares. Nenhuma frequência tem prova de cura.', itens: l.sons },
+  { id: 'anjos', nome: 'Anjos e espíritos com selo', abertura: 'A história das listas, dos nomes e dos selos.', aviso: 'O app não ensina evocação.', itens: l.anjos },
+  { id: 'egregora', nome: 'Egrégora e obsessão', abertura: 'Duas ideias sobre influência invisível, cada uma da sua tradição.', aviso: 'O app nunca diz que alguém tem um obsessor. Voz, visão ou medo que não passa pede cuidado de saúde.', itens: [
+    { nome: 'Egrégora', texto: 'Entidade ou mente que nasceria do pensamento de um grupo', fontes: [wiki('Egregore', 'Egregore')] },
+    { nome: 'Obsessão', texto: 'No espiritismo, a influência persistente de um espírito sobre alguém. É crença dessa doutrina', fontes: [wiki('Obsessão', 'Obsess%C3%A3o_(espiritismo)', 'pt')] }] },
+  { id: 'sol', nome: 'O Sol', abertura: 'Muitos povos viram no Sol uma divindade. O corpo também precisa da luz, na medida certa.',
+    aviso: 'Nunca olhe direto para o Sol, nem no eclipse: pode causar cegueira. Sol demais queima e aumenta o risco de câncer de pele. Evite das 10 às 16 horas.', itens: [
+      { nome: 'Divindades solares', texto: 'Aparecem em quase toda a história escrita, ligadas a força e poder. Hélio era o Sol entre os gregos', fontes: [wiki('Solar deity', 'Solar_deity')] },
+      { nome: 'Inti', texto: 'O deus do Sol dos incas, protetor do império. Os incas o viam em vários aspectos, conforme a hora do Sol', fontes: [wiki('Inti', 'Inti')] },
+      { nome: 'Surya Namaskar', texto: 'A saudação ao Sol do yoga, com 8 a 12 posturas ligadas. Tomou a forma atual no começo do século XX', fontes: [wiki('Sun Salutation', 'Surya_Namaskar')] },
+      { nome: 'Liber Resh', texto: 'Quatro saudações diárias da Thelema: ao amanhecer, virado para o leste; ao meio-dia, para o sul; ao pôr do sol, para o oeste; e à meia-noite, para o norte', fontes: [wiki('Liber Resh', 'Liber_Resh_vel_Helios')] },
+      { nome: 'Banho de sol', texto: 'Gregos, egípcios e romanos já usavam o Sol como cuidado. Incas, assírios e antigos povos germânicos o viam como um deus que traz saúde', fontes: [wiki('Light therapy', 'Light_therapy')] },
+      { nome: 'Sol e Fogo', texto: 'Na astrologia antiga, o Sol rege de dia os signos de Fogo: Áries, Leão e Sagitário', fontes: [wiki('Astrology and the classical elements', 'Astrology_and_the_classical_elements')] },
+      { nome: 'O que a ciência mostra', texto: 'A luz do dia acerta o relógio do corpo, e o Sol na pele ajuda a formar vitamina D. O excesso queima, envelhece a pele e pode causar câncer', fontes: [wiki('Light and circadian rhythm', 'Light_effects_on_circadian_rhythm'), wiki('Health effects of sunlight', 'Health_effects_of_sunlight_exposure')] }], ligacoes: [{ rotulo: 'Saudar o Sol e Banho de sol, em Hoje', para: '/altar' }] },
+  { id: 'medicinas', nome: 'Medicinas da natureza', abertura: 'Ayahuasca, rapé, kambô, peiote e cogumelos pertencem a povos e religiões, com quem os conduza. Aqui não há dose, preparo nem indicação.',
+    aviso: 'A ayahuasca com antidepressivos pode ser fatal. Fale com quem receitou o remédio e não pare por conta própria.', itens: [
+      { nome: 'Lei, no Brasil', texto: 'O uso religioso da ayahuasca é reconhecido, e a venda é vedada. Mescalina, do peiote, e psilocibina, dos cogumelos, são proibidas', fontes: [{ nome: 'Resolução CONAD nº 1/2010', url: 'https://www.normasbrasil.com.br/norma/resolucao-1-2010_113527.html' }, wiki('Mescaline', 'Mescaline'), wiki('Legal status', 'Legal_status_of_psilocybin_mushrooms')] },
+      { nome: 'Kambô', texto: 'A secreção de uma rã amazônica. A Anvisa suspendeu a propaganda dela como remédio, por risco sério à saúde', fontes: [{ nome: 'Consultor Jurídico, 2005', url: 'https://www.conjur.com.br/2005-dez-12/anvisa_tenta_coibir_consumo_vacina_registro/' }] },
+      { nome: 'Rapé', texto: 'Tabaco em pó, às vezes com cinzas ou outras plantas. Entre os Huni Kuin, é soprado com tipi ou kuripe. O tabaco pelo nariz vicia e aumenta o risco de câncer', fontes: [wiki('Rapé', 'Rap%C3%A9', 'pt'), wiki('Snuff', 'Snuff_(tobacco)')] },
+      { nome: 'Risco com remédios', texto: 'O cipó inibe a enzima MAO. Com antidepressivos do tipo ISRS há risco de síndrome serotoninérgica', fontes: [{ nome: 'Callaway e Grob, 1998', url: 'https://pubmed.ncbi.nlm.nih.gov/9924842/' }] }] },
+  { id: 'objetos', nome: 'Amuletos, talismãs e livros', abertura: 'Cada tradição tem o seu verbo: benzer, abençoar, consagrar, imantar, carregar, firmar.', itens: [
+    { nome: 'Amuleto e talismã', texto: 'O amuleto protege quem o leva. O talismã é feito para um fim', fontes: [wiki('Amulet', 'Amulet'), wiki('Talisman', 'Talisman')] },
+    { nome: 'No catolicismo', texto: 'Um escapulário não ganha poder: ele lembra um compromisso e a oração', fontes: [{ nome: 'Catecismo, 2111 e 2117', url: 'https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2083-2195_po.html' }] },
+    { nome: 'Livro das Sombras', texto: 'Na Wicca, o livro pessoal de ritos e notas', fontes: [wiki('Book of Shadows', 'Book_of_Shadows')] }, { nome: 'Cristais', texto: 'Não há base científica para cura por pedras. Não beba água em que ficou uma pedra: algumas soltam veneno', fontes: [wiki('Crystal healing', 'Crystal_healing')] }], ligacoes: [OBJETOS] },
+];
+/** Pedras e ervas (Matheus, 24/12/2026): listas próprias, com busca. `cuidado` vazio não quer dizer segura, e a tela diz isso. */
+export interface Natural extends Item { id: string; cuidado?: string; /** O que a lista de tóxicas do Jardim diz, para quem tem bicho. */ bichos?: string }
+export interface Acervo { id: 'pedras' | 'ervas'; nome: string; abertura: string; aviso: string; itens: readonly Natural[]; ligacoes: readonly Ligacao[] }
+const naturais = (itens: readonly (Item & { cuidado?: string })[]): Natural[] => itens.map(item => { const id = semAcento(item.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return { ...item, id, bichos: toxicaPorId(id)?.efeito }; }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+export const ACERVOS: readonly Acervo[] = [
+  { id: 'pedras', nome: 'Pedras', abertura: 'O que cada tradição vê em cada pedra.', aviso: 'Pedra não trata doença. Não beba água em que ficou uma pedra, e não lixe nem quebre: o pó faz mal.', itens: naturais(l.pedras), ligacoes: [OBJETOS] },
+  { id: 'ervas', nome: 'Ervas', abertura: 'Como cada erva aparece em banhos, defumações e proteção.', aviso: 'Só história e uso de fora: nada aqui é para beber. Planta sem cuidado escrito não é planta segura. Na gravidez, com criança, bicho ou remédio, pergunte antes a um profissional.', itens: naturais(l.ervas), ligacoes: [JARDIM, OBJETOS] },
+];
+export const acervoPorId = (id: string | null | undefined) => ACERVOS.find(acervo => acervo.id === id);
+export function buscarNoAcervo(acervo: Acervo, busca: string): readonly Natural[] {
+  const alvo = semAcento(busca.trim());
+  if (!alvo) return acervo.itens;
+  const noNome = (item: Natural) => Number(!semAcento(item.nome).includes(alvo));
+  return acervo.itens.filter(item => semAcento(`${item.nome} ${item.texto} ${item.cuidado ?? ''}`).includes(alvo)).sort((a, b) => noNome(a) - noNome(b));
+}
+export const temaPorId = (id: string | null | undefined) => TEMAS.find(tema => tema.id === id);
+
+/** Busca sem acento, no nome, no texto e nas práticas. Quem tem o nome vem antes. */
+export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema[]; naturais: { acervo: Acervo; item: Natural }[] } {
+  const alvo = semAcento(busca.trim());
+  if (!alvo) return { fichas: [...FICHAS], temas: [...TEMAS], naturais: [] };
+  const tem = (...textos: (string | undefined)[]) => textos.some(texto => texto && semAcento(texto).includes(alvo)), noNome = (item: { nome: string }) => Number(!tem(item.nome));
+  return {
+    fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas, ficha.longa?.historia, ficha.longa?.crencas)).sort((a, b) => noNome(a) - noNome(b)),
+    temas: TEMAS.filter(tema => tem(tema.nome, tema.abertura, ...tema.itens.flatMap(item => [item.nome, item.texto]))).sort((a, b) => noNome(a) - noNome(b)),
+    naturais: ACERVOS.flatMap(acervo => buscarNoAcervo(acervo, busca).map(item => ({ acervo, item }))),
+  };
+}
+export const nomeDoGrupo = (id: GrupoDeCaminho) => GRUPOS_DE_CAMINHO.find(grupo => grupo.id === id)!.nome;
