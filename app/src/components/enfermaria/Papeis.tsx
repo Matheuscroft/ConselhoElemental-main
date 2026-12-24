@@ -26,6 +26,7 @@ import { EscolherEspecialidade, EscolherProfissional, alternarEm } from './Formu
 import { Erro, Escolha, IconeDoTipo, Secao } from './Pecas';
 import { Pergaminho } from './Pergaminho';
 import { ReciboDoMedico } from './ReciboDoMedico';
+import { Vacinas } from './Vacinas';
 
 const loja = () => useAppStore.getState();
 const novoId = () => crypto.randomUUID();
@@ -252,6 +253,7 @@ export function Papeis() {
         </button>
       </li>)}</ul>
     </Secao>
+    <Vacinas />
     <ResumoParaMedico />
   </>;
 }

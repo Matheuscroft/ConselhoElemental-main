@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
+import { BencaoDaCasa } from '@/components/altar/BencaoDaCasa';
 import { Bens } from '@/components/morada/Bens';
 import { Faxina } from '@/components/morada/Faxina';
 import { Reformas } from '@/components/morada/Reformas';
@@ -53,7 +54,7 @@ export function Morada() {
       {(aba === 'bens' || aba === 'garagem') && cuidado}
       <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções da Morada" base="morada" />
       <div role="tabpanel" id="morada-painel" className="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
-        {aba === 'faxina' ? <><Faxina aberta={listaPedida} aAbrir={aAbrir} aoFechar={aoFechar} />{cuidado}</> : aba === 'reformas' ? <Reformas /> : <Bens garagem={aba === 'garagem'} />}
+        {aba === 'faxina' ? <><Faxina aberta={listaPedida} aAbrir={aAbrir} aoFechar={aoFechar} />{cuidado}<BencaoDaCasa /></> : aba === 'reformas' ? <Reformas /> : <Bens garagem={aba === 'garagem'} />}
       </div>
     </div>
   </AppLayout>;

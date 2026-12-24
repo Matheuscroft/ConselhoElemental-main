@@ -198,7 +198,7 @@ O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** 
 - **Relógio, Santuário e recados** usam o mesmo `relogioDoCuidado`, agora com as duas frases e a ocorrência no id do recado (`@uso:<limite>`): "Trocar o óleo · Carro: faltam 300 km".
 - **Fica para a 3b:** o vencimento por uso ainda **não** vira encargo na lista do dia (o ciclo segue pelo tempo), porque isso pede um desenho com o motor dos Ciclos; avisa pelo cartão, pelo "Próximo cuidado" e pelos recados.
 
-## O que a fase 5 entrega (reformas; construída, espera o sim do SQL)
+## O que a fase 5 entrega (reformas; publicada em 24/12/2026)
 
 Ideia de Matheus de 23/12/2026 (item AJ.6). O nome é "Reforma", para não confundir com Grandes Obras.
 
@@ -239,14 +239,15 @@ Decisões de Matheus em 21/12/2026: a bike é escolhida na Morada, os documentos
 2. **Faxina por cômodo (construída)** — ritmo por item, rodízio por limite, faxina rápida de 15 minutos.
 3. **Garagem e uso** — **3a (publicada):** área Veículos, Garagem, leituras e prazo por km ou horas. **3b (construída):** km vindos do Treinos, documentos (IPVA, seguro) como encargos, custo com "Lançar no Cofre" e o vencimento por uso na lista do dia.
 4. **Inventário (construída; publica depois do sim do SQL do balde)** — ficha do bem: nota fiscal no espaço privado, garantia com recado 30 dias antes, manual por link, compra, valor e loja.
-5. **Reformas (construída; publica depois do sim do SQL)** — etapas, orçamentos comparados, gastos com o Cofre e lista de materiais.
+5. **Reformas (24/12/2026)** — etapas, orçamentos comparados, gastos com o Cofre e lista de materiais.
 
 ## Decisões em aberto (Matheus)
 
 Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados, a fase 1 e a fase 2 (decisões 5 a 8), o nome Garagem e a área própria de Veículos (decisão 9). Falta:
 
 1. **Cronômetro sem item pago:** confirmar a leitura do código descrita em "Pontuação" (a parte do tempo só vale com ao menos um item pago).
-2. **SQL das reformas** (`20270110120000_sync_reforma.sql`): só soma `reforma`, `etapa` e `orcamento` aos tipos aceitos em `home_items`. **Precisa ir ao servidor antes de publicar**, porque ele recusa tipo que não conhece.
+
+**SQL das reformas** (`20270111120000_sync_reforma.sql`): aprovado por Matheus e aplicado em 24/12/2026. Só soma `reforma`, `etapa` e `orcamento` aos tipos aceitos em `home_items`.
 
 ## Fora do escopo
 

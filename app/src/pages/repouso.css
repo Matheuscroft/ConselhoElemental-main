@@ -255,3 +255,7 @@
 .repouso-pergunta-sonho > p { display: flex; align-items: center; gap: 12px; margin: 0; }
 .repouso-pergunta-sonho strong, .repouso-pergunta-sonho small { display: block; }
 .repouso-pergunta-sonho small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+/* Projeção: a ficha sobre paralisia do sono (ADR-031, fase 4). */
+.repouso-ficha { margin-block-start: 8px; padding: 4px 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); font-size: var(--ds-text-small); line-height: 1.5; }
+.repouso-ficha > summary { min-block-size: 44px; display: flex; align-items: center; cursor: pointer; }
+.repouso-ficha > p { margin: 0 0 8px; }

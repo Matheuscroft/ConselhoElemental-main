@@ -25,6 +25,7 @@ export type PedidoDeJanela =
   | { tipo: 'profissional'; id?: string }
   | { tipo: 'nota'; problemaId: string; id?: string }
   | { tipo: 'sessao'; atendimentoId: string; dia: string; /** O dia veio da lista: não muda. */ diaFixo?: boolean }
+  | { tipo: 'vacina'; id?: string; /** Outra dose desta vacina. */ nome?: string }
   | { tipo: 'remarcar'; id: string }
   | { tipo: 'apagar-problema'; id: string }
   | { tipo: 'privacidade' }

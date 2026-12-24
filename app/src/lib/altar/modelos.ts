@@ -1,5 +1,5 @@
 /**
- * Os treze modelos de ritual da fase 1 (ADR-031). São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1 e a bênção da casa, da fase 4. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -59,6 +59,13 @@ export const MODELOS: readonly Modelo[] = [
     p('movimento', 'Passe por cada cômodo com um incenso, um borrifo ou só as mãos.'),
     p('palavra', 'Diga o que pode sair e o que é bem-vindo.'),
     p('palavra', 'Agradeça à casa.'),
+  ] },
+  { id: 'bencao-casa', nome: 'Bênção da casa', resumo: 'Pedir ou desejar o bem para quem mora e quem chega.', intencao: 'Proteção', passos: [
+    p('gesto', 'Comece pela porta de entrada. Ponha a mão nela.'),
+    p('palavra', 'Diga o que você deseja para quem entra e para quem sai, com as suas palavras ou uma oração.'),
+    p('movimento', 'Passe por cada cômodo e deixe uma palavra em cada um.'),
+    p('silencio', 'Pare no lugar de que mais gosta e fique um instante.', { minutos: 1 }),
+    p('palavra', 'Agradeça.'),
   ] },
   { id: 'banho-ervas', nome: 'Banho de ervas', resumo: 'A erva na água, com uma intenção.', intencao: 'Limpeza', passos: [
     p('gesto', 'Escolha uma erva que você já conhece e que não irrita a sua pele.'),

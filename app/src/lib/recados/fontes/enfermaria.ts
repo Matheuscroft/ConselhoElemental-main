@@ -8,6 +8,7 @@ import { diasDoCiclo, relogioDaManutencao } from '@/lib/espelho/relogio';
 import { aMarcarPerto, esperandoResposta, proximos, type EstadoDaEnfermaria } from '@/lib/enfermaria/regras';
 import { cicloDoAlinhador, estaLigado, relogioDoAlinhador } from '@/lib/enfermaria/rotina-da-boca';
 import type { TipoDeAtendimento } from '@/lib/enfermaria/tipos';
+import { dosesAAvisar } from '@/lib/enfermaria/vacinas';
 import type { Recado } from '../tipos';
 import { chaveDoDia, somarDias, type FonteDeRecados } from './comum';
 
@@ -57,6 +58,14 @@ export const recadosDaEnfermaria: FonteDeRecados = (estado, agora) => {
       apoio: !vencidos ? 'O prazo está chegando' : vencidos === marcar.length ? 'O prazo já passou' : vencidos === 1 ? 'Um já passou do prazo' : `${vencidos} já passaram do prazo`, acao: ENFERMARIA, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
     });
   }
+
+  // A próxima dose de uma vacina, na data que a pessoa anotou. Genérico: nem diz que é vacina.
+  const doses = dosesAAvisar(registros, hoje);
+  if (doses.length) recados.push({
+    id: `enfermaria:dose:${doses.map(dose => `${dose.id}@${dose.proxima}`).join(',')}`, modulo: 'enfermaria', tipo: 'atencao', peso: 12,
+    titulo: doses.length === 1 ? 'Um cuidado de saúde na agenda' : `${doses.length} cuidados de saúde na agenda`, apoio: doses[0].proxima! < hoje ? 'Já passou do dia' : 'O dia está chegando',
+    acao: { rotulo: 'Ver na Enfermaria', rota: '/enfermaria?aba=papeis' }, dispensar: { dias: 7 }, maisTarde: { dias: 2 },
+  });
 
   // Os cuidados da boca que contam da última vez (ADR-027): a troca da escova, guardada no Espelho, e a do alinhador, que pode ter o
   // primeiro dia escolhido pela pessoa. Genérico como os outros: não diz o que é.

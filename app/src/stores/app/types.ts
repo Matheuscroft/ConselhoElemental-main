@@ -321,6 +321,13 @@ export interface AppState {
   apagarLazer: (id: string) => void;
   guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
   apagarDaFila: (id: string) => void;
+  guardarPlanoDaViagem: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDoPlano) => void;
+  guardarParada: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDeParada, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
+  marcarParada: (id: string, resolvido: boolean) => void;
+  tirarParada: (id: string) => void;
+  paradaNoCofre: (id: string) => LancamentoDoCofre;
+  malaDaViagem: (filaId: string, modeloId: string) => string;
+  juntarParaViagem: (filaId: string, valor?: number) => ItemDoCofre;
   guardarTeto: (entrada: import('./arcadia').EntradaDoTeto) => import('@/lib/arcadia/tipos').TetoDoDia;
   apagarTeto: (id: string) => void;
   apagarTudoDaArcadia: () => void;
@@ -344,6 +351,7 @@ export interface AppState {
   guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
   guardarSessao: (atendimentoId: string, nota: Pick<import('@/lib/enfermaria/tipos').NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => void;
   anotarParaLevar: (atendimentoId: string, texto: string) => void;
+  guardarVacina: (entrada: import('@/lib/enfermaria/vacinas').EntradaDeVacina, id?: string) => void;
   marcarLevado: (atendimentoId: string, id: string, levou: boolean) => void;
   apagarNotaDaEnfermaria: (id: string) => void;
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
@@ -590,6 +598,15 @@ export interface AppState {
   marcarComigo: (id: string, comigo: boolean, dia?: string) => void;
   renovarConsagrado: (id: string, dia?: string) => void;
   pararDeRenovar: (id: string) => void;
+  porIntencao: (alvo: string, nome: string, frase: string) => void;
+  guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
+  addServidor: (entrada: import('./altar').EntradaDeServidor) => import('@/lib/altar/tipos').Servidor;
+  updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
+  encerrarServidor: (id: string) => void;
+  guardarPresenca: (entrada: import('./altar').EntradaDePresenca, id?: string) => import('@/lib/altar/tipos').Presenca;
+  guardarPreparo: (entrada: import('./altar').EntradaDePreparo, id?: string) => import('@/lib/altar/tipos').Preparo;
+  arquivarNoAltar: (id: string, arquivar: boolean) => void;
+  removerDaCamada: (id: string) => void;
   apagarTudoDoAltar: () => string[];
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];
@@ -651,6 +668,8 @@ export interface AppState {
   entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
+  guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
+  removerDocumentoPessoal: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).

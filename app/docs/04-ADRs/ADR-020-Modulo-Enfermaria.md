@@ -361,6 +361,15 @@ Um modelo em 3D pode ser avaliado depois da fase 3. Os ids das partes servem par
 
 **Corpo 3D (Fábio, 22/12/2026):** a pedido de Fábio, que decide o design, a figura realista entrou na Enfermaria antes da ordem acima. Os ids das partes, o texto, a lista e o toque por região não mudaram, e o corpo neutro é o padrão. O desenho antigo continua para aparelhos sem WebGL e no mapa de músculos do Treinos. A figura única para os dois módulos segue em aberto, para decidir com Matheus. A malha sai de `scripts/gerar-corpo.mjs` (MakeHuman, CC0).
 
+## Vacinas (24/12/2026)
+
+Ideia de Matheus de 23/12/2026 (item AJ.11), nos Papéis.
+
+- **O que guarda:** a vacina, a dose, quando tomou e, se a pessoa quiser, a próxima dose, o lugar e o lote. As doses da mesma vacina ficam juntas, da mais nova para a mais antiga.
+- **O app não recomenda:** não há calendário de vacinação nem aviso do que falta. A próxima dose é a que a pessoa anotar, e vale a da última dose.
+- **Recado:** a partir de 14 dias antes, genérico: não diz que é vacina nem qual.
+- **Sem pontos e sem SQL novo:** é um registro `nota` de `health_records`, fora do caderno das sessões e das notas dos problemas.
+
 ## Decisões de Matheus (17/12/2026)
 
 1. **Nome:** Enfermaria, no lugar de Vitrúvio.

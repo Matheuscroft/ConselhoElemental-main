@@ -3,7 +3,7 @@
 .liceu.modulo-altar:not(.altar-folha, .altar-janela) { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
 .altar-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-width: 0; }
 .altar-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
-.altar-linha > div:first-child { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.altar-linha > div:first-child, .altar-servidor > .altar-sigilo + div { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .altar-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .altar-selos { display: inline-flex; gap: 4px; }
 .altar-selos > i { display: inline-flex; color: var(--elem-acento); }
@@ -75,3 +75,21 @@
 .modulo-altar .altar-poder[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
 .modulo-altar .altar-poder:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-foto { display: block; max-inline-size: 100%; max-block-size: 40dvh; margin-inline: auto; border-radius: 12px; object-fit: contain; }
+
+/* Fase 4: camada, sigilos, servidores, presenças e preparos. */
+.modulo-altar .altar-quadro { inline-size: min(100%, 20rem); aspect-ratio: 1; margin-inline: auto; border: 1px dashed rgb(var(--el-gold) / .5); border-radius: 12px; background: rgb(0 0 0 / .2); touch-action: none; cursor: crosshair; }
+.modulo-altar .altar-sigilo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.modulo-altar .altar-letras { letter-spacing: .2em; overflow-wrap: anywhere; }
+.modulo-altar .altar-sigilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.modulo-altar .altar-sigilos button { display: grid; gap: 6px; inline-size: 100%; padding: 10px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; overflow-wrap: anywhere; }
+.modulo-altar .altar-sigilos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.modulo-altar .altar-servidor > .altar-sigilo { flex: none; inline-size: 44px; }
+.modulo-altar .altar-marcar { display: flex; align-items: center; gap: 10px; min-block-size: 44px; }
+.modulo-altar .altar-marcar input { inline-size: 20px; block-size: 20px; accent-color: rgb(var(--el-gold)); }
+.modulo-altar .altar-conta { --altar-parte: 0; display: grid; justify-items: center; align-content: center; gap: 2px; inline-size: 128px; block-size: 128px; margin-inline: auto; border: 0; border-radius: 50%; color: inherit; background: radial-gradient(closest-side, rgb(var(--el-surface)) 88%, transparent 89%), conic-gradient(rgb(var(--el-gold)) calc(var(--altar-parte) * 1turn), rgb(var(--el-gold) / .2) 0); }
+.modulo-altar .altar-conta strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; }
+.modulo-altar .altar-conta:active { transform: scale(.97); }
+.modulo-altar .altar-conta:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; }
+.modulo-altar .altar-presenca { display: grid; justify-items: start; gap: 6px; padding-block: 10px; overflow-wrap: anywhere; }
+.modulo-altar .altar-aviso > p { margin: 0; }
+.modulo-altar .altar-aviso > p + p { margin-block-start: 8px; }

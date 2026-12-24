@@ -81,7 +81,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     <Dialog open={open} onOpenChange={(value) => { if (!value) setSelected(null); }}>
       <DialogContent className="foco-dialog" showCloseButton={false}>
         <DialogHeader className="sr-only"><DialogTitle>Cronômetro do encargo</DialogTitle><DialogDescription>Fechar esta janela mantém o estado do cronômetro. Use Pausar para interromper a contagem.</DialogDescription></DialogHeader>
-        {selectedTask && <ElementalTimer title={selectedTask.title} element={selectedTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={selectedTask.plannedTimeMinutes ?? undefined}
+        {selectedTask && <ElementalTimer alvo={`encargo:${selectedTask.id}`} title={selectedTask.title} element={selectedTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={selectedTask.plannedTimeMinutes ?? undefined}
           onToggle={() => toggleRitualTimer(useAppStore.getState, context)}
           onMinimize={() => setSelected(null)}
           onComplete={() => {

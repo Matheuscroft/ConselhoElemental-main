@@ -9,8 +9,11 @@ import { useAppStore } from '@/stores/appStore';
 import { SelosDosElementos } from './comum';
 import { fazer } from './fazer';
 import { FolhaDaPratica } from './FolhaDaPratica';
+import { Intencoes } from './Intencoes';
 import { ComVoceHoje } from './Objetos';
+import { PresencasDeHoje } from './Presencas';
 import { RodaDoAno } from './RodaDoAno';
+import { Servidores } from './Sigilos';
 
 /** A aba Hoje: o que já foi feito no dia, os rituais à mão, o catálogo de práticas e um palpite. */
 export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoIr: (aba: 'rituais' | 'diario') => void }) {
@@ -27,7 +30,9 @@ export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: stri
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => aoIr('diario')}>Abrir o diário</button></div>
     </section>}
 
+    <PresencasDeHoje hoje={hoje} aoFazer={aoFazer} />
     <ComVoceHoje hoje={hoje} aoAnotar={setPratica} />
+    <Servidores hoje={hoje} curto />
 
     <section className="ds-moldura" aria-labelledby="altar-rituais">
       <h2 id="altar-rituais" className="ds-titulo-ornado">Seus rituais</h2>
@@ -48,6 +53,8 @@ export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: stri
         <button type="button" className="altar-pratica" onClick={() => setPratica(item)}><strong>{item.nome}</strong><small>{item.descricao}</small></button>
       </li>)}</ul>
     </section>
+
+    <Intencoes />
 
     <section className="ds-moldura" aria-labelledby="altar-palpite">
       <h2 id="altar-palpite" className="ds-titulo-ornado">Intuição</h2>

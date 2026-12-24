@@ -296,7 +296,20 @@ export interface Receita {
   arquivos?: string[];
 }
 
-export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Receita;
+/** Uma dose tomada (24/12/2026). O app não tem calendário de vacinação: a próxima dose é a que a pessoa anotar. */
+export interface Vacina {
+  id: string;
+  kind: 'nota';
+  vacina: string;
+  /** "2ª dose", "reforço". */
+  dose?: string;
+  /** AAAA-MM-DD */
+  dia: string;
+  proxima?: string;
+  onde?: string;
+  lote?: string;
+}
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
@@ -310,7 +323,8 @@ export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
 export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
 export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota' && 'problemaId' in item);
-export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro);
+export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro);
+export const ehVacina = (registro: RegistroDaEnfermaria): registro is Vacina => registro.kind === 'nota' && 'vacina' in registro;
 /** De qual atendimento é a anotação do caderno. */
 export const donoDoCaderno = (registro: NotaDaSessao | ParaLevar) => 'sessaoDe' in registro ? registro.sessaoDe : registro.levarPara;
 export const receitasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Receita => item.kind === 'receita');
