@@ -30,9 +30,10 @@ const diaDaSemana = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateStr
 function Plano({ viagem }: { viagem: ItemDaFila }) {
   const registros = useAppStore(state => state.listasItens), cofreItens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), oculto = useEscolha('cofre:ocultar-valores');
   const loja = useAppStore.getState, irPara = useNavigate(), hoje = dailyDateKey(new Date());
-  const [folha, setFolha] = useState<'plano' | 'parada' | 'mala' | Parada>(), [erro, setErro] = useState('');
+  const [folha, mudarFolha] = useState<'plano' | 'parada' | 'mala' | Parada>(), [erro, setErro] = useState('');
+  const setFolha = (qual: typeof folha) => { mudarFolha(qual); setErro(''); };
   const plano = planoDa(registros, viagem.id), paradas = useMemo(() => paradasDa(registros, viagem.id), [registros, viagem.id]), dias = roteiro(paradas, plano.ida), custo = custoDaViagem(paradas), faltam = paradas.filter(item => !item.marcado).length;
-  const mala = plano.malaId ? listaPorId(registros, plano.malaId) : undefined, meta = cofreItens.find(item => item.id === plano.metaId && item.kind === 'goal'), guardado = meta && situacaoDaMeta(meta, lancamentos, hoje), fechar = () => setFolha(undefined);
+  const mala = plano.malaId ? listaPorId(registros, plano.malaId) : undefined, meta = cofreItens.find(item => item.id === plano.metaId && item.kind === 'goal'), guardado = meta && situacaoDaMeta(meta, lancamentos, hoje), fechar = () => mudarFolha(undefined);
   const juntar = () => setErro(tentar(() => { const criada = loja().juntarParaViagem(viagem.id); toast('Meta criada no Cofre.', { action: { label: 'Desfazer', onClick: () => { if (loja().cofreItens.some(item => item.id === criada.id)) loja().removeItemDoCofre(criada.id); } } }); }));
 
   return <>
@@ -76,7 +77,7 @@ function Plano({ viagem }: { viagem: ItemDaFila }) {
       </> : <div className="ds-convite"><p>Passagem, hospedagem, passeios, documentos: ponha aqui e marque o que já resolveu.</p></div>}
       <button type="button" className="ds-botao arcadia-principal" data-tipo={dias.length ? 'secundario' : 'primario'} onClick={() => setFolha('parada')}><Plus size={18} aria-hidden="true" />Pôr no roteiro</button>
     </section>
-    <p className="arcadia-nota arcadia-centro">Quando voltar, registre a viagem na fila da <Link to="/arcadia">Arcádia</Link> ou, se foi com alguém, no <Link to="/lacos">Laços</Link>.</p>
+    <p className="arcadia-nota arcadia-centro">Quando voltar, registre a viagem na fila da <Link to="/arcadia?aba=fila">Arcádia</Link> ou, se foi com alguém, no <Link to="/lacos">Laços</Link>.</p>
 
     {folha === 'plano' && <FolhaDoPlano viagem={viagem} plano={plano} aoFechar={fechar} />}
     {folha === 'mala' && <Folha titulo="Fazer a mala" descricao="Escolha de onde começar. Dá para mudar tudo depois." aoFechar={fechar}>
@@ -129,7 +130,7 @@ function FolhaDaParada({ viagem, plano, item, aoFechar }: { viagem: ItemDaFila; 
 export function Viagem() {
   const { id = '' } = useParams(), viagem = filaDe(useAppStore(state => state.arcadiaItens)).find(item => item.id === id && item.tipo === 'viagem');
   return <AppLayout><div className="elemental-system arcadia">
-    <nav className="ds-trilha" aria-label="Navegação da Arcádia"><Link className="ds-elo" to="/arcadia"><ArrowLeft size={16} aria-hidden="true" />Arcádia</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Arcádia"><Link className="ds-elo" to="/arcadia?aba=fila"><ArrowLeft size={16} aria-hidden="true" />Fila da Arcádia</Link></nav>
     {viagem ? <Plano key={viagem.id} viagem={viagem} /> : <p className="arcadia-nota arcadia-centro">Esta viagem não está mais na fila.</p>}
   </div></AppLayout>;
 }
