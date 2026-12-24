@@ -8,11 +8,14 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diarioDe } from '@/lib/jardim/diario';
 import { fraseDoRelogio, relogioDaRega, relogioDoCuidado, ritmoSugerido, umidaAte } from '@/lib/jardim/rega';
 import { cuidadosDe, idDaRega, plantasDe, TIPOS_DE_PLANTA, type CuidadoDaPlanta, type Planta } from '@/lib/jardim/tipos';
+import { toxicidadeDaPlanta } from '@/lib/jardim/toxicas';
 import { useAppStore } from '@/stores/appStore';
+import { AvisoDaPlanta } from './AvisoDaPlanta';
 import { DaMorada } from './DaMorada';
 import { useDescartarDoJardim } from './Fotos';
 import { FolhaDaPlanta } from './FolhaDaPlanta';
 import { FolhaDoCuidado } from './FolhaDoCuidado';
+import { useEspeciesDaCasa } from './useEspeciesDaCasa';
 
 const Diario = lazy(() => import('./Diario'));
 const loja = useAppStore.getState;
@@ -61,6 +64,7 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
   const itens = useAppStore(state => state.jardimItens), registros = useAppStore(state => state.jardimRegistros), hoje = dailyDateKey(new Date());
   const [cuidado, setCuidado] = useState<CuidadoDaPlanta | 'novo' | null>(null);
   const relogio = relogioDaRega(planta, registros, hoje), sugerido = ritmoSugerido(planta, registros, hoje), resposta = registros.find(item => item.id === idDaRega(planta.id, hoje)), anotacoes = diarioDe(registros, planta.id).length;
+  const bichos = useEspeciesDaCasa(), { toxica, sugestoes } = toxicidadeDaPlanta(planta);
   const regar = () => { const falha = tentar(() => loja().regarPlantas([planta.id])); if (falha) toast.error(falha); };
   // O ritmo oferecido troca só o que está valendo agora: o dos meses frios ou o de sempre.
   const usarRitmo = (dias: number) => {
@@ -76,6 +80,8 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
       <div><span>Água a cada {planta.rega.cadaDias === 1 ? 'dia' : `${planta.rega.cadaDias} dias`}</span><small>{fraseDoRelogio(relogio, hoje, 'Regada', umidaAte(planta.id, registros, hoje))}</small></div>
       {!(resposta?.kind === 'rega' && resposta.resposta === 'regada') && <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Reguei: ${planta.nome}`} onClick={regar}><Droplets size={16} aria-hidden="true" />Reguei</button>}
     </div>
+    {toxica && <AvisoDaPlanta toxica={toxica} especies={bichos} />}
+    {bichos.length > 0 && sugestoes.length > 0 && <p className="liceu-nota">Pelo nome, pode fazer mal aos bichos. <button type="button" className="ds-elo" aria-label={`Conferir se ${planta.nome} faz mal aos bichos`} onClick={aoEditar}>Conferir qual é</button></p>}
     {sugerido !== null && <p className="liceu-nota">Você costuma regar a cada {sugerido} dias. <button type="button" className="ds-elo" onClick={() => usarRitmo(sugerido)}>Usar {sugerido} dias</button></p>}
     {planta.lembrar && <ul className="jardim-lembrar" aria-label="Para lembrar">{planta.lembrar.map((linha, indice) => <li key={indice}>{linha}</li>)}</ul>}
     <DaMorada planta={planta} />
