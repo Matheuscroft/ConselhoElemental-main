@@ -253,8 +253,8 @@ export function Papeis() {
         </button>
       </li>)}</ul>
     </Secao>
-    <ResumoParaMedico />
     <Vacinas />
+    <ResumoParaMedico />
   </>;
 }
 

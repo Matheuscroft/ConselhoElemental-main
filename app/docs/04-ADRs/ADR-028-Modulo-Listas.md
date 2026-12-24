@@ -140,8 +140,17 @@ Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da
 - É a aba "Para vencer" (`?aba=vencer`), construída em 23/12/2026. As contas de validade são as de cada módulo; do Espelho entra só o pote aberto, em uso e de interruptor ligado.
 - **Tela (Fábio, 23/12/2026):** um varal de etiquetas na praça da feira, do mais urgente ao mais distante, com no máximo oito itens; do que já passou da data entra só o mais recente, a não ser que não haja mais nada. A lista logo abaixo diz tudo em texto, então o varal fica fora do teclado e do leitor de telas. Remédio nunca vai para o varal. O alimento abre já na ficha dele (`/caldeirao?ver=em-casa&item=<id>`; `item=novo` abre a folha de anotar), e lá um "Para vencer" no alto do armário traz de volta ao mesmo lugar da lista.
 - Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
-- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo.
+- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. A exceção são os documentos pessoais, que moram aqui.
 - "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
+
+### Documentos pessoais (24/12/2026)
+
+Ideia de Matheus de 23/12/2026 (item AJ.11). O lugar foi escolhido pela IA e espera a confirmação dele.
+
+- **O que guarda:** só o nome, até quando vale e quantos dias antes avisar (de uma semana a seis meses). Não há campo para o número nem foto, de propósito.
+- **Prontos para escolher:** identidade, carteira de motorista, passaporte, visto, contrato de aluguel e certificado digital, cada um com uma antecedência sugerida que a pessoa muda.
+- **Recado:** um cartão só, dentro da antecedência ou depois de vencer. O nome só aparece com "Nomes nos recados" ligado. Renovar é mudar a data.
+- **Sem pontos e sem SQL novo:** são itens de `list_items`, com `parent_id` `documentos`.
 
 ## Pontuação (decidida por Matheus em 22/12/2026)
 
