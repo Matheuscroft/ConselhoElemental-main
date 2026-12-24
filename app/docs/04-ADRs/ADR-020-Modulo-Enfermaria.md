@@ -394,4 +394,4 @@ Ideia de Matheus: tomar sol como cuidado do corpo. O lado mágico é a prática 
 
 ## Fora do escopo
 
-Diagnóstico ou triagem de sintomas, interpretação de exame, conferência de interação entre remédios, agendamento com clínica ou plano, leitura de receita por IA, compartilhar o prontuário com outra pessoa, perfis de filhos ou pais, e importação do SUS ou de laboratórios. Vacinas e ciclo menstrual merecem desenho próprio e ficam para depois.
+Diagnóstico ou triagem de sintomas, interpretação de exame, conferência de interação entre remédios, agendamento com clínica ou plano, leitura de receita por IA, compartilhar o prontuário com outra pessoa, perfis de filhos ou pais, e importação do SUS ou de laboratórios. Vacinas e ciclo menstrual ficaram para depois e ganharam desenho próprio em 24/12/2026: as vacinas, na seção acima; o ciclo, no [ADR-037](ADR-037-Ciclo-Menstrual.md).
