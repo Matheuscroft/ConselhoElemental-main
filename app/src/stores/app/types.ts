@@ -278,6 +278,9 @@ export interface AppState {
   baralhosDoOraculo: MeuBaralho[];
   salvarBaralho: (baralho: MeuBaralho) => void;
   apagarBaralho: (id: string) => void;
+  consultasDoOraculo: import('@/lib/oraculo/outras-artes').Consulta[];
+  guardarConsulta: (consulta: import('@/lib/oraculo/outras-artes').Consulta) => void;
+  apagarConsulta: (id: string) => void;
 
   // ========== CHAKRAS (src/stores/app/chakras.ts) ==========
   leiturasDosChakras: LeituraDosChakras[];

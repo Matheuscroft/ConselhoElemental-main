@@ -131,3 +131,22 @@ test('os baralhos chegam ao outro aparelho, sem migração, e não se misturam c
     assert.deepEqual(lado.state.core.cuidadosDoBaralho.map(c => c.id), ['cuidado-9']);
   }
 });
+
+test('outras artes: a consulta vai como `consulta`, chega ao outro aparelho e não se mistura com as leituras', async () => {
+  assert.equal('consultasDoOraculo' in (await copiaCom(() => {})).core, false);
+  const runa = { id: 'consulta-1', arte: 'runas', dia: '2026-12-14', registradaEm: AGORA.toISOString(), runas: [{ runa: 'fehu', invertida: true }], noApp: true };
+  const com = await copiaCom(s => { s().guardarConsulta(runa); });
+  assert.deepEqual(toRecords(com).filter(row => row.table === 'oracle_entries').map(row => [row.kind, row.id]), [['consulta', 'consulta-1']]);
+  assert.equal(canonicalJson(fromRecords(toRecords(com)).core), canonicalJson(com.core));
+  const userId = randomUUID();
+  await db.query('insert into auth.users(id) values($1)', [userId]);
+  const inicio = await copiaCom(() => {}), celular = aparelho(userId, inicio), notebook = aparelho(userId, inicio);
+  await celular.sync(); await notebook.sync();
+  celular.edit(core => { core.consultasDoOraculo = [runa]; });
+  await celular.sync(); await notebook.sync();
+  assert.deepEqual(notebook.state.core.consultasDoOraculo, [runa]);
+  assert.equal((notebook.state.core.leiturasDoOraculo ?? []).length, 0);
+  notebook.edit(core => { core.consultasDoOraculo = []; });
+  await notebook.sync(); await celular.sync();
+  assert.equal((celular.state.core.consultasDoOraculo ?? []).length, 0, 'apagada em um, some no outro');
+});

@@ -283,6 +283,7 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 ### 11. Outros oráculos (fase 9) e em grupo (fase 10)
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
+  - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; as que são iguais de cabeça para baixo não saem invertidas. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
 - **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
 
 ### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
@@ -505,7 +506,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base construída em 24/12/2026; falta a mancha (Matheus) e o visual (Fábio) |
 | **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** (Opus construída em 24/12/2026) | fichas de todas as tradições, temas, Opus | levantamento conferido |
-| **9. Outros oráculos** | runas, I Ching e demais | Oráculo |
+| **9. Outros oráculos** (construída em 24/12/2026) | runas, I Ching e demais | Oráculo |
 | **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
 
 ## Decisões em aberto (Matheus)

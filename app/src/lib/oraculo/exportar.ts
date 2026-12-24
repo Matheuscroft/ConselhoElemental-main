@@ -11,6 +11,7 @@ import type { Leitura } from './leitura';
 import type { NotaDaCarta } from './notas';
 import type { TiragemPropria } from './tiragens-proprias';
 import type { MeuBaralho } from './meus-baralhos';
+import { artePorId, resumoDaConsulta, type Consulta } from './outras-artes';
 
 export interface OpcoesDeExportacao { incluirPerguntas: boolean; incluirAnotacoes: boolean }
 export interface OraculoParaExportar {
@@ -20,6 +21,7 @@ export interface OraculoParaExportar {
   cuidados: readonly CuidadoDoBaralho[];
   estudo: readonly EstudoDaCarta[];
   baralhos?: readonly MeuBaralho[];
+  consultas?: readonly Consulta[];
 }
 
 const BOM = String.fromCharCode(0xFEFF);
@@ -75,6 +77,7 @@ export function paraJson(oraculo: OraculoParaExportar, { incluirPerguntas, inclu
     tiragensProprias: oraculo.tiragens.map(tiragem => ({ id: tiragem.id, nome: tiragem.nome, descricao: tiragem.descricao, posicoes: tiragem.posicoes.map(({ id, nome, pergunta }) => ({ id, nome, pergunta })) })),
     anotacoesDasCartas: incluirAnotacoes ? oraculo.notas.map(nota => ({ carta: { id: nota.carta, nome: nomeDaCarta(nota.carta) }, texto: nota.texto, atualizadaEm: nota.atualizadaEm })) : undefined,
     cuidadosDoBaralho: [...oraculo.cuidados].sort((a, b) => a.dia.localeCompare(b.dia)).map(cuidado => ({ tipo: cuidado.tipo, dia: cuidado.dia, baralho: cuidado.baralho, nota: so(incluirAnotacoes, cuidado.nota) })),
+    outrasArtes: [...oraculo.consultas ?? []].sort((a, b) => a.dia.localeCompare(b.dia)).map(item => ({ arte: artePorId(item.arte)?.nome ?? item.arte, dia: item.dia, registradaEm: item.registradaEm, resultado: item.visto ? item.onde : resumoDaConsulta(item), pergunta: so(incluirPerguntas, item.pergunta), oQueApareceu: so(incluirAnotacoes, item.visto), anotacao: so(incluirAnotacoes, item.anotacao) })),
     meusBaralhos: (oraculo.baralhos ?? []).map(({ id, nome, nota, guardado }) => ({ id, nome, nota, guardado })),
     estudo: oraculo.estudo.map(item => ({ carta: { id: item.carta, nome: nomeDaCarta(item.carta) }, caixa: item.caixa, proxima: item.proxima, acertos: item.acertos, erros: item.erros })),
   }, null, 2);
