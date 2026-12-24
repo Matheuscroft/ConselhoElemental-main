@@ -11,6 +11,7 @@ import { FolhaDoDente, FormDoDente } from './Dentes';
 import { FolhaDoPlano, FormDoAparelho, FormDoPlano, JanelaDoFim } from './Planos';
 import { FormDaRotina } from './RotinaDaBoca';
 import { FormDaSessao } from './Caderno';
+import { FormDaVacina } from './Vacinas';
 import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
 import '@/pages/enfermaria.css';
@@ -35,6 +36,7 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'profissional': return pedido.id ? 'Editar profissional' : 'Novo profissional';
     case 'nota': return pedido.id ? 'Editar anotação' : 'Nova anotação';
     case 'sessao': return 'Anotar a sessão';
+    case 'vacina': return pedido.id ? 'Editar a dose' : 'Anotar vacina';
     case 'remarcar': return 'Remarcar';
     case 'apagar-problema': return 'Apagar problema?';
     case 'privacidade': return 'Privacidade e dados';
@@ -62,6 +64,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'profissional': return <FormDeProfissional id={pedido.id} aoSalvar={fechar} />;
     case 'nota': return <FormDeNota pedido={pedido} aoSalvar={fechar} />;
     case 'sessao': return <FormDaSessao pedido={pedido} aoSalvar={fechar} />;
+    case 'vacina': return <FormDaVacina pedido={pedido} aoSalvar={fechar} />;
     case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
     case 'apagar-problema': return <ApagarProblema id={pedido.id} aoSair={fechar} />;
     case 'privacidade': return <Privacidade aoSair={fechar} />;

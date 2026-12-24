@@ -9,7 +9,7 @@ import { dailyDateKey } from '../cycles/daily-tracking';
 import { recurrenceMatchesDate, type RecurrenceSchedule } from '../temporal/recurrence';
 import { especialidade, mesmoLocal, type Local } from './corpo';
 import {
-  TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, diasDoCicloDe, donoDoCaderno, ehDiaDoCiclo, ehDoCaderno, idDoDiaDoCiclo, problemasDe,
+  TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, diasDoCicloDe, donoDoCaderno, ehDiaDoCiclo, ehDoCaderno, ehVacina, idDoDiaDoCiclo, problemasDe,
   receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Problema, type Receita, type RegistroDaEnfermaria,
   type SituacaoDoAtendimento, type SituacaoDoProblema,
 } from './tipos';
@@ -266,7 +266,7 @@ interface Conteudo { itens: ItemDaEnfermaria[]; registros: RegistroDaEnfermaria[
 export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: boolean): Conteudo & { removidos: Atendimento[]; arquivos: string[] } {
   const removidos: Atendimento[] = [], arquivos: string[] = [];
   const registros = conteudo.registros.flatMap((registro): RegistroDaEnfermaria[] => {
-    if (ehDoCaderno(registro)) return [registro];
+    if (ehDoCaderno(registro) || ehVacina(registro)) return [registro];
     if (registro.kind === 'nota') return registro.problemaId === id ? [] : [registro];
     if (ehDiaDoCiclo(registro) || !registro.problemas.includes(id)) return [registro];
     const resto = registro.problemas.filter(p => p !== id);
