@@ -135,7 +135,7 @@ export function criarMateriais(elemento: ElementoDoDia): Materiais {
  * What the metals reflect: a night room with one warm window up on the left (the 135° light of the app),
  * a cool strip on the right and the glow of the element from below. Baked once into a small cube.
  */
-export function criarReflexo(renderer: WebGLRenderer, elemento: ElementoDoDia): { textura: Texture; dispose(): void } {
+export function criarReflexo(renderer: WebGLRenderer, elemento: ElementoDoDia, /** A luz que vem de baixo, quando não é a do elemento. */ rebate: string = AURA[elemento]): { textura: Texture; dispose(): void } {
   const sala = new Scene();
   const usados: { dispose(): void }[] = [];
   const placa = (color: string, forca: number, w: number, h: number, de: [number, number, number]) => {
@@ -151,7 +151,7 @@ export function criarReflexo(renderer: WebGLRenderer, elemento: ElementoDoDia): 
   placa('#c99a5e', 1.5, 13, 5, [1, -1.5, 13]);
   placa('#ffe9c4', 2.6, 5, 2.4, [4, 6, 11]);
   placa('#d8a668', 1.5, 13, 6, [-2, -8, 9]);
-  placa(AURA[elemento], 1.3, 9, 3, [3, -8, -6]);
+  placa(rebate, 1.3, 9, 3, [3, -8, -6]);
   placa('#24344f', 2.4, 16, 9, [0, 4, -13]);
   const gerador = new PMREMGenerator(renderer);
   const alvo = gerador.fromScene(sala, 0.035);

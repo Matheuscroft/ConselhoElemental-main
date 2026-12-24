@@ -1,19 +1,13 @@
 /*
- * Metas da estação, do signo e da Lua (ADR-015). Uma carta só por página; a peça forte é o arco da estação,
- * que é o tempo de verdade: cada signo no meio do seu trecho e o losango de hoje andando por ele.
+ * Metas da estação, do signo e da Lua (ADR-015). Uma moldura só por página; a peça forte é o fio do período, que é o
+ * tempo de verdade: as quatro luas ou os três signos presos nele, e o losango de hoje andando.
  * Cor de cada signo pelo elemento dele (--elem-acento). Só transform e opacity se movem.
  */
 .mc { display: grid; gap: 16px; min-width: 0; }
-.mc > .ee-titulo { margin-bottom: 0; }
-.mc-lua { margin-top: 36px; }
-.mc-titulo { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.2; letter-spacing: .02em; color: rgb(var(--el-text)); }
-
-.mc-carta.ds-pane { display: grid; gap: 20px; padding: 18px 16px 20px; border-radius: 16px; border-color: color-mix(in srgb, var(--mat-latao) 60%, transparent); box-shadow: var(--mat-pedra-bisel), var(--sombra-1); min-width: 0; }
-.mc-estacao { display: grid; gap: 10px; min-width: 0; }
-.mc p { margin: 0; }
+:is(.mc, .mc-folha) p { margin: 0; }
 .mc-rotulo { font-size: var(--ds-text-small); line-height: 1.4; color: color-mix(in srgb, var(--mat-latao) 55%, #f0dca8); }
 
-/* O que a pessoa escreveu: a voz mais alta da carta. Na fonte de leitura, porque a de títulos só tem maiúsculas e a frase pode ser longa. */
+/* O que a pessoa escreveu: a voz mais alta da folha. Na fonte de leitura, porque a de títulos só tem maiúsculas e a frase pode ser longa. */
 .mc-meta { display: grid; gap: 10px; min-width: 0; }
 .mc-texto { font-weight: 500; font-size: var(--ds-text-title); line-height: 1.35; color: rgb(var(--el-text)); overflow-wrap: anywhere; text-wrap: pretty; }
 .mc-texto[data-menor] { font-size: var(--ds-text-lead); line-height: 1.4; }
@@ -21,58 +15,69 @@
 .mc-prazo strong { font-weight: 600; color: rgb(var(--el-text)); }
 
 .mc-escrever, .mc-fechar { display: grid; gap: 12px; min-width: 0; }
-.mc-pergunta { font-size: var(--ds-text-body); line-height: 1.45; color: rgb(var(--el-text)); }
-.mc .ds-campo textarea { min-height: 72px; }
+/* A pergunta é uma frase, não o nome de um campo: fica na fonte de leitura. */
+.mc-escrever .ds-campo > .mc-pergunta { font-family: var(--ds-font-body); font-weight: 400; font-size: var(--ds-text-body); letter-spacing: 0; line-height: 1.45; color: rgb(var(--el-text)); }
+/* Os outros rótulos das folhas também são frases inteiras: na letra de leitura cabem numa linha. */
+.mc-folha .ds-campo > .mc-rotulo { font-family: var(--ds-font-body); font-weight: 600; font-size: var(--ds-text-small); letter-spacing: 0; color: rgb(var(--el-text)); }
+:is(.mc, .mc-folha) .ds-campo textarea { min-height: 88px; }
 .mc-exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mc-exemplos button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ds-fio); border-radius: 999px; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.3; text-align: start; cursor: pointer; }
 .mc-exemplos button:hover { color: rgb(var(--el-text)); }
 .mc-exemplos button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .mc-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Na folha, o botão de guardar ocupa a largura toda, ao alcance do polegar. */
+.mc-folha .mc-acoes { justify-content: center; }
+.mc-folha .mc-acoes > [data-tipo='primario'] { flex: 1 1 100%; }
 .mc-aviso { flex: 1 1 100%; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
 .mc-erro { font-size: var(--ds-text-small); color: var(--ds-perigo); }
 
-/* ------------------------------------------------------------- o arco */
-/* Em tela larga o desenho não estica: o arco perderia a curva e os nomes sairiam de baixo dos signos. */
-.mc-arco, .mc-papeis, .mc-momentos { inline-size: 100%; max-inline-size: 460px; justify-self: center; }
-/* A caixa tem a altura do desenho (96): as posições em % caem em cima do fio. */
-.mc-arco { position: relative; block-size: 96px; margin-top: 32px; }
-.mc-arco::before { content: ''; position: absolute; inset: -32px 0 auto; block-size: 1px; background: var(--ds-fio); }
-.mc-arco > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
-.mc-arco-fio { fill: none; stroke: color-mix(in srgb, var(--mat-latao) 70%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-/* `translate`, e não `transform`: o toque (.elemental-press) usa o transform. */
-.mc-signo, .mc-hoje { position: absolute; translate: -50% -50%; }
-/* O hoje anda por cima do arco, como o Sol: em cima do fio, cobriria o desenho do signo. */
-.mc-hoje { translate: -50% calc(-50% - 38px); }
-.mc-signo {
-  display: grid; place-items: center; inline-size: 52px; block-size: 52px; padding: 0;
-  border: 1px solid color-mix(in srgb, var(--elem-acento) 45%, transparent); border-radius: 50%;
-  background: linear-gradient(var(--elem-tinta), var(--elem-tinta)), rgb(var(--el-canvas));
-  color: var(--elem-acento); cursor: pointer;
-}
-.mc-signo[aria-pressed="true"] { border: 2px solid var(--elem-acento); box-shadow: var(--sombra-2); }
-.mc-signo:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 3px; }
-/* Etapa escrita: um ponto preso ao aro, como um selo. */
-.mc-signo[data-guardada]::after { content: ''; position: absolute; inset-block-end: -2px; inset-inline-end: 2px; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--elem-acento); border: 2px solid rgb(var(--el-canvas)); }
-.mc-hoje { z-index: 1; inline-size: 12px; block-size: 12px; background: var(--mat-latao-grad); border: 1px solid rgb(var(--el-canvas)); box-shadow: var(--sombra-1); transform: rotate(45deg); pointer-events: none; }
-.mc-papeis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: -14px 0 0; padding: 0; list-style: none; text-align: center; }
-.mc-papeis li { display: grid; gap: 2px; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); min-width: 0; }
-.mc-papeis strong { font-weight: 500; font-size: var(--ds-text-small); overflow-wrap: anywhere; }
-.mc-papeis li[data-escolhido] strong { color: rgb(var(--el-text)); }
+/* ------------------------------------------------- os três signos */
+.mc-sub { margin: 0; padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); font-family: var(--ds-font-body); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.mc-signos { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mc-signos, .mc-momentos { inline-size: 100%; max-inline-size: 460px; justify-self: center; }
+/* O fio vai de ponta a ponta da estação; a parte que passou fica acesa. */
+.mc-signos::before { content: ''; position: absolute; inset-block-start: 32px; inset-inline: 0; block-size: 1px; background: linear-gradient(90deg, var(--mat-latao) calc(var(--mc-andado) * 100%), color-mix(in srgb, var(--mat-latao) 40%, transparent) 0); }
+.mc-hoje { position: absolute; z-index: 1; inset-block-start: 32px; inset-inline-start: calc(var(--mc-andado) * 100%); inline-size: 11px; block-size: 11px; translate: -50% -50%; rotate: 45deg; background: var(--mat-latao-grad); box-shadow: 0 0 0 2px rgb(18 26 43), 0 0 12px 3px rgb(var(--el-gold) / .35); pointer-events: none; }
 
 .mc-etapa { display: grid; gap: 10px; min-width: 0; padding-inline-start: 14px; border-inline-start: 2px solid var(--elem-acento); }
 .mc-etapa h4 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; color: var(--elem-acento); }
 .mc-convite { max-inline-size: 52ch; font-size: var(--ds-text-body); line-height: 1.55; color: rgb(var(--el-text)); text-wrap: pretty; }
 
 /* ----------------------------------------------------- momentos da Lua */
-.mc-momentos { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 20px; border-top: 1px solid var(--ds-fio); }
-.mc-momentos::before { content: ''; position: absolute; inset-block-start: 46px; inset-inline: 12.5%; block-size: 1px; background: color-mix(in srgb, var(--mat-latao) 60%, transparent); }
-.mc-momento { position: relative; display: grid; justify-items: center; gap: 8px; min-block-size: 44px; padding: 4px 0; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; cursor: pointer; }
-.mc-momento strong { font-weight: 500; font-size: var(--ds-text-small); }
-.mc-disco { display: block; inline-size: 44px; block-size: 44px; padding: 4px; box-sizing: border-box; border: 1px solid transparent; border-radius: 50%; background: rgb(var(--el-surface)); }
-.mc-momento[data-atual] .mc-disco { border-color: rgb(var(--el-gold)); }
+/* As quatro luas presas num fio de latão. A de agora tem o aro aceso; a escolhida abre o convite embaixo, com o bico apontado para ela. */
+.mc-momentos { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mc-momentos::before { content: ''; position: absolute; inset-block-start: 30px; inset-inline: 12.5%; block-size: 1px; background: color-mix(in srgb, var(--mat-latao) 55%, transparent); }
+.mc-momento { position: relative; display: grid; justify-items: center; gap: 2px; padding: 4px 0 6px; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; cursor: pointer; }
+.mc-momento .lua-mini { --lm-lado: 44px; margin: 4px 0 8px; box-shadow: 0 0 0 3px rgb(18 26 43), 0 0 0 4px color-mix(in srgb, var(--mat-latao) 45%, transparent); transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
+.mc-momento[data-atual] .lua-mini { box-shadow: 0 0 0 3px rgb(18 26 43), 0 0 0 5px var(--mat-latao), 0 0 18px 4px rgb(var(--el-gold) / .28); }
+.mc-momento[aria-pressed="true"] .lua-mini { scale: 1.1; }
+.mc-momento strong { font-weight: 600; font-size: var(--ds-text-small); }
+.mc-momento small { font-size: var(--ds-text-micro); }
+.mc-momento[data-atual] small { color: rgb(var(--el-gold)); }
 .mc-momento[aria-pressed="true"] { color: rgb(var(--el-text)); }
-.mc-momento[aria-pressed="true"] strong { text-decoration: underline; text-decoration-color: var(--elem-acento); text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.mc-momento:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: 12px; }
+/* Já tem uma frase: a pena vira um selo de latão no pé da lua. */
+.mc-momento[data-escrita]::after { content: ''; position: absolute; inset-block-start: 46px; inset-inline-start: 50%; inline-size: 10px; block-size: 10px; translate: -50% 0; rotate: 45deg; background: var(--mat-latao-grad); box-shadow: 0 0 0 2px rgb(18 26 43); }
+.mc-sol { --mc-de: 3; }
+.mc-sol .mc-momento > .mc-selo { margin: 4px 0 8px; transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); box-shadow: 0 0 0 3px rgb(18 26 43); background-color: rgb(12 18 31); }
+.mc-sol .mc-momento[data-atual] > .mc-selo { border-color: var(--elem-acento); box-shadow: 0 0 0 3px rgb(18 26 43), 0 0 0 5px var(--mat-latao), 0 0 18px 4px color-mix(in srgb, var(--elem-acento) 30%, transparent); }
+.mc-sol .mc-momento[aria-pressed="true"] > .mc-selo { scale: 1.08; }
+.mc-sol .mc-momento[data-escrita]::after { inset-block-start: 48px; }
+.mc-momento:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 0; border-radius: 12px; }
+:is(.mc-lua, .mc-sol) .mc-etapa { position: relative; margin-block-start: -4px; padding: 14px; border: 1px solid var(--ds-fio); border-radius: 0; background: rgb(8 12 22 / .4); }
+:is(.mc-lua, .mc-sol) .mc-etapa::before { content: ''; position: absolute; inset-block-start: -6px; inset-inline-start: calc((var(--mc-onde) + .5) * 100% / var(--mc-de, 4)); inline-size: 10px; block-size: 10px; translate: -50% 0; rotate: 45deg; background: rgb(14 20 34); border: 1px solid var(--ds-fio); border-inline-end: 0; border-block-end: 0; }
+.mc-chama { font-size: var(--ds-text-body); line-height: 1.5; color: rgb(var(--el-muted)); text-align: center; text-wrap: balance; }
+.mc-escreve { justify-self: center; min-inline-size: min(100%, 240px); }
+/* A frase da pessoa, a voz mais alta da moldura; o toque abre a folha. */
+.mc-cita { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.mc-cita > span:first-child { display: grid; gap: 4px; min-inline-size: 0; }
+.mc-cita q { font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; quotes: '“' '”'; overflow-wrap: anywhere; text-wrap: pretty; }
+.mc-cita small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.mc-cita > svg { flex: none; color: rgb(var(--el-gold)); }
+.mc-cita:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
+/* A frase guardada e, quando ela foi cumprida, o selo ao lado. */
+.mc-guardada { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mc-resposta { display: grid; gap: 2px; min-inline-size: 0; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(var(--el-text)); overflow-wrap: anywhere; text-wrap: pretty; }
+.mc-resposta small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 
 /* ------------------------------------------- contagem automática (fase 2) */
 .mc-andamento { display: grid; gap: 8px; min-width: 0; }
@@ -84,7 +89,7 @@
 .mc-regua > span { display: block; block-size: 100%; background: var(--mat-latao-grad); transform: scaleX(var(--mc-parte, 0)); transform-origin: left; transition: transform var(--ds-duration-settle) var(--ds-ease); }
 .mc-andamento[data-chegou] .mc-regua > span { background: rgb(var(--el-gold)); }
 .mc-saida[data-vazia] { opacity: .55; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .mc-regua > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-regua > span, .mc-momento :is(.lua-mini, .mc-selo) { transition: none; } }
 
 /* ----------------------------------------------------------- fechamento */
 .mc-fechar fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -97,10 +102,30 @@
 .mc-saida strong { font-weight: 600; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
 .mc-saida small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
 
-.mc-terminaram, .mc-anteriores ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.mc-terminou.ds-pane { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border-color: rgb(var(--el-gold) / .5); }
-.mc-anteriores summary { display: list-item; min-block-size: 44px; padding-block: 12px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
-.mc-anteriores summary:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+/* Cada meta é uma linha: o disco do período, o nome, o que está escrito e a seta que abre a folha. */
+.mc-linha { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 64px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.mc-linha > .mc-selo { inline-size: 40px; block-size: 40px; }
+.mc-linha > span:not(.mc-selo) { display: grid; gap: 2px; min-inline-size: 0; }
+.mc-linha small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+.mc-linha strong { font-weight: 600; font-size: var(--ds-text-body); line-height: 1.4; overflow-wrap: anywhere; text-wrap: pretty; }
+.mc-linha[data-vazia] strong { font-weight: 400; color: rgb(var(--el-muted)); }
+.mc-linha em { font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.mc-linha > svg { color: rgb(var(--el-gold)); }
+.mc-linha:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.mc-opcoes { display: grid; margin: 4px 0 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ds-fio); }
+.mc-opcoes > li + li { border-block-start: 1px solid var(--ds-fio); }
+.mc-opcao { display: flex; align-items: center; justify-content: space-between; gap: 12px; inline-size: 100%; min-block-size: 60px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.mc-opcao > span { display: grid; gap: 1px; min-inline-size: 0; }
+.mc-opcao strong { font-weight: 600; font-size: var(--ds-text-body); }
+.mc-opcao small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+.mc-opcao > svg { flex: none; color: rgb(var(--el-gold)); }
+.mc-opcao:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.mc-terminaram, .mc-anteriores ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.mc-terminaram > li { border-block-end: 1px solid var(--ds-fio); }
+.mc-anteriores { border-block-start: 1px solid var(--ds-fio); }
+.mc-anteriores > summary { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.mc-anteriores > summary:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.mc-anteriores .mc-acoes { gap: 20px; }
 .mc-anteriores li { display: grid; gap: 6px; padding-block: 14px; border-top: 1px solid var(--ds-fio); min-width: 0; }
 .mc-linhas { display: grid; gap: 6px; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; }
 .mc-linhas div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 8px; }
@@ -114,7 +139,11 @@
   border: 1px solid color-mix(in srgb, var(--elem-acento, var(--mat-latao)) 55%, transparent);
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mat-latao) 30%, transparent), transparent 70%), var(--ds-surface-sunken);
   color: var(--elem-acento, color-mix(in srgb, var(--mat-latao) 70%, #f0dca8)); box-shadow: var(--mat-pedra-bisel); }
+/* Selo ganho: o aro dobra em latão e o fundo acende. */
+.mc-selo[data-ganho] { border-color: var(--mat-latao); box-shadow: 0 0 0 2px rgb(18 26 43), 0 0 0 3px var(--mat-latao), 0 0 14px 2px color-mix(in srgb, var(--elem-acento, var(--mat-latao)) 35%, transparent); }
 .mc-selo[data-grande] { inline-size: 48px; block-size: 48px; }
+.mc-selo > .lua-mini { --lm-lado: 68%; }
+.mc-selo > .joia-mini { --jm-lado: 56%; }
 .mc-selo-ano { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .mc-selo[data-grande] .mc-selo-ano { font-size: var(--ds-text-body); }
 

@@ -310,3 +310,19 @@ test('o háptico nunca lança fora de um navegador e o teste de vibração é se
   assert.doesNotThrow(() => api.tocarConclusao('fogo', 0.5));
   assert.doesNotThrow(() => api.tocarNivel('agua', 3));
 });
+
+test('no iPhone, o tique devolve o foco a quem estava com ele', () => {
+  // Um DOM mínimo em que, como no Safari, clicar no rótulo leva o foco para o interruptor.
+  const el = nome => ({ nome, style: {}, isConnected: true, setAttribute() {}, appendChild(filho) { this.filho = filho; }, focus() { doc.activeElement = this; }, blur() { doc.activeElement = doc.body; }, click() { if (this.filho) doc.activeElement = this.filho; } });
+  const doc = { hidden: false, createElement: el, activeElement: null, body: el('body') }, campo = el('campo');
+  const antes = ['document', 'navigator'].map(nome => [nome, Object.getOwnPropertyDescriptor(globalThis, nome)]);
+  Object.defineProperty(globalThis, 'document', { value: doc, configurable: true });
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'iPhone', platform: 'iPhone', maxTouchPoints: 5 }, configurable: true });
+  try {
+    const { dispararHaptico } = loadComponent('src/lib/audio/haptico.ts');
+    doc.activeElement = campo; dispararHaptico([20]); assert.equal(doc.activeElement, campo, 'o campo continua com o teclado aberto');
+    doc.activeElement = doc.body; dispararHaptico([20]); assert.equal(doc.activeElement, doc.body, 'sem foco antes, sem foco depois');
+  } finally {
+    for (const [nome, era] of antes) if (era) Object.defineProperty(globalThis, nome, era); else delete globalThis[nome];
+  }
+});

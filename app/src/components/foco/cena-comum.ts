@@ -10,13 +10,20 @@ export interface EstadoDaAmpulheta { fracao: number; correndo: boolean; cumprido
   /** A névoa do vidro, quando ela não acompanha a fração (nas Rotinas, as contas contam os passos feitos). */ nevoa?: number;
   /** Para a Prateleira: os frascos, qual está na frente e onde o dedo levou a prateleira (em frascos, com casas decimais). */ prateleira?: { frascos: readonly FrascoEmCena[]; onde: { readonly current: number } };
   /** Para o Guarda-roupa: as peças no varão, ou os looks montados, e onde o dedo levou a fila. */ guarda?: { pecas?: readonly RoupaEmCena[]; looks?: readonly LookEmCena[]; onde: { readonly current: number } };
-  /** Para a ilha da Arcádia. */ ilha?: IlhaEmCena; /** Para a banca das Listas. */ feira?: FeiraEmCena; /** Para o pote de estrelas dos Desejos. */ pote?: PoteEmCena }
+  /** Para a ilha da Arcádia. */ ilha?: IlhaEmCena; /** Para a banca das Listas. */ feira?: FeiraEmCena; /** Para o pote de estrelas dos Desejos. */ pote?: PoteEmCena; /** Para a Lua e para as Estações. */ ceu?: CeuEmCena }
 /** Os itens de uma lista na banca: cada um é uma peça no caixote do corredor dele ou, marcado, na cesta. A cena escreve em `lugares` onde está cada caixote, a cesta e a placa. */
 export interface FeiraEmCena { caixotes: readonly { id: string; itens: readonly { id: string; /** Um `Retrato`. */ retrato: string; naCesta: boolean }[] }[]; /** O que está escrito na lousa: o alto e o dia. */ placa: readonly [string, string]; hora: number; /** De perto, só a cesta: para o modo de compras. */ perto?: boolean; /** O caixote tocado; mudou o número, as peças dele pulam. */ salto?: { id: string; n: number }; lugares: { readonly current: Record<string, { x: number; y: number }> } }
 /** Os desejos abertos, cada um uma estrela no vidro. `querer` vai de 0 (um dia) a 2 (muito). */
 export interface PoteEmCena { estrelas: readonly { id: string; querer: number }[]; escolhida?: string; lugares: { readonly current: Record<string, { x: number; y: number }> } }
 /** A semana e o canto escolhido; a cena escreve em `lugares` onde cada canto está no palco, para o toque. */
 export interface IlhaEmCena { dias: readonly boolean[]; /** De 0 (segunda) a 6. */ hoje: number; /** Um `LugarDaIlha`. */ escolhido?: string; hora: number; lugares: { readonly current: Record<string, { x: number; y: number; frente: number }> } }
+/** Viajar no tempo pelo céu: `alvo` é o instante pedido e `agora`, o que a cena já mostra, os dois em ms. */
+export interface ViagemNoTempo { alvo: number; agora: number; puxando: boolean }
+/** Os instrumentos do céu (a Lua e as Estações). A cena escreve em `lugares` onde estão o Sol e as quatro joias, e leva a `alca` (o controle) para o lugar dela. */
+export interface CeuEmCena { viagem: { readonly current: ViagemNoTempo }; sul: boolean; lugares: { readonly current: Record<string, { x: number; y: number }> }; alca: { readonly current: HTMLElement | null };
+  /** A luz da ilha: quanto é dia e quanto é nascer ou pôr do Sol (0 a 1), e se a Lua está no céu. Sem ela, cada estação vem na hora mais bonita dela. */ luz?: { readonly dia: number; readonly poente: number; readonly lua: boolean };
+  /** O que foi tocado na cena; mudou o número, ele responde. */ toque?: { readonly n: number; readonly onde: string };
+  /** A Lua de perto, com os nomes dela: a cena diz a cada `[data-id]` de `nomes` onde ele cai no disco. */ perto?: boolean; nomes?: { readonly current: HTMLElement | null } }
 /** Uma peça no guarda-roupa vivo. `tipo` é um `TipoDeRoupa`. */
 export interface RoupaEmCena { id: string; tipo: string; cor: string; /** Meio ano sem uso. */ parada: boolean; hoje: boolean; /** Na costureira, na lavanderia ou no sapateiro. */ cuidando: boolean }
 export interface LookEmCena { id: string; hoje: boolean; pecas: readonly Pick<RoupaEmCena, 'id' | 'tipo' | 'cor'>[] }
