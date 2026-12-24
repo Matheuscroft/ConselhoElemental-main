@@ -8,6 +8,7 @@ import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { GRUPOS_DE_CAMINHO, buscarCaminhos, caminhoDoCatalogo, verboDoCaminho } from '@/lib/altar/caminhos';
 import { titulosDe } from '@/lib/altar/afinidade';
+import { FICHA_DAS_FASES } from '@/lib/altar/guias/fases';
 import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipos';
 import { lerPersonagem } from '@/lib/personagem/personagem';
@@ -18,6 +19,14 @@ import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
 const Afinidade = lazy(() => import('./Momento').then(modulo => ({ default: modulo.Afinidade })));
 const ELEMENTOS: readonly ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
+
+/** As páginas que mostram uma tradição por dentro. */
+const EXPLORAR = [
+  { nome: 'Roda do Ano', texto: 'Oito festas e as noites de Lua, no Sul ou no Norte', para: '/altar?roda=' },
+  { nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica' },
+  { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },
+  { nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo' },
+] as const;
 
 /** Os caminhos: um, vários ou nenhum. O que não estiver na lista, a pessoa cria. */
 export function Caminhos() {
@@ -39,6 +48,12 @@ export function Caminhos() {
 
     <Suspense fallback={null}><Afinidade /></Suspense>
     <Presencas />
+
+    <section className="ds-moldura" aria-labelledby="altar-explorar">
+      <h2 id="altar-explorar" className="ds-titulo-ornado">Para explorar</h2>
+      <p className="liceu-nota altar-quieto">Desenhos que se tocam, com o que cada parte diz e como usar no dia.</p>
+      <ul className="liceu-lista liceu-fios">{EXPLORAR.map(item => <li key={item.para}><Link className="altar-pratica" to={item.para}><strong>{item.nome}</strong><small>{item.texto}</small></Link></li>)}</ul>
+    </section>
 
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
       <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>

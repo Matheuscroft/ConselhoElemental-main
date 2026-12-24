@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia e o da Árvore da Vida. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida e o das cinco fases. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -94,6 +94,13 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Hod: escreva o plano em três linhas.'),
     p('visualizacao', 'Yesod: imagine a hora e o lugar em que ela entra na sua rotina.', { minutos: 1 }),
     p('gesto', 'Malkuth: faça agora o primeiro passo, mesmo pequeno.'),
+  ] },
+  { id: 'ciclo-das-fases', nome: 'O ciclo de um projeto', resumo: 'Cinco perguntas, pelos cinco elementos chineses.', fora: ['crista'], passos: [
+    p('escrita', 'Madeira: o que quer nascer, e qual é a direção?'),
+    p('palavra', 'Fogo: o que nele anima você, e a quem vai mostrar?'),
+    p('escrita', 'Terra: o que sustenta isso todo dia?'),
+    p('escrita', 'Metal: o que precisa sair ou terminar?'),
+    p('silencio', 'Água: onde você descansa antes de recomeçar?', { minutos: 2 }),
   ] },
   { id: 'integrar-sombra', nome: 'Integrar uma sombra', resumo: 'Acolher uma parte sua que ficou de fora.', passos: [
     p('gesto', 'Sente-se com os pés no chão. Você pode parar quando quiser.', { minutos: 1 }),
