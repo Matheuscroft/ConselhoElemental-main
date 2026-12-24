@@ -21,6 +21,8 @@ import { subareasDaArea } from '@/lib/areas/subareas';
 import { isSupabaseAuthEnabled, supabase } from '@/lib/supabase';
 import { PrazoDoEncargo, type PrazoValue } from '@/components/temporal/PrazoDoEncargo';
 import { BotaoDeExemplos } from '@/components/criacao/GuiaDeExemplos';
+import { CampoDaIntencao } from '@/components/altar/CampoDaIntencao';
+import { useIntencao } from '@/components/altar/useIntencao';
 import { preenchimentoDoExemplo, type PreenchimentoDoExemplo } from '@/components/criacao/exemplos-de-criacao';
 
 /** The reference knots of the time ruler; the fine control under it keeps every five minutes from 5 to 120. */
@@ -54,7 +56,8 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInic
   /** The example of the creation guide that filled this invocation, and how many were chosen (each one reopens the sheet on the review). */
   const [preenchimento, setPreenchimento] = useState<PreenchimentoDoExemplo | null>(() => preenchimentoDoExemplo(exemploInicial));
   const [vezDoExemplo, setVezDoExemplo] = useState(0);
-  const [entityType, setEntityType] = useState<InvocationKind>(preenchimento?.tipo ?? tipoInicial);
+  const [entityType, setEntityType] = useState<InvocationKind>(preenchimento?.tipo ?? tipoInicial);
+  const intencao = useIntencao(entityType === 'HABIT' ? 'ciclo' : 'encargo');
 
   // Common fields
   const [title, setTitle] = useState(preenchimento?.titulo ?? '');
@@ -202,11 +205,13 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInic
       switch (plan.kind) {
         case 'ACTION': {
           const task = addTask(plan.data);
+          intencao.gravar(task.id, task.title);
           entity = { id: task.id, type: 'Encargo', title: task.title };
           break;
         }
         case 'HABIT': {
           const habit = addHabit(plan.data);
+          intencao.gravar(habit.id, habit.title);
           entity = { id: habit.id, type: 'Ciclo', title: habit.title };
           break;
         }
@@ -356,6 +361,8 @@ function InvocationWorkspace({ etapaInicial, tipoInicial = 'ACTION', exemploInic
           <input id="invocar-reward" placeholder="Ex: Um dia de descanso..." value={reward} onChange={(e) => setReward(e.target.value)} />
         </label>
       )}
+
+      {(entityType === 'ACTION' || entityType === 'HABIT') && <CampoDaIntencao intencao={intencao} />}
 
       {/* The parchment: what is about to be invoked, with a way back to each part */}
       <section className="cr-pergaminho" aria-labelledby="invocation-review-heading" data-element={elementoVisivel ?? undefined}>

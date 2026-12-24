@@ -13,6 +13,7 @@ import { degrauDe } from '@/lib/mare/registros';
 import { useAppStore } from '@/stores/appStore';
 import { fazer } from './fazer';
 import { FolhaDoConsagrado } from './FolhaDoConsagrado';
+import { Marca } from './Marca';
 import { FotoDoObjeto } from './FotoDoObjeto';
 import { PoderDoObjeto } from './PoderDoObjeto';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
@@ -35,7 +36,7 @@ export function ComVoceHoje({ hoje, aoAnotar }: { hoje: string; aoAnotar: (prati
   return <section className="ds-moldura" aria-labelledby="altar-comigo">
     <h2 id="altar-comigo" className="ds-titulo-ornado">Com você hoje</h2>
     {comigo.length > 0 ? <ul className="liceu-lista liceu-fios">{comigo.map(objeto => <li key={objeto.id} className="altar-comigo">
-      <div className="altar-linha"><div><strong>{objeto.nome}</strong>{(objeto.paraQue || objeto.poder) && <small>{objeto.paraQue ?? poderDe(objeto.poder)?.nome}</small>}</div><BotaoComigo objeto={objeto} hoje={hoje} /></div>
+      <div className="altar-linha"><Marca marca={objeto.marca} /><div><strong>{objeto.nome}</strong>{(objeto.paraQue || objeto.poder) && <small>{objeto.paraQue ?? poderDe(objeto.poder)?.nome}</small>}</div><BotaoComigo objeto={objeto} hoje={hoje} /></div>
       {objeto.poder && <div className="altar-efeito"><PoderDoObjeto objeto={objeto} hoje={hoje} aoAnotar={aoAnotar} /></div>}
     </li>)}</ul> : <p className="liceu-nota altar-quieto">O que você leva hoje?</p>}
     {longe.length > 0 && <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Marcar o que está com você">{longe.map(objeto => <button key={objeto.id} type="button" aria-pressed={false} aria-label={`Está comigo hoje: ${objeto.nome}`} onClick={() => fazer(() => loja().marcarComigo(objeto.id, true))}><Plus size={14} aria-hidden="true" />{objeto.nome}</button>)}</div>}
@@ -45,7 +46,7 @@ export function ComVoceHoje({ hoje, aoAnotar }: { hoje: string; aoAnotar: (prati
 export function Objetos({ hoje, aoConsagrar }: { hoje: string; aoConsagrar: AoConsagrar }) {
   const itens = useAppStore(state => state.altarItens), objetos = consagradosDe(itens), ativos = objetos.filter(objeto => !objeto.guardado), guardados = objetos.filter(objeto => objeto.guardado), renovar = ativos.filter(objeto => perguntaRenovar(objeto, hoje));
   const [folha, setFolha] = useState<{ objeto?: Consagrado } | null>(null), [ficha, setFicha] = useState<string | null>(null), aberto = objetos.find(objeto => objeto.id === ficha);
-  const linha = (objeto: Consagrado) => <li key={objeto.id}><button type="button" className="altar-pratica" onClick={() => setFicha(objeto.id)}><strong>{objeto.nome}</strong><small>{[nomeDoTipo(objeto.tipo), objeto.paraQue].filter(Boolean).join(' · ')}</small></button></li>;
+  const linha = (objeto: Consagrado) => <li key={objeto.id} className={objeto.marca && 'altar-com-marca'}><Marca marca={objeto.marca} /><button type="button" className="altar-pratica" onClick={() => setFicha(objeto.id)}><strong>{objeto.nome}</strong><small>{[nomeDoTipo(objeto.tipo), objeto.paraQue].filter(Boolean).join(' · ')}</small></button></li>;
   return <>
     {!objetos.length ? <section className="ds-moldura"><div className="ds-convite">
       <span className="ds-convite-medalhao"><Gem aria-hidden="true" /></span>
@@ -87,6 +88,7 @@ function FichaDoObjeto({ objeto, hoje, aoConsagrar, aoMudar, aoFechar }: { objet
     <SheetContent side="bottom" className="elemental-system liceu modulo-altar ds-folha altar-folha">
       <SheetHeader><SheetTitle>{objeto.nome}</SheetTitle><SheetDescription>{[nomeDoTipo(objeto.tipo), objeto.paraQue].filter(Boolean).join(' · ')}</SheetDescription></SheetHeader>
       <div className="altar-folha-corpo">
+        {objeto.marca && <div className="altar-marca-grande"><Marca marca={objeto.marca} /></div>}
         {objeto.foto && <FotoDoObjeto foto={objeto.foto} alt={objeto.nome} />}
         <p className="liceu-nota">{objeto.quem ? `Consagrado por ${objeto.quem}` : 'Consagrado por você'}, {dataCurta(objeto.dia)}.{objeto.renovado?.length ? ` Renovado em ${dataCurta(objeto.renovado.at(-1)!)}.` : ''}</p>
         {objeto.como && <p className="altar-nota">{objeto.como}</p>}

@@ -1,3 +1,5 @@
+import { CampoDaIntencao } from '@/components/altar/CampoDaIntencao';
+import { useIntencao } from '@/components/altar/useIntencao';
 import { ExperienceIcon } from '@/components/rewards/ExperienceIcon';
 import { formatDuracaoFalada } from '@/lib/fitness-kit/format';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
@@ -152,6 +154,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
   const timedActivity = ['running', 'swimming', 'cycling', 'martial_arts'].includes(modality);
   const formId = useId();
   const saveTemplate = useWorkoutStore((state) => state.saveTemplate);
+  const intencao = useIntencao('treino', template?.id);
   const [name, setName] = useState(template?.name ?? '');
   const [manualMinutes, setManualMinutes] = useState<string | null>(() => template && (template.durationEstimateMode === 'manual' || (!template.durationEstimateMode && (template.estimatedDurationMinutes ?? 0) > 0)) ? String(template.estimatedDurationMinutes ?? 0) : null);
   const [effortLevel, setEffortLevel] = useState(template ? template.effortLevel ?? 1 : 3);
@@ -212,11 +215,13 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
           durationEstimateMode: manualMinutes === null ? 'auto' : 'manual', estimatedDurationMinutes: Number(estimatedMinutes),
           exercises: plans.map((plan, order) => ({ ...plan, order })) });
         if (!saved) { setError('Confira o nome e use valores inteiros positivos nas repetições e nos segundos.'); return; }
+        intencao.gravar(saved.id, saved.name);
         onClose();
       }}>
         <section className="dg-secao dg-dados" aria-label="Dados do treino">
           <label className="dg-campo ds-campo"><span className="dg-rotulo">Nome do treino</span><input required value={name} onChange={(event) => setName(event.target.value)} className={field} placeholder="Ex.: Força e equilíbrio" maxLength={100} autoComplete="off" enterKeyHint="done" /></label>
           <div className="dg-campo"><span className="dg-rotulo">Data (opcional)</span><CampoDeData rotulo="Data (opcional)" value={scheduledDate} onChange={setScheduledDate} vazio="Sem data" /></div>
+          <CampoDaIntencao intencao={intencao} />
         </section>
 
         <section className="dg-secao" aria-labelledby={`${formId}-treino`}>

@@ -15,7 +15,7 @@ const ler = parte => Object.fromEntries(lib.lerCorpos({ ...vazio, ...parte }, di
 
 test('conta dias diferentes, de cada módulo no corpo dele, dentro da janela', () => {
   const habit = (sourceModule, ...dias) => ({ sourceModule, completions: dias.map(n => ({ dateKey: dia(n), completionDate: new Date() })) });
-  assert.deepEqual(ler({ habits: [habit('modulo_sono', 1, 2, 2), habit('modulo_hidratacao', 2, 3), habit('modulo_mare', 5), habit('modulo_liceu', 28, 29), habit('modulo_oficio', 9), habit(undefined, 1), habit('modulo_cofre', 1)] }),
+  assert.deepEqual(ler({ habits: [habit('modulo_sono', 1, 2, 2), habit('modulo_hidratacao', 2, 3), habit('modulo_mare', 5), habit('modulo_liceu', 28, 29), habit('modulo_oficio', 9), habit('modulo_cofre', 1)] }),
     { fisico: 3, emocional: 1, mental: 1, vontade: 1 });
 });
 
@@ -42,4 +42,9 @@ test('sistemas: 4, 3, 5 e 7 camadas; o que o app não lê fica sem luz, e o rest
 
 test('nenhum texto trata o neutro como falta, doença ou culpa', () => {
   assert.doesNotMatch(JSON.stringify([lib.CORPOS, lib.SISTEMAS, lib.LUZES]), /doen|fraco|apagad|falh|manch|obsess/i);
+});
+
+test('o ciclo criado pela pessoa conta no corpo do elemento dele; o de um módulo sem corpo, não', () => {
+  const comum = (elementId, ...dias) => ({ elementId, completions: dias.map(n => ({ dateKey: dia(n), completionDate: new Date() })) });
+  assert.deepEqual(ler({ habits: [comum('terra', 1, 2), comum('agua', 3), comum('ar', 4), comum('fogo', 5), { ...comum('terra', 9), sourceModule: 'modulo_cofre' }] }), { fisico: 2, emocional: 1, mental: 1, vontade: 1 });
 });

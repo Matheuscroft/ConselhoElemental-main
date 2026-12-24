@@ -47,7 +47,7 @@ test('sigilo: guarda traços limpos, recusa vazio e longo demais, e o arquivo é
   assert.deepEqual(plain(sigilo.tracos), [[0, 10, 500, 1000], [300, 300]]);
   assert.throws(() => s().guardarSigilo({ nome: 'x', tracos: [] }), /Desenhe/);
   assert.throws(() => s().guardarSigilo({ nome: ' ', tracos: [[1, 1]] }), /nome/);
-  assert.throws(() => s().guardarSigilo({ nome: 'x', tracos: Array(61).fill([1, 1]) }), /longo/);
+  assert.throws(() => s().guardarSigilo({ nome: 'x', tracos: Array(241).fill([1, 1]) }), /longo/);
   assert.equal(lib.caminhoDoTraco([1, 2, 3, 4, 5, 6]), 'M1 2L3 4L5 6');
   assert.equal(lib.caminhoDoTraco([1, 2]), 'M1 2L1 2');
   assert.match(lib.svgDoSigilo(sigilo.tracos), /^<svg [^>]+viewBox="0 0 1000 1000".*<path d="M0 10L500 1000"\/>.*<\/svg>$/);
