@@ -77,9 +77,9 @@ test('o que o ritual grava: o comando da página entrega ao addTask a área, a s
   const set = (nome) => (v) => estado.push([nome, v]);
   const exec = (entrada) => {
     chamadas.length = 0;
-    new Function('quickCreateName', 'quickAreaId', 'quickSubareaId', 'allAreasForEdit', 'quickEffort', 'quickElement', 'quickMinutes', 'addTask', 'setQuickCreateName', 'setQuickAreaId', 'setQuickSubareaId', 'setQuickEffort', 'setQuickMinutes', 'setShowQuickCreate', corpo)(
+    new Function('quickCreateName', 'quickAreaId', 'quickSubareaId', 'allAreasForEdit', 'quickEffort', 'quickElement', 'quickMinutes', 'addTask', 'setQuickCreateName', 'setQuickAreaId', 'setQuickSubareaId', 'setQuickEffort', 'setQuickMinutes', 'setShowQuickCreate', 'intencaoNova', corpo)(
       entrada.nome, entrada.areaId, entrada.subareaId ?? null, areas, entrada.esforco, entrada.elemento, entrada.minutos, (c) => chamadas.push(c),
-      set('nome'), set('area'), set('subarea'), set('esforco'), set('minutos'), set('aberto'));
+      set('nome'), set('area'), set('subarea'), set('esforco'), set('minutos'), set('aberto'), { gravar() {} });
     return JSON.parse(JSON.stringify(chamadas));
   };
   // entradas fixas e o objeto que o código ANTERIOR entregava

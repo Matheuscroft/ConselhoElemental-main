@@ -11,6 +11,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDaFoto } from './FotoDoObjeto';
+import { EscolhaDaMarca } from './Marca';
 import { nomeDaLembranca } from './lembranca';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
@@ -24,7 +25,7 @@ export function FolhaDoConsagrado({ objeto, aoFechar }: { objeto?: Consagrado; a
   const [quem, setQuem] = useState(objeto?.quem ?? ''), [como, setComo] = useState(objeto?.como ?? ''), [dia, setDia] = useState(objeto?.dia ?? hoje), [ritualId, setRitualId] = useState(objeto?.ritualId ?? NENHUM);
   const [poder, setPoder] = useState<PoderId | undefined>(objeto?.poder), [frase, setFrase] = useState(objeto?.frase ?? ''), [hora, setHora] = useState(objeto?.hora ?? '22:30'), [alvoId, setAlvoId] = useState(objeto?.alvoId ?? NENHUM);
   const [renova, setRenova] = useState(objeto?.renovaEmMeses ? String(objeto.renovaEmMeses) : NENHUM), [pecaId, setPecaId] = useState(objeto?.pecaId ?? NENHUM), [baralhoId, setBaralhoId] = useState(objeto?.baralhoId ?? NENHUM);
-  const [foto, setFoto] = useState(objeto?.foto), [erro, setErro] = useState(''), enviadas = useRef<string[]>([]);
+  const [marca, setMarca] = useState(objeto?.marca), [foto, setFoto] = useState(objeto?.foto), [erro, setErro] = useState(''), enviadas = useRef<string[]>([]);
   const caminhos = caminhosDe(itens), verbo = caminhos.map(caminho => caminho.verbo ?? verboDoCaminho(caminho.catalogo))[0] ?? 'consagrar', cristao = caminhos.some(caminho => caminhoDoCatalogo(caminho.catalogo)?.grupo === 'crista');
   const escolhido = poderDe(poder), rituais = rituaisDe(itens).filter(ritual => !ritual.guardado || ritual.id === ritualId), baralhos = estado.baralhosDoOraculo.filter(item => !item.guardado || item.id === baralhoId);
   const pecas = estado.espelhoItens.flatMap(item => item.kind === 'peca' && (!item.saida || item.id === pecaId) ? [{ valor: item.id, rotulo: item.nome }] : []);
@@ -37,7 +38,7 @@ export function FolhaDoConsagrado({ objeto, aoFechar }: { objeto?: Consagrado; a
   const sair = (ficou?: string) => { descartar(enviadas.current.filter(enviada => enviada !== ficou)); enviadas.current = []; aoFechar(); };
   const salvar = () => {
     let sobras: string[] = [];
-    const entrada = { nome, tipo, paraQue, quem, como, dia, ritualId: id(ritualId), poder, frase, hora, alvoId: id(alvoId), renovaEmMeses: id(renova) ? Number(renova) : undefined, pecaId: id(pecaId), baralhoId: tipo === 'baralho' ? id(baralhoId) : undefined, foto };
+    const entrada = { nome, tipo, paraQue, quem, como, dia, ritualId: id(ritualId), poder, frase, hora, alvoId: id(alvoId), renovaEmMeses: id(renova) ? Number(renova) : undefined, pecaId: id(pecaId), baralhoId: tipo === 'baralho' ? id(baralhoId) : undefined, foto, marca };
     const falha = tentar(() => { if (objeto) sobras = useAppStore.getState().updateConsagrado(objeto.id, entrada); else useAppStore.getState().addConsagrado(entrada); });
     setErro(falha);
     if (!falha) { descartar(sobras); sair(foto); }
@@ -70,6 +71,7 @@ export function FolhaDoConsagrado({ objeto, aoFechar }: { objeto?: Consagrado; a
         <div className="ds-campo"><span>Perguntar se quero renovar</span><Seletor rotulo="Renovar" opcoes={comNenhum('Não perguntar', PRAZOS_DE_RENOVAR.map(meses => ({ valor: String(meses), rotulo: meses === 1 ? 'Depois de 1 mês' : meses === 12 ? 'Depois de 1 ano' : `Depois de ${meses} meses` })))} value={renova} onChange={setRenova} /></div>
         {pecas.length > 0 && <div className="ds-campo"><span>É uma peça do Espelho?</span><Seletor rotulo="Peça do Espelho" opcoes={comNenhum('Não', pecas)} value={pecaId} onChange={setPecaId} /><small>Marcar “Usei hoje” lá também conta como estar com ele.</small></div>}
         {tipo === 'baralho' && baralhos.length > 0 && <div className="ds-campo"><span>Qual baralho do Oráculo</span><Seletor rotulo="Baralho do Oráculo" opcoes={comNenhum('Nenhum', baralhos.map(item => ({ valor: item.id, rotulo: item.nome })))} value={baralhoId} onChange={setBaralhoId} /></div>}
+        <EscolhaDaMarca valor={marca} aoMudar={setMarca} />
         <CampoDaFoto foto={foto} nome={nome} aoEnviar={nova => { enviadas.current.push(nova); setFoto(nova); }} aoTirar={() => setFoto(undefined)} />
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Salvar</button><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => sair(objeto?.foto)}>Cancelar</button></div>

@@ -1,6 +1,6 @@
 /**
  * O Sol e a Lua no horizonte de uma cidade: a que altura estão, quando nascem e quando se põem. Puro e só de exibição:
- * nada daqui entra em pontuação. A cidade é a do Santuário, escolhida pela pessoa.
+ * nada daqui entra em pontuação. A cidade é a de onde a pessoa olha o céu.
  */
 import { Body, Equator, Horizon, Observer, SearchRiseSet } from 'astronomy-engine';
 import type { SanctuaryCity } from './sanctuary-city';

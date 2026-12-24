@@ -1,0 +1,13 @@
+.lugar { display: grid; gap: 12px; min-width: 0; text-align: start; }
+.lugar p { margin: 0; }
+.lugar-atual { overflow-wrap: anywhere; }
+.lugar-atual small, .lugar-achadas small { color: rgb(244 236 224 / 65%); }
+.lugar-nota { font-size: var(--ds-text-small); line-height: 1.45; color: rgb(244 236 224 / 65%); }
+.lugar-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 48px; padding: 10px 16px; border: 1px solid rgb(214 182 111 / 70%); border-radius: var(--ds-raio-controle); background: rgb(214 182 111 / 12%); color: #f0dcad; font: inherit; cursor: pointer; }
+.lugar-botao:disabled { opacity: .7; cursor: progress; }
+.lugar-busca { display: grid; gap: 6px; font-size: var(--ds-text-small); color: rgb(244 236 224 / 75%); }
+.lugar-busca input { inline-size: 100%; min-block-size: 48px; padding: 10px 14px; border: 1px solid rgb(244 236 224 / 22%); border-radius: var(--ds-raio-controle); background: rgb(255 255 255 / 5%); color: #f4ece0; font: inherit; font-size: var(--ds-text-body); }
+.lugar-achadas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lugar-achadas button { inline-size: 100%; min-block-size: 44px; padding: 8px 14px; border: 0; border-radius: var(--ds-raio-controle); background: rgb(255 255 255 / 5%); color: #f4ece0; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.lugar :is(button, input):focus-visible { outline: 2px solid #d6b66f; outline-offset: 2px; }
+@media (hover: hover) { .lugar-botao:hover:not(:disabled), .lugar-achadas button:hover { background: rgb(214 182 111 / 20%); } }

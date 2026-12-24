@@ -18,6 +18,7 @@ import {
 import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
 import { elementosDaPratica, praticaPorId, subareaDaPratica } from '@/lib/altar/praticas';
 import { FASES_DA_OPUS, faseValida } from '@/lib/altar/opus';
+import { desenhoDaMarca } from '@/lib/altar/simbolos';
 import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
@@ -34,10 +35,10 @@ import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
-export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; caminhoId?: string; modelo?: string }
+export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; caminhoId?: string; modelo?: string; marca?: string }
 export interface EntradaDeConsagrado {
   nome: string; tipo: TipoDeObjeto; paraQue?: string; quem?: string; como?: string; dia?: string; poder?: PoderId; frase?: string; hora?: string; alvoId?: string;
-  ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string;
+  ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string; marca?: string;
 }
 export interface EntradaDeSigilo { nome: string; frase?: string; tracos: readonly (readonly number[])[] }
 export interface EntradaDeServidor { nome: string; funcao: string; ate: string; sigiloId?: string }
@@ -77,6 +78,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     return { nome, verbo: texto(entrada.verbo, 30), elementos: Object.keys(elementos).length ? elementos : undefined };
   };
   const plantasValidas = (ids: readonly string[] = []) => { const achadas = [...new Set(ids)].filter(id => get().jardimItens.some(item => item.kind === 'planta' && item.id === id)); return achadas.length ? achadas : undefined; };
+  const marcaValida = (marca?: string) => desenhoDaMarca(marca, get().altarItens) ? marca : undefined;
   const validarRitual = (entrada: EntradaDeRitual) => {
     const nome = texto(entrada.nome, LIMITES.nome);
     if (!nome) throw new Error('Dê um nome ao ritual.');
@@ -93,7 +95,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (passos.length > LIMITES.passos) throw new Error(`Um ritual tem até ${LIMITES.passos} passos.`);
     const associacoes = [...new Set((entrada.associacoes ?? []).flatMap(item => texto(item, LIMITES.associacao) ?? []))].slice(0, LIMITES.associacoes);
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
-    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined };
+    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined, marca: marcaValida(entrada.marca) };
   };
   /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
   const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado'> => {
@@ -113,7 +115,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       alvoId: alvos.some(item => item.id === entrada.alvoId) ? entrada.alvoId : undefined,
       ritualId: estado.altarItens.some(item => item.kind === 'ritual' && item.id === entrada.ritualId) ? entrada.ritualId : undefined, renovaEmMeses: entrada.renovaEmMeses,
       pecaId: estado.espelhoItens.some(item => item.kind === 'peca' && item.id === entrada.pecaId) ? entrada.pecaId : undefined,
-      baralhoId: estado.baralhosDoOraculo.some(item => item.id === entrada.baralhoId) ? entrada.baralhoId : undefined, foto: entrada.foto,
+      baralhoId: estado.baralhosDoOraculo.some(item => item.id === entrada.baralhoId) ? entrada.baralhoId : undefined, foto: entrada.foto, marca: marcaValida(entrada.marca),
     };
   };
   const validarSigilo = (entrada: EntradaDeSigilo) => {
@@ -362,7 +364,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const atual = achar<Sombra>(id, 'sombra', 'Sombra não encontrada.');
       if (!atual.gesto) throw new Error('Escreva o gesto.');
       if (atual.tarefaId && get().tasks.some(task => task.id === atual.tarefaId)) throw new Error('Este gesto já é um encargo.');
-      const tarefa = get().addTask({ title: atual.gesto });
+      const tarefa = get().addTask({ title: atual.gesto, elementId: atual.elemento });
       gravarItem(limpo<Sombra>({ ...atual, tarefaId: tarefa.id }));
       return tarefa;
     },

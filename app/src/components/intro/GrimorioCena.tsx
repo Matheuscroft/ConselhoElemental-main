@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
-import type { SanctuaryCityId } from '@/lib/temporal/sanctuary-city';
 import {
   avancar, avancarPorToque, elementoAtual, encerrado, ESTADO_INICIAL, ORDEM_CERIMONIA, type ElementoCerimonia, type EstadoGrimorio, type SinalGrimorio,
 } from '@/lib/intro/cerimonia';
@@ -30,7 +29,6 @@ import './grimorio.css';
  */
 export interface GrimorioCenaProps {
   readonly at?: Date;
-  readonly cityId?: SanctuaryCityId;
   readonly onSkip?: () => void;
   readonly onComplete?: (detail: { soundEnabled: boolean }) => void;
   /** Laboratory only: force a level or a paced rate, pick the closing transition, slow it down. */
