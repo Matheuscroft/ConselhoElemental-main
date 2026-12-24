@@ -1,0 +1,52 @@
+/* Carreira (ADR-034): só o que o guia (liceu.css, elemental-blocos.css) não traz. Cores e medidas vêm dos tokens. */
+.liceu.carreira { --liceu: var(--element-fogo, rgb(var(--el-gold))); gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.carreira .ds-moldura { gap: 12px; }
+.carr-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.carr-onde { margin: 0; }
+.carr-centro { text-align: center; }
+.carr-texto { margin: 0; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* A linha do tempo: um fio de latão, com a estrela cheia no trabalho de agora. */
+.carr-tempo { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.carr-tempo > li { position: relative; display: grid; gap: 4px; min-inline-size: 0; padding-block-end: 24px; padding-inline-start: 28px; }
+.carr-tempo > li:last-child { padding-block-end: 0; }
+.carr-tempo > li::before { content: ""; position: absolute; inset-block: 20px -4px; inset-inline-start: 6px; inline-size: 1px; background: rgb(var(--el-gold) / .35); }
+.carr-tempo > li:last-child::before { display: none; }
+.carr-tempo > li::after { content: ""; position: absolute; inset-block-start: 7px; inset-inline-start: 2px; inline-size: 9px; block-size: 9px; border: 1px solid rgb(var(--el-gold)); rotate: 45deg; }
+.carr-tempo > li[data-atual]::after { background: rgb(var(--el-gold)); box-shadow: 0 0 10px rgb(var(--el-gold) / .55); }
+.carr-tempo h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.3; }
+.carr-tempo .ds-elo { min-block-size: 44px; }
+.carr-feitos { display: grid; grid-template-columns: minmax(0, 1fr); margin: 4px 0 0; padding: 0; list-style: none; }
+.carr-feitos button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; align-content: center; padding: 8px 0 8px 12px; font: inherit; text-align: start; color: inherit; background: none; border: 0; border-inline-start: 1px solid rgb(var(--el-gold) / .5); cursor: pointer; }
+.carr-feitos button > span { white-space: pre-line; overflow-wrap: anywhere; }
+
+.carr-linha { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 8px 0; font: inherit; text-align: start; color: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.carr-linha > span { display: grid; flex: 1; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
+.carr-linha strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.35; }
+.carr-linha > svg { flex: none; color: rgb(var(--el-muted)); }
+.liceu .carr-proximo { display: flex; align-items: center; gap: 6px; color: rgb(var(--el-gold)); }
+.carr-proximo > svg { flex: none; }
+.carr-contato { display: flex; align-items: center; gap: 12px; }
+.carr-contato > .ds-elo { flex: none; min-block-size: 44px; }
+
+.carr-dados { display: grid; gap: 10px; margin: 0; }
+.carr-dados > div { display: grid; gap: 2px; min-inline-size: 0; }
+.carr-dados dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.carr-dados dd { margin: 0; overflow-wrap: anywhere; }
+.carr-encontro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 10px; }
+.carr-encontro > span, .carr-fechada > span:first-child { display: grid; gap: 2px; min-inline-size: 0; }
+.carr-encontro strong, .carr-fechada strong { font-weight: 500; }
+.carr-encontro .ds-elo { min-block-size: 44px; }
+.carr-encontro[data-passou] > span { opacity: .8; }
+
+.carr-novo-passo { display: flex; align-items: end; gap: 8px; }
+.carr-novo-passo > .ds-campo { flex: 1; min-inline-size: 0; }
+.carr-novo-passo > .ds-botao { flex: none; min-block-size: 48px; }
+.carr-redondo { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; color: rgb(var(--el-muted)); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.carr-fechada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 8px; }
+.carr-quando > div { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 8px; }
+.carr-tempo .liceu-acoes, .carr-encontro .liceu-acoes, .carr-fechada .liceu-acoes { gap: 0 16px; }
+/* As ações do passo descem para a própria linha: o texto fica com a largura toda. */
+.carr-passos .listas-acao { grid-area: 2 / 1 / auto / -1; gap: 8px; margin-block-start: -6px; }
+.carr-passos .listas-acao > .ds-elo { min-block-size: 44px; }
+.carr-passos .listas-acao > .carr-redondo { margin-inline-start: auto; margin-inline-end: -8px; }

@@ -1,7 +1,7 @@
 import {
   Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
-  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, Layers, type LucideIcon, IdCard,
+  CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, Layers, type LucideIcon, IdCard, Milestone,
 } from 'lucide-react';
 
 export type RouteGroup = 'Núcleo' | 'Tempo e ciclos' | 'Treino' | 'Domínios';
@@ -53,6 +53,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'jardim', label: 'Jardim', path: '/jardim', group: 'Domínios', icon: Sprout, description: 'Plantas, rega e cuidados', mobile: 'more' },
   { id: 'espelho', label: 'Espelho', path: '/espelho', group: 'Domínios', icon: ScanFace, description: 'Cabelo, barba, pele e rotinas', mobile: 'more' },
   { id: 'listas', label: 'Listas', path: '/listas', group: 'Domínios', icon: ListChecks, description: 'Mercado, desejos e o que lembrar', mobile: 'more' },
+  { id: 'carreira', label: 'Carreira', path: '/carreira', group: 'Domínios', icon: Milestone, description: 'Trajetória, metas, vagas e contatos', mobile: 'more' },
   { id: 'documentos', label: 'Documentos', path: '/documentos', group: 'Domínios', icon: IdCard, description: 'Números, validade e arquivos', mobile: 'more' },
   { id: 'lacos', label: 'Laços', path: '/lacos', group: 'Domínios', icon: HeartHandshake, description: 'Família, amigos e rolês', mobile: 'more' },
   { id: 'bestiario', label: 'Bestiário', path: '/bestiario', group: 'Domínios', icon: PawPrint, description: 'Seus bichos: rotina e cuidados', mobile: 'more' },

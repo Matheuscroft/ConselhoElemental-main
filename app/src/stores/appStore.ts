@@ -42,6 +42,7 @@ import { createListasSlice } from './app/listas';
 import { createViagensSlice } from './app/viagens';
 import { createDocumentosSlice } from './app/documentos';
 import { createComprovantesSlice } from './app/comprovantes';
+import { createCarreiraSlice } from './app/carreira';
 import { createJardimSlice } from './app/jardim';
 import { createAltarSlice } from './app/altar';
 import { createBestiarioSlice } from './app/bestiario';
@@ -110,6 +111,7 @@ export const useAppStore = create<AppState>()(
       ...createViagensSlice(set, get),
       ...createDocumentosSlice(set, get),
       ...createComprovantesSlice(set, get),
+      ...createCarreiraSlice(set, get),
       ...createJardimSlice(set, get),
       ...createBestiarioSlice(set, get),
       ...createAltarSlice(set, get),
