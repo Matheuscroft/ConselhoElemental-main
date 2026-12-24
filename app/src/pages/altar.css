@@ -147,9 +147,22 @@
 .compendio-ficha dt, .compendio-itens h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
 .compendio-ficha dd { margin: 2px 0 0; line-height: 1.6; }
 .compendio-ficha > div.ds-moldura { display: grid; gap: 18px; }
-.compendio-ficha > div.compendio-acervo { gap: 0; }
-.compendio-acervo summary small { margin-inline-start: auto; }
-.compendio-acervo details > div { display: grid; gap: 14px; }
+/* A vitrine das pedras e o herbário: três por linha; a que se abre ocupa a linha inteira, e as outras preenchem o espaço. */
+.compendio-ficha > div.compendio-vitrine { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 18px 10px; align-items: start; }
+.modulo-altar .compendio-ficha .compendio-vitrine summary { display: grid; justify-items: center; align-content: start; gap: 6px; list-style: none; cursor: pointer; text-align: center; }
+.modulo-altar .compendio-ficha .compendio-vitrine summary::after { content: none; }
+.compendio-vitrine summary::-webkit-details-marker { display: none; }
+.compendio-vitrine img { inline-size: 100%; max-inline-size: 6.5rem; block-size: auto; aspect-ratio: 1; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); transition: scale var(--ds-duration-press) ease-out; }
+.compendio-vitrine summary:active img { scale: .95; }
+.compendio-vitrine summary strong { font-size: var(--ds-text-small); font-weight: 600; line-height: 1.3; }
+.compendio-vitrine summary small { font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.compendio-vitrine details[open] { grid-column: 1 / -1; padding-block: 14px 18px; border-block: 1px solid var(--ds-fio); }
+.compendio-vitrine details[open] img { max-inline-size: 13rem; }
+.compendio-vitrine details[open] summary strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); color: rgb(var(--el-gold)); }
+.compendio-vitrine details > div { display: grid; gap: 14px; padding-block-start: 14px; }
+.compendio-achado { grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.compendio-achado img { grid-row: 1 / span 2; inline-size: 48px; block-size: 48px; }
+@media (prefers-reduced-motion: reduce) { .compendio-vitrine img { transition: none; } }
 .compendio-fontes, .compendio-ligacoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .compendio-fontes a, .compendio-ligacoes a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
 .compendio-ligacoes { justify-content: center; }
