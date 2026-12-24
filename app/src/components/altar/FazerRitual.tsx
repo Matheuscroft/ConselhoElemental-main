@@ -11,9 +11,10 @@ import { CampoDeData } from '@/components/ui/CampoDeData';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { letrasDoSigilo } from '@/lib/altar/camada';
 import { cenaDoPasso, escritosNaNota, lembraAFrase, lembraODesenho, luzesDoRitual, pedeDesenho, type Cena } from '@/lib/altar/cena';
+import { ehCerimonia, luzDoObjeto } from '@/lib/altar/cerimonia';
 import { ciclosDoRitual } from '@/lib/altar/ciclos';
 import { LIMITES_DO_CIRCULO } from '@/lib/altar/circulos';
-import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Consagrado, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
+import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
 import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
 import { useAppStore } from '@/stores/appStore';
 import { CenaDoRitual } from './CenaDoRitual';
@@ -22,6 +23,7 @@ import { DesenhoDoSigilo } from './DesenhoDoSigilo';
 import { EscritaNoRitual } from './EscritaNoRitual';
 import { fazer } from './fazer';
 import { SepareAntes } from './Materiais';
+import { ObjetoNaLuz, type ObjetoDaCerimonia } from './ObjetoNaLuz';
 import { criarSom } from './som-ritual';
 
 /** O toque no começo e no fim do tempo e, no ritual, o som de cada cena. Desligado até a pessoa pedir, e guardado só neste aparelho. */
@@ -70,8 +72,8 @@ const ENTRADA = -1;
  * O ritual em tela cheia: a entrada, um passo por vez sobre a cena dele, o fecho e, por fim, o que anotar. Todo passo pode ser pulado, e
  * nada do que se escreve ou desenha fica guardado sem a pessoa anotar.
  */
-export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritual; /** O encontro de um círculo (ADR-038): anota no diário e, se a pessoa quiser, conta ao grupo. */ grupo?: { nome: string; aoContar: (palavra: string) => Promise<void> }; /** O objeto que se consagra ou renova com ele. */ objeto?: Consagrado; aoFechar: () => void }) {
-  const coisa = ritual.feitico ? 'feitiço' : 'ritual', total = ritual.passos.length, FECHO = total, ANOTAR = total + 1, [i, setI] = useState(ENTRADA), passo: Passo | undefined = ritual.passos[i], guia = useRef<HTMLParagraphElement>(null), palco = useRef<HTMLDivElement>(null);
+export function FazerRitual({ ritual, objeto, grupo, aoConcluir, perguntarComigo, aoFechar }: { ritual: Ritual; /** O encontro de um círculo (ADR-038): anota no diário e, se a pessoa quiser, conta ao grupo. */ grupo?: { nome: string; aoContar: (palavra: string) => Promise<void> }; /** O objeto que se consagra ou renova com ele: fica na tela e se acende a cada passo. */ objeto?: ObjetoDaCerimonia; /** Depois do diário: guardar ou renovar o objeto. */ aoConcluir?: (dia: string, comigo: boolean) => void; perguntarComigo?: boolean; aoFechar: () => void }) {
+  const daCoisa = ehCerimonia(ritual) ? 'da cerimônia' : ritual.feitico ? 'do feitiço' : 'do ritual', total = ritual.passos.length, FECHO = total, ANOTAR = total + 1, [i, setI] = useState(ENTRADA), passo: Passo | undefined = ritual.passos[i], guia = useRef<HTMLParagraphElement>(null), palco = useRef<HTMLDivElement>(null);
   const [nota, setNota] = useState<string>(), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), [dia, setDia] = useState(() => dailyDateKey(new Date())), [minutos, setMinutos] = useState(() => String(minutosDosPassos(ritual.passos) || ''));
   const [escritos, setEscritos] = useState<Record<string, string>>({}), [tracos, setTracos] = useState<number[][]>([]), [guardarDesenho, setGuardarDesenho] = useState(true), [sopro, setSopro] = useState(0), [som, setSom] = useState(lerSino), [pedir, confirmacao] = useConfirmar();
   const itens = useAppStore(state => state.altarItens), escrito = nota ?? escritosNaNota(ritual.passos, escritos), luzes = useMemo(() => luzesDoRitual(ritual.passos), [ritual.passos]);
@@ -82,25 +84,25 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
   const sentido = passo?.elemento && caminhosDe(itens).find(caminho => caminho.id === ritual.caminhoId)?.elementos?.[passo.elemento];
   const jardim = useAppStore(state => state.jardimItens), plantas = (ritual.plantaIds ?? []).flatMap(id => jardim.find(item => item.kind === 'planta' && item.id === id) ?? []).map(planta => planta.kind === 'planta' ? planta.nome : '');
   // Os ciclos ligados aos passos já vêm marcados; a pessoa tira o que não fez.
-  const habits = useAppStore(state => state.habits), ligados = ciclosDoRitual(ritual.passos, habits, dia), [fora, setFora] = useState<string[]>([]), [contar, setContar] = useState(true), [palavra, setPalavra] = useState('');
+  const habits = useAppStore(state => state.habits), ligados = ciclosDoRitual(ritual.passos, habits, dia), [fora, setFora] = useState<string[]>([]), [contar, setContar] = useState(true), [comigo, setComigo] = useState(true), [palavra, setPalavra] = useState('');
   useTelaAcesa(true);
   const sons = useRef<ReturnType<typeof criarSom> | null>(null);
   useEffect(() => () => { sons.current?.desmontar(); sons.current = null; }, []);
   useEffect(() => { if (som) (sons.current ??= criarSom()).ir(cena.id); else sons.current?.calar(); }, [som, cena.id]);
   useEffect(() => { palco.current?.scrollTo({ top: 0 }); guia.current?.focus({ preventScroll: true }); }, [i]);
-  const sair = () => { if (tracos.length || escrito.trim()) pedir({ titulo: `Sair do ${coisa}?`, texto: 'O que você escreveu ou desenhou aqui não fica guardado.', acao: 'Sair', aoConfirmar: aoFechar }); else aoFechar(); };
+  const sair = () => { if (tracos.length || escrito.trim()) pedir({ titulo: `Sair ${daCoisa}?`, texto: 'O que você escreveu ou desenhou aqui não fica guardado.', acao: 'Sair', aoConfirmar: aoFechar }); else aoFechar(); };
   const concluir = () => {
     const falha = tentar(() => {
       if (grupo) { useAppStore.getState().registrarRitualDoCirculo(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
-      if (ritual.feitico && !itens.some(item => item.id === ritual.id)) { useAppStore.getState().registrarFeitico(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
-      useAppStore.getState().registrarRitual(ritual.id, { dia, nota: escrito, sentir, minutos: numero(minutos), ciclos: ligados.filter(ciclo => !fora.includes(ciclo.id)).map(ciclo => ciclo.id) });
-      if (objeto) useAppStore.getState().renovarConsagrado(objeto.id, dia);
+      if (!itens.some(item => item.id === ritual.id)) useAppStore.getState().registrarPronto(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) });
+      else useAppStore.getState().registrarRitual(ritual.id, { dia, nota: escrito, sentir, minutos: numero(minutos), ciclos: ligados.filter(ciclo => !fora.includes(ciclo.id)).map(ciclo => ciclo.id) });
+      aoConcluir?.(dia, !!perguntarComigo && comigo);
     });
     setErro(falha);
     if (falha) return;
     // Depois do diário, para uma falha no desenho não anotar o ritual duas vezes.
     if (tracos.length && guardarDesenho) fazer(() => useAppStore.getState().guardarSigilo({ nome: ritual.nome, tracos }));
-    if (grupo && contar) void grupo.aoContar(palavra); else toast(objeto ? `Anotado no diário, e na ficha de "${objeto.nome}".` : 'Anotado no diário.');
+    if (grupo && contar) void grupo.aoContar(palavra); else if (!perguntarComigo) toast(objeto ? `Anotado no diário, e na ficha de "${objeto.nome}".` : 'Anotado no diário.');
     aoFechar();
   };
   const tempo = minutosDosPassos(ritual.passos);
@@ -108,15 +110,15 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
     <DialogContent showCloseButton={false} onOpenAutoFocus={evento => { evento.preventDefault(); (guia.current ?? palco.current)?.focus({ preventScroll: true }); }} className="elemental-system liceu modulo-altar altar-ritual" data-cena={cena.id} data-anotar={i === ANOTAR ? '' : undefined} data-escrita={passo?.tipo === 'escrita' ? '' : undefined} data-element={passo?.elemento ?? 'agua'}>
       <CenaDoRitual cena={cena} luzes={luzes} sopro={sopro} />
       <div className="altar-ritual-topo">
-        <button type="button" aria-label={`Sair do ${coisa}`} onClick={sair}><X size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label={`Sair ${daCoisa}`} onClick={sair}><X size={20} aria-hidden="true" /></button>
         <div className="altar-andamento" aria-hidden="true">{ritual.passos.map((outro, n) => <i key={outro.id} data-feito={n < i ? '' : undefined} data-agora={n === i ? '' : undefined} />)}</div>
         <button type="button" aria-label="Som" aria-pressed={som} onClick={() => { guardarSino(!som); setSom(!som); }}>{som ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}</button>
       </div>
       <div ref={palco} tabIndex={-1} className="altar-palco">
-        <DialogHeader className={i === ENTRADA ? 'altar-ritual-nome' : 'sr-only'}><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}` : i === ENTRADA ? `${total} ${total === 1 ? 'passo' : 'passos'}${tempo ? `, ${tempo} min` : ''}` : `Fim do ${coisa}`}</DialogDescription></DialogHeader>
+        <DialogHeader className={i === ENTRADA ? 'altar-ritual-nome' : 'sr-only'}><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}` : i === ENTRADA ? `${total} ${total === 1 ? 'passo' : 'passos'}${tempo ? `, ${tempo} min` : ''}` : `Fim ${daCoisa}`}</DialogDescription></DialogHeader>
+        {objeto && i !== ANOTAR && <ObjetoNaLuz objeto={objeto} luz={i === ENTRADA ? 0 : luzDoObjeto(i, total)} />}
         {i === ENTRADA ? <div className="altar-cena" key="entrada">
           {ritual.intencao && <p ref={guia} tabIndex={-1} className="altar-guia">{ritual.intencao}</p>}
-          {objeto && <p className="liceu-nota">Com você: {objeto.nome}</p>}
           {ritual.materiais && <SepareAntes materiais={ritual.materiais} />}
           {ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
           {plantas.length > 0 && <p className="liceu-nota">Do seu Jardim: {plantas.join(', ')}</p>}
@@ -132,7 +134,7 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
           <Tempo passo={passo} som={som} aoRespirar={setSopro} />
         </div> : i === FECHO ? <div className="altar-cena" key="fecho">
           <p ref={guia} tabIndex={-1} className="altar-guia altar-feito">Está feito.</p>
-          <p className="liceu-nota">Fique um instante antes de seguir.</p>
+          <p className="liceu-nota">{perguntarComigo ? 'Fique um instante. Depois, ele vai para o seu altar.' : 'Fique um instante antes de seguir.'}</p>
         </div> : <div className="altar-cena altar-anotar" key="anotar">
           <p ref={guia} tabIndex={-1} className="altar-guia">Para o diário</p>
           <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
@@ -143,6 +145,7 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
           <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} maxLength={LIMITES.nota} value={escrito} onChange={e => setNota(e.target.value)} />{nota === undefined && escrito && <small>Veio do que você escreveu no ritual. Apague o que não quiser guardar.</small>}</label>
           {tracos.length > 0 && <label className="altar-marcar altar-guardar-desenho"><input type="checkbox" checked={guardarDesenho} onChange={e => setGuardarDesenho(e.target.checked)} /><DesenhoDoSigilo tracos={tracos} /><span>Guardar o desenho em Sigilos</span></label>}
           <EscolhaDoSentir valor={sentir} aoMudar={setSentir} />
+          {perguntarComigo && <label className="altar-marcar"><input type="checkbox" checked={comigo} onChange={e => setComigo(e.target.checked)} /><span>Ele está comigo neste dia</span></label>}
           {grupo && <div className="circulo-contar" role="group" aria-labelledby="circulo-contar">
             <label className="altar-marcar"><input type="checkbox" checked={contar} onChange={e => setContar(e.target.checked)} /><span id="circulo-contar">Contar em “{grupo.nome}” que eu estive</span></label>
             {contar && <label className="ds-campo"><span>Uma palavra para o círculo (opcional)</span><input value={palavra} maxLength={LIMITES_DO_CIRCULO.palavra} onChange={e => setPalavra(e.target.value)} /></label>}
@@ -154,7 +157,7 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
       <div className="altar-pe">
         {i === ENTRADA ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setI(ANOTAR)}>Já fiz, só anotar</button>
           : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setI(i - 1)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>}
-        {i === ANOTAR ? <button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}><Check size={16} aria-hidden="true" />Anotar no diário</button>
+        {i === ANOTAR ? <button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}><Check size={16} aria-hidden="true" />{perguntarComigo ? 'Pôr no altar' : 'Anotar no diário'}</button>
           : <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setI(i + 1)}>{i === ENTRADA ? 'Começar' : i === total - 1 ? 'Encerrar' : 'Seguir'}</button>}
       </div>
       {confirmacao}

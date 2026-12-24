@@ -605,6 +605,7 @@ export interface AppState {
   acertarAltar: () => void;
   concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number) => number;
   desfazerCicloDoAltar: (habit: Habit, date: Date) => void;
+  conferirConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => void;
   addConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => import('@/lib/altar/tipos').Consagrado;
   updateConsagrado: (id: string, entrada: import('./altar').EntradaDeConsagrado) => string[];
   guardarConsagrado: (id: string, guardado: boolean) => void;
@@ -614,7 +615,7 @@ export interface AppState {
   porNaMesa: (id: string, lugar?: import('@/lib/altar/tipos').LugarNaMesa) => void;
   terMaterial: (material: string, tem: boolean) => void;
   materialNaMesa: (material: string) => void;
-  registrarFeitico: (feitico: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
+  registrarPronto: (pronto: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   pararDeRenovar: (id: string) => void;
   porIntencao: (alvo: string, nome: string, frase: string) => void;
   guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
