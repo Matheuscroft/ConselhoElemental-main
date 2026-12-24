@@ -393,6 +393,47 @@
 .roda-luas header { --lm-lado: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
 .modulo-altar .roda-luas header :is(h3, p) { margin: 0; }
 .roda-luas header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+/* Os cinco elementos chineses: a volta que gera, a estrela que contém. */
+.fases { scroll-margin-block-start: 76px; justify-self: center; margin-block-end: 26px; }
+.fases > svg { stroke: rgb(var(--el-gold) / .3); stroke-width: .6; }
+.fases g { transition: stroke var(--ds-duration-reveal) var(--ds-ease); }
+.fases .fases-ponta { fill: rgb(var(--el-gold) / .5); stroke: none; }
+.fases .fases-contem { stroke-dasharray: 1.4 1.8; }
+.fases g[data-aceso] { stroke: rgb(var(--sefira)); stroke-width: 1.1; }
+.fases g[data-aceso] .fases-ponta { fill: rgb(var(--sefira)); }
+.fases .roda-meio strong { font-size: var(--ds-text-hero); font-weight: 400; line-height: 1.1; color: rgb(var(--sefira)); }
+.fases button i { inline-size: 70px; block-size: 70px; border-color: rgb(var(--sefira) / .5); }
+.fases button img { inline-size: 54px; block-size: 54px; }
+.fases button span { padding-inline: 5px; border-radius: 6px; background: rgb(var(--el-canvas) / .7); }
+.fases [aria-current] i { border-color: rgb(var(--sefira)); box-shadow: 0 0 22px rgb(var(--sefira) / .5); }
+.fases [aria-current] span { color: rgb(var(--sefira)); }
+.fases-legenda { display: flex; justify-content: center; gap: 22px; }
+.fases-legenda span { display: inline-flex; align-items: center; gap: 8px; }
+.fases-legenda i { inline-size: 26px; border-block-start: 2px solid rgb(var(--el-gold) / .7); }
+.fases-legenda i[data-contem] { border-block-start-style: dashed; }
+.fases-ligacoes button.altar-pratica { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; }
+.fases-ligacoes b { font-size: var(--ds-text-display); font-weight: 400; line-height: 1; text-align: center; color: rgb(var(--sefira)); }
+.fases-ligacoes button > span { display: grid; gap: 2px; }
+.compendio-ficha .fases-lista { gap: 8px; padding-block-start: 10px; }
+.fases-lista > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 10px; }
+.compendio-ficha .fases-lista dd { margin: 0; }
+.fases-comparar li { display: grid; gap: 4px; padding-block: 14px; }
+.fases-comparar li > small { color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }
+.compendio-ficha .fases-par { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.fases-par span { display: flex; gap: 12px; }
+.fases-par b { display: inline-flex; align-items: baseline; gap: 5px; font-weight: 500; color: rgb(var(--sefira)); }
+.fases-par i { font-style: normal; }
+/* As portas para as telas detalhadas das vertentes, no alto da tradição. */
+.guia-portas { display: grid; gap: 14px; }
+.guia-portas a { display: grid; gap: 8px; color: inherit; text-align: center; text-decoration: none; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.guia-portas a:active { scale: .98; }
+.guia-portas a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.guia-portas strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); color: rgb(var(--el-gold)); }
+.guia-portas a > span { line-height: 1.6; text-wrap: balance; }
+.guia-porta-sinais { display: flex; justify-content: space-between; align-items: center; color: rgb(var(--el-gold)); }
+.guia-porta-sinais svg { inline-size: 30px; block-size: 30px; margin: 0; }
+.guia-porta-sinais .compendio-desenho { stroke-width: 3; }
+.guia-portas em { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 36px; font-style: normal; font-weight: 600; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 
 /* Cerimônia de consagração (seção 4): o objeto vai de apagado a aceso; --luz de 0 a 1. */
 .altar-na-luz { position: relative; display: grid; place-items: center; align-self: center; flex: none; margin-block: auto 4px; inline-size: min(46vw, 11.5rem, 26dvh); aspect-ratio: 1; }

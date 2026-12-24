@@ -222,6 +222,15 @@ Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigred
 
 **Como foi construída (24/12/2026):** seção Magnum Opus na aba Diário, depois das Sombras. Cada fase tem uma pergunta e um texto, e as fases vão e voltam. A citrinitas entra só se a pessoa marcar. "De" e "para" são opcionais e guardam a transmutação mental, cujo ritual já nasce ligado à obra. Completar é decisão da pessoa, sem bônus, e dá para voltar atrás. Código em `src/lib/altar/opus.ts`; testes em `tests/altar/opus.test.mjs`.
 
+**Os cinco elementos chineses (Matheus, 24/12/2026).** Moram na ficha `yin-yang-e-cinco-fases-wuxing`, com o texto em `lib/altar/guias/fases.ts`.
+
+- **O desenho é o índice:** cinco fases em volta, Fogo no alto. A volta é o ciclo que gera; a estrela, o que contém. A escolhida acende as suas quatro ligações.
+- **Uso na vida:** cada fase diz quando falta e quando sobra. Se falta, cuide da que gera; se sobra, chame a que contém. Essa leitura, os exemplos e os gestos são do app, em rascunho; os ciclos e as correspondências saem das fontes.
+- **Ritual "O ciclo de um projeto":** cinco perguntas, uma por fase. Só Água, pela regra que já existe.
+- **Comparação na tela:** os quatro do app dividem as áreas da vida; as cinco fases dizem em que momento algo está. Fogo e Terra se parecem, Água muda de foco, Ar não tem par direto. **A comparação não liga nada aos pontos**, que seguem só os quatro do app.
+- **Saúde:** as fases não servem para achar nem tratar doença, e isso está escrito na página.
+- **Portas:** a tradição com vertentes mostra no alto um cartão para cada tela detalhada (`convite` na sequência). No Hermetismo, "As sete leis" e "As sete esferas". A aba Caminhos ganhou "Para explorar", com as quatro páginas por dentro.
+
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
 - **Os quatro continuam sendo os que valem ponto.** Cada tradição mostra o próprio sistema (cinco fases, pancha bhuta, godai) sem converter.
