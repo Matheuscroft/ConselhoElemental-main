@@ -21,6 +21,9 @@ export const ID_DAS_VIAGENS = 'viagens';
 /** Os documentos (ADR-033): a tela é do módulo Documentos; aqui só moram os registros, sem registro de lista. */
 export const ID_DOS_DOCUMENTOS = 'documentos';
 
+/** A fatura e o comprovante dos pagamentos (ADR-033, fase 2): a tela é do Cofre; aqui só moram os registros. */
+export const ID_DOS_COMPROVANTES = 'comprovantes';
+
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
 export type CorredorId = 'hortifruti' | 'padaria' | 'carnes' | 'laticinios' | 'mercearia' | 'congelados' | 'bebidas' | 'limpeza' | 'higiene' | 'pet' | 'outros';
@@ -51,7 +54,7 @@ export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }
 /** De onde veio o que está separado para doar: o nome é o de lá enquanto existir. */
 export interface OrigemDaDoacao { modulo: 'espelho' | 'morada' | 'biblioteca'; id: string }
 /** O plano de uma viagem da fila da Arcádia. Valores em centavos. */
-export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; previsto?: number; nota?: string; /** A mala, nas Listas. */ malaId?: string; /** A meta, no Cofre. */ metaId?: string }
+export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; previsto?: number; nota?: string; /** A mala, nas Listas. */ malaId?: string; /** A meta, no Cofre. */ metaId?: string; /** Fora do Brasil; sem valor, a pessoa não disse. */ exterior?: boolean }
 export type TipoDeParada = 'transporte' | 'hospedagem' | 'passeio' | 'comida' | 'documento' | 'outro';
 /** Uma linha do roteiro. `noCofre` é o lançamento do valor, uma vez só. */
 export interface ParadaDaViagem { tipo: TipoDeParada; dia?: string; hora?: string; onde?: string; link?: string; valor?: number; noCofre?: string }
@@ -64,6 +67,8 @@ export interface FichaDoDocumento {
   tipo?: TipoDeDocumento; numero?: string; orgao?: string; emissao?: string; arquivos?: string[]; anteriores?: DocumentoAnterior[];
   /** De outra pessoa: o id no Laços e o nome escrito no dia. Sem os dois, é da própria pessoa. */ pessoaId?: string; dono?: string;
 }
+/** O pagamento de que são os arquivos. `dia` é o vencimento ou, no avulso, o dia do lançamento. */
+export interface ComprovanteDoPagamento { dia: string; itemId?: string; periodo?: string; entrada?: true; faturas?: string[]; comprovantes?: string[] }
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -76,6 +81,7 @@ export interface ItemDeLista {
   /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. `tarefaId` é o encargo da entrega. */ entregue?: { dia: string; para?: string; tarefaId?: string };
   /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
   /** Só nos documentos: a validade (sem ela, não vence) e o resto. */ documento?: ValidadeDoDocumento; ficha?: FichaDoDocumento;
+  /** Só na fatura e no comprovante de um pagamento do Cofre. */ comprovante?: ComprovanteDoPagamento;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

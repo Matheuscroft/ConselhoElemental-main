@@ -11,6 +11,7 @@ import { guardadoDe } from '@/lib/cofre/metas';
 import { centavos, dia as conferirDia, mudarItem, novoLancamento, validarItem, type EntradaDeItem, type EntradaDeLancamento } from '@/lib/cofre/itens';
 import { idDoPeriodo, movimentos, pagamentoDe, ultimoSaldo } from '@/lib/cofre/saldo';
 import type { ItemDoCofre, Lancamento } from '@/lib/cofre/tipos';
+import { ID_DOS_COMPROVANTES } from '@/lib/listas/tipos';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { windowOf } from '@/lib/temporal/periodo';
 import type { Habit, HabitCompletion } from '@/types';
@@ -130,7 +131,7 @@ export function createCofreSlice(set: StoreSet, get: StoreGet) {
     /** A pessoa pode apagar tudo do módulo. Os ciclos saem da rotina; o que já foi feito neles fica. */
     apagarCofre: () => {
       get().habits.filter(habit => habit.sourceModule === MODULO_DO_COFRE).forEach(encerrar);
-      set({ cofreItens: [], cofreLancamentos: [] });
+      set(state => ({ cofreItens: [], cofreLancamentos: [], listasItens: state.listasItens.filter(item => !(item.kind === 'item' && item.paiId === ID_DOS_COMPROVANTES)) }));
     },
 
     anotarNoCofre: (entrada: EntradaDeLancamento): Lancamento => gravar(novoLancamento(entrada, crypto.randomUUID(), agora(), hoje())),

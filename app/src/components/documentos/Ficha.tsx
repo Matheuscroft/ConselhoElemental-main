@@ -46,7 +46,7 @@ export function Ficha({ documento, aoSair }: { documento: Documento; aoSair: () 
     <section className="ds-moldura" aria-labelledby="doc-arquivos">
       <h2 id="doc-arquivos" className="ds-titulo-ornado">Fotos e PDF</h2>
       {!ficha?.arquivos?.length && <p className="liceu-nota">Frente e verso, ou o PDF do documento.</p>}
-      <Arquivos arquivos={ficha?.arquivos ?? []} nome={documento.nome} documentoId={documento.id} />
+      <Arquivos arquivos={ficha?.arquivos ?? []} nome={documento.nome} aoJuntar={arquivo => loja().juntarArquivoNoDocumento(documento.id, arquivo)} aoTirar={arquivo => loja().tirarArquivoDoDocumento(documento.id, arquivo)} />
     </section>
     {anteriores.length > 0 && <section className="ds-moldura" aria-labelledby="doc-anteriores">
       <h2 id="doc-anteriores" className="ds-titulo-ornado">Anteriores</h2>

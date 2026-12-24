@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, Paperclip, Plus } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { Ficha } from '@/components/documentos/Ficha';
 import { FolhaDoDocumento } from '@/components/documentos/Formularios';
+import { EmOutrosModulos } from '@/components/documentos/EmOutrosModulos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ROTA_DOS_DOCUMENTOS, comValidade, documentosDe, donoDo, donosDos, filtrar, pedeAtencao, porGrupo, porVencimento, rotaDoDocumento, validadeFalada, type Documento } from '@/lib/documentos/regras';
 import { useAppStore } from '@/stores/appStore';
@@ -56,6 +57,7 @@ function Inicio({ documentos, proximo, novo, aoFecharNovo }: { documentos: reado
             {grupos.map(grupo => <section key={grupo.id} aria-labelledby={`doc-grupo-${grupo.id}`}><h3 id={`doc-grupo-${grupo.id}`}>{grupo.nome}</h3>{linhas(grupo.documentos)}</section>)}</>}
     </section>}
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setCadastrando(true)}><Plus size={18} aria-hidden="true" />Novo documento</button></div>
+    <EmOutrosModulos />
     <details className="doc-protecao"><summary>Como isto é protegido</summary>
       <ul>
         <li>Só a sua conta abre estes dados e arquivos. O número fica escondido até você tocar para mostrar.</li>
