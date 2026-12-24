@@ -1,6 +1,6 @@
 /**
- * A prática em andamento: fica só neste aparelho, por personagem, para fechar a janela ou o app não perder o tempo. Não dá
- * pontos e só entra no histórico se a pessoa anotar. Puro, menos ler e guardar.
+ * A prática em andamento: fica só neste aparelho, por personagem, para fechar a janela ou o app não perder o tempo. Só
+ * entra no histórico, e só paga, se a pessoa anotar. Puro, menos ler e guardar.
  */
 import { chakraPorId, type ChakraId } from './chakras';
 import { MINUTOS_DA_MEDITACAO, MINUTOS_DA_RESPIRACAO, PRATICAS, RITMOS, duracaoDaRespiracao, type Ritmo, type TipoDePratica } from './praticas';

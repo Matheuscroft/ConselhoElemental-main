@@ -80,6 +80,15 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 - O que é, para quem ou de quem, desde quando e, se quiser, até quando.
 - Vale para os dois lados: "emprestei" e "peguei emprestado".
 - A pessoa pode ser alguém do Laços ou só um nome.
+
+### 6. Para doar (fase 4, pedida por Matheus em 23/12/2026)
+
+- Uma seção em Outras com o que está separado, escrito ali ou vindo de uma peça do Espelho, de um bem da Morada ou de um livro da Biblioteca.
+- **Separar não tira do lugar.** A peça fica no armário como "Separada para doar", com o nome de lá. Desistir só tira da lista.
+- **Entreguei:** tudo ou só o marcado, com o dia e, se quiser, para quem ou onde. A peça sai do armário como doada e o bem fica arquivado; o livro continua na estante, com o que foi lido. Desfazer devolve tudo.
+- Uma peça que já saiu por outro caminho ("Doei", "Vendi") some da lista sozinha.
+- **Não paga nada, nem ao separar nem ao entregar.** A proposta de a entrega pagar uma vez, como encargo, espera Matheus.
+- Sem SQL: são itens comuns de `list_items`, com um `parent_id` fixo (`doacao`). Uma versão antiga do app os guarda sem mostrar.
 - **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
 - **Onde fica:** na aba Outras, em dois grupos, "Com os outros" e "Comigo". Primeiro os com dia combinado; depois os mais antigos.
 - **Nome:** o de alguém do Laços acompanha o apelido de lá; se a pessoa sair do Laços, fica o nome que tinha no dia.
@@ -131,8 +140,17 @@ Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da
 - É a aba "Para vencer" (`?aba=vencer`), construída em 23/12/2026. As contas de validade são as de cada módulo; do Espelho entra só o pote aberto, em uso e de interruptor ligado.
 - **Tela (Fábio, 23/12/2026):** um varal de etiquetas na praça da feira, do mais urgente ao mais distante, com no máximo oito itens; do que já passou da data entra só o mais recente, a não ser que não haja mais nada. A lista logo abaixo diz tudo em texto, então o varal fica fora do teclado e do leitor de telas. Remédio nunca vai para o varal. O alimento abre já na ficha dele (`/caldeirao?ver=em-casa&item=<id>`; `item=novo` abre a folha de anotar), e lá um "Para vencer" no alto do armário traz de volta ao mesmo lugar da lista.
 - Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
-- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo.
+- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. A exceção são os documentos pessoais, que moram aqui.
 - "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
+
+### Documentos pessoais (24/12/2026)
+
+Ideia de Matheus de 23/12/2026 (item AJ.11). O lugar foi escolhido pela IA e espera a confirmação dele.
+
+- **O que guarda:** só o nome, até quando vale e quantos dias antes avisar (de uma semana a seis meses). Não há campo para o número nem foto, de propósito.
+- **Prontos para escolher:** identidade, carteira de motorista, passaporte, visto, contrato de aluguel e certificado digital, cada um com uma antecedência sugerida que a pessoa muda.
+- **Recado:** um cartão só, dentro da antecedência ou depois de vencer. O nome só aparece com "Nomes nos recados" ligado. Renovar é mudar a data.
+- **Sem pontos e sem SQL novo:** são itens de `list_items`, com `parent_id` `documentos`.
 
 ## Pontuação (decidida por Matheus em 22/12/2026)
 
@@ -189,11 +207,13 @@ Uma tabela nova por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)),
 1. **Base** — mercado com corredores, "os de sempre" e o dia da compra nos Ciclos, desejos, lista livre, cartão no Santuário, sincronização e testes.
 2. **Ligações** — itens do Espelho, do Caldeirão, da Botica e da Morada; roupas do Espelho em Desejos (publicados em 23/12/2026); "Juntar para isso" e total da compra no Cofre, o "Em casa" do Caldeirão e a visão "Para vencer", também em 23/12/2026.
 3. **Mala e emprestados** — emprestados com o Laços e o recado de devolução, e a mala de viagem com modelos, ida e volta (23/12/2026).
+4. **Para doar** — a seção em Outras e "Separar para doar" no Espelho, na Morada e na Biblioteca (23/12/2026).
 
 ## Decisões em aberto (Matheus)
 
 1. **SQL** do "Em casa" (`20270102120000_sync_em_casa.sql`), aplicado em 23/12/2026 com o sim de Matheus.
 2. **SQL** dos Emprestados (`20270103120000_sync_emprestados.sql`): só soma `emprestado` aos tipos aceitos em `list_items`; aplicado em 23/12/2026 com o sim de Matheus. A mala não pediu SQL.
+3. **Pontos da entrega de uma doação:** hoje nada. Proposta: um encargo único em Água › Comunidade & Impacto Social, sem contar peças nem valor.
 
 O sigilo do módulo e o desenho das telas são com Fábio, seguindo o [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 

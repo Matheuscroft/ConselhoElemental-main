@@ -33,6 +33,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-mobilidade': { traco: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z M12 9V3.5 M10.6 12.4 5 18 M16.9 6.1A7 7 0 0 1 16.9 15.9', nucleo: 'M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z', ornamento: 'M16.9 15.9h.01 M3 21h.01 M21 21h.01' },
   // Técnica: o esquadro, com o losango no vértice e as marcas da régua na borda.
   'area-tecnica': { traco: 'M4 4V20H20Z M7.5 12.5V16.5H11.5Z', nucleo: 'M4 2.5 5.5 4 4 5.5 2.5 4Z', ornamento: 'M6 8.5H8 M6 11H7.2 M12.5 18V16 M15 18V16.8' },
+  // Natureza: a árvore de copa cheia, com a raiz na terra (provisório; o desenho final passa por Fábio).
+  'area-natureza': { traco: 'M12 3A5.5 5.5 0 0 1 12 14 5.5 5.5 0 0 1 12 3Z M12 8.5V20 M12 12 14.5 9.8 M12 20 8.5 21.5 M12 20 15.5 21.5', nucleo: 'M12 3A5.5 5.5 0 0 1 12 14 5.5 5.5 0 0 1 12 3Z', ornamento: 'M4 20h2 M18 20h2' },
   // Carreira
   'area-carreira': { traco: 'M3 20.5h5.5V16h5v-4.5h5V7h2.5 M4.5 12.5 11 6 M8 5.5h3.5V9', nucleo: 'M8 5.5h3.5V9Z', ornamento: 'M3 22.5h18 M20.5 4h.01' },
   // Profissão
@@ -49,6 +51,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-arte': { traco: 'M19.4 16.2A8.5 8.5 0 1 0 14.2 20.2 4 4 0 0 1 19.4 16.2Z M12.8 12.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M7.8 9.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 1 0 0-2.2Z M9.8 6.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 1 0 0-2.2Z M14.2 5.699999999999999a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 1 0 0-2.2Z', nucleo: 'M7.8 9.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 1 0 0-2.2Z', ornamento: 'M21 6l-2.5 2.5 M2.5 20.5h.01' },
   // Marca Pessoal
   'area-marca-pessoal': { traco: 'M12 3 19 5.5v6a8.5 8.5 0 0 1-7 9 8.5 8.5 0 0 1-7-9v-6Z M12 7.2 13.1 9.9 15.8 11 13.1 12.1 12 14.8 10.9 12.1 8.2 11 10.9 9.9Z', nucleo: 'M12 7.2 13.1 9.9 15.8 11 13.1 12.1 12 14.8 10.9 12.1 8.2 11 10.9 9.9Z', ornamento: 'M12 1.4h.01 M3 4.5h.01 M21 4.5h.01' },
+  // Vontade: a chama de pé, com o coração aceso (provisório).
+  'area-vontade': { traco: 'M12 2.5A14 14 0 0 1 18 13.5A6 6 0 0 1 6 13.5A14 14 0 0 1 12 2.5Z M12 10.5 14 14 12 17.5 10 14Z', nucleo: 'M12 10.5 14 14 12 17.5 10 14Z', ornamento: 'M7 22h10' },
   // Relacionamentos
   'area-relacionamentos': { traco: 'M9 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z M15 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z', nucleo: 'M12 8A5 5 0 0 1 12 16 5 5 0 0 1 12 8Z', ornamento: 'M12 4h.01 M12 20h.01' },
   // Família
@@ -61,6 +65,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-emocoes': { traco: 'M5.5 12.5A3.8 3.8 0 1 1 12 9.8 3.8 3.8 0 1 1 18.5 12.5L12 19.5Z M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0', nucleo: 'M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0L12 19.5Z', ornamento: 'M3 6h.01 M21 6h.01' },
   // Lazer: a rede entre duas árvores, sob o sol.
   'area-lazer': { traco: 'M4.5 21V10.5 M19.5 21V10.5 M4.5 10.5A2.2 2.2 0 0 1 2.8 7 2.4 2.4 0 0 1 7.2 6.4 2.2 2.2 0 0 1 6.5 10.5Z M19.5 10.5A2.2 2.2 0 0 0 21.2 7 2.4 2.4 0 0 0 16.8 6.4 2.2 2.2 0 0 0 17.5 10.5Z M4.5 13A9 9 0 0 0 19.5 13 M4.5 13A13 13 0 0 0 19.5 13', nucleo: 'M4.5 13A9 9 0 0 0 19.5 13A13 13 0 0 1 4.5 13Z', ornamento: 'M12 5A1.7 1.7 0 1 0 12 8.4A1.7 1.7 0 1 0 12 5Z M3 21.5H21' },
+  // Fonte: o jato que se abre e cai dos dois lados na bacia (provisório; o desenho final passa por Fábio).
+  'area-fonte': { traco: 'M12 13V5 M12 7.5A3.3 3.3 0 0 0 5.8 9V10.8 M12 7.5A3.3 3.3 0 0 1 18.2 9V10.8 M3.5 13H20.5A8.5 5.5 0 0 1 3.5 13Z M12 18.5V21.5 M8 21.5H16', nucleo: 'M3.5 13H20.5A8.5 5.5 0 0 1 3.5 13Z', ornamento: 'M12 2.5h.01 M8.8 3.8h.01 M15.2 3.8h.01' },
   // Comunidade & Impacto Social
   'area-comunidade': { traco: 'M12 5.5 18.7 10.3 16.1 18.2H7.9L5.3 10.3Z M12 3.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M18.7 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M16.1 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M7.9 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M5.3 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z', nucleo: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z', ornamento: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z' },
   // Estudos
@@ -71,6 +77,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-comunicacao': { traco: 'M4 5h16v10.5h-8l-4.5 4v-4H4Z M7.5 8.5h9 M7.5 12h6', nucleo: 'M12 15.5 7.5 19.5v-4Z', ornamento: 'M20.5 2.5h.01 M2.5 20.5h.01' },
   // Tecnologia
   'area-tecnologia': { traco: 'M7 7h10v10H7Z M10 10h4v4h-4Z M10 7V4 M14 7V4 M10 17v3 M14 17v3 M7 10H4 M7 14H4 M17 10h3 M17 14h3', nucleo: 'M10 10h4v4h-4Z', ornamento: 'M2.5 2.5h.01 M21.5 2.5h.01 M2.5 21.5h.01 M21.5 21.5h.01' },
+  // Respiração: três sopros que se enrolam (provisório).
+  'area-respiracao': { traco: 'M3 9H14A2.8 2.8 0 1 0 11.2 6.2 M3 13H18A2.8 2.8 0 1 1 15.2 15.8 M3 17H9.5A2.2 2.2 0 1 1 7.3 19.2', ornamento: 'M20.5 9h.01 M3 5h.01' },
   // Pesquisa & Análise
   'area-pesquisa': { traco: 'M4.2 13.2 15.6 6.6 17.4 9.7 6 16.3Z M16.5 5.2 18.9 9.4 M10.8 11.6 7.5 20.5 M10.8 11.6 14 20.5 M6 3.5 6.6 5 8 5.5 6.6 6 6 7.5 5.4 6 4 5.5 5.4 5Z', nucleo: 'M6 3.5 6.6 5 8 5.5 6.6 6 6 7.5 5.4 6 4 5.5 5.4 5Z', ornamento: 'M21 3h.01 M19 13.5h.01 M5 21.5h12' },
   // Planejamento & Estratégia

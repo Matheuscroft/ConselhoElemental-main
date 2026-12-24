@@ -24,6 +24,8 @@ export type PedidoDeJanela =
   | { tipo: 'atendimento'; id?: string; problemaId?: string; tipoDeAtendimento?: TipoDeAtendimento; especialidade?: EspecialidadeId; retornoDe?: string; profissionalId?: string; dentes?: number[]; /** A etapa do plano que esta ida cumpre. */ etapa?: { planoId: string; etapaId: string }; /** Já abre repetindo uma vez por mês (manutenção do aparelho). */ todoMes?: boolean }
   | { tipo: 'profissional'; id?: string }
   | { tipo: 'nota'; problemaId: string; id?: string }
+  | { tipo: 'sessao'; atendimentoId: string; dia: string; /** O dia veio da lista: não muda. */ diaFixo?: boolean }
+  | { tipo: 'vacina'; id?: string; /** Outra dose desta vacina. */ nome?: string }
   | { tipo: 'remarcar'; id: string }
   | { tipo: 'apagar-problema'; id: string }
   | { tipo: 'privacidade' }
@@ -55,6 +57,7 @@ export function useDescartarArquivos() {
 }
 
 export const enderecoDoProblema = (id: string) => `/enfermaria/problema/${encodeURIComponent(id)}`;
+export const enderecoDoCaderno = (atendimentoId: string) => `/enfermaria/sessoes/${encodeURIComponent(atendimentoId)}`;
 
 // O aviso de privacidade é lido uma vez por aparelho. Quem já tem dados na conta não o vê de novo.
 const AVISO = 'enfermaria-aviso-lido';

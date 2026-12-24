@@ -24,7 +24,7 @@ import type { Habit, HabitCompletion } from '@/types';
 import { getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
-export interface EntradaDePlanta { nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[]; rega: RitmoDaRega; ultimaRega?: string }
+export interface EntradaDePlanta { nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[]; rega: RitmoDaRega; ultimaRega?: string; especie?: string }
 /** `titulo` e `nivel` só valem no cuidado próprio; os do catálogo têm os seus. */
 export interface EntradaDeCuidadoDaPlanta { tipo: TipoDeCuidado; titulo?: string; nivel?: Nivel; cadaDias: number; ultimaVez?: string }
 
@@ -130,7 +130,8 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
     if (entrada.ultimaRega && (!chaveValida(entrada.ultimaRega) || entrada.ultimaRega > hoje())) throw new Error('A última rega não pode ser no futuro.');
     const lembrar = (entrada.lembrar ?? []).flatMap(linha => texto(linha, 1000) ?? []).slice(0, 100);
     return {
-      nome, tipo: entrada.tipo, lugar: texto(entrada.lugar, 60), luz: entrada.luz, lembrar: lembrar.length ? lembrar : undefined, ultimaRega: entrada.ultimaRega || undefined,
+      // Um id que esta versão não conhece passa: pode ter vindo de um aparelho mais novo.
+      nome, tipo: entrada.tipo, especie: texto(entrada.especie, 40), lugar: texto(entrada.lugar, 60), luz: entrada.luz, lembrar: lembrar.length ? lembrar : undefined, ultimaRega: entrada.ultimaRega || undefined,
       rega: { cadaDias: entrada.rega.cadaDias, ...(entrada.rega.frio ? { frio: { cadaDias: entrada.rega.frio.cadaDias, meses } } : {}) },
     };
   };

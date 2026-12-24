@@ -1,7 +1,7 @@
 ---
 title: "ADR-030: Módulo Bestiário (animais de estimação)"
 date: "2026-12-23"
-status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fases 1, 2 (menos o passeio no Treinos) e 3 publicadas em 23/12/2026, com os dois SQL aplicados"
+status: "Aceito — nome, módulo próprio e regras de pontos aprovados por Matheus em 23/12/2026. Fases 1 a 3 publicadas em 23/12/2026, com os dois SQL aplicados; o passeio no Treinos, valendo 10 pontos, veio em seguida; a fase 4 (folha para quem cuida, resumo da consulta, gráfico do peso e referência de vacinas) foi pedida por ele no mesmo dia"
 ---
 
 # ADR-030: Módulo Bestiário (animais de estimação)
@@ -36,7 +36,7 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 
 1. **O bicho não vira número.** Sem nota de tutor, sem nível e sem barra de felicidade.
 2. **Convite, nunca cobrança.** Nada de culpa por um cuidado atrasado.
-3. **O veterinário manda.** O app guarda datas e doses que a pessoa informa. Não sugere vacina, dose nem intervalo de remédio, e não interpreta peso ou sintoma.
+3. **O veterinário manda.** O app guarda datas e doses que a pessoa informa. Mostra uma referência geral de vacinas, com a fonte, mas não diz qual o bicho precisa nem quando; não sugere dose nem intervalo de remédio, e não interpreta peso ou sintoma.
 4. **Cuidar é dividido.** Muita casa tem mais de um tutor, e o app precisa aceitar que outra pessoa fez.
 5. **Um cadastro só** com o Laços.
 
@@ -74,7 +74,14 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 - **Vacinas:** nome, dia da dose, próxima dose (a data dada pelo veterinário), lote e valor. A próxima dose vira um encargo com data; registrar a dose conclui esse encargo e abre o seguinte.
 - **Vermífugo, antipulgas, banho, unhas:** cuidados "a cada N dias, da última vez", com o N da pessoa.
 - **Consultas:** data, motivo, o que o veterinário disse e valor.
-- **Peso:** registro e linha do tempo, sem faixa ideal e sem alerta.
+- **Peso:** registro, linha do tempo e, com dois registros ou mais, um gráfico (fase 4), sem faixa ideal e sem alerta.
+
+### Papéis para levar e referência de vacinas (fase 4)
+
+- **Deixar com alguém:** uma folha para quem fica com os bichos e as plantas, com ida e volta de até 90 dias. Traz a rotina que vale no período, os cuidados, vacinas e consultas que caem nele, onde o bicho fica, o que lembrar, o veterinário e os dias de regar. Abre pelo Bestiário e pelo Jardim (que começa só com as plantas).
+- **Resumo para levar:** ficha, últimos pesos, última dose de cada vacina, remédios de agora, última vez de cada cuidado, rotina e últimas consultas. Sem valores em dinheiro e sem dizer o que está atrasado.
+- Os dois são texto montado na hora: a pessoa lê, escolhe o que vai e manda, copia ou imprime. O recado e "o que você notou" não ficam guardados. O app não manda nada sozinho.
+- **Vacinas:** referência só para cachorro e gato, com o que cada uma protege, para quem costuma ser e a dose que a pessoa já anotou. Não monta calendário, não marca data e não diz o que falta. Fontes: resumo das diretrizes da WSAVA (2024) e Prefeitura de São Paulo (raiva), em palavras nossas. Os nomes V3 a V10 são os usados no Brasil, não os das fontes. Falta um veterinário ler.
 
 ### Fotos e carteirinha (fase 2)
 
@@ -115,7 +122,10 @@ A Morada deixou os pets de fora de propósito: "seres sob cuidado pedem desenho 
 ### Como fica no app
 
 - **Onde paga:** Família › Animal de estimação. Os marcos da rotina seguem a regra comum.
-- **Passeio (espera Matheus):** ao marcar, a pessoa pode escolher "Contar no Treinos". Ele resolve o item, mas não serve como o "ao menos um feito por você". Uma rotina só de passeio, contado no Treinos, não paga aqui. Hoje o Treinos só tem "Corrida e caminhada"; a caminhada simples precisa entrar no catálogo antes. Medido em 23/12/2026 com "Corrida e caminhada", de 10 a 60 minutos: 10 pontos de Terra com esforço 1 e 50 com esforço 3. É bem mais que a rotina, e por isso o quanto vale a caminhada é decisão dele.
+- **Passeio no Treinos: 10 pontos de Terra** (Matheus, 23/12/2026). "Contar no Treinos", no passeio de hoje, pergunta quem foi e quantos minutos (5 a 600) e registra uma sessão de "Caminhada" em esforço 1. É a conta comum do Treinos, sem fórmula nova. Um passeio com vários bichos é uma sessão só; dois passeios no dia são duas.
+  - Ele resolve o item, mas não serve como o "ao menos um feito por você": uma rotina só de passeio contado no Treinos não paga aqui.
+  - Desfazer a marca do último bicho tira a sessão e os pontos dela. Apagar o bicho não tira.
+  - Quem registra uma caminhada direto no Treinos escolhe o esforço, como em qualquer exercício, e ela paga por ele. O passeio longo não entra nos recordes de corrida.
 - **Vacina e consulta:** encargo com data, paga como qualquer encargo. Registrar uma dose ou uma consulta que não estava marcada não paga.
 - **Não pagam:** cadastro, peso, foto, nota e remédio em separado (ele é item da rotina).
 - **Prana:** nada.
@@ -129,7 +139,7 @@ Os dois tipos de ciclo usam o motor comum, sem regra de pontos própria.
 - **Listas:** "Falta comprar algo?", na aba Rotina, leva o que a pessoa escrever ao corredor Pet, com o selo "Do Bestiário".
 - **Cofre:** "Lançar no Cofre" na consulta e na vacina, uma vez só; depois disso o valor se acerta lá. No cuidado (banho, antipulgas), o valor vai direto e não fica cópia aqui. Lançar não rende ponto.
 - **Laços:** o ciclo "Cultivar um laço" não é concluído pela rotina do bicho.
-- **Jardim ([ADR-029](ADR-029-Modulo-Jardim.md)):** aviso de planta tóxica, na fase 3 dele.
+- **Jardim ([ADR-029](ADR-029-Modulo-Jardim.md)):** aviso de planta que faz mal aos bichos, conforme as espécies que moram na casa (fase 3 dele, pronta em 23/12/2026).
 - **Ofício:** passear ou cuidar de animais como trabalho paga só lá.
 
 ## Privacidade
@@ -165,9 +175,10 @@ Duas listas no app (`bestiarioItens` e `bestiarioRegistros`), sincronizadas por 
 1. **Base:** bichos ligados ao Laços, rotina do dia, vacinas, cuidados "a cada N", consultas, peso, guardado, cartão no Santuário, linha em Ciclos, Temporal, recados, sincronização, cópia de segurança e apagar tudo.
 2. **Carteirinha e ligações:** foto da carteirinha, fotos do bicho, Listas, Cofre e passeio no Treinos.
 3. **Memória:** a linha do tempo do bicho, com as lembranças do Laços.
+4. **Papéis:** folha para quem cuida na ausência, resumo da consulta, gráfico do peso e referência de vacinas. Sem pontos, sem dado novo e sem SQL.
 
-Até a fase 2, o passeio é só um item da rotina.
+O passeio no Treinos veio por último, depois que Matheus disse quanto ele vale.
 
 ## Fora do escopo
 
-Orientação veterinária, dose e calendário de vacinas sugeridos pelo app, rastreador, adoção, perfil visível a outras pessoas, dividir a rotina com a conta de outro tutor e IA.
+Orientação veterinária, dose, calendário de vacinas montado para o bicho, rastreador, adoção, perfil visível a outras pessoas, dividir a rotina com a conta de outro tutor e IA.

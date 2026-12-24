@@ -12,6 +12,9 @@ import { useAppStore } from '@/stores/appStore';
 import { projectNativeLeafReward } from '@/lib/core/native-action-completion';
 import { formatEarthXp, projectTemplateReward } from '@/lib/workout/native-reward-preview';
 import { projectWorkoutProgress } from '@/lib/workout/native-progress-reward';
+import { partesDoTreino, type ParteDoTreino } from '@/lib/altar/lutas';
+import { IntencaoDoTreino } from './IntencaoDoTreino';
+import { PraticarComElemento } from './PraticarComElemento';
 import { getWorkoutPresentation, getExercisePresentation } from '@/lib/workout/workout-focus';
 import { sessionClockSeconds } from '@/lib/workout/session-clock';
 import { ElementalXpBadge } from '@/components/rewards/ElementalXpBadge';
@@ -42,7 +45,7 @@ export interface TreinoDoCartao {
 export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: Date; children: (treino: TreinoDoCartao) => ReactNode }) {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
-  const [rewardPopup, setRewardPopup] = useState<{ xp: number; id: number } | null>(null);
+  const [rewardPopup, setRewardPopup] = useState<{ partes: ParteDoTreino[]; id: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [collapsedExercises, setCollapsedExercises] = useState<Record<number, boolean>>({});
   const [editingSets, setEditingSets] = useState<Record<string, boolean>>({});
@@ -61,6 +64,7 @@ export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: D
   const finishCheckin = useWorkoutStore((state) => state.finishHabitCheckin);
   const undoWorkout = useWorkoutStore((state) => state.undoHabitWorkout);
   const logSet = useWorkoutStore((state) => state.logSet);
+  const praticarComElemento = useWorkoutStore((state) => state.praticarComElemento);
   const finish = useWorkoutStore((state) => state.finishSession);
   const logs = useAppStore((state) => state.executionLogs);
   const today = new Date().toDateString();
@@ -106,8 +110,8 @@ export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: D
   };
   const celebrateCompletion = (result: NativeWorkoutSession) => {
     setExpanded(false);
-    const xp = useAppStore.getState().executionLogs.find((log) => log.id === result.coreExecutionLogId)?.executedValue;
-    if (xp !== undefined) setRewardPopup({ xp, id: Date.now() });
+    const log = useAppStore.getState().executionLogs.find((item) => item.id === result.coreExecutionLogId);
+    if (log) setRewardPopup({ partes: partesDoTreino(log) ?? [{ elementId: 'terra', xp: log.executedValue }], id: Date.now() });
   };
   /** Por que o treino não aceita registro agora, em palavras. */
   const bloqueio = () => !template ? 'Este treino não está mais na biblioteca.'
@@ -194,6 +198,9 @@ export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: D
     </div>
     <div id={idRegistro} hidden={!expanded} className="cyc-treino-registro" draggable onDragStart={(event) => { event.preventDefault(); event.stopPropagation(); }}>
       {!template && <p className="text-sm text-white/60">O template não está mais na biblioteca.</p>}
+      {!disabled && <IntencaoDoTreino treinoId={template?.id} cicloId={habit.id} />}
+      {!disabled && <PraticarComElemento exercicios={progressSession?.exerciseResults ?? template?.exercises ?? []} valor={progressSession?.pratica}
+        aoMudar={(pratica) => praticarComElemento(pratica, matching ? undefined : habit.id)} />}
       {sessionExercises.map((exercise, exerciseIndex) => { const exerciseFocus = getExercisePresentation(exercise.exerciseId, catalog, 'modality' in exercise ? exercise.modality : template?.modality); const completedSeries = exercise.sets.filter((series) => series.completed && !series.skipped).length; const exerciseResolved = exercise.sets.length > 0 && exercise.sets.every((series) => series.completed || series.skipped); const partialExercise = (completed || exerciseResolved) && completedSeries < exercise.sets.length; return <section key={exercise.id} className="space-y-2 rounded-xl border border-white/10 p-3"><div className="flex items-center gap-2"><input type="checkbox" aria-label={`Encerrar ${exercise.exerciseNameSnapshot} com as séries realizadas`} className="h-5 w-5 shrink-0 accent-emerald-500" disabled={disabled || !exercise.sets.length} checked={!!(matching || recorded || currentCheckin) && exercise.sets.length > 0 && exercise.sets.every((series) => series.completed || series.skipped)} ref={(element) => { if (element) { const count = exercise.sets.filter((series) => series.completed && !series.skipped).length; element.indeterminate = count > 0 && exercise.sets.some((series) => !series.completed && !series.skipped); } }} onChange={(event) => toggleExercise(exerciseIndex, event.target.checked)} /><button type="button" className="flex min-h-10 w-full items-center gap-2 text-left" aria-expanded={!collapsedExercises[exerciseIndex]} aria-controls={`fitness-exercise-${habit.id}-${exerciseIndex}`} onClick={() => setCollapsedExercises((current) => ({ ...current, [exerciseIndex]: !current[exerciseIndex] }))}><span className="min-w-0 flex-1 break-words text-sm font-medium">{exerciseFocus && <FitnessGlyph name={exerciseFocus.icon} size={24} label={exerciseFocus.label} className="mr-2 inline-block align-middle text-[rgb(var(--el-gold))]" />}{exercise.exerciseNameSnapshot}</span><span className="flex shrink-0 flex-col items-end gap-1">{exerciseXp && <span aria-live="polite"><ElementalXpBadge value={`+${formatEarthXp(exerciseXp[exerciseIndex] ?? 0)}`} element="terra" size="sm" title={partialExercise ? 'Exercício realizado parcialmente' : 'Participação deste exercício no XP acumulado do treino'} className={partialExercise ? 'is-partial' : ''}/></span>}<span className="shrink-0 text-xs text-white/40">{partialExercise ? `${completedSeries}/${exercise.sets.length}` : exercise.sets.length} séries</span></span><ChevronDown size={15} className={collapsedExercises[exerciseIndex] ? '' : 'rotate-180'} /></button></div><div id={`fitness-exercise-${habit.id}-${exerciseIndex}`} hidden={!!collapsedExercises[exerciseIndex]} className="space-y-2">{exercise.sets.map((series, setIndex) => {
         const update = (updates: Parameters<typeof logSet>[2]) => {
           try {
@@ -234,7 +241,7 @@ export function TreinoNoCiclo({ habit, date, children }: { habit: Habit; date: D
       transition={{ duration: 1.9, times: [0, 0.15, 0.7, 1] }}
       style={{ left: 'calc(50% - 3.5rem)', top: '45%' }}
       className="pointer-events-none fixed z-[9999] rounded-xl border border-emerald-300/40 bg-emerald-950/95 px-3 py-1.5 text-center text-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.25)]">
-      <ElementalXpBadge value={`+${formatEarthXp(rewardPopup.xp)}`} element="terra" size="sm" />
+      {rewardPopup.partes.map((parte) => <ElementalXpBadge key={parte.elementId} value={`+${formatEarthXp(parte.xp)}`} element={parte.elementId} size="sm" />)}
     </motion.div>}</AnimatePresence>, document.body)}
   </>;
 }

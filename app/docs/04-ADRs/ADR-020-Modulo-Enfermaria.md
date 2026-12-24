@@ -158,6 +158,18 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 
 **Como ficou (18/12/2026):** fica na aba Papéis. A pessoa escolhe o período (6 meses, 1 ano ou 2 anos) e se inclui as partes ausentes e os órgãos e os remédios dos Elixires. Entram os problemas em aberto, os atendimentos e exames feitos no período (com o texto do resultado), os tratamentos que se repetem (quantos dias e de quando a quando) e as receitas em validade. As anotações ficam de fora: são da pessoa. A página do problema ganhou a **linha do tempo**, calculada, com o que aconteceu: quando começou, atendimentos feitos, sessões, resultados, receitas e anotações.
 
+### Caderno das sessões (23/12/2026)
+
+Pedido de Matheus para a terapia; vale para todo atendimento que se repete, menos exame. O atendimento único continua com "O que perguntar" e "O que foi dito".
+
+- **Para levar:** uma lista que a pessoa vai juntando entre uma sessão e outra. Marcar guarda em "Já levei".
+- **Sessões:** os dias em que a pessoa foi e os dias anotados. Em cada um, o que ficou (até 4.000 letras) e o combinado até a próxima (até 1.000). Uma anotação por dia.
+- **Combinado até a próxima:** o da anotação mais nova, com um "Fiz" só para acompanhar.
+- **Onde:** seção "Caderno das sessões" na aba Agenda, página `/enfermaria/sessoes/<id>`, cartão do ciclo (só o link) e, logo depois do "Fui" na Enfermaria, a pergunta "Quer anotar como foi?".
+- **Não paga** e não marca a ida: o "Fui" continua sendo a conclusão do ciclo.
+- **Privacidade:** o texto não aparece nos Ciclos, no Temporal, nos recados nem no resumo para o médico. Apagar o atendimento leva o caderno; apagar um problema só o leva junto com o atendimento.
+- **Dados, sem SQL:** `health_records`, `kind` `nota`, sem `problemaId`: uma anotação por dia (`sessao:<atendimento>:<dia>`) e um registro por linha a levar, para dois aparelhos se somarem.
+
 ### Lembrete no Treinos (fase 4) — aprovado por Matheus em 18/12/2026
 
 **O que é:** um lembrete, e não uma orientação. O app não sabe o que a pessoa pode ou não fazer, e diz isso.
@@ -348,6 +360,15 @@ Um modelo em 3D pode ser avaliado depois da fase 3. Os ids das partes servem par
 **Boneco 3D (Matheus, 18/12/2026):** fica fora do módulo e não é pendência. Só será feito depois do mapa de músculos do Treinos ([ADR-021](ADR-021-Corpo-Trabalhado-no-Treinos.md)), e como um boneco único para os dois módulos, separado em músculos: a Enfermaria monta as partes juntando regiões e o Treinos pinta grupo por grupo. Até lá vale o desenho de frente e de costas, que o mapa de músculos também usa. O 3D, se vier, não substitui o texto e o toque por região, que continuam o caminho principal.
 
 **Corpo 3D (Fábio, 22/12/2026):** a pedido de Fábio, que decide o design, a figura realista entrou na Enfermaria antes da ordem acima. Os ids das partes, o texto, a lista e o toque por região não mudaram, e o corpo neutro é o padrão. O desenho antigo continua para aparelhos sem WebGL e no mapa de músculos do Treinos. A figura única para os dois módulos segue em aberto, para decidir com Matheus. A malha sai de `scripts/gerar-corpo.mjs` (MakeHuman, CC0).
+
+## Vacinas (24/12/2026)
+
+Ideia de Matheus de 23/12/2026 (item AJ.11), nos Papéis.
+
+- **O que guarda:** a vacina, a dose, quando tomou e, se a pessoa quiser, a próxima dose, o lugar e o lote. As doses da mesma vacina ficam juntas, da mais nova para a mais antiga.
+- **O app não recomenda:** não há calendário de vacinação nem aviso do que falta. A próxima dose é a que a pessoa anotar, e vale a da última dose.
+- **Recado:** a partir de 14 dias antes, genérico: não diz que é vacina nem qual.
+- **Sem pontos e sem SQL novo:** é um registro `nota` de `health_records`, fora do caderno das sessões e das notas dos problemas.
 
 ## Decisões de Matheus (17/12/2026)
 

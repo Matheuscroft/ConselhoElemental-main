@@ -67,6 +67,8 @@ const Arcadia = lazy(() => import('@/pages/Arcadia'));
 const Enfermaria = lazy(() => import('@/pages/Enfermaria'));
 const EnfermariaBoca = lazy(() => import('@/pages/EnfermariaBoca'));
 const EnfermariaProblema = lazy(() => import('@/pages/EnfermariaProblema'));
+const Viagem = lazy(() => import('@/pages/Viagem'));
+const EnfermariaSessoes = lazy(() => import('@/pages/EnfermariaSessoes'));
 const Atelie = lazy(() => import('@/pages/Atelie'));
 const AtelieArte = lazy(() => import('@/pages/AtelieArte'));
 const Morada = lazy(() => import('@/pages/Morada'));
@@ -74,6 +76,7 @@ const Espelho = lazy(() => import('@/pages/Espelho'));
 const Listas = lazy(() => import('@/pages/Listas'));
 const Jardim = lazy(() => import('@/pages/Jardim'));
 const Bestiario = lazy(() => import('@/pages/Bestiario'));
+const Altar = lazy(() => import('@/pages/Altar'));
 const LacosAno = lazy(() => import('@/pages/LacosAno'));
 const LacosFicha = lazy(() => import('@/pages/LacosFicha'));
 const Liceu = lazy(() => import('@/pages/Liceu'));
@@ -201,9 +204,12 @@ function App() {
             <Route path="/enfermaria" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Enfermaria…</p>}><Enfermaria /></Suspense>} />
             <Route path="/enfermaria/boca" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Boca…</p>}><EnfermariaBoca /></Suspense>} />
             <Route path="/enfermaria/problema/:id" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Enfermaria…</p>}><EnfermariaProblema /></Suspense>} />
+            <Route path="/enfermaria/sessoes/:id" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Enfermaria…</p>}><EnfermariaSessoes /></Suspense>} />
             <Route path="/atelie" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Ateliê…</p>}><Atelie /></Suspense>} />
+            <Route path="/arcadia/viagem/:id" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a viagem…</p>}><Viagem /></Suspense>} />
             <Route path="/morada" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Morada…</p>}><Morada /></Suspense>} />
             <Route path="/bestiario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Bestiário…</p>}><Bestiario /></Suspense>} />
+            <Route path="/altar" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Altar…</p>}><Altar /></Suspense>} />
             <Route path="/jardim" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Jardim…</p>}><Jardim /></Suspense>} />
             <Route path="/listas" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando as Listas…</p>}><Listas /></Suspense>} />
             <Route path="/espelho" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Espelho…</p>}><Espelho /></Suspense>} />

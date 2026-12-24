@@ -259,6 +259,8 @@ export interface NativeWorkoutSession {
   activeDurationSeconds?: number;
   /** The execution record this session wrote in the main store (its XP lives there). */
   coreExecutionLogId?: UUIDv4;
+  /** Luta praticada com um elemento, marcada pela pessoa neste treino (ADR-031). */
+  pratica?: import('@/lib/altar/lutas').PraticaDaLuta;
 }
 
 export interface WorkoutRating {

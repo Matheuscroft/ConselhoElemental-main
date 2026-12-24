@@ -67,7 +67,8 @@ export function recordedShares(completion: { xpAwarded?: unknown; xpShares?: unk
   const shares = completion.xpShares;
   // A Liceu day (ADR-018) may hold many themes and study subareas, or a single share in a subarea other than the cycle's.
   // An Ateliê day (ADR-022) holds from one (a rehearsal, all Fire) to five (Fire plus four destinations).
-  const [least, most] = completion.xpRuleset === 'liceu-v1' ? [1, 40] : completion.xpRuleset === 'atelie-v1' ? [1, 5] : completion.xpRuleset === 'morada-v1' || completion.xpRuleset === 'jardim-v1' ? [1, 1] : [2, 3];
+  // An Altar day (ADR-031) holds up to five subareas of Espiritualidade and, for each other element, its area with and without subarea.
+  const [least, most] = completion.xpRuleset === 'altar-v1' ? [1, 11] : completion.xpRuleset === 'liceu-v1' ? [1, 40] : completion.xpRuleset === 'atelie-v1' ? [1, 5] : completion.xpRuleset === 'morada-v1' || completion.xpRuleset === 'jardim-v1' ? [1, 1] : [2, 3];
   if (!Array.isArray(shares) || shares.length < least || shares.length > most || typeof completion.xpAwarded !== 'number') return null;
   const valid = shares.every(share => !!share && typeof share === 'object' && typeof share.areaId === 'string' && !!share.areaId
     && (share.subareaId === null || typeof share.subareaId === 'string')

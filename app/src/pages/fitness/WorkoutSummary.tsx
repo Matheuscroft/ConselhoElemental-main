@@ -8,6 +8,8 @@ import { CATEGORY_ICONS } from '@/lib/workout';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useAppStore } from '@/stores/appStore';
 import { resolveNativeSessionXp } from '@/lib/workout/native-session-reward';
+import { partesDoTreino } from '@/lib/altar/lutas';
+import { NotaDaPratica } from '@/components/workout/NotaDaPratica';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import '@/components/fitness-kit/treino-uau.css';
 import '@/components/fitness-kit/treino-resumo-uau.css';
@@ -59,6 +61,7 @@ export const WorkoutSummary: React.FC = () => {
   const xp = resolveNativeSessionXp(session, coreState);
   const completedSets = session.exerciseResults.flatMap((exercise) => exercise.sets).filter((set) => set.completed && !set.skipped);
   const coreLog = coreState.executionLogs.find((log) => log.id === session.coreExecutionLogId);
+  const partes = coreLog && partesDoTreino(coreLog);
   const timeRange = formatTimeRange(session.startedAt, session.completedAt);
   const distance = completedSets.reduce((sum, set) => sum + (set.distanceMeters ?? 0), 0);
   const distanceSets = completedSets.filter(set => set.measureMode === 'duration' && (set.distanceMeters ?? 0) > 0);
@@ -71,13 +74,14 @@ export const WorkoutSummary: React.FC = () => {
     ...(distance > 0 && distanceSeconds > 0 && session.exerciseResults.every(exercise => exercise.modality === 'running') ? [{ id: 'pace', label: 'Ritmo dos blocos com distância', value: formatLongClock(distanceSeconds / (distance / 1000)), unit: '/km' }] : []),
   ];
   const share = async () => {
-    const text = `${session.nameSnapshot} · ${new Date(session.completedAt ?? session.startedAt).toLocaleString('pt-BR')} · ${formatLongClock(session.durationSeconds)}${xp == null ? '' : ` · +${formatEarthXp(xp)} XP Terra`}`;
+    const text = `${session.nameSnapshot} · ${new Date(session.completedAt ?? session.startedAt).toLocaleString('pt-BR')} · ${formatLongClock(session.durationSeconds)}${xp == null ? '' : ` · +${formatEarthXp(xp)} XP${partes ? '' : ' Terra'}`}`;
     try { if (typeof navigator.share === 'function') await navigator.share({ title: session.nameSnapshot, text }); else { await navigator.clipboard.writeText(text); toast.success('Resumo copiado'); } }
     catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error('Não foi possível compartilhar o resumo'); }
   };
-  return <WorkoutSummaryView celebracao={{ xp: xp ?? null, fresca: foiAgora(session.completedAt), formatarXp: formatEarthXp, recordes: eventosDeRecorde.filter((e) => e.tipo !== 'estreia').length, detalhe: coreLog?.ruleVersion?.startsWith('core-native-workout-block-') ? `${completedSets.length} blocos concluídos · ${formatLongClock(coreLog.actualTimeMinutes * 60)} ativos · esforço ${coreLog.actualEffortLevel}/5` : undefined }} name={session.nameSnapshot} icon={Icon} timeRange={timeRange} metrics={nativeMetrics} onBack={() => navigate('/treinos/historico')} onShare={() => void share()} onSave={() => navigate('/treinos/historico')}>
+  return <WorkoutSummaryView celebracao={{ partes, xp: xp ?? null, fresca: foiAgora(session.completedAt), formatarXp: formatEarthXp, recordes: eventosDeRecorde.filter((e) => e.tipo !== 'estreia').length, detalhe: coreLog?.ruleVersion?.startsWith('core-native-workout-block-') ? `${completedSets.length} blocos concluídos · ${formatLongClock(coreLog.actualTimeMinutes * 60)} ativos · esforço ${coreLog.actualEffortLevel}/5` : undefined }} name={session.nameSnapshot} icon={Icon} timeRange={timeRange} metrics={nativeMetrics} onBack={() => navigate('/treinos/historico')} onShare={() => void share()} onSave={() => navigate('/treinos/historico')}>
     <ProgressaoRecordes eventos={eventosDeRecorde} fresca={foiAgora(session.completedAt)} />
     <ProgressaoEstreias eventos={eventosDeRecorde} />
+    {session.pratica && <NotaDaPratica key={session.id} sessionId={session.id} pratica={session.pratica} />}
     <NativeSessionDetails session={session} history={nativeHistory} stars={rating?.stars ?? 0} onRate={(stars) => rateWorkout(session.id, stars)} />
   </WorkoutSummaryView>;
 };

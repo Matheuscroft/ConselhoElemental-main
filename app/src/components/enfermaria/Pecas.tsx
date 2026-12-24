@@ -2,6 +2,7 @@ import { Check, Plus, Stethoscope, Syringe, Activity, Siren, ClipboardList, Undo
 import type { ReactNode } from 'react';
 import { especialidade } from '@/lib/enfermaria/corpo';
 import { quando, tituloDoAtendimento, type Compromisso } from '@/lib/enfermaria/regras';
+import { temCaderno } from '@/lib/enfermaria/sessoes';
 import { SITUACOES, TIPOS_DE_ATENDIMENTO, nomeDaSituacao, profissionaisDe, type Atendimento, type SituacaoDoAtendimento, type SituacaoDoProblema, type TipoDeAtendimento } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Amostra } from './Boneco';
@@ -86,14 +87,14 @@ export function ItemDeAtendimento({ atendimento, dia, hora, situacao }: { atendi
  * Passado o dia, a pergunta aparece uma vez. Depois do "Fui" numa consulta ou retorno, a Enfermaria pergunta
  * se há retorno; a resposta cria um retorno a marcar.
  */
-export function FoiAoAtendimento({ compromisso, aoIr }: { compromisso: Compromisso; aoIr?: (atendimento: Atendimento) => void }) {
+export function FoiAoAtendimento({ compromisso, aoIr }: { compromisso: Compromisso; aoIr?: (atendimento: Atendimento, dia: string) => void }) {
   const abrir = useAbrirJanela(), { hoje } = useEnfermaria(), detalhe = useDetalhe(compromisso.atendimento);
   const { atendimento: a, dia, doCiclo } = compromisso;
   const loja = () => useAppStore.getState();
   const pergunta = a.tipo === 'exame' ? 'Fez o exame?' : a.tipo === 'sessao' ? 'Foi à sessão?' : 'Foi à consulta?';
   const fui = () => {
     loja().responderAtendimento(a.id, 'fui', doCiclo ? dia : undefined);
-    if (!doCiclo && (a.tipo === 'consulta' || a.tipo === 'retorno' || a.dentes?.length)) aoIr?.(a);
+    if (doCiclo ? temCaderno(a) : a.tipo === 'consulta' || a.tipo === 'retorno' || a.dentes?.length) aoIr?.(a, dia);
   };
   return <section className="ds-moldura enf-secao enf-pergunta" aria-label={`${pergunta} ${tituloDoAtendimento(a)}`}>
     <p><strong>{pergunta}</strong> <span>{tituloDoAtendimento(a)}, {quando(dia, hoje, compromisso.hora)}</span>{detalhe && <small>{detalhe}</small>}</p>

@@ -94,8 +94,9 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
 }
 
 /** As práticas anotadas, abaixo das leituras. Sem nenhuma, a seção não aparece. */
-export function HistoricoDePraticas({ praticas, aoApagar }: { praticas: readonly PraticaDosChakras[]; aoApagar: (id: string) => void }) {
-  const titulo = useRef<HTMLHeadingElement>(null);
+export function HistoricoDePraticas({ praticas, aoApagar, aoDesmarcar }: { praticas: readonly PraticaDosChakras[]; aoApagar: (id: string) => void; aoDesmarcar: (id: string) => void }) {
+  const titulo = useRef<HTMLHeadingElement>(null), [tirar, setTirar] = useState<PraticaDosChakras | null>(null);
+  const paga = !!tirar && 'paga' in tirar, concluir = (acao: (id: string) => void) => { if (tirar) acao(tirar.id); setTirar(null); titulo.current?.focus(); };
   if (!praticas.length) return null;
   return <section className="ds-moldura chak-painel" aria-label="Práticas anotadas">
     <h2 ref={titulo} tabIndex={-1} className="ds-titulo-ornado">Práticas</h2>
@@ -103,9 +104,22 @@ export function HistoricoDePraticas({ praticas, aoApagar }: { praticas: readonly
       {praticas.map(item => <li key={item.id}>
         <span>{PRATICAS[item.pratica]}, {item.minutos} min<small>{chakraPorId(item.chakra)!.nome} · {dataPorExtenso(item.dia)}, {hora(item.feitaEm)}</small></span>
         <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Apagar a prática de ${dataPorExtenso(item.dia)}, ${hora(item.feitaEm)}`}
-          onClick={() => { titulo.current?.focus(); aoApagar(item.id); }}><Trash2 size={18} aria-hidden="true" /></button>
+          onClick={() => setTirar(item)}><Trash2 size={18} aria-hidden="true" /></button>
       </li>)}
     </ul>
+    <AlertDialog open={!!tirar} onOpenChange={aberta => { if (!aberta) setTirar(null); }}>
+      <AlertDialogContent className="elemental-system">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Tirar esta prática do histórico?</AlertDialogTitle>
+          <AlertDialogDescription>{paga ? 'Apagar tira do histórico e os pontos ficam. Se você não praticou, escolha "Não fiz": os pontos dela saem também.' : 'Ela sai do histórico.'}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          {paga && <AlertDialogAction onClick={() => concluir(aoDesmarcar)}>Não fiz</AlertDialogAction>}
+          <AlertDialogAction onClick={() => concluir(aoApagar)}>Apagar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>;
 }
 
@@ -121,7 +135,7 @@ export function Sobre() {
     <p>Um retrato das suas respostas sobre as últimas duas semanas, para você se observar. Os critérios são uma regra deste app, não uma medida validada.</p>
     <h2 className="ds-titulo-ornado">O que ela não é</h2>
     <p>Não é diagnóstico, não prevê nada e não cura. Se algo no corpo ou no ânimo preocupa, procure um profissional de saúde: nenhuma prática daqui substitui esse cuidado.</p>
-    <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. Ler e praticar aqui não dá pontos; um ciclo que você criar segue a regra dos ciclos.</p>
+    <p>Suas respostas ficam na sua conta e não aparecem em avisos nem no Santuário. A leitura não dá pontos. Respirar e meditar dão, quando você anota: cada prática paga uma vez por dia, em Água. Apagar do histórico não tira pontos.</p>
     <Apoio />
   </div>;
 }

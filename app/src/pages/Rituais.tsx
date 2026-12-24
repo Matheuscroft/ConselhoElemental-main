@@ -821,6 +821,7 @@ export const Rituais: React.FC = () => {
           </DialogHeader>
           
           {activeTaskData && <ElementalTimer
+              alvo={`encargo:${activeTaskData.id}`}
               title={activeTaskData.title}
               element={activeTaskData.elementId}
               time={formatTime(timer.elapsedSeconds)}

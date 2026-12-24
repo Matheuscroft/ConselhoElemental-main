@@ -40,7 +40,7 @@ export interface ItemDaRotina {
 export interface CuidadoDoBicho { id: string; kind: 'cuidado'; paiId: string; titulo: string; cadaDias: number; /** Antes do app: só alimenta o relógio. */ ultimaVez?: string; cadastro: string }
 export type ItemDoBestiario = FichaDoBicho | ItemDaRotina | CuidadoDoBicho;
 
-export interface RegistroDaRotina { id: string; kind: 'feito'; /** O item da rotina. */ paiId: string; dia: string; vez: number; quem: QuemCuidou }
+export interface RegistroDaRotina { id: string; kind: 'feito'; /** O item da rotina. */ paiId: string; dia: string; vez: number; /** `treino`: o passeio contado no Treinos; resolve o item, mas não vale como feito aqui. */ quem: QuemCuidou | 'treino'; /** A sessão do Treinos, quando `quem` é `treino`. */ sessaoId?: string }
 /** Uma dose tomada (`dia`), a próxima que o veterinário marcou, ou as duas. */
 export interface Vacina { id: string; kind: 'vacina'; paiId: string; nome: string; dia?: string; proxima?: string; lote?: string; nota?: string; /** Centavos. */ valor?: number; /** O encargo da próxima dose. */ tarefaId?: string; /** O lançamento do Cofre com este valor. */ noCofre?: string }
 export interface Consulta { id: string; kind: 'consulta'; paiId: string; dia: string; motivo: string; situacao: 'marcada' | 'aconteceu'; nota?: string; /** Centavos. */ valor?: number; tarefaId?: string; noCofre?: string }

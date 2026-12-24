@@ -56,7 +56,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
       <div><span>{timer.isRunning ? 'Em andamento' : 'Cronômetro pausado'}</span><strong>{activeTask?.title ?? 'Sua atividade atual'}</strong><span role="timer" aria-label="Tempo da atividade atual">{formatTime(timer.elapsedSeconds)}</span></div>
       {activeTask ? <button type="button" className="ds-botao" data-tipo="primario" onClick={() => begin(activeTask.id)}>Abrir cronômetro</button> : <Link className="ds-botao" data-tipo="secundario" to={timer.entityType === 'HABIT' ? '/ciclos' : ritualListHref}>Ver atividade</Link>}
     </div>}
-    <div className="alt-nichos" role="group" aria-label="Elementos do altar">
+    <div className="alt-nichos" role="group" aria-label="Elementos da mesa">
       {ELEMENT_ORDER.map((id) => {
         const rituais = todosPendentes.filter((task) => task.elementId === id).length;
         const quantosCiclos = ciclos.filter((c) => c.habit.elementId === id).length;
@@ -81,7 +81,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     <Dialog open={open} onOpenChange={(value) => { if (!value) setSelected(null); }}>
       <DialogContent className="foco-dialog" showCloseButton={false}>
         <DialogHeader className="sr-only"><DialogTitle>Cronômetro do encargo</DialogTitle><DialogDescription>Fechar esta janela mantém o estado do cronômetro. Use Pausar para interromper a contagem.</DialogDescription></DialogHeader>
-        {selectedTask && <ElementalTimer title={selectedTask.title} element={selectedTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={selectedTask.plannedTimeMinutes ?? undefined}
+        {selectedTask && <ElementalTimer alvo={`encargo:${selectedTask.id}`} title={selectedTask.title} element={selectedTask.elementId} time={formatTime(timer.elapsedSeconds)} running={timer.isRunning} elapsedSeconds={timer.elapsedSeconds} plannedMinutes={selectedTask.plannedTimeMinutes ?? undefined}
           onToggle={() => toggleRitualTimer(useAppStore.getState, context)}
           onMinimize={() => setSelected(null)}
           onComplete={() => {

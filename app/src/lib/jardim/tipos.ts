@@ -24,6 +24,8 @@ export interface RitmoDaRega { cadaDias: number; frio?: { cadaDias: number; mese
 export interface Planta {
   id: string; kind: 'planta'; nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[];
   rega: RitmoDaRega;
+  /** Qual planta da lista das que fazem mal aos bichos (`toxicas.ts`), confirmada pela pessoa; `outra` = nenhuma delas. */
+  especie?: string;
   /** A última rega antes de usar o app: só alimenta o relógio, não paga nada. */
   ultimaRega?: string;
   /** Morreu ou foi doada: mantém o histórico e sai da rega e dos avisos. */

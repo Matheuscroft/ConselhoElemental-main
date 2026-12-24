@@ -1,0 +1,102 @@
+/**
+ * Os modelos de ritual (ADR-031): treze da fase 1 e a bênção da casa, da fase 4. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
+ */
+import type { GrupoDeCaminho } from './caminhos';
+import type { Passo, TipoDePasso } from './tipos';
+
+export interface Modelo { id: string; nome: string; resumo: string; intencao?: string; passos: readonly Omit<Passo, 'id'>[]; /** Não se sugere a quem só segue caminhos destes grupos. */ fora?: readonly GrupoDeCaminho[] }
+
+const p = (tipo: TipoDePasso, texto: string, extra: Partial<Passo> = {}): Omit<Passo, 'id'> => ({ tipo, texto, ...extra });
+const VELA = 'Acenda a vela num lugar firme, longe de tecido.';
+
+export const MODELOS: readonly Modelo[] = [
+  { id: 'quatro-elementos', nome: 'Quatro elementos', resumo: 'Corpo, água, ar e chama, um de cada vez.', passos: [
+    p('gesto', 'Sinta os pés no chão e o peso do corpo.', { elemento: 'terra', minutos: 1 }),
+    p('gesto', 'Toque a água. Note a emoção que está aí, sem mudar nada.', { elemento: 'agua', minutos: 1 }),
+    p('respiracao', 'Acompanhe o ar entrando e saindo, sem forçar.', { elemento: 'ar', minutos: 2 }),
+    p('visualizacao', `${VELA} Sinta o calor e pense no que você quer mover.`, { elemento: 'fogo', minutos: 1 }),
+    p('silencio', 'Fique um instante com os quatro juntos.'),
+  ] },
+  { id: 'trataka', nome: 'Trataka', resumo: 'Olhar a chama e descansar os olhos.', passos: [
+    p('gesto', `${VELA} Sente-se com a chama na altura dos olhos, a um braço ou mais de distância.`),
+    p('meditacao', 'Pouse o olhar na chama. Pisque à vontade e pare se arder.', { elemento: 'fogo', minutos: 2 }),
+    p('visualizacao', 'Feche os olhos e note o que ficou da luz.', { minutos: 1 }),
+    p('silencio', 'Apague a vela e descanse os olhos.'),
+  ] },
+  { id: 'lua-nova', nome: 'Lua nova', resumo: 'Uma intenção para o ciclo que começa.', intencao: 'Abertura', fora: ['crista'], passos: [
+    p('silencio', 'Respire e deixe o dia assentar.', { minutos: 1 }),
+    p('escrita', 'Escreva uma intenção, em uma frase.'),
+    p('gesto', `${VELA} Leia a frase em voz baixa.`),
+    p('gesto', 'Guarde o papel. Volte a ele na Lua cheia.'),
+  ] },
+  { id: 'lua-cheia', nome: 'Lua cheia', resumo: 'Olhar o que amadureceu e agradecer.', intencao: 'Gratidão', passos: [
+    p('gesto', 'Procure a Lua, da janela ou de fora. Se não der para ver, imagine onde ela está.'),
+    p('silencio', 'Fique um instante com ela.', { minutos: 2 }),
+    p('palavra', 'Diga em voz baixa o que amadureceu neste mês.'),
+    p('escrita', 'Escreva um agradecimento, em uma frase.'),
+  ] },
+  { id: 'festa-da-estacao', nome: 'Festa da estação', resumo: 'Marcar a virada do ano à sua volta.', passos: [
+    p('gesto', 'Junte algo da estação: uma flor, uma folha, uma fruta, uma luz.'),
+    p('silencio', 'Note o que mudou lá fora e em você desde a última festa.', { minutos: 2 }),
+    p('palavra', 'Diga o que você deixa e o que recebe nesta estação.'),
+    p('oferenda', 'Divida um alimento ou deixe uma flor, em agradecimento.'),
+  ] },
+  { id: 'novena', nome: 'Novena', resumo: 'Nove dias da mesma oração.', passos: [
+    p('gesto', 'Faça o gesto de abertura da sua tradição.'),
+    p('palavra', 'Diga o seu pedido ou agradecimento.'),
+    p('palavra', 'Reze a oração da novena.'),
+    p('silencio', 'Encerre em silêncio.', { minutos: 1 }),
+  ] },
+  { id: 'sigilo', nome: 'Sigilo', resumo: 'Uma intenção que vira símbolo.', fora: ['crista'], passos: [
+    p('escrita', 'Escreva a intenção em uma frase curta.'),
+    p('escrita', 'Tire as letras repetidas e junte as que sobraram num desenho só.'),
+    p('meditacao', 'Olhe o símbolo até ele ficar conhecido.', { minutos: 2 }),
+    p('gesto', 'Guarde ou desfaça o papel, e deixe ir.'),
+  ] },
+  { id: 'limpeza-casa', nome: 'Limpeza da casa', resumo: 'Ar novo e agradecimento, cômodo a cômodo.', intencao: 'Limpeza', passos: [
+    p('gesto', 'Abra as janelas.'),
+    p('movimento', 'Passe por cada cômodo com um incenso, um borrifo ou só as mãos.'),
+    p('palavra', 'Diga o que pode sair e o que é bem-vindo.'),
+    p('palavra', 'Agradeça à casa.'),
+  ] },
+  { id: 'bencao-casa', nome: 'Bênção da casa', resumo: 'Pedir ou desejar o bem para quem mora e quem chega.', intencao: 'Proteção', passos: [
+    p('gesto', 'Comece pela porta de entrada. Ponha a mão nela.'),
+    p('palavra', 'Diga o que você deseja para quem entra e para quem sai, com as suas palavras ou uma oração.'),
+    p('movimento', 'Passe por cada cômodo e deixe uma palavra em cada um.'),
+    p('silencio', 'Pare no lugar de que mais gosta e fique um instante.', { minutos: 1 }),
+    p('palavra', 'Agradeça.'),
+  ] },
+  { id: 'banho-ervas', nome: 'Banho de ervas', resumo: 'A erva na água, com uma intenção.', intencao: 'Limpeza', passos: [
+    p('gesto', 'Escolha uma erva que você já conhece e que não irrita a sua pele.'),
+    p('gesto', 'Prepare a água e espere ficar morna.'),
+    p('palavra', 'Diga a intenção do banho.'),
+    p('gesto', 'Deixe a água levar o que não precisa ficar.'),
+  ] },
+  { id: 'mantra', nome: 'Mantra', resumo: 'Um som repetido, por contas ou por tempo.', passos: [
+    p('gesto', 'Sente-se e solte os ombros.'),
+    p('canto', 'Repita o mantra, em voz alta ou por dentro.', { minutos: 5 }),
+    p('silencio', 'Fique no silêncio que veio depois.', { minutos: 1 }),
+  ] },
+  { id: 'antepassados', nome: 'Memória de quem veio antes', resumo: 'Uma foto, uma luz, uma lembrança.', intencao: 'Gratidão', passos: [
+    p('gesto', 'Ponha à sua frente uma foto ou um objeto de quem você quer lembrar.'),
+    p('oferenda', 'Ofereça uma luz, uma flor ou um copo de água.'),
+    p('palavra', 'Conte uma lembrança.'),
+    p('palavra', 'Agradeça e se despeça.'),
+  ] },
+  { id: 'dia-do-planeta', nome: 'Dia do planeta', resumo: 'Lua na segunda, Marte na terça, Mercúrio na quarta…', fora: ['crista'], passos: [
+    p('gesto', 'Escolha uma cor ou um objeto do planeta do dia: domingo, Sol; segunda, Lua; terça, Marte; quarta, Mercúrio; quinta, Júpiter; sexta, Vênus; sábado, Saturno.'),
+    p('palavra', 'Diga o que você quer cultivar com ele hoje.'),
+    p('visualizacao', 'Imagine esse gesto acontecendo no seu dia.', { minutos: 1 }),
+  ] },
+  { id: 'despedida', nome: 'Despedida', resumo: 'Escrever, ler e deixar ir.', intencao: 'Despedida', passos: [
+    p('escrita', 'Escreva o que ficou por dizer.'),
+    p('palavra', 'Leia em voz alta ou em silêncio.'),
+    p('gesto', 'Rasgue o papel, se quiser.'),
+    p('silencio', 'Fique um instante com o que sobrou.', { minutos: 1 }),
+  ] },
+];
+
+/** Sem caminho escolhido, todos. Com caminhos, some só o que nenhum deles sugere. */
+export const modelosPara = (grupos: readonly (GrupoDeCaminho | undefined)[]) =>
+  MODELOS.filter(modelo => !grupos.length || grupos.some(grupo => !grupo || !modelo.fora?.includes(grupo)));

@@ -39,7 +39,9 @@ import { createEspelhoSlice } from './app/espelho';
 import { createGuardaRoupaSlice } from './app/guarda-roupa';
 import { createProgressoSlice } from './app/progresso';
 import { createListasSlice } from './app/listas';
+import { createViagensSlice } from './app/viagens';
 import { createJardimSlice } from './app/jardim';
+import { createAltarSlice } from './app/altar';
 import { createBestiarioSlice } from './app/bestiario';
 import { createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
@@ -103,9 +105,11 @@ export const useAppStore = create<AppState>()(
       ...createGuardaRoupaSlice(set, get),
       ...createProgressoSlice(set, get),
       ...createListasSlice(set, get),
+      ...createViagensSlice(set, get),
       ...createJardimSlice(set, get),
       ...createBestiarioSlice(set, get),
-      ...createChakrasSlice(set),
+      ...createAltarSlice(set, get),
+      ...createChakrasSlice(set, get),
       ...createLacosSlice(set, get),
       ...createArcadiaSlice(set, get),
       ...createEnfermariaSlice(set, get),
@@ -131,6 +135,7 @@ export const useAppStore = create<AppState>()(
         state.acertarMorada();
         state.acertarJardim();
         state.acertarBestiario();
+        state.acertarAltar();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,
@@ -187,6 +192,8 @@ export const useAppStore = create<AppState>()(
         jardimRegistros: state.jardimRegistros,
         bestiarioItens: state.bestiarioItens,
         bestiarioRegistros: state.bestiarioRegistros,
+        altarItens: state.altarItens,
+        altarRegistros: state.altarRegistros,
       }),
     }
   )

@@ -10,7 +10,7 @@ import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs'
 // Fase 3: partes ausentes e próteses, órgãos, onde exatamente, nomes comuns, linha do tempo e resumo para o médico.
 // Fase 4: o lembrete no Treinos. Fechamento: sem pagar duas vezes e o tratamento do problema.
 const out = await build({ stdin: { contents: `export * from './src/lib/enfermaria/corpo'; export * from './src/lib/enfermaria/regras';
-  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export * from './src/lib/enfermaria/treinos'; export { collectLedger } from './src/lib/domain/ledger';
+  export * from './src/lib/enfermaria/tipos'; export * from './src/lib/enfermaria/sessoes'; export * from './src/lib/enfermaria/desenho'; export * from './src/lib/enfermaria/arquivos'; export * from './src/lib/enfermaria/corpo-de-cada-um'; export * from './src/lib/enfermaria/resumo'; export * from './src/lib/enfermaria/treinos'; export { collectLedger } from './src/lib/domain/ledger';
   export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -225,6 +225,58 @@ test('apagar um problema: as notas vão; os atendimentos só dele vão se a pess
   s().guardarItemDaEnfermaria(problema('p', { parte: 'peito' }, { profissionalId: 'dra' }));
   s().apagarProfissionalDaEnfermaria('dra');
   assert.equal(s().saudeItens.find(i => i.id === 'p').profissionalId, undefined);
+});
+
+const TODO_DIA = { type: 'WEEKLY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } };
+test('caderno das sessões: o que levar, o que ficou e o combinado; não paga, não marca a ida e sai com o atendimento', () => {
+  const f = fixture(), s = () => f.core.getState(), hoje = diaDeHoje(), ontem = lib.somarDias(hoje, -1);
+  const estado = () => ({ itens: s().saudeItens, registros: s().saudeRegistros, tasks: s().tasks, habits: s().habits });
+  s().guardarItemDaEnfermaria(problema('ansiedade', { parte: 'mente' }));
+  s().guardarAtendimento(atendimento('terapia', { tipo: 'sessao', titulo: 'Terapia', dia: ontem, especialidade: 'psicologia', problemas: ['ansiedade'], repete: true }), TODO_DIA);
+  s().guardarAtendimento(atendimento('outra', { tipo: 'sessao', dia: ontem, repete: true }), TODO_DIA);
+  assert.deepEqual([{ repete: true, tipo: 'sessao' }, { repete: true, tipo: 'exame' }, { tipo: 'consulta' }].map(lib.temCaderno), [true, false, false]);
+
+  assert.equal(lib.diaParaAnotar(estado(), 'terapia', hoje), hoje);
+  s().responderAtendimento('terapia', 'fui', ontem);
+  assert.equal(lib.diaParaAnotar(estado(), 'terapia', hoje), ontem, 'sugere a última sessão feita');
+  const antes = xp(s), ciclo = plain(s().habits);
+  assert.throws(() => s().anotarParaLevar('terapia', '  '), /Escreva/);
+  s().anotarParaLevar('terapia', ' o sonho de terça ');
+  s().anotarParaLevar('terapia', 'a conversa com o chefe');
+  s().anotarParaLevar('outra', 'não é da terapia');
+  const [sonho] = lib.paraLevar(s().saudeRegistros, 'terapia').falta;
+  assert.equal(sonho.texto, 'o sonho de terça');
+  s().marcarLevado('terapia', sonho.id, true);
+  assert.deepEqual([lib.paraLevar(s().saudeRegistros, 'terapia').falta.length, lib.paraLevar(s().saudeRegistros, 'terapia').levado[0].levadoEm], [1, hoje]);
+  s().marcarLevado('terapia', sonho.id, false);
+  assert.equal(lib.paraLevar(s().saudeRegistros, 'terapia').falta.length, 2, 'desmarcar devolve à lista');
+
+  assert.throws(() => s().guardarSessao('terapia', { dia: ontem, ficou: ' ' }), /Escreva/);
+  assert.throws(() => s().guardarSessao('terapia', { dia: lib.somarDias(hoje, 1), ficou: 'x' }), /já chegou/);
+  assert.throws(() => s().guardarSessao('sumiu', { dia: ontem, ficou: 'x' }), /não existe mais/);
+  s().guardarSessao('terapia', { dia: ontem, ficou: 'pausar antes de responder', combinado: 'escrever três noites' });
+  s().guardarSessao('terapia', { dia: ontem, ficou: 'pausar antes de responder', combinado: 'escrever três noites', combinadoFeito: true });
+  assert.equal(lib.notasDasSessoes(s().saudeRegistros, 'terapia').length, 1, 'uma por dia');
+  assert.equal(lib.combinadoAtual(s().saudeRegistros, 'terapia').combinadoFeito, true);
+  s().guardarSessao('terapia', { dia: hoje, ficou: 'sem combinado desta vez' });
+  assert.equal(lib.combinadoAtual(s().saudeRegistros, 'terapia'), undefined, 'o combinado vale até a próxima sessão');
+  assert.deepEqual(lib.diasDeSessao(estado(), 'terapia').map(d => [d.dia, d.foi, Boolean(d.nota)]), [[hoje, false, true], [ontem, true, true]]);
+  assert.deepEqual([xp(s), plain(s().habits), s().tasks.length], [antes, ciclo, 0], 'anotar não paga nem conclui o dia');
+
+  const texto = lib.resumoParaMedico(estado(), hoje, { meses: 12, corpo: true });
+  assert.doesNotMatch(texto, /pausar|noites|sonho|chefe/, 'o caderno não vai no resumo');
+  assert.equal(lib.notasDe(s().saudeRegistros).length, 0);
+  assert.ok(lib.linhaDoTempo(estado(), 'ansiedade').every(p => p.tipo !== 'nota'));
+
+  s().apagarProblemaDaEnfermaria('ansiedade', false);
+  assert.equal(lib.notasDasSessoes(s().saudeRegistros, 'terapia').length, 2, 'o problema sai e o caderno fica com o atendimento');
+  s().guardarItemDaEnfermaria(problema('ansiedade', { parte: 'mente' }));
+  s().guardarAtendimento({ ...s().saudeRegistros.find(r => r.id === 'terapia'), problemas: ['ansiedade'] });
+  s().apagarProblemaDaEnfermaria('ansiedade', true);
+  assert.deepEqual(s().saudeRegistros.map(r => r.levarPara ?? r.id), ['outra', 'outra'], 'levou o atendimento e só o caderno dele');
+  s().apagarAtendimentoDaEnfermaria('outra');
+  assert.equal(s().saudeRegistros.length, 0);
+  assert.equal(xp(s), antes, 'os pontos da ida ficam');
 });
 
 let db;
@@ -503,6 +555,8 @@ test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e volt
   celular.s().guardarAtendimento(atendimento('fisio', { tipo: 'sessao', dia: hoje, repete: true, problemas: ['hernia'] }), { type: 'WEEKLY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } });
   celular.s().responderAtendimento('fisio', 'cancelado', hoje);
   celular.s().guardarNotaDaEnfermaria({ id: 'n', kind: 'nota', problemaId: 'hernia', dia: hoje, texto: 'melhorou' });
+  celular.s().guardarSessao('fisio', { dia: hoje, ficou: 'menos rígido', combinado: 'alongar' });
+  celular.s().anotarParaLevar('fisio', 'dói ao subir escada');
   celular.s().guardarReceita({ id: 'r', kind: 'receita', dia: hoje, problemas: ['hernia'], itensDaBotica: ['b1'], arquivos: ['arquivo:u/1.pdf'] });
   celular.s().guardarParteDoCorpo({ parte: 'joelho', lado: 'esquerdo' }, { ausente: 'protese', desde: '2019' });
   await celular.sync(); await note.sync();
@@ -513,7 +567,7 @@ test('dois aparelhos: problemas, atendimentos, dias do ciclo e notas vão e volt
   const itens = (await db.query('select kind from progress_sync.health_items where user_id = $1 order by kind', [userId])).rows.map(r => r.kind);
   assert.deepEqual(itens, ['parte', 'problema', 'profissional']);
   const linhas = (await db.query('select kind from progress_sync.health_records where user_id = $1 order by kind', [userId])).rows.map(r => r.kind);
-  assert.deepEqual(linhas, ['atendimento', 'atendimento', 'nota', 'receita']);
+  assert.deepEqual(linhas, ['atendimento', 'atendimento', 'nota', 'nota', 'nota', 'receita']);
   assert.deepEqual(note.s().apagarTudoDaEnfermaria(), ['arquivo:u/1.pdf'], 'apagar tudo devolve os arquivos para sair do servidor');
   await note.sync(); await celular.sync();
   assert.deepEqual([celular.s().saudeItens.length, celular.s().saudeRegistros.length], [0, 0]);

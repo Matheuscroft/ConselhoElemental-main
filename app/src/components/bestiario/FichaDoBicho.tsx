@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Archive, BookOpen, Check, Images, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, BookOpen, Check, ClipboardList, Images, Pencil, Plus, Trash2 } from 'lucide-react';
 import { dataCurta } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { rotinaAberta } from '@/lib/bestiario/rotina';
 import { consultasDe, pesoFalado, pesosDe, relogioDoCuidado, vacinasAbertas, vacinasDe } from '@/lib/bestiario/saude';
 import { arquivosDosBichos, fotosDoBicho, retratoDoBicho } from '@/lib/bestiario/memoria';
 import { cuidadosDoBicho, type Bicho, type Consulta, type CuidadoDoBicho, type FotoGuardada, type ItemDaRotina, type Vacina } from '@/lib/bestiario/tipos';
+import { VACINAS } from '@/lib/bestiario/vacinas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diaEMes } from '@/lib/lacos/datas';
 import { useAppStore } from '@/stores/appStore';
@@ -15,7 +16,9 @@ import { FolhaDaRotina, nomeDosDias } from './FolhaDaRotina';
 import { FolhaDaSaude, type PedidoDeSaude } from './FolhaDaSaude';
 import { FolhaDoBicho } from './FolhaDoBicho';
 import { FolhaDoCuidadoDoBicho } from './FolhaDoCuidadoDoBicho';
+import { FolhaDasVacinas, FolhaDoResumo } from './FolhasDaConsulta';
 import { Album, RetratoDoBicho } from './Fotos';
+import { GraficoDoPeso } from './GraficoDoPeso';
 import { fazer } from './Hoje';
 import { LinhaDoTempo } from './LinhaDoTempo';
 import { useDescartarFotosDosBichos } from './useDescartarFotos';
@@ -26,7 +29,7 @@ const POUCOS = 5;
 /** A página de um bicho: rotina, cuidados, vacinas, consultas e peso. Guardado, só mostra a história. */
 export function FichaDoBicho({ bicho, aoSair }: { bicho: Bicho; aoSair: () => void }) {
   const itens = useAppStore(state => state.bestiarioItens), registros = useAppStore(state => state.bestiarioRegistros), habits = useAppStore(state => state.habits), [pedir, confirmacao] = useConfirmar(), hoje = dailyDateKey(new Date());
-  const [editando, setEditando] = useState(false), [daRotina, setDaRotina] = useState<ItemDaRotina | 'novo' | null>(null), [cuidado, setCuidado] = useState<CuidadoDoBicho | 'novo' | null>(null), [saude, setSaude] = useState<PedidoDeSaude | null>(null), [todos, setTodos] = useState(false), [album, setAlbum] = useState<FotoGuardada['de'] | null>(null), descartar = useDescartarFotosDosBichos();
+  const [editando, setEditando] = useState(false), [daRotina, setDaRotina] = useState<ItemDaRotina | 'novo' | null>(null), [cuidado, setCuidado] = useState<CuidadoDoBicho | 'novo' | null>(null), [saude, setSaude] = useState<PedidoDeSaude | null>(null), [todos, setTodos] = useState(false), [album, setAlbum] = useState<FotoGuardada['de'] | null>(null), [papel, setPapel] = useState<'resumo' | 'vacinas' | null>(null), descartar = useDescartarFotosDosBichos();
   const { ficha, guardado, apelido } = bicho, rotina = rotinaAberta(itens, bicho.id), cuidados = cuidadosDoBicho(itens, bicho.id), vacinas = vacinasDe(registros, bicho.id), abertas = new Set(vacinasAbertas(registros, bicho.id).map(vacina => vacina.id)), consultas = consultasDe(registros, bicho.id), pesos = pesosDe(registros, bicho.id), nFotos = fotosDoBicho(registros, bicho.id, 'bicho').length, nPaginas = fotosDoBicho(registros, bicho.id, 'carteirinha').length;
   const cortar = <T,>(lista: T[]) => todos ? lista : lista.slice(0, POUCOS), temMais = [vacinas, consultas, pesos].some(lista => lista.length > POUCOS);
   const fatos = [ficha?.sexo && (ficha.sexo === 'femea' ? 'Fêmea' : 'Macho'), ficha?.castrado === true && (ficha.sexo === 'macho' ? 'castrado' : ficha.sexo === 'femea' ? 'castrada' : 'com castração'), bicho.nascimento && `nasceu em ${diaEMes(bicho.nascimento)}`, bicho.chegada && `chegou em ${diaEMes(bicho.chegada)}`, ficha?.ondeFica, ficha?.veterinario && `veterinário: ${ficha.veterinario}`].filter(Boolean);
@@ -82,6 +85,7 @@ export function FichaDoBicho({ bicho, aoSair }: { bicho: Bicho; aoSair: () => vo
         {!guardado && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setSaude({ tipo: 'vacina', item: null })}><Plus size={16} aria-hidden="true" />Vacina</button>}
         <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setAlbum('carteirinha')}><BookOpen size={16} aria-hidden="true" />{nPaginas ? `Carteirinha (${nPaginas})` : 'Foto da carteirinha'}</button>
       </div>
+      {!guardado && ficha?.especie && VACINAS[ficha.especie] && <div className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => setPapel('vacinas')}>Quais vacinas existem?</button></div>}
     </section>}
 
     {(!guardado || consultas.length > 0) && <section className="ds-moldura" aria-labelledby="bicho-consultas">
@@ -90,11 +94,15 @@ export function FichaDoBicho({ bicho, aoSair }: { bicho: Bicho; aoSair: () => vo
         <div><strong>{item.motivo}</strong><small>{[item.situacao === 'marcada' ? `Marcada para ${dataCurta(item.dia)}` : dataCurta(item.dia), item.valor && reais(item.valor), item.nota].filter(Boolean).join(' · ')}</small>{lancar(item, item.motivo)}</div>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar a consulta ${item.motivo}`} onClick={() => setSaude({ tipo: 'consulta', item })}><Pencil size={16} aria-hidden="true" /></button>
       </li>)}</ul>}
-      {novo('Consulta', () => setSaude({ tipo: 'consulta', item: null }))}
+      {!guardado && <div className="liceu-acoes">
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setSaude({ tipo: 'consulta', item: null })}><Plus size={16} aria-hidden="true" />Consulta</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setPapel('resumo')}><ClipboardList size={16} aria-hidden="true" />Resumo para levar</button>
+      </div>}
     </section>}
 
     {(!guardado || pesos.length > 0) && <section className="ds-moldura" aria-labelledby="bicho-peso">
       <h2 id="bicho-peso" className="ds-titulo-ornado">Peso</h2>
+      <GraficoDoPeso pesos={pesos} />
       {pesos.length > 0 && <ul className="liceu-lista liceu-fios">{cortar(pesos).map(item => <li key={item.id} className="bestiario-linha">
         <div><strong>{pesoFalado(item.gramas)}</strong><small>{dataCurta(item.dia)}</small></div>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar o peso de ${dataCurta(item.dia)}`} onClick={() => setSaude({ tipo: 'peso', item })}><Pencil size={16} aria-hidden="true" /></button>
@@ -118,6 +126,8 @@ export function FichaDoBicho({ bicho, aoSair }: { bicho: Bicho; aoSair: () => vo
     {daRotina && <FolhaDaRotina bicho={bicho} item={daRotina === 'novo' ? null : daRotina} aoFechar={() => setDaRotina(null)} />}
     {cuidado && <FolhaDoCuidadoDoBicho bicho={bicho} cuidado={cuidado === 'novo' ? null : cuidado} aoFechar={() => setCuidado(null)} />}
     {saude && <FolhaDaSaude bicho={bicho} pedido={saude} aoFechar={() => setSaude(null)} />}
+    {papel === 'resumo' && <FolhaDoResumo bicho={bicho} hoje={hoje} aoFechar={() => setPapel(null)} />}
+    {papel === 'vacinas' && <FolhaDasVacinas bicho={bicho} aoFechar={() => setPapel(null)} />}
     {album && <Album bicho={bicho} de={album} aoFechar={() => setAlbum(null)} />}
     {confirmacao}
   </>;

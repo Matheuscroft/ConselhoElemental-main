@@ -1,4 +1,5 @@
 import { AchievementCompletion } from '@/components/quests/AchievementCompletion';
+import { AjustarObra } from '@/components/quests/AjustarObra';
 import { ProjectChapters } from '@/components/quests/ProjectChapters';
 import { QuestComposer } from '@/components/quests/QuestComposer';
 import { QuestRune } from '@/components/quests/QuestRune';
@@ -216,9 +217,12 @@ export const GrandesObras: React.FC = () => {
                   )}
 
                   <AchievementCompletion kind="project" id={selectedProject.id} />
+                  {selectedTrail && <AjustarObra key={selectedProject.id} obra={selectedProject} trilha={selectedTrail} aoApagar={() => setShowDetail(false)} />}
                 </div>
               </>
             )}
+            {/* Apagada, a janela ainda leva um instante para sair: sem isto ficaria sem nome. */}
+            {!selectedProject && <DialogTitle id="project-detail-title" className="sr-only">Grande Obra apagada</DialogTitle>}
           </DialogContent>
         </Dialog>
 

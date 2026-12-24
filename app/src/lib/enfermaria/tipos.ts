@@ -247,6 +247,35 @@ export interface Nota {
 }
 
 /**
+ * O caderno das sessões de um atendimento que se repete. São `nota` para caber na tabela de hoje, sem `problemaId`.
+ * Uma anotação por dia, com id `sessao:<atendimento>:<dia>`, igual em todos os aparelhos.
+ */
+export interface NotaDaSessao {
+  id: string;
+  kind: 'nota';
+  sessaoDe: string;
+  /** AAAA-MM-DD */
+  dia: string;
+  /** O que ficou da sessão. */
+  ficou?: string;
+  /** O combinado até a próxima. */
+  combinado?: string;
+  /** A pessoa marcou que fez. Não paga. */
+  combinadoFeito?: true;
+}
+/** Uma coisa para levar à próxima sessão. Um registro por linha, para dois aparelhos não se atropelarem. */
+export interface ParaLevar {
+  id: string;
+  kind: 'nota';
+  levarPara: string;
+  texto: string;
+  /** Instante em que foi escrita, para manter a ordem. */
+  criadoEm: string;
+  /** AAAA-MM-DD, o dia em que a pessoa marcou que levou. */
+  levadoEm?: string;
+}
+
+/**
  * Receita (fase 2). O app não lê a receita nem preenche dose: guarda o dia, quem receitou, para quê, a validade, a foto
  * ou o PDF e os itens da Botica que nasceram dela. Apagar a receita não apaga o item, e apagar o item não apaga a receita.
  */
@@ -267,7 +296,20 @@ export interface Receita {
   arquivos?: string[];
 }
 
-export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | Receita;
+/** Uma dose tomada (24/12/2026). O app não tem calendário de vacinação: a próxima dose é a que a pessoa anotar. */
+export interface Vacina {
+  id: string;
+  kind: 'nota';
+  vacina: string;
+  /** "2ª dose", "reforço". */
+  dose?: string;
+  /** AAAA-MM-DD */
+  dia: string;
+  proxima?: string;
+  onde?: string;
+  lote?: string;
+}
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
@@ -280,7 +322,11 @@ export const ehDiaDoCiclo = (registro: RegistroDaEnfermaria): registro is DiaDoC
 export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
 export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
-export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota');
+export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota' && 'problemaId' in item);
+export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro);
+export const ehVacina = (registro: RegistroDaEnfermaria): registro is Vacina => registro.kind === 'nota' && 'vacina' in registro;
+/** De qual atendimento é a anotação do caderno. */
+export const donoDoCaderno = (registro: NotaDaSessao | ParaLevar) => 'sessaoDe' in registro ? registro.sessaoDe : registro.levarPara;
 export const receitasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Receita => item.kind === 'receita');
 
 export const idDoDiaDoCiclo = (atendimentoId: string, dia: string) => `${atendimentoId}:${dia}`;

@@ -7,6 +7,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { CATEGORIAS_DE_PECA, OCASIOES, SAIDAS, diarioDe, diasSemUsar, idDoUso, nomeNaLista, pecasParadas, ultimoUsoPorPeca } from '@/lib/espelho/guarda-roupa';
 import { arrumarNoVarao, corDaRoupa, diasComPecas, roupaDaPeca, seteDiasDoDiario } from '@/lib/espelho/roupas';
 import type { Desejo, Look, Peca, Uso } from '@/lib/espelho/tipos';
+import { aindaParaDoar, idDaDoacaoDe } from '@/lib/listas/doacoes';
 import { TIPOS_DE_MOMENTO } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { FichaDaPeca, FichaDoDesejo, FichaDoLook, FolhaDaSaida, FolhaDoCuidado } from './FichaDaPeca';
@@ -26,24 +27,33 @@ const loja = () => useAppStore.getState();
 
 /** A aba Roupas: o armário vivo, os looks montados, o diário do que vesti e os desejos. Só registra; nada paga. */
 export function GuardaRoupa() {
-  const itens = useAppStore(state => state.espelhoItens), tarefas = useAppStore(state => state.tasks), momentos = useAppStore(state => state.lacosMomentos), hoje = dailyDateKey(new Date());
+  const itens = useAppStore(state => state.espelhoItens), tarefas = useAppStore(state => state.tasks), momentos = useAppStore(state => state.lacosMomentos), listas = useAppStore(state => state.listasItens), hoje = dailyDateKey(new Date());
+  const separadas = useMemo(() => new Set(aindaParaDoar(listas, { espelhoItens: itens }).flatMap(item => item.doar?.modulo === 'espelho' ? [item.doar.id] : [])), [listas, itens]);
   const { pecas, saidas, looks, desejos, diario, ultimos, paradas, deHoje } = useMemo(() => {
     const todas = arrumarNoVarao(itens.filter((item): item is Peca => item.kind === 'peca'));
     return {
       pecas: todas.filter(peca => !peca.saida), saidas: todas.filter(peca => peca.saida), looks: itens.filter((item): item is Look => item.kind === 'look'), desejos: itens.filter((item): item is Desejo => item.kind === 'desejo'),
-      diario: diarioDe(itens), ultimos: ultimoUsoPorPeca(itens), paradas: pecasParadas(itens, hoje), deHoje: itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje))?.pecaIds ?? [],
+      diario: diarioDe(itens), ultimos: ultimoUsoPorPeca(itens), paradas: pecasParadas(itens, hoje).filter(({ peca }) => !separadas.has(peca.id)), deHoje: itens.find((item): item is Uso => item.kind === 'uso' && item.id === idDoUso(hoje))?.pecaIds ?? [],
     };
-  }, [itens, hoje]);
+  }, [itens, hoje, separadas]);
   const [modo, setModo] = useState<'pecas' | 'looks'>('pecas'), [naFrente, setNaFrente] = useState(() => diario.flatMap(uso => uso.pecaIds).find(id => pecas.some(peca => peca.id === id)) ?? ''), [lookNaFrente, setLookNaFrente] = useState('');
   const [pilha, setPilha] = useState<Aberta[]>([]), [rajadas, setRajadas] = useState(0), [filtro, setFiltro] = useState(''), [verSaidas, setVerSaidas] = useState(false), [quantos, setQuantos] = useState(0);
   const janela = pilha.at(-1), abrir = (nova: Aberta) => setPilha(antes => [...antes, nova]), voltar = () => setPilha(antes => antes.slice(0, -1)), fechar = () => setPilha([]);
 
   const encargoDe = (peca: Peca) => tarefas.find(tarefa => tarefa.id === peca.encargoId && !tarefa.isCompleted), achar = (id: string) => pecas.find(peca => peca.id === id) ?? saidas.find(peca => peca.id === id), asPecas = (ids: readonly string[]) => arrumarNoVarao(ids.map(achar).filter((peca): peca is Peca => !!peca));
   const haQuanto = (dia: string) => { const dias = diasSemUsar(dia, hoje); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias <= 60 ? `há ${dias} dias` : `em ${dataCurta(dia)}`; };
+  const separada = (peca: Peca) => separadas.has(peca.id);
+  const separar = (peca: Peca) => {
+    const origem = { modulo: 'espelho', id: peca.id } as const, estava = separada(peca), por = () => loja().separarParaDoar(peca.nome, origem), tirar = () => loja().tirarDaDoacao(idDaDoacaoDe(origem));
+    if (estava) tirar(); else por();
+    fechar();
+    toast(estava ? `${peca.nome} saiu de “Para doar”` : `${peca.nome} está em “Para doar”, nas Listas`, { action: { label: 'Desfazer', onClick: estava ? por : tirar } });
+  };
   /** Como uma peça está, em poucas palavras. */
   const comoEsta = (peca: Peca): { texto: string; atencao: boolean } => {
     const encargo = encargoDe(peca), parada = paradas.find(item => item.peca.id === peca.id), ultimo = ultimos.get(peca.id);
     if (peca.saida) return { texto: SAIU[peca.saida], atencao: false };
+    if (separada(peca)) return { texto: 'Separada para doar', atencao: false };
     if (encargo) return { texto: `${encargo.title.split(' · ')[0]}${encargo.dueDate ? ` até ${dataCurta(String(encargo.dueDate).slice(0, 10))}` : ''}`, atencao: false };
     if (parada) return { texto: `Sem uso há ${parada.dias} dias`, atencao: true };
     return { texto: ultimo ? `Usada ${haQuanto(ultimo)}` : 'Ainda sem uso anotado', atencao: false };
@@ -156,7 +166,7 @@ export function GuardaRoupa() {
       aoUsar={() => { fechar(); setModo('pecas'); setNaFrente(daJanela.id); vestir([daJanela.id], daJanela.nome); }} aoCuidar={() => abrir({ tipo: 'cuidar', id: daJanela.id })} aoSair={() => abrir({ tipo: 'saida', id: daJanela.id })} aoAjustar={() => abrir({ tipo: 'ajustar', id: daJanela.id })} />}
     {daJanela && janela?.tipo === 'ajustar' && <FormularioDaPeca peca={daJanela} aoFechar={voltar} aoSalvar={voltar} aoTirar={fechar} />}
     {daJanela && janela?.tipo === 'cuidar' && <FolhaDoCuidado peca={daJanela} aoFechar={voltar} aoCriar={() => { fechar(); toast(`Encargo criado para ${daJanela.nome}`); }} />}
-    {daJanela && janela?.tipo === 'saida' && <FolhaDaSaida peca={daJanela} parada={paradas.find(item => item.peca.id === daJanela.id)?.dias} cuidando={!!encargoDe(daJanela)} aoFechar={voltar} aoCuidar={() => abrir({ tipo: 'cuidar', id: daJanela.id })} aoUsar={() => { fechar(); setModo('pecas'); setNaFrente(daJanela.id); vestir([daJanela.id], daJanela.nome); }}
+    {daJanela && janela?.tipo === 'saida' && <FolhaDaSaida peca={daJanela} parada={paradas.find(item => item.peca.id === daJanela.id)?.dias} cuidando={!!encargoDe(daJanela)} separada={separada(daJanela)} aoSeparar={() => separar(daJanela)} aoFechar={voltar} aoCuidar={() => abrir({ tipo: 'cuidar', id: daJanela.id })} aoUsar={() => { fechar(); setModo('pecas'); setNaFrente(daJanela.id); vestir([daJanela.id], daJanela.nome); }}
       aoSair={saida => { const { id, nome } = daJanela; fechar(); loja().darSaidaNaPeca(id, saida); toast(`${nome}: ${nomeNaLista(SAIDAS, saida)?.toLowerCase()}`, { action: { label: 'Desfazer', onClick: () => loja().darSaidaNaPeca(id, null) } }); }} />}
     {janela?.tipo === 'novo-look' && <FormularioDoLook look={null} aoFechar={voltar} aoSalvar={id => { fechar(); setModo('looks'); setLookNaFrente(id ?? ''); setRajadas(vez => vez + 1); }} />}
     {lookDaJanela && janela?.tipo === 'look' && <FichaDoLook look={lookDaJanela} pecas={asPecas(lookDaJanela.pecaIds)} usadoHoje={lookDaJanela.pecaIds.every(id => deHoje.includes(id))} aoFechar={voltar} aoUsar={() => { fechar(); vestir(lookDaJanela.pecaIds, lookDaJanela.nome); }} aoAjustar={() => abrir({ tipo: 'ajustar-look', id: lookDaJanela.id })} aoAbrirPeca={id => abrir({ tipo: 'ficha', id })} />}

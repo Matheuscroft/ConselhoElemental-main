@@ -109,9 +109,9 @@ const POR_PERFIL: Readonly<Record<string, string>> = {
   anti_rotation: 'rotacao-tronco', carry: 'carregada', shrug: 'carregada', isometric_hold: 'prancha',
 };
 
-const LUTA_FORMA = /formas|kata|sequencia|kendo|esgrima|espada|wai kru|ram muay/;
+const LUTA_FORMA = /tai chi|baguazhang|xingyiquan|formas|kata|sequencia|kendo|esgrima|espada|wai kru|ram muay/;
 const LUTA_SOLO = /jiu|judo|luta olimpica|greco|luta livre|sambo|aikido|sumo|rolagem/;
-const LUTA_CHUTE = /chute|taekwondo|capoeira|savate/;
+const LUTA_CHUTE = /chute|shaolin|taekwondo|capoeira|savate/;
 
 /** Arte marcial pelo nome (que já traz a arte e o formato do treino). */
 function padraoDeLuta(nome: string, familia: string): string {
@@ -140,7 +140,7 @@ export function classificarMovimento(ex: ExercicioClassificavel): Classificacao 
     return { padrao: 'mobilidade', motivo: 'fallback' };
   }
   switch (categoria) {
-    case 'running': return { padrao: 'corrida', motivo: 'categoria' };
+    case 'running': return familia === 'caminhada' ? { padrao: 'caminhada', motivo: 'palavra' } : { padrao: 'corrida', motivo: 'categoria' };
     case 'cycling': return { padrao: 'pedalada', motivo: 'categoria' };
     case 'swimming': {
       const padrao = /peito/.test(nome) ? 'nado-peito' : /costas/.test(nome) ? 'nado-costas' : /borboleta/.test(nome) ? 'nado-borboleta' : 'nado-crawl';

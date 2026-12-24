@@ -9,6 +9,8 @@ import { ehDeComer } from '@/lib/alimentacao/em-casa';
 import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
+import { aindaParaDoar, idDaDoacao, idDaDoacaoDe, nomeDeOrigem, separadoPara } from '@/lib/listas/doacoes';
+import { conferirDocumento, type EntradaDeDocumentoPessoal } from '@/lib/listas/documentos';
 import { SENTIDOS } from '@/lib/listas/emprestados';
 import { idDoItemPronto, itensDoModelo, modelosDeMala } from '@/lib/listas/mala';
 import { formaDe } from '@/lib/botica/itens';
@@ -16,8 +18,8 @@ import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
-  AREA_DAS_COMPRAS, ID_DO_MERCADO, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
-  type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
+  AREA_DAS_COMPRAS, ID_DA_DOACAO, ID_DO_MERCADO, ID_DOS_DOCUMENTOS, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
+  type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDaDoacao, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
 import type { Task } from '@/types';
@@ -347,6 +349,58 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
     /** Voltou, ou ainda não. Fica no histórico. */
     marcarDevolvido: (id: string, devolvido: boolean) => { trocar(limpo<Emprestado>({ ...emprestado(id), devolvido: devolvido ? hoje() : undefined })); },
     removerEmprestado: (id: string) => { emprestado(id); tirar(outro => outro.id === id); },
+
+    // ── para doar: separar e entregar, só registro, nada paga ─────────────────────────────────────
+    /** A peça continua no armário, o bem na casa e o livro na estante até a entrega. */
+    separarParaDoar: (nome: string, doar?: OrigemDaDoacao): ItemDeLista => {
+      const fontes = get(), certo = doar ? nomeDeOrigem(doar, fontes) : texto(nome, LIMITES.nome);
+      if (!certo) throw new Error(doar ? 'Isto não está mais guardado.' : 'Diga o que é.');
+      const atual = doar ? separadoPara(fontes.listasItens, doar, fontes) : aindaParaDoar(fontes.listasItens, fontes).find(outro => !outro.doar && chaveDoNome(outro.nome) === chaveDoNome(certo));
+      if (atual) return atual;
+      const novo = limpo<ItemDeLista>({ id: doar ? idDaDoacaoDe(doar) : idDaDoacao(crypto.randomUUID()), kind: 'item', paiId: ID_DA_DOACAO, nome: certo.slice(0, LIMITES.nome), doar, cadastro: hoje() });
+      // Separar de novo o que já tinha ido e voltou começa outra vez, no mesmo registro.
+      tirar(outro => outro.id === novo.id);
+      guardar(novo);
+      return novo;
+    },
+    /** A entrega: a peça sai do armário como "doada" e o bem fica arquivado. O livro continua na estante, com o que foi lido. */
+    entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => {
+      if (!chaveValida(entrega.dia) || entrega.dia > hoje()) throw new Error('Escolha hoje ou um dia que já passou.');
+      const itens = aindaParaDoar(get().listasItens, get()).filter(outro => ids.includes(outro.id));
+      if (!itens.length) throw new Error('Marque o que você entregou.');
+      const entregue = limpo({ dia: entrega.dia, para: texto(entrega.para, LIMITES.nome) });
+      for (const outro of itens) {
+        const nome = (outro.doar && nomeDeOrigem(outro.doar, get())) || outro.nome;
+        trocar({ ...outro, nome: nome.slice(0, LIMITES.nome), entregue });
+        if (outro.doar && nomeDeOrigem(outro.doar, get())) {
+          if (outro.doar.modulo === 'espelho') get().darSaidaNaPeca(outro.doar.id, 'doada');
+          if (outro.doar.modulo === 'morada') get().arquivarBem(outro.doar.id, true);
+        }
+      }
+    },
+    /** Desfaz a entrega: volta para a lista, e a peça e o bem voltam a valer. */
+    voltarDoacao: (ids: readonly string[]) => {
+      for (const id of ids) {
+        const atual = get().listasItens.find((outro): outro is ItemDeLista => outro.id === id && outro.kind === 'item' && outro.paiId === ID_DA_DOACAO);
+        if (!atual?.entregue) continue;
+        trocar(limpo<ItemDeLista>({ ...atual, entregue: undefined }));
+        if (!atual.doar || !nomeDeOrigem(atual.doar, get())) continue;
+        if (atual.doar.modulo === 'espelho') get().darSaidaNaPeca(atual.doar.id, null);
+        if (atual.doar.modulo === 'morada') get().arquivarBem(atual.doar.id, false);
+      }
+    },
+    /** "Não vou mais doar", ou apagar do histórico. A peça, o bem e o livro ficam como estão. */
+    tirarDaDoacao: (id: string) => tirar(outro => outro.id === id && outro.kind === 'item' && outro.paiId === ID_DA_DOACAO),
+
+    // ── documentos pessoais: o nome e a validade, sem número. Nada paga ─────────────────────────────
+    guardarDocumentoPessoal: (entrada: EntradaDeDocumentoPessoal, id?: string): ItemDeLista => {
+      const antes = id ? get().listasItens.find((outro): outro is ItemDeLista => outro.id === id && outro.kind === 'item' && !!outro.documento) : undefined;
+      if (id && !antes) throw new Error('Este documento não está mais aqui.');
+      const novo: ItemDeLista = { id: id ?? crypto.randomUUID(), kind: 'item', paiId: ID_DOS_DOCUMENTOS, ...conferirDocumento(entrada), cadastro: antes?.cadastro ?? hoje() };
+      if (antes) trocar(novo); else guardar(novo);
+      return novo;
+    },
+    removerDocumentoPessoal: (id: string) => tirar(outro => outro.id === id && outro.kind === 'item' && !!outro.documento),
 
     // ── o Cofre: o dinheiro mora lá, e nada disto paga ponto ──────────────────────────────────────
     /** "Juntar para isso": uma meta no Cofre com o nome e o preço, uma por desejo. Encerrar ou apagar o desejo não mexe nela. */

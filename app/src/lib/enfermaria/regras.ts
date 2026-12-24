@@ -9,7 +9,7 @@ import { dailyDateKey } from '../cycles/daily-tracking';
 import { recurrenceMatchesDate, type RecurrenceSchedule } from '../temporal/recurrence';
 import { especialidade, mesmoLocal, type Local } from './corpo';
 import {
-  TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, diasDoCicloDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
+  TIPOS_DE_ATENDIMENTO, TIPOS_QUE_PAGAM, atendimentosDe, diasDoCicloDe, donoDoCaderno, ehDiaDoCiclo, ehDoCaderno, ehVacina, idDoDiaDoCiclo, problemasDe,
   receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Problema, type Receita, type RegistroDaEnfermaria,
   type SituacaoDoAtendimento, type SituacaoDoProblema,
 } from './tipos';
@@ -261,11 +261,12 @@ interface Conteudo { itens: ItemDaEnfermaria[]; registros: RegistroDaEnfermaria[
 
 /**
  * Apagar um problema leva as notas dele. Os atendimentos e as receitas ligados só a ele vão junto quando a pessoa escolhe;
- * senão, ficam sem a ligação. Os ligados também a outro problema sempre ficam. `arquivos` são as fotos e PDF que saíram.
+ * senão, ficam sem a ligação. O caderno das sessões vai com o atendimento dele. Os ligados também a outro problema sempre ficam. `arquivos` são as fotos e PDF que saíram.
  */
 export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: boolean): Conteudo & { removidos: Atendimento[]; arquivos: string[] } {
   const removidos: Atendimento[] = [], arquivos: string[] = [];
   const registros = conteudo.registros.flatMap((registro): RegistroDaEnfermaria[] => {
+    if (ehDoCaderno(registro) || ehVacina(registro)) return [registro];
     if (registro.kind === 'nota') return registro.problemaId === id ? [] : [registro];
     if (ehDiaDoCiclo(registro) || !registro.problemas.includes(id)) return [registro];
     const resto = registro.problemas.filter(p => p !== id);
@@ -279,7 +280,7 @@ export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: b
   const idsRemovidos = new Set(removidos.map(r => r.id));
   return {
     itens: conteudo.itens.filter(item => item.id !== id),
-    registros: registros.filter(r => !ehDiaDoCiclo(r) || !idsRemovidos.has(r.de)),
+    registros: registros.filter(r => ehDoCaderno(r) ? !idsRemovidos.has(donoDoCaderno(r)) : !ehDiaDoCiclo(r) || !idsRemovidos.has(r.de)),
     removidos, arquivos,
   };
 }

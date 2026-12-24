@@ -11,7 +11,7 @@ const { classificarMovimento, padraoDeMovimento, PADROES_RESERVADOS } = loadComp
 const { PADROES, padraoExiste } = loadComponent('src/components/fitness-kit/figura-padroes.ts');
 
 /**
- * O catálogo de 373 exercícios só existe montado dentro da store; aqui ele é
+ * O catálogo de 391 exercícios só existe montado dentro da store; aqui ele é
  * remontado dos mesmos dados puros, com o mesmo mapeamento (id, nome, categoria
  * e família) que `buildLegacyCatalog` usa em src/stores/workoutStore.ts.
  */
@@ -22,8 +22,8 @@ const catalogo = [
   ...SPORT_ACTIVITIES,
 ];
 
-test('o catálogo remontado tem os 373 exercícios', () => {
-  assert.equal(catalogo.length, 373);
+test('o catálogo remontado tem os 391 exercícios', () => {
+  assert.equal(catalogo.length, 391);
 });
 
 test('todo exercício tem padrão de movimento', () => {
@@ -89,5 +89,5 @@ test('a tabela completa exercício -> padrão é gravada para revisão', () => {
   });
   mkdirSync('docs/generated', { recursive: true });
   writeFileSync('docs/generated/exercicio-para-padrao-completo.txt', `categoria | exercício | padrão | motivo\n${linhas.join('\n')}\n`);
-  assert.equal(linhas.length, 373);
+  assert.equal(linhas.length, 391);
 });
