@@ -354,6 +354,7 @@ export interface AppState {
   guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
   guardarSessao: (atendimentoId: string, nota: Pick<import('@/lib/enfermaria/tipos').NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => void;
   anotarParaLevar: (atendimentoId: string, texto: string) => void;
+  guardarVacina: (entrada: import('@/lib/enfermaria/vacinas').EntradaDeVacina, id?: string) => void;
   marcarLevado: (atendimentoId: string, id: string, levou: boolean) => void;
   apagarNotaDaEnfermaria: (id: string) => void;
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
@@ -664,6 +665,8 @@ export interface AppState {
   entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
   voltarDoacao: (ids: readonly string[]) => void;
   tirarDaDoacao: (id: string) => void;
+  guardarDocumentoPessoal: (entrada: import('@/lib/listas/documentos').EntradaDeDocumentoPessoal, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
+  removerDocumentoPessoal: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).
