@@ -70,6 +70,8 @@ A aura do Santuário continua como é: a cor do signo e o tamanho do nível. A m
 
 Falta também definir o que é "largar" em cada módulo e em quanto tempo.
 
+**O que as fontes dizem (pesquisa pedida por Matheus em 24/12/2026).** Em Leadbeater, a mancha vem de emoção e de hábito, não de tarefa largada: raiva em vermelho, ódio em nuvens pretas, depressão em cinza-chumbo. A emoção passa e a cor some, mas cada explosão deixa um pequeno acréscimo. À parte há a "aura da saúde", de linhas retas, que se embaralham ou caem com a doença e se alinham na recuperação; cansaço excessivo, ferimento, abatimento extremo e excessos a enfraquecem ([*Man Visible and Invisible*](https://www.anandgholap.net/Man_Visible_And_Invisible-CWL.htm)). São crenças da teosofia; testes controlados não comprovaram auras ([Aura](https://en.wikipedia.org/wiki/Aura_(paranormal))). Seguir a fonte ao pé da letra contraria a regra 3, que protege quem está triste ou doente. A regra continua até Matheus decidir.
+
 ## Onde fica
 
 Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está em `src/lib/corpos/corpos.ts`; os testes, em `tests/corpos/`.

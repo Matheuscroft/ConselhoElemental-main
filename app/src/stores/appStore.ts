@@ -43,7 +43,7 @@ import { createViagensSlice } from './app/viagens';
 import { createJardimSlice } from './app/jardim';
 import { createAltarSlice } from './app/altar';
 import { createBestiarioSlice } from './app/bestiario';
-import { createChakrasSlice } from './app/chakras';
+import { acertandoChakras, createChakrasSlice } from './app/chakras';
 import { createLacosSlice } from './app/lacos';
 import { createArcadiaSlice } from './app/arcadia';
 import { createEnfermariaSlice } from './app/enfermaria';
@@ -81,7 +81,7 @@ export const useAppStore = create<AppState>()(
       ...createTasksSlice(set, get),
       ...createTaskStepsSlice(set, get),
       ...createHabitsSlice(set, get),
-      ...createHabitChildrenSlice(set, get),
+      ...acertandoChakras(get, createHabitChildrenSlice(set, get)),
       ...createSequencesSlice(set, get),
       ...createGoalsSlice(set, get),
       ...createDraftsSlice(set, get),
