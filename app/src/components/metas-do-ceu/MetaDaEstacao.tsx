@@ -1,92 +1,76 @@
-import { useId, useMemo, useState, type CSSProperties } from 'react';
-import { GlifoCeu } from '@/components/elemental/GlifoCeu';
+import { memo, useId, useState, type CSSProperties } from 'react';
+import { Folha } from '@/components/ui/Folha';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { SIGNOS, elementoDoSigno } from '@/lib/astrologia/zodiaco';
-import { metaDe, paraFechar } from '@/lib/metas-do-ceu/metas';
+import { metaDe, paraFechar, type Fechamento } from '@/lib/metas-do-ceu/metas';
 import { chaveDoDia, diasEntre, nomeDaEstacao, periodoEm, signosDaEstacao } from '@/lib/metas-do-ceu/periodos';
-import { CONVITE_DA_ESTACAO, TEXTOS_DOS_SIGNOS, TEXTOS_EM_REVISAO, papelDoSigno } from '@/lib/metas-do-ceu/textos';
+import { CONVITE_DA_ESTACAO, TEXTOS_DOS_SIGNOS, papelDoSigno } from '@/lib/metas-do-ceu/textos';
 import { useAppStore } from '@/stores/appStore';
-import { Anteriores, MetaDoPeriodo, ParaFechar } from './Pecas';
-import { dia, nomeDaEstacaoDaMeta } from './formato';
+import { Andamento } from './Contar';
+import { Anteriores, Cita, MetaDoPeriodo, ParaFechar } from './Pecas';
+import { DiscoDoPeriodo, Selo } from './Selo';
+import { dia, nomeDaEstacaoDaMeta, tempoRestante } from './formato';
 import './metas-do-ceu.css';
 
-/** O arco da estação numa caixa de 300 por 96: sobe, atinge o alto no signo do meio e desce. */
-const ARCO = { x0: 8, y0: 80, xc: 150, yc: -20, x1: 292, y1: 80 };
-const ponto = (t: number) => {
-  const a = (1 - t) ** 2, b = 2 * (1 - t) * t, c = t ** 2;
-  return { x: a * ARCO.x0 + b * ARCO.xc + c * ARCO.x1, y: a * ARCO.y0 + b * ARCO.yc + c * ARCO.y1 };
-};
-const noLugar = (t: number): CSSProperties => { const { x, y } = ponto(t); return { left: `${(x / 300) * 100}%`, top: `${(y / 96) * 100}%` }; };
+const COMO_FICOU: Record<Fechamento, string> = { cumpri: 'Você cumpriu', adiante: 'Você levou adiante', soltei: 'Você soltou' };
 
 /**
- * A meta da estação e as três etapas (ADR-015). O arco é o tempo de verdade: cada signo fica no meio do seu trecho
- * e o losango anda com os dias. Usa o hemisfério salvo, não o da visualização da página. Não pontua.
+ * A meta da estação e as três etapas dela (ADR-015), numa moldura só: a frase da meta, os três signos num fio que é o tempo de verdade (o losango
+ * anda com os dias) e o convite do signo escolhido. Escrever acontece numa folha. Usa o hemisfério salvo, não o da visualização da página. Não pontua.
  */
-export function MetaDaEstacao({ now }: { readonly now: Date }) {
-  const titulo = useId();
-  const hoje = chaveDoDia(now);
-  const metas = useAppStore(state => state.metasDoCeu);
-  const estacao = useMemo(() => periodoEm('season', hoje), [hoje]);
-  const signos = useMemo(() => signosDaEstacao(estacao), [estacao]);
-  const atual = Math.max(0, signos.findIndex(signo => signo.inicio <= hoje && hoje <= signo.fim));
-  const [escolhido, setEscolhido] = useState<string | null>(null);
-  const indice = Math.max(0, signos.findIndex(signo => signo.id === (escolhido ?? signos[atual].id)));
+export const MetaDaEstacao = memo(function MetaDaEstacao({ now }: { readonly now: Date }) {
+  const titulo = useId(), hoje = chaveDoDia(now), metas = useAppStore(state => state.metasDoCeu);
+  const estacao = periodoEm('season', hoje), signos = signosDaEstacao(estacao);
+  const atual = Math.max(0, signos.findIndex(item => item.inicio <= hoje && hoje <= item.fim)), [escolhido, setEscolhido] = useState<string | null>(null), [folha, setFolha] = useState<'meta' | 'etapa' | null>(null);
+  const indice = Math.max(0, signos.findIndex(item => item.id === (escolhido ?? signos[atual].id)));
 
-  const metaDaEstacao = metaDe(metas, estacao);
-  const hemisferio = metaDaEstacao?.hemisferio ?? savedHemisphere();
-  const nome = nomeDaEstacao(estacao.inicio, hemisferio);
-  const total = diasEntre(estacao.inicio, estacao.fim) + 1;
-  const andado = (diasEntre(estacao.inicio, hoje) + .5) / total;
-  const trechos = signos.map(signo => (diasEntre(estacao.inicio, signo.inicio) + (diasEntre(signo.inicio, signo.fim) + 1) / 2) / total);
-
-  const signo = signos[indice], numero = signo.signo ?? 0, textos = TEXTOS_DOS_SIGNOS[numero], etapa = metaDe(metas, signo);
-  const terminaram = paraFechar(metas, hoje).filter(meta => meta.tipo === 'sign' || meta.tipo === 'season');
+  const meta = metaDe(metas, estacao), hemisferio = meta?.hemisferio ?? savedHemisphere(), nome = nomeDaEstacao(estacao.inicio, hemisferio), daEstacao = nome === 'Primavera' ? 'da Primavera' : `do ${nome}`;
+  const andado = (diasEntre(estacao.inicio, hoje) + .5) / (diasEntre(estacao.inicio, estacao.fim) + 1);
+  const signo = signos[indice], numero = signo.signo ?? 0, textos = TEXTOS_DOS_SIGNOS[numero], etapa = metaDe(metas, signo), convite = CONVITE_DA_ESTACAO[nome] ?? CONVITE_DA_ESTACAO['Primavera'], fechar = () => setFolha(null);
+  const situacao = etapa?.fechamento ? COMO_FICOU[etapa.fechamento.como] : `A sua etapa, ${indice === atual ? tempoRestante(hoje, signo.fim) : indice > atual ? `a partir de ${dia(signo.inicio)}` : 'sem fechamento'}`;
 
   return (
-    <section className="mc ee-sec" aria-labelledby={titulo}>
-      <h3 id={titulo} className="ee-titulo">Meta da estação</h3>
-      <ParaFechar metas={terminaram} />
-      <div className="mc-carta ds-pane">
-        <div className="mc-estacao">
-          <p className="mc-rotulo">{nomeDaEstacaoDaMeta(estacao.inicio, metaDaEstacao?.hemisferio, savedHemisphere())}{metaDaEstacao && !metaDaEstacao.fechamento ? '' : `, até ${dia(estacao.fim)}`}</p>
-          <MetaDoPeriodo key={estacao.id} tipo="season" meta={metaDaEstacao} hoje={hoje} rotulo="a meta" hemisferio={hemisferio} guardar="Definir a meta" pergunta={CONVITE_DA_ESTACAO[nome] ?? CONVITE_DA_ESTACAO['Primavera']} />
-        </div>
+    <>
+      <section className="ds-moldura mc mc-sol" aria-labelledby={titulo}>
+        <h2 id={titulo} className="ds-titulo-ornado">Meta da estação</h2>
+        <ParaFechar metas={paraFechar(metas, hoje).filter(item => item.tipo === 'sign' || item.tipo === 'season')} />
+        {meta ? <Cita meta={meta} hoje={hoje} nome="Sua meta da estação" periodo={nomeDaEstacaoDaMeta(estacao.inicio, meta.hemisferio, savedHemisphere())} aoTocar={() => setFolha('meta')} />
+          : <><p className="mc-chama">{convite}</p><button type="button" className="ds-botao mc-escreve" data-tipo="primario" onClick={() => setFolha('meta')}>Escrever a meta</button></>}
+        {meta?.ligacao ? <Andamento meta={meta} /> : null}
 
-        <div className="mc-arco" role="group" aria-label="Etapas do signo">
-          <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true">
-            <path className="mc-arco-fio" pathLength={1} d={`M ${ARCO.x0} ${ARCO.y0} Q ${ARCO.xc} ${ARCO.yc} ${ARCO.x1} ${ARCO.y1}`} />
-          </svg>
-          <span className="mc-hoje" style={noLugar(andado)} aria-hidden="true" />
+        <h3 className="mc-sub">As etapas {daEstacao}, uma por signo</h3>
+        <div className="mc-signos" role="group" aria-label="Etapas do signo" style={{ '--mc-andado': andado } as CSSProperties}>
+          <span className="mc-hoje" aria-hidden="true" />
           {signos.map((item, i) => {
-            const n = item.signo ?? 0;
-            const guardada = metaDe(metas, item);
+            const n = item.signo ?? 0, guardada = metaDe(metas, item), papel = papelDoSigno(n);
             return (
-              <button key={item.id} type="button" className="mc-signo elemental-press" style={noLugar(trechos[i])} data-element={elementoDoSigno(n)}
-                data-atual={i === atual || undefined} data-guardada={!!guardada || undefined} aria-pressed={i === indice} onClick={() => setEscolhido(item.id)}
-                aria-label={`${SIGNOS[n]}, ${papelDoSigno(n).toLowerCase()}, de ${dia(item.inicio)} a ${dia(item.fim)}${i === atual ? ', signo de agora' : ''}${guardada ? ', com etapa' : ''}`}>
-                <GlifoCeu signo={SIGNOS[n]} size={24} />
+              <button key={item.id} type="button" className="mc-momento elemental-press" data-atual={i === atual || undefined} data-passou={item.fim < hoje || undefined} data-escrita={!!guardada || undefined}
+                aria-pressed={i === indice} onClick={() => setEscolhido(item.id)}
+                aria-label={`${SIGNOS[n]}, ${papel.toLowerCase()}, de ${dia(item.inicio)} a ${dia(item.fim)}${i === atual ? ', signo de agora' : ''}${guardada ? ', com etapa' : ''}`}>
+                <DiscoDoPeriodo tipo="sign" inicio={item.inicio} grande /><strong>{SIGNOS[n]}</strong><small>{i === atual ? 'agora' : papel}</small>
               </button>
             );
           })}
         </div>
-        <ol className="mc-papeis" aria-hidden="true">
-          {signos.map((item, i) => <li key={item.id} data-escolhido={i === indice || undefined}><strong>{SIGNOS[item.signo ?? 0]}</strong><span>{papelDoSigno(item.signo ?? 0)}</span></li>)}
-        </ol>
 
-        <div className="mc-etapa" data-element={elementoDoSigno(numero)} key={signo.id}>
+        <div className="mc-etapa" data-element={elementoDoSigno(numero)} key={signo.id} style={{ '--mc-onde': indice } as CSSProperties}>
           <h4>{textos.verbo}</h4>
           <p className="mc-convite">{textos.convite}</p>
-          {indice === atual ? (
-            <MetaDoPeriodo tipo="sign" meta={etapa} hoje={hoje} rotulo="a etapa" guardar="Definir a etapa" pergunta={textos.pergunta} exemplos={textos.exemplos} />
-          ) : etapa ? (
-            <div className="mc-meta" data-fechada={etapa.fechamento?.como}><p className="mc-texto" data-menor="">{etapa.texto}</p></div>
-          ) : (
-            <p className="mc-prazo">{indice > atual ? `A etapa de ${SIGNOS[numero]} abre em ${dia(signo.inicio)}.` : `${SIGNOS[numero]} terminou em ${dia(signo.fim)}, sem etapa.`}</p>
-          )}
+          {etapa ? <div className="mc-guardada"><p className="mc-resposta"><small>{situacao}</small>{etapa.texto}</p><Selo meta={etapa} /></div>
+            : indice === atual ? <p className="mc-prazo">{textos.pergunta}</p>
+              : <p className="mc-prazo">{indice > atual ? `Abre em ${dia(signo.inicio)}.` : `Terminou em ${dia(signo.fim)}, sem etapa.`}</p>}
+          {etapa?.ligacao ? <Andamento meta={etapa} /> : null}
         </div>
-        {TEXTOS_EM_REVISAO ? <p className="mc-prazo">Textos dos signos em revisão.</p> : null}
-      </div>
-      <Anteriores metas={metas} tipos={['sign', 'season', 'year']} hoje={hoje} titulo="Metas e etapas que passaram" />
-    </section>
+        {indice === atual ? <button type="button" className="ds-botao mc-escreve" data-tipo={etapa || !meta ? 'secundario' : 'primario'} onClick={() => setFolha('etapa')}>{!etapa ? 'Escrever a etapa' : etapa.fechamento ? 'Ver a etapa' : 'Mudar ou fechar'}</button> : null}
+        <Anteriores metas={metas} tipos={['sign', 'season', 'year']} hoje={hoje} titulo="Metas e etapas que passaram" />
+      </section>
+
+      {folha === 'meta' ? <Folha titulo={`Meta ${daEstacao}`} descricao={`De ${dia(estacao.inicio)} a ${dia(estacao.fim)}`} aoFechar={fechar} className="mc-folha">
+        <MetaDoPeriodo tipo="season" meta={meta} hoje={hoje} rotulo="a meta" hemisferio={hemisferio} guardar="Guardar a meta" pergunta={convite} aoTerminar={fechar} />
+      </Folha> : null}
+      {folha === 'etapa' ? <Folha titulo={textos.verbo} descricao={`${SIGNOS[numero]}, de ${dia(signo.inicio)} a ${dia(signo.fim)}`} aoFechar={fechar} className="mc-folha">
+        <MetaDoPeriodo tipo="sign" meta={etapa} hoje={hoje} rotulo="a etapa" guardar="Guardar a etapa" pergunta={textos.pergunta} exemplos={textos.exemplos} aoTerminar={fechar} />
+      </Folha> : null}
+    </>
   );
-}
+});

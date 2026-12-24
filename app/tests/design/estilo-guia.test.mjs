@@ -17,7 +17,6 @@ const ler = (nome) => readFileSync(resolve(pastaDasPaginas, nome), 'utf8');
 const FORA_DO_GUIA = new Set([
   'Chakras.tsx', 'Oraculo.tsx', // topo próprio, aprovado em 19/12/2026
   'temporal/TemporalLayout.tsx', 'fitness/FitnessRoot.tsx', // moldura de rotas, o conteúdo vem das páginas filhas
-  'Lua.tsx', // capa de aba; as molduras do guia vêm de LuaPalco (components/cycles/ceu)
   'YogaPoseDetail.tsx', 'CalisteniaExerciseDetail.tsx', 'fitness/WorkoutPreview.tsx', // só redirecionam para os Treinos
   'Yoga.tsx', 'Calistenia.tsx', // páginas antigas sem rota; as modalidades vivem em /treinos
   'fitness/WorkoutSummary.tsx', // as molduras vêm de WorkoutSummaryView (components/fitness-kit)
@@ -32,7 +31,13 @@ const FORA_DO_GUIA = new Set([
  */
 const AINDA_NO_PADRAO_ANTIGO = new Set([]);
 
-const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura/.test(texto);
+/** Lua e Estações dividem a mesma moldura de página, que já traz o topo do guia. */
+const temTopoDeGuia = (texto) => /ds-topo-guia|ds-moldura|<PaginaDoCeu /.test(texto);
+
+test('a moldura das páginas do céu traz o caminho, o topo do guia e as abas', () => {
+  const moldura = readFileSync(resolve(root, 'src/components/cycles/ceu/PaginaDoCeu.tsx'), 'utf8');
+  for (const peca of ['ds-trilha', 'ds-topo-guia', 'abas-pagina']) assert.ok(moldura.includes(peca), `falta ${peca}`);
+});
 
 test('toda página de módulo usa o estilo do guia', () => {
   const semGuia = paginas.filter((nome) =>
