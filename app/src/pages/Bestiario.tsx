@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, PawPrint, Plus } from 'lucide-react';
+import { ArrowLeft, HandHeart, PawPrint, Plus } from 'lucide-react';
 import { Bichos } from '@/components/bestiario/Bichos';
 import { FichaDoBicho } from '@/components/bestiario/FichaDoBicho';
+import { FolhaDaAusencia } from '@/components/bestiario/FolhaDaAusencia';
 import { FolhaDoBicho } from '@/components/bestiario/FolhaDoBicho';
 import { Hoje } from '@/components/bestiario/Hoje';
 import { areaHref } from '@/components/elemental/navigation';
@@ -19,7 +20,7 @@ const ABAS = [{ id: 'hoje', rotulo: 'Rotina' }, { id: 'bichos', rotulo: 'Bichos'
 
 /** O módulo Bestiário (ADR-030): a rotina do dia, os bichos e a saúde de cada um. */
 export function Bestiario() {
-  const [params, setParams] = useSearchParams(), [novo, setNovo] = useState(false);
+  const [params, setParams] = useSearchParams(), [novo, setNovo] = useState(false), [ausencia, setAusencia] = useState(false);
   const lacos = useAppStore(state => state.lacosItens), itens = useAppStore(state => state.bestiarioItens);
   useCalendarioLocal();
   const hoje = dailyDateKey(new Date()), pedido = params.get('dia'), dia = pedido && /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido < hoje ? pedido : hoje;
@@ -34,7 +35,8 @@ export function Bestiario() {
         <header className="ds-topo-guia">
           <h1>Bestiário</h1>
           <p>A rotina e os cuidados dos seus bichos.</p>
-          {bichos.length > 0 && <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Novo bicho</button></div>}
+          {bichos.length > 0 && <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setNovo(true)}><Plus size={16} aria-hidden="true" />Novo bicho</button>
+            {bichos.some(bicho => !bicho.guardado) && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAusencia(true)}><HandHeart size={16} aria-hidden="true" />Deixar com alguém</button>}</div>}
         </header>
         {bichos.length > 0 ? <>
           <Abas abas={ABAS} ativa={aba} aoMudar={proxima => setParams(proxima === 'hoje' ? {} : { aba: proxima }, { replace: true })} rotulo="Seções do Bestiário" base="bestiario" />
@@ -49,6 +51,7 @@ export function Bestiario() {
         </div></section>}
       </>}
     </div>
+    {ausencia && <FolhaDaAusencia aoFechar={() => setAusencia(false)} />}
     {novo && <FolhaDoBicho bicho={null} aoFechar={() => setNovo(false)} aoCriar={abrir} />}
   </AppLayout>;
 }
