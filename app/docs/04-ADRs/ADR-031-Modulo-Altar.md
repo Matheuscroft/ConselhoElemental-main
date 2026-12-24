@@ -443,7 +443,7 @@ O total é sempre o mesmo; a exceção só muda para onde vai uma parte. Assim n
 - **O que muda na prática:** uma intenção antes e uma nota curta depois. Sem isso, é treino comum.
 - **Força e recorde** seguem só em Terra. A mudança na recompensa do Treinos está aprovada, e as áreas de Fogo e de Ar já existem.
 
-**Chakras (decidido por Matheus em 23/12/2026):** a respiração e a meditação de lá pagam como as do Altar, desde a fase 2. Isso muda o [ADR-017](ADR-017-Modulo-Chakras.md), em que não pagavam. Feita num lugar, a mesma prática não paga de novo no outro no mesmo dia (falta confirmar). O ciclo comum antigo "Prática do chakra" continua pagando à parte. A leitura dos chakras, o Oráculo e o Astrolábio seguem sem pontos.
+**Chakras (decidido por Matheus em 23/12/2026):** a respiração e a meditação de lá pagam como as do Altar, desde a fase 2. Isso muda o [ADR-017](ADR-017-Modulo-Chakras.md), em que não pagavam. Feita num lugar, a mesma prática não paga de novo no outro no mesmo dia (confirmado por Matheus em 24/12/2026). O ciclo comum antigo "Prática do chakra" e a prática anotada do mesmo chakra também pagam **uma vez só** por dia (24/12/2026): feito o ciclo, vale o dele; desmarcado, volta a valer a prática. O que já foi ganho antes não muda. A leitura dos chakras, o Oráculo e o Astrolábio seguem sem pontos.
 
 **Como foi construído (fase 2, 23/12/2026):**
 
@@ -523,12 +523,19 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    | Rito | curto e direto | seco; confunde com Ritual |
 
    Outros títulos para o Santuário: "Os elementos do dia", "A roda do dia", "O chamado do dia". Já em uso no app: Santuário, Grimório, Oráculo, Caldeirão, Relíquias, Arcano (Cassino).
-2. **Pontos (fase 2):** confirmar "uma vez por dia" para a mesma prática e a régua de tempo. O resto está decidido.
+2. **Pontos (fase 2): decidido** (24/12/2026). A mesma prática paga uma vez por dia, a régua de tempo é a dos Ciclos, e a sessão de Sombra e o ritual de integração pagam cada um a sua prática.
 3. **Aura:** as quatro regras da mancha.
 4. **Nome da obra alquímica: decidido, Magnum Opus** (23/12/2026).
 5. **Quem revisa** as fichas das tradições vivas.
 6. **Símbolos, números, sons e presenças:** a seção 12 inteira, em especial Presenças na fase 3 e a Goétia só como ficha.
 7. **Preparos e transmutação mental:** a seção 14.
+8. **Respostas de Matheus em 24/12/2026 ao que foi construído por lógica:**
+   - **Mantidos:** a Coragem traz primeiro o encargo vencido; renovação de objeto em 1, 3, 6 ou 12 meses; "Você pratica mais" a partir de cinco registros.
+   - **Lutas, em aberto:** Matheus ainda não decidiu como paga a luta vivida como prática espiritual, e com que Água. Até lá vale a divisão atual, só quando a pessoa marca.
+   - **Intenção:** ele quer a opção também ao criar e ao editar. Falta fechar em quais tipos e se vale nos ciclos que vêm de módulos.
+   - **Cidade do Santuário:** ele quer reformar. O app buscaria a localização ao entrar, e não só em Ciclos, e a usaria para horários, céu e estações. Muda a entrada e as telas de Lua e Estações; falta o desenho.
+   - **Runas invertidas, em aberto:** a leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)).
+   - **Símbolo como marca** de ritual ou objeto e **gesto da Sombra**: ele pediu explicação; em aberto.
 
 ## Fora do escopo
 
