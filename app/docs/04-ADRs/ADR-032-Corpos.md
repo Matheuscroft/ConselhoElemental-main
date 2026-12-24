@@ -69,7 +69,7 @@ Cada sombra integrada ([ADR-031, seção 10](ADR-031-Modulo-Altar.md)) é um tra
 
 A mancha **nunca** vem de tristeza, doença, falta de dinheiro ou de não ter fé. A cor e as manchas se desligam em separado, só a pessoa vê, e nada disso paga ou tira pontos.
 
-**O que conta como largar.** Os números são escolha da construção, fáceis de mudar em `src/lib/corpos/aura.ts`:
+**O que conta como largar.** Números aprovados por Matheus em 24/12/2026; ficam em `src/lib/corpos/aura.ts`:
 
 | Condição | Valor |
 |---|---|
@@ -108,6 +108,6 @@ Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está
 
 ## Decisões em aberto
 
-1. **Matheus:** os limites da luz (10 e 19 dias em 28) e os números de "largar". **Decidido em 24/12/2026:** as regras da aura; e os ciclos comuns, que não vêm de um módulo, também contam, cada um no corpo do seu elemento.
+1. **Matheus:** os limites da luz (10 e 19 dias em 28). **Decidido em 24/12/2026:** as regras da aura e os números de "largar"; e os ciclos comuns, que não vêm de um módulo, também contam, cada um no corpo do seu elemento.
 2. **Fábio:** o desenho.
 3. **Quem revisa** os textos dos três sistemas de fora.
