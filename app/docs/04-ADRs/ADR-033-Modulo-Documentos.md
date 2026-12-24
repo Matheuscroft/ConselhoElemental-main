@@ -1,7 +1,7 @@
 ---
 title: "ADR-033: Módulo Documentos"
 date: "2026-12-24"
-status: "Aceito — pedido por Matheus em 24/12/2026. Fase 1 construída, aprovada e com o SQL aplicado no mesmo dia. Nome provisório, sem senha extra"
+status: "Aceito — pedido por Matheus em 24/12/2026. Fase 1 construída, aprovada e com o SQL aplicado no mesmo dia; fase 2 construída em seguida. Nome provisório, sem senha extra"
 ---
 
 # ADR-033: Módulo Documentos
@@ -75,6 +75,15 @@ Nenhum. Guardar documento é registro. Se renovar der trabalho, a pessoa cria um
 - **Recado:** módulo próprio nos ajustes, "Documentos". Não diz qual documento nem de quem, nem com "Nomes nos recados" ligado.
 - **SQL:** `20270112120000_arquivos_dos_documentos.sql`, só o espaço privado `documentos` e as três regras dele. Precisa entrar antes do app: sem ele, juntar arquivo falha e excluir a conta pode parar.
 - **Não ficou:** o atalho para criar um encargo de renovação pela ficha. Hoje a pessoa cria o encargo em Invocar.
+
+## Como ficou a fase 2 (24/12/2026)
+
+- **Fatura e comprovante:** um registro por pagamento em `list_items`, com `parent_id` `comprovantes`, à parte do lançamento. Assim a fatura entra antes de pagar, e corrigir ou desfazer o pagamento não apaga os arquivos. Até 4 de cada, no espaço privado `documentos`. Entrada só tem comprovante.
+- **Juntar um arquivo não marca como pago** nem muda o saldo.
+- **Faturas e comprovantes:** janela do Cofre (`/cofre?ver=comprovantes`) com tudo por mês e filtro por conta. Apagar a conta não apaga os papéis dela. Apagar um lançamento avulso apaga, depois de perguntar; "Apagar tudo do Cofre" também.
+- **Viagem:** só passaporte e visto com validade anotada, de quem usa e de outras pessoas. Avisa o que venceu ou vence antes do fim e, no passaporte, o que vence menos de 6 meses depois da volta. Outro passaporte da mesma pessoa que cubra a viagem cala o aviso. O app não sabe se a viagem é para fora: sem a resposta, escreve "se for para fora do Brasil"; marcada como no Brasil, não avisa.
+- **Em outros módulos:** a tela dos Documentos mostra o caminho para receitas e exames, notas fiscais, encargos do veículo e comprovantes, só com a quantidade e só quando há algum.
+- **SQL:** nenhum.
 
 ## Decisões em aberto (Matheus)
 
