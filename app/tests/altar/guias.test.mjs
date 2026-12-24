@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Hermetismo por dentro (ADR-031; Matheus, 24/12/2026): vertentes, sete leis, sete esferas e o uso na vida real.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/hermetismo'; export * from './src/lib/altar/vertentes'; export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES, elementosDosPassos } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+// Tradições por dentro (ADR-031; Matheus, 24/12/2026): o Hermetismo e a cabala hermética, e o uso de cada ideia na vida real.
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias'; export * from './src/lib/altar/guias/cabala'; export { cartaPorId } from './src/lib/oraculo/cartas'; export * from './src/lib/altar/vertentes'; export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES, elementosDosPassos } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const lib = mod.exports, cenas = Object.values(lib.SEQUENCIAS).flatMap(sequencia => sequencia.cenas);
@@ -17,11 +17,13 @@ test('vertentes: existem no catálogo, têm um pai só e saem da lista sem deixa
   const lista = lib.semVertentes(lib.CAMINHOS);
   assert.equal(lista.length, lib.CAMINHOS.length - ids.length);
   assert.ok(lista.some(item => item.id === 'hermetismo') && !lista.some(item => item.id === 'caibalion'));
-  for (const id of Object.keys(lib.SEQUENCIAS)) assert.ok(ids.includes(id), id);
+  // Sequência mora numa vertente ou numa tradição com guia.
+  for (const id of Object.keys(lib.SEQUENCIAS)) assert.ok(ids.includes(id) || lib.GUIAS[id], id);
 });
 
 test('sete leis e sete esferas, cada uma no seu dia da semana', () => {
-  for (const [ficha, sequencia] of Object.entries(lib.SEQUENCIAS)) {
+  for (const ficha of ['caibalion', 'corpus-hermeticum']) {
+    const sequencia = lib.SEQUENCIAS[ficha];
     assert.equal(sequencia.cenas.length, 7, ficha);
     assert.deepEqual([...sequencia.semana].sort(), sequencia.cenas.map(cena => cena.id).sort(), ficha);
   }
@@ -32,6 +34,31 @@ test('sete leis e sete esferas, cada uma no seu dia da semana', () => {
   assert.equal(lib.cenaDoDia('corpus-hermeticum', '2026-12-24').id, 'jupiter');
   assert.equal(lib.cenaDoDia('corpus-hermeticum', '2026-12-27').id, 'sol');
   assert.equal(lib.cenaDoDia('caibalion', '2026-12-28').id, 'mentalismo');
+});
+
+test('a Árvore: dez sefirot, 22 caminhos com letra e carta próprias, e os planetas do levantamento', () => {
+  const { cenas, semana } = lib.SEQUENCIAS['cabala-hermetica'], ids = Object.keys(lib.ARVORE);
+  assert.deepEqual(cenas.map(cena => cena.id), [...ids].reverse(), 'começa por Malkuth e sobe');
+  assert.deepEqual(ids.map(id => lib.ARVORE[id].numero), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const cena of cenas) assert.ok(cena.falta && cena.sobra, cena.id);
+  const caminhos = lib.CAMINHOS_DA_ARVORE;
+  assert.equal(caminhos.length, 22);
+  for (const campo of ['carta', 'letra', 'nomeDaLetra']) assert.equal(new Set(caminhos.map(item => item[campo])).size, 22, campo);
+  assert.equal(new Set(caminhos.map(item => `${item.de}-${item.ate}`)).size, 22);
+  for (const item of caminhos) { assert.ok(lib.ARVORE[item.de].numero < lib.ARVORE[item.ate].numero, item.nome); assert.equal(lib.cartaPorId(item.carta).nome, item.nome); }
+  assert.deepEqual(ids.map(id => lib.caminhosDaSefira(id).length), [3, 4, 4, 4, 4, 8, 5, 5, 4, 3]);
+  // Domingo a sábado: Sol, Lua, Marte, Mercúrio, Júpiter, Vênus e Saturno.
+  assert.deepEqual(semana.map(id => lib.ARVORE[id].astro), ['sol', 'lua', 'marte', 'mercurio', 'jupiter', 'venus', 'saturno']);
+  assert.equal(lib.cenaDoDia('cabala-hermetica', '2026-12-24').id, 'chesed');
+});
+
+test('a descida pela Árvore vira ritual: um passo por sefirá, só Água', () => {
+  const { roteiro, origem } = lib.GUIAS['cabala-hermetica'], modelo = lib.MODELOS.find(item => item.id === roteiro.modelo);
+  assert.deepEqual(modelo.passos.map(passo => passo.texto.split(': ')[0].toLowerCase()), Object.keys(lib.ARVORE));
+  assert.deepEqual(lib.elementosDosPassos(modelo.passos), ['agua']);
+  assert.ok(modelo.passos.length <= lib.LIMITES.passos);
+  assert.match(origem.texto, /religião viva/);
+  for (const { id } of origem.itens) assert.ok(lib.fichaPorId(id), id);
 });
 
 test('toda cena serve para a vida: exemplo, pergunta, gestos que cabem num encargo e caminhos que existem', () => {
@@ -63,7 +90,7 @@ test('o que pesa tem limite escrito, e nada promete', () => {
 });
 
 test('a busca acha o que está dentro, e o endereço antigo das leis continua valendo', () => {
-  for (const [busca, id] of [['pendulo', 'caibalion'], ['polaridade', 'caibalion'], ['estou com medo', 'hermetismo']]) assert.ok(lib.buscarNoCompendio(busca).fichas.some(ficha => ficha.id === id), busca);
+  for (const [busca, id] of [['pendulo', 'caibalion'], ['polaridade', 'caibalion'], ['estou com medo', 'hermetismo'], ['tiphareth', 'cabala-hermetica'], ['digo sim a tudo', 'cabala-hermetica']]) assert.ok(lib.buscarNoCompendio(busca).fichas.some(ficha => ficha.id === id), busca);
   assert.equal(lib.temaPorId('leis'), undefined);
   assert.equal(lib.enderecoAtual('tema-leis'), 'caibalion');
   assert.equal(lib.enderecoAtual('wicca'), 'wicca');

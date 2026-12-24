@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação e o de levar uma ideia para o dia. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia e o da Árvore da Vida. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -81,6 +81,18 @@ export const MODELOS: readonly Modelo[] = [
     p('visualizacao', 'Pense numa hora de hoje em que ela pode ajudar.', { minutos: 1 }),
     p('gesto', 'Escolha um gesto pequeno para essa hora.'),
     p('escrita', 'À noite, escreva o que você notou. Se nada mudou, também serve.'),
+  ] },
+  { id: 'descer-a-arvore', nome: 'Levar uma ideia até o chão', resumo: 'Dez perguntas, da intenção ao primeiro ato, pela Árvore da Vida.', fora: ['crista'], passos: [
+    p('silencio', 'Kether: para que você quer isso, no fundo?', { minutos: 1 }),
+    p('escrita', 'Chokmah: escreva a ideia inteira, sem corrigir.'),
+    p('escrita', 'Binah: que tamanho e que prazo ela tem?'),
+    p('escrita', 'Chesed: o que você já tem, e quem pode ajudar?'),
+    p('escrita', 'Geburah: o que precisa sair para ela caber?'),
+    p('silencio', 'Tiphareth: ela ainda combina com você?', { minutos: 1 }),
+    p('palavra', 'Netzach: diga o que nela dá vontade.'),
+    p('escrita', 'Hod: escreva o plano em três linhas.'),
+    p('visualizacao', 'Yesod: imagine a hora e o lugar em que ela entra na sua rotina.', { minutos: 1 }),
+    p('gesto', 'Malkuth: faça agora o primeiro passo, mesmo pequeno.'),
   ] },
   { id: 'integrar-sombra', nome: 'Integrar uma sombra', resumo: 'Acolher uma parte sua que ficou de fora.', passos: [
     p('gesto', 'Sente-se com os pés no chão. Você pode parar quando quiser.', { minutos: 1 }),
