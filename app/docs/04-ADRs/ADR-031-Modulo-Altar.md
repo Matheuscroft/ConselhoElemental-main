@@ -530,6 +530,16 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 5. **Quem revisa** as fichas das tradições vivas.
 6. **Símbolos, números, sons e presenças:** a seção 12 inteira, em especial Presenças na fase 3 e a Goétia só como ficha.
 7. **Preparos e transmutação mental:** a seção 14.
+8. **Construído em 24/12/2026 por lógica, à espera do sim ou do ajuste de Matheus:**
+   - **Lutas:** manter Água em 60/25/15 (Fogo, Ar) ou deixar só Terra e o elemento, 70/30.
+   - **Objetos:** a Coragem traz primeiro o encargo vencido e depois o mais antigo; renovação em 1, 3, 6 ou 12 meses; o Foco só acompanha.
+   - **Intenção:** hoje se escreve só no Altar; falta decidir se entra também nos formulários de encargo e ciclo.
+   - **Sombras:** o gesto vira encargo sem área nem valor; a sessão e o ritual de integração pagam, cada um, a sua prática.
+   - **Corpos:** janela de 28 dias, limites de 10 e 19 registros, e se os ciclos comuns também contam.
+   - **Momento:** a hora planetária usa a cidade do Santuário, só Recife e Olinda; "Você pratica mais" pede cinco registros.
+   - **Outras artes:** se as runas invertidas ficam ou saem.
+   - **Textos em rascunho:** Sombras, fases da Magnum Opus, tendências, títulos, artes e todo o Compêndio.
+   - **Ciclo antigo "Prática do chakra":** quem já o tinha pode receber em dobro.
 
 ## Fora do escopo
 
