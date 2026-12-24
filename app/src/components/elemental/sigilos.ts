@@ -239,6 +239,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M9.2 6.6 10 8.6 12 9.4 10 10.2 9.2 12.2 8.4 10.2 6.4 9.4 8.4 8.6Z',
     ornamento: 'M1.8 4h.01 M22.2 4h.01 M1.8 20h.01 M22.2 20h.01 M12 1.6h.01 M12 22.4h.01',
   },
+  // Os documentos: a ficha com o retrato aceso e as linhas do lado (traço provisório; o desenho final passa por Fábio).
+  documentos: {
+    traco: 'M3.5 5H20.5V19H3.5Z M8.6 8A2 2 0 1 0 8.6 12 2 2 0 1 0 8.6 8Z M5.6 16.2C5.9 14.2 7 13.4 8.6 13.4 10.2 13.4 11.3 14.2 11.6 16.2 M14 9h3.6 M14 12h3.6 M14 15h2',
+    nucleo: 'M8.6 8A2 2 0 1 0 8.6 12 2 2 0 1 0 8.6 8Z',
+    ornamento: 'M1.6 5h.01 M22.4 5h.01 M1.6 19h.01 M22.4 19h.01 M12 2.4h.01 M12 21.6h.01',
+  },
   // O ateliê: o pincel com a ponta molhada e as faíscas da criação.
   atelie: {
     traco: 'M20.5 3.5 11 13 M9 11.5C6.5 11.5 5 13.3 5 15.5 5 16.8 4.3 18 3.2 18.8 7.2 19.7 11.5 18 11.5 14.5A3 3 0 0 0 9 11.5Z',

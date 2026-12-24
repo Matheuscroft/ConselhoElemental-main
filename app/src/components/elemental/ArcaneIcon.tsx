@@ -58,7 +58,7 @@ export const ROUTE_ICONS: Record<string, ArcaneIconName> = {
   grimorio: 'grimorio', invocar: 'invocar', forja: 'forja', pilares: 'pilares', astrolabio: 'astrolabio', panorama: 'panorama', oraculo: 'oraculo', chakras: 'chakras', mapa: 'mapa', laboratorio: 'laboratorio',
   temporal: 'semana', 'temporal-mes': 'calendario', 'temporal-ano': 'ano', 'temporal-calendario': 'agenda',
   lua: 'lua', estacoes: 'estacoes', dominios: 'dominios', cassino: 'cassino', fitness: 'modalidades', treinos: 'treino',
-  'treinos-painel': 'painel', 'treinos-semana': 'treinoSemana', 'treinos-historico': 'historico', 'treinos-insights': 'tendencias', 'treinos-corpo': 'corpo', hidratacao: 'agua', biblioteca: 'livro', idiomas: 'ar', mare: 'mare', oficio: 'oficio', repouso: 'repouso', caldeirao: 'caldeirao', cofre: 'cofre', liceu: 'liceu', lacos: 'lacos', enfermaria: 'enfermaria', atelie: 'atelie', morada: 'morada', jardim: 'jardim', bestiario: 'bestiario', altar: 'altar', corpos: 'corpos', espelho: 'espelho', arcadia: 'arcadia', listas: 'listas',
+  'treinos-painel': 'painel', 'treinos-semana': 'treinoSemana', 'treinos-historico': 'historico', 'treinos-insights': 'tendencias', 'treinos-corpo': 'corpo', hidratacao: 'agua', biblioteca: 'livro', idiomas: 'ar', mare: 'mare', oficio: 'oficio', repouso: 'repouso', caldeirao: 'caldeirao', cofre: 'cofre', liceu: 'liceu', lacos: 'lacos', enfermaria: 'enfermaria', atelie: 'atelie', morada: 'morada', jardim: 'jardim', bestiario: 'bestiario', altar: 'altar', corpos: 'corpos', espelho: 'espelho', arcadia: 'arcadia', listas: 'listas', documentos: 'documentos',
 };
 export function RouteIcon({ routeId, ...props }: IconProps & { routeId: string }) {
   return <ArcaneIcon {...props} name={ROUTE_ICONS[routeId] ?? 'santuario'} />;

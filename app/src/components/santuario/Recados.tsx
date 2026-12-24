@@ -24,7 +24,7 @@ import './recados.css';
 const LIMIAR_PX = 90;
 const VOO_MS = 220;
 
-const ICONES: Record<Exclude<ModuloDeRecado, 'botica' | 'oraculo' | 'listas'>, LucideIcon> = {
+const ICONES: Record<Exclude<ModuloDeRecado, 'botica' | 'oraculo' | 'listas' | 'documentos'>, LucideIcon> = {
   nucleo: ScrollText, metas: MoonStar, mare: Waves, repouso: BedDouble, hidratacao: Droplet, alimentacao: CookingPot, cofre: Vault, lacos: HeartHandshake,
   treino: Dumbbell, oficio: Briefcase, liceu: GraduationCap, idiomas: Languages, leitura: BookOpen, atelie: Palette, morada: House, jardim: Sprout, bestiario: PawPrint, espelho: ScanFace, arcadia: TreePalm,
   enfermaria: Stethoscope, astrolabio: Orbit, chakras: Flower2, datas: CalendarHeart,
@@ -33,7 +33,7 @@ const nomeDo = (modulo: ModuloDeRecado) => MODULOS_DE_RECADO.find(item => item.i
 
 function Sigilo({ modulo }: { modulo: ModuloDeRecado }) {
   if (modulo === 'botica') return <SigiloBotica size={16} />;
-  if (modulo === 'listas') return <ArcaneIcon name="listas" size={18} />;
+  if (modulo === 'listas' || modulo === 'documentos') return <ArcaneIcon name={modulo} size={18} />;
   if (modulo === 'oraculo') return <ArcaneIcon name="oraculo" size={18} />;
   const Icone = ICONES[modulo];
   return <Icone size={16} aria-hidden="true" />;
