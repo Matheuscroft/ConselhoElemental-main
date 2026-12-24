@@ -75,7 +75,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
-- **Um passo pode ser um ciclo** que já existe (previsto para a fase 2, **ainda não feito**). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
+- **Um passo pode ser um ciclo** que já existe (construído em 24/12/2026). No fim do ritual, os ciclos ligados aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos: não há regra nova de pontos. Só se ligam ciclos criados pela própria pessoa e que se marcam num toque; os dos módulos concluem pelos registros deles. Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
 
 **Modelos da fase 1**, para mostrar que cabe de tudo. Os textos são rascunho até a revisão. A última coluna diz de onde vêm os pontos:
 
@@ -503,7 +503,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | Fase | Entrega | Depende de |
 |---|---|---|
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
-| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
+| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. As repetições contadas saíram na fase 4, e o passo ligado a um ciclo, em 24/12/2026 | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |

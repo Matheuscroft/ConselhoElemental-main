@@ -8,6 +8,7 @@
  */
 import { LIMITES_DO_SIGILO, TIPOS_DE_ALVO, TIPOS_DE_PREPARO, TIPOS_DE_PRESENCA, idDaIntencao, limparTracos } from '@/lib/altar/camada';
 import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
+import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
 import { MODELOS } from '@/lib/altar/modelos';
@@ -48,7 +49,7 @@ export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: s
 export interface EntradaDePreparo { nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; plantaIds?: readonly string[]; feito?: string; guardarAte?: string; beber?: boolean; achou?: string }
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
-export interface DetalheDoFeito { dia?: string; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
+export interface DetalheDoFeito { dia?: string; /** Só no ritual: os ciclos ligados aos passos que a pessoa quis marcar. */ ciclos?: readonly string[]; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
 
 const ELEMENTOS: readonly ElementId[] = ['agua', 'fogo', 'ar', 'terra'];
 const hoje = () => dailyDateKey(new Date());
@@ -89,7 +90,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (passo.elemento && !ELEMENTOS.includes(passo.elemento)) throw new Error('Escolha o elemento do passo.');
       if (passo.minutos !== undefined && !(Number.isInteger(passo.minutos) && passo.minutos >= 1 && passo.minutos <= LIMITES.minutos)) throw new Error(`O tempo de um passo vai de 1 a ${LIMITES.minutos} minutos.`);
       if (passo.vezes !== undefined && !(Number.isInteger(passo.vezes) && passo.vezes >= 2 && passo.vezes <= LIMITES.vezes)) throw new Error(`Um passo se repete de 2 a ${LIMITES.vezes} vezes.`);
-      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes })];
+      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes, cicloId: get().habits.some(habit => habit.id === passo.cicloId && podeLigar(habit, hoje())) ? passo.cicloId : undefined })];
     });
     if (!passos.length) throw new Error('Escreva ao menos um passo.');
     if (passos.length > LIMITES.passos) throw new Error(`Um ritual tem até ${LIMITES.passos} passos.`);
@@ -153,7 +154,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (minutos !== undefined && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= LIMITES.minutosDoFeito)) throw new Error(`O tempo vai de 1 a ${LIMITES.minutosDoFeito} minutos.`);
     return minutos;
   };
-  const validarDetalhe = ({ intencao, nota, sentir }: Omit<DetalheDoFeito, 'dia' | 'minutos'>) => {
+  const validarDetalhe = ({ intencao, nota, sentir }: Omit<DetalheDoFeito, 'dia' | 'minutos' | 'ciclos'>) => {
     if (sentir && !SENTIRES.some(item => item.id === sentir)) throw new Error('Escolha como se sentiu.');
     return { intencao: texto(intencao, LIMITES.nome), nota: texto(nota, LIMITES.nota), sentir };
   };
@@ -403,7 +404,12 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     registrarRitual: (id: string, detalhe: DetalheDoFeito = {}): Feito => {
       const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
       const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(id)), ...dados });
-      return gravarFeito(novo);
+      const feito = gravarFeito(novo);
+      // Cada ciclo ligado se conclui como se fosse marcado nos Ciclos, com o tempo previsto dele.
+      for (const ciclo of ciclosDoRitual(ritual.passos, get().habits, novo.dia)) if (!ciclo.feito && detalhe.ciclos?.includes(ciclo.id)) {
+        get().completeHabit(ciclo.id, get().habits.find(habit => habit.id === ciclo.id)?.plannedTimeMinutes ?? 0, novo.dia === hoje() ? new Date() : new Date(`${novo.dia}T12:00:00`));
+      }
+      return feito;
     },
     registrarPratica: (praticaId: string, detalhe: DetalheDoFeito = {}): Feito => {
       const pratica = praticaPorId(praticaId);
@@ -412,7 +418,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       return gravarFeito(novo);
     },
     /** Muda a nota, o que sentiu e o retorno ("o que aconteceu depois"). O dia e o nome ficam. */
-    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos'> & { retorno?: string }) => {
+    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos' | 'ciclos'> & { retorno?: string }) => {
       const atual = registro<Feito>(id, 'feito'), depois = texto(detalhe.retorno, LIMITES.nota);
       gravarRegistro(limpo<Feito>({ ...atual, ...validarDetalhe(detalhe), retorno: depois ? { dia: atual.retorno?.texto === depois ? atual.retorno.dia : hoje(), texto: depois } : undefined }));
     },

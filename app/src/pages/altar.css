@@ -98,6 +98,7 @@
 .modulo-altar .altar-sigilos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-servidor > .altar-sigilo { flex: none; inline-size: 44px; }
 .modulo-altar .altar-marcar { display: flex; align-items: center; gap: 10px; min-block-size: 44px; }
+.altar-janela .altar-marcar span { text-align: start; }
 .modulo-altar .altar-marcar input { inline-size: 20px; block-size: 20px; accent-color: rgb(var(--el-gold)); }
 .modulo-altar .altar-conta { --altar-parte: 0; display: grid; justify-items: center; align-content: center; gap: 2px; inline-size: 128px; block-size: 128px; margin-inline: auto; border: 0; border-radius: 50%; color: inherit; background: radial-gradient(closest-side, rgb(var(--el-surface)) 88%, transparent 89%), conic-gradient(rgb(var(--el-gold)) calc(var(--altar-parte) * 1turn), rgb(var(--el-gold) / .2) 0); }
 .modulo-altar .altar-conta strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; }
