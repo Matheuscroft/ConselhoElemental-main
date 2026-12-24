@@ -38,7 +38,7 @@ export function LigacoesDaFase({ id, cenas, aoEscolher }: { id: string; cenas: r
   const lista = [['Estação', fase.estacao], ['Cor', fase.corNaTradicao], ['Direção', fase.direcao], ['Sabor', fase.sabor], ['Planeta', fase.planeta], ['Dia, na Ásia', fase.dia], ['Idade da vida', fase.idade], ['Virtude', fase.virtude], ['Emoção', fase.emocao]];
   return <>
     <ul className="liceu-lista liceu-fios fases-ligacoes">{linhas.map(({ rotulo, outra, texto }) => { const indice = cenas.findIndex(cena => cena.id === outra); return <li key={rotulo}><button type="button" className="altar-pratica" style={corDaFase(outra)} onClick={() => aoEscolher(indice)}><b lang="zh" aria-hidden="true">{FASES[outra].sinal}</b><span><strong>{rotulo} {cenas[indice].nome}</strong><small>{texto}</small></span></button></li>; })}</ul>
-    <details className="altar-grupo"><summary>Na tradição <small>{lista.length}</small></summary><dl className="fases-lista">{lista.map(([nome, valor]) => <div key={nome}><dt>{nome}</dt><dd>{valor}</dd></div>)}</dl></details>
+    <details className="altar-grupo"><summary>Na tradição</summary><dl className="fases-lista">{lista.map(([nome, valor]) => <div key={nome}><dt>{nome}</dt><dd>{valor}</dd></div>)}</dl></details>
   </>;
 }
 

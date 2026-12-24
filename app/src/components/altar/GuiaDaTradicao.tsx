@@ -20,7 +20,7 @@ const maiuscula = (texto: string) => texto[0].toUpperCase() + texto.slice(1);
 export function GuiaDaTradicao({ id }: { id: string }) {
   const guia = GUIAS[id], vertentes = VERTENTES[id] ?? [], hoje = dailyDateKey(new Date()), comCenas = [id, ...vertentes.map(vertente => vertente.id)].filter(ficha => SEQUENCIAS[ficha]), roteiro = guia.roteiro, passos = MODELOS.find(modelo => modelo.id === roteiro?.modelo)?.passos ?? [];
   // As telas detalhadas das vertentes ficam no alto, em cartões (Matheus, 24/12/2026: estava difícil achar).
-  const portas = vertentes.map(vertente => vertente.id).filter(ficha => SEQUENCIAS[ficha]?.convite);
+  const portas = Object.keys(SEQUENCIAS).filter(ficha => SEQUENCIAS[ficha].convite && vertentes.some(vertente => vertente.id === ficha));
   // Na própria página, o elo só anda até a cena (`Cenas`).
   const elo = (ficha: string, cena: string) => ({ to: para(ficha, cena), ...(ficha === id && { state: { ...MESMO_LUGAR, cena }, replace: true }) });
   const situacao = ({ frase, ficha, cena }: Situacao) => { const alvo = cenaPorId(ficha, cena)!; return <li key={frase}><Link className="altar-pratica" {...elo(ficha, cena)}><strong>{frase}</strong><small>{alvo.nome}: {alvo.tema.toLowerCase()}</small></Link></li>; };
