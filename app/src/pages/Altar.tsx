@@ -6,6 +6,7 @@ import { Diario } from '@/components/altar/Diario';
 import { FazerRitual } from '@/components/altar/FazerRitual';
 import { FolhaDoRitual, type Rascunho } from '@/components/altar/FolhaDoRitual';
 import { Hoje } from '@/components/altar/Hoje';
+import { NovoObjeto } from '@/components/altar/NovoObjeto';
 import { Objetos } from '@/components/altar/Objetos';
 import { Preparos } from '@/components/altar/Preparos';
 import { Rituais } from '@/components/altar/Rituais';
@@ -14,6 +15,7 @@ import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { Abas } from '@/components/ui/Abas';
+import { ID_DA_CERIMONIA, cerimoniaDe } from '@/lib/altar/cerimonia';
 import { consagradosDe } from '@/lib/altar/consagrados';
 import { modeloPorId } from '@/lib/altar/modelos';
 import { AREA_DO_ALTAR, rituaisDe } from '@/lib/altar/tipos';
@@ -42,10 +44,12 @@ export function Altar() {
 /** À parte do Compêndio e dos círculos: quem sai dele para um modelo de ritual (`?modelo=`) encontra a folha aberta. */
 function AsAbas() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
-  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
+  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null), [novo, setNovo] = useState(false), [chegou, setChegou] = useState<string>();
   useCalendarioLocal();
-  const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', ritual = rituaisDe(itens).find(item => item.id === fazendo?.ritual), objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
+  const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
+  const ritual = fazendo?.ritual === ID_DA_CERIMONIA ? objeto && cerimoniaDe('renovar', objeto) : rituaisDe(itens).find(item => item.id === fazendo?.ritual);
   const fazer = (id: string) => setFazendo({ ritual: id });
+  const aoNovo = () => setNovo(true), aoChegar = (id: string) => { setChegou(id); ir('hoje'); window.scrollTo({ top: 0 }); };
   const ir = (proxima: Aba) => setParams(proxima === 'hoje' ? {} : { aba: proxima }, { replace: true });
 
   return <AppLayout>
@@ -58,14 +62,15 @@ function AsAbas() {
       </header>
       <Abas abas={ABAS} ativa={aba} aoMudar={ir} rotulo="Seções do Altar" base="altar" />
       <div role="tabpanel" id="altar-painel" className="altar-painel" aria-labelledby={`altar-aba-${aba}`}>
-        {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoIr={ir} />
+        {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} chegou={chegou} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
-            : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
+            : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
             : aba === 'diario' ? <><Diario hoje={hoje} aoFazer={fazer} /><p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/corpos">Ver os seus corpos</Link></p></> : <Caminhos />}
       </div>
     </div>
     {rascunho && <FolhaDoRitual rascunho={rascunho} aoFechar={() => setRascunho(null)} />}
-    {ritual && <FazerRitual key={ritual.id} ritual={ritual} objeto={objeto} aoFechar={() => setFazendo(null)} />}
+    {ritual && <FazerRitual key={ritual.id} ritual={ritual} objeto={objeto} aoConcluir={objeto && (dia => useAppStore.getState().renovarConsagrado(objeto.id, dia))} aoFechar={() => setFazendo(null)} />}
+    {novo && <NovoObjeto aoChegar={aoChegar} aoFechar={() => setNovo(false)} />}
   </AppLayout>;
 }
 

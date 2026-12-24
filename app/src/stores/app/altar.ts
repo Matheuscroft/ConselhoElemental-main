@@ -11,6 +11,7 @@ import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
+import { ehCerimonia } from '@/lib/altar/cerimonia';
 import { feiticoPorId } from '@/lib/altar/feiticos';
 import { idDoMaterial, lerMaterial, limparMateriais } from '@/lib/altar/materiais';
 import { lugarLivre, lugarValido } from '@/lib/altar/mesa';
@@ -280,6 +281,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
 
     // ---------- consagrados (fase 3): nada aqui paga ----------
 
+    /** As regras do cadastro, sem gravar: a cerimônia só começa se o objeto puder ser guardado no fim. */
+    conferirConsagrado: (entrada: EntradaDeConsagrado) => { validarConsagrado(entrada); },
     addConsagrado: (entrada: EntradaDeConsagrado): Consagrado => {
       const novo = limpo<Consagrado>({ id: crypto.randomUUID(), kind: 'consagrado', ...validarConsagrado(entrada), cadastro: hoje() });
       gravarItem(novo);
@@ -434,11 +437,11 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }
       return feito;
     },
-    /** Um feitiço pronto, que não está na lista da pessoa. Paga como ritual (Matheus, 24/12/2026); o dela passa por `registrarRitual`. */
-    registrarFeitico: (feitico: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
-      if (!feitico.feitico) throw new Error('Isto não é um feitiço.');
-      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? feitico.intencao });
-      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: feitico.nome, paiId: feitico.id, elementos: elementosDosPassos(feitico.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(feitico.id)), ...dados }));
+    /** Um feitiço pronto ou a cerimônia de consagração, que não estão na lista da pessoa. Pagam como ritual (Matheus, 24/12/2026); os dela passam por `registrarRitual`. */
+    registrarPronto: (pronto: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
+      if (!pronto.feitico && !ehCerimonia(pronto)) throw new Error('Ritual não encontrado.');
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? pronto.intencao });
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pronto.nome, paiId: pronto.id, elementos: elementosDosPassos(pronto.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(pronto.id)), ...dados }));
     },
     /** O ritual de um encontro do círculo (ADR-038). Não entra na lista de rituais; no diário e nos pontos vale como qualquer ritual, com a mesma identidade para todos. */
     registrarRitualDoCirculo: (ritual: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
