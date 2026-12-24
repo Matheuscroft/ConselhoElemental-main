@@ -47,11 +47,18 @@ test('as moedas dão 6, 7, 8 e 9 na proporção 1, 3, 3, 1', () => {
 test('as runas saem sem repetir, e as simétricas nunca invertidas', () => {
   const acaso = semente(3), vistas = new Set();
   for (let i = 0; i < 600; i++) {
-    const tiradas = lib.tirarRunas(3, acaso);
+    const tiradas = lib.tirarRunas(3, true, acaso);
     assert.equal(new Set(tiradas.map(item => item.runa)).size, 3);
     for (const item of tiradas) { vistas.add(item.runa); assert.ok(!(item.invertida && lib.runaPorId(item.runa).simetrica)); }
   }
   assert.equal(vistas.size, 24);
+});
+
+test('runa invertida é opção: sem pedir, nenhuma sai; pedindo, algumas saem', () => {
+  const invertidas = pedir => { const acaso = semente(5); let n = 0; for (let i = 0; i < 300; i++) n += lib.tirarRunas(3, pedir, acaso).filter(item => item.invertida).length; return n; };
+  assert.equal(invertidas(undefined), 0);
+  assert.equal(invertidas(false), 0);
+  assert.ok(invertidas(true) > 100);
 });
 
 test('números: soma até um algarismo, guarda 11, 22 e 33, e acento não muda o nome', () => {

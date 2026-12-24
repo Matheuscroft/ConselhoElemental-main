@@ -34,12 +34,12 @@ export function Sombras({ aoFazer }: { aoFazer: (ritualId: string) => void }) {
 
 function FolhaDaSombra({ sombra, aoFechar, aoFazer }: { sombra?: Sombra; aoFechar: () => void; aoFazer: (ritualId: string) => void }) {
   const [id, setId] = useState(sombra?.id), guardada = sombrasDe(useAppStore(state => state.altarItens)).find(item => item.id === id), tarefa = useAppStore(state => state.tasks.some(task => task.id === guardada?.tarefaId)), [pedir, confirmacao] = useConfirmar();
-  const [passo, setPasso] = useState<PassoDaSombra | 'fechar'>(sombra ? passoDaSombra(sombra) : 'reconhecer'), [nome, setNome] = useState(sombra?.nome ?? ''), [porta, setPorta] = useState<PortaDaSombra>(sombra?.porta ?? 'livre'), [pista, setPista] = useState(sombra?.pista), [elemento, setElemento] = useState(sombra?.elemento), [luz, setLuz] = useState(!!sombra?.luz);
+  const [passo, setPasso] = useState<PassoDaSombra | 'fechar'>(sombra ? passoDaSombra(sombra) : 'reconhecer'), [nome, setNome] = useState(sombra?.nome ?? ''), [porta, setPorta] = useState<PortaDaSombra>(sombra?.porta ?? 'livre'), [pista, setPista] = useState(sombra?.pista), [elemento, setElemento] = useState(sombra?.elemento), [luz, setLuz] = useState(!!sombra?.luz), [vicio, setVicio] = useState(!!sombra?.vicio);
   const [escuta, setEscuta] = useState(sombra?.escuta ?? ''), [protege, setProtege] = useState(sombra?.protege ?? ''), [dom, setDom] = useState(sombra?.dom ?? ''), [gesto, setGesto] = useState(sombra?.gesto ?? ''), [nota, setNota] = useState(sombra?.nota ?? ''), [erro, setErro] = useState('');
   /** Guarda o que foi escrito. Devolve o id, ou nada se faltou o nome. */
   const guardar = (): string | undefined => {
     let salvo: string | undefined;
-    const falha = tentar(() => { salvo = loja().guardarSombra({ nome, porta, pista, elemento, luz, escuta, protege, dom, gesto, nota }, id).id; });
+    const falha = tentar(() => { salvo = loja().guardarSombra({ nome, porta, pista, elemento, luz, vicio, escuta, protege, dom, gesto, nota }, id).id; });
     setErro(falha);
     if (salvo) setId(salvo); else setPasso('reconhecer');
     return salvo;
@@ -64,6 +64,7 @@ function FolhaDaSombra({ sombra, aoFechar, aoFazer }: { sombra?: Sombra; aoFecha
           {porta !== 'livre' && <Suspense fallback={<p className="liceu-nota">Abrindo…</p>}><Pistas porta={porta} escolhida={pista} aoEscolher={(nova, deLuz) => { setPista(nova?.pista); setLuz(deLuz); if (nova?.elemento) setElemento(nova.elemento); }} /></Suspense>}
           <label className="ds-campo"><span>Que nome você dá a ela?</span><input value={nome} maxLength={LIMITES.nome} onChange={e => setNome(e.target.value)} placeholder="A que nunca descansa" /></label>
           <div className="ds-campo"><span>Elemento (opcional)</span><div className="ds-fichas ds-fichas--linha" role="group" aria-label="Elemento">{QUATRO.map(item => <button key={item} type="button" data-element={item} aria-pressed={elemento === item} onClick={() => setElemento(elemento === item ? undefined : item)}><ElementIcon element={item} size={15} />{ELEMENTS[item].name}</button>)}</div></div>
+          {!luz && <label className="altar-marcar"><input type="checkbox" checked={vicio} onChange={e => setVicio(e.target.checked)} /><span>É um vício ou hábito que me prende<small> Só você marca. Aparece como mancha leve em Corpos até você a integrar.</small></span></label>}
         </>}
         {passo === 'escutar' && <>
           <label className="ds-campo"><span>{luz ? 'Quando você sente essa admiração?' : 'Quando ela aparece?'}</span><textarea rows={3} maxLength={LIMITES.nota} value={escuta} onChange={e => setEscuta(e.target.value)} /></label>

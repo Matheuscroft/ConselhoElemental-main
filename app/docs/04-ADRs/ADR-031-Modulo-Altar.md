@@ -1,7 +1,7 @@
 ---
 title: "ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção"
 date: "2026-12-23"
-status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; esperam a mesma prática uma vez por dia e as regras da aura. Fases 1 e 2 publicadas em 23/12/2026, com o SQL `sync_altar` aplicado"
+status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; a mesma prática uma vez por dia e as regras da aura também. Fases 1 e 2 publicadas em 23/12/2026, com o SQL `sync_altar` aplicado"
 ---
 
 # ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção
@@ -32,7 +32,7 @@ O levantamento das tradições, com fontes, está em [05-Tradicoes-e-Praticas-Ma
 5. **Ritual e prática valem pontos**, feitos no módulo ou como ciclo.
 6. **Grande Obra não muda.** A alquimia tem a própria obra, com outro nome.
 7. **Quatro corpos com visual**, e outros sistemas de corpos.
-8. **Aura manchada** quando a pessoa se descuida no app: ideia para o futuro.
+8. **Aura manchada** quando a pessoa se descuida no app: era ideia para o futuro; regras aprovadas em 24/12/2026.
 9. **Lutas têm elemento**, como em *Avatar*, e um vínculo mágico, sem deixar de ser Terra por serem exercício.
 10. **Éter é o centro, sem pontos**, e cada tradição mostra o próprio sistema de elementos.
 11. **Sombras:** a pessoa aprende a reconhecer e integrar as suas, com as dos elementos e as do mapa astral. A imagem dele é o Angemon, que integra o Devimon e vira HolyAngemon, com um braço escuro.
@@ -170,10 +170,11 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 
 - **Quem não usa um módulo não tem o corpo apagado por isso.** Sem dado, ele fica neutro.
 - **Aura:** a cor do signo e o tamanho do nível continuam. A **mancha** é uma camada nova:
-  - só nasce do que a pessoa **escolheu cuidar e largou**;
+  - só nasce do que a pessoa **escolheu cuidar e largou**, ou do vício que ela mesma marcar;
   - sai ao retomar, sem dívida acumulada;
-  - **nunca** vem de tristeza, doença, vício, recaída, falta de dinheiro ou de não ter fé;
+  - **nunca** vem de tristeza, doença, recaída, falta de dinheiro ou de não ter fé;
   - dá para desligar, e só a própria pessoa vê.
+- **A Maré** dá uma cor que passa, sem ser mancha. Como foi construído: [ADR-032](ADR-032-Corpos.md).
 
 ### 7. Momento e afinidade (fase 7)
 
@@ -283,7 +284,7 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 ### 11. Outros oráculos (fase 9) e em grupo (fase 10)
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
-  - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; as que são iguais de cabeça para baixo não saem invertidas. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
+  - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; invertidas só saem se a pessoa ligar a opção, e as que são iguais de cabeça para baixo, nunca. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
 - **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
 
 ### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
@@ -360,7 +361,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | Magia tecnológica, sigilos, servidores | 1 e 4 | Modelo de sigilo; camada |
 | Quatro corpos, outros sistemas, corpos sem forma humana | 6 | Corpos |
 | Aura, manchas na aura | 6 | Corpos |
-| Vícios | — | Nunca mancham a aura. Cuidado com vício não é deste módulo |
+| Vícios | 6 | Só mancham se a própria pessoa marcar, numa Sombra. Cuidado com vício não é deste módulo |
 | Dias da semana, planetas, horários | 7 | Bom momento |
 | Afinidade pelo mapa, Água, Peixes, Terra cética | 7 | Afinidade |
 | Classes: bruxas, feiticeiros, outros magos | 7 | Títulos |
@@ -505,7 +506,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
-| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base construída em 24/12/2026; falta a mancha (Matheus) e o visual (Fábio) |
+| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base e aura construídas em 24/12/2026; falta o visual (Fábio) |
 | **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** (Opus construída em 24/12/2026) | fichas de todas as tradições, temas, Opus | levantamento conferido |
 | **9. Outros oráculos** (construída em 24/12/2026) | runas, I Ching e demais | Oráculo |
@@ -526,7 +527,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 
    Outros títulos para o Santuário: "Os elementos do dia", "A roda do dia", "O chamado do dia". Já em uso no app: Santuário, Grimório, Oráculo, Caldeirão, Relíquias, Arcano (Cassino).
 2. **Pontos (fase 2): decidido** (24/12/2026). A mesma prática paga uma vez por dia, a régua de tempo é a dos Ciclos, e a sessão de Sombra e o ritual de integração pagam cada um a sua prática.
-3. **Aura:** as quatro regras da mancha.
+3. **Aura: decidido** (24/12/2026). A cor da Maré passa, a mancha leve vem só do que se largou e vício só com a marca da pessoa.
 4. **Nome da obra alquímica: decidido, Magnum Opus** (23/12/2026).
 5. **Quem revisa** as fichas das tradições vivas.
 6. **Símbolos, números, sons e presenças:** a seção 12 inteira, em especial Presenças na fase 3 e a Goétia só como ficha.
@@ -538,8 +539,8 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Localização: decidido e construído.** Ao entrar no app, ele pede a localização uma vez e usa a cidade mais próxima para tudo o que depende do céu: Sol, Lua, estações, hora planetária e luz das cenas. Quem preferir procura a cidade, na entrada ou nas preferências, e a escolha à mão não é trocada sozinha. Guarda só a cidade, no aparelho; a posição exata não é guardada nem enviada. Sem resposta, vale o Recife, como antes. Código em `src/lib/temporal/localizacao.ts` e `sanctuary-city.ts`.
    - **Símbolo como marca: decidido e construído.** Ritual e objeto podem levar um de quatorze símbolos ou um sigilo da pessoa, que aparece como selo no cartão.
    - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
-   - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos são rascunho e esperam a leitura de Matheus. O encargo do gesto nasce no elemento da sombra.
-   - **Runas invertidas, em aberto:** a leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Proposta: opção, desligada por padrão. Hoje o app sorteia invertidas.
+   - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
+   - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
 
 ## Fora do escopo
 

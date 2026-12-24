@@ -24,4 +24,12 @@
 .corpos-camada:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .corpos-detalhe { padding: 0 0 12px 17px; }
 .corpos-detalhe > p { margin: 0 0 4px; }
+/* A aura (fase 3): a cor da Maré, que passa, e a mancha leve, que tem sempre o mesmo tamanho. */
+.corpos-cor-da-mare { position: absolute; inset: -4%; border-radius: 50%; background: radial-gradient(closest-side, transparent 52%, var(--mare) 80%, transparent); opacity: .5; filter: blur(14px); pointer-events: none; }
+.corpos-cor-da-mare[data-fraca] { opacity: .24; }
+.corpos-mancha { fill: #171322; fill-opacity: .62; filter: blur(9px); }
+.corpos-cor { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; }
+.corpos-cor > i { flex: none; inline-size: 18px; block-size: 18px; border-radius: 50%; }
+.corpos-mancha-lida { display: grid; gap: 4px; padding-block: 10px; overflow-wrap: anywhere; }
+.corpos-mancha-lida small { display: block; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 @media (prefers-reduced-motion: reduce) { .corpos-forma { transition: none; } }

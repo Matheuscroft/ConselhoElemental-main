@@ -54,7 +54,7 @@ export interface Preparo { id: string; kind: 'preparo'; nome: string; tipo: Tipo
 export type PortaDaSombra = 'livre' | 'elemento' | 'mapa' | 'chakra' | 'oraculo' | 'outros';
 /** Uma sombra que a pessoa reconheceu (fase 5). Tudo é dela e tudo pode ficar em branco, menos o nome. */
 export interface Sombra {
-  id: string; kind: 'sombra'; nome: string; porta: PortaDaSombra; /** De onde veio: "Saturno em Áries, na casa 8". */ pista?: string; elemento?: ElementId; /** O que se admira nos outros: um talento próprio não reconhecido. */ luz?: true;
+  id: string; kind: 'sombra'; nome: string; porta: PortaDaSombra; /** De onde veio: "Saturno em Áries, na casa 8". */ pista?: string; elemento?: ElementId; /** O que se admira nos outros: um talento próprio não reconhecido. */ luz?: true; /** A pessoa marcou que é um vício: vira mancha em Corpos até ela a dar por integrada. */ vicio?: true;
   /** Quando ela aparece. */ escuta?: string; protege?: string; dom?: string; /** Um gesto pequeno na vida real. */ gesto?: string; /** O encargo que nasceu do gesto. */ tarefaId?: string; nota?: string;
   /** O dia em que a pessoa a deu por integrada. Pode voltar atrás. */ integrada?: string; guardada?: boolean; cadastro: string;
 }
