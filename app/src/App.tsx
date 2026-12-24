@@ -1,5 +1,6 @@
 import { DayCloser } from '@/components/progress/DayCloser';
 import { CarregadorDeFeriados } from '@/components/oficio/useCalendarioLocal';
+import { AgendaDosAvisos } from '@/components/avisos/AgendaDosAvisos';
 import { AppUpdateNotice } from '@/components/updates/AppUpdateNotice';
 import { ActiveTimerBar } from '@/components/elemental/ActiveTimerBar';
 import { FitnessRoot } from '@/pages/fitness/FitnessRoot';
@@ -137,6 +138,7 @@ function App() {
       <DayCloser />
       <PerguntaDaMesa />
       <CarregadorDeFeriados />
+      <AgendaDosAvisos />
       <RestoredLocalNotice />
       <AnimatePresence mode="wait">
         <Routes>

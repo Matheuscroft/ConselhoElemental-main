@@ -13,7 +13,8 @@
  *   (ignoring Vary) and refreshed in the background; partial (Range) requests go straight to the network.
  * - Google Fonts: kept once loaded.
  * - Anything else (the account server, `/app-version.json`, this file): untouched.
- * - Push: shows a generic notification and opens the app on click; it never touches app data.
+ * - Push: shows a generic notification and opens the right screen on click. The screen comes from a list the app left on
+ *   this device ('ce-avisos-v1', instant → route); the server never learns it. No app data is touched.
  */
 export function serviceWorkerSource(version: string, files: readonly string[]): string {
   if (!/^[\w.-]+$/.test(version)) throw new Error('Versão inválida para o service worker.');
@@ -103,13 +104,30 @@ self.addEventListener('fetch', event => {
 
 // Web Push (avisos com o app fechado). O texto é sempre genérico: o servidor guarda só o instante do aviso,
 // nunca o nome de um remédio, e o que chega aqui pode vir vazio. Nada do app é lido nem gravado por este código.
+const AVISOS = 'ce-avisos-v1';
+const ROTA = /^\\/(?!\\/)[\\w\\-\\/]*$/;
+// A tela do aviso que acabou de vencer: o mais recente da última meia hora.
+async function rotaDoAviso() {
+  try {
+    const guardado = await (await caches.open(AVISOS)).match('/__avisos');
+    const rotas = guardado ? await guardado.json() : {};
+    const agora = Date.now();
+    const vencidos = Object.keys(rotas).filter(em => Date.parse(em) <= agora + 60000 && Date.parse(em) >= agora - 35 * 60000).sort();
+    const rota = rotas[vencidos[vencidos.length - 1]];
+    return typeof rota === 'string' && ROTA.test(rota) ? rota : null;
+  } catch (error) { return null; }
+}
+
 self.addEventListener('push', event => {
   let dados = {};
   try { dados = event.data ? event.data.json() : {}; } catch (error) { dados = {}; }
   const titulo = typeof dados.t === 'string' && dados.t ? dados.t.slice(0, 80) : 'Conselho Elemental';
   const corpo = typeof dados.b === 'string' && dados.b ? dados.b.slice(0, 160) : 'Você tem um lembrete agora.';
-  const destino = typeof dados.u === 'string' && /^\\/(?!\\/)[\\w\\-\\/]*$/.test(dados.u) ? dados.u : '/';
-  event.waitUntil(self.registration.showNotification(titulo, { body: corpo, tag: 'conselho-lembrete', renotify: true, data: { destino } }));
+  const pedido = typeof dados.u === 'string' && ROTA.test(dados.u) ? dados.u : null;
+  event.waitUntil((async () => {
+    const destino = pedido || await rotaDoAviso() || '/';
+    await self.registration.showNotification(titulo, { body: corpo, tag: 'conselho-lembrete', renotify: true, data: { destino } });
+  })());
 });
 
 self.addEventListener('notificationclick', event => {

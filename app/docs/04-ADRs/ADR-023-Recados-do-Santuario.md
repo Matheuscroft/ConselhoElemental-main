@@ -443,7 +443,11 @@ O destaque de "Faz tempo" segue as regras do Laços: um por dia, e "Já nos fala
      - "Você ainda não conhece o Ateliê": o app não guarda quais módulos a pessoa abriu.
      - "Jornada do Ofício sem horário": o cadastro já não aceita jornada sem horário.
      - O que ficou de fora nas levas A e B continua de fora pelos mesmos motivos.
-3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3.
+3. **Fora do app:** os recados de atenção pelo Web Push (H.3), mais os marcados com fase 3. **O aviso foi construído em 24/12/2026** (aparece quando H.3 for ligado):
+   - "Avisar no celular", nos ajustes dos recados: uma vez por dia, na hora escolhida (9h sugerida), só se houver um recado de atenção naquele dia. Desligado por padrão, e a hora fica no aparelho.
+   - O recado é calculado para o dia do aviso: a conta que vence na quinta avisa na quinta, mesmo sem abrir o app.
+   - Módulo desligado e recado dispensado não contam. Também não contam os que falam só do próprio dia (doses, água e ofensiva): previstos para amanhã, dariam um aviso todo dia.
+   - A notificação é genérica e abre o Santuário.
 
 ## Decisões de Matheus (20/12/2026)
 

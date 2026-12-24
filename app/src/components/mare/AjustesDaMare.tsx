@@ -7,13 +7,12 @@ import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { baixar, paraCsv, paraJson } from '@/lib/mare/exportar';
 import { IA_DISPONIVEL, MENSAGEM_IA_INDISPONIVEL } from '@/lib/mare/reflexao';
 import type { RegistroMare } from '@/lib/mare/registros';
-import type { AvisoDePush } from '@/lib/push/avisos';
 import { HORA_SUGERIDA } from '@/lib/push/mare';
 
 /** Os ajustes da Maré numa folha: o lembrete, os Ciclos, levar os dados, a reflexão e apagar tudo, um cartão para cada assunto. */
-export function AjustesDaMare({ aberta, aoFechar, registros, hoje, lembrete, aoMudarLembrete, avisos, aoAvisar, noCiclo, aoMudarCiclo, aoApagarTudo }: {
+export function AjustesDaMare({ aberta, aoFechar, registros, hoje, lembrete, aoMudarLembrete, aoAvisar, noCiclo, aoMudarCiclo, aoApagarTudo }: {
   aberta: boolean; aoFechar: () => void; registros: readonly RegistroMare[]; hoje: string;
-  lembrete: string; aoMudarLembrete: (hora: string) => void; avisos: readonly AvisoDePush[]; aoAvisar: (texto: string) => void; noCiclo: boolean; aoMudarCiclo: () => void; aoApagarTudo: () => void;
+  lembrete: string; aoMudarLembrete: (hora: string) => void; aoAvisar: (texto: string) => void; noCiclo: boolean; aoMudarCiclo: () => void; aoApagarTudo: () => void;
 }) {
   const [incluirNota, setIncluirNota] = useState(false), [aviso, setAviso] = useState('');
   const exportar = (formato: 'csv' | 'json') => {
@@ -32,7 +31,7 @@ export function AjustesDaMare({ aberta, aoFechar, registros, hoje, lembrete, aoM
         </div>
         {lembrete && <>
           <CarrosselDeHora rotulo="Hora do lembrete" value={lembrete} onChange={aoMudarLembrete} />
-          <AvisosDePush sincronizar={false} avisos={avisos} aoAvisar={aoAvisar} explicacao="Ligue as notificações para o aviso chegar com o app fechado. O texto é genérico: seu humor nunca aparece nele."
+          <AvisosDePush aoAvisar={aoAvisar} explicacao="Ligue as notificações para o aviso chegar com o app fechado. O texto é genérico: seu humor nunca aparece nele."
             semSuporte={<p className="ajuste-nota">A hora fica guardada, mas este aparelho ou versão do app ainda não recebe avisos com o app fechado.</p>} />
         </>}
       </section>
