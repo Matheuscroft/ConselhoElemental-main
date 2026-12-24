@@ -6,6 +6,7 @@ import { AppLayout } from '@/components/layout';
 import { BencaoDaCasa } from '@/components/altar/BencaoDaCasa';
 import { Bens } from '@/components/morada/Bens';
 import { Faxina } from '@/components/morada/Faxina';
+import { Reformas } from '@/components/morada/Reformas';
 import { Abas } from '@/components/ui/Abas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { contextoDeUso, diasDoCiclo, proximoCuidado, relogioDoCuidado } from '@/lib/morada/cuidados';
@@ -15,12 +16,12 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './morada.css';
 
-type AbaDaMorada = 'faxina' | 'bens' | 'garagem';
-const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina', rotulo: 'Faxina' }, { id: 'bens', rotulo: 'Bens' }, { id: 'garagem', rotulo: 'Garagem' }];
+type AbaDaMorada = 'faxina' | 'bens' | 'garagem' | 'reformas';
+const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina', rotulo: 'Faxina' }, { id: 'bens', rotulo: 'Bens' }, { id: 'garagem', rotulo: 'Garagem' }, { id: 'reformas', rotulo: 'Reformas' }];
 
 /**
  * A Morada (ADR-026): a casa e o que a pessoa tem. Faxina por padrão (listas de limpeza com cronômetro), Bens, com os cuidados
- * "a cada N dias, da última vez" e o histórico, e a Garagem, com os veículos, as leituras de km e o prazo por uso.
+ * "a cada N dias, da última vez" e o histórico, a Garagem, com os veículos, as leituras de km e o prazo por uso, e as Reformas.
  */
 export function Morada() {
   const [params, setParams] = useSearchParams(), { key } = useLocation();
@@ -48,12 +49,12 @@ export function Morada() {
       <nav className="ds-trilha" aria-label="Navegação da Morada"><Link className="ds-elo" to={areaHref('terra', AREA_CASA)}><ArrowLeft size={16} aria-hidden="true" />Casa &amp; Ambiente</Link></nav>
       <header className="ds-topo-guia">
         <h1>Morada</h1>
-        <p>A casa e o que você tem: faxina, bens, cuidados e a garagem.</p>
+        <p>A casa e o que você tem: faxina, bens, garagem e reformas.</p>
       </header>
-      {aba !== 'faxina' && cuidado}
+      {(aba === 'bens' || aba === 'garagem') && cuidado}
       <Abas abas={ABAS} ativa={aba} aoMudar={setAba} rotulo="Seções da Morada" base="morada" />
       <div role="tabpanel" id="morada-painel" className="morada-painel" aria-labelledby={`morada-aba-${aba}`}>
-        {aba === 'faxina' ? <><Faxina aberta={listaPedida} aAbrir={aAbrir} aoFechar={aoFechar} />{cuidado}<BencaoDaCasa /></> : <Bens garagem={aba === 'garagem'} />}
+        {aba === 'faxina' ? <><Faxina aberta={listaPedida} aAbrir={aAbrir} aoFechar={aoFechar} />{cuidado}<BencaoDaCasa /></> : aba === 'reformas' ? <Reformas /> : <Bens garagem={aba === 'garagem'} />}
       </div>
     </div>
   </AppLayout>;

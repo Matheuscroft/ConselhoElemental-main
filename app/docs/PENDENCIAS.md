@@ -494,7 +494,7 @@ Ideias de que Matheus gostou, para desenhar uma por vez, cada módulo com seu AD
 
 **Dentro do que já existe**
 
-6. [ ] **Reforma na Morada** — etapas, orçamentos comparados, previsto e gasto (Cofre), profissionais, materiais (Listas), fotos de antes e depois. Usar "Reforma", para não confundir com Grandes Obras.
+6. [x] **Reforma na Morada** — publicada em 24/12/2026 (`6ecb5d2`, [ADR-026](04-ADRs/ADR-026-Modulo-Morada.md), fase 5; testes em `tests/morada/reforma.test.mjs`; falta conferir num celular de verdade): etapas, orçamentos comparados, previsto e gasto (Cofre) e materiais (Listas), sem pontos. SQL `20270111120000_sync_reforma.sql` aprovado por Matheus e aplicado no mesmo dia. Depois: fotos de antes e depois e etapa que vira encargo.
 7. [x] **Viagens** — plano de viagem na Arcádia ([ADR-025](04-ADRs/ADR-025-Modulo-Lazer.md)), publicado em 24/12/2026 (`c2d83e3`, testes em `tests/arcadia/viagens.test.mjs`; falta conferir num celular de verdade): datas, roteiro por dia, links, valores, mala (Listas) e meta (Cofre), sem pontos e sem SQL. Depois: planejar a partir do Laços e recado perto da ida.
 8. [x] **Terapia na Enfermaria** — publicada como "Caderno das sessões"; ver o item X.7. **Pergunta para Matheus:** a sessão paga em Emoções › Regulação emocional, a área da especialidade; o catálogo também tem Desenvolvimento pessoal › Terapia. Continua como está até ele escolher.
 9. [x] **Aprendizados na Biblioteca** — publicado; ver o item J.6. No Liceu as anotações já existem.
