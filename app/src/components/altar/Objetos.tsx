@@ -80,7 +80,7 @@ function Renovar({ objeto, aoConsagrar }: { objeto: Consagrado; aoConsagrar: AoC
   return <button type="button" className="ds-botao" data-tipo="secundario" disabled={feito} aria-label={`Renovar hoje: ${objeto.nome}`} onClick={() => { if (fazer(() => loja().renovarConsagrado(objeto.id))) toast('Renovado hoje.'); }}>{feito ? 'Consagrado hoje' : 'Renovar hoje'}</button>;
 }
 
-function FichaDoObjeto({ objeto, hoje, aoConsagrar, aoMudar, aoFechar }: { objeto: Consagrado; hoje: string; aoConsagrar: AoConsagrar; aoMudar: () => void; aoFechar: () => void }) {
+export function FichaDoObjeto({ objeto, hoje, aoConsagrar, aoMudar, aoFechar }: { objeto: Consagrado; hoje: string; aoConsagrar: AoConsagrar; aoMudar: () => void; aoFechar: () => void }) {
   const registros = useAppStore(state => state.altarRegistros), espelho = useAppStore(state => state.espelhoItens), mares = useAppStore(state => state.mares), baralho = useAppStore(state => state.baralhosDoOraculo.find(item => item.id === objeto.baralhoId));
   const descartar = useDescartarFotosDosObjetos(), [pedir, confirmacao] = useConfirmar(), historia = historiaDo(objeto, registros, espelho, mares), poder = poderDe(objeto.poder);
   const peca = espelho.find(item => item.kind === 'peca' && item.id === objeto.pecaId);

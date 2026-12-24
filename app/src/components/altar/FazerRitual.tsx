@@ -21,6 +21,7 @@ import { CampoDeMinutos, EscolhaDoSentir } from './comum';
 import { DesenhoDoSigilo } from './DesenhoDoSigilo';
 import { EscritaNoRitual } from './EscritaNoRitual';
 import { fazer } from './fazer';
+import { SepareAntes } from './Materiais';
 import { criarSom } from './som-ritual';
 
 /** O toque no começo e no fim do tempo e, no ritual, o som de cada cena. Desligado até a pessoa pedir, e guardado só neste aparelho. */
@@ -70,7 +71,7 @@ const ENTRADA = -1;
  * nada do que se escreve ou desenha fica guardado sem a pessoa anotar.
  */
 export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritual; /** O encontro de um círculo (ADR-038): anota no diário e, se a pessoa quiser, conta ao grupo. */ grupo?: { nome: string; aoContar: (palavra: string) => Promise<void> }; /** O objeto que se consagra ou renova com ele. */ objeto?: Consagrado; aoFechar: () => void }) {
-  const total = ritual.passos.length, FECHO = total, ANOTAR = total + 1, [i, setI] = useState(ENTRADA), passo: Passo | undefined = ritual.passos[i], guia = useRef<HTMLParagraphElement>(null), palco = useRef<HTMLDivElement>(null);
+  const coisa = ritual.feitico ? 'feitiço' : 'ritual', total = ritual.passos.length, FECHO = total, ANOTAR = total + 1, [i, setI] = useState(ENTRADA), passo: Passo | undefined = ritual.passos[i], guia = useRef<HTMLParagraphElement>(null), palco = useRef<HTMLDivElement>(null);
   const [nota, setNota] = useState<string>(), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), [dia, setDia] = useState(() => dailyDateKey(new Date())), [minutos, setMinutos] = useState(() => String(minutosDosPassos(ritual.passos) || ''));
   const [escritos, setEscritos] = useState<Record<string, string>>({}), [tracos, setTracos] = useState<number[][]>([]), [guardarDesenho, setGuardarDesenho] = useState(true), [sopro, setSopro] = useState(0), [som, setSom] = useState(lerSino), [pedir, confirmacao] = useConfirmar();
   const itens = useAppStore(state => state.altarItens), escrito = nota ?? escritosNaNota(ritual.passos, escritos), luzes = useMemo(() => luzesDoRitual(ritual.passos), [ritual.passos]);
@@ -87,10 +88,11 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
   useEffect(() => () => { sons.current?.desmontar(); sons.current = null; }, []);
   useEffect(() => { if (som) (sons.current ??= criarSom()).ir(cena.id); else sons.current?.calar(); }, [som, cena.id]);
   useEffect(() => { palco.current?.scrollTo({ top: 0 }); guia.current?.focus({ preventScroll: true }); }, [i]);
-  const sair = () => { if (tracos.length || escrito.trim()) pedir({ titulo: 'Sair do ritual?', texto: 'O que você escreveu ou desenhou aqui não fica guardado.', acao: 'Sair', aoConfirmar: aoFechar }); else aoFechar(); };
+  const sair = () => { if (tracos.length || escrito.trim()) pedir({ titulo: `Sair do ${coisa}?`, texto: 'O que você escreveu ou desenhou aqui não fica guardado.', acao: 'Sair', aoConfirmar: aoFechar }); else aoFechar(); };
   const concluir = () => {
     const falha = tentar(() => {
       if (grupo) { useAppStore.getState().registrarRitualDoCirculo(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
+      if (ritual.feitico && !itens.some(item => item.id === ritual.id)) { useAppStore.getState().registrarFeitico(ritual, { dia, nota: escrito, sentir, minutos: numero(minutos) }); return; }
       useAppStore.getState().registrarRitual(ritual.id, { dia, nota: escrito, sentir, minutos: numero(minutos), ciclos: ligados.filter(ciclo => !fora.includes(ciclo.id)).map(ciclo => ciclo.id) });
       if (objeto) useAppStore.getState().renovarConsagrado(objeto.id, dia);
     });
@@ -106,15 +108,16 @@ export function FazerRitual({ ritual, objeto, grupo, aoFechar }: { ritual: Ritua
     <DialogContent showCloseButton={false} onOpenAutoFocus={evento => { evento.preventDefault(); (guia.current ?? palco.current)?.focus({ preventScroll: true }); }} className="elemental-system liceu modulo-altar altar-ritual" data-cena={cena.id} data-anotar={i === ANOTAR ? '' : undefined} data-escrita={passo?.tipo === 'escrita' ? '' : undefined} data-element={passo?.elemento ?? 'agua'}>
       <CenaDoRitual cena={cena} luzes={luzes} sopro={sopro} />
       <div className="altar-ritual-topo">
-        <button type="button" aria-label="Sair do ritual" onClick={sair}><X size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label={`Sair do ${coisa}`} onClick={sair}><X size={20} aria-hidden="true" /></button>
         <div className="altar-andamento" aria-hidden="true">{ritual.passos.map((outro, n) => <i key={outro.id} data-feito={n < i ? '' : undefined} data-agora={n === i ? '' : undefined} />)}</div>
         <button type="button" aria-label="Som" aria-pressed={som} onClick={() => { guardarSino(!som); setSom(!som); }}>{som ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}</button>
       </div>
       <div ref={palco} tabIndex={-1} className="altar-palco">
-        <DialogHeader className={i === ENTRADA ? 'altar-ritual-nome' : 'sr-only'}><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}` : i === ENTRADA ? `${total} ${total === 1 ? 'passo' : 'passos'}${tempo ? `, ${tempo} min` : ''}` : 'Fim do ritual'}</DialogDescription></DialogHeader>
+        <DialogHeader className={i === ENTRADA ? 'altar-ritual-nome' : 'sr-only'}><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}` : i === ENTRADA ? `${total} ${total === 1 ? 'passo' : 'passos'}${tempo ? `, ${tempo} min` : ''}` : `Fim do ${coisa}`}</DialogDescription></DialogHeader>
         {i === ENTRADA ? <div className="altar-cena" key="entrada">
           {ritual.intencao && <p ref={guia} tabIndex={-1} className="altar-guia">{ritual.intencao}</p>}
           {objeto && <p className="liceu-nota">Com você: {objeto.nome}</p>}
+          {ritual.materiais && <SepareAntes materiais={ritual.materiais} />}
           {ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
           {plantas.length > 0 && <p className="liceu-nota">Do seu Jardim: {plantas.join(', ')}</p>}
         </div> : passo ? <div className="altar-cena" key={passo.id}>
