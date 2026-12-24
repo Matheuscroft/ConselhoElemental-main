@@ -93,3 +93,35 @@
 .modulo-altar .altar-presenca { display: grid; justify-items: start; gap: 6px; padding-block: 10px; overflow-wrap: anywhere; }
 .modulo-altar .altar-aviso > p { margin: 0; }
 .modulo-altar .altar-aviso > p + p { margin-block-start: 8px; }
+
+/* Sombras (fase 5): um fio escuro com o brilho do elemento; integrada, o fio acende. */
+.modulo-altar .altar-sombra { padding-inline-start: 14px; border-inline-start: 3px solid color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 35%, #05060c); }
+.modulo-altar .altar-sombra[data-integrada] { border-inline-start-color: var(--elem-acento, rgb(var(--el-gold))); }
+.modulo-altar .altar-pistas { display: grid; gap: 8px; max-block-size: 20rem; margin: 0; padding: 2px; overflow-y: auto; list-style: none; }
+.modulo-altar .altar-pistas button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
+.modulo-altar .altar-pistas button[aria-pressed='true'] { border-color: var(--elem-acento, rgb(var(--el-gold))); background: color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 14%, transparent); }
+.modulo-altar .altar-pistas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.modulo-altar .altar-pistas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* Momento e afinidade (fase 7). */
+.modulo-altar .altar-horas > summary { justify-content: flex-start; color: rgb(var(--el-gold)); }
+.modulo-altar .altar-horas li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
+.modulo-altar .altar-horas li[data-agora] { border-radius: 8px; background: rgb(var(--el-gold) / .14); font-weight: 600; }
+.modulo-altar .altar-titulos { margin: 0; font-family: var(--ds-font-heading); text-align: center; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
+.modulo-altar .altar-lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 16px; }
+.modulo-altar .altar-lado-a-lado h3 { margin: 0 0 4px; font-size: var(--ds-text-small); font-weight: 400; color: rgb(var(--el-muted)); }
+.modulo-altar .altar-lado-a-lado p { margin: 4px 0 0; }
+
+/* Magnum Opus (fase 8): a pedra muda de cor a cada fase. */
+.modulo-altar .altar-pedra { --pedra: #15151d; flex: none; inline-size: 44px; block-size: 44px; fill: var(--pedra); stroke: rgb(var(--el-gold) / .8); stroke-width: 1.5; stroke-linejoin: round; transition: fill .6s; }
+.modulo-altar .altar-pedra[data-fase='albedo'] { --pedra: #eceae4; }
+.modulo-altar .altar-pedra[data-fase='citrinitas'] { --pedra: #e0b23c; }
+.modulo-altar .altar-pedra[data-fase='rubedo'] { --pedra: #a8232f; }
+.modulo-altar .altar-pedra[data-completa] { filter: drop-shadow(0 0 8px rgb(var(--el-gold) / .8)); }
+.modulo-altar .altar-pedra-faces { fill: none; stroke: color-mix(in srgb, var(--pedra) 55%, #8d8576); stroke-width: 1; }
+.modulo-altar .altar-opus { display: flex; align-items: center; gap: 12px; }
+.modulo-altar .altar-opus > span, .modulo-altar .altar-opus-fase > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.modulo-altar .altar-opus-fase { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.modulo-altar .altar-opus-fase .altar-pedra { inline-size: 72px; block-size: 72px; }
+.modulo-altar .altar-opus-fase small { color: rgb(var(--el-muted)); }
+@media (prefers-reduced-motion: reduce) { .modulo-altar .altar-pedra { transition: none; } }

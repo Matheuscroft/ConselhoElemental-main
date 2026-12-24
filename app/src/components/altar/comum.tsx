@@ -17,3 +17,5 @@ export function EscolhaDoSentir({ valor, aoMudar }: { valor?: Sentir; aoMudar: (
     <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Como você ficou">{SENTIRES.map(item => <button key={item.id} type="button" aria-pressed={valor === item.id} onClick={() => aoMudar(valor === item.id ? undefined : item.id)}>{item.nome}</button>)}</div>
   </fieldset>;
 }
+
+export const ApoioDoCvv = () => <p className="liceu-nota">Precisa conversar? O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a>.</p>;
