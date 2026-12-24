@@ -134,6 +134,7 @@ Módulo de água dentro de Terra › Nutrição › Hidratação, em fases. Dese
 7. [x] **Cartão de treinos no painel; sai o de Constância** (Matheus, 07/12/2026) — 07/12/2026, `146a7fd`, publicado a pedido de Matheus ("Sim, publique"): mostra o treino de hoje (mesma regra de Ciclos, rotações incluídas), com Executar ou Continuar; nos tamanhos maiores, os primeiros exercícios, a semana e o último treino. Não muda XP.
 8. [x] **Cartão de água nos Ciclos** (Matheus, 07/12/2026) — 07/12/2026, `c9f1299`, publicado a pedido de Matheus ("pode publicar"): o cartão da Hidratação enche como um copo, soma com um toque (três recipientes ou valor livre) e desfaz o último; marcar o checkbox lança o que faltava para a meta e desmarcar apaga esse lançamento (goles registrados à mão só saem com confirmação). Sem "Executar" nesse cartão. Nenhuma regra de XP ou Prana muda.
 9. [x] **Tela de Hidratação com a barra inferior e o consumo no topo** (Matheus, 07/12/2026) — 07/12/2026, `c9f1299`, publicado a pedido de Matheus ("pode publicar"): a tela ganha o mesmo dock das outras, o total do dia abre a tela em tamanho grande com barra de progresso, e o nome grande da bebida saiu (a escolhida fica marcada no carrossel) para tudo caber em uma tela. Fábio pode refinar.
+10. [x] **Parte em Água e a área Fonte** (Matheus, 23/12/2026) — 23/12/2026, `100d7a8`, aprovado: 70% Terra › Nutrição › Hidratação e 30% Água › Fonte › Beber água, mesmo total. A área nova **Fonte** é o contato direto com a água (Beber água; Banho e imersão; Mar, rio e chuva). Sem SQL. **Falta:** o olhar de Fábio no ícone provisório. Banho comum e banho de ervas seguem como estão; mudar os pontos deles pede outra decisão.
 
 ## F. Pilares unificado (Matheus, 04/12/2026)
 
@@ -453,8 +454,9 @@ Módulo próprio de Água para os bichos: rotina do dia, vacinas, cuidados "a ca
 
 0. [x] **Decisões de Matheus** — 23/12/2026: nome e módulo próprio; a rotina paga um ciclo por dia (não por bicho), base 5, com o dia resolvido e ao menos um item seu, fora da Harmonia; cuidado como antipulgas paga base 5 por bicho; o passeio paga no Treinos ou aqui, nunca nos dois. SQL a mostrar na fase 1.
 1. [x] **Fase 1, base** (23/12/2026, `a30aee6`, testes em `tests/bestiario/`; SQL `sync_bestiario` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — bichos ligados ao Laços, rotina, vacinas, cuidados, consultas, peso, bicho guardado, Santuário, Ciclos, Temporal, recados e sincronização.
-2. [ ] **Fase 2, carteirinha e ligações** — fotos, Listas, Cofre e passeio no Treinos (pede a caminhada no catálogo).
-3. [ ] **Fase 3, memória** — a linha do tempo do bicho, com as lembranças do Laços.
+2. [x] **Fase 2, carteirinha e ligações** (23/12/2026, `f27a4d3`, testes em `tests/bestiario/bestiario-memoria.test.mjs`; SQL `fotos_dos_bichos` aplicado; falta enviar uma foto de verdade num celular) — fotos, carteirinha, Listas e Cofre.
+3. [x] **Fase 3, memória** (23/12/2026, `f27a4d3`) — a linha do tempo do bicho, com as lembranças do Laços.
+4. [x] **Passeio no Treinos** (23/12/2026, `552836c`, testes em `tests/bestiario/bestiario-passeio.test.mjs`) — vale 10 pontos de Terra, decisão de Matheus; "Caminhada" entrou no catálogo. A figura animada da caminhada espera o olhar de Fábio.
 
 ## AI. Altar e Corpos: magia, rituais e objetos consagrados (Matheus, 23/12/2026)
 

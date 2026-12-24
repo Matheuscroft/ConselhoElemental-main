@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Archive } from 'lucide-react';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { rotinaAberta } from '@/lib/bestiario/rotina';
+import { arquivosDosBichos, retratoDoBicho } from '@/lib/bestiario/memoria';
 import { ESPECIES, type Bicho } from '@/lib/bestiario/tipos';
 import { proximaOcorrencia } from '@/lib/lacos/datas';
 import { useAppStore } from '@/stores/appStore';
+import { RetratoDoBicho } from './Fotos';
+import { useDescartarFotosDosBichos } from './useDescartarFotos';
 
 /** "Gato, siamês · 4 anos". */
 export function descricaoDoBicho({ ficha, nascimento }: Bicho, hoje: string): string {
@@ -14,11 +17,12 @@ export function descricaoDoBicho({ ficha, nascimento }: Bicho, hoje: string): st
 
 /** A aba Bichos: quem mora aqui; os guardados ficam no fim. */
 export function Bichos({ bichos, hoje, aoAbrir }: { bichos: readonly Bicho[]; hoje: string; aoAbrir: (id: string) => void }) {
-  const itens = useAppStore(state => state.bestiarioItens), [pedir, confirmacao] = useConfirmar(), [verGuardados, setVerGuardados] = useState(false);
+  const itens = useAppStore(state => state.bestiarioItens), registros = useAppStore(state => state.bestiarioRegistros), descartar = useDescartarFotosDosBichos(), [pedir, confirmacao] = useConfirmar(), [verGuardados, setVerGuardados] = useState(false);
   const presentes = bichos.filter(bicho => !bicho.guardado), guardados = bichos.filter(bicho => bicho.guardado);
   const linha = (bicho: Bicho) => {
     const itensDaRotina = rotinaAberta(itens, bicho.id).length;
-    return <li key={bicho.id} className="bestiario-linha">
+    return <li key={bicho.id} className="bestiario-linha bestiario-quem">
+      <RetratoDoBicho foto={retratoDoBicho(registros, bicho.id)} />
       <div><strong>{bicho.apelido}</strong><small>{[descricaoDoBicho(bicho, hoje), bicho.guardado ? 'O histórico continua aqui' : itensDaRotina ? `${itensDaRotina} ${itensDaRotina === 1 ? 'item' : 'itens'} na rotina` : 'Ainda sem rotina'].filter(Boolean).join(' · ')}</small></div>
       <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Abrir ${bicho.apelido}`} onClick={() => aoAbrir(bicho.id)}>Abrir</button>
     </li>;
@@ -35,7 +39,7 @@ export function Bichos({ bichos, hoje, aoAbrir }: { bichos: readonly Bicho[]; ho
       {verGuardados && <ul className="liceu-lista liceu-fios">{guardados.map(linha)}</ul>}
     </section>}
     {itens.length > 0 && <div className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => pedir({
-      titulo: 'Apagar tudo do Bestiário?', texto: 'Saem as fichas, a rotina, os cuidados, as vacinas, as consultas e o peso. Não dá para desfazer. Os bichos continuam no Laços e os pontos já ganhos ficam.', acao: 'Apagar tudo', aoConfirmar: () => useAppStore.getState().apagarTudoDoBestiario(),
+      titulo: 'Apagar tudo do Bestiário?', texto: 'Saem as fichas, a rotina, os cuidados, as vacinas, as consultas, o peso e as fotos. Não dá para desfazer. Os bichos continuam no Laços e os pontos já ganhos ficam.', acao: 'Apagar tudo', aoConfirmar: () => { const fotos = arquivosDosBichos(registros); useAppStore.getState().apagarTudoDoBestiario(); descartar(fotos); },
     })}>Apagar tudo do Bestiário</button></div>}
     {confirmacao}
   </>;

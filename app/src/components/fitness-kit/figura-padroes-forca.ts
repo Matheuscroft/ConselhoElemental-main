@@ -473,6 +473,11 @@ padrao('carregada', 'Caminhada com carga', 'lado', 'halteres', 2.4, movimento({ 
   { x: 44, a: { t: 0, p: 0, b: 0, a: 0, cE: -16, kE: -22, cD: 16, kD: 0 } },
 ]));
 
+padrao('caminhada', 'Caminhada', 'lado', 'nenhum', 2.4, movimento({ x: 'quadril', y: 'pes' }, [
+  { x: 44, a: { t: 0, p: 0, b: 0, a: 0, cE: 16, kE: 0, cD: -16, kD: -22 } },
+  { x: 44, a: { t: 0, p: 0, b: 0, a: 0, cE: -16, kE: -22, cD: 16, kD: 0 } },
+]));
+
 padrao('cadeirinha', 'Isometria na parede', 'lado', 'nenhum', 3.2, movimento(NO_BANCO, [
   { x: 46, a: { t: 0, p: 0, b: 40, a: 72, c: 90, k: 0 } },
   { x: 46, a: { t: 0, p: 0, b: 40, a: 72, c: 94, k: 3 } },

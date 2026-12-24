@@ -9,10 +9,11 @@
  * Vacina e consulta marcadas são encargos comuns com data.
  */
 import { diaDaRotina, diasComRotina, proximaVez, rotinaDe } from '@/lib/bestiario/rotina';
+import { ehFotoDoBicho } from '@/lib/bestiario/foto';
 import { chaveDoNome, vacinasAbertas } from '@/lib/bestiario/saude';
 import {
   AREA_DO_BESTIARIO, CICLO_DA_ROTINA, ESPECIES, MODULO_DO_BESTIARIO, NOME_DA_CHEGADA, REF_DA_ROTINA, SUBAREA_DO_BESTIARIO, TIPOS_DA_ROTINA, bichosDe, cuidadosDoBicho, fichasDe, idDoCicloDoBicho, idDoFeito, idDoPeso,
-  type Bicho, type Consulta, type CuidadoDoBicho, type Especie, type FichaDoBicho, type ItemDaRotina, type ItemDoBestiario, type Peso, type QuemCuidou, type RegistroDaRotina, type RegistroDoBestiario, type Sexo, type TipoDaRotina, type Vacina,
+  type Bicho, type Consulta, type CuidadoDoBicho, type Especie, type FichaDoBicho, type FotoGuardada, type ItemDaRotina, type ItemDoBestiario, type Peso, type QuemCuidou, type RegistroDaRotina, type RegistroDoBestiario, type Sexo, type TipoDaRotina, type Vacina,
 } from '@/lib/bestiario/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { preservadosDe } from '@/lib/domain/preservados';
@@ -27,8 +28,9 @@ export interface EntradaDeBicho {
 }
 export interface EntradaDeRotina { tipo: TipoDaRotina; /** Obrigatório no item próprio. */ titulo?: string; vezes: number; dias?: number[]; comeco?: string; fim?: string }
 export interface EntradaDeCuidadoDoBicho { titulo: string; cadaDias: number; ultimaVez?: string }
-export interface EntradaDeVacina { nome: string; dia?: string; proxima?: string; lote?: string; nota?: string }
+export interface EntradaDeVacina { nome: string; dia?: string; proxima?: string; lote?: string; nota?: string; valor?: number }
 export interface EntradaDeConsulta { dia: string; motivo: string; aconteceu: boolean; nota?: string; valor?: number }
+export interface EntradaDeFoto { foto: string; de: FotoGuardada['de']; dia?: string; nota?: string }
 
 const BASE = 5;
 /** Até quando um dia passado ainda se completa sozinho, ao juntar dois aparelhos. */
@@ -166,12 +168,12 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     if (entrada.comeco && entrada.fim && entrada.fim < entrada.comeco) throw new Error('O fim vem depois do começo.');
     return { tipo: entrada.tipo, titulo, vezes: entrada.vezes, dias: dias && dias.length < 7 ? dias : undefined, comeco: entrada.comeco || undefined, fim: entrada.fim || undefined };
   };
-  const marcarLinhas = (ids: readonly string[], quem: QuemCuidou, dia: string): number => {
+  const marcarLinhas = (ids: readonly string[], quem: RegistroDaRotina['quem'], dia: string, sessaoId?: string): number => {
     if (!chaveValida(dia) || dia > hoje()) throw new Error('Escolha um dia que já chegou.');
     const { linhas } = diaDaRotina(get().bestiarioItens, get().bestiarioRegistros, dia);
     const novos = linhas.filter(linha => ids.includes(linha.item.id)).flatMap((linha): RegistroDaRotina[] => {
       const vez = proximaVez(linha);
-      return vez ? [{ id: idDoFeito(linha.item.id, dia, vez), kind: 'feito', paiId: linha.item.id, dia, vez, quem }] : [];
+      return vez ? [{ id: idDoFeito(linha.item.id, dia, vez), kind: 'feito', paiId: linha.item.id, dia, vez, quem, ...(sessaoId ? { sessaoId } : {}) }] : [];
     });
     if (!novos.length) throw new Error('Este item já está resolvido.');
     set(state => ({ bestiarioRegistros: [...state.bestiarioRegistros, ...novos] }));
@@ -202,21 +204,26 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     if (entrada.ultimaVez && (!chaveValida(entrada.ultimaVez) || entrada.ultimaVez > hoje())) throw new Error('A última vez não pode ser no futuro.');
     return { titulo, cadaDias: entrada.cadaDias, ultimaVez: entrada.ultimaVez || undefined };
   };
+  const validarValor = (valor: number | undefined) => {
+    if (valor !== undefined && !(Number.isInteger(valor) && valor >= 0 && valor <= 99_999_999)) throw new Error('Informe um valor válido.');
+    return valor || undefined;
+  };
+  /** O que já foi ao Cofre se acerta lá: aqui o valor não muda. */
+  const conferirNoCofre = (antes: Vacina | Consulta, valor: number | undefined) => { if (antes.noCofre && valor !== antes.valor) throw new Error('O valor já está no Cofre; acerte lá.'); };
   const validarVacina = (entrada: EntradaDeVacina) => {
     const nome = texto(entrada.nome, 80), dia = entrada.dia || undefined, proxima = entrada.proxima || undefined;
     if (!nome) throw new Error('Qual é a vacina?');
     if (!dia && !proxima) throw new Error('Diga o dia da dose ou o da próxima.');
     if (dia && (!chaveValida(dia) || dia > hoje())) throw new Error('A dose tomada não pode ser no futuro. Para marcar, use a próxima dose.');
     if (proxima && (!chaveValida(proxima) || (dia && proxima <= dia))) throw new Error('A próxima dose vem depois desta.');
-    return { nome, dia, proxima, lote: texto(entrada.lote, 60), nota: texto(entrada.nota, 500) };
+    return { nome, dia, proxima, lote: texto(entrada.lote, 60), nota: texto(entrada.nota, 500), valor: validarValor(entrada.valor) };
   };
   const validarConsulta = (entrada: EntradaDeConsulta) => {
     const motivo = texto(entrada.motivo);
     if (!motivo) throw new Error('Qual é o motivo?');
     if (!chaveValida(entrada.dia)) throw new Error('Escolha o dia.');
     if (entrada.aconteceu && entrada.dia > hoje()) throw new Error('Este dia ainda não chegou.');
-    if (entrada.valor !== undefined && !(Number.isInteger(entrada.valor) && entrada.valor >= 0 && entrada.valor <= 99_999_999)) throw new Error('Informe um valor válido.');
-    return { dia: entrada.dia, motivo, situacao: entrada.aconteceu ? 'aconteceu' as const : 'marcada' as const, nota: texto(entrada.nota, 1000), valor: entrada.valor || undefined };
+    return { dia: entrada.dia, motivo, situacao: entrada.aconteceu ? 'aconteceu' as const : 'marcada' as const, nota: texto(entrada.nota, 1000), valor: validarValor(entrada.valor) };
   };
 
   return {
@@ -326,6 +333,8 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     marcarRotina: (id: string, quem: QuemCuidou = 'eu', dia = hoje()): number => marcarLinhas([id], quem, dia),
     /** "Comida para todos": uma vez em cada item da lista que ainda falta. */
     marcarVarios: (ids: readonly string[], quem: QuemCuidou = 'eu', dia = hoje()): number => marcarLinhas(ids, quem, dia),
+    /** Chamado por `contarPasseioNoTreino` (`lib/bestiario/passeio.ts`), depois que o Treinos registrou a caminhada. */
+    marcarPasseioNoTreino: (ids: readonly string[], sessaoId: string): number => marcarLinhas(ids, 'treino', hoje(), sessaoId),
     desmarcarRotina: (registroId: string) => {
       const { dia } = registro<RegistroDaRotina>(registroId, 'feito');
       set(state => ({ bestiarioRegistros: state.bestiarioRegistros.filter(item => item.id !== registroId) }));
@@ -376,9 +385,10 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
       return pontos;
     },
     updateVacina: (id: string, entrada: EntradaDeVacina) => {
-      const { paiId, tarefaId, proxima } = registro<Vacina>(id, 'vacina'), dados = validarVacina(entrada);
+      const antes = registro<Vacina>(id, 'vacina'), { paiId, tarefaId, proxima, noCofre } = antes, dados = validarVacina(entrada);
+      conferirNoCofre(antes, dados.valor);
       const feita = get().tasks.some(tarefa => tarefa.id === tarefaId && tarefa.isCompleted);
-      gravarRegistro(limpo<Vacina>({ id, kind: 'vacina', paiId, ...dados, tarefaId: feita && dados.proxima !== proxima ? undefined : tarefaId }));
+      gravarRegistro(limpo<Vacina>({ id, kind: 'vacina', paiId, ...dados, tarefaId: feita && dados.proxima !== proxima ? undefined : tarefaId, noCofre }));
       acertarEncargos(paiId);
     },
     addConsulta: (bichoId: string, entrada: EntradaDeConsulta): Consulta => {
@@ -391,7 +401,8 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
     },
     /** Marcada que aconteceu conclui o encargo dela. Devolve os pontos. */
     updateConsulta: (id: string, entrada: EntradaDeConsulta): number => {
-      const { paiId, tarefaId, situacao } = registro<Consulta>(id, 'consulta'), nova = limpo<Consulta>({ id, kind: 'consulta', paiId, ...validarConsulta(entrada), tarefaId });
+      const antes = registro<Consulta>(id, 'consulta'), { paiId, tarefaId, situacao, noCofre } = antes, nova = limpo<Consulta>({ id, kind: 'consulta', paiId, ...validarConsulta(entrada), tarefaId, noCofre });
+      conferirNoCofre(antes, nova.valor);
       if (situacao === 'aconteceu' && nova.situacao === 'marcada') throw new Error('Esta consulta já aconteceu.');
       const pontos = situacao === 'marcada' && nova.situacao === 'aconteceu' ? concluirEncargo(tarefaId) : 0;
       gravarRegistro(nova);
@@ -408,10 +419,48 @@ export function createBestiarioSlice(set: StoreSet, get: StoreGet) {
       gravarRegistro(novo);
       return novo;
     },
+    /** Manda o valor de uma vacina ou de uma consulta ao Cofre como gasto, uma vez só (fica marcado). Não paga ponto. */
+    lancarDaSaudeNoCofre: (id: string): string => {
+      const item = get().bestiarioRegistros.find((outro): outro is Vacina | Consulta => outro.id === id && (outro.kind === 'vacina' || outro.kind === 'consulta'));
+      if (!item) throw new Error('Registro não encontrado.');
+      if (!item.valor) throw new Error('Este registro não tem valor.');
+      if (item.noCofre) throw new Error('Este valor já está no Cofre.');
+      if (!item.dia || (item.kind === 'consulta' && item.situacao === 'marcada')) throw new Error('Lance quando já tiver acontecido.');
+      const lancamento = get().anotarNoCofre({ kind: 'out', valor: item.valor, dia: item.dia, descricao: `${item.kind === 'vacina' ? `Vacina ${item.nome}` : item.motivo} · ${bicho(item.paiId).apelido}` });
+      gravarRegistro({ ...item, noCofre: lancamento.id });
+      return lancamento.id;
+    },
+    /** O cuidado (banho, antipulgas) não guarda valor: ele vai direto para o Cofre, no dia em que foi feito. Não paga ponto. */
+    lancarCuidadoNoCofre: (id: string, valor: number, dia = hoje()): string => {
+      const cuidado = achar<CuidadoDoBicho>(id, 'cuidado', 'Cuidado não encontrado.');
+      if (!validarValor(valor)) throw new Error('Informe um valor válido.');
+      return get().anotarNoCofre({ kind: 'out', valor, dia, descricao: `${cuidado.titulo} · ${bicho(cuidado.paiId).apelido}` }).id;
+    },
+    /** Vale também para o bicho guardado: as lembranças continuam. A foto já está no espaço privado; aqui fica o registro. */
+    addFotoDoBicho: (bichoId: string, entrada: EntradaDeFoto): FotoGuardada => {
+      const dia = entrada.dia ?? hoje();
+      if (!ehFotoDoBicho(entrada.foto)) throw new Error('Foto inválida.');
+      if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      garantirFicha(bichoId);
+      const nova = limpo<FotoGuardada>({ id: crypto.randomUUID(), kind: 'foto', paiId: bichoId, dia, foto: entrada.foto, de: entrada.de, nota: texto(entrada.nota, 200) });
+      gravarRegistro(nova);
+      return nova;
+    },
+    updateFotoDoBicho: (id: string, mudanca: { dia: string; nota?: string }) => {
+      const atual = registro<FotoGuardada>(id, 'foto');
+      if (!chaveValida(mudanca.dia) || mudanca.dia > hoje()) throw new Error('A data não pode ser no futuro.');
+      gravarRegistro(limpo<FotoGuardada>({ ...atual, dia: mudanca.dia, nota: texto(mudanca.nota, 200) }));
+    },
+    /** Devolve o arquivo, para a tela apagar do espaço privado. */
+    removerFotoDoBicho: (id: string): string[] => {
+      const { foto } = registro<FotoGuardada>(id, 'foto');
+      set(state => ({ bestiarioRegistros: state.bestiarioRegistros.filter(outro => outro.id !== id) }));
+      return [foto];
+    },
     /** Apaga uma vacina, uma consulta ou um peso. O encargo aberto vai junto; o já feito fica, com os pontos. */
     removerDaSaude: (id: string) => {
       const item = get().bestiarioRegistros.find(outro => outro.id === id);
-      if (!item || item.kind === 'feito') return;
+      if (!item || item.kind === 'feito' || item.kind === 'foto') return;
       if (item.kind !== 'peso') tirarEncargo(item.tarefaId);
       set(state => ({ bestiarioRegistros: state.bestiarioRegistros.filter(outro => outro.id !== id) }));
       acertarEncargos(item.paiId);

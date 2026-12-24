@@ -5,7 +5,7 @@
  * É código do módulo: chama as ações do Core (ciclos), e o Core não importa nada daqui.
  */
 import {
-  AREA_NUTRICAO, LIMITES, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, registrosAoDesmarcar, validarPerfil, validarRecipiente, validarVolume,
+  AREA_NUTRICAO, FONTE_DA_HIDRATACAO, LIMITES, SUBAREA_HIDRATACAO, UNIDADE_AGUA, calcularMetaDiaria, metaDoDia, readHydrationSettings, registrosAoDesmarcar, validarPerfil, validarRecipiente, validarVolume,
   type HydrationSettings, type PerfilHidratacao, type Recipiente, type TipoRecipiente,
 } from '@/lib/hidratacao/meta';
 import { BEBIDAS, hidratacaoDe, type Modo } from '@/lib/hidratacao/bebidas';
@@ -23,6 +23,13 @@ export const findHydrationHabit = (habits: readonly Habit[]): Habit | undefined 
 
 /** The goal of a day: the one its records saved, or the current one when they saved none. */
 export const goalOf = (habit: Habit, date: Date) => metaDoDia(habit.dailyEntries ?? [], dailyDateKey(date)) ?? habit.dailyTracking?.target ?? 0;
+
+/** A cycle from before 23/12/2026 takes the second area before it pays again; areas the person chose stay. */
+function comAFonte(get: StoreGet, habit: Habit): Habit {
+  if (habit.areaId !== AREA_NUTRICAO || habit.areaSecondaryId1 || habit.areaTertiaryId1) return habit;
+  get().updateHabit(habit.id, FONTE_DA_HIDRATACAO);
+  return get().habits.find(item => item.id === habit.id) ?? habit;
+}
 
 /** Completion follows the day's goal: reaching it completes, dropping below it undoes. */
 export function settleHydrationDay(get: StoreGet, habitId: string, date: Date) {
@@ -47,11 +54,11 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
 
   ensureHydrationHabit: (): Habit => {
     const existing = findHydrationHabit(get().habits);
-    if (existing) return existing;
+    if (existing) return comAFonte(get, existing);
     const { metaMl } = calcularMetaDiaria(get().hydrationSettings().perfil);
     const habit = get().addHabit({
       title: 'Hidratação', description: 'Beber água ao longo do dia. Os registros ficam no módulo de Hidratação.',
-      areaId: AREA_NUTRICAO, subareaId: SUBAREA_HIDRATACAO, elementId: 'terra', recurrenceType: 'DAILY',
+      areaId: AREA_NUTRICAO, subareaId: SUBAREA_HIDRATACAO, ...FONTE_DA_HIDRATACAO, elementId: 'terra', recurrenceType: 'DAILY',
       sourceModule: 'modulo_hidratacao', effortLevel: 1,
     });
     get().updateHabit(habit.id, { dailyTracking: { target: metaMl, step: 250, unit: UNIDADE_AGUA } });
@@ -64,6 +71,7 @@ export const createHydrationSlice = (_set: StoreSet, get: StoreGet) => ({
     get().updateUser({ hydration: { ...settings, perfil: validated } });
     const habit = findHydrationHabit(get().habits);
     if (!habit?.dailyTracking) return;
+    comAFonte(get, habit);
     const { metaMl } = calcularMetaDiaria(validated);
     // Today's records take the new goal (the goal of a day is the one in force when it ends); past days keep theirs.
     const todayKey = dailyDateKey(new Date());

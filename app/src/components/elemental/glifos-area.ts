@@ -65,6 +65,8 @@ export const GLIFOS_AREA: Record<string, GlifoAreaDados> = {
   'area-emocoes': { traco: 'M5.5 12.5A3.8 3.8 0 1 1 12 9.8 3.8 3.8 0 1 1 18.5 12.5L12 19.5Z M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0', nucleo: 'M8 13.5a2 2 0 0 1 4 0 2 2 0 0 0 4 0L12 19.5Z', ornamento: 'M3 6h.01 M21 6h.01' },
   // Lazer: a rede entre duas árvores, sob o sol.
   'area-lazer': { traco: 'M4.5 21V10.5 M19.5 21V10.5 M4.5 10.5A2.2 2.2 0 0 1 2.8 7 2.4 2.4 0 0 1 7.2 6.4 2.2 2.2 0 0 1 6.5 10.5Z M19.5 10.5A2.2 2.2 0 0 0 21.2 7 2.4 2.4 0 0 0 16.8 6.4 2.2 2.2 0 0 0 17.5 10.5Z M4.5 13A9 9 0 0 0 19.5 13 M4.5 13A13 13 0 0 0 19.5 13', nucleo: 'M4.5 13A9 9 0 0 0 19.5 13A13 13 0 0 1 4.5 13Z', ornamento: 'M12 5A1.7 1.7 0 1 0 12 8.4A1.7 1.7 0 1 0 12 5Z M3 21.5H21' },
+  // Fonte: o jato que se abre e cai dos dois lados na bacia (provisório; o desenho final passa por Fábio).
+  'area-fonte': { traco: 'M12 13V5 M12 7.5A3.3 3.3 0 0 0 5.8 9V10.8 M12 7.5A3.3 3.3 0 0 1 18.2 9V10.8 M3.5 13H20.5A8.5 5.5 0 0 1 3.5 13Z M12 18.5V21.5 M8 21.5H16', nucleo: 'M3.5 13H20.5A8.5 5.5 0 0 1 3.5 13Z', ornamento: 'M12 2.5h.01 M8.8 3.8h.01 M15.2 3.8h.01' },
   // Comunidade & Impacto Social
   'area-comunidade': { traco: 'M12 5.5 18.7 10.3 16.1 18.2H7.9L5.3 10.3Z M12 3.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M18.7 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M16.1 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M7.9 16.599999999999998a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z M5.3 8.700000000000001a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z', nucleo: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z', ornamento: 'M12 11 13.3 12.8 12 14.6 10.7 12.8Z' },
   // Estudos

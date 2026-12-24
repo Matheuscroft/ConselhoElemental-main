@@ -15,9 +15,9 @@ const carregar = (arquivo, extra = {}) => {
 const areasFile = carregar('src/constants/areas-with-subareas.ts');
 const foco = carregar('src/lib/sanctuary/foco-inicial.ts', { '@/constants/areas-with-subareas': areasFile });
 
-test('the opening offers the thirty-seven top-level areas, grouped by the four elements (Técnica in Terra since 19/12/2026, Lazer in Água since 22/12/2026, Vontade, Respiração and Natureza since 23/12/2026)', () => {
+test('the opening offers the thirty-eight top-level areas, grouped by the four elements (Técnica in Terra since 19/12/2026, Lazer in Água since 22/12/2026, Fonte in Água, Vontade, Respiração and Natureza since 23/12/2026)', () => {
   const por = Object.fromEntries(foco.ORDEM_DO_FOCO.map((e) => [e, foco.areasDoElemento(e).length]));
-  assert.deepEqual(por, { terra: 13, fogo: 9, agua: 7, ar: 8 });
+  assert.deepEqual(por, { terra: 13, fogo: 9, agua: 8, ar: 8 });
   assert.deepEqual([...foco.ORDEM_DO_FOCO], ['terra', 'fogo', 'agua', 'ar']);
 });
 

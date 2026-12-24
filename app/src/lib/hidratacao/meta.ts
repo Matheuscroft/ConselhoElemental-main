@@ -41,6 +41,11 @@ export interface HydrationSettings {
 export const UNIDADE_AGUA = 'ml';
 export const SUBAREA_HIDRATACAO = 'sub-nutricao-hidratacao';
 export const AREA_NUTRICAO = 'area-nutricao';
+/**
+ * A segunda área do ciclo (Matheus, 23/12/2026): o mesmo total, 70% em Terra › Nutrição › Hidratação e 30% em
+ * Água › Fonte › Beber água, pela regra comum de áreas (02-Motor §3). Conclusões antigas não são recalculadas.
+ */
+export const FONTE_DA_HIDRATACAO = { areaSecondaryId1: 'area-fonte', subareaSecondaryId1: 'sub-fonte-beber' } as const;
 
 export const RECIPIENTES_PADRAO: readonly Recipiente[] = [
   { id: 'recipiente-copo', nome: 'Copo', volumeMl: 200, tipo: 'copo', padrao: true },

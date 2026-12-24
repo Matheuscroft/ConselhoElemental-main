@@ -6,6 +6,7 @@
 import type { NativeWorkoutSession, WorkoutExerciseCategory } from '@/types/workout';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import { recurrenceMatchesDate } from '../temporal/recurrence';
+import { CAMINHADA_ID } from './caminhada';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -278,6 +279,9 @@ export interface RecordesDaModalidade {
   melhorSequenciaDeSemanas: number;
 }
 
+/** A caminhada mora em Corrida no catálogo, mas o passeio longo não é recorde de corrida. */
+const soCaminhada = (s: NativeWorkoutSession) => s.exerciseResults.length > 0 && s.exerciseResults.every((ex) => ex.exerciseId === CAMINHADA_ID);
+
 /** A session belongs to its template's modality; ad-hoc sessions use the most frequent exercise modality. */
 function modalidadeDaSessao(s: NativeWorkoutSession, templates: readonly TemplateComModalidade[]): WorkoutExerciseCategory | null {
   const t = s.templateId ? templates.find((x) => x.id === s.templateId) : undefined;
@@ -296,7 +300,7 @@ export function recordesDaModalidade(
   opcoes: { templates?: readonly TemplateComModalidade[]; hoje?: Date; comecoDaSemana?: 0 | 1 } = {},
 ): RecordesDaModalidade {
   const { templates = [], hoje = new Date(), comecoDaSemana = 1 } = opcoes;
-  const doTipo = sessoes.filter((s) => isDone(s) && modalidadeDaSessao(s, templates) === modalidade)
+  const doTipo = sessoes.filter((s) => isDone(s) && !soCaminhada(s) && modalidadeDaSessao(s, templates) === modalidade)
     .sort((a, b) => sessionTime(a) - sessionTime(b));
   const out: RecordesDaModalidade = { treinos: doTipo.length, maiorTempoAtivoS: null, maiorDistanciaM: null, maisSeries: null, semanasAtivasSeguidas: 0, melhorSequenciaDeSemanas: 0 };
   const tentar = (chave: 'maiorTempoAtivoS' | 'maiorDistanciaM' | 'maisSeries', valor: number, s: NativeWorkoutSession) => {

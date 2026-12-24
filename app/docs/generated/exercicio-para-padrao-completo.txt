@@ -251,6 +251,7 @@ running | Cross-country | corrida | categoria
 running | Corrida de montanha | corrida | categoria
 running | Ultramaratona / ultratrail | corrida | categoria
 running | Corrida e caminhada | corrida | categoria
+running | Caminhada | caminhada | palavra
 running | Prova / competição de corrida | corrida | categoria
 swimming | Nado crawl | nado-crawl | categoria
 swimming | Nado peito | nado-peito | categoria

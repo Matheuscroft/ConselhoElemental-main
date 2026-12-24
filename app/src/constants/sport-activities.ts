@@ -87,6 +87,7 @@ const RUN_ACTIVITIES: WorkoutExercise[] = [
   run('mountain', 'Corrida de montanha', 'Corrida em terreno montanhoso e com variação de elevação.', { family: 'Corrida de montanha' }),
   run('ultra', 'Ultramaratona / ultratrail', 'Corrida de ultradistância; registre o tempo efetivamente ativo.', { family: 'Ultradistância', defaultDurationSeconds: 7200 }),
   run('run-walk', 'Corrida e caminhada', 'Sessão alternando corrida e caminhada.', { variations: ['Intervalos cronometrados', 'Alternância livre'] }),
+  run('walk', 'Caminhada', 'Caminhada ao ar livre ou na esteira.', { family: 'Caminhada', equipment: [], durationLabel: 'Tempo ativo e distância' }),
   run('race', 'Prova / competição de corrida', 'Registro de uma prova ou evento de corrida.', { family: 'Prova', defaultDurationSeconds: 3600 }),
 ];
 

@@ -29,6 +29,13 @@ export function FolhaDaSaude({ bicho, pedido, aoFechar }: { bicho: Bicho; pedido
   </Sheet>;
 }
 
+/** O valor em reais. Depois que vai ao Cofre, quem manda é lá. */
+function CampoDoValor({ valor, noCofre, aoMudar }: { valor: string; noCofre?: string; aoMudar: (valor: string) => void }) {
+  return <label className="ds-campo"><span>Valor em reais (opcional)</span><input inputMode="decimal" value={valor} disabled={!!noCofre} onChange={e => aoMudar(e.target.value)} placeholder="0,00" />{noCofre && <small>Este valor já está no Cofre; acerte lá.</small>}</label>;
+}
+const emTexto = (centavos: number | undefined) => centavos ? (centavos / 100).toFixed(2).replace('.', ',') : '';
+const emCentavos = (texto: string) => { const reais = numero(texto); return reais === undefined ? undefined : Math.round(reais * 100); };
+
 function useSalvar(aoFechar: () => void) {
   const [erro, setErro] = useState('');
   const salvar = (acao: () => number | void) => {
@@ -44,14 +51,15 @@ function useSalvar(aoFechar: () => void) {
 
 function DaVacina({ bicho, item, nome: marcada, aoFechar }: { bicho: Bicho; item: Vacina | null; nome?: string; aoFechar: () => void }) {
   const hoje = dailyDateKey(new Date()), { salvar, fim } = useSalvar(aoFechar);
-  const [nome, setNome] = useState(item?.nome ?? marcada ?? ''), [dia, setDia] = useState(item ? item.dia ?? '' : hoje), [proxima, setProxima] = useState(item?.proxima ?? ''), [lote, setLote] = useState(item?.lote ?? ''), [nota, setNota] = useState(item?.nota ?? '');
-  return <form className="liceu-form bestiario-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(() => { const entrada = { nome, dia, proxima, lote, nota }; return item ? loja().updateVacina(item.id, entrada) : loja().addVacina(bicho.id, entrada); }); }}>
+  const [nome, setNome] = useState(item?.nome ?? marcada ?? ''), [dia, setDia] = useState(item ? item.dia ?? '' : hoje), [proxima, setProxima] = useState(item?.proxima ?? ''), [lote, setLote] = useState(item?.lote ?? ''), [valor, setValor] = useState(emTexto(item?.valor)), [nota, setNota] = useState(item?.nota ?? '');
+  return <form className="liceu-form bestiario-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(() => { const entrada = { nome, dia, proxima, lote, nota, valor: emCentavos(valor) }; return item ? loja().updateVacina(item.id, entrada) : loja().addVacina(bicho.id, entrada); }); }}>
     <label className="ds-campo"><span>Vacina</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={80} placeholder="O nome na carteirinha" /></label>
     <div className="liceu-duas">
       <label className="ds-campo"><span>Dia da dose</span><CampoDeData rotulo="Dia da dose" value={dia} max={hoje} onChange={setDia} vazio="Ainda não tomou" /></label>
       <label className="ds-campo"><span>Próxima dose (opcional)</span><CampoDeData rotulo="Próxima dose" value={proxima} onChange={setProxima} vazio="Sem data" /></label>
     </div>
     <label className="ds-campo"><span>Lote (opcional)</span><input value={lote} onChange={e => setLote(e.target.value)} maxLength={60} /></label>
+    <CampoDoValor valor={valor} noCofre={item?.noCofre} aoMudar={setValor} />
     <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={2} value={nota} onChange={e => setNota(e.target.value)} maxLength={500} /></label>
     {fim}
   </form>;
@@ -59,9 +67,9 @@ function DaVacina({ bicho, item, nome: marcada, aoFechar }: { bicho: Bicho; item
 
 function DaConsulta({ bicho, item, aoFechar }: { bicho: Bicho; item: Consulta | null; aoFechar: () => void }) {
   const hoje = dailyDateKey(new Date()), { salvar, fim } = useSalvar(aoFechar);
-  const [dia, setDia] = useState(item?.dia ?? ''), [motivo, setMotivo] = useState(item?.motivo ?? ''), [aconteceu, setAconteceu] = useState(item?.situacao === 'aconteceu'), [nota, setNota] = useState(item?.nota ?? ''), [valor, setValor] = useState(item?.valor ? (item.valor / 100).toFixed(2).replace('.', ',') : '');
+  const [dia, setDia] = useState(item?.dia ?? ''), [motivo, setMotivo] = useState(item?.motivo ?? ''), [aconteceu, setAconteceu] = useState(item?.situacao === 'aconteceu'), [nota, setNota] = useState(item?.nota ?? ''), [valor, setValor] = useState(emTexto(item?.valor));
   return <form className="liceu-form bestiario-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(() => {
-    const reais = numero(valor), entrada = { dia, motivo, aconteceu, nota, valor: reais === undefined ? undefined : Math.round(reais * 100) };
+    const entrada = { dia, motivo, aconteceu, nota, valor: emCentavos(valor) };
     if (item) return loja().updateConsulta(item.id, entrada);
     loja().addConsulta(bicho.id, entrada);
   }); }}>
@@ -72,7 +80,7 @@ function DaConsulta({ bicho, item, aoFechar }: { bicho: Bicho; item: Consulta | 
       <button type="button" role="radio" aria-checked={aconteceu} onClick={() => setAconteceu(true)}>Já aconteceu</button>
     </div>}
     <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} value={nota} onChange={e => setNota(e.target.value)} maxLength={1000} placeholder="O que o veterinário disse" /></label>
-    <label className="ds-campo"><span>Valor em reais (opcional)</span><input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} placeholder="0,00" /></label>
+    <CampoDoValor valor={valor} noCofre={item?.noCofre} aoMudar={setValor} />
     {fim}
   </form>;
 }

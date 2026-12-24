@@ -1,7 +1,7 @@
 /**
  * The vocabulary of the animated exercise figures.
  *
- * There are 390 exercises and nobody is going to film them. What an exercise
+ * There are 391 exercises and nobody is going to film them. What an exercise
  * *looks like* is a movement pattern (a squat is a squat with or without a
  * barbell), so each exercise maps to one of a few dozen patterns and each
  * pattern is a short loop of poses of one drawn figure.

@@ -172,6 +172,44 @@ test('os botões do cartão são os recipientes mais usados, sem canecas nem esc
   assert.deepEqual(ids(2, [uso('copo', '13:00')]), ['copo', 'squeeze'], 'tocar de novo não troca os botões de lugar');
 });
 
+test('bater a meta paga o mesmo total, 70% em Terra e 30% em Água › Fonte, e desfazer devolve os dois', () => {
+  const { store } = fixture(), s = () => store.getState();
+  s().ensureHydrationHabit();
+  s().saveHydrationProfile({ clima: 'ameno', metaManualMl: 1000 });
+  s().completeHydrationDay(hoje(), 0);
+  const [conclusao] = ciclo(store).completions;
+  assert.equal(conclusao.xpAwarded, 5);
+  assert.deepEqual(conclusao.xpShares.map(({ areaId, subareaId, elementId, xp }) => [areaId, subareaId, elementId, xp]), [
+    ['area-nutricao', 'sub-nutricao-hidratacao', 'terra', 3.5], ['area-fonte', 'sub-fonte-beber', 'agua', 1.5],
+  ]);
+  assert.deepEqual([s().user.xp_earth, s().user.xp_water], [3.5, 1.5]);
+  s().uncheckHydrationDay(hoje());
+  assert.deepEqual([s().user.xp_earth, s().user.xp_water], [0, 0]);
+});
+
+test('um ciclo de antes da divisão ganha a Fonte ao beber, sem mexer no que já pagou; áreas da pessoa ficam', () => {
+  const antigo = areas => {
+    const { store } = fixture(), s = () => store.getState();
+    const { id } = s().ensureHydrationHabit();
+    s().updateHabit(id, { dailyTracking: { target: 1000, step: 250, unit: 'ml' }, areaSecondaryId1: null, subareaSecondaryId1: null, ...areas });
+    return { store, s, id };
+  };
+  const { store, s, id } = antigo({});
+  const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+  s().completeHabit(id, 0, ontem);
+  assert.equal(ciclo(store).completions[0].xpShares, undefined);
+  s().drinkWaterAmount(1000);
+  assert.equal(ciclo(store).areaSecondaryId1, 'area-fonte');
+  assert.equal(ciclo(store).completions.length, 2);
+  assert.equal(ciclo(store).completions[0].xpShares, undefined, 'a conclusão antiga continua como foi paga');
+  assert.equal(ciclo(store).completions[1].xpShares.length, 2);
+  for (const areas of [{ areaSecondaryId1: 'area-lazer' }, { areaId: 'area-sono', subareaId: null }]) {
+    const pessoal = antigo(areas);
+    pessoal.s().drinkWaterAmount(200);
+    assert.equal(ciclo(pessoal.store).areaSecondaryId1, areas.areaSecondaryId1 ?? null);
+  }
+});
+
 test('o contador genérico dos Ciclos não reconfigura a Hidratação', () => {
   const { store } = fixture();
   const habit = store.getState().ensureHydrationHabit();

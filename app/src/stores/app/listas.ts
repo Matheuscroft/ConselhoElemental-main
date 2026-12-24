@@ -185,7 +185,7 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       tirar(outro => outro.id === id);
     },
     /**
-     * "Pôr na lista" num módulo (fase 2): o pedido entra no mercado apontando para o item de lá. Na Morada e no Jardim, a pessoa escreve a peça ou
+     * "Pôr na lista" num módulo (fase 2): o pedido entra no mercado apontando para o item de lá. Na Morada, no Jardim e no Bestiário, a pessoa escreve a peça ou
      * o produto. Se o mesmo nome já estava na lista, escrito à mão, ele passa a apontar para o módulo, sem repetir.
      */
     pedirNaLista: (origem: OrigemDoItem, digitado?: string): { jaEstava: boolean } => {
