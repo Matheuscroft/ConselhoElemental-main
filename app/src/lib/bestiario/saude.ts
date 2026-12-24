@@ -1,6 +1,6 @@
 /**
  * Vacinas, consultas e cuidados "a cada N dias" (ADR-030). O veterinário manda: aqui só há datas que a pessoa informou, sem
- * sugestão de vacina, dose ou intervalo, e sem cobrança por atraso. Puro.
+ * sugestão de dose ou intervalo, e sem cobrança por atraso. A referência de vacinas, só para ler, está em `vacinas.ts`. Puro.
  */
 import type { Habit } from '@/types';
 import { diasEntre, relogioDaUltimaVez, somarDias, type RelogioDaUltimaVez } from '../temporal/ultima-vez';

@@ -6,6 +6,7 @@ import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { Bicho, Consulta, Peso, Vacina } from '@/lib/bestiario/tipos';
+import { nomesDeVacina } from '@/lib/bestiario/vacinas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 
@@ -50,10 +51,11 @@ function useSalvar(aoFechar: () => void) {
 }
 
 function DaVacina({ bicho, item, nome: marcada, aoFechar }: { bicho: Bicho; item: Vacina | null; nome?: string; aoFechar: () => void }) {
-  const hoje = dailyDateKey(new Date()), { salvar, fim } = useSalvar(aoFechar);
+  const hoje = dailyDateKey(new Date()), { salvar, fim } = useSalvar(aoFechar), registros = useAppStore(state => state.bestiarioRegistros), nomes = item || marcada ? [] : nomesDeVacina(bicho.ficha?.especie, registros, bicho.id);
   const [nome, setNome] = useState(item?.nome ?? marcada ?? ''), [dia, setDia] = useState(item ? item.dia ?? '' : hoje), [proxima, setProxima] = useState(item?.proxima ?? ''), [lote, setLote] = useState(item?.lote ?? ''), [valor, setValor] = useState(emTexto(item?.valor)), [nota, setNota] = useState(item?.nota ?? '');
   return <form className="liceu-form bestiario-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(() => { const entrada = { nome, dia, proxima, lote, nota, valor: emCentavos(valor) }; return item ? loja().updateVacina(item.id, entrada) : loja().addVacina(bicho.id, entrada); }); }}>
     <label className="ds-campo"><span>Vacina</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={80} placeholder="O nome na carteirinha" /></label>
+    {nomes.length > 0 && <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Nomes comuns">{nomes.map(outro => <button key={outro} type="button" aria-pressed={nome === outro} onClick={() => setNome(outro)}>{outro}</button>)}</div>}
     <div className="liceu-duas">
       <label className="ds-campo"><span>Dia da dose</span><CampoDeData rotulo="Dia da dose" value={dia} max={hoje} onChange={setDia} vazio="Ainda não tomou" /></label>
       <label className="ds-campo"><span>Próxima dose (opcional)</span><CampoDeData rotulo="Próxima dose" value={proxima} onChange={setProxima} vazio="Sem data" /></label>
