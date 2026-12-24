@@ -109,7 +109,7 @@ Uma festa é um momento com mais três listas:
 - **O que falta:** comprar, levar, reservar. Cada item pode virar encargo.
 - **Gasto:** opcional, ligado a uma saída do Cofre. O valor mora no Cofre.
 
-### Comunidade (construída em 24/12/2026, espera a decisão do valor)
+### Comunidade (publicada em 24/12/2026)
 
 Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laços, `/lacos/comunidade`, e não um módulo novo; abre pelo Início do Laços e pela subárea Voluntariado nos Pilares.
 
@@ -131,7 +131,7 @@ Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laç
 | Organizar uma ação | Liderança (Fogo) | 3 h | Moderado |
 | Doar sangue | Saúde Física (Terra) | 1 h | Moderado |
 
-- **Valor:** Matheus pediu base 20, proporcional ao tempo e equilibrado com o Ofício e os Treinos, sem exagero em ações curtas (24/12/2026). A conta: **20 na primeira hora, na proporção do tempo, e 10 em cada hora seguinte, vezes o esforço**. Sem tempo informado, conta uma hora. O tempo cronometrado (a partir de 5 minutos) vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum. **Falta o sim dele para os números abaixo;** até lá, a página fica fora da `main`.
+- **Valor (aprovado por Matheus em 24/12/2026):** ele pediu base 20, proporcional ao tempo e equilibrado com o Ofício e os Treinos, sem exagero em ações curtas (24/12/2026). A conta: **20 na primeira hora, na proporção do tempo, e 10 em cada hora seguinte, vezes o esforço**. Sem tempo informado, conta uma hora. O tempo cronometrado (a partir de 5 minutos) vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum.
 
 | Tempo e esforço | Voluntariado | Ofício |
 |---|---|---|
