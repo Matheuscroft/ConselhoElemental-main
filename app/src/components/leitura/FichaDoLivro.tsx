@@ -2,6 +2,7 @@ import { BookOpen, PencilLine, RotateCcw, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { tempoDeAudio } from '@/lib/leitura/extras';
 import { GENEROS, emPercentual, type EstadoDoLivro, type Livro } from '@/lib/leitura/livros';
+import { Aprendizados } from './Aprendizados';
 import { Capa } from './Capa';
 import { CitacoesEEmprestimo } from './CitacoesEEmprestimo';
 import { andamentoDoLivro } from './Estante';
@@ -65,6 +66,7 @@ export function FichaDoLivro({ livro, daVez, nomeDaAreaSecundaria, aoFechar, aoM
           </div>
         </div>
 
+        <Aprendizados key={livro.id} livro={livro} />
         <CitacoesEEmprestimo livro={livro} />
       </>}
     </DialogContent>
