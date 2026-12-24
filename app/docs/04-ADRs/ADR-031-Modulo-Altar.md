@@ -430,13 +430,15 @@ O total é sempre o mesmo; a exceção só muda para onde vai uma parte. Assim n
 | Ar | **Respiração** | exercícios de respirar, voz |
 | Terra | **Natureza** | pés na terra, contato com o verde |
 
-**Lutas elementais (aprovado por Matheus em 23/12/2026).** Toda luta mostra o selo do seu elemento, sem pontos. A tabela está no [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#17-lutas-e-os-elementos). O treino comum paga como hoje, 100% Terra. Se a pessoa marcar **"praticar com o elemento"**, o mesmo total se reparte, pela regra que já existe (70/30 e 60/25/15):
+**Lutas elementais (aprovado por Matheus em 23/12/2026; divisão atual aprovada em 24/12/2026).** Toda luta mostra o selo do seu elemento, sem pontos. A tabela está no [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#17-lutas-e-os-elementos). O treino comum paga como hoje, 100% Terra. Se a pessoa marcar **"praticar com o elemento"**, o mesmo total se reparte. A Água da espiritualidade só entra se ela marcar também que **é prática espiritual**:
 
-| Luta de | Terra (exercício) | Elemento da luta | Água (magia) |
+| Luta de | Treino comum | Com o elemento | Como prática espiritual |
 |---|---|---|---|
-| Fogo ou Ar | 60% | 25% | 15% |
-| Água | 70% | — | 30% |
-| Terra | 70% | — | 30% |
+| Fogo ou Ar | 100% Terra | 70% Terra, 30% elemento | 60% Terra, 25% elemento, 15% Água |
+| Água | 100% Terra | 70% Terra, 30% Água | 70% Terra, 30% Água |
+| Terra | 100% Terra | 100% Terra | 70% Terra, 30% Água |
+
+De 23 a 24/12/2026, "com o elemento" pagava pela última coluna. O treino já feito guarda a divisão no recibo e não muda.
 
 - **Terra vem sempre primeiro**, porque é exercício. O total não muda, e nada paga de novo no Altar.
 - **A marca é da pessoa, a cada treino.** O app não liga esporte a elemento sozinho: a regra atual do Treinos proíbe a associação automática.
@@ -531,7 +533,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 7. **Preparos e transmutação mental:** a seção 14.
 8. **Respostas de Matheus em 24/12/2026 ao que foi construído por lógica:**
    - **Mantidos:** a Coragem traz primeiro o encargo vencido; renovação de objeto em 1, 3, 6 ou 12 meses; "Você pratica mais" a partir de cinco registros.
-   - **Lutas, em aberto:** Matheus ainda não decidiu como paga a luta vivida como prática espiritual, e com que Água. Até lá vale a divisão atual, só quando a pessoa marca.
+   - **Lutas: decidido e construído.** "Com o elemento" e "como prática espiritual" são marcas separadas, com a divisão da seção Pontuação.
    - **Intenção ao criar e ao editar: decidido e construído.** Campo opcional nos formulários de encargo, ciclo e treino, só para quem já usa o Altar. Vale também nos ciclos que vêm de módulos, menos nos do próprio Altar, que já têm a sua. Não muda pontos.
    - **Localização: decidido e construído.** Ao entrar no app, ele pede a localização uma vez e usa a cidade mais próxima para tudo o que depende do céu: Sol, Lua, estações, hora planetária e luz das cenas. Quem preferir procura a cidade, na entrada ou nas preferências, e a escolha à mão não é trocada sozinha. Guarda só a cidade, no aparelho; a posição exata não é guardada nem enviada. Sem resposta, vale o Recife, como antes. Código em `src/lib/temporal/localizacao.ts` e `sanctuary-city.ts`.
    - **Símbolo como marca: decidido e construído.** Ritual e objeto podem levar um de quatorze símbolos ou um sigilo da pessoa, que aparece como selo no cartão.

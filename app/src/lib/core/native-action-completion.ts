@@ -13,7 +13,7 @@ export interface NativeActionCompletion {
   declaredPlannedExecution?: boolean;
   fullCompletion?: boolean;
   /** Luta praticada com o elemento (ADR-031): divide a parte da sessão que foi luta; o total não muda. */
-  luta?: { elementId: ElementId; fracao: number };
+  luta?: { elementId: ElementId; espiritual?: true; fracao: number };
 }
 
 const effortRules: Record<number, { multiplier: number; cap: number; pranaCost: number }> = {
@@ -63,7 +63,7 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
     subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra',
     isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, sortOrder: existing?.sortOrder ?? 0,
   };
-  const elementShares = input.luta ? dividirTreino(executedValue, input.luta.elementId, input.luta.fracao) : undefined;
+  const elementShares = input.luta ? dividirTreino(executedValue, input.luta, input.luta.fracao) : undefined;
   const log: ExecutionLog = {
     id: crypto.randomUUID(), subjectId: action.id, subjectType: 'ACTION', timestamp,
     sourceModule: 'modulo_treino', sourceRefId: input.sessionId, actualTimeMinutes: minutes, actualEffortLevel: effortLevel,
