@@ -434,6 +434,8 @@ Matheus definiu em 23/12/2026: **magia é Água**, com algumas exceções para p
 | Gratidão e afirmação | Palavra dirigida a si ou ao mundo | Água | sozinho | [New Thought](https://en.wikipedia.org/wiki/New_Thought) |
 | Magia de velas | Vela como sinal de uma intenção | Água | sozinho | ⚠ |
 | Trataka | Olhar fixo num ponto; aqui, a chama | Água e **Fogo** | sozinho | [Trāṭaka](https://en.wikipedia.org/wiki/Tr%C4%81%E1%B9%ADaka) |
+| Saudar o Sol | Receber a luz com uma palavra, um gesto ou silêncio, sem olhar direto para o Sol | Água e **Fogo** | sozinho | [Solar deity](https://en.wikipedia.org/wiki/Solar_deity), [Sungazing](https://en.wikipedia.org/wiki/Sungazing) |
+| Banho de sol | Deixar o Sol manso tocar a pele, com uma intenção | Água e **Fogo** | sozinho | [Light therapy](https://en.wikipedia.org/wiki/Light_therapy) |
 | Respiração suave, pranayama | A própria respiração é a prática | Água e **Ar** | sozinho | [Pranayama](https://en.wikipedia.org/wiki/Pranayama) |
 | Aterramento | Pés ou mãos na terra, peso do corpo | Água e **Terra** | sozinho | ⚠ |
 | Ritual dos quatro elementos | Corpo, água, respiração, chama | Água, **Fogo**, **Ar** e **Terra** | sozinho | — |
