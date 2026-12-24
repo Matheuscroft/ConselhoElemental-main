@@ -448,7 +448,8 @@ Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista 
 0. [x] **Decisões de Matheus** — 23/12/2026: módulo próprio e pontuação em três níveis, por tipo de cuidado no dia: leve (regar, adubar, girar) 5 a cada 5 plantas, teto 50; médio (pragas, podar, limpar folhas) 5 a cada 2 plantas, teto 50; pesado (trocar de vaso) 10 por planta, teto 100. Regar ou adubar antes do prazo não soma. SQL a mostrar na fase 1.
 1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
 2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
-3. [ ] **Fase 3, ligações** (Listas e colheita no Caldeirão prontas em 23/12/2026; falta a planta tóxica para os bichos, que espera o Bestiário e uma lista com fonte confiável).
+3. [x] **Fase 3, ligações** (23/12/2026) — Listas, colheita no Caldeirão e o aviso de planta que faz mal aos bichos (`e8e949a`, testes em `tests/jardim/toxicas.test.mjs`).
+4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia, mamona e samambaia.
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 

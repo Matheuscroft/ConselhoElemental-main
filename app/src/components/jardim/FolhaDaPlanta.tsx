@@ -7,11 +7,16 @@ import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { plantasDe, TIPOS_DE_PLANTA, type Luz, type Planta, type TipoDePlanta } from '@/lib/jardim/tipos';
+import { FORA_DA_LISTA, sugestoesPeloNome, toxicaPorId, TOXICAS } from '@/lib/jardim/toxicas';
 import { useAppStore } from '@/stores/appStore';
+import { AvisoDaPlanta } from './AvisoDaPlanta';
 import { useDescartarDoJardim } from './Fotos';
+import { useEspeciesDaCasa } from './useEspeciesDaCasa';
 
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const LUZES: readonly { id: Luz; nome: string }[] = [{ id: 'sol', nome: 'Sol direto' }, { id: 'meia-sombra', nome: 'Meia-sombra' }, { id: 'sombra', nome: 'Sombra' }];
+
+const DA_LISTA = [...[...TOXICAS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(item => ({ valor: item.id, rotulo: item.nome, detalhe: item.cientifico })), { valor: FORA_DA_LISTA, rotulo: 'Nenhuma destas, ou não sei' }];
 
 /** Cadastrar ou ajustar uma planta. Só o nome e o ritmo da rega são obrigatórios; o tipo sugere o ritmo. */
 export function FolhaDaPlanta({ planta, aoFechar }: { planta: Planta | null; aoFechar: () => void }) {
@@ -21,6 +26,9 @@ export function FolhaDaPlanta({ planta, aoFechar }: { planta: Planta | null; aoF
   const [dias, setDias] = useState(String(planta?.rega.cadaDias ?? 7)), [mexeu, setMexeu] = useState(!!planta), [ultima, setUltima] = useState(planta?.ultimaRega ?? '');
   const [meses, setMeses] = useState<number[]>(planta?.rega.frio?.meses ?? []), [diasFrio, setDiasFrio] = useState(String(planta?.rega.frio?.cadaDias ?? 14));
   const [lembrar, setLembrar] = useState((planta?.lembrar ?? []).join('\n')), [erro, setErro] = useState('');
+  const bichos = useEspeciesDaCasa(), [especie, setEspecie] = useState(planta?.especie ?? ''), toxica = toxicaPorId(especie), sugestoes = especie ? [] : sugestoesPeloNome(nome);
+  // Trocar o nome desfaz o "nenhuma destas": a resposta era para o nome antigo.
+  const mudarNome = (proximo: string) => { setNome(proximo); if (especie === FORA_DA_LISTA) setEspecie(''); };
   // Os lugares que a pessoa já usa, aqui e na Morada, para não digitar de novo.
   const lugares = useMemo(() => [...new Set([...plantasDe(jardim).map(item => item.lugar), ...morada.map(item => item.kind === 'bem' || item.kind === 'lista' ? item.comodo : undefined)].flatMap(item => item?.trim() || []))].slice(0, 8), [jardim, morada]);
 
@@ -28,7 +36,7 @@ export function FolhaDaPlanta({ planta, aoFechar }: { planta: Planta | null; aoF
   const salvar = () => {
     const falha = tentar(() => {
       const entrada = {
-        nome, tipo: tipo || undefined, lugar, luz, lembrar: lembrar.split('\n'), ultimaRega: ultima || undefined,
+        nome, tipo: tipo || undefined, especie: especie || undefined, lugar, luz, lembrar: lembrar.split('\n'), ultimaRega: ultima || undefined,
         rega: { cadaDias: numero(dias) ?? 0, ...(meses.length ? { frio: { cadaDias: numero(diasFrio) ?? 0, meses } } : {}) },
       };
       if (planta) useAppStore.getState().updatePlanta(planta.id, entrada); else useAppStore.getState().addPlanta(entrada);
@@ -40,7 +48,15 @@ export function FolhaDaPlanta({ planta, aoFechar }: { planta: Planta | null; aoF
     <SheetContent side="bottom" className="elemental-system liceu jardim ds-folha jardim-folha">
       <SheetHeader><SheetTitle>{planta ? 'Ajustar a planta' : 'Nova planta'}</SheetTitle><SheetDescription>O nome e o ritmo da rega bastam. O ritmo é um ponto de partida: olhe a terra antes de regar.</SheetDescription></SheetHeader>
       <form className="liceu-form jardim-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-        <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={120} placeholder="Jiboia da sala" /></label>
+        <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => mudarNome(e.target.value)} maxLength={120} placeholder="Jiboia da sala" /></label>
+        {bichos.length > 0 && <>
+          {sugestoes.length > 0 && <fieldset className="ds-campo"><legend>Pelo nome, pode ser uma que faz mal aos bichos. É esta?</legend>
+            <div className="ds-fichas" role="group" aria-label="Qual planta é">{sugestoes.map(item => <button key={item.id} type="button" onClick={() => setEspecie(item.id)}>{item.nome}<small className="jardim-cientifico">{item.cientifico}</small></button>)}
+              <button type="button" onClick={() => setEspecie(FORA_DA_LISTA)}>Nenhuma destas</button></div></fieldset>}
+          {!sugestoes.length && <label className="ds-campo"><span>Faz mal aos bichos? (opcional)</span><Seletor rotulo="Plantas que fazem mal" value={especie} vazio="Procurar na lista" onChange={setEspecie} opcoes={DA_LISTA} /></label>}
+          {toxica && <AvisoDaPlanta toxica={toxica} especies={bichos} />}
+          {especie === FORA_DA_LISTA && <p className="liceu-nota">Não temos informação sobre ela. Isso não quer dizer que seja segura.</p>}
+        </>}
         <label className="ds-campo"><span>Tipo (opcional)</span><Seletor rotulo="Tipo da planta" value={tipo} vazio="Sugere o ritmo da rega" onChange={valor => mudarTipo(valor as TipoDePlanta)} opcoes={TIPOS_DE_PLANTA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
         <div className="liceu-duas">
           <label className="ds-campo"><span>Regar a cada (dias)</span><input inputMode="numeric" value={dias} onChange={e => { setDias(e.target.value); setMexeu(true); }} /></label>
