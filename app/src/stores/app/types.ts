@@ -324,6 +324,13 @@ export interface AppState {
   apagarLazer: (id: string) => void;
   guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
   apagarDaFila: (id: string) => void;
+  guardarPlanoDaViagem: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDoPlano) => void;
+  guardarParada: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDeParada, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
+  marcarParada: (id: string, resolvido: boolean) => void;
+  tirarParada: (id: string) => void;
+  paradaNoCofre: (id: string) => LancamentoDoCofre;
+  malaDaViagem: (filaId: string, modeloId: string) => string;
+  juntarParaViagem: (filaId: string, valor?: number) => ItemDoCofre;
   guardarTeto: (entrada: import('./arcadia').EntradaDoTeto) => import('@/lib/arcadia/tipos').TetoDoDia;
   apagarTeto: (id: string) => void;
   apagarTudoDaArcadia: () => void;

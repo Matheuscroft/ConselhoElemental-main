@@ -275,6 +275,19 @@ commit;
 - **Nunca causa:** a tela diz que é coincidência. Nada paga, tira ponto ou vira recado.
 - **Prana:** segue fora, à espera do item D.5 das pendências.
 
+## O plano de viagem (24/12/2026)
+
+Ideia de Matheus de 23/12/2026 (item AJ.7).
+
+- **Onde fica:** a viagem continua sendo um item da fila. Na ficha dela, "Planejar a viagem" abre `/arcadia/viagem/<id>`.
+- **Plano:** ida, volta, quanto pretende gastar e observações, tudo opcional.
+- **Roteiro:** transporte, hospedagem, passeio, comida, documento ou outro, com dia, hora, lugar, link, valor e observação. Aparece por dia, com o que ainda não tem dia no começo, e cada linha se marca quando está resolvida.
+- **Mala e dinheiro:** a mala nasce de um modelo das [Listas](ADR-028-Modulo-Listas.md) e mora lá; "Juntar para isso" cria a meta no Cofre; o valor de uma linha vai ao Cofre uma vez só. Aqui ficam as ligações.
+- **Pontos:** planejar não paga nada. A viagem feita se registra como antes, na Arcádia ou no Laços.
+- **Dados, sem SQL novo:** o plano e as linhas do roteiro são itens de `list_items`, com `parent_id` `viagens` e `viagem:<id>`. Ficam fora do item da fila para que uma versão antiga do app, ao editar o ingresso, não apague o plano.
+- **Apagar a viagem** leva o plano e o roteiro; a mala, a meta e os gastos lançados continuam.
+- **Para depois:** planejar a partir de uma viagem do Laços e recado perto da ida.
+
 ## Em aberto
 
 1. **Glifo da área e sigilo do módulo:** traços provisórios (a rede entre duas árvores; a flauta de Pã), à espera do desenho de Fábio.
