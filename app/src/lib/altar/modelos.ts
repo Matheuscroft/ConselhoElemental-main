@@ -5,26 +5,26 @@
 import type { GrupoDeCaminho } from './caminhos';
 import type { Passo, TipoDePasso } from './tipos';
 
-export interface Modelo { id: string; nome: string; resumo: string; intencao?: string; passos: readonly Omit<Passo, 'id'>[]; /** Não se sugere a quem só segue caminhos destes grupos. */ fora?: readonly GrupoDeCaminho[] }
+export interface Modelo { id: string; nome: string; resumo: string; intencao?: string; /** Só os que pedem mais que uma vela ou um papel (`materiais.ts`). */ materiais?: readonly string[]; passos: readonly Omit<Passo, 'id'>[]; /** Não se sugere a quem só segue caminhos destes grupos. */ fora?: readonly GrupoDeCaminho[] }
 
 const p = (tipo: TipoDePasso, texto: string, extra: Partial<Passo> = {}): Omit<Passo, 'id'> => ({ tipo, texto, ...extra });
 const VELA = 'Acenda a vela num lugar firme, longe de tecido.';
 
 export const MODELOS: readonly Modelo[] = [
-  { id: 'quatro-elementos', nome: 'Quatro elementos', resumo: 'Corpo, água, ar e chama, um de cada vez.', passos: [
+  { id: 'quatro-elementos', nome: 'Quatro elementos', resumo: 'Corpo, água, ar e chama, um de cada vez.', materiais: ['agua', 'vela'], passos: [
     p('gesto', 'Sinta os pés no chão e o peso do corpo.', { elemento: 'terra', minutos: 1 }),
     p('gesto', 'Toque a água. Note a emoção que está aí, sem mudar nada.', { elemento: 'agua', minutos: 1 }),
     p('respiracao', 'Acompanhe o ar entrando e saindo, sem forçar.', { elemento: 'ar', minutos: 2 }),
     p('visualizacao', `${VELA} Sinta o calor e pense no que você quer mover.`, { elemento: 'fogo', minutos: 1 }),
     p('silencio', 'Fique um instante com os quatro juntos.'),
   ] },
-  { id: 'trataka', nome: 'Trataka', resumo: 'Olhar a chama e descansar os olhos.', passos: [
+  { id: 'trataka', nome: 'Trataka', resumo: 'Olhar a chama e descansar os olhos.', materiais: ['vela'], passos: [
     p('gesto', `${VELA} Sente-se com a chama na altura dos olhos, a um braço ou mais de distância.`),
     p('meditacao', 'Pouse o olhar na chama. Pisque à vontade e pare se arder.', { elemento: 'fogo', minutos: 2 }),
     p('visualizacao', 'Feche os olhos e note o que ficou da luz.', { minutos: 1 }),
     p('silencio', 'Apague a vela e descanse os olhos.'),
   ] },
-  { id: 'lua-nova', nome: 'Lua nova', resumo: 'Uma intenção para o ciclo que começa.', intencao: 'Abertura', fora: ['crista'], passos: [
+  { id: 'lua-nova', nome: 'Lua nova', resumo: 'Uma intenção para o ciclo que começa.', intencao: 'Abertura', fora: ['crista'], materiais: ['vela', 'papel'], passos: [
     p('silencio', 'Respire e deixe o dia assentar.', { minutos: 1 }),
     p('escrita', 'Escreva uma intenção, em uma frase.'),
     p('gesto', `${VELA} Leia a frase em voz baixa.`),
@@ -48,7 +48,7 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Reze a oração da novena.'),
     p('silencio', 'Encerre em silêncio.', { minutos: 1 }),
   ] },
-  { id: 'sigilo', nome: 'Sigilo', resumo: 'Uma intenção que vira símbolo.', fora: ['crista'], passos: [
+  { id: 'sigilo', nome: 'Sigilo', resumo: 'Uma intenção que vira símbolo.', fora: ['crista'], materiais: ['papel'], passos: [
     p('escrita', 'Escreva a intenção em uma frase curta.'),
     p('escrita', 'Tire as letras repetidas e junte as que sobraram num desenho só.'),
     p('meditacao', 'Olhe o símbolo até ele ficar conhecido.', { minutos: 2 }),

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, BookOpen, Plus } from 'lucide-react';
 import { Caminhos } from '@/components/altar/Caminhos';
 import { Diario } from '@/components/altar/Diario';
 import { FazerRitual } from '@/components/altar/FazerRitual';
@@ -23,15 +23,17 @@ import './liceu.css';
 import './altar.css';
 
 const Circulos = lazy(() => import('@/components/altar/Circulos'));
+const Livro = lazy(() => import('@/components/altar/Livro'));
 const Compendio = lazy(() => import('@/components/altar/Compendio'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
 /** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
-  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo');
+  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo'), livro = params.get('livro');
   if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
   if (grupo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo os círculos…</p>}><Circulos aberto={grupo} convite={params.get('convite') ?? undefined} /></Suspense></div></AppLayout>;
+  if (livro !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o livro…</p>}><Livro aberto={livro} /></Suspense></div></AppLayout>;
   return <AsAbas />;
 }
 
@@ -50,7 +52,7 @@ function AsAbas() {
       <header className="ds-topo-guia">
         <h1>Altar</h1>
         <p>Rituais, orações e práticas do seu jeito.</p>
-        <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setRascunho({})}><Plus size={16} aria-hidden="true" />Novo ritual</button></div>
+        <div className="ds-topo-acoes"><Link className="ds-botao" data-tipo="secundario" to="/altar?livro="><BookOpen size={16} aria-hidden="true" />Livro de feitiços</Link><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setRascunho({})}><Plus size={16} aria-hidden="true" />Novo ritual</button></div>
       </header>
       <Abas abas={ABAS} ativa={aba} aoMudar={ir} rotulo="Seções do Altar" base="altar" />
       <div role="tabpanel" id="altar-painel" className="altar-painel" aria-labelledby={`altar-aba-${aba}`}>

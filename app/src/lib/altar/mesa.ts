@@ -1,6 +1,7 @@
 /** O altar para ver (ADR-031, seção 4): o que fica sobre a mesa e onde. Só mostra o que já existe; nada aqui paga nem mede força. Puro. */
 import type { ElementId } from '@/types';
 import { consagradosDe } from './consagrados';
+import { desenhoDoMaterial, materiaisDe, nomeDoMaterial } from './materiais';
 import { feitosNoDia, type Consagrado, type ItemDoAltar, type LugarNaMesa, type RegistroDoAltar, type TipoDeObjeto } from './tipos';
 
 export const ELEMENTOS_DA_MESA: readonly { id: ElementId; peca: string; nome: string }[] = [
@@ -30,10 +31,19 @@ const LUGARES: readonly LugarNaMesa[] = [[50, 78], [24, 82], [76, 82], [37, 40],
 const naBorda = (valor: number) => Math.min(100, Math.max(0, Math.round(valor)));
 export const lugarValido = ({ x, y }: LugarNaMesa): LugarNaMesa => { if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Lugar inválido.'); return { x: naBorda(x), y: naBorda(y) }; };
 
-export interface NaMesa { objeto: Consagrado; desenho: string; lugar: LugarNaMesa }
+export interface NaMesa { id: string; nome: string; tipo: TipoDeObjeto | 'material'; desenho: string; lugar: LugarNaMesa; /** Só o consagrado tem ficha. */ objeto?: Consagrado }
 /** Quem foi arrumado fica onde a pessoa pôs; os outros, no lugar da sua vez, que não muda quando se move um vizinho. */
-export const osDaMesa = (itens: readonly ItemDoAltar[]): NaMesa[] => consagradosDe(itens).flatMap(objeto => { const desenho = objeto.guardado ? null : desenhoNaMesa(objeto); return desenho ? { objeto, desenho } : []; })
-  .slice(0, CABEM_NA_MESA).map(({ objeto, desenho }, vez) => ({ objeto, desenho, lugar: objeto.lugar ?? LUGARES[vez] }));
+export const osDaMesa = (itens: readonly ItemDoAltar[]): NaMesa[] => {
+  const materiais = materiaisDe(itens).flatMap((item): NaMesa[] => item.lugar ? [{ id: item.id, nome: nomeDoMaterial(item.material), tipo: 'material', desenho: desenhoDoMaterial(item.material), lugar: item.lugar }] : []).slice(0, CABEM_NA_MESA);
+  const objetos = consagradosDe(itens).flatMap(objeto => { const desenho = objeto.guardado ? null : desenhoNaMesa(objeto); return desenho ? { objeto, desenho } : []; })
+    .slice(0, CABEM_NA_MESA - materiais.length).map(({ objeto, desenho }, vez): NaMesa => ({ id: objeto.id, nome: objeto.nome, tipo: objeto.tipo, objeto, desenho, lugar: objeto.lugar ?? LUGARES[vez] }));
+  return [...objetos, ...materiais];
+};
+/** Onde um material novo entra: o primeiro lugar sem ninguém. Mesa cheia, nenhum. */
+export function lugarLivre(itens: readonly ItemDoAltar[]): LugarNaMesa | undefined {
+  const naMesa = osDaMesa(itens);
+  return naMesa.length >= CABEM_NA_MESA ? undefined : LUGARES.find(({ x, y }) => !naMesa.some(item => Math.abs(item.lugar.x - x) < 8 && Math.abs(item.lugar.y - y) < 12)) ?? LUGARES[0];
+}
 
 /** Os elementos praticados no dia. Com os quatro, o centro se acende (seção 9); não há contagem nem cobrança. */
 export const acesosNoDia = (registros: readonly RegistroDoAltar[], dia: string): ReadonlySet<ElementId> => new Set(feitosNoDia(registros, dia).flatMap(feito => feito.elementos));

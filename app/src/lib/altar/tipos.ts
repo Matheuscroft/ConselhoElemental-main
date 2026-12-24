@@ -25,7 +25,7 @@ export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }
-export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; caminhoId?: string; modelo?: string; /** "simbolo:triskle" ou "sigilo:<id>": o selo do cartão. */ marca?: string; guardado?: boolean; cadastro: string }
+export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; materiais?: string[]; /** Está no livro de feitiços: abre na mesma tela, e ainda não paga (seção 15). */ feitico?: true; caminhoId?: string; modelo?: string; /** "simbolo:triskle" ou "sigilo:<id>": o selo do cartão. */ marca?: string; guardado?: boolean; cadastro: string }
 export type Observancia = 'sabas' | 'cheia' | 'nova';
 /** O que a pessoa observa na Roda do Ano. Um registro só, de id fixo; não existe enquanto nada foi escolhido. */
 export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisferio: 'north' | 'south'; cadastro: string }
@@ -66,7 +66,9 @@ export interface Opus {
   id: string; kind: 'opus'; nome: string; fase: FaseDaOpus; /** A fase amarela é opcional. */ comCitrinitas?: true; /** Do estado que se sente ao que se quer sentir. */ de?: string; para?: string;
   notas?: Partial<Record<FaseDaOpus, string>>; /** Os rituais ligados a ela. */ rituais?: string[]; completa?: string; guardada?: boolean; cadastro: string;
 }
-export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado | Intencao | Sigilo | Servidor | Presenca | Preparo | Sombra | Opus;
+/** Algo que a pessoa tem em casa: o `id` do catálogo ou o que ela escreveu (`materiais.ts`). */
+export interface Material { id: string; kind: 'material'; material: string; /** Com lugar, está sobre o altar. */ lugar?: LugarNaMesa; cadastro: string }
+export type ItemDoAltar = Material | Caminho | Ritual | Roda | Consagrado | Intencao | Sigilo | Servidor | Presenca | Preparo | Sombra | Opus;
 
 export type Sentir = 'leve' | 'igual' | 'mexido';
 export const SENTIRES: readonly { id: Sentir; nome: string }[] = [{ id: 'leve', nome: 'Mais leve' }, { id: 'igual', nome: 'Igual' }, { id: 'mexido', nome: 'Mexido' }];
@@ -92,7 +94,9 @@ export const LIMITES = { nome: 80, texto: 600, nota: 2000, passos: 20, associaco
 export const idDoCaminho = (catalogo: string) => `caminho:${catalogo}`;
 export const caminhosDe = (itens: readonly ItemDoAltar[]) => itens.filter((item): item is Caminho => item.kind === 'caminho');
 export const rodaDe = (itens: readonly ItemDoAltar[]) => itens.find((item): item is Roda => item.kind === 'roda');
-export const rituaisDe = (itens: readonly ItemDoAltar[]) => itens.filter((item): item is Ritual => item.kind === 'ritual');
+/** Sem os feitiços: assim ciclo, círculo e Magnum Opus, que pagam pelo ritual, nunca pagam por um feitiço. */
+export const rituaisDe = (itens: readonly ItemDoAltar[]) => itens.filter((item): item is Ritual => item.kind === 'ritual' && !item.feitico);
+export const feiticosDe = (itens: readonly ItemDoAltar[]) => itens.filter((item): item is Ritual => item.kind === 'ritual' && !!item.feitico);
 
 /** A soma dos tempos marcados nos passos, como sugestão ao anotar. */
 export const minutosDosPassos = (passos: readonly Pick<Passo, 'minutos'>[]) => Math.min(LIMITES.minutosDoFeito, passos.reduce((soma, passo) => soma + (passo.minutos ?? 0), 0));
