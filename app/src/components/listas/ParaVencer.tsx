@@ -9,6 +9,7 @@ import { seloDaOrigem } from '@/lib/listas/origens';
 import { retratoDoItem } from '@/lib/listas/retratos';
 import { DO_PARA_VENCER, ROTA_PARA_ANOTAR, noVaral, paraVencer, rotaDoItem, type ItemAVencer } from '@/lib/listas/vencer';
 import { useAppStore } from '@/stores/appStore';
+import { Documentos } from './Documentos';
 import { useFontesDasListas } from './fontes';
 import { Retrato } from './Retrato';
 import { useVoltarAoLugar } from './useVoltarAoLugar';
@@ -45,5 +46,6 @@ export function ParaVencer() {
       {/* Fechado e só com a quantidade: nome de remédio não fica à vista. */}
       {remedios.length > 0 && <details><summary>{NOME_DA_BOTICA} ({remedios.length})</summary>{linhas(remedios)}</details>}
     </section>
+    <Documentos />
   </div>;
 }

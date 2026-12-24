@@ -22,6 +22,7 @@ import {
 import { arquivosDoSorriso } from '@/lib/enfermaria/sorriso';
 import type { Local } from '@/lib/enfermaria/corpo';
 import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
+import { conferirVacina, vacinasDe, type EntradaDeVacina } from '@/lib/enfermaria/vacinas';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
 import type { StoreGet, StoreSet } from './types';
 
@@ -212,6 +213,12 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
       if (erro) throw new Error(erro);
       const ficou = nota.ficou?.trim() || undefined, combinado = nota.combinado?.trim() || undefined;
       guardarRegistro({ id: idDaSessao(atendimentoId, nota.dia), kind: 'nota', sessaoDe: atendimentoId, dia: nota.dia, ficou, combinado, combinadoFeito: combinado && nota.combinadoFeito ? true : undefined });
+    },
+
+    /** Uma dose tomada. Não paga nem marca atendimento. Sai por `apagarNotaDaEnfermaria`. */
+    guardarVacina: (entrada: EntradaDeVacina, id?: string) => {
+      if (id && !vacinasDe(get().saudeRegistros).some(vacina => vacina.id === id)) throw new Error('Esta dose não está mais aqui.');
+      guardarRegistro({ id: id ?? crypto.randomUUID(), kind: 'nota', ...conferirVacina(entrada, hoje()) });
     },
 
     anotarParaLevar: (atendimentoId: string, texto: string) => {

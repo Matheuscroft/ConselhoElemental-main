@@ -499,7 +499,7 @@ Ideias de que Matheus gostou, para desenhar uma por vez, cada módulo com seu AD
 8. [x] **Terapia na Enfermaria** — publicada como "Caderno das sessões"; ver o item X.7. **Pergunta para Matheus:** a sessão paga em Emoções › Regulação emocional, a área da especialidade; o catálogo também tem Desenvolvimento pessoal › Terapia. Continua como está até ele escolher.
 9. [x] **Aprendizados na Biblioteca** — publicado; ver o item J.6. No Liceu as anotações já existem.
 10. [ ] **Projetos pessoais** — sem módulo novo: Grandes Obras já faz projetos longos em capítulos. Ver o que falta lá.
-11. [ ] **Documentos pessoais e vacinas** — documentos com aviso de vencimento (lugar a definir); vacinas na Enfermaria.
+11. [x] **Documentos pessoais e vacinas** — publicados em 24/12/2026 (`f1d09ec`, testes em `tests/listas/documentos.test.mjs`; falta conferir num celular de verdade): documentos com aviso de vencimento na aba "Para vencer" das Listas ([ADR-028](04-ADRs/ADR-028-Modulo-Listas.md)) e vacinas nos Papéis da Enfermaria ([ADR-020](04-ADRs/ADR-020-Modulo-Enfermaria.md)), sem pontos e sem SQL. **Pergunta para Matheus:** os documentos ficam bem nas Listas?
 
 **Perguntas de pontos para Matheus**
 
