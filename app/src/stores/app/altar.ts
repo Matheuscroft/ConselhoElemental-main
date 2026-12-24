@@ -7,6 +7,8 @@
  * manda repetir. Marcar esse ciclo nos Ciclos anota no diário. Ponto só sai ao desmarcar.
  */
 import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
+import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
+import { ehFotoDoObjeto } from '@/lib/altar/foto';
 import { MODELOS } from '@/lib/altar/modelos';
 import {
   BASE_DA_PRATICA, CICLO_DO_DIA, MODULO_DO_ALTAR, NOME_NEUTRO, REF_DO_DIA, REGRA_DO_ALTAR, chaveDaPratica, chaveDoFeito, chaveDoRitual, diaDoAltar, esvaziarFeito, idDoCicloDoAltar,
@@ -16,7 +18,7 @@ import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
 import { elementosDaPratica, praticaPorId, subareaDaPratica } from '@/lib/altar/praticas';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
-  type Caminho, type Feito, type ItemDoAltar, type Observancia, type Palpite, type Passo, type RegistroDoAltar, type Resposta, type Ritual, type Sentir,
+  type Caminho, type Comigo, type Consagrado, type Feito, type ItemDoAltar, type Observancia, type Palpite, type Passo, type PoderId, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type TipoDeObjeto,
 } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
@@ -29,6 +31,10 @@ import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
 export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; caminhoId?: string; modelo?: string }
+export interface EntradaDeConsagrado {
+  nome: string; tipo: TipoDeObjeto; paraQue?: string; quem?: string; como?: string; dia?: string; poder?: PoderId; frase?: string; hora?: string; alvoId?: string;
+  ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string;
+}
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
 export interface DetalheDoFeito { dia?: string; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
@@ -76,6 +82,27 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     const associacoes = [...new Set((entrada.associacoes ?? []).flatMap(item => texto(item, LIMITES.associacao) ?? []))].slice(0, LIMITES.associacoes);
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
     return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined };
+  };
+  /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
+  const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado'> => {
+    const nome = texto(entrada.nome, LIMITES.nome), estado = get();
+    if (!nome) throw new Error('Dê um nome ao objeto.');
+    if (!TIPOS_DE_OBJETO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo do objeto.');
+    const poder = PODERES.find(item => item.id === entrada.poder);
+    if (entrada.poder && !poder) throw new Error('Escolha o que ele faz.');
+    if (entrada.renovaEmMeses !== undefined && !PRAZOS_DE_RENOVAR.some(meses => meses === entrada.renovaEmMeses)) throw new Error('Escolha de quanto em quanto tempo renovar.');
+    if (entrada.foto && !ehFotoDoObjeto(entrada.foto)) throw new Error('Foto inválida.');
+    const frase = poder?.pede === 'frase' ? texto(entrada.frase, LIMITES.texto) : undefined, hora = poder?.pede === 'hora' ? entrada.hora : undefined;
+    if (poder?.pede === 'frase' && !frase) throw new Error(poder.id === 'foco' ? 'Escreva a intenção.' : 'Escreva a frase ou a oração.');
+    if (poder?.pede === 'hora' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? '')) throw new Error('Escolha a hora de desligar.');
+    const alvos = poder?.pede === 'pessoa' ? estado.lacosItens.filter(item => item.kind === 'pessoa') : poder?.pede === 'meta' ? estado.cofreItens.filter(item => item.kind === 'goal') : poder?.pede === 'lembranca' ? estado.lacosMomentos : [];
+    return {
+      nome, tipo: entrada.tipo, paraQue: texto(entrada.paraQue, LIMITES.nome), quem: texto(entrada.quem, LIMITES.nome), como: texto(entrada.como, LIMITES.texto), dia: doDia(entrada.dia), poder: poder?.id, frase, hora,
+      alvoId: alvos.some(item => item.id === entrada.alvoId) ? entrada.alvoId : undefined,
+      ritualId: estado.altarItens.some(item => item.kind === 'ritual' && item.id === entrada.ritualId) ? entrada.ritualId : undefined, renovaEmMeses: entrada.renovaEmMeses,
+      pecaId: estado.espelhoItens.some(item => item.kind === 'peca' && item.id === entrada.pecaId) ? entrada.pecaId : undefined,
+      baralhoId: estado.baralhosDoOraculo.some(item => item.id === entrada.baralhoId) ? entrada.baralhoId : undefined, foto: entrada.foto,
+    };
   };
   const minutosDe = (minutos: number | undefined) => {
     if (minutos !== undefined && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= LIMITES.minutosDoFeito)) throw new Error(`O tempo vai de 1 a ${LIMITES.minutosDoFeito} minutos.`);
@@ -202,6 +229,40 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     guardarRitual: (id: string, guardado: boolean) => { gravarItem(limpo<Ritual>({ ...achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), guardado: guardado || undefined })); if (guardado) pararDeRepetir(chaveDoRitual(id)); },
     removerRitual: (id: string) => { achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'); pararDeRepetir(chaveDoRitual(id)); set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id) })); },
 
+    // ---------- consagrados (fase 3): nada aqui paga ----------
+
+    addConsagrado: (entrada: EntradaDeConsagrado): Consagrado => {
+      const novo = limpo<Consagrado>({ id: crypto.randomUUID(), kind: 'consagrado', ...validarConsagrado(entrada), cadastro: hoje() });
+      gravarItem(novo);
+      return novo;
+    },
+    /** Devolve as fotos que deixaram de ser usadas, para a tela apagar do espaço privado. */
+    updateConsagrado: (id: string, entrada: EntradaDeConsagrado): string[] => {
+      const { cadastro, guardado, renovado, foto } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
+      const novo = limpo<Consagrado>({ id, kind: 'consagrado', ...validarConsagrado(entrada), renovado, guardado, cadastro });
+      gravarItem(novo);
+      return foto && foto !== novo.foto ? [foto] : [];
+    },
+    guardarConsagrado: (id: string, guardado: boolean) => gravarItem(limpo<Consagrado>({ ...achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), guardado: guardado || undefined })),
+    /** Sai o objeto e os dias com ele. O diário e os pontos ficam. */
+    removerConsagrado: (id: string): string[] => {
+      const { foto } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
+      set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id), altarRegistros: state.altarRegistros.filter(item => item.kind !== 'comigo' || item.paiId !== id) }));
+      return foto ? [foto] : [];
+    },
+    marcarComigo: (id: string, comigo: boolean, dia?: string) => {
+      const objeto = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), quando = doDia(dia), registroId = idDoComigo(id, quando);
+      if (comigo && objeto.guardado) throw new Error('Este objeto está guardado.');
+      if (comigo) gravarRegistro({ id: registroId, kind: 'comigo', dia: quando, paiId: id } satisfies Comigo);
+      else set(state => ({ altarRegistros: state.altarRegistros.filter(item => item.id !== registroId) }));
+    },
+    renovarConsagrado: (id: string, dia?: string) => {
+      const atual = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), quando = doDia(dia);
+      if (quando !== atual.dia && !atual.renovado?.includes(quando)) gravarItem({ ...atual, renovado: [...(atual.renovado ?? []), quando].sort() });
+    },
+    /** "Não precisa mais": o app deixa de perguntar. */
+    pararDeRenovar: (id: string) => gravarItem(limpo<Consagrado>({ ...achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), renovaEmMeses: undefined })),
+
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */
     registrarRitual: (id: string, detalhe: DetalheDoFeito = {}): Feito => {
       const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
@@ -298,10 +359,12 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }));
       acertarDia(dia);
     },
-    /** Caminhos, rituais, diário, palpites e os ciclos daqui. Os pontos ficam, guardados com um nome que não diz o que foi feito. */
-    apagarTudoDoAltar: () => {
+    /** Caminhos, rituais, objetos, diário, palpites e os ciclos daqui. Devolve as fotos a apagar. Os pontos ficam, guardados com um nome que não diz o que foi feito. */
+    apagarTudoDoAltar: (): string[] => {
+      const fotos = consagradosDe(get().altarItens).flatMap(objeto => objeto.foto ?? []);
       for (const { id } of get().habits.filter(habit => habit.sourceModule === MODULO_DO_ALTAR)) { get().updateHabit(id, { title: NOME_NEUTRO }); get().deleteHabit(id); }
       set({ altarItens: [], altarRegistros: [] });
+      return fotos;
     },
   };
 }
