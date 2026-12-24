@@ -127,7 +127,7 @@ const desmameDe = (item: ItemBotica): Rascunho['desmame'] => {
   const diasEntre = (de: string, ate: string) => String((duracaoEmDias(de, ate) ?? 1) - 1);
   return { dias: diasEntre(item.inicio, fases[0].de), depois: fases.map((fase, i) => {
     const ateOFim = item.fim ? duracaoEmDias(fase.de, item.fim) : null;
-    return { dias: fases[i + 1] ? diasEntre(fase.de, fases[i + 1].de) : ateOFim && ateOFim <= 365 ? String(ateOFim) : '', doses: item.horarios.map(h => String(fase.doses[h.id] ?? h.dose)) };
+    return { dias: fases[i + 1] ? diasEntre(fase.de, fases[i + 1].de) : ateOFim && ateOFim <= 365 ? String(ateOFim) : '', doses: item.horarios.map(h => String(fase.doses[h.id] ?? h.dose).replace('.', ',')) };
   }) };
 };
 
@@ -163,7 +163,7 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
   nome: item.nome, aparencia: item.aparencia ?? null,
   compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]),
   forma: item.forma, categoria: item.categoria, necessario: item.necessario,
-  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), ...separarPausa(item), desmame: desmameDe(item),
+  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose).replace('.', ',') })), ...separarPausa(item), desmame: desmameDe(item),
   inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
   lembrar: item.lembrarReabastecer !== false,

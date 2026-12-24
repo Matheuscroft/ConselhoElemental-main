@@ -84,7 +84,7 @@ test('no cadastro a pessoa diz os dias; as datas, o fim e a volta à edição sa
   assert.deepEqual(item.fases, itemDe().fases);
   assert.equal(item.recurrenceConfig.until, '2026-12-21');
   const volta = assistente.rascunhoDe(item, null, false);
-  assert.deepEqual(volta.desmame, { dias: '7', depois: [{ dias: '7', doses: ['1'] }, { dias: '7', doses: ['0.5'] }] });
+  assert.deepEqual(volta.desmame, { dias: '7', depois: [{ dias: '7', doses: ['1'] }, { dias: '7', doses: ['0,5'] }] });
   assert.deepEqual(lib.validarItem(assistente.entradaDe(volta), () => 'h0').fases, item.fases);
   // Sem dias na última, segue sem data final.
   const aberto = { ...base, desmame: { dias: '7', depois: [{ dias: '', doses: ['1'] }] } };

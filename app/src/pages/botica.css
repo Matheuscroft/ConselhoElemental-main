@@ -430,6 +430,7 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 /* Dose que muda por fase: no cadastro e no item. */
 .botica-fases { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .botica-fases > li { display: grid; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
+.botica-fases .botica-form-duas > :last-child { grid-column: auto; }
 .botica-fases > li > strong { font-size: var(--ds-text-small); font-weight: 600; }
 .botica-fases > li > .ds-elo { justify-self: start; }
 .bot-dose-nova { color: rgb(var(--el-gold)); }
