@@ -62,3 +62,16 @@
 .modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
 .modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
 .modulo-altar .altar-repetir > .ds-botao { justify-self: start; }
+
+/* Fase 3: objetos consagrados. */
+@media (max-width: 30rem) { .modulo-altar > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; } }
+.modulo-altar .altar-comigo { min-width: 0; padding-block-end: 10px; }
+.modulo-altar .altar-efeito { display: grid; justify-items: start; gap: 8px; min-width: 0; padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); overflow-wrap: anywhere; }
+.modulo-altar .altar-efeito p { margin: 0; }
+.modulo-altar .altar-frase { margin: 0; font-family: var(--ds-font-heading); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.modulo-altar .altar-poderes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
+.modulo-altar .altar-poder { display: grid; align-content: start; gap: 2px; min-block-size: 44px; padding: 10px 12px; text-align: start; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; overflow-wrap: anywhere; }
+.modulo-altar .altar-poder small { color: rgb(var(--el-muted)); }
+.modulo-altar .altar-poder[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.modulo-altar .altar-poder:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.modulo-altar .altar-foto { display: block; max-inline-size: 100%; max-block-size: 40dvh; margin-inline: auto; border-radius: 12px; object-fit: contain; }

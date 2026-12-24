@@ -6,13 +6,13 @@ import { numero, tentar } from '@/components/liceu/comum';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
+import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Consagrado, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
 import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDeMinutos, EscolhaDoSentir } from './comum';
 
 /** O tempo de um passo, pelo relógio do aparelho. É só companhia: a pessoa segue quando quiser. O ritmo do ar é o suave dos Chakras. */
-function Tempo({ passo }: { passo: Passo }) {
+export function Tempo({ passo }: { passo: Pick<Passo, 'tipo' | 'minutos'> }) {
   const [desde, setDesde] = useState<number | null>(null), [agora, setAgora] = useState(0), total = (passo.minutos ?? 0) * 60;
   const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, respirar = passo.tipo === 'respiracao';
   useEffect(() => { if (!correndo) return; const bater = window.setInterval(() => setAgora(Date.now()), 250); return () => window.clearInterval(bater); }, [correndo]);
@@ -28,13 +28,13 @@ function Tempo({ passo }: { passo: Passo }) {
 }
 
 /** O ritual em tela cheia, um passo por vez. Todo passo pode ser pulado; no fim, a pessoa anota se quiser. */
-export function FazerRitual({ ritual, aoFechar }: { ritual: Ritual; aoFechar: () => void }) {
+export function FazerRitual({ ritual, objeto, aoFechar }: { ritual: Ritual; /** O objeto que se consagra ou renova com ele. */ objeto?: Consagrado; aoFechar: () => void }) {
   const [i, setI] = useState(0), [nota, setNota] = useState(''), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), [dia, setDia] = useState(() => dailyDateKey(new Date())), [minutos, setMinutos] = useState(() => String(minutosDosPassos(ritual.passos) || '')), guia = useRef<HTMLParagraphElement>(null);
   const passo: Passo | undefined = ritual.passos[i], total = ritual.passos.length, itens = useAppStore(state => state.altarItens);
   // O que a pessoa escreveu que o elemento é para ela, no caminho deste ritual.
   const sentido = passo?.elemento && caminhosDe(itens).find(caminho => caminho.id === ritual.caminhoId)?.elementos?.[passo.elemento];
   useEffect(() => { guia.current?.focus({ preventScroll: true }); }, [i]);
-  const concluir = () => { const falha = tentar(() => useAppStore.getState().registrarRitual(ritual.id, { dia, nota, sentir, minutos: numero(minutos) })); setErro(falha); if (!falha) { toast('Anotado no diário.'); aoFechar(); } };
+  const concluir = () => { const falha = tentar(() => { useAppStore.getState().registrarRitual(ritual.id, { dia, nota, sentir, minutos: numero(minutos) }); if (objeto) useAppStore.getState().renovarConsagrado(objeto.id, dia); }); setErro(falha); if (!falha) { toast(objeto ? `Anotado no diário, e na ficha de "${objeto.nome}".` : 'Anotado no diário.'); aoFechar(); } };
   return <Dialog open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
     <DialogContent className="elemental-system liceu liceu-janela modulo-altar ds-folha altar-janela" data-element={passo?.elemento ?? 'agua'}>
       <DialogHeader><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}${ritual.intencao ? ` · ${ritual.intencao}` : ''}` : 'Fim do ritual'}</DialogDescription></DialogHeader>
@@ -43,6 +43,7 @@ export function FazerRitual({ ritual, aoFechar }: { ritual: Ritual; aoFechar: ()
         <small>{nomeDoPasso(passo.tipo)}</small>
         <p ref={guia} tabIndex={-1} className="altar-guia">{passo.texto}</p>
         {sentido && passo.elemento && <p className="altar-sentido">{ELEMENTS[passo.elemento].name}, para você: {sentido}</p>}
+        {i === 0 && objeto && <p className="liceu-nota">Com você: {objeto.nome}</p>}
         {i === 0 && ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
         {passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
         <Tempo passo={passo} />

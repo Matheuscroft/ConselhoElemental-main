@@ -572,7 +572,14 @@ export interface AppState {
   acertarAltar: () => void;
   concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number) => number;
   desfazerCicloDoAltar: (habit: Habit, date: Date) => void;
-  apagarTudoDoAltar: () => void;
+  addConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => import('@/lib/altar/tipos').Consagrado;
+  updateConsagrado: (id: string, entrada: import('./altar').EntradaDeConsagrado) => string[];
+  guardarConsagrado: (id: string, guardado: boolean) => void;
+  removerConsagrado: (id: string) => string[];
+  marcarComigo: (id: string, comigo: boolean, dia?: string) => void;
+  renovarConsagrado: (id: string, dia?: string) => void;
+  pararDeRenovar: (id: string) => void;
+  apagarTudoDoAltar: () => string[];
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];
   jardimRegistros: import('@/lib/jardim/tipos').RegistroDoJardim[];

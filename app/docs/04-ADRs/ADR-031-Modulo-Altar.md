@@ -124,6 +124,15 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **História do objeto:** dias com ele, rituais em que esteve e, ao lado, a Maré desses dias. Nunca diz que um causou o outro.
 - **Não se mede força.** Passou da data de renovar, o app só pergunta.
 
+**Como foi construído (23/12/2026):**
+
+- **Onde:** aba Objetos, e "Com você hoje" na aba Hoje. Todo poder acontece dentro do Altar: nada vai para recado, painel ou outra tela.
+- **Escolhas de Astro Boy, para Matheus ajustar se quiser:** Coragem traz primeiro o encargo vencido e depois o mais antigo; o cronômetro de Foco é só companhia, sem concluir nada nem pagar; Proteção mostra a frase conforme a hora do dia; em Amor, Fartura e Memória a pessoa pode deixar o app escolher (quem o Laços sugere, a primeira meta, a lembrança mais recente); a renovação é de 1, 3, 6 ou 12 meses.
+- **Consagrar ou renovar com um ritual** paga como o ritual; sem ritual, só anota o dia. Estar com o objeto não paga.
+- **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
+- **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
+- **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
+
 ### 5. A camada no resto do app (fase 4)
 
 - **Intenção** opcional em encargo, ciclo e treino: "ofereço este treino a…". Aparece ao executar e no diário. Não muda pontos.
@@ -441,6 +450,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `feito` | ritual ou prática, dia, elementos, nota, como se sentiu, retorno | registros | 1 |
 | `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
 | `consagrado` | objeto, para quê, por quem, renovação, ação, peça ou baralho ligado | itens | 3 |
+| `comigo` | um dia com um objeto | registros | 3 |
 | `sombra` | nome dado pela pessoa, porta, elemento, passo, dom, notas, se aparece no mago | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
 
@@ -454,7 +464,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 |---|---|---|
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
 | **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
-| **3. Consagrados** | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
+| **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica | fase 1 |
 | **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
 | **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
