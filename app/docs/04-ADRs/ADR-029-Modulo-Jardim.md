@@ -157,7 +157,14 @@ Duas listas no app (`jardimItens` e `jardimRegistros`), sincronizadas por regist
 3. **Ligações:** pedir adubo e terra em Listas, horta com colheita no Caldeirão, e o aviso de planta tóxica para quem tem bicho no [Bestiário](ADR-030-Modulo-Bestiario.md) (pede uma lista com fonte confiável).
    - **Listas:** a pessoa escreve o que falta ("Falta comprar algo?"), como na Faxina; entra no mercado com o selo "Do Jardim".
    - **Caldeirão:** o marco Colheita oferece guardar em "Em casa" ([ADR-011](ADR-011-Modulo-Alimentacao.md)), uma vez por anotação. Quem dá o prazo é a pessoa.
-   - **Planta tóxica:** espera o Bestiário e a lista com fonte confiável.
+   - **Planta tóxica** (Matheus aprovou o desenho em 23/12/2026): lista curta em `src/lib/jardim/toxicas.ts`, com palavras nossas.
+     - **Fontes:** [Siroka, 2023](https://doi.org/10.3390/toxins15050346), [Nagy e outros, 2023](https://doi.org/10.3390/toxins15070442) e [Cortinovis e Caloni, 2016](https://doi.org/10.3389/fvets.2016.00026), todas CC BY 4.0 e citadas no aviso. A lista da ASPCA não pode ser copiada sem autorização.
+     - **Níveis:** *perigo grave* quando o esperado é dano ao coração, rins, fígado, sangue ou nervos; *faz mal* quando é irritação ou mal-estar. Na dúvida entre as fontes, vale a mais séria.
+     - **Quem confirma é a pessoa:** o nome escrito só sugere. A resposta fica em `especie`, na própria planta (sem SQL).
+     - **O app nunca diz que uma planta é segura.** Fora da lista, ou para um bicho de que a fonte não fala, ele diz que não tem informação.
+     - Só aparece para quem tem bicho presente no [Bestiário](ADR-030-Modulo-Bestiario.md), que mostra o atalho na aba Bichos. Não mexe em pontos.
+     - **Fora da lista por falta de fonte aberta:** zamioculca, hortênsia, mamona e samambaia. As cítricas são citadas só por alergia de contato e ficaram de fora para não banalizar o aviso.
+     - **Falta:** um veterinário ler a lista.
 
 ## Fora do escopo
 

@@ -132,7 +132,7 @@ Os dois tipos de ciclo usam o motor comum, sem regra de pontos própria.
 - **Listas:** "Falta comprar algo?", na aba Rotina, leva o que a pessoa escrever ao corredor Pet, com o selo "Do Bestiário".
 - **Cofre:** "Lançar no Cofre" na consulta e na vacina, uma vez só; depois disso o valor se acerta lá. No cuidado (banho, antipulgas), o valor vai direto e não fica cópia aqui. Lançar não rende ponto.
 - **Laços:** o ciclo "Cultivar um laço" não é concluído pela rotina do bicho.
-- **Jardim ([ADR-029](ADR-029-Modulo-Jardim.md)):** aviso de planta tóxica, na fase 3 dele.
+- **Jardim ([ADR-029](ADR-029-Modulo-Jardim.md)):** aviso de planta que faz mal aos bichos, conforme as espécies que moram na casa (fase 3 dele, pronta em 23/12/2026).
 - **Ofício:** passear ou cuidar de animais como trabalho paga só lá.
 
 ## Privacidade
