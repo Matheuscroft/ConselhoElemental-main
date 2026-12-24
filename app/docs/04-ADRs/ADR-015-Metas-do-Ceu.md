@@ -170,7 +170,7 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 ### Como a fase 1 ficou
 
 - **Código:** datas em `src/lib/temporal/viradas-do-sol.ts`; regras e textos em `src/lib/metas-do-ceu/`; ações em `src/stores/app/metas-do-ceu.ts`; telas em `src/components/metas-do-ceu/`; cartão em `src/components/santuario/CartaoMetas.tsx`.
-- **Estações:** os três signos ficam num arco que é o tempo de verdade, e um marcador anda com os dias. Só a etapa do signo atual pode ser escrita; os outros mostram o convite.
+- **Estações:** os três signos ficam num fio que é o tempo de verdade, e um marcador anda com os dias. Só a etapa do signo atual pode ser escrita; os outros mostram o convite.
 - **Lua:** os quatro momentos ficam numa linha. Cada um aceita a anotação depois que começa. Semear não pede outra linha, porque a semente é a própria intenção, e avisa em que dia abre a primeira linha, no Agir.
 - **"Levo adiante"** não passa por cima de uma meta já escrita no período seguinte. Se a meta fechada é antiga, o texto vai para o período de hoje.
 - **O convite para fechar** fica até o período seguinte acabar. Depois, a meta continua na lista das que passaram e ainda pode ser fechada ou apagada.
@@ -189,11 +189,21 @@ Os títulos, textos e perguntas de `SEASON_STORIES` continuam. Muda só o convit
 
 ### Como a fase 3 ficou
 
-- **Tema do ano:** um bloco "Tema de 2026" no topo das Estações, antes da meta da estação. Tem o mesmo fechamento e o mesmo "Contar sozinha" das outras metas; o "Levo adiante" leva a frase para o ano seguinte. O id é `year:` seguido do ano.
+- **Tema do ano:** uma linha "Tema de 2026" na seção "O ano", que abre a folha dele. Tem o mesmo fechamento e o mesmo "Contar sozinha" das outras metas; o "Levo adiante" leva a frase para o ano seguinte. O id é `year:` seguido do ano.
 - **Selo:** um disco de latão ao lado de "Cumpri", com o glifo do signo (a estação usa o do signo que a abre), a Lua cheia ou os dois últimos números do ano. Sai de `fechamento.como`, some ao reabrir e não guarda saldo.
-- **O ano:** a seção no fim das Estações só aparece com alguma meta e abre no ano civil de hoje. Mostra o tema, os selos, as quatro estações com as três etapas e as Luas, e os botões dos anos que têm metas. Uma Lua entra na estação em que cai o meio do ciclo e vai para o ano dela. O verão mostra o ano do dezembro em que começa.
+- **O ano:** a seção no fim das Estações abre no ano civil de hoje. Sem metas, mostra só o tema. Com alguma, mostra também os selos, as quatro estações com as três etapas e as Luas, recolhidas, e os botões dos anos que têm metas. Quando os selos estão em outro ano, diz em qual. Uma Lua entra na estação em que cai o meio do ciclo e vai para o ano dela. O verão mostra o ano do dezembro em que começa.
 - **Oráculo:** a intenção da Lua, a de agora e as que passaram, lista as leituras feitas no ciclo, cada uma com link para o Diário do Oráculo. As cartas do dia viram uma linha só, com a conta. Regras em `src/lib/metas-do-ceu/ano.ts` e `oraculo.ts`.
 - **SQL:** `20261211210000_metas_do_ceu_tema_do_ano.sql` troca só a regra de `kind` para aceitar `year`. Aplicado no servidor em 11/12/2026, com o "sim" de Matheus, antes de publicar o app: sem ele, o servidor recusaria o tema.
+
+### O desenho das telas desde 23/12/2026
+
+Mudou só a tela: as regras, os textos, os dados e a ausência de pontos continuam os mesmos.
+
+- **Escrever, mudar e fechar** acontecem numa folha que sobe de baixo. Na página fica a frase da pessoa, até quando ela vale e o toque que abre a folha.
+- **Uma moldura por assunto:** a meta com as três etapas, a intenção com os quatro momentos, e o ano.
+- **Um botão principal por vez:** primeiro escrever a meta; com ela escrita, a etapa do signo de agora.
+- **Selos:** a fase da Lua, a joia da estação ou o glifo do signo, os mesmos dos instrumentos no alto da página.
+- **Peças novas** no [estilo do guia](../02-Platform-Architecture/11-Estilo-do-Guia.md).
 
 O melhor dia para estrear é **21/12/2026**, quando o verão e Capricórnio começam juntos. Se a fase 1 não ficar pronta, nada se perde: dá para definir a meta no meio do período.
 
