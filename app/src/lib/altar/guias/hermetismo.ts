@@ -5,9 +5,6 @@
  */
 import type { Guia, Sequencia } from './tipos';
 
-/** O modelo de ritual (`modelos.ts`) que serve a qualquer lei ou esfera. */
-export const RITUAL_DO_DIA = 'uma-ideia-no-dia';
-
 const LEIS: Sequencia = {
   tipo: 'leis', nome: 'As sete leis', uma: 'lei', abertura: 'São do livro de 1908. Os textos antigos atribuídos a Hermes não trazem esta lista.',
   deOnde: 'O livro termina dizendo que o conhecimento é para usar. Os exemplos, as perguntas, os gestos e a lei de cada dia da semana são do app.',
@@ -78,7 +75,7 @@ const ESFERAS: Sequencia = {
 };
 
 /** Pelo id da ficha do Compêndio. */
-export const SEQUENCIAS: Readonly<Record<string, Sequencia>> = { caibalion: LEIS, 'corpus-hermeticum': ESFERAS };
+export const SEQUENCIAS_DO_HERMETISMO: Readonly<Record<string, Sequencia>> = { caibalion: LEIS, 'corpus-hermeticum': ESFERAS };
 
 const HERMETISMO: Guia = {
   abertura: 'Não é um livro só. É uma família de textos atribuídos a Hermes Trismegisto: uns falam de Deus e da alma, outros de astros, metais e plantas.',
@@ -113,8 +110,4 @@ const HERMETISMO: Guia = {
     { nome: 'Corpus, tratado XIII', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes13.html' },
   ],
 };
-export const GUIAS: Readonly<Record<string, Guia>> = { hermetismo: HERMETISMO };
-
-export const cenaPorId = (ficha: string, cena: string | null) => SEQUENCIAS[ficha]?.cenas.find(item => item.id === cena);
-/** A cena do dia da semana de "AAAA-MM-DD". */
-export const cenaDoDia = (ficha: string, dia: string) => cenaPorId(ficha, SEQUENCIAS[ficha].semana[new Date(`${dia}T12:00:00`).getDay()])!;
+export const GUIAS_DO_HERMETISMO: Readonly<Record<string, Guia>> = { hermetismo: HERMETISMO };

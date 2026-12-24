@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
-import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias/hermetismo';
+import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias';
 import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
@@ -48,7 +48,7 @@ function FichaAberta({ ficha }: { ficha: Ficha }) {
   return <article className="compendio-ficha">
     <header className="ds-topo-guia"><h1>{ficha.nome}</h1><p>{nomeDoGrupo(ficha.grupo)}</p></header>
     {GUIAS[ficha.id] && <GuiaDaTradicao id={ficha.id} />}
-    {SEQUENCIAS[ficha.id] && <Cenas ficha={ficha.id} sequencia={SEQUENCIAS[ficha.id]} />}
+    {!GUIAS[ficha.id] && SEQUENCIAS[ficha.id] && <Cenas ficha={ficha.id} sequencia={SEQUENCIAS[ficha.id]} />}
     <div className="ds-moldura">
       <p>{ponto(ficha.texto)}</p>
       <dl>
