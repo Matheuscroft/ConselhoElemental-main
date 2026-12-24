@@ -1,12 +1,12 @@
 import { EMOCOES, MOTIVOS, nomeDaEnergia, degrauDe, type RegistroMare } from './registros';
 
-const BOM = String.fromCharCode(0xFEFF);
+export const BOM = String.fromCharCode(0xFEFF);
 const nomeDaEmocao = (id: string) => EMOCOES.find(item => item.id === id)?.nome ?? id;
 const nomeDoMotivo = (id: string) => MOTIVOS.find(item => item.id === id)?.nome ?? id;
 const ordenar = (registros: readonly RegistroMare[]) => [...registros].sort((a, b) => a.registradoEm.localeCompare(b.registradoEm));
 
 /** Campo de CSV: aspas dobradas e, contra fórmula em planilha, um apóstrofo antes de = + - @. */
-const campo = (texto: string) => {
+export const campoDeCsv = (texto: string) => {
   const seguro = /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
   return /[",\n\r;]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 };
@@ -20,7 +20,7 @@ export function paraCsv(registros: readonly RegistroMare[], { incluirNota }: Opc
     item.dia, item.registradoEm, String(item.valor), degrauDe(item.valor).nome,
     item.energia === null || item.energia === undefined ? '' : String(item.energia), item.energia === null || item.energia === undefined ? '' : nomeDaEnergia(item.energia),
     item.emocoes.map(nomeDaEmocao).join(' | '), item.motivos.map(nomeDoMotivo).join(' | '), ...(incluirNota ? [item.nota ?? ''] : []),
-  ].map(campo).join(','));
+  ].map(campoDeCsv).join(','));
   return `${BOM}${[cabecalho.join(','), ...linhas].join('\r\n')}\r\n`;
 }
 
