@@ -644,3 +644,20 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 11. Cubo de Metatron; o 4 como mundo material fora dos quatro elementos; significado de 7, 12, 13 e 40; e a fonte primária das frequências Solfeggio e de 432 Hz.
 12. Garrafada (origem, bebidas, riscos): ler os estudos citados na seção 11. Em 23/12/2026, as páginas da SciELO e da Fiocruz não abriram.
 13. Transmutação mental: falta ler o capítulo XV do Caibalion; o III, o IX e o X foram lidos em parte.
+
+**Lido em 24/12/2026, ainda por levar às linhas e às fichas:**
+
+- **Bruxarias verde, de cozinha, lunar, do mar, de cristais e hedge:** definições em [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/), que as chama de rótulos modernos, e não papéis históricos fixos.
+- **Nós:** corda com três nós para "vender o vento" a marinheiros ([Museum of Witchcraft and Magic](https://museumofwitchcraftandmagic.co.uk/?p=43219)); cordão com nós e amuletos, achado em 1878 ([Witch's ladder](https://en.wikipedia.org/wiki/Witch%27s_ladder)).
+- **Andina:** oferenda (*despacho*, *challa* ou *pago*) à Pachamama, sobretudo em agosto, e os Apus, espíritos das montanhas ([Smithsonian](https://festival.si.edu/blog/2015/an-offering-to-pachamama/), [Pachamama](https://en.wikipedia.org/wiki/Pachamama)).
+- **Esferas:** Saturno em Binah, Júpiter em Chesed, Marte em Geburah, Sol em Tiphareth, Vênus em Netzach, Mercúrio em Hod e Lua em Yesod são o arranjo da Golden Dawn; o de Kircher é outro ([Yeats Vision](https://yeatsvision.com/Cabbala.html)).
+- **Planetas em Agrippa**, livro I, capítulos 22 a 29 ([texto](http://www.esotericarchives.com/agrippa/agripp1b.htm)): Sol, glória e coragem; Saturno, tristeza; Júpiter, alegria e honra; Marte, ousadia e ira; Vênus, amor; Mercúrio, eloquência.
+- **Sete operações:** calcinação, dissolução, separação, conjunção, fermentação, destilação e coagulação ([Alchemy Lab](https://www.alchemylab.com/emerald_formula.htm)); leitura moderna, sem autor na página.
+- **Cubo de Metatron:** nome do fim do século XX, popularizado por Drunvalo Melchizedek ([Satyori](https://satyori.com/sacred-geometry/metatrons-cube/)).
+- **432 Hz:** sem prova de cura; campanha do Instituto Schiller desde 1988 ([Scientific pitch](https://en.wikipedia.org/wiki/Scientific_pitch)).
+- **Aterramento:** criticado como pseudociência ([Energy medicine](https://en.wikipedia.org/wiki/Energy_medicine)).
+- **Kambô:** proibido no Brasil desde 2004, pela Resolução 8/2004 da Anvisa ([Vacina do sapo](https://pt.wikipedia.org/wiki/Vacina_do_sapo)). Mescalina é proibida ([Mescaline](https://en.wikipedia.org/wiki/Mescaline)).
+- **Trataka:** evitar após cirurgia nos olhos; certas epilepsias podem ter crise; enxaqueca pede orientação ([Yogapedia](https://www.yogapedia.com/how-to-practice-trataka/2/12125)).
+- **Pedras:** halita e selenita se dissolvem na água; cinábrio (mercúrio), realgar e orpimento (arsênio) e galena (chumbo) são tóxicos ([Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/), [Gypsum](https://en.wikipedia.org/wiki/Gypsum), [Galena](https://en.wikipedia.org/wiki/Galena)).
+- **Toph:** louva-a-deus do sul ([Toph Beifong](https://en.wikipedia.org/wiki/Toph_Beifong)).
+- **Continuam sem página lida:** servidores, magia de velas, garrafada e rapé.
