@@ -438,3 +438,12 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-plano li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 4px 8px; border-inline-start: 2px solid rgb(var(--el-gold) / .25); }
 .bot-plano li[aria-current] { border-inline-start-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
 .bot-plano strong { font-weight: 600; }
+
+/* Sugestões de remédio, debaixo do nome. */
+.bot-sugestoes { display: grid; gap: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.bot-sugestoes ul { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid rgb(var(--el-gold) / .25); border-radius: var(--ds-radius-control, 10px); overflow: hidden; }
+.bot-sugestoes li + li { border-block-start: 1px solid rgb(var(--el-gold) / .15); }
+.bot-sugestoes button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 8px 12px; text-align: start; color: inherit; background: none; border: 0; cursor: pointer; }
+.bot-sugestoes button:is(:hover, :focus-visible) { background: rgb(var(--el-gold) / .1); }
+.bot-sugestoes strong { font-weight: 600; color: rgb(var(--el-text)); }
+.bot-sugestoes button small { overflow-wrap: anywhere; }
