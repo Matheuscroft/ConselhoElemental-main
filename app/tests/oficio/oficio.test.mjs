@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 
+// "Hoje" aqui é sempre uma quarta-feira útil, às 10 h. Com o relógio de verdade, os testes quebravam nos feriados e na véspera deles
+// (o app responde certo que é feriado), e isso impedia publicar. O tempo continua correndo a partir daí.
+const Relogio = Date, desvio = new Relogio(2026, 11, 9, 10).getTime() - Relogio.now();
+globalThis.Date = class extends Relogio {
+  constructor(...partes) { if (partes.length) super(...partes); else super(Relogio.now() + desvio); }
+  static now() { return Relogio.now() + desvio; }
+};
+
 // Ofício (ADR-008), fase 1: a conta dos pontos, a jornada com exceções, o ponto, o ciclo e a Harmonia.
 const empacotar = async conteudo => {
   const out = await build({ stdin: { contents: conteudo, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false,
