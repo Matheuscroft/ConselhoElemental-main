@@ -17,6 +17,8 @@ import { cicloDoCofre, conclusoesDoPeriodo } from './cofre';
 import { ehCicloDeLista } from './morada';
 import { ehCicloDaRotina } from './bestiario';
 import { REGRA_DO_OFICIO, pontosDoOficio } from '@/lib/oficio/pontos';
+import { preservadosDe } from '@/lib/domain/preservados';
+import { PONTOS_DA_LUZ, ehLuzDaManha } from '@/lib/enfermaria/luz-da-manha';
 import { bateuAMeta, chaveDoDia, noiteDoDia } from '@/lib/repouso/noites';
 import { temSonhoNoDia } from '@/lib/repouso/sonhos';
 import { diaRegistrado, lerAlimentacao, refeicoesDe } from '@/lib/alimentacao/dia';
@@ -364,8 +366,13 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         // time ruler, the presence bonus and the ceiling of the ciclos do not apply, and `calculateTaskScore` is untouched.
         const oficio = targetHabit.sourceModule === 'modulo_oficio' ? get().prepararConclusaoDoOficio(targetHabit, completionAt) : null;
         if (oficio) timeSpentMinutes = oficio.conclusao.minutos;
-        const targetPlannedScore = oficio ? pontosDoOficio(oficio.previstoMinutos, oficio.conclusao.esforco) : calculateHabitPlannedScore(targetHabit);
-        const targetExecutedScore = oficio ? pontosDoOficio(oficio.conclusao.minutos, oficio.conclusao.esforco) : calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
+        // Luz da manhã (ADR-020): always 5, once a day; the time spent in the sun is neither kept nor paid.
+        const luz = ehLuzDaManha(targetHabit);
+        if (luz && (state.habits.some((habit) => ehLuzDaManha(habit) && isHabitCompletedOnDate(habit, completionAt))
+          || preservadosDe(state.user).some(({ evento }) => evento?.subjectId === habitId && evento.day === completionDateKey(completionAt)))) return 0;
+        if (luz) timeSpentMinutes = 0;
+        const targetPlannedScore = luz ? PONTOS_DA_LUZ : oficio ? pontosDoOficio(oficio.previstoMinutos, oficio.conclusao.esforco) : calculateHabitPlannedScore(targetHabit);
+        const targetExecutedScore = luz ? PONTOS_DA_LUZ : oficio ? pontosDoOficio(oficio.conclusao.minutos, oficio.conclusao.esforco) : calculateHabitExecutedScore(targetHabit, timeSpentMinutes);
 
         // Case A (doc): parent with no descendants completed on this date auto-completes all descendants.
         const targetHasDescendants = targetHabit.childHabits.length > 0;
@@ -399,7 +406,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
 
         const completion: HabitCompletion = {
           // The bill's due date gives the id: two devices that mark it end up with one completion.
-          id: contaPeriodo ? `${habitId}:${contaPeriodo}` : crypto.randomUUID(),
+          id: contaPeriodo ? `${habitId}:${contaPeriodo}` : luz ? `${habitId}:${completionDateKey(completionAt)}` : crypto.randomUUID(),
           habitId,
           ...(contaPeriodo ? { contaPeriodo } : {}),
           completionDate: completionAt,
@@ -424,7 +431,7 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
           ...(Number.isFinite(targetExecutedScore) && targetExecutedScore > 0 ? { fireSpark: fireSparkOf(targetExecutedScore) } : {}),
           startedAtCycleSeconds: metadata?.startedAtCycleSeconds,
           endedAtCycleSeconds: metadata?.endedAtCycleSeconds,
-          ...(metadata?.timedSeconds ? { timedSeconds: metadata.timedSeconds } : {}),
+          ...(metadata?.timedSeconds && !luz ? { timedSeconds: metadata.timedSeconds } : {}),
         };
 
         const completeRecursively = (habits: Habit[]): Habit[] => {
