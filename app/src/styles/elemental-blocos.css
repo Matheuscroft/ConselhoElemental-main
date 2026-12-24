@@ -334,6 +334,14 @@
 }
 /* A folha que sobe do pé da tela fica no meio, com a mesma folga dos dois lados. */
 .ds-folha[data-slot="sheet-content"].inset-x-0 { margin-inline: auto; }
+/* Presa ao pé da tela (components/ui/Folha): os cantos de baixo retos e a área do gesto do iPhone livre. */
+.ds-folha.ds-folha--baixo { inline-size: 100%; margin-inline: auto; gap: 14px; border-end-start-radius: 0; border-end-end-radius: 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+.ds-folha--baixo > div:first-child { padding: 0 36px 0 0; }
+.ds-folha--baixo [data-slot='sheet-description'] { text-wrap: pretty; }
+.ds-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+/* Com o teclado aberto sobra pouca altura: a explicação cede o lugar para o campo e o botão de salvar. */
+.ds-folha--baixo[data-teclado] { gap: 10px; }
+.ds-folha--baixo[data-teclado] [data-slot='sheet-description'] { display: none; }
 .ds-folha :is(h2, h3, [data-slot="dialog-title"]) { margin: 0; text-align: left; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
 .ds-folha-pe { position: sticky; bottom: -20px; z-index: 1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 16px 0 max(16px, env(safe-area-inset-bottom)); background: rgb(var(--el-canvas)); border-top: 1px solid rgb(var(--el-muted) / .15); }
 @media (min-width: 480px) {
@@ -473,14 +481,15 @@
 .ds-slot-selo { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; min-inline-size: 18px; block-size: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 50%; font-size: var(--ds-text-micro); font-weight: 700; line-height: 1; color: #1b1508; background: var(--mat-latao-grad); box-shadow: var(--mat-latao-bisel); }
 
 /* ---------- O estilo do guia levado ao app inteiro (aprovado por Fábio em 19/12/2026) ---------- */
-/* Abas de página: o mesmo índice de guia das abas do Astrolábio. */
+/* Abas de página: o mesmo índice de guia das abas do Astrolábio. Entre rotas, os filhos são links (NavLink) e a ativa vem de aria-current. */
 .abas-pagina { display: flex; align-items: stretch; margin-block: 12px; padding: 0; border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
-.abas-pagina > button { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border: 0; border-radius: 0; cursor: pointer; background: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; }
-.abas-pagina > button + button::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
-.abas-pagina > button:hover { color: rgb(var(--el-text)); }
-.abas-pagina > button[aria-selected='true'] { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
-.abas-pagina > button[aria-selected='true']::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
-.abas-pagina > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.abas-pagina > a { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.abas-pagina > :is(button, a) { position: relative; flex: 1 1 auto; min-inline-size: 0; min-block-size: 48px; padding: 6px 8px; border: 0; border-radius: 0; cursor: pointer; background: none; color: rgb(var(--el-muted)); font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); line-height: 1.25; letter-spacing: .05em; }
+.abas-pagina > :is(button, a) + :is(button, a)::before { content: ""; position: absolute; left: -3px; top: 50%; inline-size: 6px; block-size: 6px; translate: 0 -50%; rotate: 45deg; background: rgb(var(--el-gold) / .45); }
+.abas-pagina > :is(button, a):hover { color: rgb(var(--el-text)); }
+.abas-pagina > :is(button, a):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current='page']) { color: rgb(var(--el-gold)); background: radial-gradient(70% 100% at 50% 100%, rgb(var(--el-gold) / .2), transparent 70%); }
+.abas-pagina > :is(button, a):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current='page'])::after { content: ""; position: absolute; inset-inline: 16%; bottom: -1px; block-size: 2px; background: var(--mat-latao-grad); }
+.abas-pagina > :is(button, a):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
 /* Campos: o rótulo em versalete de Cinzel, o campo afundado com fio de latão e um brilho de ouro no foco. */
 .ds-campo > span, .ds-campo > label, .ds-campo legend { font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .ds-campo :is(input, textarea, select), .ds-campo-controle { border-color: rgb(var(--el-gold) / .24); background-color: rgb(8 12 22 / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
@@ -512,3 +521,11 @@
 .ds-fichas--linha { display: flex; flex-wrap: wrap; }
 .ds-fichas--linha > li { display: flex; }
 .ds-fichas--linha :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label) { inline-size: auto; block-size: auto; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; font-size: var(--ds-text-small); line-height: 1.2; }
+
+/* A dica de um gesto sobre uma cena: chega depois da entrada dela, acena com as setas e some no primeiro toque (DicaDeGesto). */
+.ds-gesto { position: absolute; z-index: 2; inset-inline-start: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 10px; min-block-size: 30px; margin: 0; padding: 2px 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 16px; background: rgb(7 13 32 / .72); color: rgb(var(--el-text)); font-size: var(--ds-text-micro); white-space: nowrap; pointer-events: none; animation: ds-gesto-chega var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-conjure) * 4) backwards; }
+.ds-gesto > span { color: rgb(var(--el-gold)); font-size: var(--ds-text-small); animation: ds-gesto-acena calc(var(--ds-duration-conjure) * 2) ease-in-out infinite; }
+.ds-gesto > span:last-child { animation-direction: reverse; }
+@keyframes ds-gesto-chega { from { opacity: 0; } }
+@keyframes ds-gesto-acena { 0%, 100% { translate: 2px 0; } 50% { translate: -3px 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-gesto, .ds-gesto > span { animation: none; } }

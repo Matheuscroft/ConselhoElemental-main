@@ -80,9 +80,9 @@ export function orbitaDe(id: Exclude<CorpoEmOrbita, 'sol' | 'lua'>) {
 
 export interface Trecho { retrogrado: boolean; de: number; ate: number }
 
-/** O instante em que a resposta muda, entre `a` (ainda `antes`) e `b`, com folga de um minuto. */
+/** O instante em que a resposta muda, entre `a` (ainda `antes`) e `b`, com folga de um segundo: o horário mostrado é o mesmo a qualquer hora em que se olhe. */
 function virada<T>(pergunta: (ms: number) => T, antes: T, a: number, b: number): number {
-  while (b - a > 60_000) {
+  while (b - a > 1_000) {
     const meio = (a + b) / 2;
     if (pergunta(meio) === antes) a = meio; else b = meio;
   }

@@ -1,0 +1,184 @@
+/* Lua e Estações: a moldura comum, os dois instrumentos, a leitura e o Lunário. As peças do guia (moldura, título, trilha, abas) vêm de elemental-blocos.css. */
+.ceu-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; padding-block-end: 16px; color: rgb(var(--el-text)); overflow-wrap: anywhere; }
+.ceu-topo .ds-topo-guia { margin-block: 0 10px; }
+.ceu-topo .abas-pagina { margin-block: 0; }
+.ceu-pagina .ds-moldura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ceu-pagina .ds-moldura > .ds-titulo-ornado { margin: 0; }
+.ceu-pagina :where(p) { margin: 0; }
+.ceu-elo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 64px; padding: 10px 4px; border-block: 1px solid var(--ds-fio); color: inherit; text-decoration: none; }
+.ceu-elo > span { display: grid; gap: 2px; min-inline-size: 0; }
+.ceu-elo strong { font-weight: 600; font-size: var(--ds-text-body); }
+.ceu-elo small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.ceu-elo > svg { flex: none; color: rgb(var(--el-gold)); }
+.ceu-elo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.ceu-dobra > summary { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.ceu-dobra > :not(summary) { margin-block: 0 12px; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); }
+.ceu-dobra a { color: rgb(var(--el-gold)); }
+.ceu-dobra > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+/* ---------- O instrumento ---------- */
+/* De ponta a ponta da tela. O céu da cena começa no alto da página, por trás do cabeçalho, e some no pé, onde vira a página. */
+.lv { --lv-alto: clamp(300px, 46dvh, 410px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin: -16px -16px 0; isolation: isolate; }
+.lv > * { grid-column: 1; }
+.lv-peca { grid-row: 1 / span 2; position: relative; pointer-events: none; }
+.ceu-topo { grid-row: 1; position: relative; z-index: 1; padding: 16px 16px 0; }
+/* Sobre o céu, as abas perdem a faixa escura: fica um fio só, que some nas pontas. */
+.ceu-topo .abas-pagina { border: 0; background: linear-gradient(90deg, transparent, rgb(var(--el-gold) / .32) 22%, rgb(var(--el-gold) / .32) 78%, transparent) 50% 100% / 100% 1px no-repeat; }
+.ceu-topo :is(.ds-elo, .ds-topo-guia p, .abas-pagina > a) { color: rgb(214 222 240); text-shadow: 0 1px 8px rgb(4 9 26 / .9); }
+.ceu-topo .abas-pagina > a[aria-current='page'] { color: #f3dfa9; }
+.lv-palco { grid-row: 2; position: relative; z-index: 1; block-size: var(--lv-alto); overflow: clip; scroll-margin-block-start: 64px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.lv-lugar { position: absolute; inset: 6px 0 4px; touch-action: pan-y; cursor: grab; }
+.lv-lugar:active { cursor: grabbing; }
+.lv-alca { position: absolute; z-index: 1; inset-block-start: 6px; inset-inline-start: 0; inline-size: 56px; block-size: 56px; margin: -28px 0 0 -28px; display: grid; place-items: center; border-radius: 50%; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.lv-alca:active { cursor: grabbing; }
+/* Com a Lua perto, o Sol fica fora da tela: sobra o controle, para o teclado. */
+.lv-alca[data-longe]:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.lv-alca:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -4px; }
+/* Nos cantos do alto: à esquerda, o jeito de ver; à direita, a volta para agora. */
+:is(.lv-agora, .lv-modo) { position: absolute; z-index: 2; inset-block-start: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; border: 1px solid rgb(var(--el-gold) / .45); border-radius: 999px; background: rgb(7 13 32 / .72); color: #f0dca8; cursor: pointer; }
+.lv-agora { inset-inline-end: 16px; padding: 0 14px; font-size: var(--ds-text-small); font-weight: 600; transition: opacity var(--ds-duration-reveal) var(--ds-ease), translate var(--ds-duration-reveal) var(--ds-ease); }
+.lv-agora:disabled { opacity: 0; translate: 0 -8px; pointer-events: none; }
+.lv-modo { inset-inline-start: 16px; inline-size: 44px; padding: 0; transition: scale var(--ds-duration-press) var(--ds-ease); }
+.lv-modo:active { scale: .92; }
+:is(.lv-agora, .lv-modo):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+/* A dica do gesto: na Lua, no alto; nas Estações, embaixo da roda, onde não cobre a árvore. */
+.lv-dica { inset-block-start: 13px; }
+.estacoes-pagina .lv-dica { inset-block: auto 26px; }
+/* Em tela estreita, ela se afasta do botão que estiver ao lado. */
+@media (max-width: 340px) { .lua-pagina .lv-dica { inset-inline-start: calc(50% + 26px); } .lua-pagina [data-viajando] .lv-dica { inset-inline-start: calc(50% - 22px); } }
+.lv-nome { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; margin-block-start: -8px; padding-inline: 16px; text-align: center; }
+.lv-nome h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-display); line-height: 1.15; letter-spacing: .02em; color: rgb(var(--el-text)); text-shadow: 0 0 24px rgb(150 184 255 / .35); }
+.lv-nome p { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+/* De perto, o recado do lugar pode ter duas linhas: o espaço delas já fica guardado. */
+.lv-nome[data-perto] h2 { font-size: var(--ds-text-title); line-height: 1.5; }
+.lv-nome[data-perto] p { max-inline-size: 34ch; min-block-size: 3em; text-wrap: balance; }
+/* O TemporalReturnLink vem antes da página: aí o céu começa depois dele. */
+.ceu-pagina:not(:first-child) > .lv { margin-block-start: 0; }
+.ceu-pagina:not(:first-child) .lv-peca { -webkit-mask-image: linear-gradient(transparent, #000 84px); mask-image: linear-gradient(transparent, #000 84px); }
+/* Os nomes em cima da Lua. A cena diz onde cada um cai no disco (`--x`, `--y`, em raios) e quanto ela mede (`--lua-raio`). */
+.lua-nomes { position: absolute; z-index: 1; inset: 6px 0 4px; pointer-events: none; animation: lua-nomes var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal) backwards; }
+.lua-nomes > button { position: absolute; inset: 50% auto auto 50%; --ao-meio: calc(-50% - (var(--x) - clamp(-.4, var(--x), .4)) * 62%); /* perto da beirada, o nome se chega para o meio */ translate: calc(var(--x) * var(--lua-raio, 0px) + var(--ao-meio)) calc(var(--y) * var(--lua-raio, 0px) * -1 - 50%); display: grid; place-items: center; min-block-size: 32px; padding: 0 6px; border: 0; background: none; color: #fff; font-size: var(--ds-text-small); font-weight: 600; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; text-shadow: 0 0 2px rgb(5 10 26), 0 0 3px rgb(5 10 26), 0 1px 8px rgb(5 10 26 / .9), 0 0 14px rgb(5 10 26 / .7); pointer-events: auto; touch-action: pan-y; cursor: pointer; transition: color var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease); }
+/* Com a Lua perto, a dica do arraste cobriria a beirada dela. */
+.lv-palco:has(.lua-nomes) .lv-dica { display: none; }
+/* As crateras têm um anel no lugar exato, com o nome embaixo dele. */
+.lua-nomes > button[data-cratera] { min-block-size: 44px; align-content: center; padding-block-start: 22px; translate: calc(var(--x) * var(--lua-raio, 0px) - 50%) calc(var(--y) * var(--lua-raio, 0px) * -1 - 11px); }
+.lua-nomes > button[data-cratera]::before { content: ''; position: absolute; inset: 5px auto auto 50%; inline-size: 12px; block-size: 12px; box-sizing: border-box; border: 2px solid currentcolor; border-radius: 50%; translate: -50% 0; box-shadow: 0 0 4px rgb(5 10 26 / .9), inset 0 0 3px rgb(5 10 26 / .8); }
+/* O nome da cratera fica do lado sul dela, longe do nome do mar vizinho: embaixo no hemisfério norte, em cima no sul. */
+.lua-nomes[data-sul] > button[data-cratera] { padding-block: 0 22px; translate: calc(var(--x) * var(--lua-raio, 0px) - 50%) calc(var(--y) * var(--lua-raio, 0px) * -1 - 100% + 11px); }
+.lua-nomes[data-sul] > button[data-cratera]::before { inset: auto auto 5px 50%; }
+.lua-nomes > button[data-noite] { opacity: .62; }
+.lua-nomes > button[aria-pressed='true'] { color: #ffdf94; opacity: 1; }
+.lua-nomes > button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 0; border-radius: 8px; }
+@keyframes lua-nomes { from { opacity: 0; scale: .8; } }
+
+/* Sem WebGL: o aro desenhado, a Lua da folha de fases e o Sol na alça. */
+.lv-simples { position: absolute; inset: auto 0 0; block-size: var(--lv-alto); display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 45%, rgb(38 62 122 / .6), transparent 78%); }
+.lv-simples > * { grid-area: 1 / 1; --lm-lado: min(52%, 196px); }
+.lv-simples[data-perto] > * { --lm-lado: min(92%, 340px); }
+.lv-simples[data-perto] > i { visibility: hidden; }
+.lv-simples > i { inline-size: min(86%, 324px); aspect-ratio: 1.14; box-sizing: border-box; border: 18px solid #101b3c; border-radius: 50%; box-shadow: 0 0 0 2px #a89066, inset 0 0 0 2px #a89066; }
+.lv-alca[data-simples] > i { inline-size: 22px; block-size: 22px; border-radius: 50%; background: radial-gradient(circle, #fff3cf 20%, #ffb94d 62%, #c9741d); box-shadow: 0 0 18px 6px rgb(255 178 84 / .5); }
+
+/* A pintura não tem noite. */
+.lv-peca:has(.est-simples) ~ .lv-palco .lv-modo { display: none; }
+.est-simples { position: absolute; inset: auto 0 0; block-size: calc(var(--lv-alto) + 40px); }
+.est-simples > img { inline-size: 100%; block-size: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent); animation: est-surge var(--ds-duration-conjure) var(--ds-ease); }
+@keyframes est-surge { from { opacity: 0; } }
+.estacoes-pagina .lv-nome { margin-block-start: -20px; }
+
+/* As quatro estações, cada uma com a joia que ela tem na roda. */
+.est-quatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); inline-size: 100%; max-inline-size: 460px; margin: 14px auto 0; padding-inline: 8px; }
+.est-joia { display: grid; justify-items: center; gap: 2px; min-block-size: 84px; padding: 8px 0 6px; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-muted)); font: inherit; cursor: pointer; }
+.est-joia > .joia-mini { --jm-lado: 30px; margin-block: 2px 8px; }
+.est-joia strong { font-weight: 600; font-size: var(--ds-text-small); overflow-wrap: normal; }
+.est-joia small { font-size: var(--ds-text-micro); }
+.est-joia[data-atual] small { color: rgb(var(--el-gold)); }
+.est-joia[aria-pressed='true'] { color: rgb(var(--el-text)); }
+.est-joia[aria-pressed='true'] > .joia-mini { scale: 1.16; box-shadow: 0 0 0 2px #101b3c, 0 0 0 4px #dcc490, 0 0 20px 5px color-mix(in srgb, var(--elem-acento) 45%, transparent); }
+.est-joia:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 0; }
+.lv-linha > .joia-mini { --jm-lado: 28px; margin-inline: 4px; }
+.est-recado { font-size: var(--ds-text-body); line-height: 1.55; color: rgb(var(--el-muted)); text-align: center; text-wrap: balance; }
+
+/* O hemisfério da visualização: dois lados num trilho, o escolhido em esmalte azul com aro de ouro. */
+.est-hemisferio { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ih { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--ds-fio); border-radius: 999px; background: rgb(8 12 22 / .5); }
+.ih-marca { position: absolute; inset-block: 3px; inset-inline-start: 3px; inline-size: calc(50% - 3px); border-radius: 999px; background: linear-gradient(#1b2a58, #101b3c); box-shadow: inset 0 0 0 1px #a89066; translate: calc(var(--ih-pos) * 100%) 0; transition: translate var(--ds-duration-reveal) var(--ds-ease); }
+.ih-opcao { position: relative; min-block-size: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: rgb(var(--el-muted)); font: inherit; font-weight: 600; cursor: pointer; }
+.ih-opcao[aria-checked='true'] { color: #f0dca8; }
+.ih-opcao:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+
+/* ---------- A leitura ---------- */
+.lv-leitura .ds-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lv-leitura .ds-cifras[data-uma] { grid-template-columns: minmax(0, 1fr); text-align: center; }
+.lv-leitura .ds-cifra { padding-inline-start: 12px; white-space: nowrap; }
+.lv-leitura .ds-cifra:first-child { padding-inline-start: 0; }
+.lv-leitura .ds-cifra > small { white-space: normal; }
+@media (max-width: 359px) { .lv-leitura .ds-cifras { gap: 8px; } .lv-leitura .ds-cifra { padding-inline-start: 8px; font-size: var(--ds-text-lead); } }
+.lv-linha { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; margin: 0; padding: 10px 0 0; border: 0; border-block-start: 1px solid var(--ds-fio); background: none; color: inherit; font: inherit; text-align: start; }
+.lv-linha + .lv-linha { padding-block-end: 0; }
+button.lv-linha { cursor: pointer; }
+.lv-linha > .lua-mini { --lm-lado: 36px; }
+.lv-linha-selo { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border: 1px solid color-mix(in srgb, var(--elem-acento) 50%, transparent); border-radius: 50%; color: var(--elem-acento); background: var(--elem-tinta); }
+.lv-linha > span:not(.lua-mini, .lv-linha-selo) { display: grid; gap: 1px; min-inline-size: 0; }
+.lv-linha strong { font-weight: 600; font-size: var(--ds-text-body); line-height: 1.35; }
+.lv-linha small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+.lv-linha em { font-style: normal; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); white-space: nowrap; }
+.lv-linha > svg { color: rgb(var(--el-muted)); }
+.lv-linha:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+/* O caminho do Sol ou da Lua pelo céu da cidade: o arco, o astro no ponto de agora e, no pé, quando nasce e quando se põe. */
+.cc { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2px; inline-size: 100%; max-inline-size: 340px; margin-inline: auto; }
+.cc > *, .cc-dito > * { grid-column: 1; }
+.cc-arco { grid-row: 1; position: relative; }
+.cc-arco > svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.cc-arco path:nth-child(1) { stroke: rgb(var(--el-gold) / .4); stroke-width: 1; }
+.cc-arco path:nth-child(2) { stroke: rgb(var(--el-muted) / .55); stroke-dasharray: .004 .018; }
+.cc-arco path:nth-child(3) { stroke: rgb(var(--el-gold)); stroke-width: 2; stroke-dasharray: var(--cc-foi) 2; opacity: 0; }
+.cc[data-no-ceu] path:nth-child(3) { opacity: 1; }
+.cc-sinal { position: absolute; inset-block-start: var(--cc-y); inset-inline-start: var(--cc-x); translate: -50% -50%; display: grid; }
+.cc-sinal > .lua-mini { --lm-lado: 30px; }
+.cc-sol { inline-size: 22px; block-size: 22px; border-radius: 50%; background: radial-gradient(circle, #fff3cf 22%, #ffc266 62%, #d9852a); box-shadow: 0 0 16px 5px rgb(255 178 84 / .45); }
+/* O título fica entre o arco e o horizonte; a frase, abaixo dele, na linha das horas. Assim o astro nunca passa por cima das letras. */
+.cc-dito { display: contents; }
+.cc-dito > * { justify-self: center; text-align: center; }
+.cc-dito > strong { grid-row: 1; align-self: end; margin-block-end: 16px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-title); line-height: 1.2; font-variant-numeric: lining-nums; }
+.cc-dito > small { grid-row: 2; font-size: var(--ds-text-small); line-height: 24px; color: rgb(var(--el-muted)); }
+.cc dl { grid-row: 2; display: flex; justify-content: space-between; margin: 0; }
+.cc dl > div { display: grid; justify-items: start; }
+.cc dl > div:last-child { justify-items: end; }
+.cc dt { order: 2; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.cc dd { margin: 0; font-weight: 600; font-size: var(--ds-text-body); line-height: 24px; font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) { .cc-dito > strong { font-size: var(--ds-text-lead); } .cc-sinal > .lua-mini { --lm-lado: 26px; } }
+
+/* ---------- O Lunário ---------- */
+.lunario-mes { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.lunario-mes h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; text-align: center; }
+.lunario-mes h3::first-letter { text-transform: uppercase; }
+@media (max-width: 359px) { .lunario-mes h3 { font-size: var(--ds-text-small); } }
+.lunario-mes button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.lunario-semana, .lunario-noites { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.lunario-semana { margin-block-end: -8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); text-align: center; }
+.lunario-noites { row-gap: 4px; }
+.lunario-noites > button { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-block-size: 58px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); font-variant-numeric: tabular-nums; line-height: 1.2; cursor: pointer; opacity: 0; }
+.lunario-noites[data-chegou] > button { opacity: 1; animation: lunario-surge var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * var(--i) * .2) both; }
+@keyframes lunario-surge { from { opacity: 0; translate: 0 8px; } }
+.lunario-noites .lua-mini { --lm-lado: 30px; transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
+.lunario-noites > [data-quarto] .lua-mini { box-shadow: 0 0 0 2px rgb(12 18 31), 0 0 0 3px #a8946a; }
+.lunario-noites > [data-quarto='2'] .lua-mini { box-shadow: 0 0 0 2px rgb(12 18 31), 0 0 0 3px #a8946a, 0 0 16px 4px rgb(196 214 255 / .4); }
+.lunario-noites > [aria-current='date'] { color: rgb(var(--el-gold)); font-weight: 700; }
+.lunario-noites > [aria-current='date'] > span:last-child::after { content: ''; position: absolute; inset-block-end: 0; inset-inline-start: 50%; inline-size: 5px; block-size: 5px; translate: -50% 0; rotate: 45deg; background: rgb(var(--el-gold)); }
+.lunario-noites > [aria-pressed='true'] { color: rgb(var(--el-text)); font-weight: 700; background: radial-gradient(80% 60% at 50% 34%, rgb(var(--el-gold) / .22), transparent 78%); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .5); }
+.lunario-noites > [aria-pressed='true'] .lua-mini { scale: 1.12; }
+.lunario :is(.lunario-noites, .lunario-mes, .lunario-fases) button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 1px; }
+.lunario-dia { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; padding-block-start: 10px; border-block-start: 1px solid var(--ds-fio); }
+.lunario-dia p { display: grid; min-inline-size: 0; }
+.lunario-dia strong { font-weight: 600; font-size: var(--ds-text-body); }
+.lunario-dia span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.lunario-dia .ds-elo { flex: none; }
+.lunario-fases { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 12px 0 0; border-block-start: 1px solid var(--ds-fio); list-style: none; }
+.lunario-fases button { overflow-wrap: normal; inline-size: 100%; display: grid; justify-items: center; gap: 4px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.lunario-fases .lua-mini { --lm-lado: 40px; }
+.lunario-fases strong { margin-block-start: 4px; font-weight: 600; font-size: var(--ds-text-small); }
+.lunario-fases[data-muitas] strong { font-size: var(--ds-text-micro); }
+.lunario-fases small { font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .lunario-noites[data-chegou] > button, .est-simples > img, .lua-nomes { animation: none; } .lv-agora, .lv-modo, .lua-nomes > button, .lunario-noites .lua-mini, .ih-marca { transition: none; } }

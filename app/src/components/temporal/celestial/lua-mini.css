@@ -1,0 +1,3 @@
+/* A Lua em miniatura: um quadro da folha de fases. O disco escuro de baixo aparece enquanto a folha não chega. */
+.lua-mini { display: block; flex: none; inline-size: var(--lm-lado, 32px); aspect-ratio: 1; border-radius: 50%; background: url('/temporal/moon/fases-32.webp') var(--lm-x) var(--lm-y) / 800% 400% no-repeat, #141d33; }
+.lua-mini[data-sul] { rotate: 180deg; }
