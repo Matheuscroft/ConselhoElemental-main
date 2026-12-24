@@ -140,12 +140,12 @@ Matheus pediu em 22/12/2026 uma lista do que está para vencer. É uma visão da
 - É a aba "Para vencer" (`?aba=vencer`), construída em 23/12/2026. As contas de validade são as de cada módulo; do Espelho entra só o pote aberto, em uso e de interruptor ligado.
 - **Tela (Fábio, 23/12/2026):** um varal de etiquetas na praça da feira, do mais urgente ao mais distante, com no máximo oito itens; do que já passou da data entra só o mais recente, a não ser que não haja mais nada. A lista logo abaixo diz tudo em texto, então o varal fica fora do teclado e do leitor de telas. Remédio nunca vai para o varal. O alimento abre já na ficha dele (`/caldeirao?ver=em-casa&item=<id>`; `item=novo` abre a folha de anotar), e lá um "Para vencer" no alto do armário traz de volta ao mesmo lugar da lista.
 - Os remédios ficam num grupo fechado, só com a quantidade, até a pessoa abrir.
-- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. A exceção são os documentos pessoais, que moram aqui.
+- A visão não gera recado: cada módulo já avisa das validades dele, e outro aviso repetiria o mesmo. Os documentos avisam pelo módulo deles ([ADR-033](ADR-033-Modulo-Documentos.md)).
 - "Terminei as compras" mostra os alimentos trazidos e oferece a validade de cada um. Pular é o padrão.
 
 ### Documentos pessoais (24/12/2026)
 
-Ideia de Matheus de 23/12/2026 (item AJ.11). O lugar foi escolhido pela IA e espera a confirmação dele.
+Ideia de Matheus de 23/12/2026 (item AJ.11). No mesmo dia da publicação ele pediu um módulo próprio: o cadastro, a ficha, o recado e a renovação passaram para Documentos ([ADR-033](ADR-033-Modulo-Documentos.md)). Aqui fica só a lista dos que têm validade, com link para a ficha. O texto abaixo é o da primeira versão.
 
 - **O que guarda:** só o nome, até quando vale e quantos dias antes avisar (de uma semana a seis meses). Não há campo para o número nem foto, de propósito.
 - **Prontos para escolher:** identidade, carteira de motorista, passaporte, visto, contrato de aluguel e certificado digital, cada um com uma antecedência sugerida que a pessoa muda.

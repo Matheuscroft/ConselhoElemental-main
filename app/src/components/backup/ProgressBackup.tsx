@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileCheck2 } from 'lucide-react';
 import { captureProgress } from '@/lib/backup/capture-progress';
+import { copiaSemNumeros } from '@/lib/documentos/regras';
 import { createProgressBackup, inspectProgressBackup, MAX_BACKUP_BYTES, type BackupSummary } from '@/lib/backup/progress-backup';
 import { RestoreComparison } from './RestoreComparison';
 import { AccountPreparation } from './AccountPreparation';
@@ -33,7 +34,7 @@ export function ProgressBackup() {
   function download() {
     void run(async current => {
       const snapshot = captureProgress(window.location.origin);
-      const text = await createProgressBackup(snapshot, { readable: true });
+      const text = await createProgressBackup(copiaSemNumeros(snapshot), { readable: true });
       const verified = await inspectProgressBackup(text);
       if (!current()) return;
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -61,6 +62,7 @@ export function ProgressBackup() {
     <h2 id="progress-backup-heading" className="ds-titulo-ornado">Guarde sua jornada</h2>
     <p>Uma cópia do progresso local para guardar com você.</p>
     <p>Inclui personagem, atividades, conclusões, conquistas e os dados de Treinos de todas as contas locais deste app.</p>
+    <p>Os números dos seus documentos, as fotos e os PDF não vão na cópia. Se um dia você importar esta cópia, os números precisam ser escritos de novo.</p>
     <div className="progress-backup-actions">
       <a className="progress-backup-import ds-botao" data-tipo="secundario" href="/?progresso=restaurar"><FileCheck2 size={20} aria-hidden="true" />Importar neste dispositivo</a>
       <button type="button" className="ds-botao" data-tipo="primario" onClick={download} disabled={busy}><Download size={20} aria-hidden="true" />Baixar cópia do progresso</button>

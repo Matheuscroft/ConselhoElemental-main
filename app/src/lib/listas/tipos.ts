@@ -18,7 +18,7 @@ export const SUBAREA_DA_DOACAO = 'sub-comunidade-voluntariado';
 /** Os planos de viagem (ADR-025, 24/12/2026): a tela é da Arcádia; aqui só moram as linhas, sem registro de lista. */
 export const ID_DAS_VIAGENS = 'viagens';
 
-/** Os documentos pessoais (24/12/2026): na aba "Para vencer", sem registro de lista. */
+/** Os documentos (ADR-033): a tela é do módulo Documentos; aqui só moram os registros, sem registro de lista. */
 export const ID_DOS_DOCUMENTOS = 'documentos';
 
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
@@ -55,8 +55,15 @@ export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; p
 export type TipoDeParada = 'transporte' | 'hospedagem' | 'passeio' | 'comida' | 'documento' | 'outro';
 /** Uma linha do roteiro. `noCofre` é o lançamento do valor, uma vez só. */
 export interface ParadaDaViagem { tipo: TipoDeParada; dia?: string; hora?: string; onde?: string; link?: string; valor?: number; noCofre?: string }
-/** Só o nome e até quando vale. O número do documento não é pedido nem tem campo. */
 export interface ValidadeDoDocumento { vence: string; /** Quantos dias antes avisar. */ avisar: number }
+export type TipoDeDocumento = 'rg' | 'cpf' | 'cnh' | 'eleitor' | 'certidao' | 'passaporte' | 'visto' | 'trabalho' | 'diploma' | 'contrato' | 'seguro' | 'outro';
+/** O que valia antes de renovar. */
+export interface DocumentoAnterior { id: string; /** O dia da troca. */ trocado: string; numero?: string; emissao?: string; vence?: string; arquivos?: string[] }
+/** O resto do documento; tudo opcional. `arquivos` são endereços do espaço privado, nunca o conteúdo. */
+export interface FichaDoDocumento {
+  tipo?: TipoDeDocumento; numero?: string; orgao?: string; emissao?: string; arquivos?: string[]; anteriores?: DocumentoAnterior[];
+  /** De outra pessoa: o id no Laços e o nome escrito no dia. Sem os dois, é da própria pessoa. */ pessoaId?: string; dono?: string;
+}
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -68,7 +75,7 @@ export interface ItemDeLista {
   /** Só em "Para doar": a peça, o bem ou o livro separado. */ doar?: OrigemDaDoacao;
   /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. `tarefaId` é o encargo da entrega. */ entregue?: { dia: string; para?: string; tarefaId?: string };
   /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
-  /** Só nos documentos pessoais. */ documento?: ValidadeDoDocumento;
+  /** Só nos documentos: a validade (sem ela, não vence) e o resto. */ documento?: ValidadeDoDocumento; ficha?: FichaDoDocumento;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

@@ -1,5 +1,0 @@
-/* Documentos pessoais, na aba "Para vencer" (ADR-028). */
-.li-documento { display: flex; align-items: center; justify-content: space-between; gap: 12px; inline-size: 100%; min-block-size: 56px; padding-block: 8px; text-align: start; }
-.li-documento > span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
-.li-documento > svg { flex: none; color: rgb(var(--el-muted)); }
-.li-documento[data-atencao] small { color: rgb(var(--el-gold)); }
