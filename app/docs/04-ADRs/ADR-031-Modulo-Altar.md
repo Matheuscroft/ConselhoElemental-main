@@ -319,6 +319,16 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 - **Sem cobrança:** festa que passou some, sem falta nem sequência. Não há recado do Santuário nesta fase; se houver, será genérico, porque crença é dado sensível.
 - **Pontos:** nenhum agora. Na fase 2, vale o que valer uma prática.
 
+**A página da Roda (Matheus, 24/12/2026).** Mora em `/altar?roda=<sabá>`; vazio abre a festa da vez.
+
+- **O desenho é o índice:** as oito festas em volta, Yule no alto, no sentido do relógio nos dois hemisférios. O Sol marca onde hoje está; ao trocar Sul e Norte, as figuras ficam e o Sol e as datas mudam de lado. A troca na página é só para ver; o que vale para a aba Hoje é o que a pessoa salva em "Ajustar".
+- **Cada sabá:** data, o que marca, o que se faz, como cai no Brasil ou no Norte, de onde vem, pergunta e cuidado. "Usar na minha vida" leva só o texto do gesto para os Encargos.
+- **Um ritual por sabá**, em `lib/altar/rituais-da-roda.ts`. Ficam fora da lista de modelos da aba Rituais, que ficaria longa, e abrem pela página.
+- **Esbás:** as próximas Luas novas e cheias, o que se faz e o ritual, mesmo para quem não observa nada.
+- **A idade das coisas fica na tela:** a roda de oito festas é do século XX; só as quatro gaélicas são antigas com esses nomes. História e costumes saem das fontes; perguntas, gestos e exemplos daqui são do app, em rascunho.
+- **Desenhos próprios:** `scripts/desenhos/sabas.mjs`, no pincel das ervas.
+- **Pontos:** nada muda. Ler não paga; "Celebrei" e os rituais seguem a regra que já existe.
+
 ### 14. Preparos e transmutação mental (proposta de 23/12/2026)
 
 Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da mente e das emoções. O conteúdo está na [seção 11 do levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#11-alquimia-a-obra-a-pedra-e-o-graal). Nada disto cria pontos.
