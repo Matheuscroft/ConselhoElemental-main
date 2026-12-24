@@ -79,6 +79,11 @@ export interface MarcoPago {
 }
 
 export interface Citacao { id: string; texto: string; pagina?: number; dia: string }
+/** O que a pessoa aprendeu ou pensou com o livro, nas palavras dela (Matheus, 23/12/2026). Não paga pontos. */
+export interface Aprendizado { id: string; texto: string; pagina?: number; dia: string }
+export const APRENDIZADO_MAX = 2000;
+/** O livro é um registro só na sincronização: o limite mantém o tamanho dele longe do teto do servidor. */
+export const APRENDIZADOS_POR_LIVRO = 200;
 /** Em que dia uma leitura terminou; `volta` como nos marcos. */
 export interface Conclusao { volta: number; dia: string }
 export interface Emprestimo { quem: string; desde: string }
@@ -109,6 +114,7 @@ export interface Livro {
   /** Bônus pagos, de todas as leituras. */
   marcos?: MarcoPago[];
   citacoes?: Citacao[];
+  aprendizados?: Aprendizado[];
   concluidoEm?: Conclusao[];
   emprestimo?: Emprestimo;
   /** Audiolivro: duração total, para mostrar quanto já se ouviu. */
@@ -154,6 +160,10 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
     : entrada.meta && 'ate' in entrada.meta && /^\d{4}-\d{2}-\d{2}$/.test(entrada.meta.ate) ? { ate: entrada.meta.ate } : null;
   const citacoes = (entrada.citacoes ?? []).filter(item => texto(item.texto, 1000)).slice(-300)
     .map(item => ({ id: item.id, dia: item.dia, texto: texto(item.texto, 1000), ...(inteiro(item.pagina, 1, paginas) !== null ? { pagina: item.pagina } : {}) }));
+  const aprendizados = (entrada.aprendizados ?? []).filter(item => texto(item.texto, APRENDIZADO_MAX))
+    .map(item => ({ id: item.id, dia: item.dia, texto: texto(item.texto, APRENDIZADO_MAX), ...(inteiro(item.pagina, 1, paginas) !== null ? { pagina: item.pagina } : {}) }));
+  // Passar do limite avisa, em vez de apagar calado o que a pessoa escreveu primeiro.
+  if (aprendizados.length > APRENDIZADOS_POR_LIVRO) throw new Error(`Cada livro guarda até ${APRENDIZADOS_POR_LIVRO} aprendizados. Junte ou apague algum.`);
   const quem = texto(entrada.emprestimo?.quem, 80);
   const duracaoMin = inteiro(entrada.duracaoMin, 1, 60_000);
   return {
@@ -161,6 +171,7 @@ export function validarLivro(entrada: EntradaLivro, id: string, criadoEm: string
     ...(entrada.volta ? { volta: entrada.volta } : {}),
     ...(entrada.marcos?.length ? { marcos: entrada.marcos } : {}),
     ...(citacoes.length ? { citacoes } : {}),
+    ...(aprendizados.length ? { aprendizados } : {}),
     ...(entrada.concluidoEm?.length ? { concluidoEm: entrada.concluidoEm } : {}),
     ...(quem ? { emprestimo: { quem, desde: texto(entrada.emprestimo?.desde, 10) } } : {}),
     ...(entrada.formato === 'audiolivro' && duracaoMin ? { duracaoMin } : {}),

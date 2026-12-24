@@ -11,6 +11,7 @@ import {
   COMUNS, ESPECIALIDADES, ESTRUTURAS, TODOS_OS_LOCAIS, chaveDoLocal, mesmoLocal, nomeDoLocal, quemCuida, vizinhasDe,
   type EspecialidadeId, type EstruturaId, type Local,
 } from '@/lib/enfermaria/corpo';
+import { diasDeSessao, paraLevar, temCaderno } from '@/lib/enfermaria/sessoes';
 import { idaSoDeRegistro, type FeitoNaIda } from '@/lib/enfermaria/dentes';
 import {
   atendimentosSoDoProblema, cicloDoAtendimento, conferirAtendimento, conferirProblema, encargosParaLigar, lerExames, meioDia, problemasDoLocal, separarExames, situacaoDe,
@@ -22,7 +23,7 @@ import {
 import { defaultRecurrenceConfig } from '@/lib/temporal/recurrence';
 import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
-import { enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
+import { enderecoDoCaderno, enderecoDoProblema, esquecerAviso, exportarEnfermaria, useAbrirJanela, useDescartarArquivos, useEnfermaria, type PedidoDeJanela } from './comum';
 import { opcoesDeLocais } from './Boneco';
 import { CorpoNaParte } from './CorpoDeCadaUm';
 import { EscolherDentes, FeitosPorDente } from './Dentes';
@@ -155,7 +156,7 @@ export function ApagarProblema({ id, aoSair }: { id: string; aoSair: () => void 
   return <div className="enf-form">
     <p className="enf-nota">{notas ? `As ${notas === 1 ? 'anotação' : `${notas} anotações`} dele também saem. ` : ''}Não dá para desfazer.</p>
     {soDele > 0 ? <>
-      <p>{soDele === 1 ? 'Um atendimento ou receita está ligado só a ele.' : `${soDele} atendimentos e receitas estão ligados só a ele.`} Os pontos já ganhos ficam.</p>
+      <p>{soDele === 1 ? 'Um atendimento ou receita está ligado só a ele.' : `${soDele} atendimentos e receitas estão ligados só a ele.`} Um atendimento apagado leva as anotações das sessões. Os pontos já ganhos ficam.</p>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar e manter os outros registros</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(true)}>Apagar com eles, e as fotos e PDF</button>
     </> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar problema</button>}
@@ -198,6 +199,8 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
   }, [passo]);
   const ir = (qual: number) => { setErro(''); setPasso(qual); };
   const paga = TIPOS_QUE_PAGAM.has(tipo), podeRepetir = paga && quando === 'marcado';
+  // No que se repete, o que levar e o que ficou é por sessão, no caderno. O que já estava escrito aqui continua à vista.
+  const comCaderno = temCaderno({ tipo, repete: repete && podeRepetir });
   const variosExames = tipo === 'exame' && !antigo && !(repete && podeRepetir), listaDeExames = lerExames(exames);
   const lista = problemasDe(estado.itens).filter(p => p.situacao !== 'resolvido' || problemas.includes(p.id));
   const parte = problemasDe(estado.itens).find(p => p.id === problemas[0])?.local;
@@ -229,9 +232,10 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     // Marcada a partir de um plano: a ida fica ligada à etapa, e a tela volta para o plano.
     if (!antigo && pedido.etapa) { loja().mudarEtapaDoPlano(pedido.etapa.planoId, pedido.etapa.etapaId, { atendimentoId: atendimento.id }); abrir({ tipo: 'plano', id: pedido.etapa.planoId }); }
   };
+  const temAnotacoes = Boolean(antigo) && (diasDeSessao(estado, antigo!.id).some(d => d.nota) || Object.values(paraLevar(estado.registros, antigo!.id)).some(lista => lista.length));
   const apagar = () => abrir({
     tipo: 'confirmar', titulo: 'Apagar este atendimento?', rotulo: 'Apagar',
-    texto: antigo?.repete ? 'A agenda sai dos Ciclos a partir de hoje. As idas já marcadas e os pontos ficam.' : 'O encargo aberto sai junto. Um encargo já concluído e os pontos dele ficam.',
+    texto: antigo?.repete ? `A agenda sai dos Ciclos a partir de hoje. As idas já marcadas e os pontos ficam.${temAnotacoes ? ' As anotações das sessões saem junto e não dá para desfazer.' : ''}` : 'O encargo aberto sai junto. Um encargo já concluído e os pontos dele ficam.',
     aoConfirmar: () => descartar(loja().apagarAtendimentoDaEnfermaria(antigo!.id)),
   });
   const pontos = soRegistro ? 'Fica só no histórico: uma ida que já tinha passado não vale pontos.'
@@ -286,11 +290,13 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
         <small>Aparece fora da Enfermaria. Sem título, aparece só “{TIPOS_DE_ATENDIMENTO[tipo]}”.</small></label>
       <EscolherProfissional valor={profissionalId} aoMudar={setProfissionalId} />
       <label className="ds-campo"><span>Lugar</span><input value={lugar} maxLength={80} onChange={e => setLugar(e.target.value)} /></label>
-      <label className="ds-campo"><span>O que perguntar</span><textarea value={perguntas} maxLength={2000} onChange={e => setPerguntas(e.target.value)} /></label>
-      {(quando === 'aconteceu' || antigo?.repete) && <label className="ds-campo"><span>O que foi dito</span><textarea value={dito} maxLength={4000} onChange={e => setDito(e.target.value)} /></label>}
+      {comCaderno && <p className="enf-nota">O que levar, o que ficou de cada sessão e o combinado se anotam no caderno das sessões, na aba Agenda.</p>}
+      {(!comCaderno || antigo?.perguntas) && <label className="ds-campo"><span>O que perguntar</span><textarea value={perguntas} maxLength={2000} onChange={e => setPerguntas(e.target.value)} /></label>}
+      {(comCaderno ? antigo?.dito : quando === 'aconteceu' || antigo?.repete) && <label className="ds-campo"><span>O que foi dito</span><textarea value={dito} maxLength={4000} onChange={e => setDito(e.target.value)} /></label>}
     </div></details>
     </>}
     <Erro texto={erro} />
+    {antigo && (temCaderno(antigo) || temAnotacoes) && <Link className="ds-elo" to={enderecoDoCaderno(antigo.id)}>Abrir o caderno das sessões</Link>}
     {antigo && <button type="button" className="ds-elo" onClick={apagar}>Apagar atendimento</button>}
     <div className="ds-folha-pe">
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => antigo || passo === 0 ? aoSalvar() : ir(passo - 1)}>{antigo || passo === 0 ? 'Cancelar' : 'Voltar'}</button>

@@ -246,7 +246,7 @@ A prateleira, numa aba do Espelho. Nada paga. Publicada em 22/12/2026; SQL aprov
 O guarda-roupa, numa aba do Espelho que só aparece com o interruptor Roupas ligado. Publicada em 22/12/2026; SQL aprovado por Matheus e aplicado no mesmo dia.
 
 - **Mesma tabela:** `kind` passa a aceitar `peca`, `look`, `uso` e `desejo` (migração `sync_espelho_guarda_roupa`). As fotos usam o balde `espelho` que já existe (uma por peça e uma por look).
-- **Peça:** nome e categoria obrigatórios; cor, ocasião, estação, onde e quando comprou, foto. "Doei", "Vendi" e "Guardei longe" tiram do armário e guardam o histórico; apagar tira também dos looks e do diário.
+- **Peça:** nome e categoria obrigatórios; cor, ocasião, estação, onde e quando comprou, foto. "Separar para doar" põe a peça na lista das [Listas](ADR-028-Modulo-Listas.md) e a deixa no armário até a entrega; "Doei", "Vendi" e "Guardei longe" tiram do armário e guardam o histórico; apagar tira também dos looks e do diário.
 - **Diário:** um registro por dia; "Usei hoje" (na peça ou no look) junta as peças nele. Pode levar ocasião, nota e o rolê do Laços daquele dia.
 - **Paradas:** 182 dias sem uso anotado; peça nunca usada conta do cadastro. Recado no máximo um por mês, sem nome de peça.
 - **Costureira, lavanderia, sapateiro:** encargo comum com data e o nome da peça, um aberto por peça. Paga como qualquer encargo.

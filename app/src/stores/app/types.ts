@@ -342,6 +342,9 @@ export interface AppState {
   apagarReceitaDaEnfermaria: (id: string) => string[];
   arquivosDoRegistro: (id: string, arquivos: string[]) => void;
   guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
+  guardarSessao: (atendimentoId: string, nota: Pick<import('@/lib/enfermaria/tipos').NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => void;
+  anotarParaLevar: (atendimentoId: string, texto: string) => void;
+  marcarLevado: (atendimentoId: string, id: string, levou: boolean) => void;
   apagarNotaDaEnfermaria: (id: string) => void;
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
@@ -642,6 +645,10 @@ export interface AppState {
   updateEmprestado: (id: string, entrada: import('./listas').EntradaDeEmprestado) => void;
   marcarDevolvido: (id: string, devolvido: boolean) => void;
   removerEmprestado: (id: string) => void;
+  separarParaDoar: (nome: string, doar?: import('@/lib/listas/tipos').OrigemDaDoacao) => import('@/lib/listas/tipos').ItemDeLista;
+  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
+  voltarDoacao: (ids: readonly string[]) => void;
+  tirarDaDoacao: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).

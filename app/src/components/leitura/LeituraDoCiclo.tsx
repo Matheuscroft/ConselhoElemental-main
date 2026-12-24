@@ -6,6 +6,7 @@ import type { Habit, HabitCompletion } from '@/types';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { emPercentual, FOCOS, paginaDoPercentual, percentualDaPagina, type FocoDaLeitura, type Livro } from '@/lib/leitura/livros';
 import { useAppStore } from '@/stores/appStore';
+import { EscreverAprendizado } from './Aprendizados';
 import { NovaCitacao } from './CitacoesEEmprestimo';
 import '@/pages/biblioteca.css';
 
@@ -63,6 +64,7 @@ export function LeituraDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
     {sessao && lido && <>
       <small>Lido neste dia: {lido.titulo}</small>
       <Sessao key={sessao.id} sessao={sessao} livro={lido} date={date} />
+      <details className="biblioteca-ritmo"><summary>Anotar o que aprendi</summary><EscreverAprendizado key={lido.id} livro={lido} /></details>
       <details className="biblioteca-ritmo"><summary>Guardar uma citação</summary><NovaCitacao key={lido.id} livro={lido} /></details>
     </>}
     <div className="biblioteca-acoes">

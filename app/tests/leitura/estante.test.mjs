@@ -197,6 +197,11 @@ test('dois aparelhos: o livro vai, a edição de cada lado fica e a remoção ch
   await phone.sync(); await notebook.sync(); await phone.sync();
   assert.equal(canonicalJson(phone.state), canonicalJson(notebook.state));
   assert.deepEqual([phone.state.core.books[0].estado, phone.state.core.books[0].paginas], ['lendo', 612]);
+  phone.edit(core => { core.books[0].aprendizados = [{ id: 'a1', texto: 'No celular', dia: '2026-12-23' }]; });
+  notebook.edit(core => { core.books[0].aprendizados = [{ id: 'a2', texto: 'No notebook', pagina: 12, dia: '2026-12-23' }]; });
+  await phone.sync(); await notebook.sync(); await phone.sync();
+  assert.equal(canonicalJson(phone.state), canonicalJson(notebook.state));
+  assert.deepEqual(phone.state.core.books[0].aprendizados.map(item => item.texto).sort(), ['No celular', 'No notebook'], 'o que se escreveu em cada aparelho fica');
   phone.edit(core => { delete core.books; });
   await phone.sync(); await notebook.sync();
   assert.equal(notebook.state.core.books?.length ?? 0, 0);
@@ -259,6 +264,29 @@ test('a foto da capa vive na pasta da conta; excluir a conta apaga todas antes, 
   falhar = false;
   await apagarCapasDaConta(cliente, 'u1');
   assert.deepEqual([...guardados].map(c => c.split('/')[0]), ['u2'], 'só a pasta da própria conta');
+});
+
+test('o que aprendi fica no livro, com página opcional, corrige e apaga sem dar pontos', () => {
+  const { core } = fixture();
+  const s = () => core.getState();
+  const b = s().addBook(livro({ paginas: 100 }));
+  const guardado = () => s().books.find(item => item.id === b.id);
+  const xp = JSON.stringify(Object.entries(s().user).filter(([campo]) => campo.startsWith('xp')));
+  const um = { id: 'a1', texto: '  Quem controla o passado controla o futuro.\nVale para mim.  ', pagina: 40, dia: '2026-12-23' };
+  s().updateBook(b.id, { aprendizados: [um, { id: 'a2', texto: 'Fora do livro', pagina: 999, dia: '2026-12-23' }, { id: 'a3', texto: '   ', dia: '2026-12-23' }] });
+  assert.deepEqual(guardado().aprendizados, [
+    { id: 'a1', dia: '2026-12-23', texto: 'Quem controla o passado controla o futuro.\nVale para mim.', pagina: 40 },
+    { id: 'a2', dia: '2026-12-23', texto: 'Fora do livro' },
+  ], 'página fora do livro sai; vazio não entra');
+  s().updateBook(b.id, { titulo: 'Outro nome', estado: 'lido' });
+  s().relerLivro(b.id);
+  assert.equal(guardado().aprendizados.length, 2, 'editar, terminar e reler mantêm');
+  const cheio = Array.from({ length: leitura.APRENDIZADOS_POR_LIVRO + 1 }, (_, i) => ({ id: `n${i}`, texto: 'x', dia: '2026-12-23' }));
+  assert.throws(() => s().updateBook(b.id, { aprendizados: cheio }), /até 200/);
+  assert.equal(guardado().aprendizados.length, 2, 'passar do limite não apaga nada');
+  s().updateBook(b.id, { aprendizados: [] });
+  assert.equal(guardado().aprendizados, undefined);
+  assert.equal(JSON.stringify(Object.entries(s().user).filter(([campo]) => campo.startsWith('xp'))), xp, 'nada disso paga');
 });
 
 test('a meta do ano conta leituras terminadas no app; citação, empréstimo e duração ficam no livro sem dar pontos', () => {

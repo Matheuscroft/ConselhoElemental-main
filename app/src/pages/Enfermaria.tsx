@@ -9,6 +9,7 @@ import { SeuCorpo } from '@/components/enfermaria/CorpoDeCadaUm';
 import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/components/enfermaria/Entrada';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
+import { Cadernos } from '@/components/enfermaria/Caderno';
 import { Convite, ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
 import { especialidade } from '@/lib/enfermaria/corpo';
@@ -53,6 +54,7 @@ function Agenda() {
       <h2 className="ds-titulo-ornado">Próximos</h2>
       <ul className="enf-lista">{vem.map(c => <ItemDeAtendimento key={c.atendimento.id} atendimento={c.atendimento} dia={c.dia} hora={c.hora} />)}</ul>
     </section> : <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Atendimentos</h2><Convite icone={<CalendarPlus size={22} />} texto="Nada marcado. Consultas, exames e sessões que você marcar aparecem aqui e no Temporal." acao="Marcar atendimento" aoAgir={() => abrir({ tipo: 'atendimento' })} /></section>}
+    <Cadernos />
     {marcar.length > 0 && <section className="ds-moldura enf-secao"><h2 className="ds-titulo-ornado">Para marcar</h2><ListaAMarcar lista={marcar} /></section>}
     {passado.length > 0 && <details className="ds-moldura enf-secao"><summary>Histórico ({passado.length})</summary>
       <ol className="enf-lista">{passado.map(p => <ItemDeAtendimento key={`${p.atendimento.id}:${p.dia}`} atendimento={p.atendimento} dia={p.dia} situacao={p.situacao} />)}</ol>

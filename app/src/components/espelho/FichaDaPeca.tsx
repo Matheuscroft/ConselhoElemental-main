@@ -90,19 +90,19 @@ export function FolhaDoCuidado({ peca, aoFechar, aoCriar }: { peca: Peca; aoFech
 
 const PARA_ONDE = { doada: 'Foi para outra pessoa', vendida: 'Rendeu um dinheiro', guardada: 'Está em outro lugar, por enquanto' } as const;
 /** O que fazer com uma peça que não se usa mais, ou que já foi embora. */
-export function FolhaDaSaida({ peca, parada, cuidando, aoFechar, aoSair, aoCuidar, aoUsar }: { peca: Peca; /** Há quantos dias está parada. */ parada?: number; cuidando: boolean; aoFechar: () => void; aoSair: (saida: (typeof SAIDAS)[number]['id']) => void; aoCuidar: () => void; aoUsar: () => void }) {
+export function FolhaDaSaida({ peca, parada, cuidando, separada, aoFechar, aoSeparar, aoSair, aoCuidar, aoUsar }: { peca: Peca; /** Já está em "Para doar", nas Listas. */ separada: boolean; aoSeparar: () => void; /** Há quantos dias está parada. */ parada?: number; cuidando: boolean; aoFechar: () => void; aoSair: (saida: (typeof SAIDAS)[number]['id']) => void; aoCuidar: () => void; aoUsar: () => void }) {
   return <Janela aoFechar={aoFechar} className="ev-ficha">
     <DialogHeader className="ev-ficha-topo">
       <RetratoDaPeca peca={peca} tamanho="grande" />
       <DialogTitle>{peca.nome}</DialogTitle>
       <DialogDescription>{parada ? `Parada há ${parada} dias. A decisão é sua.` : 'O que aconteceu com ela?'}</DialogDescription>
     </DialogHeader>
-    <div className="ev-pessoas">{SAIDAS.map(saida => <button key={saida.id} type="button" onClick={() => aoSair(saida.id)}><span><strong>{saida.nome}</strong><small>{PARA_ONDE[saida.id]}</small></span></button>)}</div>
+    <div className="ev-pessoas"><button type="button" onClick={aoSeparar}><span><strong>{separada ? 'Não vou mais doar' : 'Separar para doar'}</strong><small>{separada ? 'Sai da lista e continua no armário' : 'Vai para a lista “Para doar” e fica no armário até a entrega'}</small></span></button>{SAIDAS.map(saida => <button key={saida.id} type="button" onClick={() => aoSair(saida.id)}><span><strong>{saida.nome}</strong><small>{PARA_ONDE[saida.id]}</small></span></button>)}</div>
     {parada !== undefined && <div className="ev-ficha-acoes">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoUsar}>Usei hoje</button>
       <button type="button" className="ds-botao" data-tipo="secundario" disabled={cuidando} onClick={aoCuidar}>Consertar</button>
     </div>}
-    <p className="ev-oferta">Ela sai das listas, o histórico fica e dá para trazer de volta.</p>
+    <p className="ev-oferta">Doada, vendida ou guardada, ela sai das listas, o histórico fica e dá para trazer de volta.</p>
   </Janela>;
 }
 

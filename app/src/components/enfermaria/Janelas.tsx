@@ -10,6 +10,7 @@ import { FormDoCorpo } from './CorpoDeCadaUm';
 import { FolhaDoDente, FormDoDente } from './Dentes';
 import { FolhaDoPlano, FormDoAparelho, FormDoPlano, JanelaDoFim } from './Planos';
 import { FormDaRotina } from './RotinaDaBoca';
+import { FormDaSessao } from './Caderno';
 import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
 import '@/pages/enfermaria.css';
@@ -33,6 +34,7 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'atendimento': return pedido.id ? 'Atendimento' : pedido.tipoDeAtendimento === 'retorno' ? 'Retorno' : 'Marcar atendimento';
     case 'profissional': return pedido.id ? 'Editar profissional' : 'Novo profissional';
     case 'nota': return pedido.id ? 'Editar anotação' : 'Nova anotação';
+    case 'sessao': return 'Anotar a sessão';
     case 'remarcar': return 'Remarcar';
     case 'apagar-problema': return 'Apagar problema?';
     case 'privacidade': return 'Privacidade e dados';
@@ -59,6 +61,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'atendimento': return <FormDeAtendimento pedido={pedido} aoSalvar={fechar} />;
     case 'profissional': return <FormDeProfissional id={pedido.id} aoSalvar={fechar} />;
     case 'nota': return <FormDeNota pedido={pedido} aoSalvar={fechar} />;
+    case 'sessao': return <FormDaSessao pedido={pedido} aoSalvar={fechar} />;
     case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
     case 'apagar-problema': return <ApagarProblema id={pedido.id} aoSair={fechar} />;
     case 'privacidade': return <Privacidade aoSair={fechar} />;
@@ -76,7 +79,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
 export function Janelas({ children }: { children: ReactNode }) {
   const [pedido, setPedido] = useState<PedidoDeJanela | null>(null);
   const fechar = () => setPedido(null);
-  const chave = pedido ? `${pedido.tipo}:${pedido.tipo === 'parte' || pedido.tipo === 'corpo' ? chaveDoLocal(pedido.local) : 'numero' in pedido ? pedido.numero : 'id' in pedido ? pedido.id ?? '' : ''}` : '';
+  const chave = pedido ? `${pedido.tipo}:${pedido.tipo === 'parte' || pedido.tipo === 'corpo' ? chaveDoLocal(pedido.local) : 'numero' in pedido ? pedido.numero : 'atendimentoId' in pedido ? `${pedido.atendimentoId}:${pedido.dia}` : 'id' in pedido ? pedido.id ?? '' : ''}` : '';
   return <AbrirJanela.Provider value={setPedido}>
     {children}
     <Dialog open={pedido !== null} onOpenChange={aberta => { if (!aberta) fechar(); }}>

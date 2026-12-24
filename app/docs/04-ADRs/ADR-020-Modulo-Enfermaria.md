@@ -158,6 +158,18 @@ Texto montado no próprio aparelho, como a lista da Botica: problemas em aberto,
 
 **Como ficou (18/12/2026):** fica na aba Papéis. A pessoa escolhe o período (6 meses, 1 ano ou 2 anos) e se inclui as partes ausentes e os órgãos e os remédios dos Elixires. Entram os problemas em aberto, os atendimentos e exames feitos no período (com o texto do resultado), os tratamentos que se repetem (quantos dias e de quando a quando) e as receitas em validade. As anotações ficam de fora: são da pessoa. A página do problema ganhou a **linha do tempo**, calculada, com o que aconteceu: quando começou, atendimentos feitos, sessões, resultados, receitas e anotações.
 
+### Caderno das sessões (23/12/2026)
+
+Pedido de Matheus para a terapia; vale para todo atendimento que se repete, menos exame. O atendimento único continua com "O que perguntar" e "O que foi dito".
+
+- **Para levar:** uma lista que a pessoa vai juntando entre uma sessão e outra. Marcar guarda em "Já levei".
+- **Sessões:** os dias em que a pessoa foi e os dias anotados. Em cada um, o que ficou (até 4.000 letras) e o combinado até a próxima (até 1.000). Uma anotação por dia.
+- **Combinado até a próxima:** o da anotação mais nova, com um "Fiz" só para acompanhar.
+- **Onde:** seção "Caderno das sessões" na aba Agenda, página `/enfermaria/sessoes/<id>`, cartão do ciclo (só o link) e, logo depois do "Fui" na Enfermaria, a pergunta "Quer anotar como foi?".
+- **Não paga** e não marca a ida: o "Fui" continua sendo a conclusão do ciclo.
+- **Privacidade:** o texto não aparece nos Ciclos, no Temporal, nos recados nem no resumo para o médico. Apagar o atendimento leva o caderno; apagar um problema só o leva junto com o atendimento.
+- **Dados, sem SQL:** `health_records`, `kind` `nota`, sem `problemaId`: uma anotação por dia (`sessao:<atendimento>:<dia>`) e um registro por linha a levar, para dois aparelhos se somarem.
+
 ### Lembrete no Treinos (fase 4) — aprovado por Matheus em 18/12/2026
 
 **O que é:** um lembrete, e não uma orientação. O app não sabe o que a pessoa pode ou não fazer, e diz isso.
