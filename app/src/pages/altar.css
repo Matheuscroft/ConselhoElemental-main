@@ -26,7 +26,7 @@
 .altar-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .altar-folha.ds-folha { inline-size: 100%; margin-inline: auto; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
 .altar-folha > div:first-child { padding: 0 36px 0 0; }
-.altar-folha .ds-campo > legend, .altar-janela .ds-campo > legend { margin-bottom: 6px; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+:is(.altar-folha, .altar-janela, .altar-ritual) .ds-campo > legend { margin-bottom: 6px; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .altar-ficha { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .altar-aviso { padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); }
 .altar-passos { display: grid; gap: 10px; min-width: 0; }
@@ -98,7 +98,7 @@
 .modulo-altar .altar-sigilos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-servidor > .altar-sigilo { flex: none; inline-size: 44px; }
 .modulo-altar .altar-marcar { display: flex; align-items: center; gap: 10px; min-block-size: 44px; }
-.altar-janela .altar-marcar span { text-align: start; }
+:is(.altar-janela, .altar-ritual) .altar-marcar span { text-align: start; }
 .modulo-altar .altar-marcar input { inline-size: 20px; block-size: 20px; accent-color: rgb(var(--el-gold)); }
 .modulo-altar .altar-conta { --altar-parte: 0; display: grid; justify-items: center; align-content: center; gap: 2px; inline-size: 128px; block-size: 128px; margin-inline: auto; border: 0; border-radius: 50%; color: inherit; background: radial-gradient(closest-side, rgb(var(--el-surface)) 88%, transparent 89%), conic-gradient(rgb(var(--el-gold)) calc(var(--altar-parte) * 1turn), rgb(var(--el-gold) / .2) 0); }
 .modulo-altar .altar-conta strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; }
@@ -186,8 +186,49 @@
 .modulo-altar .circulo-passos ol { display: grid; gap: 6px; margin: 0; padding-inline-start: 1.4em; overflow-wrap: anywhere; }
 .modulo-altar .circulo-convite { display: grid; gap: 8px; padding-block-start: 12px; }
 .modulo-altar .circulo-codigo { margin: 0; font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; letter-spacing: .08em; text-align: center; user-select: all; }
-.altar-janela .circulo-contar { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 12px; }
+:is(.altar-janela, .altar-ritual) .circulo-contar { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { .modulo-altar .circulo-halo { transition: none; } }
+
+/* O ritual em tela cheia: a cena ocupa tudo, e o texto fica embaixo, sobre um véu. */
+.modulo-altar.altar-ritual[data-slot] { --altar-fundo: #0d0b1c; inset: 0; translate: none; transform: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; inline-size: 100%; max-inline-size: var(--app-largura, 480px); block-size: 100dvh; max-block-size: none; margin: 0 auto; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--altar-fundo) 88%, #fff), var(--altar-fundo) 60%); color: rgb(var(--el-text)); }
+.altar-ritual[data-cena='vela'] { --altar-fundo: #1d0f0a; }
+.altar-ritual[data-cena='agua'] { --altar-fundo: #061c2b; }
+.altar-ritual[data-cena='terra'] { --altar-fundo: #0b1a12; }
+.altar-ritual[data-cena='ar'] { --altar-fundo: #1b1c2b; }
+.altar-ritual > *:not(.altar-ritual-cena) { position: relative; min-inline-size: 0; }
+.altar-ritual-cena { position: absolute; inset: 0; }
+.altar-ritual-cena > canvas { display: block; inline-size: 100%; block-size: 100%; }
+.altar-ritual-cena::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(5 6 14 / .5), transparent 16% 40%, rgb(5 6 14 / .62) 66%, rgb(5 6 14 / .88)); transition: background-color var(--ds-duration-settle) ease-out; }
+.altar-ritual[data-escrita] .altar-ritual-cena::after { background-color: rgb(5 6 14 / .58); }
+.altar-ritual[data-anotar] .altar-ritual-cena::after { background-color: rgb(5 6 14 / .72); }
+.altar-ritual-topo { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 0; }
+.altar-ritual-topo > button { display: grid; place-items: center; block-size: 44px; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-text) / .8); }
+.altar-ritual-topo > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.altar-palco { outline: none; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 12px 24px 20px; }
+.altar-palco > .altar-cena, .altar-palco > .altar-ritual-nome { inline-size: 100%; }
+.altar-palco > .altar-cena:not(.altar-anotar) { margin-block-start: auto; text-shadow: 0 1px 12px rgb(0 0 0 / .8); }
+.altar-palco > .altar-cena { animation: altar-surgir var(--ds-duration-conjure) ease-out both; }
+.altar-palco > .altar-ritual-nome { margin-block-start: auto; padding-block-end: 12px; text-align: center; }
+.altar-palco > .altar-ritual-nome + .altar-cena { margin-block-start: 0; }
+.modulo-altar.altar-ritual .altar-ritual-nome > [data-slot] { margin: 0; padding: 0; text-align: center; }
+.altar-ritual-nome > h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.2; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
+.altar-ritual .altar-guia { font-size: var(--ds-text-title); line-height: 1.45; text-wrap: balance; }
+.altar-ritual .altar-feito { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); color: rgb(var(--el-gold)); }
+.altar-ritual .altar-pe > .ds-botao { flex: none; padding-inline: 14px; white-space: nowrap; }
+.altar-ritual .altar-pe { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); }
+.altar-escrita { display: grid; gap: 10px; min-width: 0; }
+.altar-escrita > .ds-elo { justify-self: center; }
+.altar-escrita > p { margin: 0; }
+.altar-papel { position: relative; }
+.altar-papel textarea { display: block; inline-size: 100%; padding: 14px 16px; border: 0; border-block: 1px solid rgb(var(--el-gold) / .45); border-radius: 0; background: rgb(5 6 14 / .5); color: inherit; font: inherit; font-size: var(--ds-text-lead); line-height: 1.5; text-align: center; resize: none; }
+.altar-papel textarea:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.altar-solto { position: absolute; inset: 0; margin: 0; padding: 14px 16px; overflow: hidden; font-size: var(--ds-text-lead); line-height: 1.5; text-align: center; color: rgb(var(--el-gold)); pointer-events: none; animation: altar-soltar 1.8s ease-in forwards; }
+.altar-frase { margin: 0; padding: 12px 16px; border-block: 1px solid rgb(var(--el-gold) / .45); font-size: var(--ds-text-lead); white-space: pre-line; overflow-wrap: anywhere; }
+.altar-ritual-desenho { justify-self: center; inline-size: min(60%, 11rem); filter: drop-shadow(0 0 14px rgb(var(--el-gold) / .5)); }
+.modulo-altar .altar-guardar-desenho > .altar-sigilo { flex: none; inline-size: 44px; }
+@keyframes altar-surgir { from { opacity: 0; translate: 0 10px; } }
+@keyframes altar-soltar { to { opacity: 0; translate: 0 -72px; letter-spacing: .22em; filter: blur(7px); } }
+@media (prefers-reduced-motion: reduce) { .altar-palco > .altar-cena { animation: none; } .altar-solto { display: none; } .altar-ritual-cena::after { transition: none; } }
 /* Uma tradição por dentro, e as cenas que passam de lado (as sete leis, as sete esferas). */
 .compendio-ficha > .ds-topo-guia p { margin-inline: auto; }
 .compendio-ficha .guia-abertura { text-align: center; text-wrap: balance; }
