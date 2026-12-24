@@ -14,7 +14,7 @@ import { ehFotoDoObjeto } from '@/lib/altar/foto';
 import { feiticoPorId } from '@/lib/altar/feiticos';
 import { idDoMaterial, lerMaterial, limparMateriais } from '@/lib/altar/materiais';
 import { lugarLivre, lugarValido } from '@/lib/altar/mesa';
-import { MODELOS } from '@/lib/altar/modelos';
+import { modeloPorId } from '@/lib/altar/modelos';
 import {
   BASE_DA_PRATICA, CICLO_DO_DIA, MODULO_DO_ALTAR, NOME_NEUTRO, REF_DO_DIA, REGRA_DO_ALTAR, chaveDaPratica, chaveDoFeito, chaveDoRitual, diaDoAltar, esvaziarFeito, idDoCicloDoAltar,
   naRotina, parteDoCiclo, praticasDosChakrasPagas,
@@ -99,7 +99,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (passos.length > LIMITES.passos) throw new Error(`Um ${entrada.feitico ? 'feitiço' : 'ritual'} tem até ${LIMITES.passos} passos.`);
     const associacoes = [...new Set((entrada.associacoes ?? []).flatMap(item => texto(item, LIMITES.associacao) ?? []))].slice(0, LIMITES.associacoes);
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
-    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), materiais: limparMateriais(entrada.materiais), feitico: entrada.feitico ? true as const : undefined, caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) || feiticoPorId(entrada.modelo) ? entrada.modelo : undefined, marca: marcaValida(entrada.marca) };
+    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), materiais: limparMateriais(entrada.materiais), feitico: entrada.feitico ? true as const : undefined, caminhoId, modelo: (modeloPorId(entrada.modelo) ?? feiticoPorId(entrada.modelo))?.id, marca: marcaValida(entrada.marca) };
   };
   /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
   const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado' | 'lugar'> => {

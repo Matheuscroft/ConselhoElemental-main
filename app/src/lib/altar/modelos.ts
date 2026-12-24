@@ -3,6 +3,7 @@
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
+import { RITUAIS_DA_RODA } from './rituais-da-roda';
 import type { Passo, TipoDePasso } from './tipos';
 
 export interface Modelo { id: string; nome: string; resumo: string; intencao?: string; /** Só os que pedem mais que uma vela ou um papel (`materiais.ts`). */ materiais?: readonly string[]; passos: readonly Omit<Passo, 'id'>[]; /** Não se sugere a quem só segue caminhos destes grupos. */ fora?: readonly GrupoDeCaminho[] }
@@ -132,6 +133,9 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Fique um instante com o que sobrou.', { minutos: 1 }),
   ] },
 ];
+
+/** Também acha os dos sabás, que não aparecem na lista geral. */
+export const modeloPorId = (id: string | null | undefined) => [...MODELOS, ...RITUAIS_DA_RODA].find(modelo => modelo.id === id);
 
 /** Sem caminho escolhido, todos. Com caminhos, some só o que nenhum deles sugere. */
 export const modelosPara = (grupos: readonly (GrupoDeCaminho | undefined)[]) =>

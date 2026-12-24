@@ -367,3 +367,29 @@
 .livro-passos small, .livro-falta small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .livro-falta { display: grid; justify-items: center; gap: 4px; margin-block-start: 12px; text-align: center; }
 .altar-mesa-objeto[data-tipo='material'] { --t: 12; }
+/* A Roda do Ano: o anel das estações, as oito festas em volta e o Sol onde hoje está. */
+.roda-topo { display: grid; justify-items: center; gap: 14px; scroll-margin-block-start: 76px; }
+.roda { container-type: inline-size; position: relative; inline-size: min(100%, 23rem); aspect-ratio: 1; margin-block-end: 14px; }
+.roda-anel { position: absolute; inset: 9.5%; border-radius: 50%; background: conic-gradient(#5f86c9, #7fb8b0 45deg, #79b96a 90deg, #c9c052 135deg, #f0b93e 180deg, #dd8a3a 225deg, #b2542f 270deg, #7a5a86 315deg, #5f86c9); opacity: .5; mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
+.roda > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; stroke: rgb(var(--el-gold) / .22); stroke-width: .35; stroke-linecap: round; }
+.roda .roda-aceso { fill: rgb(var(--el-gold)); stroke: none; }
+.roda-sol { stroke: rgb(var(--el-gold)); stroke-width: .7; }
+.roda .roda-sol circle { fill: rgb(var(--el-gold)); }
+.modulo-altar .roda-meio { position: absolute; inset: 29%; display: grid; place-content: center; margin: 0; text-align: center; line-height: 1.3; }
+.roda-meio strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: min(var(--ds-text-title), 6cqi); white-space: nowrap; color: rgb(var(--el-gold)); }
+.roda-meio small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.roda button { position: absolute; display: grid; justify-items: center; inline-size: 25%; padding: 0; translate: -50% -42%; border: 0; background: none; color: rgb(var(--el-muted)); cursor: pointer; }
+.roda button i { display: grid; place-items: center; inline-size: 62px; block-size: 62px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(var(--el-surface)), rgb(var(--el-canvas))); transition: border-color var(--ds-duration-reveal) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease); }
+.roda button img { inline-size: 46px; block-size: 46px; }
+.roda button span { white-space: nowrap; font-size: var(--ds-text-small); line-height: 1.3; }
+.roda [aria-current] i { border-color: rgb(var(--el-gold)); box-shadow: 0 0 20px rgb(var(--el-gold) / .4); }
+.roda [aria-current] span { color: rgb(var(--el-gold)); }
+.roda button:focus-visible { outline: none; }
+.roda button:focus-visible i { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
+.roda-desenho { justify-self: center; inline-size: min(62%, 13rem); block-size: auto; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .45)); }
+.modulo-altar .roda-fazer { display: grid; gap: 6px; margin: 0; padding-inline-start: 1.1em; list-style: disc; line-height: 1.6; }
+.roda-fazer li::marker { color: rgb(var(--el-gold)); }
+.roda-luas article { display: grid; gap: 12px; padding-block: 18px; border-block-start: 1px solid var(--ds-fio); }
+.roda-luas header { --lm-lado: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.modulo-altar .roda-luas header :is(h3, p) { margin: 0; }
+.roda-luas header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
