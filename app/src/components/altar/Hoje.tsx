@@ -4,13 +4,16 @@ import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
 import { GRUPOS_DE_PRATICA, PRATICAS_DO_ALTAR, type Pratica } from '@/lib/altar/praticas';
 import { ganhoDoDia } from '@/lib/altar/pontos';
-import { LIMITES, elementosDosPassos, feitosNoDia, rituaisDe } from '@/lib/altar/tipos';
+import { consagradosDe } from '@/lib/altar/consagrados';
+import { LIMITES, elementosDosPassos, feitosNoDia, rituaisDe, type Consagrado } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { AltarParaVer } from './AltarParaVer';
 import { SelosDosElementos } from './comum';
 import { fazer } from './fazer';
 import { FolhaDaPratica } from './FolhaDaPratica';
 import { Intencoes } from './Intencoes';
-import { ComVoceHoje } from './Objetos';
+import { FolhaDoConsagrado } from './FolhaDoConsagrado';
+import { ComVoceHoje, FichaDoObjeto, type AoConsagrar } from './Objetos';
 import { PresencasDeHoje } from './Presencas';
 import { RodaDoAno } from './RodaDoAno';
 import { Servidores } from './Sigilos';
@@ -20,13 +23,14 @@ const Momento = lazy(() => import('./Momento'));
 const ProximoEncontro = lazy(() => import('./ProximoEncontro'));
 
 /** A aba Hoje: o que já foi feito no dia, os rituais à mão, o catálogo de práticas e um palpite. */
-export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoIr: (aba: 'rituais' | 'diario') => void }) {
+export function Hoje({ hoje, aoFazer, aoConsagrar, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoConsagrar: AoConsagrar; aoIr: (aba: 'rituais' | 'diario') => void }) {
   const itens = useAppStore(state => state.altarItens), registros = useAppStore(state => state.altarRegistros), ciclos = useAppStore(state => state.habits);
-  const [pratica, setPratica] = useState<Pratica | null>(null), [grupo, setGrupo] = useState(GRUPOS_DE_PRATICA[0].id), [palpite, setPalpite] = useState('');
+  const [pratica, setPratica] = useState<Pratica | null>(null), [grupo, setGrupo] = useState(GRUPOS_DE_PRATICA[0].id), [palpite, setPalpite] = useState(''), [ficha, setFicha] = useState<string | null>(null), [folha, setFolha] = useState<{ objeto?: Consagrado } | null>(null), aberto = consagradosDe(itens).find(objeto => objeto.id === ficha);
   const rituais = rituaisDe(itens).filter(ritual => !ritual.guardado), feitos = feitosNoDia(registros, hoje), ganho = ganhoDoDia(ciclos, hoje), pontos = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   const anotar = () => { if (fazer(() => useAppStore.getState().addPalpite(palpite))) { setPalpite(''); toast('Palpite guardado no diário.'); } };
 
   return <>
+    <AltarParaVer hoje={hoje} aoAbrir={setFicha} aoNovo={() => setFolha({})} aoPraticar={setPratica} />
     {(feitos.length > 0 || ganho.total > 0) && <section className="ds-moldura" aria-labelledby="altar-feitos">
       <h2 id="altar-feitos" className="ds-titulo-ornado">Feito hoje</h2>
       {ganho.total > 0 && <p className="altar-ganho"><strong>+{pontos(ganho.total)} XP</strong> <span>{ganho.partes.map(parte => `${ELEMENTS[parte.elementId].name} ${pontos(parte.xp)}`).join(' · ')}</span></p>}
@@ -70,6 +74,8 @@ export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: stri
         <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="secundario" disabled={!palpite.trim()}>Guardar palpite</button></div>
       </form>
     </section>
+    {aberto && !folha && <FichaDoObjeto objeto={aberto} hoje={hoje} aoConsagrar={(ritual, objeto) => { setFicha(null); aoConsagrar(ritual, objeto); }} aoMudar={() => setFolha({ objeto: aberto })} aoFechar={() => setFicha(null)} />}
+    {folha && <FolhaDoConsagrado objeto={folha.objeto} aoFechar={() => setFolha(null)} />}
     {pratica && <FolhaDaPratica pratica={pratica} aoFechar={() => setPratica(null)} />}
   </>;
 }

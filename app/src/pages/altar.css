@@ -265,3 +265,44 @@
 .modulo-altar .cenas-gestos button { min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
 .modulo-altar .cenas-gestos button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
 .modulo-altar .cenas-gestos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+
+/* O altar para ver. x e y dos objetos vão de 0 a 100 sobre o pano; quem está mais à frente aparece um pouco maior. */
+.modulo-altar .altar-mesa { display: grid; gap: 6px; min-inline-size: 0; }
+.altar-mesa-cena { position: relative; inline-size: 100%; aspect-ratio: 1 / .94; overflow: hidden; border-radius: 18px; background: radial-gradient(circle at 50% 24%, #232048, #0b0a1a 62%); isolation: isolate; container-type: inline-size; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+.altar-mesa-ceu, .altar-mesa-ceu > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.altar-mesa-ceu { opacity: .8; }
+.altar-mesa-tampo { position: absolute; inset-inline: -4%; inline-size: 108%; max-inline-size: none; inset-block-start: 55%; filter: brightness(.82); }
+.altar-mesa-centro { position: absolute; inset-inline: 0; inset-block: 20% 8%; opacity: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, rgb(255 226 160 / .8), rgb(190 150 255 / .3) 55%, transparent 74%); mix-blend-mode: screen; transition: opacity var(--ds-duration-conjure); }
+.altar-mesa-cena[data-centro] .altar-mesa-centro { opacity: 1; }
+.altar-mesa-fundo { position: absolute; inset-inline: 5%; inset-block: 26% 39%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; justify-items: center; gap: 2%; }
+.altar-mesa-elemento { position: relative; isolation: isolate; display: block; inline-size: 100%; max-inline-size: 104px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.altar-mesa-elemento > img { display: block; inline-size: 100%; filter: brightness(.5) saturate(.55); transition: filter var(--ds-duration-conjure); }
+.altar-mesa-elemento[data-aceso] > img { filter: brightness(1.02); }
+.altar-mesa-elemento[aria-pressed='true'] > img { filter: brightness(.85) saturate(.9); }
+.altar-mesa-elemento[data-aceso][aria-pressed='true'] > img { filter: brightness(1.12); }
+.altar-mesa-elemento:focus-visible, .altar-mesa-objeto:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.altar-mesa-elemento::after, .altar-mesa-objeto::after { content: ''; position: absolute; z-index: -1; inset-inline: 8%; inset-block-end: -4%; block-size: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .6), transparent); }
+.altar-mesa-vivo { position: absolute; inset: 0; pointer-events: none; }
+.altar-mesa-vivo::before { content: ''; position: absolute; inset: -45%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, var(--luz), transparent); animation: altar-luz 4.2s ease-in-out infinite alternate; }
+.altar-mesa-elemento[data-element='fogo'] { --luz: rgb(255 150 50 / .5); }
+.altar-mesa-elemento[data-element='agua'] { --luz: rgb(70 170 255 / .4); }
+.altar-mesa-elemento[data-element='ar'] { --luz: rgb(230 224 255 / .26); }
+.altar-mesa-elemento[data-element='terra'] { --luz: rgb(130 220 100 / .34); }
+.altar-mesa-elemento[data-element='fogo'] .altar-mesa-vivo::after { content: ''; position: absolute; inset-inline-start: 35%; inset-block-end: 92%; inline-size: 16%; aspect-ratio: 1 / 2.5; transform-origin: 50% 100%; border-radius: 50% 50% 48% 48% / 72% 72% 28% 28%; background: radial-gradient(ellipse 60% 46% at 50% 74%, #fff8dc 20%, #ffcf5a 55%, #ff8a1e 82%, transparent); filter: blur(.6px); animation: altar-chama 1.7s ease-in-out infinite alternate; }
+.altar-mesa-vivo > svg { position: absolute; inset-inline-start: 16%; inset-block-end: 88%; inline-size: 72%; fill: none; stroke: rgb(232 228 246 / .6); stroke-width: 3; stroke-linecap: round; filter: blur(2.4px); -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); animation: altar-fumo 5s ease-in-out infinite alternate; }
+.altar-mesa-frente { position: absolute; inset-inline: 13%; inset-block: 60% 18.5%; }
+.altar-mesa-cena[data-arrumando] .altar-mesa-frente { outline: 1px dashed rgb(var(--el-gold) / .5); outline-offset: 10px; border-radius: 6px; }
+.altar-mesa-objeto { position: absolute; inset-inline-start: calc(var(--x) * 1%); inset-block-start: calc(var(--y) * 1%); display: grid; place-items: end center; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; transform: translate(-50%, -95%) scale(calc(.82 + var(--y) * .0026)); transform-origin: 50% 95%; }
+.altar-mesa-objeto > img { display: block; inline-size: calc(var(--t, 14) * 1cqi); }
+.altar-mesa-objeto:is([data-tipo='anel']) { --t: 7.5; }
+.altar-mesa-objeto:is([data-tipo='medalha'], [data-tipo='talisma'], [data-tipo='figa'], [data-tipo='vela']) { --t: 11; }
+.altar-mesa-objeto:is([data-tipo='colar'], [data-tipo='outro'], [data-tipo='escapulario'], [data-tipo='imagem']) { --t: 16; }
+.altar-mesa-objeto[data-comigo] > img { filter: drop-shadow(0 0 7px rgb(var(--el-gold) / .9)); }
+.altar-mesa-cena[data-arrumando] .altar-mesa-objeto { cursor: grab; touch-action: none; }
+.altar-mesa-objeto[data-solto] { cursor: grabbing; }
+.altar-mesa-objeto[data-solto] > img { translate: 0 -8%; filter: drop-shadow(0 8px 6px rgb(0 0 0 / .5)); }
+.altar-mesa-frase { margin: 0; text-align: center; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+@keyframes altar-luz { from { opacity: .7; scale: .94; } to { opacity: 1; scale: 1.04; } }
+@keyframes altar-chama { 0% { scale: 1 .94; rotate: -2deg; } 55% { scale: .93 1.06; rotate: 1.5deg; } 100% { scale: 1.02 1; rotate: 2.5deg; } }
+@keyframes altar-fumo { from { translate: -3% 4%; scale: 1 .94; } to { translate: 4% -3%; scale: 1.08 1.04; } }
+@media (prefers-reduced-motion: reduce) { .altar-mesa-vivo::before, .altar-mesa-vivo::after, .altar-mesa-vivo > svg { animation: none !important; } }

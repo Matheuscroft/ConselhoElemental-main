@@ -32,11 +32,13 @@ export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisf
 
 export type TipoDeObjeto = 'colar' | 'anel' | 'pulseira' | 'medalha' | 'escapulario' | 'terco' | 'patua' | 'talisma' | 'omamori' | 'figa' | 'cristal' | 'vela' | 'imagem' | 'instrumento' | 'tatuagem' | 'baralho' | 'outro';
 export type PoderId = 'compromisso' | 'protecao' | 'coragem' | 'foco' | 'calma' | 'amor' | 'fartura' | 'sono' | 'memoria';
+/** De 0 a 100: x da esquerda para a direita, y do fundo para a frente. */
+export interface LugarNaMesa { x: number; y: number }
 /** Um objeto consagrado (fase 3). O que se veste aponta para a peça do Espelho e o baralho, para o do Oráculo: a ficha não se repete. */
 export interface Consagrado {
   id: string; kind: 'consagrado'; nome: string; tipo: TipoDeObjeto; paraQue?: string; /** Quem consagrou; sem nada, a própria pessoa. */ quem?: string; como?: string; /** O dia em que foi consagrado. */ dia: string;
   poder?: PoderId; frase?: string; hora?: string; /** A pessoa ou a lembrança do Laços, ou a meta do Cofre. */ alvoId?: string;
-  ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; marca?: string; guardado?: boolean; cadastro: string;
+  ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; marca?: string; /** Onde a pessoa o pôs no altar. */ lugar?: LugarNaMesa; guardado?: boolean; cadastro: string;
 }
 
 /** Uma frase oferecida num encargo, ciclo ou treino ("encargo:<id>"). O id é fixo: um alvo tem uma intenção só. */

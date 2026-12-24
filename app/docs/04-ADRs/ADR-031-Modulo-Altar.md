@@ -134,6 +134,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
 - **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
 - **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
+- **O altar para ver** (24/12/2026), no alto da aba Hoje: uma mesa sob a Lua do dia, com a vela, o cálice, o incenso e o vaso de terra. Cada um se acende no dia em que a pessoa pratica com aquele elemento; com os quatro, o centro também (seção 9). Os objetos consagrados aparecem sobre o pano, até nove, e a pessoa arruma arrastando ou com as setas. O lugar fica na ficha do objeto (`lugar`), sem SQL. A tatuagem não vai à mesa, porque mora no corpo. Não paga nem mede nada. Desenhos próprios em `public/altar`, feitos por `scripts/desenhos/altar.mjs`; regra em `src/lib/altar/mesa.ts`; testes em `tests/altar/mesa.test.mjs`.
 
 ### 5. A camada no resto do app (fase 4)
 

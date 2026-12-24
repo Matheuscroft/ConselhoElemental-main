@@ -11,6 +11,7 @@ import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
+import { lugarValido } from '@/lib/altar/mesa';
 import { MODELOS } from '@/lib/altar/modelos';
 import {
   BASE_DA_PRATICA, CICLO_DO_DIA, MODULO_DO_ALTAR, NOME_NEUTRO, REF_DO_DIA, REGRA_DO_ALTAR, chaveDaPratica, chaveDoFeito, chaveDoRitual, diaDoAltar, esvaziarFeito, idDoCicloDoAltar,
@@ -23,7 +24,7 @@ import { desenhoDaMarca } from '@/lib/altar/simbolos';
 import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
-  type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
+  type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type LugarNaMesa, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
   type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
 } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -99,7 +100,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined, marca: marcaValida(entrada.marca) };
   };
   /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
-  const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado'> => {
+  const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado' | 'lugar'> => {
     const nome = texto(entrada.nome, LIMITES.nome), estado = get();
     if (!nome) throw new Error('Dê um nome ao objeto.');
     if (!TIPOS_DE_OBJETO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo do objeto.');
@@ -284,8 +285,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     /** Devolve as fotos que deixaram de ser usadas, para a tela apagar do espaço privado. */
     updateConsagrado: (id: string, entrada: EntradaDeConsagrado): string[] => {
-      const { cadastro, guardado, renovado, foto } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
-      const novo = limpo<Consagrado>({ id, kind: 'consagrado', ...validarConsagrado(entrada), renovado, guardado, cadastro });
+      const { cadastro, guardado, renovado, foto, lugar } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
+      const novo = limpo<Consagrado>({ id, kind: 'consagrado', ...validarConsagrado(entrada), renovado, lugar, guardado, cadastro });
       gravarItem(novo);
       return foto && foto !== novo.foto ? [foto] : [];
     },
@@ -306,6 +307,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const atual = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), quando = doDia(dia);
       if (quando !== atual.dia && !atual.renovado?.includes(quando)) gravarItem({ ...atual, renovado: [...(atual.renovado ?? []), quando].sort() });
     },
+    /** Arrumar o altar. Sem lugar, o app volta a escolher. */
+    porNaMesa: (id: string, lugar?: LugarNaMesa) => gravarItem(limpo<Consagrado>({ ...achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), lugar: lugar && lugarValido(lugar) })),
     /** "Não precisa mais": o app deixa de perguntar. */
     pararDeRenovar: (id: string) => gravarItem(limpo<Consagrado>({ ...achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), renovaEmMeses: undefined })),
 
