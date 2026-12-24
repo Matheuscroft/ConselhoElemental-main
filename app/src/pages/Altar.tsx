@@ -47,7 +47,7 @@ export function Altar() {
         {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
             : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
-            : aba === 'diario' ? <Diario hoje={hoje} aoFazer={fazer} /> : <Caminhos />}
+            : aba === 'diario' ? <><Diario hoje={hoje} aoFazer={fazer} /><p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/corpos">Ver os seus corpos</Link></p></> : <Caminhos />}
       </div>
     </div>
     {rascunho && <FolhaDoRitual rascunho={rascunho} aoFechar={() => setRascunho(null)} />}

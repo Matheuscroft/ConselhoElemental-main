@@ -155,7 +155,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 
 ### 6. Corpos (fase 6, página própria)
 
-Terá ADR próprio quando chegar a vez. O que já se sabe:
+O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for dos Corpos. O ponto de partida foi este:
 
 - **Quatro corpos em camadas** em volta do mago: físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). O mental pode ser geométrico, sem forma humana.
 - **Trocar de sistema:** 3 (espiritismo), 4 (app), 5 (Vedanta), 7 (teosofia), com os Chakras por cima.
@@ -493,7 +493,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
-| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
+| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base construída em 24/12/2026; falta a mancha (Matheus) e o visual (Fábio) |
 | **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** | fichas de todas as tradições, temas, Opus | levantamento conferido |
 | **9. Outros oráculos** | runas, I Ching e demais | Oráculo |

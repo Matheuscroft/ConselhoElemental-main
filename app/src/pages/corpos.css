@@ -1,0 +1,27 @@
+/* Corpos (ADR-032). O desenho dos corpos é provisório, até o olhar de Fábio. */
+.corpos-sistemas { justify-content: center; }
+.corpos-origem { text-align: center; }
+.corpos-cena { position: relative; inline-size: min(100%, 25rem); aspect-ratio: 900 / 1240; margin: 8px auto; }
+.corpos-cena > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.corpos-cena > .corpos-mago { position: absolute; inset-block: 13% 6%; inset-inline: 0; inline-size: 100%; block-size: 81%; margin: 0; object-fit: contain; }
+.corpos-cena > .corpos-por-cima { pointer-events: none; }
+
+.corpos-forma { --cor: var(--elem-acento, rgb(var(--el-gold))); fill: var(--cor); fill-opacity: 0; stroke: var(--cor); stroke-opacity: .28; stroke-width: 2.5; transition: fill-opacity .5s, stroke-opacity .5s; }
+.corpos-forma[data-luz='nada'] { --cor: rgb(var(--el-muted)); stroke-dasharray: 3 12; stroke-linecap: round; stroke-opacity: .6; }
+.corpos-forma[data-luz='neutro'] { stroke-dasharray: 14 10; stroke-opacity: .5; }
+.corpos-forma[data-luz='leve'] { fill-opacity: .07; stroke-opacity: .55; }
+.corpos-forma[data-luz='presente'] { fill-opacity: .13; stroke-opacity: .75; }
+.corpos-forma[data-luz='vivo'] { fill-opacity: .2; stroke-opacity: 1; filter: drop-shadow(0 0 14px var(--cor)); }
+.corpos-forma[data-agora] { stroke-width: 6; stroke-opacity: 1; }
+.corpos-eter { fill: #fff8e2; filter: drop-shadow(0 0 10px rgb(var(--el-gold))); }
+.corpos-chakra { stroke: rgb(0 0 0 / .45); stroke-width: 3; }
+.corpos-marca { fill: none; stroke: #0a0a14; stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--elem-acento, rgb(var(--el-gold)))) drop-shadow(0 0 2px var(--elem-acento, rgb(var(--el-gold)))); }
+
+.corpos-camada { display: grid; gap: 4px; inline-size: 100%; min-block-size: 44px; padding: 10px 0 10px 14px; border: 0; border-inline-start: 3px solid var(--elem-acento, rgb(var(--el-muted))); background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
+.corpos-camada[data-luz='neutro'], .corpos-camada[data-luz='nada'] { border-inline-start-color: rgb(var(--el-muted) / .4); }
+.corpos-camada > span:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.corpos-camada > span:last-child, .corpos-camada small, .corpos-detalhe { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.corpos-camada:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.corpos-detalhe { padding: 0 0 12px 17px; }
+.corpos-detalhe > p { margin: 0 0 4px; }
+@media (prefers-reduced-motion: reduce) { .corpos-forma { transition: none; } }
