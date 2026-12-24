@@ -71,7 +71,7 @@ function NosCiclos({ chakra, pratica }: { chakra: ChakraId; pratica: TipoDePrati
   return <section className="ds-moldura chak-nos-ciclos" aria-labelledby="pratica-ciclo">
     <h2 id="pratica-ciclo" className="ds-titulo-ornado">Nos Ciclos</h2>
     <div className="liceu modulo-altar"><RepetirNosCiclos chave={chaveDaPratica(pratica)} nomeSugerido={PRATICAS[pratica]} minutosSugeridos={5} /></div>
-    {jaEsta && <p className="chak-nota" role="status">“Prática do chakra {nome}” também está nos Ciclos, como ciclo comum, com os pontos dele. <Link className="chak-elo-texto" to="/ciclos">Abrir Ciclos</Link></p>}
+    {jaEsta && <p className="chak-nota" role="status">“Prática do chakra {nome}” também está nos Ciclos, como ciclo comum. No dia em que você o conclui, valem os pontos dele, uma vez só. <Link className="chak-elo-texto" to="/ciclos">Abrir Ciclos</Link></p>}
   </section>;
 }
 

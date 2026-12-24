@@ -289,6 +289,7 @@ export interface AppState {
   apagarLeituraDosChakras: (id: string) => void;
   apagarLeiturasDosChakras: () => void;
   registrarPraticaDosChakras: (nova: PraticaDosChakras) => void;
+  acertarCicloDoChakra: (id: string, data: Date) => void;
   apagarPraticaDosChakras: (id: string) => void;
   desmarcarPraticaDosChakras: (id: string) => void;
 
