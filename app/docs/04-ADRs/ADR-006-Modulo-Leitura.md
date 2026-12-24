@@ -105,6 +105,8 @@ A pessoa sempre confere o que veio (tirar tradutor, ajustar páginas) e escolhe 
 - **Fase 2:** leitura do código de barras pela câmera (BarcodeDetector no Chrome do Android; biblioteca de leitura no iPhone); foto da capa pelo celular (precisa de espaço no Supabase Storage: migração só depois de mostrar o SQL e receber o "sim" de Matheus); panorama de ritmo (páginas por hora comparadas às do próprio livro, com o foco ao lado) e previsão de término.
 - **Fase 3:** citações por sessão; meta do ano (ex.: 24 livros); empréstimos ("emprestei para…"); audiolivro (acompanhar o tempo de áudio).
 
+- **O que aprendi (23/12/2026, pedido de Matheus):** ao lado das citações, que são trechos do livro, a pessoa anota com as próprias palavras o que aprendeu ou pensou, com página (ou %) opcional. Escreve na ficha do livro ou no cartão do ciclo depois da sessão; corrige e apaga na ficha. Fica em `aprendizados`, dentro do livro: até 2.000 caracteres cada e 200 por livro, com aviso ao passar. **Não paga pontos** e não precisa de SQL. Dois aparelhos escrevendo ao mesmo tempo guardam os dois textos.
+
 ### Em aberto (decisão de Matheus quando chegar a hora)
 
 - Se a pendência da Botica mudar a base dos ciclos de 5 para 1, rever a base da leitura junto.

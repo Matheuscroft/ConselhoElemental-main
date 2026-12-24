@@ -13,6 +13,7 @@ import { diaDoEncargo } from '@/lib/temporal/dia-do-encargo';
 import { useAppStore } from '@/stores/appStore';
 import { tirarComVolta } from './desfazer';
 import { Emprestados } from './Emprestados';
+import { ParaDoar } from './ParaDoar';
 import { ListaDeCompras } from './ListaDeCompras';
 import { MalaAberta, MalaDeViagem, aoTirarMala } from './Mala';
 import { Acrescentar, Folha, LinhaDeMarcar } from './pecas';
@@ -28,7 +29,7 @@ const EM_OUTROS_MODULOS = [
 ];
 
 /** A aba Outras: as listas que a pessoa criou e os atalhos das que moram em outros módulos. */
-export function Outras({ aoAbrir, verEmprestados }: { aoAbrir: (id: string) => void; verEmprestados?: boolean }) {
+export function Outras({ aoAbrir, ver }: { aoAbrir: (id: string) => void; /** A seção pedida pelo endereço. */ ver?: string | null }) {
   const registros = useAppStore(state => state.listasItens), [criando, setCriando] = useState(false);
   const listas = useMemo(() => listasDe(registros).filter(lista => lista.id !== ID_DO_MERCADO && lista.tipo !== 'mala'), [registros]);
   const prontos = MODELOS_DE_LISTA.filter(modelo => modelo.titulo);
@@ -44,7 +45,8 @@ export function Outras({ aoAbrir, verEmprestados }: { aoAbrir: (id: string) => v
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCriando(true)}><Plus size={16} aria-hidden="true" />{listas.length ? 'Nova lista' : 'Criar a minha'}</button></div>
     </section>
     <MalaDeViagem aoAbrir={aoAbrir} />
-    <Emprestados focar={verEmprestados} />
+    <Emprestados focar={ver === 'emprestados'} />
+    <ParaDoar focar={ver === 'doar'} />
     <section className="ds-moldura" aria-labelledby="listas-modulos">
       <h2 id="listas-modulos" className="ds-titulo-ornado">Em outros módulos</h2>
       <ul className="liceu-lista liceu-fios">{EM_OUTROS_MODULOS.map(item => <li key={item.rota}><Link className="listas-abrir" to={item.rota}>
