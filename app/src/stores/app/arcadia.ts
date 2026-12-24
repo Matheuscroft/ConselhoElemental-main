@@ -9,6 +9,7 @@ import {
   AREA_LAZER, LIMITES, MODULO_DA_ARCADIA, SUBAREAS_DO_LAZER, TIPOS_DA_FILA, filaDe,
   type ItemDaArcadia, type ItemDaFila, type MomentoDeLazer, type SituacaoDaFila, type TetoDoDia,
 } from '@/lib/arcadia/tipos';
+import { idDoPlano } from '@/lib/arcadia/viagens';
 import type { Habit } from '@/types';
 import { cicloAtivo, cicloSemanal, conclusoesDaSemana } from './ciclo-semanal';
 import type { StoreGet, StoreSet } from './types';
@@ -77,8 +78,9 @@ export function createArcadiaSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ arcadiaItens: trocar<ItemDaArcadia>(state.arcadiaItens, item) }));
       return item;
     },
-    /** Os momentos que saíram dele continuam, só perdem a ligação. */
+    /** Os momentos que saíram dele continuam, só perdem a ligação. O plano da viagem sai junto; a mala e a meta ficam onde estão. */
     apagarDaFila: (id: string) => set(state => ({
+      listasItens: state.listasItens.filter(item => item.id !== idDoPlano(id) && !(item.kind === 'item' && item.paiId === idDoPlano(id))),
       arcadiaItens: state.arcadiaItens.filter(item => item.id !== id),
       arcadiaRegistros: state.arcadiaRegistros.map(item => {
         if (item.filaId !== id) return item;
