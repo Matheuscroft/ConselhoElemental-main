@@ -47,6 +47,16 @@ Em `list_items`, com `parent_id` `carreira`, como as viagens e os documentos. Se
 
 O **Negócio próprio** (AJ.3) continua separado, em Empreendedorismo: clientes, propostas e serviços são outra rotina.
 
+## Como ficou a fase 1 (24/12/2026)
+
+- **Datas da trajetória:** só o ano ou mês e ano. De emprego antigo quase ninguém lembra o dia.
+- **"Mudei de cargo"** cria um registro com o cargo anterior, leva para ele os feitos anotados até ali e troca só o nome do cargo no Ofício. Jornada, esforço, ciclo e pontos ficam iguais. Se a pessoa trocar o cargo direto no Ofício, a trajetória mostra o novo e não guarda o antigo.
+- **Apagar um trabalho no Ofício** tira o cargo de agora da trajetória; as mudanças já guardadas ficam.
+- **Passo com encargo:** quem diz se foi feito é o encargo. Marcar na meta conclui o encargo, uma vez só; desmarcar desfaz. Apagar a meta não apaga o encargo.
+- **Entrevista nos encargos:** ajustar o dia ou a hora muda o encargo ainda aberto.
+- **Marcar uma conversa** passa a vaga para "Em entrevistas", se ela ainda não estava lá ou adiante.
+- **Contato do Laços:** usa o nome de lá. Apagar daqui não mexe no Laços.
+
 ## Decisões em aberto (Matheus)
 
 1. **Nome:** "Carreira" por enquanto. Sugestões, se quiser um nome místico: **Ascensão** ou **Senda**.
