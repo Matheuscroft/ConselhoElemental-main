@@ -47,7 +47,7 @@ export const recadosDasMetas: FonteDeRecados = (estado, agora, { hemisferio }) =
   if (semMeta(lua) && noComeco(lua, 3)) recados.push({
     id: `metas:sem-meta:${lua.id}`, modulo: 'metas', tipo: 'convite', peso: 10,
     titulo: 'Lua nova: que tal uma intenção?', apoio: 'O ciclo da Lua começou',
-    acao: { rotulo: 'Ver a Lua', rota: '/estacoes' }, dispensar: { ate: somarDias(lua.fim, 1) }, maisTarde: { dias: 1 },
+    acao: { rotulo: 'Ver a Lua', rota: '/lua' }, dispensar: { ate: somarDias(lua.fim, 1) }, maisTarde: { dias: 1 },
   });
 
   // A próxima etapa: nos 3 dias antes de o Sol mudar de signo, se ela ainda não tem meta.
@@ -82,7 +82,7 @@ export const recadosDasMetas: FonteDeRecados = (estado, agora, { hemisferio }) =
   if (fechar.length) recados.push({
     id: `metas:fechar:${fechar.map(meta => meta.id).join(',')}`, modulo: 'metas', tipo: 'atencao', peso: 25,
     titulo: fechar.length === 1 ? 'Uma meta esperando para fechar' : `${fechar.length} metas esperando para fechar`,
-    apoio: 'Cumpri, levo adiante ou soltei', acao: { rotulo: 'Fechar', rota: '/estacoes' }, dispensar: { dias: 3 }, maisTarde: { dias: 1 },
+    apoio: 'Cumpri, levo adiante ou soltei', acao: { rotulo: 'Fechar', rota: fechar.every(meta => meta.tipo === 'moon') ? '/lua' : '/estacoes' }, dispensar: { dias: 3 }, maisTarde: { dias: 1 },
   });
   return recados;
 };

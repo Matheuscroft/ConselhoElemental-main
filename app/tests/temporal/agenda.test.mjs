@@ -114,7 +114,7 @@ test('actual quick-edit handler preserves monthly/annual schedules on name edits
     const config = type === 'MONTHLY' ? { daysOfMonth: [15] } : { month: 11, day: 15 };
     const habit = { ...base, recurrenceType: type, recurrenceConfig: config, areaId: 'a', elementId: 'terra', plannedPoints: 1, plannedTimeMinutes: 0 };
     let payload, error;
-    const scope = { editingHabitId: 'annual', editName: 'Nome novo', habits: [habit], findHabitById: () => habit,
+    const scope = { intencaoDoEditado: { gravar() {} }, editingHabitId: 'annual', editName: 'Nome novo', habits: [habit], findHabitById: () => habit,
       editScheduleChanged: edited, editSchedule: { type: 'MONTHLY', config: { daysOfMonth: [] } }, validateRecurrence,
       hasTime: false, editTimeMinutes: 0, editTimeSeconds: 0, editArea: 'none', editSubarea: 'none', editPoints: 1,
       editExtras: [{ areaId: 'none', subareaId: 'none' }, { areaId: 'none', subareaId: 'none' }], SEM_AREAS_EXTRAS: [],

@@ -87,7 +87,7 @@ Um item que precisa de dia ou lembrete pode **virar encargo**. A lista não ganh
 - **Separar não tira do lugar.** A peça fica no armário como "Separada para doar", com o nome de lá. Desistir só tira da lista.
 - **Entreguei:** tudo ou só o marcado, com o dia e, se quiser, para quem ou onde. A peça sai do armário como doada e o bem fica arquivado; o livro continua na estante, com o que foi lido. Desfazer devolve tudo.
 - Uma peça que já saiu por outro caminho ("Doei", "Vendi") some da lista sozinha.
-- **Não paga nada, nem ao separar nem ao entregar.** A proposta de a entrega pagar uma vez, como encargo, espera Matheus.
+- **Separar não paga; entregar paga como encargo** (Matheus, 24/12/2026). A entrega cria e conclui "Entregar doação" em Água › Comunidade & Impacto Social › Voluntariado: um encargo por dia e lugar, não um por coisa. Desfazer a entrega inteira desmarca o encargo; apagar do histórico não tira pontos. Entregas de antes da mudança não pagam. "Doei", direto no guarda-roupa, continua só registro.
 - Sem SQL: são itens comuns de `list_items`, com um `parent_id` fixo (`doacao`). Uma versão antiga do app os guarda sem mostrar.
 - **Dinheiro emprestado não entra aqui:** é assunto do Cofre.
 - **Onde fica:** na aba Outras, em dois grupos, "Com os outros" e "Comigo". Primeiro os com dia combinado; depois os mais antigos.
@@ -162,6 +162,7 @@ Só o encargo paga, pelas regras que já existem. Nenhuma regra nova:
 | Desejo comprado, ganho ou descartado | Não paga |
 | Validade anotada, "Usei", "Abri", "Joguei fora" | Não paga |
 | Mala feita, coisa devolvida | Não paga |
+| Doação entregue ("Para doar", 24/12/2026) | Paga como qualquer encargo, em Água › Comunidade & Impacto Social › Voluntariado, uma vez por dia e lugar |
 | Encargo "Fazer compras", com o dia escolhido na lista | Paga como qualquer encargo, em Terra › Logística › Compras |
 | Terminar as compras sem dia escolhido | Não paga: não há encargo |
 

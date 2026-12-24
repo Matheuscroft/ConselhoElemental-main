@@ -176,6 +176,10 @@ const findHabitById = (items: Habit[], id: string): Habit | null => {
 };
 
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
+import { CampoDaIntencao } from '@/components/altar/CampoDaIntencao';
+import { useIntencao } from '@/components/altar/useIntencao';
+import { savedLatitude } from '@/components/temporal/celestial/useHemisphereView';
+import { useSanctuaryCityPreference } from '@/lib/temporal/sanctuary-city';
 import { APP_ROUTES } from '@/lib/app-routes';
 
 const rota = APP_ROUTES.find(r => r.id === 'ciclos')!;
@@ -252,6 +256,7 @@ export const Ciclos: React.FC = () => {
   const [showQuickEdit, setShowQuickEdit] = useState(false);
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [editingHabitIsChild, setEditingHabitIsChild] = useState(false);
+  const intencaoNova = useIntencao('ciclo'), intencaoDoEditado = useIntencao('ciclo', editingHabitId);
   const [editName, setEditName] = useState('');
   const [editArea, setEditArea] = useState<string>('none');
   const [editSubarea, setEditSubarea] = useState<string>('none');
@@ -321,14 +326,8 @@ export const Ciclos: React.FC = () => {
   const [dragOverPromoteParentId, setDragOverPromoteParentId] = useState<string | null>(null);
   const newCycleTriggerRef = useRef<HTMLButtonElement | null>(null);
   const newSequenceTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [userLatitude, setUserLatitude] = useState<number | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const cachedLatitude = localStorage.getItem('ce:user-latitude');
-    if (!cachedLatitude) return null;
-
-    const parsed = Number(cachedLatitude);
-    return Number.isNaN(parsed) ? null : parsed;
-  });
+  useSanctuaryCityPreference(); // a cidade chega ou muda com a tela aberta
+  const userLatitude = savedLatitude();
   const [executionTaskStartCycleSeconds, setExecutionTaskStartCycleSeconds] = useState<number | null>(null);
   const executionFullRunRef = useRef(false);
   const executionEarnedPointsRef = useRef(0);
@@ -372,36 +371,17 @@ export const Ciclos: React.FC = () => {
     });
   };
 
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const latitude = position.coords.latitude;
-        setUserLatitude(latitude);
-        localStorage.setItem('ce:user-latitude', String(latitude));
-      },
-      () => {},
-      {
-        enableHighAccuracy: false,
-        timeout: 8000,
-        maximumAge: 1000 * 60 * 60 * 6,
-      }
-    );
-  }, []);
-
   const handleQuickCreateCycle = () => {
     if (!quickCreateCycleName.trim()) return false;
     try {
       validateRecurrence(quickCreateCycleSchedule.type, quickCreateCycleSchedule.config, selectedDate);
       const quickCreateArea = quickCreateAreaId ? allAreasForEdit.find((area) => area.id === quickCreateAreaId) : undefined;
-      addHabit({
+      const criado = addHabit({
         title: quickCreateCycleName.trim(), areaId: quickCreateArea?.id ?? 'sem-categoria', subareaId: quickCreateSubareaId, elementId: quickCreateArea?.elementId ?? 'terra',
         startDate: new Date(selectedDate), recurrenceType: quickCreateCycleSchedule.type,
         recurrenceConfig: quickCreateCycleSchedule.config, plannedPoints: quickCreateEffort, plannedTimeMinutes: quickCreateMinutes,
       });
+      intencaoNova.gravar(criado.id, criado.title);
     } catch (error) { setQuickCreateCycleError(error instanceof Error ? error.message : 'Não foi possível criar o ciclo. Seu preenchimento foi mantido.'); return false; }
     setQuickCreateCycleName('');
     setQuickCreateElement(null);
@@ -1411,6 +1391,7 @@ export const Ciclos: React.FC = () => {
       updateHabitChild(editingHabitId, payload);
     } else {
       updateHabit(editingHabitId, payload);
+      intencaoDoEditado.gravar(editingHabitId, editName.trim());
     }
 
     setShowQuickEdit(false);
@@ -2527,6 +2508,8 @@ export const Ciclos: React.FC = () => {
               />
             </div>
 
+            {!editingHabitIsChild && <CampoDaIntencao intencao={intencaoDoEditado} />}
+
             {editingHabitIsChild && (
               <fieldset className="space-y-2">
                 <legend className="text-sm text-white/70">Tipo de subitem</legend>
@@ -2936,7 +2919,7 @@ export const Ciclos: React.FC = () => {
             onSugestao={({ texto, areaId }) => { setQuickCreateCycleName(texto); setQuickCreateSubareaId(null); const area = allAreasForEdit.find((entry) => entry.id === areaId); if (area) { setQuickCreateElement(area.elementId); setQuickCreateAreaId(area.id); } }}
             ritmo={quickCreateCycleSchedule} onRitmo={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }}
             editor={<RecurrenceEditor comPeriodo value={quickCreateCycleSchedule} referenceDate={selectedDate} onChange={value => { setQuickCreateCycleSchedule(value); setQuickCreateCycleError(''); }} />}
-            esforco={quickCreateEffort} onEsforco={setQuickCreateEffort} minutos={quickCreateMinutes} onMinutos={setQuickCreateMinutes}
+            esforco={quickCreateEffort} onEsforco={setQuickCreateEffort} minutos={quickCreateMinutes} onMinutos={setQuickCreateMinutes} extra={<CampoDaIntencao intencao={intencaoNova} />}
             startLabel={selectedDate.toLocaleDateString('pt-BR')} agendaResumo={resumoDaAgenda(quickCreateCycleSchedule, selectedDate)}
             aoCriarExemplo={(exemplo) => { setShowQuickCreateCycle(false); navigate('/invocar', { state: { exemplo } }); }}
             onSubmit={() => { if (handleQuickCreateCycle()) { setWorkspaceView('routine'); setCycleFilters({ query: '', element: 'all', status: 'all' }); } }}

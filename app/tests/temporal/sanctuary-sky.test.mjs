@@ -31,47 +31,37 @@ function load(file) {
 
 const dir = 'src/lib/temporal/';
 const { sanctuarySky, sanctuaryAnchor, HORIZON_Y, HORIZONTAL_FIELD } = load(dir + 'sanctuary-sky.ts');
-const {
-  SANCTUARY_CITIES,
-  DEFAULT_SANCTUARY_CITY_ID,
-  getSanctuaryCity,
-  getSanctuaryCityPreference,
-  setSanctuaryCityPreference,
-} = load(dir + 'sanctuary-city.ts');
+const { SANCTUARY_CITIES, guardarLugar, lugarDoCeu } = load(dir + 'sanctuary-city.ts');
+const [RECIFE, OLINDA] = SANCTUARY_CITIES;
 
-const RECIFE = getSanctuaryCity('recife');
-const OLINDA = getSanctuaryCity('olinda');
+const comArmazem = (fazer) => {
+  const store = new Map(), avisos = [];
+  globalThis.window = {
+    localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    addEventListener() {}, removeEventListener() {}, dispatchEvent: (evento) => avisos.push(evento.type),
+  };
+  try { fazer(store, avisos); } finally { delete globalThis.window; }
+};
 
-test('only the two chosen cities exist, with southern coordinates and no daylight saving', () => {
-  assert.deepEqual(SANCTUARY_CITIES.map((city) => city.id), ['recife', 'olinda']);
-  assert.equal(DEFAULT_SANCTUARY_CITY_ID, 'recife');
-  for (const city of SANCTUARY_CITIES) {
-    assert.ok(city.latitude < 0, `${city.id} must be in the southern hemisphere`);
-    assert.ok(city.longitude > -36 && city.longitude < -34, `${city.id} longitude out of Pernambuco`);
-    assert.equal(city.timeZone, 'America/Recife');
-  }
+test('sem nada guardado vale o Recife; a escolha antiga entre Recife e Olinda vale até a localização chegar', () => {
+  comArmazem((store) => {
+    assert.deepEqual([lugarDoCeu().origem, lugarDoCeu().city.id], ['padrao', 'recife']);
+    store.set('ce:sanctuary:city', 'olinda');
+    assert.deepEqual([lugarDoCeu().origem, lugarDoCeu().city.name], ['padrao', 'Olinda']);
+  });
 });
 
-test('an unknown stored city falls back to the default instead of throwing', () => {
-  const store = new Map();
-  globalThis.window = {
-    localStorage: {
-      getItem: (key) => (store.has(key) ? store.get(key) : null),
-      setItem: (key, value) => store.set(key, value),
-    },
-    addEventListener() {},
-    removeEventListener() {},
-    dispatchEvent() {},
-  };
-  try {
-    assert.equal(getSanctuaryCityPreference(), 'recife');
-    setSanctuaryCityPreference('olinda');
-    assert.equal(getSanctuaryCityPreference(), 'olinda');
-    store.set('ce:sanctuary:city', 'lisboa');
-    assert.equal(getSanctuaryCityPreference(), 'recife');
-  } finally {
-    delete globalThis.window;
-  }
+test('o lugar guardado vale para tudo, com a latitude junto; o que não se lê volta ao padrão', () => {
+  comArmazem((store, avisos) => {
+    const lisboa = { name: 'Lisboa', region: 'Portugal', latitude: 38.7, longitude: -9.1, timeZone: 'Europe/Lisbon' };
+    guardarLugar(lisboa, 'escolha');
+    assert.deepEqual([lugarDoCeu().origem, lugarDoCeu().city.name, store.get('ce:user-latitude'), avisos.length], ['escolha', 'Lisboa', '38.7', 1]);
+    assert.equal(lugarDoCeu(), lugarDoCeu(), 'o mesmo objeto enquanto nada muda');
+    for (const ruim of ['{', '[]', JSON.stringify({ ...lisboa, origem: 'x' }), JSON.stringify({ ...lisboa, origem: 'escolha', latitude: 200 }), JSON.stringify({ ...lisboa, origem: 'escolha', timeZone: 'Lua/Mar' })]) {
+      store.set('ce:sanctuary:place', ruim);
+      assert.equal(lugarDoCeu().origem, 'padrao', ruim);
+    }
+  });
 });
 
 test('the Sun is high at local noon and far below the horizon at local midnight', () => {

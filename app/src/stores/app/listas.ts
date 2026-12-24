@@ -3,13 +3,14 @@
  *
  * Pontos (Matheus, 22/12/2026): as listas não pagam nada. Só paga o encargo "Fazer compras", um encargo comum criado quando a
  * pessoa escolhe o dia na lista e concluído por `completeTask`, como qualquer outro. Ele é um só na lista e nos Ciclos.
+ * Em 24/12/2026 ele aprovou o segundo: entregar uma doação, também um encargo comum, um por dia e lugar.
  */
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ehDeComer } from '@/lib/alimentacao/em-casa';
 import type { ItemDoCofre, Lancamento as LancamentoDoCofre } from '@/lib/cofre/tipos';
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { descricaoDaCompra, metaDoDesejo } from '@/lib/listas/cofre';
-import { aindaParaDoar, idDaDoacao, idDaDoacaoDe, nomeDeOrigem, separadoPara } from '@/lib/listas/doacoes';
+import { aindaParaDoar, idDaDoacao, idDaDoacaoDe, nomeDeOrigem, separadoPara, tituloDaEntrega } from '@/lib/listas/doacoes';
 import { conferirDocumento, type EntradaDeDocumentoPessoal } from '@/lib/listas/documentos';
 import { SENTIDOS } from '@/lib/listas/emprestados';
 import { idDoItemPronto, itensDoModelo, modelosDeMala } from '@/lib/listas/mala';
@@ -18,10 +19,11 @@ import { chaveDoNome } from '@/lib/listas/corredores';
 import { corredorDaOrigem, entraNosDeSempre, idDoPedido, itensComPedidos, nomeNaOrigem, nomeVemDaOrigem, pedidoDe, type FontesDasListas } from '@/lib/listas/origens';
 import { corredorDe, diaDaCompra, idDeSempre, lerItens, podeTrazerParte } from '@/lib/listas/regras';
 import {
-  AREA_DAS_COMPRAS, ID_DA_DOACAO, ID_DO_MERCADO, ID_DOS_DOCUMENTOS, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
+  AREA_DA_DOACAO, AREA_DAS_COMPRAS, ID_DA_DOACAO, ID_DO_MERCADO, ID_DOS_DOCUMENTOS, LIMITES, MERCADO_PADRAO, MODULO_DAS_LISTAS, QUERERES, SAIDAS, SUBAREA_DA_DOACAO, SUBAREA_DAS_COMPRAS, ehCorredor, itensDaLista, pedidoEscrito, listaPorId,
   type CorredorId, type DeSempre, type Desejo, type Emprestado, type ItemDeLista, type Lista, type OrigemDaDoacao, type OrigemDoItem, type Querer, type RegistroDasListas, type SaidaDoDesejo, type SentidoDoEmprestimo, type TipoDeLista,
 } from '@/lib/listas/tipos';
 import { linkValido } from '@/lib/morada/ficha';
+import { diaDoEncargo } from '@/lib/temporal/dia-do-encargo';
 import type { Task } from '@/types';
 import type { StoreGet, StoreSet } from './types';
 
@@ -363,12 +365,19 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
       guardar(novo);
       return novo;
     },
-    /** A entrega: a peça sai do armário como "doada" e o bem fica arquivado. O livro continua na estante, com o que foi lido. */
-    entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => {
+    /**
+     * A entrega: a peça sai do armário como "doada" e o bem fica arquivado. O livro continua na estante, com o que foi lido.
+     * A entrega paga como encargo: um por dia e lugar, não um por coisa. Devolve os pontos ganhos agora.
+     */
+    entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }): number => {
       if (!chaveValida(entrega.dia) || entrega.dia > hoje()) throw new Error('Escolha hoje ou um dia que já passou.');
       const itens = aindaParaDoar(get().listasItens, get()).filter(outro => ids.includes(outro.id));
       if (!itens.length) throw new Error('Marque o que você entregou.');
-      const entregue = limpo({ dia: entrega.dia, para: texto(entrega.para, LIMITES.nome) });
+      const para = texto(entrega.para, LIMITES.nome), title = tituloDaEntrega(para);
+      const mesma = get().tasks.find(task => task.sourceModule === MODULO_DAS_LISTAS && task.sourceRefId === ID_DA_DOACAO && task.title === title && diaDoEncargo(task) === entrega.dia);
+      const tarefa = mesma ?? get().addTask({ title, dueDate: entrega.dia, areaId: AREA_DA_DOACAO, subareaId: SUBAREA_DA_DOACAO, elementId: 'agua' });
+      if (!mesma) get().updateTask(tarefa.id, { sourceModule: MODULO_DAS_LISTAS, sourceRefId: ID_DA_DOACAO });
+      const entregue = limpo({ dia: entrega.dia, para, tarefaId: tarefa.id });
       for (const outro of itens) {
         const nome = (outro.doar && nomeDeOrigem(outro.doar, get())) || outro.nome;
         trocar({ ...outro, nome: nome.slice(0, LIMITES.nome), entregue });
@@ -377,19 +386,22 @@ export function createListasSlice(set: StoreSet, get: StoreGet) {
           if (outro.doar.modulo === 'morada') get().arquivarBem(outro.doar.id, true);
         }
       }
+      return get().completeTask(tarefa.id);
     },
-    /** Desfaz a entrega: volta para a lista, e a peça e o bem voltam a valer. */
+    /** Desfaz a entrega: volta para a lista, e a peça e o bem voltam a valer. Sem mais nada naquela entrega, o encargo é desmarcado e sai. */
     voltarDoacao: (ids: readonly string[]) => {
       for (const id of ids) {
         const atual = get().listasItens.find((outro): outro is ItemDeLista => outro.id === id && outro.kind === 'item' && outro.paiId === ID_DA_DOACAO);
         if (!atual?.entregue) continue;
+        const { tarefaId } = atual.entregue;
         trocar(limpo<ItemDeLista>({ ...atual, entregue: undefined }));
+        if (tarefaId && !get().listasItens.some(outro => outro.kind === 'item' && outro.entregue?.tarefaId === tarefaId)) { get().uncompleteTask(tarefaId); get().deleteTask(tarefaId); }
         if (!atual.doar || !nomeDeOrigem(atual.doar, get())) continue;
         if (atual.doar.modulo === 'espelho') get().darSaidaNaPeca(atual.doar.id, null);
         if (atual.doar.modulo === 'morada') get().arquivarBem(atual.doar.id, false);
       }
     },
-    /** "Não vou mais doar", ou apagar do histórico. A peça, o bem e o livro ficam como estão. */
+    /** "Não vou mais doar", ou apagar do histórico. A peça, o bem, o livro e os pontos da entrega ficam como estão. */
     tirarDaDoacao: (id: string) => tirar(outro => outro.id === id && outro.kind === 'item' && outro.paiId === ID_DA_DOACAO),
 
     // ── documentos pessoais: o nome e a validade, sem número. Nada paga ─────────────────────────────

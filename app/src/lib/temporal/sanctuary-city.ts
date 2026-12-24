@@ -1,83 +1,71 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-/** Cities the sanctuary sky can be anchored to. Chosen by hand; never inferred from IP or account. */
-export type SanctuaryCityId = 'recife' | 'olinda';
-
+/**
+ * O lugar de onde a pessoa olha o céu (Matheus, 24/12/2026): uma fonte só para o Sol, a Lua, as estações, as horas planetárias e a luz das
+ * cenas. Vem da localização do aparelho, pedida ao entrar, ou da cidade que a pessoa escolheu. Sem nenhuma das duas, vale o Recife.
+ * Guarda só a cidade, nunca a posição exata, e só neste aparelho: não vai para a conta, nem para a cópia.
+ */
 export interface SanctuaryCity {
-  readonly id: SanctuaryCityId;
+  readonly id: string;
   readonly name: string;
+  /** Estado no Brasil, país fora dele. */
+  readonly region: string;
   readonly latitude: number;
   readonly longitude: number;
   /** Metres above sea level, used by the refraction model. */
   readonly elevation: number;
   readonly timeZone: string;
 }
+/** `padrao`: ainda não se sabe. `localizacao` se atualiza sozinha; `escolha` fica até a pessoa mudar. */
+export type OrigemDoLugar = 'padrao' | 'localizacao' | 'escolha';
+export interface Lugar { readonly city: SanctuaryCity; readonly origem: OrigemDoLugar }
 
 export const SANCTUARY_CITIES: readonly SanctuaryCity[] = [
-  { id: 'recife', name: 'Recife', latitude: -8.0476, longitude: -34.877, elevation: 4, timeZone: 'America/Recife' },
-  { id: 'olinda', name: 'Olinda', latitude: -8.0089, longitude: -34.8553, elevation: 10, timeZone: 'America/Recife' },
+  { id: 'recife', name: 'Recife', region: 'Pernambuco', latitude: -8.0476, longitude: -34.877, elevation: 4, timeZone: 'America/Recife' },
+  { id: 'olinda', name: 'Olinda', region: 'Pernambuco', latitude: -8.0089, longitude: -34.8553, elevation: 10, timeZone: 'America/Recife' },
 ];
 
-export const DEFAULT_SANCTUARY_CITY_ID: SanctuaryCityId = 'recife';
+const LUGAR = 'ce:sanctuary:place', CIDADE_ANTIGA = 'ce:sanctuary:city', LATITUDE = 'ce:user-latitude', MUDOU = 'ce:sanctuary:city:changed';
 
-const isSanctuaryCityId = (value: unknown): value is SanctuaryCityId => {
-  return SANCTUARY_CITIES.some((city) => city.id === value);
+const fusoValido = (fuso: unknown): fuso is string => {
+  if (typeof fuso !== 'string' || !fuso) return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: fuso }); return true; } catch { return false; }
 };
+const entre = (valor: unknown, limite: number): valor is number => typeof valor === 'number' && Number.isFinite(valor) && Math.abs(valor) <= limite;
 
-export const getSanctuaryCity = (id: SanctuaryCityId): SanctuaryCity => {
-  return SANCTUARY_CITIES.find((city) => city.id === id) ?? SANCTUARY_CITIES[0];
+function lerLugar(guardado: string | null, antiga: string | null): Lugar {
+  try {
+    const { name, region, latitude, longitude, timeZone, origem } = JSON.parse(guardado ?? 'null') ?? {};
+    if (typeof name === 'string' && name && entre(latitude, 90) && entre(longitude, 180) && fusoValido(timeZone) && (origem === 'localizacao' || origem === 'escolha')) {
+      return { origem, city: { id: `${name}:${latitude}:${longitude}`, name, region: typeof region === 'string' ? region : '', latitude, longitude, elevation: 10, timeZone } };
+    }
+  } catch { /* o que não se lê vale como nada guardado */ }
+  // Até 24/12/2026 só havia Recife e Olinda. A escolha antiga vale enquanto a localização não chega.
+  return { origem: 'padrao', city: SANCTUARY_CITIES.find(city => city.id === antiga) ?? SANCTUARY_CITIES[0] };
+}
+
+/** O mesmo objeto enquanto nada muda, para as telas não recalcularem o céu à toa. */
+let lido: { chave: string; lugar: Lugar } | null = null;
+export function lugarDoCeu(): Lugar {
+  let guardado: string | null = null, antiga: string | null = null;
+  try { guardado = window.localStorage.getItem(LUGAR); antiga = window.localStorage.getItem(CIDADE_ANTIGA); } catch { /* sem armazenamento, vale o padrão */ }
+  const chave = `${guardado}|${antiga}`;
+  if (lido?.chave !== chave) lido = { chave, lugar: lerLugar(guardado, antiga) };
+  return lido.lugar;
+}
+
+export function guardarLugar({ name, region, latitude, longitude, timeZone }: Pick<SanctuaryCity, 'name' | 'region' | 'latitude' | 'longitude' | 'timeZone'>, origem: 'localizacao' | 'escolha'): void {
+  try {
+    window.localStorage.setItem(LUGAR, JSON.stringify({ name, region, latitude, longitude, timeZone, origem }));
+    window.localStorage.setItem(LATITUDE, String(latitude));
+  } catch { return; }
+  window.dispatchEvent(new Event(MUDOU));
+}
+
+const PADRAO: Lugar = { origem: 'padrao', city: SANCTUARY_CITIES[0] };
+const assinar = (avisar: () => void) => {
+  window.addEventListener('storage', avisar);
+  window.addEventListener(MUDOU, avisar);
+  return () => { window.removeEventListener('storage', avisar); window.removeEventListener(MUDOU, avisar); };
 };
-
-const SANCTUARY_CITY_KEY = 'ce:sanctuary:city';
-const SANCTUARY_CITY_EVENT = 'ce:sanctuary:city:changed';
-
-export const getSanctuaryCityPreference = (): SanctuaryCityId => {
-  if (typeof window === 'undefined') return DEFAULT_SANCTUARY_CITY_ID;
-
-  const raw = window.localStorage.getItem(SANCTUARY_CITY_KEY);
-  return isSanctuaryCityId(raw) ? raw : DEFAULT_SANCTUARY_CITY_ID;
-};
-
-export const setSanctuaryCityPreference = (value: SanctuaryCityId): void => {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(SANCTUARY_CITY_KEY, value);
-  window.dispatchEvent(new CustomEvent<SanctuaryCityId>(SANCTUARY_CITY_EVENT, { detail: value }));
-};
-
-export const useSanctuaryCityPreference = () => {
-  const [cityId, setCityId] = useState<SanctuaryCityId>(() => getSanctuaryCityPreference());
-
-  useEffect(() => {
-    const syncFromStorage = () => {
-      setCityId(getSanctuaryCityPreference());
-    };
-
-    const onCustomEvent = (event: Event) => {
-      const customEvent = event as CustomEvent<SanctuaryCityId>;
-      if (isSanctuaryCityId(customEvent.detail)) {
-        setCityId(customEvent.detail);
-        return;
-      }
-      syncFromStorage();
-    };
-
-    window.addEventListener('storage', syncFromStorage);
-    window.addEventListener(SANCTUARY_CITY_EVENT, onCustomEvent);
-
-    return () => {
-      window.removeEventListener('storage', syncFromStorage);
-      window.removeEventListener(SANCTUARY_CITY_EVENT, onCustomEvent);
-    };
-  }, []);
-
-  const updatePreference = (value: SanctuaryCityId) => {
-    setSanctuaryCityPreference(value);
-    setCityId(value);
-  };
-
-  return {
-    cityId,
-    city: getSanctuaryCity(cityId),
-    setCity: updatePreference,
-  };
-};
+export const useSanctuaryCityPreference = (): Lugar => useSyncExternalStore(assinar, lugarDoCeu, () => PADRAO);

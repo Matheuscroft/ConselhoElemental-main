@@ -6,10 +6,25 @@ import type { ChakraId } from '@/lib/chakras/chakras';
 import type { LeituraDosChakras } from '@/lib/chakras/leitura';
 import type { PraticaDosChakras } from '@/lib/chakras/praticas';
 import { chaveDaPratica, type PraticaDosChakrasPaga } from '@/lib/altar/pontos';
-import type { StoreGet, StoreSet } from './types';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { isHabitCompletedOnDate } from './helpers';
+import type { Habit } from '@/types';
+import type { AppState, StoreGet, StoreSet } from './types';
 
 /** O que tem `tipo` não é leitura: apagar leituras nunca o remove. */
 const ehOutra = (item: object) => 'tipo' in item;
+
+const REF = 'chakra:';
+const todos = (habits: readonly Habit[]): Habit[] => habits.flatMap(habit => [habit, ...todos(habit.childHabits)]);
+/** `noCiclo`: o ciclo comum daquele chakra já pagou o dia, e a prática não paga outra vez (Matheus, 24/12/2026). */
+type NaLista = PraticaDosChakrasPaga & { chakra?: ChakraId; noCiclo?: true };
+
+/** Concluir ou desmarcar o ciclo comum "Prática do chakra" acerta as práticas do dia, venha a conclusão de onde vier. */
+export const acertandoChakras = <T extends Pick<AppState, 'completeHabitChild' | 'uncompleteHabitChild'>>(get: StoreGet, slice: T): T => ({
+  ...slice,
+  completeHabitChild: (id, minutos, data, dados) => { const pontos = slice.completeHabitChild(id, minutos, data, dados); get().acertarCicloDoChakra(id, data ?? new Date()); return pontos; },
+  uncompleteHabitChild: (id, data, periodo) => { slice.uncompleteHabitChild(id, data, periodo); get().acertarCicloDoChakra(id, data); },
+} satisfies Pick<AppState, 'completeHabitChild' | 'uncompleteHabitChild'> as T);
 
 export function createChakrasSlice(set: StoreSet, get: StoreGet) {
   const pratica = (id: string) => get().leiturasDosChakras.find(item => item.id === id && (item as { tipo?: string }).tipo === 'pratica') as unknown as PraticaDosChakrasPaga | undefined;
@@ -30,9 +45,29 @@ export function createChakrasSlice(set: StoreSet, get: StoreGet) {
     apagarLeiturasDosChakras: () => { set(state => ({ leiturasDosChakras: state.leiturasDosChakras.filter(ehOutra) })); },
     /** Anotar uma prática é opcional. Fica na mesma lista, marcada por `tipo`; quem lê filtra. */
     registrarPraticaDosChakras: (nova: PraticaDosChakras) => {
-      const comCarimbo = { ...nova, ...get().carimboDoAltar(chaveDaPratica(nova.pratica)) } as unknown as LeituraDosChakras;
+      const [ano, mes, dia] = nova.dia.split('-').map(Number), meioDia = new Date(ano, mes - 1, dia, 12);
+      const noCiclo = todos(get().habits).some(habit => habit.sourceRefId === `${REF}${nova.chakra}` && isHabitCompletedOnDate(habit, meioDia));
+      const comCarimbo = { ...nova, ...(noCiclo ? { noCiclo } : get().carimboDoAltar(chaveDaPratica(nova.pratica))) } as unknown as LeituraDosChakras;
       set(state => ({ leiturasDosChakras: [...state.leiturasDosChakras, comCarimbo] }));
       get().acertarDiaDoAltar(nova.dia);
+    },
+    /** O ciclo comum de um chakra e a prática anotada pagam uma vez só por dia: feito o ciclo, vale o dele; desmarcado, volta a valer a prática. */
+    acertarCicloDoChakra: (id: string, data: Date) => {
+      const habit = todos(get().habits).find(item => item.id === id);
+      if (!habit?.sourceRefId?.startsWith(REF)) return;
+      const dia = dailyDateKey(data), feito = isHabitCompletedOnDate(habit, data);
+      let mudou = false;
+      const novas = get().leiturasDosChakras.map(item => {
+        const atual = item as unknown as NaLista;
+        if (atual.tipo !== 'pratica' || atual.dia !== dia || `${REF}${atual.chakra}` !== habit.sourceRefId || (feito ? !atual.paga : !atual.noCiclo)) return item;
+        mudou = true;
+        const resto = { ...atual };
+        delete resto.paga; delete resto.ciclo; delete resto.noCiclo;
+        return { ...resto, ...(feito ? { noCiclo: true } : get().carimboDoAltar(chaveDaPratica(atual.pratica))) } as unknown as LeituraDosChakras;
+      });
+      if (!mudou) return;
+      set({ leiturasDosChakras: novas });
+      get().acertarDiaDoAltar(dia);
     },
     /** Sai do histórico e não tira pontos: se pagou, fica só o que os sustenta, sem o chakra nem a hora. */
     apagarPraticaDosChakras: (id: string) => {

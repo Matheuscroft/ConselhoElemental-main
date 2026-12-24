@@ -37,7 +37,7 @@ export function oferecidos(itens: readonly ItemDoAltar[], fonte: { tasks: readon
 
 /** O quadro é um quadrado de 0 a 1000. Cada traço é uma lista de x, y inteiros. */
 export const LADO_DO_SIGILO = 1000;
-export const LIMITES_DO_SIGILO = { tracos: 60, numeros: 4000 } as const;
+export const LIMITES_DO_SIGILO = { tracos: 240, numeros: 12000 } as const;
 export const limparTracos = (tracos: readonly (readonly number[])[]): number[][] => {
   const dentro = (valor: number) => Math.max(0, Math.min(LADO_DO_SIGILO, Math.round(valor)));
   return tracos.map(traco => traco.slice(0, traco.length - traco.length % 2).map(dentro)).filter(traco => traco.length >= 2 && traco.every(Number.isFinite));

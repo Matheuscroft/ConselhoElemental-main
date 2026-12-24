@@ -11,7 +11,7 @@ import { useAppStore } from '@/stores/appStore';
 import { Folha, LinhaDeMarcar } from './pecas';
 import './emprestados.css';
 
-/** "Para doar" (ADR-028): o que está separado, marcado na hora de levar, e o que já foi entregue. Nada paga. */
+/** "Para doar" (ADR-028): o que está separado, marcado na hora de levar, e o que já foi entregue. Separar não paga; entregar é um encargo. */
 export function ParaDoar({ focar }: { focar?: boolean }) {
   const registros = useAppStore(state => state.listasItens), espelhoItens = useAppStore(state => state.espelhoItens), moradaItens = useAppStore(state => state.moradaItens), books = useAppStore(state => state.books);
   const loja = useAppStore.getState, fontes = useMemo(() => ({ espelhoItens, moradaItens, books }), [espelhoItens, moradaItens, books]);
@@ -41,9 +41,9 @@ export function ParaDoar({ focar }: { focar?: boolean }) {
       </li>; })}</ul></details>}
     {entregando && <Entregar nomes={vao.map(item => nomeDaDoacao(item, fontes))} aoFechar={() => setEntregando(false)} aoEntregar={(dia, para) => {
       const ids = vao.map(item => item.id);
-      loja().entregarDoacao(ids, { dia, para });
+      const pontos = loja().entregarDoacao(ids, { dia, para });
       setMarcados(new Set()); setEntregando(false);
-      toast(ids.length === 1 ? 'Entregue. Que faça bem a quem recebeu.' : `${ids.length} coisas entregues. Que façam bem a quem recebeu.`, { action: { label: 'Desfazer', onClick: () => loja().voltarDoacao(ids) } });
+      toast(ids.length === 1 ? 'Entregue. Que faça bem a quem recebeu.' : `${ids.length} coisas entregues. Que façam bem a quem recebeu.`, { ...(pontos > 0 ? { description: `+${pontos} em Comunidade` } : {}), action: { label: 'Desfazer', onClick: () => loja().voltarDoacao(ids) } });
     }} />}
     {janela}
   </section>;
@@ -55,7 +55,7 @@ function Entregar({ nomes, aoFechar, aoEntregar }: { nomes: readonly string[]; a
     <form className="liceu-form" noValidate onSubmit={evento => { evento.preventDefault(); setErro(tentar(() => aoEntregar(dia, para))); }}>
       <label className="ds-campo"><span>Para quem ou onde (opcional)</span><input value={para} maxLength={LIMITES.nome} autoComplete="off" placeholder="Bazar da igreja" onChange={evento => setPara(evento.target.value)} /></label>
       <div className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia da entrega" value={dia} max={hoje} required onChange={valor => { setDia(valor || hoje); setErro(''); }} /></div>
-      <p className="liceu-nota">Roupa sai do armário como doada, e bem da Morada fica arquivado. O livro continua na estante, com o que você leu.</p>
+      <p className="liceu-nota">Roupa sai do armário como doada, e bem da Morada fica arquivado. O livro continua na estante, com o que você leu. A entrega entra nos Encargos como feita: uma por dia e lugar, não uma por coisa.</p>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Guardar a entrega</button></div>
     </form>

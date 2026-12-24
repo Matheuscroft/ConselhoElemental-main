@@ -13,9 +13,12 @@ const out = await build({
   },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent',
 });
-const mod = { exports: {} };
-new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
-const m = mod.exports;
+const carregar = () => {
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
+  return mod.exports;
+};
+const m = carregar();
 
 const DIA = 86_400_000;
 const utc = (...a) => Date.UTC(...a);
@@ -80,6 +83,12 @@ test('as mudanças de signo batem com as da lista do Céu de hoje', () => {
     assert.ok(Math.abs(m.proximaMudancaDeSigno(id, agora.getTime()).quando - item.date.getTime()) < 5 * 60_000, item.name);
   }
   assert.ok(vistos.size >= 3, 'há mudanças a comparar');
+});
+
+test('a hora em que a Lua muda de signo não depende da hora em que se pergunta', () => {
+  // Cada pergunta usa um módulo novo: a função guarda a última resposta.
+  const minuto = hora => Math.floor(carregar().proximaMudancaDeSigno('lua', utc(2026, 11, 24) + hora * 3_600_000).quando / 60_000);
+  assert.deepEqual([...new Set([3, 9.7, 17.2, 25.1, 38.9].map(minuto))], [utc(2026, 11, 25, 21, 12) / 60_000]);
 });
 
 test('a Lua cheia de 23 de dezembro de 2026 é às 22h28 de Brasília', () => {

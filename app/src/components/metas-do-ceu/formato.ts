@@ -1,7 +1,7 @@
 import { dataDaChave, diasEntre, nomeDaEstacao } from '@/lib/metas-do-ceu/periodos';
 
-/** "21 de dezembro". */
-export const dia = (chave: string): string => dataDaChave(chave).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+/** "21 de dezembro", com espaços que não quebram: a data fica inteira na mesma linha. */
+export const dia = (chave: string): string => dataDaChave(chave).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }).replace(/ /g, '\u00a0');
 
 /**
  * O nome da estação de uma meta. As datas são as mesmas nos dois hemisférios; só o nome troca. Se a meta foi feita no

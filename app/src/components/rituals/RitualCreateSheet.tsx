@@ -33,7 +33,7 @@ export function resumoDoRitual({ nome, elemento, area, esforco, minutos }: { nom
  * the values and the command, so what is saved is exactly what it was before. It only remembers which step you are on
  * and whether you have chosen an element yet (the caller always holds one, Earth by default, which is not a choice).
  */
-export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, subareas = [], subareaId = null, onSubarea, esforco, onEsforco, minutos, onMinutos, onSubmit, onCancel, aoCriarExemplo }: {
+export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, subareas = [], subareaId = null, onSubarea, esforco, onEsforco, minutos, onMinutos, extra, onSubmit, onCancel, aoCriarExemplo }: {
   name: string; onNameChange: (nome: string) => void;
   /** Kept for the caller: the element shown is always the chosen area's. */
   areas: readonly Area[]; elemento?: ElementoId | null; areaId: string | null;
@@ -43,6 +43,7 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, s
   subareas?: readonly Area[]; subareaId?: string | null; onSubarea?: (subarea: Area | null) => void;
   esforco: number; onEsforco: (pontos: number) => void;
   minutos: number; onMinutos: (minutos: number) => void;
+  /** Shown last on the final step (the Altar's intention). */ extra?: ReactNode;
   onSubmit: () => void; onCancel: () => void;
   /** Opens the Invocar filled in by an example of the creation guide; without it the guide is not offered. */
   aoCriarExemplo?: (id: string) => void;
@@ -72,6 +73,7 @@ export function RitualCreateSheet({ name, onNameChange, areas, areaId, onArea, s
       <CartoesDeValor rotulo="Esforço do encargo" variante="runas" valor={esforco} onChange={onEsforco} opcoes={ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }))} />
       <h4 className="cr-subtitulo">Quanto tempo leva?</h4>
       <ReguaDeTempo rotulo="Tempo previsto" leitura valor={minutos} onChange={onMinutos} nos={DURACOES.map((d) => (d === 0 ? { valor: d, rotulo: 'Sem', nome: rotuloDuracao(d) } : { valor: d, rotulo: rotuloDuracao(d) }))} />
+      {extra}
     </>
   );
 

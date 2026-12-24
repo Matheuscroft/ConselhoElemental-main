@@ -1,39 +1,20 @@
 /** Sigilos desenhados na tela e servidores, lembretes com nome, função e prazo (ADR-031, fase 4). */
-import { useRef, useState, type PointerEvent } from 'react';
-import { Download, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { useState } from 'react';
+import { Download, Pencil, Plus, Trash2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { LADO_DO_SIGILO, caminhoDoTraco, estadoDoServidor, letrasDoSigilo, servidoresDe, sigilosDe, svgDoSigilo } from '@/lib/altar/camada';
+import { estadoDoServidor, letrasDoSigilo, servidoresDe, sigilosDe, svgDoSigilo } from '@/lib/altar/camada';
 import { LIMITES, type Servidor, type Sigilo } from '@/lib/altar/tipos';
 import { somarDias } from '@/lib/temporal/ultima-vez';
 import { useAppStore } from '@/stores/appStore';
+import { DesenhoDoSigilo } from './DesenhoDoSigilo';
 import { fazer } from './fazer';
+import { QuadroDoSigilo } from './QuadroDoSigilo';
 
 const loja = useAppStore.getState, NENHUM = 'nenhum';
-
-export function DesenhoDoSigilo({ tracos, nome }: { tracos: readonly (readonly number[])[]; nome?: string }) {
-  return <svg className="altar-sigilo" viewBox={`0 0 ${LADO_DO_SIGILO} ${LADO_DO_SIGILO}`} role={nome ? 'img' : undefined} aria-label={nome} aria-hidden={nome ? undefined : true}>{tracos.map((traco, i) => <path key={i} d={caminhoDoTraco(traco)} />)}</svg>;
-}
-
-/** O quadro de desenhar: dedo, caneta ou mouse. */
-function Quadro({ tracos, aoMudar }: { tracos: number[][]; aoMudar: (tracos: number[][]) => void }) {
-  const [vivo, setVivo] = useState<number[] | null>(null), quadro = useRef<HTMLDivElement>(null);
-  const ponto = (evento: PointerEvent) => { const caixa = quadro.current!.getBoundingClientRect(); return [evento.clientX - caixa.left, evento.clientY - caixa.top].map((valor, i) => Math.max(0, Math.min(LADO_DO_SIGILO, Math.round(valor / (i ? caixa.height : caixa.width) * LADO_DO_SIGILO)))); };
-  const seguir = (evento: PointerEvent) => {
-    if (!vivo) return;
-    const [x, y] = ponto(evento);
-    // Um ponto a cada 12 unidades basta para a linha ficar lisa e o desenho, leve.
-    if (Math.hypot(x - vivo.at(-2)!, y - vivo.at(-1)!) >= 12) setVivo([...vivo, x, y]);
-  };
-  const soltar = () => { if (vivo) { aoMudar([...tracos, vivo]); setVivo(null); } };
-  return <div ref={quadro} className="altar-quadro" role="img" aria-label={tracos.length ? `Quadro com ${tracos.length} ${tracos.length === 1 ? 'traço' : 'traços'}` : 'Quadro vazio, para desenhar com o dedo ou o mouse'}
-    onPointerDown={evento => { if (evento.button || vivo) return; evento.currentTarget.setPointerCapture?.(evento.pointerId); setVivo(ponto(evento)); }} onPointerMove={seguir} onPointerUp={soltar} onPointerCancel={soltar}>
-    <DesenhoDoSigilo tracos={vivo ? [...tracos, vivo] : tracos} />
-  </div>;
-}
 
 const baixar = (sigilo: Sigilo) => {
   const url = URL.createObjectURL(new Blob([svgDoSigilo(sigilo.tracos)], { type: 'image/svg+xml' })), link = document.createElement('a');
@@ -62,11 +43,7 @@ function FolhaDoSigilo({ sigilo, aoFechar }: { sigilo?: Sigilo; aoFechar: () => 
       <form className="liceu-form altar-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
         <label className="ds-campo"><span>A intenção (opcional)</span><input value={frase} maxLength={LIMITES.texto} onChange={e => setFrase(e.target.value)} /></label>
         {letras && <p className="liceu-nota">Sem as letras repetidas: <strong className="altar-letras">{letras}</strong></p>}
-        <Quadro tracos={tracos} aoMudar={setTracos} />
-        <div className="altar-botoes">
-          <button type="button" className="ds-botao" data-tipo="fantasma" disabled={!tracos.length} onClick={() => setTracos(tracos.slice(0, -1))}><Undo2 size={16} aria-hidden="true" />Desfazer o traço</button>
-          <button type="button" className="ds-botao" data-tipo="fantasma" disabled={!tracos.length} onClick={() => setTracos([])}>Limpar</button>
-        </div>
+        <QuadroDoSigilo tracos={tracos} aoMudar={setTracos} />
         <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={e => setNome(e.target.value)} /></label>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>

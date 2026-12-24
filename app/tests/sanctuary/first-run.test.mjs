@@ -136,15 +136,15 @@ test('the opening runs awakening, questions, focus, entry — and is skipped onc
 test('each question can be answered or left for later', () => {
   const { PesquisaInicial } = load('src/components/entry/PesquisaInicial.tsx');
   const markup = renderToStaticMarkup(
-    React.createElement(PesquisaInicial, { cidadeInicial: 'recife', onConcluir() {}, onPular() {} }),
+    React.createElement(PesquisaInicial, { onConcluir() {}, onPular() {} }),
   );
 
   assert.ok(markup.includes('Como quer ser chamado?'));
   assert.ok(markup.includes('De onde você olha o céu?'));
   assert.ok(markup.includes('Quando você nasceu?'), 'the sign decides the aura colour');
   assert.ok(markup.includes('Sem data, a aura fica dourada'), 'skipping the date must be answered for');
-  assert.ok(markup.includes('Recife') && markup.includes('Olinda'), 'both cities must be offered');
-  assert.ok(markup.includes('aria-checked="true"'), 'the current city starts selected');
+  assert.ok(markup.includes('Usar minha localização') && markup.includes('Ou procure a cidade'), 'the place comes from the device or from a search');
+  assert.ok(markup.includes('Recife'), 'the sky in use until then is named');
   assert.ok(markup.includes('Responder depois'), 'the survey must be skippable');
   assert.ok(markup.includes('maxLength="40"') || markup.includes('maxlength="40"'), 'the name field is capped');
 });

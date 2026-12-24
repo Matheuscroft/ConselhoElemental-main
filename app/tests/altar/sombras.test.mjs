@@ -99,3 +99,13 @@ test('o ritual de integração existe, é só Água e termina voltando ao corpo'
   assert.deepEqual(plain(lib.elementosDosPassos(modelo.passos)), ['agua']);
   assert.match(modelo.passos.at(-1).texto, /três coisas/);
 });
+
+test('os gestos sugeridos seguem a origem da sombra, e o encargo leva só o elemento dela', () => {
+  assert.equal(lib.gestosPara({}).length, 3);
+  assert.equal(lib.gestosPara({ elemento: 'fogo' }).length, 2);
+  assert.notDeepEqual(plain(lib.gestosPara({ elemento: 'fogo', pista: 'Fogo, na falta' })), plain(lib.gestosPara({ elemento: 'fogo', pista: 'Fogo, no excesso' })));
+  assert.match(lib.gestosPara({ elemento: 'fogo', luz: true })[0], /admiro/);
+  const s = novo(), { id } = s().guardarSombra({ nome: 'Segredo', porta: 'elemento', elemento: 'ar', gesto: 'Perguntar' }), tarefa = s().gestoViraEncargo(id);
+  assert.deepEqual([tarefa.elementId, tarefa.areaId], ['ar', null]);
+  assert.doesNotMatch(JSON.stringify(s().tasks), /Segredo/);
+});

@@ -58,10 +58,11 @@ export function conteudoDoQue({ name, onNameChange, areas, onSugestao, aoCriarEx
 }
 
 /** Step 3: rhythm, value and time. */
-export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPersonalizar, esforco, onEsforco, minutos, onMinutos }: {
+export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPersonalizar, esforco, onEsforco, minutos, onMinutos, extra }: {
   ritmo: RecurrenceEditorValue; onRitmo: (valor: RecurrenceEditorValue) => void; editor: ReactNode;
   personalizar: boolean; onPersonalizar: (aberto: boolean) => void;
   esforco: number; onEsforco: (pontos: number) => void; minutos: number; onMinutos: (minutos: number) => void;
+  /** Shown last (the Altar's intention). */ extra?: ReactNode;
 }): ReactNode {
   return (
     <>
@@ -84,6 +85,7 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
       <CartoesDeValor rotulo="Esforço do ciclo" valor={esforco} onChange={onEsforco} opcoes={ESFORCOS.map((e) => ({ valor: e.pontos, nome: e.nome, dica: e.dica }))} />
       <h4 className="cr-subtitulo">Quanto tempo leva?</h4>
       <ReguaDeTempo rotulo="Tempo previsto" valor={minutos} onChange={onMinutos} nos={DURACOES.map((d) => (d === 0 ? { valor: d, rotulo: 'Sem', nome: rotuloDuracao(d) } : { valor: d, rotulo: rotuloDuracao(d) }))} />
+      {extra}
     </>
   );
 }
@@ -93,7 +95,7 @@ export function conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPerson
  * the rhythm with its value and time. It owns only the step you are on (and a little memory of which element is in view):
  * the name, element, category and rhythm are the caller's, so creating still goes through the same command with the same values.
  */
-export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, startLabel, agendaResumo, onSubmit, onCancel, erro, aoCriarExemplo }: {
+export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea, subareas, subareaId, onSubarea, onSugestao, ritmo, onRitmo, editor, esforco, onEsforco, minutos, onMinutos, extra, startLabel, agendaResumo, onSubmit, onCancel, erro, aoCriarExemplo }: {
   name: string; onNameChange: (nome: string) => void;
   areas: readonly Area[]; /** Kept for the caller: the element shown is always the chosen area's. */ elemento?: ElementoId | null; areaId: string | null;
   /** Kept for the caller; the sheet only reports the area, whose element is the cycle's. */
@@ -106,6 +108,7 @@ export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea,
   /** How much the cycle is worth and how long it takes: they decide the XP, so they are chosen where it is born. */
   esforco: number; onEsforco: (pontos: number) => void;
   minutos: number; onMinutos: (minutos: number) => void;
+  /** Shown last on the final step (the Altar's intention). */ extra?: ReactNode;
   startLabel: string; agendaResumo: string;
   onSubmit: () => void; onCancel: () => void; erro?: ReactNode;
   /** Opens the Invocar filled in by an example of the creation guide; without it the guide is not offered. */
@@ -135,7 +138,7 @@ export function CycleCreationWizard({ name, onNameChange, areas, areaId, onArea,
     },
     {
       id: 'ritmo', rotulo: 'Ritmo', pergunta: 'Com que ritmo?', apoio: 'Esforço e tempo decidem o XP de cada conclusão. Dá para mudar depois.', pronta: Boolean(nome),
-      conteudo: conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPersonalizar: setPersonalizar, esforco, onEsforco, minutos, onMinutos }),
+      conteudo: conteudoDoRitmo({ ritmo, onRitmo, editor, personalizar, onPersonalizar: setPersonalizar, esforco, onEsforco, minutos, onMinutos, extra }),
     },
   ];
 

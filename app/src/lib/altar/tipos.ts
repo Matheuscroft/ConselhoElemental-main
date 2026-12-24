@@ -25,7 +25,7 @@ export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }
-export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; caminhoId?: string; modelo?: string; guardado?: boolean; cadastro: string }
+export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; caminhoId?: string; modelo?: string; /** "simbolo:triskle" ou "sigilo:<id>": o selo do cartão. */ marca?: string; guardado?: boolean; cadastro: string }
 export type Observancia = 'sabas' | 'cheia' | 'nova';
 /** O que a pessoa observa na Roda do Ano. Um registro só, de id fixo; não existe enquanto nada foi escolhido. */
 export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisferio: 'north' | 'south'; cadastro: string }
@@ -36,7 +36,7 @@ export type PoderId = 'compromisso' | 'protecao' | 'coragem' | 'foco' | 'calma' 
 export interface Consagrado {
   id: string; kind: 'consagrado'; nome: string; tipo: TipoDeObjeto; paraQue?: string; /** Quem consagrou; sem nada, a própria pessoa. */ quem?: string; como?: string; /** O dia em que foi consagrado. */ dia: string;
   poder?: PoderId; frase?: string; hora?: string; /** A pessoa ou a lembrança do Laços, ou a meta do Cofre. */ alvoId?: string;
-  ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; guardado?: boolean; cadastro: string;
+  ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; marca?: string; guardado?: boolean; cadastro: string;
 }
 
 /** Uma frase oferecida num encargo, ciclo ou treino ("encargo:<id>"). O id é fixo: um alvo tem uma intenção só. */

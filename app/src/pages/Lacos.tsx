@@ -88,6 +88,11 @@ function Inicio() {
         : <ul className="lacos-lista">{roles.slice(0, 4).map(momento => <ItemDeMomento key={momento.id} momento={momento} />)}</ul>}
     </section>
     </>}
+    <section className="ds-moldura lacos-secao">
+      <h2 className="ds-titulo-ornado">Comunidade</h2>
+      <p className="lacos-nota">Voluntariado, mutirão, uma visita: escolha uma ação e combine o dia.</p>
+      <Link className="ds-botao lacos-principal" data-tipo="secundario" to="/lacos/comunidade">Escolher uma ação</Link>
+    </section>
     <CicloSemanal />
   </>;
 }

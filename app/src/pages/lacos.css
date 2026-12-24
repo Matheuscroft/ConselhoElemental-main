@@ -145,3 +145,7 @@
 .lembranca-corpo > small:first-child { color: var(--cor); }
 .lembranca-corpo p { font-size: var(--ds-text-small); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lembranca, .lembranca-corpo { transition: none; } }
+
+/* Comunidade: as ações prontas, por grupo. */
+.lacos-acoes { display: grid; gap: 8px; }
+.lacos-acoes h3 { margin: 6px 0 0; font-size: var(--ds-text-body); }
