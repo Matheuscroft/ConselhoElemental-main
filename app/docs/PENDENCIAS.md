@@ -188,7 +188,7 @@ Módulo para cadastrar os livros (ISBN, capa, páginas, gênero), escolher o liv
 3. [ ] **Fase 2** — código de barras pela câmera, foto da capa (Storage; migração só com o "sim" de Matheus), panorama de ritmo e previsão de término. **Publicado em 08/12/2026 (`5705360`):** código de barras pela câmera (leitor do navegador; no iPhone, `@zxing/browser`), ritmo por sessão com o foco e previsão de término. O espaço privado das fotos foi criado no servidor (migração `capas_dos_livros`, com o "sim" de Matheus). **Foto da capa (publicada em 08/12/2026, `6adbd7d`):** tirada ou escolhida no cadastro, reduzida no aparelho, guardada no espaço privado da conta e apagada junto com o livro ou a conta; a cópia de segurança não a leva. **Falta:** conferir a câmera e o envio da foto num celular de verdade.
 4. [x] **Fase 3** — citações, meta do ano, empréstimos, audiolivro (acompanhar o tempo de áudio). **Publicada em 08/12/2026 (`6adbd7d`):** citações no livro e no cartão do ciclo, meta de livros no ano (conta o que terminar no app), empréstimo com nome e data, e duração do audiolivro mostrando quanto já ouviu. Nada disso dá pontos.
 5. [ ] **Ajustes do uso real (Matheus, 08/12/2026)** — câmera que não focava (agora imagem maior, zoom e foco onde o aparelho deixa, e "Tirar foto do código"); gênero e área num campo só, com "Mudar divisão"; capa que não vinha (o app esperava a Open Library responder); botões "Colocar nos Ciclos", "Dias e meta" e "Tirar dos Ciclos"; "Buscar capa na internet" para livro já cadastrado, sem mexer nos outros campos. **Publicado em 08/12/2026 (`4bb9f33`).** Falta Matheus conferir no celular a câmera, a foto e a busca da capa. **Google Books como fonte de capa publicado em 08/12/2026 (`0f4cbd0`)**, com a chave criada por Matheus.
-6. [ ] **O que aprendi** (Matheus, 23/12/2026) — anotação da pessoa no livro, na ficha e no cartão do ciclo, com página opcional, sem pontos e sem SQL ([ADR-006](04-ADRs/ADR-006-Modulo-Leitura.md)). Construído em `feat/aprendizados-nos-livros`. **Falta:** publicar. Juntar os aprendizados de todos os livros e dos cursos num lugar só fica para o desenho do diário.
+6. [x] **O que aprendi** (Matheus, 23/12/2026) — anotação da pessoa no livro, na ficha e no cartão do ciclo, com página opcional, sem pontos e sem SQL ([ADR-006](04-ADRs/ADR-006-Modulo-Leitura.md)). Publicado em 23/12/2026 (`fae757d`). Juntar os aprendizados de todos os livros e dos cursos num lugar só fica para o desenho do diário.
 
 ## K. Maré: humor e emoções (Matheus, 09/12/2026)
 
@@ -357,6 +357,7 @@ Módulo de Terra em Saúde Física: um boneco clicável que liga as partes do co
 4. [x] **Fase 4, ligações** (publicada em 18/12/2026, `253b0da`) — lembrete no Treinos, na prévia, no cartão do treino e no plano do dia.
 5. [x] **Fechamento** (publicado em 18/12/2026, `8c94bac`) — tratamento no problema, sem pagar duas vezes (ligar a um encargo que já existe) e especialidade e profissional no Temporal como escolha. Fica aberta só a revisão por alguém da saúde. O boneco 3D saiu da lista (Matheus, 18/12/2026): só depois do mapa de músculos do Treinos (ADR-021) e como um boneco único para os dois módulos.
 6. [x] **Corpo humano 3D e revisão das telas (Fábio, 22/12/2026)** — publicado a pedido de Fábio ("Publicar"), `1a48fea` e `7eeba64`: corpo realista no lugar do boneco, problemas que levam a câmera ao lugar e atendimento em três passos. Mesmos dados e regras. Falta conferir num iPhone de verdade e decidir com Matheus se o mapa de músculos do Treinos passa a usar a mesma figura.
+7. [x] **Caderno das sessões** (Matheus, 23/12/2026) — para a terapia e tudo que se repete: o que levar, o que ficou e o combinado até a próxima, sem pontos e sem SQL. Publicado em 23/12/2026 (`7d97ca8`).
 
 ## Y. Treinos: corpo trabalhado (Matheus, 18/12/2026)
 
@@ -491,8 +492,8 @@ Ideias de que Matheus gostou, para desenhar uma por vez, cada módulo com seu AD
 
 6. [ ] **Reforma na Morada** — etapas, orçamentos comparados, previsto e gasto (Cofre), profissionais, materiais (Listas), fotos de antes e depois. Usar "Reforma", para não confundir com Grandes Obras.
 7. [ ] **Viagens** — roteiro por dia, lugares, links, reservas, documentos e gastos, juntando a mala (Listas), a meta (Cofre) e a viagem da Arcádia ou do Laços, onde ela já paga.
-8. [ ] **Terapia na Enfermaria** — a sessão já cabe como ciclo (Psicologia, em Emoções). Falta: o que levar para a sessão, o que ficou dela e o combinado até a próxima. Conferir a subárea: o catálogo também tem Desenvolvimento pessoal › Terapia.
-9. [ ] **Aprendizados na Biblioteca** — construído no ramo `feat/aprendizados-nos-livros`; o andamento está no item J.6 de lá. No Liceu as anotações já existem.
+8. [x] **Terapia na Enfermaria** — publicada como "Caderno das sessões"; ver o item X.7. **Pergunta para Matheus:** a sessão paga em Emoções › Regulação emocional, a área da especialidade; o catálogo também tem Desenvolvimento pessoal › Terapia. Continua como está até ele escolher.
+9. [x] **Aprendizados na Biblioteca** — publicado; ver o item J.6. No Liceu as anotações já existem.
 10. [ ] **Projetos pessoais** — sem módulo novo: Grandes Obras já faz projetos longos em capítulos. Ver o que falta lá.
 11. [ ] **Documentos pessoais e vacinas** — documentos com aviso de vencimento (lugar a definir); vacinas na Enfermaria.
 
