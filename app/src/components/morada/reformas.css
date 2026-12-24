@@ -1,0 +1,16 @@
+/* As Reformas da Morada (ADR-026, fase 5). */
+.mr-detalhe, .mr-secao { display: grid; gap: 14px; }
+.mr-detalhe > .ds-elo { justify-self: start; }
+.mr-centro { margin: 0; text-align: center; }
+.mr-nota { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.mr-reforma { display: grid; gap: 2px; inline-size: 100%; min-block-size: 52px; align-content: center; padding-block: 8px; text-align: start; overflow-wrap: anywhere; }
+.mr-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin: 0; text-align: center; }
+.mr-numeros dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.mr-numeros dd { margin: 0; font-size: var(--ds-text-lead); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mr-numeros [data-passou] dd { color: var(--ds-perigo); }
+.mr-servico h3 { margin: 0; font-size: var(--ds-text-body); }
+.mr-orcamento { display: flex; align-items: center; gap: 8px; }
+.mr-orcamento > [role='radio'] { flex: 1; min-inline-size: 0; min-block-size: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; text-align: start; }
+.mr-orcamento > [role='radio'] > span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.mr-orcamento b { flex: none; font-variant-numeric: tabular-nums; }
+.mr-orcamento[data-escolhido] strong, .mr-orcamento[data-escolhido] b { color: rgb(var(--el-gold)); }
