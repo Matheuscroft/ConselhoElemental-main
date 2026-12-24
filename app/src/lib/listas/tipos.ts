@@ -84,7 +84,11 @@ export interface EncontroDaVaga { id: string; nome: string; dia: string; hora?: 
 export interface Vaga { tipo: 'vaga'; etapa: EtapaDaVaga; mudou: string; empresa?: string; link?: string; salario?: string; contatoId?: string; sobre?: string; encontros?: EncontroDaVaga[] }
 /** Só o nome é pedido. `pessoaId` é alguém do Laços; `falar`, o jeito de chamar. */
 export interface ContatoDeTrabalho { tipo: 'contato'; pessoaId?: string; empresa?: string; papel?: string; falar?: string; ultima?: string }
-export type RegistroDaCarreira = CargoPassado | FeitoNoTrabalho | MetaDeCarreira | Vaga | ContatoDeTrabalho;
+/** O que a pessoa escreve no currículo; o resto é lido na hora. `fora`: os ids que ela tirou. */
+export interface CurriculoGuardado { tipo: 'curriculo'; objetivo?: string; contato?: string; resumo?: string; habilidades?: string; fora?: string[] }
+/** Um trabalho do portfólio. `de`: de onde foi trazido; o texto daqui é da pessoa e não muda o original. */
+export interface TrabalhoDoPortfolio { tipo: 'trabalho'; texto?: string; link?: string; quando?: string; de?: { modulo: 'obra' | 'atelie'; id: string } }
+export type RegistroDaCarreira = CargoPassado | FeitoNoTrabalho | MetaDeCarreira | Vaga | ContatoDeTrabalho | CurriculoGuardado | TrabalhoDoPortfolio;
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;

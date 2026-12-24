@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Milestone, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Milestone, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { tentar } from '@/components/liceu/comum';
 import { Folha } from '@/components/listas/pecas';
 import { useConfirmar } from '@/components/morada/useConfirmar';
+import { ROTA_DO_CURRICULO, ROTA_DO_PORTFOLIO, trabalhosDe } from '@/lib/carreira/curriculo';
 import { TEXTO_MAX, feitosDa, periodoFalado, quandoFalado, trajetoriaDe, type Cargo, type Etapa, type Feito } from '@/lib/carreira/regras';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { LIMITES } from '@/lib/listas/tipos';
@@ -16,7 +17,7 @@ type Janela = { tipo: 'cargo'; cargo?: Cargo } | { tipo: 'mudei'; etapa: Etapa }
 /** A linha do tempo: o que está no Ofício entra sozinho, e o que veio antes a pessoa conta. Em cada trabalho, os feitos. */
 export function Trajetoria() {
   const registros = useAppStore(state => state.listasItens), oficios = useAppStore(state => state.workJobs), hoje = dailyDateKey(new Date()), loja = useAppStore.getState;
-  const [janela, setJanela] = useState<Janela | null>(null), [pedir, confirmacao] = useConfirmar(), etapas = trajetoriaDe(registros, oficios, hoje), fechar = () => setJanela(null);
+  const [janela, setJanela] = useState<Janela | null>(null), [pedir, confirmacao] = useConfirmar(), etapas = trajetoriaDe(registros, oficios, hoje), trabalhos = trabalhosDe(registros).length, fechar = () => setJanela(null);
   const apagarCargo = (cargo: Cargo) => {
     const feitos = feitosDa(registros, cargo.id).length;
     pedir({ titulo: `Apagar "${cargo.nome}"?`, acao: 'Apagar', texto: `Sai da sua trajetória${feitos ? `, com ${feitos === 1 ? 'o feito anotado' : `os ${feitos} feitos anotados`} nele` : ''}. Não dá para desfazer.`, aoConfirmar: () => { loja().removerDaCarreira(cargo.id); fechar(); } });
@@ -47,6 +48,11 @@ export function Trajetoria() {
       })}</ol>}
     </section>
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({ tipo: 'cargo' })}><Plus size={18} aria-hidden="true" />Trabalho anterior</button></div>
+    <section className="ds-moldura" aria-labelledby="carr-mostrar"><h2 id="carr-mostrar" className="ds-titulo-ornado">Para mostrar</h2>
+      <ul className="liceu-lista liceu-fios">
+        <li><Link className="carr-linha" to={ROTA_DO_CURRICULO}><span><strong>Currículo</strong><small>Pronto para imprimir, copiar ou mandar</small></span><ChevronRight size={18} aria-hidden="true" /></Link></li>
+        <li><Link className="carr-linha" to={ROTA_DO_PORTFOLIO}><span><strong>Portfólio</strong><small>{trabalhos ? `${trabalhos} ${trabalhos === 1 ? 'trabalho' : 'trabalhos'}` : 'Os trabalhos que você quer mostrar'}</small></span><ChevronRight size={18} aria-hidden="true" /></Link></li>
+      </ul></section>
     {janela?.tipo === 'cargo' && <FolhaDoCargo cargo={janela.cargo} aoFechar={fechar} aoApagar={apagarCargo} />}
     {janela?.tipo === 'mudei' && <FolhaDaMudanca etapa={janela.etapa} aoFechar={fechar} />}
     {janela?.tipo === 'feito' && <FolhaDoFeito etapa={janela.etapa} feito={janela.feito} aoFechar={fechar} aoApagar={apagarFeito} />}

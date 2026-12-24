@@ -22,14 +22,14 @@ export const rotaDaVaga = (id: string) => `${ROTA_DA_CARREIRA}?aba=vagas&vaga=${
 
 export const TEXTO_MAX = 500, PASSOS_POR_META = 30, ENCONTROS_POR_VAGA = 30;
 
-type Item<T> = ItemDeLista & { carreira: T };
+export type Item<T> = ItemDeLista & { carreira: T };
 export type Cargo = Item<CargoPassado>;
 export type Feito = Item<FeitoNoTrabalho>;
 export type Meta = Item<MetaDeCarreira>;
 export type VagaGuardada = Item<Vaga>;
 export type Contato = Item<ContatoDeTrabalho>;
 
-const doTipo = <T extends { tipo: string }>(tipo: T['tipo']) => (registros: readonly RegistroDasListas[]) =>
+export const doTipo = <T extends { tipo: string }>(tipo: T['tipo']) => (registros: readonly RegistroDasListas[]) =>
   itensDaLista(registros, ID_DA_CARREIRA).filter((item): item is Item<T & NonNullable<ItemDeLista['carreira']>> => item.carreira?.tipo === tipo);
 export const cargosDe = doTipo<CargoPassado>('cargo');
 export const feitosDe = doTipo<FeitoNoTrabalho>('feito');
@@ -39,14 +39,14 @@ export const contatosDe = doTipo<ContatoDeTrabalho>('contato');
 
 /** Tira o que ficou vazio, para o registro guardar só o que existe. */
 export const semVazios = <T extends object>(item: T): T => Object.fromEntries(Object.entries(item).filter(([, valor]) => valor !== undefined && valor !== '' && !(Array.isArray(valor) && !valor.length))) as T;
-const linha = (valor: string | undefined, limite: number = LIMITES.nome) => valor?.replace(/\s+/g, ' ').trim().slice(0, limite) || undefined;
-const paragrafo = (valor: string | undefined) => valor?.trim().slice(0, TEXTO_MAX) || undefined;
+export const linha = (valor: string | undefined, limite: number = LIMITES.nome) => valor?.replace(/\s+/g, ' ').trim().slice(0, limite) || undefined;
+export const paragrafo = (valor: string | undefined) => valor?.trim().slice(0, TEXTO_MAX) || undefined;
 const diaExiste = (dia: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
   const data = new Date(`${dia}T12:00:00Z`);
   return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === dia;
 };
-const pedirNome = (valor: string, falta: string) => { const nome = linha(valor); if (!nome) throw new Error(falta); return nome; };
+export const pedirNome = (valor: string, falta: string) => { const nome = linha(valor); if (!nome) throw new Error(falta); return nome; };
 const pedirDia = (dia: string | undefined, falta: string) => { if (dia && !diaExiste(dia)) throw new Error(falta); return dia || undefined; };
 
 // ── quando: "2019" ou "2019-03" ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -133,14 +133,18 @@ export const ETAPAS: ReadonlyArray<{ id: EtapaDaVaga; nome: string; fim?: true }
   { id: 'aceita', nome: 'Aceitei', fim: true }, { id: 'nao', nome: 'Não deu desta vez', fim: true }, { id: 'desisti', nome: 'Desisti', fim: true },
 ];
 export const etapaPorId = (id: EtapaDaVaga) => ETAPAS.find(etapa => etapa.id === id) ?? ETAPAS[0];
+/** Só http e https, com o endereço completo. */
+export function conferirLink(valor: string | undefined): string | undefined {
+  const escrito = valor?.trim();
+  if (!escrito) return undefined;
+  let link: string;
+  try { const url = new URL(/^[a-z]+:/i.test(escrito) ? escrito : `https://${escrito}`); if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw new Error(); link = url.href; } catch { throw new Error('Confira o link.'); }
+  if (link.length > 600) throw new Error('Esse link é grande demais.');
+  return link;
+}
 export interface EntradaDeVaga { cargo: string; empresa?: string; link?: string; salario?: string; contatoId?: string; nota?: string }
 export function conferirVaga(entrada: EntradaDeVaga) {
-  const nome = pedirNome(entrada.cargo, 'Diga qual é a vaga.'), escrito = entrada.link?.trim();
-  let link: string | undefined;
-  if (escrito) {
-    try { const url = new URL(/^[a-z]+:/i.test(escrito) ? escrito : `https://${escrito}`); if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw new Error(); link = url.href; } catch { throw new Error('Confira o link.'); }
-    if (link.length > 600) throw new Error('Esse link é grande demais.');
-  }
+  const nome = pedirNome(entrada.cargo, 'Diga qual é a vaga.'), link = conferirLink(entrada.link);
   return { nome, empresa: linha(entrada.empresa), link, salario: linha(entrada.salario, 60), contatoId: entrada.contatoId || undefined, nota: paragrafo(entrada.nota) };
 }
 export interface EntradaDeEncontro { nome: string; dia: string; hora?: string; nota?: string }
