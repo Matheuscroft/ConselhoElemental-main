@@ -1,7 +1,7 @@
 ---
 title: "ADR-033: Módulo Documentos"
 date: "2026-12-24"
-status: "Proposta — pedido por Matheus em 24/12/2026; nada construído. Nome provisório, sem senha extra e com documentos de outras pessoas, decididos por ele no mesmo dia; falta o SQL"
+status: "Aceito — pedido por Matheus em 24/12/2026. Fase 1 construída, aprovada e com o SQL aplicado no mesmo dia. Nome provisório, sem senha extra"
 ---
 
 # ADR-033: Módulo Documentos
@@ -48,7 +48,7 @@ São os dados mais sensíveis do app: servem para fraude.
 1. **Arquivos num espaço privado**, com as regras da Enfermaria: cada conta só vê, envia e apaga o que é dela, por endereço temporário e com nome sorteado. A foto é redesenhada no aparelho, o que tira o local em que foi feita.
 2. **Número escondido** (só os últimos dígitos) até a pessoa tocar em "Mostrar".
 3. **Fora de recados, notificações, busca geral e do que se compartilha:** o aviso diz "Um documento vence em 30 dias", sem tipo nem número.
-4. **A cópia de segurança** leva os dados sem o número, e a tela diz isso. Os arquivos também não entram, como nos outros módulos.
+4. **A cópia de segurança** leva os dados sem o número, e a tela diz isso. Os arquivos também não entram, como nos outros módulos. Exceção: a cópia oferecida antes de importar um arquivo e a de recuperação do aparelho vão inteiras, com os números, porque servem para voltar atrás.
 5. **Apagar** o documento apaga os arquivos; excluir a conta apaga tudo antes.
 6. **Limite honesto, dito na tela:** isso protege de outras contas, mas quem administra o servidor consegue, tecnicamente, ler os dados.
 
@@ -64,7 +64,19 @@ Nenhum. Guardar documento é registro. Se renovar der trabalho, a pessoa cria um
 2. **Ligações:** fatura e comprovante no Cofre, viagem e links dos outros módulos.
 3. **Senha dos documentos**, se um dia ele quiser.
 
+## Como ficou a fase 1 (24/12/2026)
+
+- **Dados:** o documento continua sendo um item de `list_items` com `parent_id` `documentos`, o mesmo de antes. Por isso os que estavam em "Para vencer" já aparecem no módulo, sem mudança neles, e a tabela não muda. A validade fica em `documento`, como antes; o resto, em `ficha` (tipo, número, órgão, emissão, dono, arquivos e anteriores).
+- **Limite conhecido:** um aparelho com o app aberto na versão anterior não conhece `ficha`. Se a pessoa ajustar um documento nele antes de atualizar, o número e os arquivos daquele documento se perdem.
+- **Tipo pelo nome:** quem foi guardado antes não tem tipo; o app reconhece pelo nome ("Passaporte", "Carteira de motorista") e a pessoa pode mudar.
+- **Arquivos:** até 6 por documento, foto reduzida a 2400 px ou PDF de até 5 MB. A lista só diz "Foto 1"; a imagem aparece ao abrir, em tela cheia, e tocar aproxima.
+- **Renovar:** pede a nova validade ou o novo número. Número vazio continua o mesmo. O anterior guarda número, datas e arquivos, e pode ser apagado sozinho.
+- **Busca da tela:** nome, tipo, pessoa, quem emitiu e observação. O número não entra.
+- **Recado:** módulo próprio nos ajustes, "Documentos". Não diz qual documento nem de quem, nem com "Nomes nos recados" ligado.
+- **SQL:** `20270112120000_arquivos_dos_documentos.sql`, só o espaço privado `documentos` e as três regras dele. Precisa entrar antes do app: sem ele, juntar arquivo falha e excluir a conta pode parar.
+- **Não ficou:** o atalho para criar um encargo de renovação pela ficha. Hoje a pessoa cria o encargo em Invocar.
+
 ## Decisões em aberto (Matheus)
 
 1. **Nome:** "Documentos" por enquanto. Ele perguntou por um nome místico. Sugestões: **Tabulário** (o arquivo oficial da Roma antiga), **Pergaminhos** ou **Relicário**.
-2. **SQL** da fase 1, quando estiver escrito.
+2. **SQL** da fase 1: aprovado e aplicado em 24/12/2026.
