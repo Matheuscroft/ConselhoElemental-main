@@ -363,6 +363,12 @@ export interface AppState {
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
   apagarTudoDaEnfermaria: () => string[];
+  // Ciclo menstrual (ADR-037).
+  ligarCicloMenstrual: (entrada?: { costume?: number; ultima?: string }) => void;
+  mudarAjustesDoCiclo: (entrada: { costume?: number; semPrevisao: boolean }) => void;
+  desligarCicloMenstrual: () => void;
+  guardarDiaMenstrual: (dia: string, entrada: import('@/lib/enfermaria/ciclo-menstrual').EntradaDoDia) => void;
+  apagarCicloMenstrual: () => void;
   // A boca na Enfermaria (ADR-027).
   ligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, meta: number) => void;
   desligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId) => void;

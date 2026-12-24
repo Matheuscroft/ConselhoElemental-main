@@ -24,6 +24,8 @@ import type { Local } from '@/lib/enfermaria/corpo';
 import { CICLO_DA_LUZ, NOME_DA_LUZ, PONTOS_DA_LUZ, REF_DA_LUZ, cicloDaLuz } from '@/lib/enfermaria/luz-da-manha';
 import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
 import { conferirVacina, vacinasDe, type EntradaDeVacina } from '@/lib/enfermaria/vacinas';
+import { ID_DOS_AJUSTES, ajustesDoCiclo, cicloLigado, conferirCostume, conferirDiaMenstrual, diasMenstruaisDe, ehDoCicloMenstrual, idDoDiaMenstrual, type EntradaDoDia } from '@/lib/enfermaria/ciclo-menstrual';
+import { adicionarCartao, lerPainel, paraGravar } from '@/lib/santuario/painel';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
 import type { StoreGet, StoreSet } from './types';
 
@@ -241,6 +243,32 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
       if (id && !vacinasDe(get().saudeRegistros).some(vacina => vacina.id === id)) throw new Error('Esta dose não está mais aqui.');
       guardarRegistro({ id: id ?? crypto.randomUUID(), kind: 'nota', ...conferirVacina(entrada, hoje()) });
     },
+
+    /** Ciclo menstrual (ADR-037): liga, põe o cartão no Santuário e, se a pessoa disse, anota quando começou a última. Não paga. */
+    ligarCicloMenstrual: ({ costume, ultima }: { costume?: number; ultima?: string } = {}) => {
+      const antes = ajustesDoCiclo(get().saudeRegistros), certo = conferirCostume(costume);
+      const anotado = ultima ? diasMenstruaisDe(get().saudeRegistros).find(d => d.dia === ultima) : undefined;
+      const comeco = ultima && !anotado?.fluxo ? conferirDiaMenstrual(ultima, { ...anotado, fluxo: 'veio' }, hoje()) : null;
+      guardarRegistro({ ...antes, id: ID_DOS_AJUSTES, kind: 'nota', ciclo: 'ajustes', ligado: true, costume: certo ?? antes?.costume });
+      if (comeco) guardarRegistro(comeco);
+      get().updateUser({ painelSantuario: paraGravar(adicionarCartao(lerPainel(get().user.painelSantuario), 'ciclo')) });
+    },
+    mudarAjustesDoCiclo: ({ costume, semPrevisao }: { costume?: number; semPrevisao: boolean }) => {
+      const antes = ajustesDoCiclo(get().saudeRegistros);
+      if (antes) guardarRegistro({ ...antes, costume: conferirCostume(costume), semPrevisao: semPrevisao ? true : undefined });
+    },
+    /** Some das telas e do Santuário; o que foi anotado fica guardado. */
+    desligarCicloMenstrual: () => {
+      const antes = ajustesDoCiclo(get().saudeRegistros);
+      if (antes) guardarRegistro({ ...antes, ligado: false });
+    },
+    /** Um registro por dia. Sem nada marcado, o dia sai. */
+    guardarDiaMenstrual: (dia: string, entrada: EntradaDoDia) => {
+      if (!cicloLigado(get().saudeRegistros)) throw new Error('Ligue o acompanhamento primeiro.');
+      const registro = conferirDiaMenstrual(dia, entrada, hoje());
+      if (registro) guardarRegistro(registro); else tirarRegistros(new Set([idDoDiaMenstrual(dia)]));
+    },
+    apagarCicloMenstrual: () => set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => !ehDoCicloMenstrual(r)) })),
 
     anotarParaLevar: (atendimentoId: string, texto: string) => {
       if (!atendimento(atendimentoId)) throw new Error('Este atendimento não existe mais.');

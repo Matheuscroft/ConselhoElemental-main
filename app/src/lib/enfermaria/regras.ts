@@ -266,7 +266,7 @@ interface Conteudo { itens: ItemDaEnfermaria[]; registros: RegistroDaEnfermaria[
 export function semProblema(conteudo: Conteudo, id: string, levarAtendimentos: boolean): Conteudo & { removidos: Atendimento[]; arquivos: string[] } {
   const removidos: Atendimento[] = [], arquivos: string[] = [];
   const registros = conteudo.registros.flatMap((registro): RegistroDaEnfermaria[] => {
-    if (ehDoCaderno(registro) || ehVacina(registro)) return [registro];
+    if (ehDoCaderno(registro) || ehVacina(registro) || (registro.kind === 'nota' && 'ciclo' in registro)) return [registro];
     if (registro.kind === 'nota') return registro.problemaId === id ? [] : [registro];
     if (ehDiaDoCiclo(registro) || !registro.problemas.includes(id)) return [registro];
     const resto = registro.problemas.filter(p => p !== id);
