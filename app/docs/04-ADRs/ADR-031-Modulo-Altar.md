@@ -396,8 +396,8 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 
 | Regra | Proposta |
 |---|---|
-| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (falta confirmar) |
-| **Uma vez só** | Construído assim (falta confirmar): a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
+| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (confirmado em 24/12/2026) |
+| **Uma vez só** | Confirmado em 24/12/2026: a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
 | **Limite por dia** | Nenhum (decidido). Toda prática diferente paga |
 | **Elemento comum** | 100% Água, na subárea da prática (Oração, Meditação, Ritual ou Magia) |
 | **Prática elementar** | 70% Água e 30% no outro elemento (decidido) |
