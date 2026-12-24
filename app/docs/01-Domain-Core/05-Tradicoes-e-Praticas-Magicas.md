@@ -381,6 +381,8 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre Deus, o mundo e a alma.
 
+**As sete esferas:** no tratado I (*Poimandres*, parágrafo 25), a alma sobe por sete céus e deixa em cada um: crescer e minguar; a trama do mal; a ilusão dos desejos; a arrogância de mandar; a ousadia sem respeito; a busca de riqueza por meios ruins; a mentira que arma ciladas. Chega então ao oitavo ([tradução de Mead](https://web.archive.org/web/2024/http://gnosis.org/library/hermes1.html)). Os céus são os dos sete planetas; a ordem é a clássica, da Lua a Saturno. No texto, isso vem depois da morte: usar cada esfera como pergunta para a vida é leitura do app. O tratado XIII fala de doze tormentos e dez forças ([Mead](https://web.archive.org/web/2024/http://gnosis.org/library/hermes13.html)).
+
 **As cabalas:** a **judaica** é a de origem; a **cristã** nasce no Renascimento; a **hermética** soma planetas, tarô e alquimia. A ficha da hermética diz que ela é uma leitura ocidental, e não a cabala judaica. O Oráculo já usa as correspondências da Golden Dawn ([ADR-014](../04-ADRs/ADR-014-Modulo-Oraculo.md)); o Altar reusa as mesmas.
 
 ## 13. Corpos sutis, energia vital e aura
