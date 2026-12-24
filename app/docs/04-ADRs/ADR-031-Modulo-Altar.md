@@ -182,6 +182,13 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 - **Mapa e prática, lado a lado:** "seu mapa sugere Água; você pratica mais com Fogo". Não se soma aos pontos elementais, como já manda o [ADR-013](ADR-013-Modulo-Astrologia.md).
 - **Títulos, e não classes:** todos são magos. O caminho dá um título: bruxo, feiticeiro, alquimista, cerimonialista, benzedor, místico, oraculista, druida, tecnomago. Pode haver mais de um. Não muda pontos nem tranca nada. **"Xamã", "pajé" e cargos de terreiro não são títulos do app**, porque se recebem de uma comunidade.
 
+**Como foi construído (24/12/2026):**
+
+- **O momento**, na aba Hoje: dia do planeta, hora planetária e Lua. O dia começa ao nascer do sol. O sol é o da **cidade do Santuário** (`sanctuary-city.ts`), e a tela diz qual é. Onde o sol não nasce, fica só o dia do planeta.
+- **Mapa e prática**, na aba Caminhos. A tendência é o elemento de maior peso no mapa; empate mostra os dois; tudo igual não mostra nenhum. "Você pratica mais" aparece com cinco registros. Como toda magia é Água, a Água só conta quando a prática não foi também de outro elemento.
+- **Títulos** saem dos caminhos escolhidos, na forma do mago que a pessoa criou; sem mago, aparecem as duas formas. Oraculista vem de ter leitura guardada no Oráculo. Só os caminhos escolhidos do catálogo dão título.
+- Código em `src/lib/altar/momento.ts` e `afinidade.ts`; testes em `tests/altar/momento.test.mjs`.
+
 ### 8. Compêndio (fase 8)
 
 - Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
@@ -494,7 +501,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
 | **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | [ADR-032](ADR-032-Corpos.md): base construída em 24/12/2026; falta a mancha (Matheus) e o visual (Fábio) |
-| **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |
+| **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** | fichas de todas as tradições, temas, Opus | levantamento conferido |
 | **9. Outros oráculos** | runas, I Ching e demais | Oráculo |
 | **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
