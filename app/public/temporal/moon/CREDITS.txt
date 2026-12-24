@@ -10,8 +10,11 @@ https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg
 ldem-height-1k.jpg (1024 x 512), height preview, copied without alteration:
 https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_3_8bit.jpg
 
+fases-32.webp (1280 x 640), 32 phases, one every 11.25 degrees, north up. Rendered in this project from the two
+maps above with the shader of src/components/temporal/celestial/lua-pele.ts. Derived work, same credits.
+
 These visualization maps are optimized for aesthetics, not scientific surface measurements.
-The app uses them on a sphere with subtle bump relief. No NASA endorsement is implied.
+The app lights them with the real direction of the Sun and a gentle relief. No NASA endorsement is implied.
 
 Ephemerides: Astronomy Engine 2.1.19 (already installed), Don Cross, MIT.
 https://github.com/cosinekitty/astronomy

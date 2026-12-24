@@ -101,6 +101,17 @@ test('metas: só para quem usa; o ano em dezembro, as que esperam fechar; nenhum
   assert.equal(lib.recadosDasMetas(comAno, NOITE, opcoes()).some(r => r.id.includes('year')), false, 'com a meta definida, o recado some');
 });
 
+test('metas: cada recado leva à página onde a meta mora', () => {
+  const meta = (tipo, dia) => { const p = lib.periodoEm(tipo, dia); return { id: p.id, tipo, texto: 'Texto pessoal', inicio: p.inicio, fim: p.fim, criadaEm: NOITE.toISOString() }; };
+  const rota = (metas, agora, id) => lib.recadosDasMetas({ ...vazio(), metasDoCeu: metas }, agora, opcoes()).find(r => r.id.startsWith(id))?.acao.rota;
+  // A Lua Nova foi em 08/12/2026: a intenção do ciclo se escreve na página da Lua.
+  assert.equal(rota([meta('sign', '2026-12-10')], new Date(2026, 11, 9, 20), 'metas:sem-meta:moon'), '/lua');
+  assert.equal(rota([meta('sign', '2026-12-10')], new Date(2026, 11, 22, 20), 'metas:sem-meta:season'), '/estacoes');
+  // Só a intenção espera para fechar: abre a Lua. Com uma etapa junto, abre as Estações.
+  assert.equal(rota([meta('moon', '2026-11-20')], NOITE, 'metas:fechar'), '/lua');
+  assert.equal(rota([meta('moon', '2026-11-20'), meta('sign', '2026-11-10')], NOITE, 'metas:fechar'), '/estacoes');
+});
+
 test('maré: a pausa some quando a pessoa registra; id pela ocorrência', () => {
   const registro = dia => ({ id: dia, dia, registradoEm: `${dia}T12:00:00.000Z`, tipo: 'agora', valor: 0, energia: null, emocoes: [], motivos: [] });
   const [pausa] = lib.recadosDaMare({ ...vazio(), mares: [registro('2026-12-10'), registro('2026-12-14')] }, NOITE, opcoes());

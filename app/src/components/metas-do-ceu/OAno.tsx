@@ -1,12 +1,14 @@
-import { useId, useMemo, useState } from 'react';
+import { memo, useId, useMemo, useState } from 'react';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { SIGNOS } from '@/lib/astrologia/zodiaco';
 import { anosComMetas, retrospectiva, type EstacaoDoAno } from '@/lib/metas-do-ceu/ano';
-import { NOME_DO_FECHAMENTO, type MetaDoCeu } from '@/lib/metas-do-ceu/metas';
+import { NOME_DO_FECHAMENTO, paraFechar, type MetaDoCeu } from '@/lib/metas-do-ceu/metas';
 import { chaveDoDia } from '@/lib/metas-do-ceu/periodos';
 import { useAppStore } from '@/stores/appStore';
 import { Andamento } from './Contar';
+import { ParaFechar } from './Pecas';
 import { Selo } from './Selo';
+import { TemaDoAno } from './TemaDoAno';
 import { dia, nomeDaEstacaoDaMeta } from './formato';
 import './metas-do-ceu.css';
 
@@ -49,43 +51,46 @@ function Estacao({ estacao, hoje, ano }: { readonly estacao: EstacaoDoAno; reado
 }
 
 /**
- * A retrospectiva do ano civil (ADR-015, fase 3): o tema, as quatro estações com as etapas e as Luas, e os selos.
- * Só aparece quando há alguma meta. Lê as metas guardadas; não grava nada e não pontua.
+ * O ano civil (ADR-015, fase 3): o tema e, quando há metas, a retrospectiva: os selos e, recolhidas, as quatro estações com as etapas e as Luas.
+ * Lê as metas guardadas e não pontua.
  */
-export function OAno({ now }: { readonly now: Date }) {
-  const titulo = useId();
-  const hoje = chaveDoDia(now);
-  const metas = useAppStore(state => state.metasDoCeu);
-  const anos = useMemo(() => anosComMetas(metas, hoje), [metas, hoje]);
-  const [escolhido, setEscolhido] = useState<number | null>(null);
+export const OAno = memo(function OAno({ now }: { readonly now: Date }) {
+  const titulo = useId(), hoje = chaveDoDia(now), metas = useAppStore(state => state.metasDoCeu);
+  const anos = useMemo(() => anosComMetas(metas, hoje), [metas, hoje]), [escolhido, setEscolhido] = useState<number | null>(null);
   // Abre no ano civil de hoje, mesmo quando uma Lua ou o verão de dezembro já puseram metas no ano seguinte.
-  const ano = escolhido !== null && anos.includes(escolhido) ? escolhido : now.getFullYear();
-  const resumo = useMemo(() => retrospectiva(metas, ano), [metas, ano]);
-  if (!metas.length) return null;
+  const ano = escolhido !== null && anos.includes(escolhido) ? escolhido : now.getFullYear(), resumo = useMemo(() => retrospectiva(metas, ano), [metas, ano]);
+  // Uma etapa cumprida em dezembro já é do ano seguinte: sem selo neste, diz em qual ele está.
+  const outro = resumo.selos.length ? undefined : anos.map(item => ({ item, selos: retrospectiva(metas, item).selos.length })).find(({ selos }) => selos > 0);
 
   return (
-    <section className="mc ee-sec" aria-labelledby={titulo}>
-      <h3 id={titulo} className="ee-titulo">O ano</h3>
+    <section className="ds-moldura mc" aria-labelledby={titulo}>
+      <h2 id={titulo} className="ds-titulo-ornado">O ano</h2>
+      <ParaFechar metas={paraFechar(metas, hoje).filter(item => item.tipo === 'year')} />
       {anos.length > 1 ? (
         <div className="mc-anos" role="group" aria-label="Escolha o ano">
           {anos.map(item => <button key={item} type="button" className="mc-ano-botao elemental-press" aria-pressed={item === ano} onClick={() => setEscolhido(item)}>{item}</button>)}
         </div>
       ) : null}
-      <div className="mc-carta ds-pane">
+      {ano === now.getFullYear() ? <TemaDoAno now={now} /> : (
         <div className="mc-ano-topo">
           <p className="mc-rotulo">Tema de {ano}</p>
-          {resumo.tema ? <><p className="mc-texto">{resumo.tema.texto}</p><ComoFicou meta={resumo.tema} hoje={hoje} /></> : <p className="mc-prazo">Sem tema neste ano.</p>}
+          {resumo.tema ? <><p className="mc-texto" data-menor="">{resumo.tema.texto}</p><ComoFicou meta={resumo.tema} hoje={hoje} /></> : <p className="mc-prazo">Sem tema neste ano.</p>}
         </div>
+      )}
+      {metas.length ? <>
         <div className="mc-ano-selos">
-          <p className="mc-rotulo">{resumo.selos.length === 1 ? '1 selo' : `${resumo.selos.length} selos`} em {ano}</p>
+          <p className="mc-rotulo">{resumo.selos.length === 0 ? 'Nenhum selo' : resumo.selos.length === 1 ? '1 selo' : `${resumo.selos.length} selos`} em {ano}</p>
           {resumo.selos.length ? <ul aria-label={`Selos de ${ano}`}>{resumo.selos.map(meta => <li key={meta.id}><Selo meta={meta} grande /></li>)}</ul>
-            : <p className="mc-prazo">O selo aparece quando você fecha uma meta com "Cumpri".</p>}
+            : <p className="mc-prazo">{outro ? `${outro.selos === 1 ? 'O seu selo está' : `Os seus ${outro.selos} selos estão`} em ${outro.item}.` : 'O selo aparece quando você fecha uma meta com "Cumpri".'}</p>}
         </div>
-        <ol className="mc-ano-estacoes">
-          {resumo.estacoes.map(estacao => <Estacao key={estacao.periodo.id} estacao={estacao} hoje={hoje} ano={ano} />)}
-        </ol>
-        <p className="mc-prazo">As metas contam no ano em que cai o meio da estação delas: o verão que começa em dezembro já é do ano seguinte.</p>
-      </div>
+        <details className="mc-anteriores ds-dobra">
+          <summary>As estações de {ano}</summary>
+          <ol className="mc-ano-estacoes">
+            {resumo.estacoes.map(estacao => <Estacao key={estacao.periodo.id} estacao={estacao} hoje={hoje} ano={ano} />)}
+          </ol>
+          <p className="mc-prazo">As metas contam no ano em que cai o meio da estação delas: o verão que começa em dezembro já é do ano seguinte.</p>
+        </details>
+      </> : null}
     </section>
   );
-}
+});
