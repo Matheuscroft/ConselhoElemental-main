@@ -351,3 +351,7 @@
 }
 /* the crest sits above the path (last in the markup, first on screen); see brasao-da-trilha.css */
 .quest-map { display: flex; flex-direction: column; }
+
+/* Ajustar, arquivar e apagar, no detalhe da Grande Obra. */
+.cq-ajustes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cq-ajustar { display: grid; gap: 12px; }
