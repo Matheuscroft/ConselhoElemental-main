@@ -714,6 +714,9 @@ export interface AppState {
   tirarRecebido: (id: string, recebidoId: string) => void;
   entregaNosEncargos: (id: string) => Task;
   removerDoNegocio: (id: string) => void;
+  // Meu diário (ADR-036).
+  guardarPagina: (id: string, entrada: import('@/lib/meu-diario/regras').EntradaDePagina) => import('@/lib/meu-diario/regras').Pagina;
+  apagarPagina: (id: string) => void;
   // Documentos (ADR-033).
   guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
   renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;

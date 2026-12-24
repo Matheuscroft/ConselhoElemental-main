@@ -79,6 +79,7 @@ const Listas = lazy(() => import('@/pages/Listas'));
 const Documentos = lazy(() => import('@/pages/Documentos'));
 const Carreira = lazy(() => import('@/pages/Carreira'));
 const Negocio = lazy(() => import('@/pages/Negocio'));
+const MeuDiario = lazy(() => import('@/pages/MeuDiario'));
 const Jardim = lazy(() => import('@/pages/Jardim'));
 const Bestiario = lazy(() => import('@/pages/Bestiario'));
 const Altar = lazy(() => import('@/pages/Altar'));
@@ -223,6 +224,7 @@ function App() {
             <Route path="/listas" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando as Listas…</p>}><Listas /></Suspense>} />
             <Route path="/carreira" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Carreira…</p>}><Carreira /></Suspense>} />
             <Route path="/negocio" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Negócio próprio…</p>}><Negocio /></Suspense>} />
+            <Route path="/diario" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Abrindo o diário…</p>}><MeuDiario /></Suspense>} />
             <Route path="/documentos" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando os Documentos…</p>}><Documentos /></Suspense>} />
             <Route path="/espelho" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando o Espelho…</p>}><Espelho /></Suspense>} />
             <Route path="/arcadia" element={<Suspense fallback={<p className="p-8 text-white" data-abertura-espera="">Preparando a Arcádia…</p>}><Arcadia /></Suspense>} />

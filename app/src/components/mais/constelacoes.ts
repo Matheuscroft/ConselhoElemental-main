@@ -36,7 +36,7 @@ export const INSCRICOES: Record<ElementId, Inscricao> = {
 export const ROTAS_POR_ELEMENTO: Record<ElementId, readonly string[]> = {
   fogo: ['invocar', 'rituais', 'jornadas', 'grandes-obras', 'oficio', 'carreira', 'negocio', 'forja', 'cassino', 'atelie'],
   ar: ['grimorio', 'biblioteca', 'idiomas', 'liceu', 'panorama', 'mapa', 'laboratorio'],
-  agua: ['ciclos', 'hidratacao', 'mare', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes', 'astrolabio', 'oraculo', 'chakras', 'altar', 'corpos', 'lacos', 'bestiario', 'arcadia'],
+  agua: ['ciclos', 'hidratacao', 'mare', 'diario', 'temporal', 'temporal-mes', 'temporal-ano', 'temporal-calendario', 'lua', 'estacoes', 'astrolabio', 'oraculo', 'chakras', 'altar', 'corpos', 'lacos', 'bestiario', 'arcadia'],
   terra: [
     'santuario', 'pilares', 'repouso', 'caldeirao', 'cofre', 'treinos', 'enfermaria', 'morada', 'jardim', 'espelho', 'listas', 'documentos',
     'fitness', 'treinos-painel', 'treinos-semana', 'treinos-historico', 'treinos-insights', 'treinos-corpo',
