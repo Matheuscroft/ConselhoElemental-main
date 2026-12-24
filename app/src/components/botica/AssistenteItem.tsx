@@ -7,6 +7,8 @@ import { RecurrenceEditor, resumoDaAgenda } from '@/components/cycles/Recurrence
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
 import { CampoDaMesa } from '@/components/botica/CampoDaMesa';
+import { SugestoesDeRemedio } from '@/components/botica/SugestoesDeRemedio';
+import { compostosEscolhidos } from '@/lib/botica/medicamentos';
 import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, ehCorLivre, type AparenciaBotica } from '@/lib/botica/aparencia';
 import {
   CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, quantidadeDoTratamento, textoDasDoses, totalDeDoses, unidadeDe, validarItem,
@@ -85,6 +87,8 @@ function CampoDoDesmame({ rascunho: r, aoMudar }: { rascunho: Rascunho; aoMudar:
 export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCancelar }: Props) {
   const [etapaId, setEtapaId] = useState<EtapaId>('tipo');
   const [erro, setErro] = useState('');
+  /** As sugestões aparecem enquanto a pessoa escreve o nome e somem depois da escolha. */
+  const [digitando, setDigitando] = useState(false);
   // Item novo começa no cadastro rápido (tipo, nome e horário); "Personalizar tudo" abre as outras telas.
   const [rapido, setRapido] = useState(!editando);
   const etapas = etapasDe(r, rapido);
@@ -135,7 +139,8 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   </div>;
 
   const telaNome = <>
-    <label className="ds-campo"><span>Nome (como você chama)</span><input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => aoMudar({ nome: event.target.value })} /></label>
+    <label className="ds-campo"><span>Nome (como você chama)</span><input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => { setDigitando(true); aoMudar({ nome: event.target.value }); }} /></label>
+    {digitando && <SugestoesDeRemedio digitado={r.nome} aoEscolher={remedio => { setDigitando(false); aoMudar({ nome: remedio.nome.slice(0, LIMITES.nomeMax), compostos: compostosEscolhidos(remedio, r.compostos) }); }} />}
     <div role="radiogroup" aria-label="Categoria" className="botica-formatos">
       {CATEGORIAS.map(c => <button key={c.valor} type="button" role="radio" aria-checked={r.categoria === c.valor} className="ds-elo" onClick={() => aoMudar({ categoria: c.valor as CategoriaBotica })}>{c.rotulo}</button>)}
     </div>
