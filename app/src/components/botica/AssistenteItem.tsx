@@ -9,10 +9,11 @@ import { CampoConcentracao } from '@/components/botica/CampoConcentracao';
 import { CampoDaMesa } from '@/components/botica/CampoDaMesa';
 import { CORES, FORMATOS_COMPRIMIDO, aparenciaDe, corPorId, ehCorLivre, type AparenciaBotica } from '@/lib/botica/aparencia';
 import {
-  CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
+  CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, quantidadeDoTratamento, textoDasDoses, totalDeDoses, unidadeDe, validarItem,
   type CategoriaBotica, type FormaBotica,
 } from '@/lib/botica/itens';
-import { ETAPAS, INTERVALOS, aceitaPausa, agendaDe, etapasDe, horariosACada, intervaloDosHorarios, mudarHora, validarEtapa, type EtapaId, type Rascunho } from '@/lib/botica/assistente';
+import { FASES_MAX, planoDaDose } from '@/lib/botica/fases';
+import { ETAPAS, INTERVALOS, aceitaPausa, agendaDe, comHorarios, entradaDe, etapasDe, faseNova, fimDe, fimVemDasFases, horariosACada, iniciosDasFases, intervaloDosHorarios, mudarHora, validarEtapa, type EtapaId, type Rascunho } from '@/lib/botica/assistente';
 
 const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const dataBr = (iso: string) => iso.split('-').reverse().join('/');
@@ -45,6 +46,37 @@ function CampoDaPausa({ rascunho: r, aoMudar }: { rascunho: Rascunho; aoMudar: P
         <label className="ds-campo"><span>Primeiro dia da cartela atual</span><CampoDeData rotulo="Primeiro dia da cartela atual" required value={pausa.desde || r.inicio} onChange={desde => muda({ desde: desde === r.inicio ? '' : desde })} /></label>
       </div>
       <small className="botica-limites">A conta segue sozinha a partir desse dia. Nos dias de pausa não há dose, nem aviso, nem dose esquecida.</small>
+    </>}
+  </fieldset>;
+}
+
+/** O tratamento do rascunho, quando já dá para montar um; serve ao plano e ao total. */
+const itemDoRascunho = (r: Rascunho) => { let n = 0; try { return validarItem({ ...entradaDe(r), nome: 'x', compostos: [], mesa: undefined, instrucoes: undefined, avisoDias: undefined }, () => String(n++)); } catch { return null; } };
+const totalFalado = (r: Rascunho) => { const item = itemDoRascunho(r), total = item && quantidadeDoTratamento(item); return total ? `Ao todo: ${num(total)} ${unidadeDe(r.forma, total)}.` : ''; };
+
+/** Dose que muda por fase (desmame ou aumento). Doses e dias vêm em branco: são os da receita, o app não sugere. */
+function CampoDoDesmame({ rascunho: r, aoMudar }: { rascunho: Rascunho; aoMudar: Props['aoMudar'] }) {
+  const { desmame } = r, unidade = formaDe(r.forma).plural, inicios = iniciosDasFases(r), fim = fimVemDasFases(r) ? fimDe(r) : '', total = desmame ? totalFalado(r) : '';
+  const fase = (i: number, parte: Partial<{ dias: string; doses: string[] }>) => desmame && aoMudar({ desmame: { ...desmame, depois: desmame.depois.map((f, k) => k === i ? { ...f, ...parte } : f) } });
+  return <fieldset className="botica-pausa">
+    <legend className="botica-sr">Mudança de dose</legend>
+    <label className="botica-check"><input type="checkbox" checked={desmame !== null} onChange={event => aoMudar({ desmame: event.target.checked ? { dias: '', depois: [faseNova(r)] } : null })} /> A dose muda com o tempo (desmame ou aumento)</label>
+    {desmame && <>
+      <label className="ds-campo"><span>Dias na dose acima</span><input type="number" inputMode="numeric" required min={1} max={365} value={desmame.dias} onChange={event => aoMudar({ desmame: { ...desmame, dias: event.target.value } })} /></label>
+      <ol className="botica-fases">{desmame.depois.map((f, i) => {
+        const ultima = i === desmame.depois.length - 1, nome = `${i + 2}ª dose`;
+        return <li key={i}>
+          <strong>{nome}{inicios[i] ? `, a partir de ${dataBr(inicios[i]!)}` : ''}</strong>
+          <div className="botica-form-duas">
+            {r.horarios.map((h, j) => <label key={h.id ?? j} className="ds-campo"><span>{r.horarios.length > 1 ? `Às ${h.hora} (${unidade})` : `Dose (${unidade})`}</span>
+              <input inputMode="decimal" required aria-label={`${nome}, ${h.hora}`} value={f.doses[j] ?? ''} onChange={event => fase(i, { doses: r.horarios.map((_, k) => k === j ? event.target.value : f.doses[k] ?? '') })} /></label>)}
+            <label className="ds-campo"><span>{ultima ? 'Dias (vazio: sem fim)' : 'Dias'}</span><input type="number" inputMode="numeric" required={!ultima} min={1} max={365} aria-label={`Dias na ${nome}`} value={f.dias} onChange={event => fase(i, { dias: event.target.value })} /></label>
+          </div>
+          {desmame.depois.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover a ${nome}`} onClick={() => aoMudar({ desmame: { ...desmame, depois: desmame.depois.filter((_, k) => k !== i) } })}>Remover</button>}
+        </li>;
+      })}</ol>
+      {desmame.depois.length < FASES_MAX && <button type="button" className="ds-elo" onClick={() => aoMudar({ desmame: { ...desmame, depois: [...desmame.depois, faseNova(r)] } })}><Plus size={16} aria-hidden="true" />Outra mudança</button>}
+      <small className="botica-limites" role="status">{[fim && `Termina em ${dataBr(fim)}.`, total, 'Copie as doses e os dias da receita.'].filter(Boolean).join(' ')}</small>
     </>}
   </fieldset>;
 }
@@ -137,8 +169,9 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
   </fieldset>;
 
-  const totalFim = r.fim ? totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, fim: r.fim, necessario: false }) : null;
-  const diasFim = r.fim ? duracaoEmDias(r.inicio, r.fim) : null;
+  const fim = fimDe(r);
+  const totalFim = fim ? totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, fim, necessario: false }) : null;
+  const diasFim = fim ? duracaoEmDias(r.inicio, fim) : null;
   const telaFrequencia = <>
     <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={editando} onChange={event => aoMudar({ necessario: event.target.checked })} /> Só quando necessário</label>
     {editando && <small className="botica-limites">Para trocar entre agenda e "quando necessário", crie outro item.</small>}
@@ -151,15 +184,15 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
           // Com duração definida, mudar o início leva a data final junto.
           aoMudar({ inicio, ...(r.duracao && fimPorDuracao(inicio, dias) ? { fim: fimPorDuracao(inicio, dias)! } : {}) });
         }} /></label>
-        <label className="ds-campo"><span>Duração (dias, opcional)</span><input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
+        {!fimVemDasFases(r) && <><label className="ds-campo"><span>Duração (dias, opcional)</span><input type="number" inputMode="numeric" min={1} max={366} placeholder="ex.: 10" value={r.duracao} onChange={event => {
           const valor = event.target.value, fim = valor ? fimPorDuracao(r.inicio, Number(valor)) : '';
           aoMudar({ duracao: valor, fim: fim ?? r.fim });
         }} /></label>
         <label className="ds-campo"><span>Termina em</span><CampoDeData rotulo="Termina em" value={r.fim} min={r.inicio} onChange={fim => {
           aoMudar({ fim, duracao: fim ? String(duracaoEmDias(r.inicio, fim) ?? '') : '' });
-        }} /></label>
+        }} /></label></>}
       </div>
-      {r.fim && <p className="botica-resumo-fim" role="status">{diasFim ? `Termina em ${dataBr(r.fim)}: ${diasFim} ${diasFim === 1 ? 'dia' : 'dias'}${totalFim !== null ? `, ${totalFim} ${totalFim === 1 ? 'dose' : 'doses'} no total` : ''}.` : 'A data final vem antes do início.'}</p>}
+      {fim && <p className="botica-resumo-fim" role="status">{diasFim ? `Termina em ${dataBr(fim)}${fimVemDasFases(r) ? ', pelos dias de cada dose' : ''}: ${diasFim} ${diasFim === 1 ? 'dia' : 'dias'}${totalFim !== null ? `, ${totalFim} ${totalFim === 1 ? 'dose' : 'doses'} no total` : ''}.` : 'A data final vem antes do início.'}</p>}
     </>}
     {r.necessario && <p className="botica-limites">O item fica na lista para você registrar "Usei agora" quando precisar. Sem horário, sem ciclo e sem pontos.</p>}
   </>;
@@ -167,14 +200,15 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   const intervalo = intervaloDosHorarios(r.horarios);
   const telaHorarios = <fieldset className="botica-horarios"><legend>Horários e dose ({forma.plural})</legend>
     <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Preencher os horários">{INTERVALOS.map(cada =>
-      <button key={cada} type="button" aria-pressed={intervalo === cada} onClick={() => aoMudar({ horarios: horariosACada(r.horarios, cada) })}>{cada === 24 ? '1 vez ao dia' : `${cada} em ${cada} h`}</button>)}</div>
+      <button key={cada} type="button" aria-pressed={intervalo === cada} onClick={() => aoMudar(comHorarios(r, horariosACada(r.horarios, cada)))}>{cada === 24 ? '1 vez ao dia' : `${cada} em ${cada} h`}</button>)}</div>
     {intervalo !== null && intervalo < 24 && <small className="botica-limites" role="status"><strong>{r.horarios.map(h => h.hora).join(' · ')}</strong>. Mude a primeira hora e as outras acompanham.</small>}
     {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
       <RoloDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: mudarHora(r.horarios, index, hora) })} />
       <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
-      {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => aoMudar({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
+      {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => aoMudar(comHorarios(r, r.horarios.filter((_, i) => i !== index)))}>Remover</button>}
     </div>)}
-    {r.horarios.length < LIMITES.horariosMax && <button type="button" className="ds-elo" onClick={() => aoMudar({ horarios: [...r.horarios, { hora: '12:00', dose: r.horarios[0]?.dose ?? '1' }] })}><Plus size={16} aria-hidden="true" />Outro horário</button>}
+    {r.horarios.length < LIMITES.horariosMax && <button type="button" className="ds-elo" onClick={() => aoMudar(comHorarios(r, [...r.horarios, { hora: '12:00', dose: r.horarios[0]?.dose ?? '1' }]))}><Plus size={16} aria-hidden="true" />Outro horário</button>}
+    <CampoDoDesmame rascunho={r} aoMudar={aoMudar} />
   </fieldset>;
 
   const telaEstoque = <>
@@ -188,6 +222,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {(r.categoria === 'suplemento' || r.mesa) && <CampoDaMesa valor={r.mesa} aoMudar={mesa => aoMudar({ mesa })} />}
   </>;
 
+  const montado = r.desmame && !r.necessario ? itemDoRascunho(r) : null, plano = montado && planoDaDose(montado);
   const linhas: { id: EtapaId; rotulo: string; valor: string }[] = [
     { id: 'tipo', rotulo: 'Tipo', valor: forma.rotulo },
     { id: 'nome', rotulo: 'Categoria', valor: CATEGORIAS.find(c => c.valor === r.categoria)?.rotulo ?? '' },
@@ -196,8 +231,9 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     { id: 'aparencia', rotulo: 'Aparência', valor: `${corPorId(atual.cor)?.rotulo ?? ''}${atual.formato ? `, ${FORMATOS_COMPRIMIDO.find(f => f.id === atual.formato)?.rotulo.toLowerCase()}` : ''}` },
     { id: 'frequencia', rotulo: 'Frequência', valor: r.necessario ? 'Só quando necessário' : resumoDaAgenda(agendaDe(r)) },
     ...(r.necessario ? [] : [
-      { id: 'frequencia' as const, rotulo: 'Período', valor: r.fim ? `${dataBr(r.inicio)} a ${dataBr(r.fim)}${diasFim ? ` (${diasFim} ${diasFim === 1 ? 'dia' : 'dias'})` : ''}` : `Desde ${dataBr(r.inicio)}, sem data final` },
+      { id: 'frequencia' as const, rotulo: 'Período', valor: fim ? `${dataBr(r.inicio)} a ${dataBr(fim)}${diasFim ? ` (${diasFim} ${diasFim === 1 ? 'dia' : 'dias'})` : ''}` : `Desde ${dataBr(r.inicio)}, sem data final` },
       { id: 'horarios' as const, rotulo: 'Horários', valor: r.horarios.map(h => { const d = Number(h.dose.replace(',', '.')); return `${h.hora} (${num(d)} ${unidadeDe(r.forma, d)})`; }).join(', ') },
+      ...(plano && plano.length > 1 ? [{ id: 'horarios' as const, rotulo: 'Mudança de dose', valor: `${plano.slice(1).map(trecho => `${dataBr(trecho.de)}: ${textoDasDoses(trecho.horarios, r.forma)}`).join('; ')}. ${totalFalado(r)}`.trim() }] : []),
     ]),
     ...(forma.contavel ? [{ id: 'estoque' as const, rotulo: 'Doses restantes', valor: r.estoque.trim() ? `${r.estoque.trim()} ${forma.plural}` : 'Não informado' }] : []),
     { id: 'estoque', rotulo: 'Reabastecimento', valor: r.lembrar ? `Avisar quando durar menos de ${r.avisoDias} dias` : 'Sem aviso' },

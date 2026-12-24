@@ -426,3 +426,14 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
   html:has(.bot-impresso), body:has(> .bot-impresso) { background: #fff !important; overflow: visible !important; block-size: auto !important; }
   .bot-impresso { display: block; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, serif; font-size: var(--ds-text-body); line-height: 1.5; color: #000; background: #fff; }
 }
+
+/* Dose que muda por fase: no cadastro e no item. */
+.botica-fases { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.botica-fases > li { display: grid; gap: 8px; padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-gold) / .2); }
+.botica-fases > li > strong { font-size: var(--ds-text-small); font-weight: 600; }
+.botica-fases > li > .ds-elo { justify-self: start; }
+.bot-dose-nova { color: rgb(var(--el-gold)); }
+.bot-plano { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; font-size: var(--ds-text-small); }
+.bot-plano li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 4px 8px; border-inline-start: 2px solid rgb(var(--el-gold) / .25); }
+.bot-plano li[aria-current] { border-inline-start-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.bot-plano strong { font-weight: 600; }

@@ -9,9 +9,10 @@ import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausaDoItem, pausadoAgora, situacaoDaValidade, usosRecentes, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausaDoItem, pausadoAgora, situacaoDaValidade, usosRecentes, textoDasDoses, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type ItemBotica, verboDe,
 } from '@/lib/botica/itens';
+import { horariosNoDia, momentoDoPlano, planoDaDose } from '@/lib/botica/fases';
 import { entradaDe, movimentoDeEstoque, rascunhoDe, rascunhoNovo, type Rascunho } from '@/lib/botica/assistente';
 import { listaParaMedico } from '@/lib/botica/lista';
 import { PilulaIcone } from '@/components/botica/PilulaIcone';
@@ -186,6 +187,10 @@ export function Botica() {
           const quandoDe = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number), quando = new Date(dia.data); quando.setHours(h, m, 0, 0); return quando; };
           return <li key={`${item.id}:${horario.id}`} className="ds-linha botica-dose" data-estado={dose.estado} data-recem={recem === `${item.id}:${horario.id}` || undefined}>
             <span className="bot-dose-corpo"><span className="bot-frasco"><PilulaIcone forma={item.forma} aparencia={item.aparencia} nome={item.nome} tamanho={40} /></span><span className="bot-dose-texto"><strong>{item.nome}</strong> <small>{horario.hora} · {rotuloDose(item, horario.dose)}</small>
+              {(() => {
+                const plano = momentoDoPlano(item, dia.dateKey), antes = plano?.mudouHoje ? plano.anterior?.horarios.find(h => h.id === horario.id)?.dose : undefined;
+                return antes !== undefined && antes !== horario.dose && <small className="botica-marco bot-dose-nova" role="status">Dose nova {dia.ehHoje ? 'hoje' : 'neste dia'}: antes, {rotuloDose(item, antes)}</small>;
+              })()}
               {dia.ehHoje && situacaoDaValidade(item, hoje)?.vencida && <small className="botica-marco" role="status">Embalagem vencida: confira antes de {verboDe(item.forma).infinitivo}</small>}
               {dose.estado === 'tomada' && dose.registradaEm && <small className="botica-marco">{cap(verboDe(item.forma).passado)} às {hora(dose.registradaEm)}</small>}
               {dose.estado === 'pulada' && <small className="botica-marco">Pulada</small>}
@@ -247,7 +252,7 @@ export function Botica() {
           : <ul className="botica-itens">{visiveis.map(item => {
             const estoque = estoqueDe(item, settings, entradasDe(item.id).map(e => ({ ...e, itemId: item.id })));
             const semCompras = !settings.lancamentos.some(l => l.itemId === item.id);
-            const sit = semCompras ? null : situacaoDoEstoque(item, estoque);
+            const sit = semCompras ? null : situacaoDoEstoque(item, estoque, hoje, entradasDe(item.id));
             const usos = settings.usos.filter(u => u.itemId === item.id && u.dateKey === chave);
             return <li key={item.id} className="botica-item" data-arquivado={item.arquivado || undefined}>
               <button type="button" className="bot-abrir" aria-expanded={rolo === item.id} onClick={() => setRolo(rolo === item.id ? null : item.id)}>
@@ -262,6 +267,10 @@ export function Botica() {
                 return fase && <p className="botica-validade">{fase.emPausa ? `Dia ${fase.dia} de ${fase.de} de pausa. Volta em ${diaMes(fase.muda)}.` : `Dia ${fase.dia} de ${fase.de}. Pausa a partir de ${diaMes(fase.muda)}.`}</p>;
               })()}
               {(() => {
+                const plano = item.arquivado || pausadoAgora(item) ? null : momentoDoPlano(item, chave);
+                return plano && <p className="botica-validade">Dose {plano.numero} de {plano.total}: {textoDasDoses(plano.atual.horarios, item.forma)}{plano.atual.ate && ` até ${diaMes(plano.atual.ate)}`}.{plano.proximo && ` Depois, ${textoDasDoses(plano.proximo.horarios, item.forma)}.`}</p>;
+              })()}
+              {(() => {
                 const val = situacaoDaValidade(item, hoje);
                 if (!val || item.arquivado) return null;
                 const quando = (item.validade ?? '').split('-').reverse().join('/');
@@ -273,10 +282,12 @@ export function Botica() {
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
               </div>}
               {rolo === item.id && <div className="bot-rolo"><span className="bot-eixo" aria-hidden="true" /><div className="bot-rolo-folha"><div className="bot-rolo-texto">
-              <p className="botica-agenda">{item.necessario ? 'Quando necessário' : `${resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })} · ${item.horarios.map(h => `${h.hora} (${rotuloDose(item, h.dose)})`).join(', ')}`}</p>
+              <p className="botica-agenda">{item.necessario ? 'Quando necessário' : `${resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })} · ${horariosNoDia(item, chave).map(h => `${h.hora} (${rotuloDose(item, h.dose)})`).join(', ')}`}</p>
+              {planoDaDose(item).length > 1 && <ol className="bot-plano" aria-label="Plano da dose">{planoDaDose(item).map(trecho => <li key={trecho.de} aria-current={trecho.de <= chave && (!trecho.ate || chave <= trecho.ate) ? 'step' : undefined}>
+                <span>{trecho.ate ? `${diaMes(trecho.de)} a ${diaMes(trecho.ate)}` : `A partir de ${diaMes(trecho.de)}`}</span><strong>{textoDasDoses(trecho.horarios, item.forma)}</strong></li>)}</ol>}
               {item.instrucoes && <p className="botica-instrucoes">{item.instrucoes}</p>}
               {sit ? <div className="botica-estoque" data-aviso={sit.avisar || sit.acabou || undefined}>
-                <span><strong>Estoque: {num(sit.estoque)} {unidadeDe(item.forma, sit.estoque)}</strong>{sit.diasRestantes !== null && <small>Dura cerca de {sit.diasRestantes} {sit.diasRestantes === 1 ? 'dia' : 'dias'}</small>}</span>
+                <span><strong>Estoque: {num(sit.estoque)} {unidadeDe(item.forma, sit.estoque)}</strong>{sit.diasRestantes !== null && <small>Dura cerca de {sit.diasRestantes} {sit.diasRestantes === 1 ? 'dia' : 'dias'}</small>}{sit.ateOFim && <small>Dá até o fim do tratamento</small>}</span>
                 {sit.diasRestantes !== null && <span className="bot-nivel" style={{ '--nivel': `${Math.min(100, Math.round((sit.diasRestantes / 30) * 100))}%` } as React.CSSProperties} aria-hidden="true" />}
                 {(sit.avisar || sit.acabou) && <em role="status">{sit.acabou ? 'Acabou ou foi lançado a mais: confira o estoque.' : `Falta menos de ${item.avisoDias} dias. Hora de comprar.`}</em>}
                 {acoesEstoque(item, estoque)}

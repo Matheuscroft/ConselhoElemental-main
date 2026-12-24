@@ -7,8 +7,9 @@ import { validarLigacao, type LigacaoComAMesa } from '@/lib/alimentacao/da-botic
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import type { AparenciaBotica } from './aparencia';
+import { fasesDoItem } from './fases';
 import {
-  LIMITES, compostosDe, duracaoEmDias, formaDe, validarDose, validarItem,
+  LIMITES, compostosDe, duracaoEmDias, fimPorDuracao, formaDe, validarDose, validarItem,
   type CategoriaBotica, type EntradaItem, type FormaBotica, type ItemBotica,
 } from './itens';
 
@@ -31,6 +32,8 @@ export interface Rascunho {
   inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
   /** Dias seguidos com e sem (21 e 7); `desde` é o primeiro dia da leva atual, vazio quando é o próprio início. Nulo sem pausa. */
   pausa: { com: string; sem: string; desde: string } | null;
+  /** A dose que muda por fase: os dias da primeira e, em cada mudança, os dias e a dose por horário (na ordem de `horarios`). Nulo com dose fixa. */
+  desmame: { dias: string; depois: { dias: string; doses: string[] }[] } | null;
   /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
   duracao: string;
   /** Aviso de reabastecimento ligado. */
@@ -79,6 +82,55 @@ export function mudarHora(horarios: readonly HorarioDoRascunho[], indice: number
   return horarios.map(h => ({ ...h, hora: emHora((((emMinutos(h.hora) + diferenca) % DIA_EM_MIN) + DIA_EM_MIN) % DIA_EM_MIN) }));
 }
 
+/** Troca a lista de horários levando junto a dose de cada fase; horário novo repete a dose do primeiro. */
+export function comHorarios(r: Pick<Rascunho, 'horarios' | 'desmame'>, horarios: HorarioDoRascunho[]): Partial<Rascunho> {
+  if (!r.desmame) return { horarios };
+  const deOnde = horarios.map(novo => Math.max(0, r.horarios.findIndex(h => h === novo || (h.id ? h.id === novo.id : h.hora === novo.hora))));
+  return { horarios, desmame: { ...r.desmame, depois: r.desmame.depois.map(fase => ({ ...fase, doses: deOnde.map(i => fase.doses[i] ?? '') })) } };
+}
+/** Uma mudança de dose em branco: quem diz a dose e os dias é a receita, não o app. */
+export const faseNova = (r: Pick<Rascunho, 'horarios'>) => ({ dias: '', doses: r.horarios.map(() => '') });
+
+const diasValidos = (dias: string) => /^\d+$/.test(dias.trim()) && Number(dias) >= 1 && Number(dias) <= 365;
+/** O dia em que cada mudança começa; `null` a partir de onde falta dizer os dias. */
+export function iniciosDasFases(r: Pick<Rascunho, 'desmame' | 'inicio'>): (string | null)[] {
+  if (!r.desmame) return [];
+  let dia: string | null = r.inicio;
+  return r.desmame.depois.map((_, i) => {
+    const dias = i === 0 ? r.desmame!.dias : r.desmame!.depois[i - 1].dias;
+    dia = dia && diasValidos(dias) ? fimPorDuracao(dia, Number(dias) + 1) : null;
+    return dia;
+  });
+}
+/** A última dose tem dias contados? Então é ela que diz quando o tratamento termina. */
+export const fimVemDasFases = (r: Pick<Rascunho, 'desmame' | 'necessario'>) => !r.necessario && !!r.desmame?.depois.at(-1)?.dias.trim();
+export function fimDe(r: Pick<Rascunho, 'desmame' | 'inicio' | 'fim' | 'necessario'>): string {
+  if (!fimVemDasFases(r)) return r.fim;
+  const ultima = iniciosDasFases(r).at(-1), dias = r.desmame!.depois.at(-1)!.dias;
+  return (ultima && diasValidos(dias) && fimPorDuracao(ultima, Number(dias))) || '';
+}
+/** As mudanças como o item as recebe. Lança o texto do que falta. */
+export function fasesDoRascunho(r: Pick<Rascunho, 'desmame' | 'inicio' | 'necessario'>): NonNullable<EntradaItem['fases']> {
+  if (r.necessario || !r.desmame) return [];
+  if (!r.desmame.depois.length) throw new Error('Diga qual é a próxima dose.');
+  const inicios = iniciosDasFases(r), ultima = r.desmame.depois.at(-1)!.dias.trim();
+  if (inicios.includes(null) || (ultima && !diasValidos(ultima))) throw new Error('Diga por quantos dias fica cada dose, de 1 a 365.');
+  return r.desmame.depois.map((fase, i) => {
+    if (fase.doses.some(dose => !dose.trim())) throw new Error('Preencha a dose de cada fase.');
+    return { de: inicios[i]!, doses: fase.doses.map(dose => Number(dose.replace(',', '.'))) };
+  });
+}
+/** O plano do item de volta às telas: datas viram dias. */
+const desmameDe = (item: ItemBotica): Rascunho['desmame'] => {
+  const fases = fasesDoItem(item);
+  if (!fases.length) return null;
+  const diasEntre = (de: string, ate: string) => String((duracaoEmDias(de, ate) ?? 1) - 1);
+  return { dias: diasEntre(item.inicio, fases[0].de), depois: fases.map((fase, i) => {
+    const ateOFim = item.fim ? duracaoEmDias(fase.de, item.fim) : null;
+    return { dias: fases[i + 1] ? diasEntre(fase.de, fases[i + 1].de) : ateOFim && ateOFim <= 365 ? String(ateOFim) : '', doses: item.horarios.map(h => String(fase.doses[h.id] ?? h.dose)) };
+  }) };
+};
+
 /** Só quem toma todo dia ou em dias da semana pode ter dias de pausa. */
 export const aceitaPausa = (r: Pick<Rascunho, 'agenda' | 'necessario'>) => !r.necessario && (r.agenda.type === 'DAILY' || r.agenda.type === 'WEEKLY');
 /** A agenda como o item a guarda: a escolha dos dias mais a pausa, quando há. */
@@ -103,7 +155,7 @@ export const ligacaoDe = (mesa: Rascunho['mesa']): LigacaoComAMesa | undefined =
 export const rascunhoNovo = (): Rascunho => ({
   nome: '', aparencia: null, compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
   horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
-  pausa: null, inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '', lembrar: true, estoque: '', estoqueBase: null,
+  pausa: null, desmame: null, inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '', lembrar: true, estoque: '', estoqueBase: null,
 });
 
 /** `estoque` é o que o app calcula hoje (null para forma não contável); `comCompras` diz se a pessoa já registrou alguma entrada. */
@@ -111,7 +163,7 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
   nome: item.nome, aparencia: item.aparencia ?? null,
   compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]),
   forma: item.forma, categoria: item.categoria, necessario: item.necessario,
-  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), ...separarPausa(item),
+  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), ...separarPausa(item), desmame: desmameDe(item),
   inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
   lembrar: item.lembrarReabastecer !== false,
@@ -119,10 +171,12 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
   ...(item.mesa ? { mesa: { alvo: `${item.mesa.tipo}:${item.mesa.id}`, gramas: item.mesa.gramas ? String(item.mesa.gramas).replace('.', ',') : '', refeicaoId: item.mesa.refeicaoId } } : {}),
 });
 
+/** Lança o texto do que falta quando as fases da dose estão incompletas. */
 export const entradaDe = (r: Rascunho): EntradaItem => ({
   nome: r.nome, aparencia: r.aparencia, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
-  recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias),
+  ...(r.desmame && !r.necessario ? { fases: fasesDoRascunho(r) } : {}),
+  recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(fimDe(r) ? { fim: fimDe(r) } : {}), avisoDias: Number(r.avisoDias),
   ...(r.lembrar ? {} : { lembrarReabastecer: false }), ...(r.validade ? { validade: r.validade } : {}), instrucoes: r.instrucoes,
   ...(r.mesa?.alvo ? { mesa: ligacaoDe(r.mesa) } : {}),
 });
@@ -161,14 +215,17 @@ export function validarEtapa(etapa: EtapaId, r: Rascunho): string | null {
       if (r.necessario) return null;
       return mensagem(() => validarItem({
         nome: 'x', forma: r.forma, categoria: r.categoria, necessario: false, horarios: [{ hora: '08:00', dose: passo }],
-        recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}),
+        recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(fimDe(r) ? { fim: fimDe(r) } : {}),
       }, () => 'x'));
     case 'horarios':
       if (r.necessario) return null;
       if (!r.horarios.length) return 'Informe pelo menos um horário.';
       if (r.horarios.length > LIMITES.horariosMax) return `No máximo ${LIMITES.horariosMax} horários por dia.`;
       if (new Set(r.horarios.map(h => h.hora)).size !== r.horarios.length) return 'Há dois horários iguais.';
-      return mensagem(() => r.horarios.forEach(h => validarDose(Number(h.dose.replace(',', '.')), r.forma)));
+      return mensagem(() => {
+        r.horarios.forEach(h => validarDose(Number(h.dose.replace(',', '.')), r.forma));
+        if (r.desmame) { let n = 0; validarItem({ ...entradaDe(r), nome: 'x', compostos: [], mesa: undefined, instrucoes: undefined, avisoDias: undefined }, () => String(n++)); }
+      });
     case 'estoque': {
       const quantidade = estoqueDigitado(r.estoque);
       if (quantidade !== null && (!Number.isFinite(quantidade) || quantidade < 0 || quantidade > LIMITES.quantidadeMax)) return 'Informe quanto há agora: zero ou mais.';

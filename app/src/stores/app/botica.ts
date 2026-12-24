@@ -13,6 +13,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useMesaStore } from '../mesaStore';
 import { dateFromInput } from '@/lib/temporal/recurrence';
 import { agendaDoCiclo, dosesPorDia, pontosDoItem } from '@/lib/botica/itens';
+import { horariosNoDia } from '@/lib/botica/fases';
 import type { Habit, HabitDailyEntry } from '@/types';
 import { isHabitCompletedOnDate } from './helpers';
 import type { StoreGet, StoreSet } from './types';
@@ -134,7 +135,7 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
 
     /** Marca a dose do dia. `recordedAt` permite "tomei em outro horário". Marcar de novo a mesma dose não duplica. */
     takeBoticaDose: (itemId: string, doseId: string, date: Date = new Date(), recordedAt?: Date): string => {
-      const item = itemOf(itemId), horario = item.horarios.find(entry => entry.id === doseId);
+      const item = itemOf(itemId), horario = horariosNoDia(item, dailyDateKey(date)).find(entry => entry.id === doseId);
       const habit = findBoticaHabit(get().habits, itemId);
       if (!horario || !habit || item.arquivado || pausadoAgora(item)) throw new Error('Esta dose não está na agenda.');
       const key = dailyDateKey(date);
