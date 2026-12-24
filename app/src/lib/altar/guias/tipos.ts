@@ -8,7 +8,7 @@ export interface Cena {
   /** Uma pergunta para olhar em si. */ observe: string; /** Gestos pequenos, prontos para virar encargo. */ gestos: readonly string[]; /** O limite da ideia. */ cuidado?: string; atalho?: Atalho; /** Um modelo de ritual próprio; sem ele, vale o geral. */ modelo?: string;
 }
 export interface Sequencia {
-  tipo: 'leis' | 'esferas' | 'arvore'; nome: string; /** O nome de uma: "lei", "esfera", "sefirá". */ uma: string; abertura: string; /** O que é do livro e o que é do app. */ deOnde: string;
+  tipo: 'leis' | 'esferas' | 'arvore' | 'fases'; nome: string; /** O nome de uma: "lei", "esfera", "sefirá". */ uma: string; abertura: string; /** O que é do livro e o que é do app. */ deOnde: string; /** Para quem nunca ouviu falar: o que se acha na tela. Vai no cartão da tradição de origem. */ convite?: string;
   /** A cena de cada dia da semana, de domingo a sábado. Pode deixar cenas de fora. */ semana: readonly string[]; cenas: readonly Cena[];
 }
 /** "O que você está vivendo" leva à cena que ajuda a olhar para isso. */

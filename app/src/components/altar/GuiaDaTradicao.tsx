@@ -1,4 +1,5 @@
 /** Uma tradição por dentro: a vida real primeiro, depois as ideias, as vertentes por época e quem bebeu dela. */
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GUIAS, SEQUENCIAS, cenaDoDia, cenaPorId } from '@/lib/altar/guias';
 import type { Situacao } from '@/lib/altar/guias/tipos';
@@ -7,7 +8,10 @@ import { MODELOS } from '@/lib/altar/modelos';
 import { fichaPorId } from '@/lib/altar/compendio';
 import { VERTENTES } from '@/lib/altar/vertentes';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { FICHA_DAS_FASES } from '@/lib/altar/guias/fases';
 import { Cenas } from './Cenas';
+import { ComparacaoComOApp } from './CincoFases';
+import { SinalDaCena } from './DesenhoDaCena';
 
 const para = (ficha: string, cena?: string) => `/altar?compendio=${ficha}${cena ? `&item=${cena}` : ''}`;
 const A_VISTA = 5;
@@ -15,12 +19,18 @@ const maiuscula = (texto: string) => texto[0].toUpperCase() + texto.slice(1);
 
 export function GuiaDaTradicao({ id }: { id: string }) {
   const guia = GUIAS[id], vertentes = VERTENTES[id] ?? [], hoje = dailyDateKey(new Date()), comCenas = [id, ...vertentes.map(vertente => vertente.id)].filter(ficha => SEQUENCIAS[ficha]), roteiro = guia.roteiro, passos = MODELOS.find(modelo => modelo.id === roteiro?.modelo)?.passos ?? [];
+  // As telas detalhadas das vertentes ficam no alto, em cartões (Matheus, 24/12/2026: estava difícil achar).
+  const portas = vertentes.map(vertente => vertente.id).filter(ficha => SEQUENCIAS[ficha]?.convite);
   // Na própria página, o elo só anda até a cena (`Cenas`).
   const elo = (ficha: string, cena: string) => ({ to: para(ficha, cena), ...(ficha === id && { state: { ...MESMO_LUGAR, cena }, replace: true }) });
   const situacao = ({ frase, ficha, cena }: Situacao) => { const alvo = cenaPorId(ficha, cena)!; return <li key={frase}><Link className="altar-pratica" {...elo(ficha, cena)}><strong>{frase}</strong><small>{alvo.nome}: {alvo.tema.toLowerCase()}</small></Link></li>; };
   return <>
     <p className="guia-abertura">{guia.abertura}</p>
     {SEQUENCIAS[id] && <Cenas ficha={id} sequencia={SEQUENCIAS[id]} />}
+    {portas.length > 0 && <nav className="guia-portas" aria-label="Comece por aqui">{portas.map(ficha => { const { nome, tipo, convite, cenas } = SEQUENCIAS[ficha]; return <Link key={ficha} className="ds-moldura" to={para(ficha)}>
+      {(tipo === 'leis' || tipo === 'esferas') && <span className="guia-porta-sinais" aria-hidden="true">{cenas.map(cena => <SinalDaCena key={cena.id} tipo={tipo} id={cena.id} />)}</span>}
+      <strong>{nome}</strong><span>{convite}</span><em>Abrir uma por uma<ArrowRight size={16} aria-hidden="true" /></em>
+    </Link>; })}</nav>}
     <section className="ds-moldura" aria-labelledby="guia-vida">
       <h2 id="guia-vida" className="ds-titulo-ornado">Na sua vida</h2>
       <h3>Para olhar hoje</h3>
@@ -29,6 +39,7 @@ export function GuiaDaTradicao({ id }: { id: string }) {
       <ul className="liceu-lista liceu-fios">{guia.situacoes.slice(0, A_VISTA).map(situacao)}</ul>
       <details className="altar-grupo"><summary>Outras situações <small>{guia.situacoes.length - A_VISTA}</small></summary><ul className="liceu-lista liceu-fios">{guia.situacoes.slice(A_VISTA).map(situacao)}</ul></details>
     </section>
+    {id === FICHA_DAS_FASES && <ComparacaoComOApp cenas={SEQUENCIAS[id].cenas} />}
     {roteiro && <section className="ds-moldura" aria-labelledby="guia-roteiro">
       <h2 id="guia-roteiro" className="ds-titulo-ornado">{roteiro.nome}</h2>
       <p>{roteiro.texto}</p>
