@@ -117,15 +117,15 @@ export function conferirFeito(entrada: EntradaDeFeito, em: string, hoje: string)
 }
 
 // ── metas ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export interface EntradaDeMeta { nome: string; porque?: string; ate?: string }
+export interface EntradaDeMeta { nome: string; porque?: string; ate?: string; /** Só ao criar: é uma meta do Negócio próprio. */ negocio?: boolean }
 export function conferirMeta(entrada: EntradaDeMeta) {
   return { nome: pedirNome(entrada.nome, 'Diga aonde quer chegar.'), porque: paragrafo(entrada.porque), ate: pedirDia(entrada.ate, 'Escolha o prazo de novo.') };
 }
 type TarefaLida = Pick<Task, 'id' | 'isCompleted'>;
 /** Com encargo, quem diz se foi feito é o encargo. Se ele foi apagado, vale o que estava marcado aqui. */
 export const passoFeito = (passo: { feito?: string; tarefaId?: string }, tarefas: readonly TarefaLida[]) => tarefas.find(tarefa => tarefa.id === passo.tarefaId)?.isCompleted ?? !!passo.feito;
-export const metasAbertas = (registros: readonly RegistroDasListas[]) => metasDe(registros).filter(meta => !meta.carreira.fim).sort((a, b) => (a.carreira.ate ?? '9999').localeCompare(b.carreira.ate ?? '9999'));
-export const metasFechadas = (registros: readonly RegistroDasListas[]) => metasDe(registros).filter(meta => meta.carreira.fim).sort((a, b) => b.carreira.fim!.dia.localeCompare(a.carreira.fim!.dia));
+export const metasAbertas = (registros: readonly RegistroDasListas[], negocio = false) => metasDe(registros).filter(meta => !meta.carreira.fim && !!meta.carreira.negocio === negocio).sort((a, b) => (a.carreira.ate ?? '9999').localeCompare(b.carreira.ate ?? '9999'));
+export const metasFechadas = (registros: readonly RegistroDasListas[], negocio = false) => metasDe(registros).filter(meta => meta.carreira.fim && !!meta.carreira.negocio === negocio).sort((a, b) => b.carreira.fim!.dia.localeCompare(a.carreira.fim!.dia));
 
 // ── vagas ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const ETAPAS: ReadonlyArray<{ id: EtapaDaVaga; nome: string; fim?: true }> = [

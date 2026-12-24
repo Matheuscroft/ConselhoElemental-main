@@ -1,7 +1,7 @@
 ---
 title: "ADR-034: Módulo Carreira"
 date: "2026-12-24"
-status: "Pedido por Matheus em 24/12/2026 (\"seguir pra carreira\"). Desenho nosso, em construção; nome, divisão com o Negócio próprio e pontos esperam a revisão dele"
+status: "Pedido por Matheus em 24/12/2026 (\"seguir pra carreira\"). Fases 1 e 2 publicadas; nome e Negócio próprio separado decididos; pontos para entrevista em aberto"
 ---
 
 # ADR-034: Módulo Carreira
@@ -68,6 +68,6 @@ O **Negócio próprio** (AJ.3) continua separado, em Empreendedorismo: clientes,
 
 ## Decisões em aberto (Matheus)
 
-1. **Nome:** "Carreira" por enquanto. Sugestões, se quiser um nome místico: **Ascensão** ou **Senda**.
-2. **Negócio próprio** separado da Carreira, como está, ou uma aba dela?
-3. **Pontos:** deixar sem pontos novos, como está, ou pagar algo pelo tempo de se preparar para uma entrevista?
+1. **Nome:** decidido em 24/12/2026: "Carreira" por enquanto. Se um dia quiser um nome místico: Ascensão ou Senda.
+2. **Negócio próprio:** decidido em 24/12/2026: módulo separado ([ADR-035](ADR-035-Modulo-Negocio-Proprio.md)).
+3. **Pontos:** em aberto. Matheus ainda não sabe se preparar entrevista deve pagar; enquanto isso, não paga.
