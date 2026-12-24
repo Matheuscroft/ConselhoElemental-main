@@ -24,3 +24,13 @@
 .jardim-folha .ds-campo > legend { margin-bottom: 6px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold) / .85); }
 .ds-fichas.jardim-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .jardim-meses > button { padding-inline: 0; justify-content: center; text-align: center; }
+/* O aviso de planta que faz mal aos bichos: o nível também está escrito, não só na cor. */
+.jardim-aviso { display: grid; gap: 6px; margin-block: 6px; padding: 10px 12px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 10px; font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; }
+.jardim-aviso[data-nivel="grave"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.jardim-aviso > strong { display: flex; align-items: center; gap: 6px; color: rgb(var(--el-gold)); }
+.jardim-aviso > strong svg { flex: none; }
+.jardim-aviso p { margin: 0; }
+.jardim-aviso summary { min-block-size: 44px; display: flex; align-items: center; cursor: pointer; color: rgb(var(--el-gold)); text-decoration: underline; text-underline-offset: 3px; }
+.jardim-aviso details > p + p { margin-block-start: 6px; color: rgb(var(--el-muted)); }
+.jardim-aviso a { color: inherit; text-decoration: underline; }
+.jardim-folha .jardim-cientifico { display: block; font-size: var(--ds-text-micro); font-style: italic; }
