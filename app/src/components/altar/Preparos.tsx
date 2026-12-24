@@ -8,6 +8,8 @@ import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AVISO_DE_BEBER, TIPOS_DE_PREPARO, ingere, passouDoPrazo, preparosDe } from '@/lib/altar/camada';
 import { LIMITES, type Preparo, type TipoDePreparo } from '@/lib/altar/tipos';
+import { plantasDe } from '@/lib/jardim/tipos';
+import { toxicidadeDaPlanta } from '@/lib/jardim/toxicas';
 import { useAppStore } from '@/stores/appStore';
 import { EscolhaDasPlantas } from './EscolhaDasPlantas';
 
@@ -29,6 +31,8 @@ export function Preparos({ hoje }: { hoje: string }) {
 function FolhaDoPreparo({ preparo, hoje, aoFechar }: { preparo?: Preparo; hoje: string; aoFechar: () => void }) {
   const [pedir, confirmacao] = useConfirmar(), [nome, setNome] = useState(preparo?.nome ?? ''), [tipo, setTipo] = useState<TipoDePreparo>(preparo?.tipo ?? 'banho'), [paraQue, setParaQue] = useState(preparo?.paraQue ?? ''), [ingredientes, setIngredientes] = useState(preparo?.ingredientes ?? '');
   const [plantaIds, setPlantaIds] = useState<string[]>(preparo?.plantaIds ?? []), [feito, setFeito] = useState(preparo?.feito ?? hoje), [guardarAte, setGuardarAte] = useState(preparo?.guardarAte ?? ''), [beber, setBeber] = useState(!!preparo?.beber), [achou, setAchou] = useState(preparo?.achou ?? ''), [erro, setErro] = useState('');
+  // A lista do Jardim fala de bichos. Aqui ela só serve para pedir que a pessoa confira antes de beber.
+  const naLista = plantasDe(useAppStore(state => state.jardimItens)).filter(planta => { if (!plantaIds.includes(planta.id)) return false; const { toxica, sugestoes } = toxicidadeDaPlanta(planta); return !!toxica || sugestoes.length > 0; }).map(planta => planta.nome);
   const doTipo = !!TIPOS_DE_PREPARO.find(item => item.id === tipo)?.ingere;
   const salvar = () => { const falha = tentar(() => loja().guardarPreparo({ nome, tipo, paraQue, ingredientes, plantaIds, feito, guardarAte: guardarAte || undefined, beber: beber && !doTipo, achou }, preparo?.id)); setErro(falha); if (!falha) aoFechar(); };
   return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
@@ -42,6 +46,7 @@ function FolhaDoPreparo({ preparo, hoje, aoFechar }: { preparo?: Preparo; hoje: 
         <label className="ds-campo"><span>Para quê (opcional)</span><input value={paraQue} maxLength={LIMITES.nome} onChange={e => setParaQue(e.target.value)} /></label>
         <label className="ds-campo"><span>Ingredientes e modo (opcional)</span><textarea rows={4} maxLength={LIMITES.nota} value={ingredientes} onChange={e => setIngredientes(e.target.value)} /></label>
         <EscolhaDasPlantas valor={plantaIds} aoMudar={setPlantaIds} />
+        {ingere({ tipo, beber }) && naLista.length > 0 && <p className="liceu-nota altar-aviso" role="note">{new Intl.ListFormat('pt-BR').format(naLista)}: no Jardim, pelo nome, pode ser planta que faz mal aos bichos. Não beba nem coma antes de confirmar qual é a planta e se ela serve para gente.</p>}
         <div className="liceu-duas">
           <label className="ds-campo"><span>Feito em</span><CampoDeData rotulo="Feito em" required max={hoje} value={feito} onChange={setFeito} /></label>
           <label className="ds-campo"><span>Guardar até</span><CampoDeData rotulo="Guardar até" min={feito} value={guardarAte} onChange={setGuardarAte} vazio="Sem prazo" /></label>

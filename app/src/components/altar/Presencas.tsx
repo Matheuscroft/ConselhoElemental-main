@@ -20,7 +20,7 @@ export function PresencasDeHoje({ hoje, aoFazer }: { hoje: string; aoFazer: (rit
   if (!deHoje.length) return null;
   return <section className="ds-moldura" aria-labelledby="altar-dia-de">
     <h2 id="altar-dia-de" className="ds-titulo-ornado">Hoje é dia de</h2>
-    <ul className="liceu-lista liceu-fios">{deHoje.map(item => <li key={item.id} className="altar-comigo">
+    <ul className="liceu-lista liceu-fios">{deHoje.map(item => <li key={item.id} className="altar-comigo altar-presenca">
       <strong>{item.nome}</strong>{item.oferece && <small>{item.oferece}</small>}
       {item.oracao && <p className="altar-frase">{item.oracao}</p>}
       {rituais.filter(ritual => !ritual.guardado && item.ritualIds?.includes(ritual.id)).map(ritual => <button key={ritual.id} type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoFazer(ritual.id)}><Play size={16} aria-hidden="true" />{ritual.nome}</button>)}
