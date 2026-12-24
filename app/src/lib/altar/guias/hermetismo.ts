@@ -6,7 +6,7 @@
 import type { Guia, Sequencia } from './tipos';
 
 const LEIS: Sequencia = {
-  tipo: 'leis', nome: 'As sete leis', uma: 'lei', abertura: 'São do livro de 1908. Os textos antigos atribuídos a Hermes não trazem esta lista.',
+  tipo: 'leis', nome: 'As sete leis', uma: 'lei', convite: 'Sete regras de como as coisas funcionam: tudo é mente, tudo vibra, tudo tem ritmo. São do Caibalion, de 1908.', abertura: 'São do livro de 1908. Os textos antigos atribuídos a Hermes não trazem esta lista.',
   deOnde: 'O livro termina dizendo que o conhecimento é para usar. Os exemplos, as perguntas, os gestos e a lei de cada dia da semana são do app.',
   semana: ['genero', 'mentalismo', 'correspondencia', 'vibracao', 'polaridade', 'ritmo', 'causa-e-efeito'],
   cenas: [
@@ -42,7 +42,7 @@ const LEIS: Sequencia = {
 };
 
 const ESFERAS: Sequencia = {
-  tipo: 'esferas', nome: 'As sete esferas', uma: 'esfera', abertura: 'No primeiro tratado, a alma sobe por sete céus e deixa em cada um o que não é dela. Depois, leve, chega ao oitavo.',
+  tipo: 'esferas', nome: 'As sete esferas', uma: 'esfera', convite: 'Sete céus, um por planeta. A alma sobe e deixa em cada um um peso, como a cobiça ou a mentira. São do Corpus Hermeticum, dos séculos II e III.', abertura: 'No primeiro tratado, a alma sobe por sete céus e deixa em cada um o que não é dela. Depois, leve, chega ao oitavo.',
   deOnde: 'No texto, a subida vem depois da morte. Usar cada céu como pergunta para a vida de agora é uma leitura do app, e o dia da semana segue o planeta.',
   semana: ['sol', 'lua', 'marte', 'mercurio', 'jupiter', 'venus', 'saturno'],
   cenas: [
