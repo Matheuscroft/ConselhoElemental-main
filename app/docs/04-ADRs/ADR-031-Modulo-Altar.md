@@ -194,6 +194,7 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 - Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
 - **Temas transversais:** elementais (gnomos, ondinas, silfos, salamandras, e o duende como folclore), energia vital, planetas, egrégora, obsessão, medicinas, as três cabalas, as sete leis do Caibalion e o Corpus Hermeticum.
 - Tradição nova é ficha nova, sem mudar o módulo.
+- **Como foi construído (24/12/2026, à espera de revisão):** `/altar?compendio`, com entrada pela aba Caminhos. As fichas saem do [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md) por `scripts/gerar-compendio.mjs`, e um teste acusa se ficarem para trás. Sem fonte adequada, ou de nível R, a ficha diz que está em revisão. Os temas têm abertura escrita à mão e oito desenhos próprios para contemplar. Código em `src/lib/altar/compendio.ts`; testes em `tests/altar/compendio.test.mjs`.
 
 **A obra alquímica.** A **Grande Obra do app fica como está**. Na alquimia, "Grande Obra" é a tradução de *magnum opus*, então o nome precisa ser outro:
 

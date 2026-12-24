@@ -4,7 +4,7 @@ Levantamento que alimenta o módulo Altar ([ADR-031](../04-ADRs/ADR-031-Modulo-A
 
 ## Como ler
 
-**É matéria-prima, não texto de tela.** Antes de virar ficha no app, cada linha precisa de uma segunda fonte e da revisão de Matheus. Nas tradições vivas, de preferência também de alguém que as pratique.
+**As fichas do compêndio saem daqui**, por `node scripts/gerar-compendio.mjs`: mudou uma linha, rode o comando, e um teste acusa se esquecer. Antes de virar ficha no app, cada linha precisa de uma segunda fonte e da revisão de Matheus. Nas tradições vivas, de preferência também de alguém que as pratique.
 
 - **Fonte:** foi lido só o resumo de abertura do artigo ligado (Wikipédia, em 23/12/2026), salvo quando outra fonte aparece. Ele sustenta a origem e a ideia central.
 - **Práticas e objetos:** ponto de partida, de conhecimento geral. Conferir antes de usar.
@@ -65,14 +65,14 @@ Em muitas culturas, "bruxaria" significa fazer mal por meios mágicos; o sentido
 | Tradição | Origem e ideia central | Práticas e objetos | Nível | Fonte |
 |---|---|---|---|---|
 | Wicca | Religião moderna, apresentada ao público em 1954 por Gerald Gardner | Círculo, Lua, oito festivais, athame, cálice, vela, livro das sombras. Há solitários e covens com iniciação | M | [Wicca](https://en.wikipedia.org/wiki/Wicca), [instrumentos](https://en.wikipedia.org/wiki/Magical_tools_in_Wicca) |
-| Bruxaria tradicional | Correntes não wiccanas, inspiradas no folclore local | Folclore, espíritos do lugar | M | ⚠ |
-| Bruxaria verde | Ervas, plantas e natureza ao redor | Horta, chás, sachês, banhos | M | ⚠ |
-| Bruxaria de cozinha | O cuidado e a intenção no preparo da comida e na casa. O artigo achado trata só da boneca de proteção | Comida, temperos, fogão | M | ⚠ [Kitchen witch](https://en.wikipedia.org/wiki/Kitchen_witch) |
+| Bruxaria tradicional | Grupos modernos que se distinguem da Wicca, inspirados no folclore local, e que se dizem de raiz antiga | Folclore, espíritos do lugar | M | [Neopagan witchcraft](https://en.wikipedia.org/wiki/Neopagan_witchcraft) |
+| Bruxaria verde | Ervas, plantas e natureza ao redor | Horta, sachês, banhos | M | ⚠ [Ann Moura](https://en.wikipedia.org/wiki/Ann_Moura), só sobre a autora |
+| Bruxaria de cozinha | O cuidado e a intenção no preparo da comida e na casa | Comida, temperos, fogão | M | ⚠ [Kitchen witch](https://en.wikipedia.org/wiki/Kitchen_witch), só sobre a boneca de proteção |
 | Bruxaria lunar | Práticas pelas fases da Lua | Água, vela, diário | M | ⚠ |
-| Bruxaria do mar | Água do mar, conchas, marés. O artigo achado trata só do folclore | Conchas, sal, areia | M | ⚠ |
+| Bruxaria do mar | Água do mar, conchas, marés | Conchas, sal, areia | M | ⚠ |
 | Bruxaria de cristais | Pedras como foco da intenção | Cristais (seção 9) | M | ⚠ |
 | Bruxaria hedge (da cerca) | O limiar entre este mundo e o outro | Transe, sonho, ervas | F | ⚠ |
-| Bruxaria eclética | Junta práticas de várias fontes | O que a pessoa escolher | M | ⚠ |
+| Bruxaria eclética | Junta práticas de várias religiões e filosofias, sem regra fixa | O que a pessoa escolher | M | [Eclectic paganism](https://en.wikipedia.org/wiki/Eclectic_paganism) |
 | Stregheria | Ítalo-americana, próxima da Wicca; Deusa da Lua e Deus Cornífero | Lua, altar da casa | M | [Stregheria](https://en.wikipedia.org/wiki/Stregheria) |
 | Druidismo moderno | Relação honrosa com a natureza, as plantas, os bichos e os povos | Árvores, estações, poesia | M | [Druidry](https://en.wikipedia.org/wiki/Druidry_(modern)) |
 | Paganismo nórdico (Heathenry, Ásatrú) | Reconstrução moderna das religiões germânicas | Oferenda (blót), brinde, runas | M | [Heathenry](https://en.wikipedia.org/wiki/Heathenry_(new_religious_movement)) |
@@ -152,7 +152,7 @@ São religiões, com comunidade e sacerdócio. O app não ensina feitura, oferen
 | Ifá | Sistema iorubá de orientação ligado a Orunmilá; tradição iniciática | R | [Ifá](https://en.wikipedia.org/wiki/If%C3%A1) |
 | Santería (Lucumí) | Cuba, fim do século XIX | R | [Santería](https://en.wikipedia.org/wiki/Santer%C3%ADa) |
 | Palo | Cuba, matriz kongo; iniciática | R | [Palo](https://en.wikipedia.org/wiki/Palo_(religion)) |
-| Vodu haitiano | Haiti, séculos XVI a XIX | R | [Haitian Vodou](https://en.wikipedia.org/wiki/Haitian_Vodou) |
+| Vodu haitiano | Haiti, séculos XVI a XIX. O boneco espetado é imagem de cinema | R | [Haitian Vodou](https://en.wikipedia.org/wiki/Haitian_Vodou) |
 | Vodum da África Ocidental | Povos aja, ewe e fon | R | [West African Vodún](https://en.wikipedia.org/wiki/West_African_Vod%C3%BAn) |
 | Voodoo da Louisiana | Vale do Mississippi, séculos XVIII ao início do XX | R | [Louisiana Voodoo](https://en.wikipedia.org/wiki/Louisiana_Voodoo) |
 | Umbandaime | Encontro da Umbanda com o Santo Daime, dos anos 1980 e 1990 | R | [Umbandaime](https://pt.wikipedia.org/wiki/Umbandaime) |
@@ -164,7 +164,7 @@ São religiões, com comunidade e sacerdócio. O app não ensina feitura, oferen
 | María Lionza | Venezuela, século XX; une o africano, o indígena e o católico | R | [María Lionza](https://en.wikipedia.org/wiki/Mar%C3%ADa_Lionza) |
 | Espiritismo latino e caribenho | Espíritos que influem na saúde e na sorte; diferente do kardecismo brasileiro | R | [Espiritismo](https://en.wikipedia.org/wiki/Espiritismo) |
 
-O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso (conferir com fonte própria).
+O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publicada.
 
 ## 6. Indígena, xamânica e medicinas da natureza
 
@@ -174,7 +174,7 @@ O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso
 |---|---|---|---|
 | Xamanismo | Contato com o mundo dos espíritos por estados alterados, para curar ou orientar. Inclui o siberiano | R | [Shamanism](https://en.wikipedia.org/wiki/Shamanism) |
 | Pajelança | Amazônia; o pajé, os encantados, o sopro da fumaça | R | [Pajelança](https://pt.wikipedia.org/wiki/Pajelan%C3%A7a) |
-| Andina | Culto à terra e às montanhas; o artigo lido trata do período inca | R | ⚠ [Inca religion](https://en.wikipedia.org/wiki/Religion_in_the_Inca_Empire) |
+| Andina | Culto à terra e às montanhas | R | ⚠ [Inca religion](https://en.wikipedia.org/wiki/Religion_in_the_Inca_Empire), só o período inca |
 | Povos da América do Norte | Tenda do suor, busca da visão, *smudging*; cada povo com os seus ritos | R | [Sweat lodge](https://en.wikipedia.org/wiki/Sweat_lodge), [Vision quest](https://en.wikipedia.org/wiki/Vision_quest) |
 | Igreja Nativa Americana | Une crenças indígenas e cristãs; peiote como sacramento | R | [Native American Church](https://en.wikipedia.org/wiki/Native_American_Church) |
 | Neoxamanismo | Formas novas, em geral ocidentais, sem ligação direta com os povos de origem | F | [Neoshamanism](https://en.wikipedia.org/wiki/Neoshamanism) |
@@ -184,7 +184,7 @@ O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso
 | Toré | Rito indígena do Nordeste | R | [Toré](https://pt.wikipedia.org/wiki/Tor%C3%A9) |
 | Mapuche (machi) | Curadora e autoridade religiosa, no Chile e na Argentina | R | [Machi](https://en.wikipedia.org/wiki/Machi_(shaman)) |
 | Asteca e maia | Religiões dos povos nahuas e maias; a maia segue viva | R | [Aztec](https://en.wikipedia.org/wiki/Aztec_religion), [Maya](https://en.wikipedia.org/wiki/Maya_religion) |
-| Havaiana (hoʻoponopono) | Prática tradicional de reconciliação e perdão; a versão de quatro frases é moderna (a conferir) | M | [Hoʻoponopono](https://en.wikipedia.org/wiki/Ho%CA%BBoponopono) |
+| Havaiana (hoʻoponopono) | Prática tradicional de reconciliação, feita em família e conduzida por uma pessoa mais velha. A versão individual é de Morrnah Simeona, de 1976; a de quatro frases, de Hew Len, foi publicada em 2007 | M | [Hoʻoponopono](https://en.wikipedia.org/wiki/Ho%CA%BBoponopono) |
 | Maori (tohunga) | Especialista em um saber, religioso ou não | R | [Tohunga](https://en.wikipedia.org/wiki/Tohunga) |
 | Filipina (babaylan) e indonésia (dukun) | Curadores e médiuns de cada povo | R | [Babaylan](https://en.wikipedia.org/wiki/Filipino_shamans), [Dukun](https://en.wikipedia.org/wiki/Dukun) |
 | Javanesa (Kejawèn) e hinduísmo de Bali | Tradições das ilhas da Indonésia | R | [Kejawèn](https://en.wikipedia.org/wiki/Kejaw%C3%A8n), [Balinese Hinduism](https://en.wikipedia.org/wiki/Balinese_Hinduism) |
@@ -232,7 +232,7 @@ O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso
 | Samaritanos, drusos, iazidis e mandeus | Povos e fés próprias do Oriente Médio; em geral, não se entra de fora (a conferir) | — | F | [Samaritanism](https://en.wikipedia.org/wiki/Samaritanism), [Druze](https://en.wikipedia.org/wiki/Druze), [Yazidism](https://en.wikipedia.org/wiki/Yazidism), [Mandaeism](https://en.wikipedia.org/wiki/Mandaeism) |
 | Santos dos Últimos Dias (mórmons) | Estados Unidos, século XIX | Oração, leitura, jejum | M | [Latter-day Saints](https://en.wikipedia.org/wiki/The_Church_of_Jesus_Christ_of_Latter-day_Saints) |
 | Santa Muerte | Santa popular mexicana, não aceita pela Igreja (a conferir) | Vela, prece | F | [Santa Muerte](https://en.wikipedia.org/wiki/Santa_Muerte) |
-| Amuleto escrito islâmico (ta'wiz) | Texto levado junto ao corpo; há debate religioso sobre o uso | Objeto | F | ⚠ |
+| Amuleto escrito islâmico (ta'wiz) | Pingente ou pequeno pacote com versos do Alcorão, orações ou nomes de Deus. Há debate: uns o proíbem, outros aceitam desde que a proteção seja vista como vinda só de Deus | Objeto | F | [Amulet](https://en.wikipedia.org/wiki/Amulet) |
 
 **O que o catolicismo diz, e o app respeita.** O [Catecismo](https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2083-2195_po.html) rejeita a adivinhação e a astrologia (2116), a magia e os amuletos (2117), e chama de superstição dar eficácia só à matéria da oração ou do sinal (2111). Por isso, no caminho católico, um escapulário **não "ganha poder"**: ele lembra um compromisso e a oração.
 
@@ -243,8 +243,8 @@ O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso
 | Tradição | Origem e ideia central | Práticas e objetos | Nível | Fonte |
 |---|---|---|---|---|
 | **Taoismo** | China; filosofia e religião da harmonia com o Tao, o caminho. Agir sem forçar (*wu wei*), simplicidade, os três tesouros: compaixão, humildade e frugalidade | Meditação de quietude (*zuowang*), qigong, contemplar a natureza. Ritos de sacerdote só como registro | M | [Taoism](https://en.wikipedia.org/wiki/Taoism), [Taoist meditation](https://en.wikipedia.org/wiki/Taoist_meditation), [Wu wei](https://en.wikipedia.org/wiki/Wu_wei) |
-| Yin-yang e cinco fases (wuxing) | Opostos que se completam; e madeira, fogo, terra, metal e água. **Não são os quatro elementos do app**: a ficha mostra os cinco sem converter | Contemplação, ciclos do ano | F | [Yin and yang](https://en.wikipedia.org/wiki/Yin_and_yang), [Wuxing](https://en.wikipedia.org/wiki/Wuxing_(Chinese_philosophy)) |
-| Tai chi | Arte marcial chinesa, hoje também exercício e relaxamento. Regra de pontos na seção 17 | Formas lentas | M | [Tai chi](https://en.wikipedia.org/wiki/Tai_chi) |
+| Yin-yang e cinco fases (wuxing) | Opostos que se completam; e madeira, fogo, terra, metal e água. **Não são os quatro elementos do app** | Contemplação, ciclos do ano | F | [Yin and yang](https://en.wikipedia.org/wiki/Yin_and_yang), [Wuxing](https://en.wikipedia.org/wiki/Wuxing_(Chinese_philosophy)) |
+| Tai chi | Arte marcial chinesa, hoje também exercício e relaxamento | Formas lentas | M | [Tai chi](https://en.wikipedia.org/wiki/Tai_chi) |
 | Religião popular chinesa | Culto a divindades, espíritos e antepassados | Incenso, oferenda | F | [Chinese folk religion](https://en.wikipedia.org/wiki/Chinese_folk_religion) |
 | Confucionismo | China, por volta de 500 a.C.; ética, ritos e respeito aos laços | Estudo, memória dos antepassados | F | [Confucianism](https://en.wikipedia.org/wiki/Confucianism) |
 | **Hinduísmo** | Conjunto de tradições da Índia unidas pelo dharma | Mantra, prece, altar da casa | M | [Hinduism](https://en.wikipedia.org/wiki/Hinduism) |
@@ -297,7 +297,7 @@ O boneco espetado é imagem de cinema: a ficha de vodu começa por desfazer isso
 | Galdr | Encantamento falado ou cantado, germânico | F | [Galdr](https://en.wikipedia.org/wiki/Galder_(incantation)) |
 | Magia rúnica | Runas como escrita e também com uso mágico | M | [Runic magic](https://en.wikipedia.org/wiki/Runic_magic) |
 | Bastões mágicos islandeses | Sigilos com efeito mágico, preservados na Islândia | F | [Icelandic magical staves](https://en.wikipedia.org/wiki/Icelandic_magical_staves) |
-| Necromancia | Chamar os mortos para adivinhar. Só história, sem modelo | F | [Necromancy](https://en.wikipedia.org/wiki/Necromancy) |
+| Necromancia | Chamar os mortos para adivinhar. Aqui, só a história | F | [Necromancy](https://en.wikipedia.org/wiki/Necromancy) |
 | Culto aos antepassados | Amor e respeito a quem veio antes, em muitas culturas | M | [Veneration of the dead](https://en.wikipedia.org/wiki/Veneration_of_the_dead) |
 | Romana, etrusca e celta antigas | Religiões politeístas da Antiguidade europeia | F | [Religion in ancient Rome](https://en.wikipedia.org/wiki/Religion_in_ancient_Rome), [Etruscan religion](https://en.wikipedia.org/wiki/Etruscan_religion), [Ancient Celtic religion](https://en.wikipedia.org/wiki/Ancient_Celtic_religion) |
 | Druidas antigos | Classe culta celta; não deixaram nada escrito, então quase tudo é relato de gregos e romanos | F | [Druid](https://en.wikipedia.org/wiki/Druid) |
@@ -344,18 +344,18 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 **Pedra e Graal não são a mesma coisa.** A ponte vem do *Parzival*, de Wolfram von Eschenbach, em que o Graal é uma pedra. Há quem a ligue à pedra filosofal, mas essa leitura não foi aceita pela maioria dos estudiosos ([Lotze](https://eaglehill.us/arcanum-online/articles/arcanum-2/03-Lotze.shtml), [Murphy](https://academic.oup.com/book/36067)).
 
-**As fases:** [nigredo](https://en.wikipedia.org/wiki/Nigredo) (negro, decompor), [albedo](https://en.wikipedia.org/wiki/Albedo_(alchemy)) (branco, purificar), [citrinitas](https://en.wikipedia.org/wiki/Citrinitas) (amarelo, amanhecer) e [rubedo](https://en.wikipedia.org/wiki/Rubedo) (vermelho, completar). Muitas versões usam só três, sem a citrinitas (a conferir).
+**As fases:** [nigredo](https://en.wikipedia.org/wiki/Nigredo) (negro, decompor), [albedo](https://en.wikipedia.org/wiki/Albedo_(alchemy)) (branco, purificar), [citrinitas](https://en.wikipedia.org/wiki/Citrinitas) (amarelo, amanhecer) e [rubedo](https://en.wikipedia.org/wiki/Rubedo) (vermelho, completar). Depois do século XV, muitos autores juntaram a citrinitas à rubedo e ficaram com três ([Magnum opus](https://en.wikipedia.org/wiki/Magnum_opus_(alchemy))).
 
 **Os três princípios** ([Oxford, Cabinet](https://www.cabinet.ox.ac.uk/node/3388)): **sal**, o fixo, corpo; **enxofre**, o que queima, alma; **mercúrio**, o volátil, espírito.
 
-**Sete operações** ⚠ (não achadas em fonte nesta pesquisa): calcinação, dissolução, separação, conjunção, fermentação, destilação, coagulação.
+**As operações:** não há lista única. Costumam ser agrupadas em sete ou doze, e nomes, número e ordem mudam de autor para autor. George Ripley, em 1471, lista doze: calcinação, dissolução, separação, conjunção, putrefação, congelação, cibação, sublimação, fermentação, exaltação, multiplicação e projeção ([Magnum opus](https://en.wikipedia.org/wiki/Magnum_opus_(alchemy))). Uma lista de sete com nomes não foi achada em fonte.
 
 **Preparos: o que é o quê** (Matheus, 23/12/2026). As linhas ⚠ vêm de resultados de busca; as páginas não foram lidas.
 
 | Nome | O que é |
 |---|---|
 | **Poção** | Nome geral da bebida mágica ou de cura ([Potion](https://en.wikipedia.org/wiki/Potion)) |
-| **Espagíria** ⚠ | Ramo da alquimia ligado a Paracelso: separa a planta em sal, enxofre e mercúrio e junta de novo ([Spagyric](https://en.wikipedia.org/wiki/Spagyric)) |
+| **Espagíria** | Método de Paracelso e seguidores: separa a matéria em sal, enxofre e mercúrio e junta de novo, com fermentação, destilação e extração das cinzas ([Paracelsianism](https://en.wikipedia.org/wiki/Paracelsianism)) |
 | **Garrafada** ⚠ | Remédio popular brasileiro: plantas numa bebida, em geral vinho ou cachaça. **Não é espagíria**, porque só macera a planta, sem separar e recombinar. Riscos: plantas sem comprovação e venda sem regra própria ([Saúde em Debate, 2018](https://scielosp.org/pdf/sdeb/2018.v42n116/248-262/pt)) |
 | **Banho, óleo, sachê, defumação** | Uso de fora, sem ingerir (seções 4 e 16) |
 
@@ -365,7 +365,19 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 ## 12. Hermetismo: as sete leis e as três cabalas
 
-**Caibalion:** mentalismo, correspondência, vibração, polaridade, ritmo, causa e efeito, gênero. O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre Deus, o mundo e a alma.
+**Caibalion:** mentalismo, correspondência, vibração, polaridade, ritmo, causa e efeito, gênero. Em uma frase cada ([texto no Gutenberg](https://www.gutenberg.org/cache/epub/14209/pg14209-images.html), lido em parte):
+
+| Lei | O que diz |
+|---|---|
+| Mentalismo | O universo é mental, uma criação da mente do Todo |
+| Correspondência | O que está em cima corresponde ao que está embaixo |
+| Vibração | Tudo se move, e as diferenças vêm do ritmo do movimento |
+| Polaridade | Os opostos são graus da mesma coisa, como o medo e a coragem |
+| Ritmo | Tudo vai e volta, como um pêndulo |
+| Causa e efeito | Todo efeito tem uma causa |
+| Gênero | Há um princípio masculino e um feminino em tudo, sem relação com o sexo das pessoas |
+
+O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre Deus, o mundo e a alma.
 
 **As cabalas:** a **judaica** é a de origem; a **cristã** nasce no Renascimento; a **hermética** soma planetas, tarô e alquimia. A ficha da hermética diz que ela é uma leitura ocidental, e não a cabala judaica. O Oráculo já usa as correspondências da Golden Dawn ([ADR-014](../04-ADRs/ADR-014-Modulo-Oraculo.md)); o Altar reusa as mesmas.
 
@@ -375,8 +387,8 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 |---|---|---|
 | **Quatro corpos por elemento** | físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). **Correspondência adotada pelo app**, sem fonte única | — |
 | Espiritismo, 3 | corpo, perispírito, espírito | [Perispírito](https://pt.wikipedia.org/wiki/Perisp%C3%ADrito) |
-| Vedanta, 5 (koshas) | alimento, energia, mente, discernimento, bem-aventurança (os três últimos por conferir) | [Kosha](https://en.wikipedia.org/wiki/Kosha) |
-| Teosofia, 7 | físico, etérico, astral, mental, causal, búdico, átmico ⚠. Blavatsky e Leadbeater não usam a mesma lista; escolher uma e dizer qual | [Quest](https://www.theosophical.org/publications/quest-magazine/4600), [Causal body](https://en.wikipedia.org/wiki/Causal_body) |
+| Vedanta, 5 (koshas) | alimento, energia, mente, discernimento, bem-aventurança | [Kosha](https://en.wikipedia.org/wiki/Kosha), [Subtle body](https://en.wikipedia.org/wiki/Subtle_body) |
+| Teosofia, 7 | físico, etérico, astral, mental, causal, búdico, átmico ⚠. Blavatsky e Leadbeater não usam a mesma lista | [Quest](https://www.theosophical.org/publications/quest-magazine/4600), [Causal body](https://en.wikipedia.org/wiki/Causal_body) |
 | Egito antigo | muitas partes, entre elas *ka* e *ba* | [Egyptian soul](https://en.wikipedia.org/wiki/Ancient_Egyptian_conception_of_the_soul) |
 | Sufismo | seis sutilezas (*lataif*) | [Lataif](https://en.wikipedia.org/wiki/Lataif-e-Sitta) |
 
@@ -544,6 +556,7 @@ Não há um significado único: cada tradição tem o seu.
 | 4 | Mundo material, pelos quatro elementos; azar em muitas culturas do Leste Asiático | [Classical element](https://en.wikipedia.org/wiki/Classical_element), [4](https://en.wikipedia.org/wiki/4) |
 | 9 | O quadrado Luoshu, 3 × 3, ligado aos oito trigramas e ao feng shui | [Luoshu Square](https://en.wikipedia.org/wiki/Luoshu_Square) |
 | 72 | Os 72 nomes tirados do Êxodo, lidos como anjos; e os 72 espíritos da Goétia | [Shem HaMephorash](https://en.wikipedia.org/wiki/Shem_HaMephorash) |
+| 108 | Contas do japamala no hinduísmo e no budismo; toques do sino de Ano-Novo no Japão | [108](https://en.wikipedia.org/wiki/108_(number)) |
 | 666 | O "número da besta" no Apocalipse, na maioria dos manuscritos | [666](https://en.wikipedia.org/wiki/666_(number)) |
 | 777 | Os anos de Lameque na Bíblia; número importante na Thelema | [777](https://en.wikipedia.org/wiki/777_(number)) |
 | 111, 333, 444… | "Números de anjo": ideia de 2004, de Doreen Virtue e Lynnette Brown. Virtue renunciou a ela depois | [Numerology](https://en.wikipedia.org/wiki/Numerology) |
@@ -591,7 +604,7 @@ As duas últimas foram lidas só pelo resumo da busca.
 | Chi Rho | Um dos primeiros monogramas de Cristo | [Chi Rho](https://en.wikipedia.org/wiki/Chi_Rho) |
 | Árvore da Vida | Diagrama da cabala | [Tree of life](https://en.wikipedia.org/wiki/Tree_of_life_(Kabbalah)) |
 | Adinkra | Povo akan, de Gana: conceitos e provérbios | [Adinkra](https://en.wikipedia.org/wiki/Adinkra_symbols) |
-| Vevê e ponto riscado | Vodu; Umbanda, Candomblé e Quimbanda. **Só a ficha:** o app não desenha nem ensina | [Veve](https://en.wikipedia.org/wiki/Veve) |
+| Vevê e ponto riscado | Vodu; Umbanda, Candomblé e Quimbanda. São de casa e de iniciação, e por isso não aparecem desenhados | [Veve](https://en.wikipedia.org/wiki/Veve) |
 
 ### A quem se cultua
 
@@ -618,16 +631,16 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 
 ## 20. Por conferir
 
-1. Fonte para as linhas ⚠: bruxarias tradicional, verde, de cozinha, lunar, do mar, de cristais, hedge e eclética; servidores; ta'wiz; andina.
+1. Fonte para as linhas ⚠: bruxarias verde, de cozinha, lunar, do mar, de cristais e hedge; servidores; andina. Procuradas de novo em 24/12/2026, sem achar.
 2. Temas dos planetas em Agrippa e a tabela das esferas em Regardie ou Wang.
-3. As sete operações da alquimia e quando a citrinitas saiu da lista.
+3. Uma fonte com nomes para as sete operações da alquimia. A citrinitas foi conferida em 24/12/2026.
 4. Os sete corpos da teosofia, com autor e obra.
 5. Pedras tóxicas ou que se desfazem na água.
 6. Lei brasileira para kambô, rapé, peiote e cogumelos.
-7. Magia de velas e de nós, aterramento, intuição, versão moderna do hoʻoponopono e segurança da trataka.
+7. Magia de velas e de nós, aterramento, intuição e segurança da trataka.
 8. Lado ritual de kalaripayattu, silat e kyudo; e o estilo de Toph, que costuma ser citado como louva-a-deus do sul.
 9. Movimentos brasileiros sem fonte lida, como Cultura Racional e Legião da Boa Vontade.
 10. Revisão por praticantes das tradições de nível R, antes de publicar a ficha.
-11. Cubo de Metatron; o 4 como mundo material fora dos quatro elementos; significado de 7, 12, 13, 40 e 108; e a fonte primária das frequências Solfeggio e de 432 Hz.
-12. Garrafada (origem, bebidas, riscos) e espagíria: ler os estudos citados na seção 11. Em 23/12/2026, as páginas da SciELO e da Fiocruz não abriram.
-13. Transmutação mental: ler os capítulos III, IX, X e XV do Caibalion.
+11. Cubo de Metatron; o 4 como mundo material fora dos quatro elementos; significado de 7, 12, 13 e 40; e a fonte primária das frequências Solfeggio e de 432 Hz.
+12. Garrafada (origem, bebidas, riscos): ler os estudos citados na seção 11. Em 23/12/2026, as páginas da SciELO e da Fiocruz não abriram.
+13. Transmutação mental: falta ler o capítulo XV do Caibalion; o III, o IX e o X foram lidos em parte.

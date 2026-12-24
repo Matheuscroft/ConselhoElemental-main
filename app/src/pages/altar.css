@@ -125,3 +125,19 @@
 .modulo-altar .altar-opus-fase .altar-pedra { inline-size: 72px; block-size: 72px; }
 .modulo-altar .altar-opus-fase small { color: rgb(var(--el-muted)); }
 @media (prefers-reduced-motion: reduce) { .modulo-altar .altar-pedra { transition: none; } }
+
+/* Compêndio (fase 8). */
+.compendio-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow-wrap: anywhere; }
+.compendio-ficha p { margin: 0; line-height: 1.6; }
+.compendio-ficha dl { display: grid; gap: 16px; margin: 0; }
+.compendio-ficha dt, .compendio-itens h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.compendio-ficha dd { margin: 2px 0 0; line-height: 1.6; }
+.compendio-ficha > div.ds-moldura { display: grid; gap: 18px; }
+.compendio-fontes, .compendio-ligacoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.compendio-fontes a, .compendio-ligacoes a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
+.compendio-ligacoes { justify-content: center; }
+.compendio-itens > li { display: grid; gap: 6px; padding-block: 16px; }
+.compendio-itens dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.compendio-desenho { inline-size: min(100%, 13rem); margin: 8px auto; fill: none; stroke: rgb(var(--el-gold)); stroke-width: .8; }
+.compendio-desenho .cheio { fill: rgb(var(--el-gold)); stroke: none; }
+.compendio-desenho .vazio { fill: rgb(var(--el-bg, 16 14 36)); stroke: none; }
