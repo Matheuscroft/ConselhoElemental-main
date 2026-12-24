@@ -340,6 +340,8 @@ export interface AppState {
   // Enfermaria (ADR-020).
   saudeItens: import('@/lib/enfermaria/tipos').ItemDaEnfermaria[];
   saudeRegistros: import('@/lib/enfermaria/tipos').RegistroDaEnfermaria[];
+  ligarLuzDaManha: () => void;
+  desligarLuzDaManha: () => void;
   guardarItemDaEnfermaria: (item: import('@/lib/enfermaria/tipos').ItemDaEnfermaria) => void;
   guardarParteDoCorpo: (local: import('@/lib/enfermaria/corpo').Local, dados: import('@/lib/enfermaria/corpo-de-cada-um').DadosDaParteDoCorpo) => void;
   guardarAtendimento: (atendimento: import('@/lib/enfermaria/tipos').Atendimento, agenda?: import('./enfermaria').AgendaDoAtendimento, ligarA?: string) => import('@/lib/enfermaria/tipos').Atendimento;

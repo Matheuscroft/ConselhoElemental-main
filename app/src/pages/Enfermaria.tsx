@@ -9,6 +9,7 @@ import { SeuCorpo } from '@/components/enfermaria/CorpoDeCadaUm';
 import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/components/enfermaria/Entrada';
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
+import { LuzDaManha } from '@/components/enfermaria/LuzDaManha';
 import { Cadernos } from '@/components/enfermaria/Caderno';
 import { Convite, ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
@@ -37,6 +38,7 @@ function Corpo() {
     </Secao> : <Convite icone={<HeartPulse size={22} />} texto="Nada em aberto. Toque numa parte do corpo para registrar uma dor, uma lesão ou algo em tratamento." acao="Novo problema" aoAgir={() => abrir({ tipo: 'problema' })} />}
     <Link className="ds-moldura enf-boca-porta" to="/enfermaria/boca"><span><strong>Boca</strong><small>Dente por dente, escovação e dentista</small></span><ChevronRight size={20} aria-hidden="true" /></Link>
     <SeuCorpo />
+    <LuzDaManha />
     {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>
       <ul className="enf-lista">{resolvidos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
     </details>}
