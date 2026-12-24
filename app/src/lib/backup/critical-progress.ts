@@ -102,6 +102,9 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
       const { everyDays, anchor } = item.recurrenceConfig;
       if (everyDays !== undefined && (typeof everyDays !== 'number' || !Number.isInteger(everyDays) || everyDays < 2 || everyDays > 365)) add(path, 'Intervalo de recorrência inválido.');
       if (anchor !== undefined && !validDayKey(anchor)) add(path, 'Data de referência da recorrência inválida.');
+      const { onDays, restDays, restAnchor } = item.recurrenceConfig;
+      if ((onDays !== undefined || restDays !== undefined) && [onDays, restDays].some(dias => typeof dias !== 'number' || !Number.isInteger(dias) || dias < 1 || dias > 365)) add(path, 'Dias de pausa da recorrência inválidos.');
+      if (restAnchor !== undefined && !validDayKey(restAnchor)) add(path, 'Data de referência da pausa inválida.');
       for (const [key, min, max] of [['daysOfWeek', 0, 6], ['daysOfMonth', 1, 31]] as const) {
         const days = item.recurrenceConfig[key];
         if (days !== undefined && (!Array.isArray(days) || days.some(day => !Number.isInteger(day) || day < min || day > max))) add(path, 'Dias de recorrência inválidos.');

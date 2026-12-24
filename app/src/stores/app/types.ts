@@ -70,7 +70,7 @@ export interface AppState {
   skipBoticaDose: (itemId: string, doseId: string, date?: Date) => void;
   useBoticaAsNeeded: (itemId: string, dose: number, date?: Date) => string;
   undoBoticaUse: (usoId: string) => void;
-  addBoticaPurchase: (itemId: string, quantidade: number, date?: Date) => void;
+  addBoticaPurchase: (itemId: string, quantidade: number, date?: Date, validade?: string) => void;
   adjustBoticaStock: (itemId: string, diferenca: number, date?: Date) => void;
   boticaDateFromKey: (key: string) => Date;
   // ========== CONTAS ==========

@@ -31,7 +31,7 @@ export function resumoDaBotica(settings: BoticaSettings, entradas: ReadonlyMap<s
   for (const item of ativos) {
     if (situacaoDaValidade(item, hoje)?.vencida) atencao.push({ itemId: item.id, nome: item.nome, texto: 'Embalagem vencida' });
     const estoque = estoqueDe(item, settings, (entradas.get(item.id) ?? []).map(entrada => ({ ...entrada, itemId: item.id })));
-    const situacao = situacaoDoEstoque(item, estoque);
+    const situacao = situacaoDoEstoque(item, estoque, hoje, entradas.get(item.id));
     if (situacao?.acabou) atencao.push({ itemId: item.id, nome: item.nome, texto: 'Acabou' });
     else if (situacao?.avisar && situacao.diasRestantes !== null) {
       const dias = situacao.diasRestantes;

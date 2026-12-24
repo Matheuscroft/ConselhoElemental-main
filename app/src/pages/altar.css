@@ -229,3 +229,39 @@
 @keyframes altar-surgir { from { opacity: 0; translate: 0 10px; } }
 @keyframes altar-soltar { to { opacity: 0; translate: 0 -72px; letter-spacing: .22em; filter: blur(7px); } }
 @media (prefers-reduced-motion: reduce) { .altar-palco > .altar-cena { animation: none; } .altar-solto { display: none; } .altar-ritual-cena::after { transition: none; } }
+/* Uma tradição por dentro, e as cenas que passam de lado (as sete leis, as sete esferas). */
+.compendio-ficha > .ds-topo-guia p { margin-inline: auto; }
+.compendio-ficha .guia-abertura { text-align: center; text-wrap: balance; }
+.compendio-ficha > section.ds-moldura { display: grid; gap: 12px; }
+.compendio-ficha section.ds-moldura > h3 { margin: 6px 0 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.guia-tempo { margin: 0; padding: 0; list-style: none; }
+.guia-tempo > li { position: relative; padding-inline-start: 26px; }
+.guia-tempo > li::before { content: ''; position: absolute; inset-inline-start: 4px; inset-block-start: 18px; inline-size: 8px; block-size: 8px; border: 1px solid rgb(var(--el-gold)); rotate: 45deg; }
+.guia-tempo > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 8.5px; inset-block: 32px -14px; inline-size: 1px; background: rgb(var(--el-gold) / .35); }
+.cenas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; scroll-margin-block-start: 80px; }
+.cenas > .cenas-abertura { text-align: center; text-wrap: balance; }
+.cenas-trilho { display: flex; overflow: auto hidden; margin-inline: -16px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cenas-trilho::-webkit-scrollbar { display: none; }
+.cenas-trilho > article { flex: 0 0 100%; display: grid; align-content: start; gap: 16px; min-width: 0; padding: 4px 20px 8px; scroll-snap-align: start; scroll-snap-stop: always; }
+.cenas-trilho .compendio-desenho { inline-size: min(56%, 12rem); }
+.cenas-trilho header { display: grid; gap: 2px; text-align: center; }
+.cenas-trilho header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.cenas-trilho h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.15; color: rgb(var(--el-gold)); }
+.cenas-indice { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cenas-indice button { position: relative; display: grid; place-items: center; min-block-size: 52px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.cenas-indice svg { inline-size: 28px; block-size: 28px; margin: 0; opacity: .55; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.cenas-indice .compendio-desenho { stroke-width: 3; }
+.cenas-indice [aria-current] svg { opacity: 1; }
+.cenas-indice button::after { content: ''; position: absolute; inset-block-end: 2px; inline-size: 18px; block-size: 2px; background: rgb(var(--el-gold)); opacity: 0; }
+.cenas-indice [aria-current]::after { opacity: 1; }
+.cenas-indice button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
+.compendio-desenho .com-traco { stroke: rgb(var(--el-gold)); }
+.cena-pendulo { transform-origin: 50px 10px; rotate: 22deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .cenas-trilho [data-atual] .cena-pendulo { animation: cena-pendulo 3.2s ease-in-out infinite alternate; }
+}
+@keyframes cena-pendulo { from { rotate: 24deg; } to { rotate: -24deg; } }
+.modulo-altar .cenas-gestos { display: grid; gap: 8px; }
+.modulo-altar .cenas-gestos button { min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
+.modulo-altar .cenas-gestos button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
+.modulo-altar .cenas-gestos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
