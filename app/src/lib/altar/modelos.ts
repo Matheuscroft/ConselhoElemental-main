@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1 , a bênção da casa, da fase 4, e o da integração, da fase 5. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e o da transmutação, da fase 8. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -66,6 +66,14 @@ export const MODELOS: readonly Modelo[] = [
     p('movimento', 'Passe por cada cômodo e deixe uma palavra em cada um.'),
     p('silencio', 'Pare no lugar de que mais gosta e fique um instante.', { minutos: 1 }),
     p('palavra', 'Agradeça.'),
+  ] },
+  { id: 'transmutacao', nome: 'Do que sinto ao que quero sentir', resumo: 'Reconhecer um estado e dar um passo rumo ao oposto.', passos: [
+    p('silencio', 'Sinta os pés no chão. Note o que está aí, sem mudar nada.', { minutos: 1 }),
+    p('escrita', 'Dê um nome ao que você sente. Reconhecer vem primeiro.'),
+    p('escrita', 'Escreva o oposto dele: medo e coragem, por exemplo, são dois polos da mesma coisa.'),
+    p('visualizacao', 'Lembre de um momento em que você sentiu esse oposto. Vale imagem, som, sensação ou palavra.', { minutos: 2 }),
+    p('gesto', 'Faça agora um gesto pequeno na direção dele.'),
+    p('escrita', 'Anote o que mudou. Se nada mudou, também serve.'),
   ] },
   { id: 'integrar-sombra', nome: 'Integrar uma sombra', resumo: 'Acolher uma parte sua que ficou de fora.', passos: [
     p('gesto', 'Sente-se com os pés no chão. Você pode parar quando quiser.', { minutos: 1 }),

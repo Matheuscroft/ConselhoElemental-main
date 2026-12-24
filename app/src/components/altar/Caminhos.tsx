@@ -52,7 +52,7 @@ export function Caminhos() {
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
     </section>
 
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, presenças, rituais, objetos, preparos, sigilos, servidores, intenções, sombras, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, presenças, rituais, objetos, preparos, sigilos, servidores, intenções, sombras, obras, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
     {folha && <FolhaDoCaminho caminho={folha.caminho} aoFechar={() => setFolha(null)} />}
     {confirmacao}
   </>;

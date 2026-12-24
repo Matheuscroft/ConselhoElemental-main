@@ -58,7 +58,13 @@ export interface Sombra {
   /** Quando ela aparece. */ escuta?: string; protege?: string; dom?: string; /** Um gesto pequeno na vida real. */ gesto?: string; /** O encargo que nasceu do gesto. */ tarefaId?: string; nota?: string;
   /** O dia em que a pessoa a deu por integrada. Pode voltar atrás. */ integrada?: string; guardada?: boolean; cadastro: string;
 }
-export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado | Intencao | Sigilo | Servidor | Presenca | Preparo | Sombra;
+export type FaseDaOpus = 'nigredo' | 'albedo' | 'citrinitas' | 'rubedo';
+/** Uma transformação interior, pelas fases da alquimia (fase 8). As fases vão e voltam. */
+export interface Opus {
+  id: string; kind: 'opus'; nome: string; fase: FaseDaOpus; /** A fase amarela é opcional. */ comCitrinitas?: true; /** Do estado que se sente ao que se quer sentir. */ de?: string; para?: string;
+  notas?: Partial<Record<FaseDaOpus, string>>; /** Os rituais ligados a ela. */ rituais?: string[]; completa?: string; guardada?: boolean; cadastro: string;
+}
+export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado | Intencao | Sigilo | Servidor | Presenca | Preparo | Sombra | Opus;
 
 export type Sentir = 'leve' | 'igual' | 'mexido';
 export const SENTIRES: readonly { id: Sentir; nome: string }[] = [{ id: 'leve', nome: 'Mais leve' }, { id: 'igual', nome: 'Igual' }, { id: 'mexido', nome: 'Mexido' }];

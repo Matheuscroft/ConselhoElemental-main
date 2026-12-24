@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/appStore';
 import { EscolhaDoSentir, SelosDosElementos } from './comum';
 import { fazer } from './fazer';
 import { FeitoComIntencao } from './Intencoes';
+import { MagnumOpus } from './Opus';
 import { Sombras } from './Sombras';
 
 const POR_VEZ = 30;
@@ -26,7 +27,7 @@ export function Diario({ hoje, aoFazer }: { hoje: string; aoFazer: (ritualId: st
     <span className="ds-convite-medalhao"><NotebookPen aria-hidden="true" /></span>
     <h2>Um diário só seu</h2>
     <p>O que você fizer e os palpites que anotar aparecem aqui. Só você vê.</p>
-  </div></section><Sombras aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
+  </div></section><Sombras aoFazer={aoFazer} /><MagnumOpus aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
   return <><section className="ds-moldura" aria-labelledby="altar-diario">
     <h2 id="altar-diario" className="ds-titulo-ornado">Diário</h2>
     {dias.map(dia => <section key={dia} className="altar-dia" aria-label={nomeDoDia(dia, hoje)}>
@@ -49,7 +50,7 @@ export function Diario({ hoje, aoFazer }: { hoje: string; aoFazer: (ritualId: st
     {diario.length > quantos && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => setQuantos(quantos + POR_VEZ)}>Ver mais</button></div>}
     {aberto && <FolhaDoFeito feito={aberto} aoFechar={() => setAberto(null)} />}
     {confirmacao}
-  </section><Sombras aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
+  </section><Sombras aoFazer={aoFazer} /><MagnumOpus aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
 }
 
 function FolhaDoFeito({ feito, aoFechar }: { feito: Feito; aoFechar: () => void }) {
