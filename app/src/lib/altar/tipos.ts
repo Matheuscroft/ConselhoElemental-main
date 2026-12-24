@@ -21,7 +21,7 @@ export const nomeDoPasso = (tipo: TipoDePasso) => TIPOS_DE_PASSO.find(item => it
 export const INTENCOES: readonly string[] = ['Proteção', 'Cura', 'Gratidão', 'Coragem', 'Despedida', 'Abertura', 'Limpeza', 'Amor-próprio'];
 
 /** `elemento` só quando o passo é **sobre** ele (sem chama não há trataka). A vela que acompanha uma oração não conta. */
-export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number; /** Repetições contadas com um toque, como num terço ou japamala. */ vezes?: number }
+export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number; /** Repetições contadas com um toque, como num terço ou japamala. */ vezes?: number; /** Um ciclo da pessoa, que o fim do ritual oferece marcar (`ciclos.ts`). */ cicloId?: string }
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }

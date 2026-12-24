@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
+import { BookOpen, Pencil, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
 import { tentar } from '@/components/liceu/comum';
@@ -11,7 +12,6 @@ import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipo
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
-import { fazer } from './fazer';
 import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
@@ -30,6 +30,7 @@ export function Caminhos() {
       {titulos.length > 0 && <p className="altar-titulos">{titulos.join(' · ')}</p>}
       {meus.length ? <ul className="liceu-lista liceu-fios">{meus.map(caminho => <li key={caminho.id} className="altar-linha">
         <div><strong>{caminho.nome}</strong><small>Você diz “{caminho.verbo ?? verboDoCaminho(caminho.catalogo)}”</small></div>
+        {caminho.catalogo && <Link className="ds-elo" to={`/altar?compendio=${caminho.catalogo}`} aria-label={`Ler sobre: ${caminho.nome}`}>Ler</Link>}
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar: ${caminho.nome}`} onClick={() => setFolha({ caminho })}><Pencil size={16} aria-hidden="true" />Ajustar</button>
       </li>)}</ul> : <p className="liceu-nota altar-quieto">Escolha um, vários ou nenhum. Dá para mudar quando quiser, e só você vê.</p>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Criar o meu</button></div>
@@ -40,13 +41,14 @@ export function Caminhos() {
 
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
       <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>
+      <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?compendio"><BookOpen size={16} aria-hidden="true" />Ler no Compêndio</Link><Link className="ds-elo" to="/altar?compendio=pedras">Lista de pedras</Link><Link className="ds-elo" to="/altar?compendio=ervas">Lista de ervas</Link></p>
       <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
-      <p className="liceu-nota">Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
+      <p className="liceu-nota">Toque num nome para ler a ficha e pôr nos seus caminhos. Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
       {GRUPOS_DE_CAMINHO.map(grupo => {
         const daqui = achados.filter(caminho => caminho.grupo === grupo.id);
         return daqui.length > 0 && <details key={`${grupo.id}-${buscando}`} className="altar-grupo" open={buscando || undefined}>
           <summary>{grupo.nome} <small>{daqui.length}</small></summary>
-          <div className="ds-fichas ds-fichas--linha" role="group" aria-label={grupo.nome}>{daqui.map(caminho => <button key={caminho.id} type="button" aria-pressed={escolhidos.has(idDoCaminho(caminho.id))} onClick={() => fazer(() => useAppStore.getState().alternarCaminho(caminho.id))}>{caminho.nome}</button>)}</div>
+          <ul className="liceu-lista liceu-fios">{daqui.map(caminho => <li key={caminho.id}><Link className="altar-pratica" to={`/altar?compendio=${caminho.id}`}><strong>{caminho.nome}</strong>{escolhidos.has(idDoCaminho(caminho.id)) && <small>Nos seus caminhos</small>}</Link></li>)}</ul>
         </details>;
       })}
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
