@@ -44,7 +44,7 @@ export interface EntradaDeSigilo { nome: string; frase?: string; tracos: readonl
 export interface EntradaDeServidor { nome: string; funcao: string; ate: string; sigiloId?: string }
 export interface EntradaDePresenca { nome: string; tipo: TipoDePresenca; semana?: number; data?: string; oferece?: string; oracao?: string; nota?: string; ritualIds?: readonly string[] }
 export interface EntradaDeOpus { nome: string; fase: FaseDaOpus; comCitrinitas?: boolean; de?: string; para?: string; notas?: Partial<Record<FaseDaOpus, string>>; rituais?: readonly string[] }
-export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: string; elemento?: ElementId; luz?: boolean; escuta?: string; protege?: string; dom?: string; gesto?: string; nota?: string }
+export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: string; elemento?: ElementId; luz?: boolean; vicio?: boolean; escuta?: string; protege?: string; dom?: string; gesto?: string; nota?: string }
 export interface EntradaDePreparo { nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; plantaIds?: readonly string[]; feito?: string; guardarAte?: string; beber?: boolean; achou?: string }
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
@@ -350,7 +350,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (!PORTAS.some(porta => porta.id === entrada.porta)) throw new Error('Escolha de onde ela veio.');
       if (entrada.elemento && !ELEMENTOS.includes(entrada.elemento)) throw new Error('Escolha um dos quatro elementos.');
       const novo = limpo<Sombra>({
-        id: atual?.id ?? crypto.randomUUID(), kind: 'sombra', nome, porta: entrada.porta, pista: texto(entrada.pista, LIMITES.nome), elemento: entrada.elemento, luz: entrada.luz || undefined,
+        id: atual?.id ?? crypto.randomUUID(), kind: 'sombra', nome, porta: entrada.porta, pista: texto(entrada.pista, LIMITES.nome), elemento: entrada.elemento, luz: entrada.luz || undefined, vicio: (entrada.vicio && !entrada.luz) || undefined,
         escuta: texto(entrada.escuta, LIMITES.nota), protege: texto(entrada.protege, LIMITES.nota), dom: texto(entrada.dom, LIMITES.nota), gesto, tarefaId: gesto && gesto === atual?.gesto ? atual.tarefaId : undefined, nota: texto(entrada.nota, LIMITES.nota),
         integrada: atual?.integrada, guardada: atual?.guardada, cadastro: atual?.cadastro ?? hoje(),
       });

@@ -10,6 +10,7 @@ import {
 } from '@/lib/oraculo/outras-artes';
 import { RUNAS, runaPorId } from '@/lib/oraculo/runas-e-hexagramas';
 import { diaPorExtenso } from './datas';
+import { guardarRunasInvertidas, lerRunasInvertidas } from './preferencias';
 import './outras-artes.css';
 
 const LINHAS = [{ valor: 7, nome: 'Inteira' }, { valor: 8, nome: 'Partida' }, { valor: 9, nome: 'Inteira que muda' }, { valor: 6, nome: 'Partida que muda' }] as const;
@@ -47,7 +48,7 @@ export function OutrasArtes({ arte: pedida, hoje, consultas, aoEscolher, aoGuard
 function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoGuardar: (consulta: Consulta) => void }) {
   const { nascimento } = useAstrologia();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [noApp, setNoApp] = useState(false), [erro, setErro] = useState('');
-  const [runas, setRunas] = useState<RunaTirada[]>([]), [quantas, setQuantas] = useState<1 | 3>(1), [linhas, setLinhas] = useState<number[]>([]);
+  const [runas, setRunas] = useState<RunaTirada[]>([]), [quantas, setQuantas] = useState<1 | 3>(1), [invertidas, setInvertidas] = useState(lerRunasInvertidas), [linhas, setLinhas] = useState<number[]>([]);
   const [data, setData] = useState(nascimento ?? ''), [nome, setNome] = useState(''), [resposta, setResposta] = useState<RespostaDoPendulo>(), [onde, setOnde] = useState(''), [visto, setVisto] = useState(''), [anotacao, setAnotacao] = useState('');
   const numeros: Numeros = Object.fromEntries(Object.entries({ caminho: caminhoDeVida(data), ano: anoPessoal(data, Number(hoje.slice(0, 4))), nome: numeroDoNome(nome) }).filter(([, valor]) => valor !== undefined));
   const deTirar = arte.id === 'runas' || arte.id === 'iching', pronta = arte.id === 'runas' ? runas.length === quantas : arte.id === 'iching' ? linhas.length === 6 : true, aberta = deTirar && noApp && pronta;
@@ -64,7 +65,8 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
 
     {arte.id === 'runas' && <>
       {!aberta && <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Quantas runas">{([1, 3] as const).map(n => <button key={n} type="button" aria-pressed={quantas === n} onClick={() => { setQuantas(n); setRunas(runas.slice(0, n)); }}>{n === 1 ? 'Uma runa' : 'Três runas'}</button>)}</div>}
-      {!runas.length && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { setRunas(tirarRunas(quantas)); setNoApp(true); }}><Dices size={16} aria-hidden="true" />{quantas === 1 ? 'Tirar uma runa' : 'Tirar três runas'}</button>}
+      {!runas.length && <label className="orac-marcar"><input type="checkbox" checked={invertidas} onChange={evento => { setInvertidas(evento.target.checked); guardarRunasInvertidas(evento.target.checked); }} /><span>Deixar sair runas invertidas, uma leitura moderna</span></label>}
+      {!runas.length && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { setRunas(tirarRunas(quantas, invertidas)); setNoApp(true); }}><Dices size={16} aria-hidden="true" />{quantas === 1 ? 'Tirar uma runa' : 'Tirar três runas'}</button>}
       {!noApp && <details className="orac-ja-tirei"><summary>Já tirei as minhas</summary>
         <div className="orac-runas-grade" role="group" aria-label="Runas">{RUNAS.map(runa => <button key={runa.id} type="button" aria-pressed={runas.some(item => item.runa === runa.id)} aria-label={runa.nome} onClick={() => alternarRuna(runa.id)}><b aria-hidden="true">{runa.sinal}</b><small>{runa.nome}</small></button>)}</div>
         {runas.filter(item => !runaPorId(item.runa)!.simetrica).map(item => <label key={item.runa} className="orac-marcar"><input type="checkbox" checked={item.invertida} onChange={evento => setRunas(runas.map(outra => outra.runa === item.runa ? { ...outra, invertida: evento.target.checked } : outra))} /><span>{runaPorId(item.runa)!.nome} saiu invertida</span></label>)}
