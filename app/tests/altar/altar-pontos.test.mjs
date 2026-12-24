@@ -256,3 +256,26 @@ test('telas: diz se já paga naquele dia, soma o ganho por elemento e respeita a
   s().pararDeRepetirNoAltar(chave);
   assert.ok(ciclo(s, lib.idDoCicloDoAltar(chave)).recurrenceConfig.until < HOJE);
 });
+
+test('Sol: mais tempo não vale mais pontos, nem no Altar nem nos Ciclos', () => {
+  const { s } = novo(), antes = s().user.totalScore;
+  assert.ok(!s().registrarPratica('banho-sol', { minutos: 180 }).minutos);
+  assert.equal(s().user.totalScore - antes, 5);
+  s().registrarPratica('banho-sol', { minutos: 180 });
+  assert.equal(s().user.totalScore - antes, 5, 'uma vez por dia');
+  s().repetirNoAltar('pratica:saudar-sol', { nome: 'Sol', agenda: TODO_DIA, minutos: 60 });
+  const ciclo = s().habits.find(habit => habit.sourceRefId === 'pratica:saudar-sol');
+  assert.ok(!ciclo.plannedTimeMinutes);
+  s().concluirCicloDoAltar(ciclo, new Date(), 180);
+  assert.equal(s().user.totalScore - antes, 10);
+});
+
+test('Sol: Água e Fogo, com o aviso de não olhar direto, e o ciclo sem cronômetro', () => {
+  for (const id of ['saudar-sol', 'banho-sol']) {
+    const pratica = lib.praticaPorId(id);
+    assert.deepEqual(plain(lib.elementosDaPratica(pratica)), ['agua', 'fogo']);
+    assert.match(pratica.aviso, /Nunca olhe direto para o Sol/);
+    assert.equal(lib.cicloSemTempo({ sourceModule: 'modulo_altar', sourceRefId: `pratica:${id}` }), true);
+  }
+  for (const habit of [{ sourceModule: 'modulo_altar', sourceRefId: 'pratica:trataka' }, { sourceModule: 'modulo_altar', sourceRefId: 'ritual:x' }, { sourceRefId: 'pratica:banho-sol' }, {}]) assert.equal(lib.cicloSemTempo(habit), false);
+});

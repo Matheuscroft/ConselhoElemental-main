@@ -412,6 +412,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | Prática | Resposta | Pontos |
 |---|---|---|
 | Trataka | sem chama não existe: é **sobre** o Fogo | Água e Fogo |
+| Saudar o Sol e Banho de sol | sem Sol não existe: é **sobre** o Fogo (Matheus, 24/12/2026). Não contam minutos (`semTempo`) e ficam na base, para mais tempo de Sol não valer mais pontos (aprovado por ele no mesmo dia) | Água e Fogo |
 | Respiração como prática | sem ar não existe: é **sobre** o Ar | Água e Ar |
 | Aterramento, pés na terra | é **sobre** a Terra | Água e Terra |
 | Oração com vela | a oração continua sem a vela: é **com** | Água |

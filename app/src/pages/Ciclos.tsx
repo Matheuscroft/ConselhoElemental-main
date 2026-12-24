@@ -44,6 +44,7 @@ import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
 import { BocaDoCiclo } from '@/components/enfermaria/BocaDoCiclo';
 import { SessaoDoCiclo } from '@/components/enfermaria/SessaoDoCiclo';
+import { cicloSemTempo } from '@/lib/altar/praticas';
 import { ehLuzDaManha } from '@/lib/enfermaria/luz-da-manha';
 import { cuidadoDoCiclo } from '@/lib/enfermaria/rotina-da-boca';
 import { AguaDoCiclo, FundoDeAgua } from '@/components/hidratacao/AguaDoCiclo';
@@ -2024,7 +2025,7 @@ export const Ciclos: React.FC = () => {
                     onMarcar: concluirPeloSelo,
                     onDesmarcar: () => (treino ? treino.desmarcar() : handleQuickUncompleteHabit(habit)),
                     // Água e dose não se cronometram: o cartão delas registra em vez de executar. O treino tem o próprio Executar no placar.
-                    onIniciar: agua || botica || treino || modelo.origem === 'boca' || habit.sourceModule === 'modulo_mare' || ehCicloDaRotina(habit) || ehLuzDaManha(habit) ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
+                    onIniciar: agua || botica || treino || modelo.origem === 'boca' || habit.sourceModule === 'modulo_mare' || ehCicloDaRotina(habit) || ehLuzDaManha(habit) || cicloSemTempo(habit) ? undefined : habit.sourceModule === 'modulo_oficio' || habit.sourceModule === 'modulo_sono' || habit.sourceModule === 'modulo_sonhos' || habit.sourceModule === 'modulo_alimentacao' || (habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === 'aulas') ? undefined : () => handleStartHabit(habit.id),
                     onSomar: modelo.origem === 'hidratacao' || (modelo.origem === 'boca' && !completed) ? () => somarAoDia(habit) : undefined,
                     onPular: o.onPular,
                     onAlternarSubitens: () => toggleHabitChildExpansion(habit.id),
