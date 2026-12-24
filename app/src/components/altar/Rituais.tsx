@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
+import { grupoDe, modelosDosCaminhos } from '@/lib/altar/meus-caminhos';
 import { MODELOS, modelosPara } from '@/lib/altar/modelos';
 import { caminhosDe, elementosDosPassos, rituaisDe } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -14,7 +14,8 @@ import type { Rascunho } from './FolhaDoRitual';
 export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; aoEditar: (rascunho: Rascunho) => void }) {
   const itens = useAppStore(state => state.altarItens), [todos, setTodos] = useState(false);
   const rituais = rituaisDe(itens), ativos = rituais.filter(ritual => !ritual.guardado), guardados = rituais.filter(ritual => ritual.guardado);
-  const sugeridos = modelosPara(caminhosDe(itens).map(caminho => caminhoDoCatalogo(caminho.catalogo)?.grupo)), modelos = todos ? MODELOS : sugeridos;
+  const caminhos = caminhosDe(itens), antes = modelosDosCaminhos(caminhos), vez = (id: string) => antes.includes(id) ? antes.indexOf(id) : antes.length;
+  const sugeridos = modelosPara(caminhos.map(grupoDe)), modelos = [...(todos ? MODELOS : sugeridos)].sort((a, b) => vez(a.id) - vez(b.id));
   return <>
     <section className="ds-moldura" aria-labelledby="altar-meus">
       <h2 id="altar-meus" className="ds-titulo-ornado">Seus rituais</h2>

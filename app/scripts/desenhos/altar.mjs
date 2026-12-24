@@ -3,14 +3,19 @@ const V = 'rx(p, .4)', OURO = 'm.tipo = 2; m.cor = k(236., 188., 96.); m.rug = .
 const MADEIRA = (a, b) => `float v = sin(p.x*9. + fbm(p*vec3(2., 9., 9.))*9.)*.5 + .5; m.cor = mix(k(${a}), k(${b}), v*.7 + .3*ruido(p*vec3(6., 40., 40.))); m.rug = .32;`;
 /** Contas numa roda deitada: n contas de raio r, na volta de raio R. */
 const CONTAS = (n, R, r) => `float a = atan(p.z, p.x), s = 2.*PI/${n}., b = (floor(a/s) + .5)*s; float d = length(p - vec3(cos(b)*${R}, 0., sin(b)*${R})) - ${r}; d = min(d, length(vec2(length(p.xz) - ${R}, p.y)) - .014);`;
+/** A mesa com a toalha da cor pedida, de um tom ao outro. */
+const MESA = (a, b, estrela = true) => ({ lado: 1100, larg: 960, giro: V, passos: 150, mapa: `vec3 q = p; float f = .035*sin(q.x*9. + 1.5*sin(q.x*3.1))*smoothstep(.1, -.75, q.y); float topo = caixa(q - vec3(0., -.05, 0.), vec3(1.86, .05, 1.15)) - .03;
+  float pano = caixa(q - vec3(0., -.27, 1.19 + f), vec3(1.3, .31, .018)) - .012; pano = min(pano, caixa(q - vec3(0., .035, 0.), vec3(1.3, .006, 1.19)) - .012);
+  float pe = caixa(vec3(abs(q.x) - 1.62, q.y + .5, abs(q.z) - .95), vec3(.09, .4, .09)) - .02; float faixa = caixa(q - vec3(0., -.2, 1.05), vec3(1.7, .1, .03)) - .01; return min(min(topo, pano), min(pe, faixa))*.8;`,
+  material: `if (abs(p.x) < 1.33 && (p.y > .034 || p.z > 1.185)) { float bx = 1.315 - abs(p.x), by = p.z > 1.15 ? p.y + .58 : 9.; float e = min(bx, by); vec3 pano = mix(k(${a}), k(${b}), fbm(p*vec3(14., 14., 14.))); m.cor = pano; m.rug = .85;
+    float ouro = smoothstep(.012, .0, abs(e - .07)) + smoothstep(.008, .0, abs(e - .115)); if (p.z > 1.15) { float x = mod(p.x + .1, .2) - .1; ouro += smoothstep(.012, .0, abs(abs(x) + abs(p.y + .36) - .05)); ouro += step(p.y, -.565)*step(.5, fract(p.x*26.)); } else { float r = length(p.xz*vec2(1., 1.)); float a = atan(p.z, p.x); ouro += smoothstep(.009, .0, abs(r - .8)) + smoothstep(.007, .0, abs(r - .75))${estrela ? ' + smoothstep(.007, .0, abs(r - .75*(.5 + .5*pow(abs(cos(a*4.)), 3.))))' : ''}; }
+    if (ouro > .5) { m.tipo = 2; m.cor = k(226., 178., 92.); m.rug = .3; } } else { ${MADEIRA('52., 30., 20.', '104., 64., 40.')} }` });
 
 export const PECAS = {
-  mesa: { lado: 1100, larg: 960, giro: V, passos: 150, mapa: `vec3 q = p; float f = .035*sin(q.x*9. + 1.5*sin(q.x*3.1))*smoothstep(.1, -.75, q.y); float topo = caixa(q - vec3(0., -.05, 0.), vec3(1.86, .05, 1.15)) - .03;
-    float pano = caixa(q - vec3(0., -.27, 1.19 + f), vec3(1.3, .31, .018)) - .012; pano = min(pano, caixa(q - vec3(0., .035, 0.), vec3(1.3, .006, 1.19)) - .012);
-    float pe = caixa(vec3(abs(q.x) - 1.62, q.y + .5, abs(q.z) - .95), vec3(.09, .4, .09)) - .02; float faixa = caixa(q - vec3(0., -.2, 1.05), vec3(1.7, .1, .03)) - .01; return min(min(topo, pano), min(pe, faixa))*.8;`,
-    material: `if (abs(p.x) < 1.33 && (p.y > .034 || p.z > 1.185)) { float bx = 1.315 - abs(p.x), by = p.z > 1.15 ? p.y + .58 : 9.; float e = min(bx, by); vec3 pano = mix(k(26., 22., 58.), k(46., 38., 92.), fbm(p*vec3(14., 14., 14.))); m.cor = pano; m.rug = .85;
-      float ouro = smoothstep(.012, .0, abs(e - .07)) + smoothstep(.008, .0, abs(e - .115)); if (p.z > 1.15) { float x = mod(p.x + .1, .2) - .1; ouro += smoothstep(.012, .0, abs(abs(x) + abs(p.y + .36) - .05)); ouro += step(p.y, -.565)*step(.5, fract(p.x*26.)); } else { float r = length(p.xz*vec2(1., 1.)); float a = atan(p.z, p.x); ouro += smoothstep(.009, .0, abs(r - .8)) + smoothstep(.007, .0, abs(r - .75)) + smoothstep(.007, .0, abs(r - .75*(.5 + .5*pow(abs(cos(a*4.)), 3.)))); }
-      if (ouro > .5) { m.tipo = 2; m.cor = k(226., 178., 92.); m.rug = .3; } } else { ${MADEIRA('52., 30., 20.', '104., 64., 40.')} }` },
+  mesa: MESA('26., 22., 58.', '46., 38., 92.'),
+  // As toalhas dos caminhos (`lib/altar/meus-caminhos.ts`). Sem a estrela, para não pôr um símbolo que não é da pessoa.
+  'mesa-branca': MESA('176., 172., 164.', '206., 202., 194.', false), 'mesa-crua': MESA('128., 104., 72.', '158., 134., 98.', false),
+  'mesa-verde': MESA('14., 40., 28.', '30., 66., 44.'), 'mesa-vinho': MESA('62., 12., 20.', '98., 24., 32.', false),
 
   // Os quatro elementos.
   vela: { giro: V, mapa: `float r = length(p.xz), a = atan(p.z, p.x); float c = max(r - .27 - .018*ruido(vec3(cos(a)*2., p.y*3., sin(a)*2.)), abs(p.y + .12) - .72 - .05*sin(a*2. + .5)); c = smax(c, -(length(p - vec3(0., .78, 0.)) - .26), .08); for (int i = 0; i < 4; i++) { float f = float(i)*1.7 + .4; vec3 u = vec3(cos(f)*.27, 0., sin(f)*.27); c = smin(c, capsula(p, u + vec3(0., .5, 0.), u + vec3(0., .1 - .15*float(i), 0.), .04, .055), .07); }
