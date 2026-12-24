@@ -584,6 +584,8 @@ export interface AppState {
   guardarPresenca: (entrada: import('./altar').EntradaDePresenca, id?: string) => import('@/lib/altar/tipos').Presenca;
   guardarSombra: (entrada: import('./altar').EntradaDeSombra, id?: string) => import('@/lib/altar/tipos').Sombra;
   integrarSombra: (id: string, integrada: boolean) => void;
+  guardarOpus: (entrada: import('./altar').EntradaDeOpus, id?: string) => import('@/lib/altar/tipos').Opus;
+  completarOpus: (id: string, completa: boolean) => void;
   gestoViraEncargo: (id: string) => Task;
   guardarPreparo: (entrada: import('./altar').EntradaDePreparo, id?: string) => import('@/lib/altar/tipos').Preparo;
   arquivarNoAltar: (id: string, arquivar: boolean) => void;
