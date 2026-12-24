@@ -7,8 +7,9 @@ import {
   conferirCargo, conferirContato, conferirEncontro, conferirFeito, conferirMeta, conferirPeriodo, conferirVaga, etapaDoOficio, inicioDoCargoAtual, semVazios,
   type Cargo, type Contato, type EntradaDeCargo, type EntradaDeContato, type EntradaDeEncontro, type EntradaDeFeito, type EntradaDeMeta, type EntradaDeVaga, type Feito, type Meta, type VagaGuardada,
 } from '@/lib/carreira/regras';
+import { ID_DO_CURRICULO, conferirCurriculo, conferirTrabalho, curriculoDe, type Curriculo, type EntradaDeCurriculo, type EntradaDeTrabalho, type Trabalho } from '@/lib/carreira/curriculo';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { ID_DA_CARREIRA, LIMITES, type EtapaDaVaga, type ItemDeLista, type MetaDeCarreira, type RegistroDasListas, type Vaga } from '@/lib/listas/tipos';
+import { ID_DA_CARREIRA, LIMITES, type EtapaDaVaga, type ItemDeLista, type MetaDeCarreira, type RegistroDasListas, type TrabalhoDoPortfolio, type Vaga } from '@/lib/listas/tipos';
 import { paraEntrada, versaoEm } from '@/lib/oficio/jornada';
 import type { Task } from '@/types';
 import type { StoreGet, StoreSet } from './types';
@@ -144,6 +145,22 @@ export function createCarreiraSlice(set: StoreSet, get: StoreGet) {
     },
     /** Só anota o dia. Com `null`, volta a não ter dia. */
     faleiComContato: (id: string, dia: string | null) => { const atual = achar<Contato>(id, 'contato'); por<Contato>({ ...atual, carreira: semVazios({ ...atual.carreira, ultima: dia ?? undefined }) }); },
+
+    // ── currículo e portfólio ───────────────────────────────────────────────────────────────────────────────────────────────────
+    /** Um só, com id fixo: dois aparelhos que o criam separados chegam ao mesmo. */
+    guardarCurriculo: (entrada: EntradaDeCurriculo): Curriculo => {
+      const antes = curriculoDe(get().listasItens);
+      return por<Curriculo>({ ...novo(conferirCurriculo(entrada, antes?.carreira.fora), antes), id: ID_DO_CURRICULO });
+    },
+    /** Põe ou tira do currículo; não mexe no original. */
+    alternarNoCurriculo: (id: string) => {
+      const atual = achar<Curriculo>(ID_DO_CURRICULO, 'curriculo'), fora = atual.carreira.fora ?? [];
+      por<Curriculo>({ ...atual, carreira: semVazios({ ...atual.carreira, fora: fora.includes(id) ? fora.filter(outro => outro !== id) : [...fora, id] }) });
+    },
+    guardarTrabalho: (entrada: EntradaDeTrabalho, { id, de }: { id?: string; de?: TrabalhoDoPortfolio['de'] } = {}): Trabalho => {
+      const antes = id ? achar<Trabalho>(id, 'trabalho') : undefined;
+      return por<Trabalho>(novo(conferirTrabalho(entrada, hoje(), antes ? antes.carreira.de : de), antes));
+    },
 
     /** O cargo leva os feitos dele. A vaga e a meta não levam os encargos que nasceram delas. */
     removerDaCarreira: (id: string) => set(state => ({

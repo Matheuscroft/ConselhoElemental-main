@@ -695,6 +695,9 @@ export interface AppState {
   encontroNosEncargos: (vagaId: string, id: string) => Task;
   guardarContato: (entrada: import('@/lib/carreira/regras').EntradaDeContato, id?: string) => import('@/lib/carreira/regras').Contato;
   faleiComContato: (id: string, dia: string | null) => void;
+  guardarCurriculo: (entrada: import('@/lib/carreira/curriculo').EntradaDeCurriculo) => import('@/lib/carreira/curriculo').Curriculo;
+  alternarNoCurriculo: (id: string) => void;
+  guardarTrabalho: (entrada: import('@/lib/carreira/curriculo').EntradaDeTrabalho, opcoes?: { id?: string; de?: import('@/lib/listas/tipos').TrabalhoDoPortfolio['de'] }) => import('@/lib/carreira/curriculo').Trabalho;
   removerDaCarreira: (id: string) => void;
   // Documentos (ADR-033).
   guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
