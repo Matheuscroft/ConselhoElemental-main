@@ -15,4 +15,4 @@
 .vi-documentos li { display: flex; align-items: flex-start; gap: 10px; }
 .vi-documentos li > svg { flex: none; margin-block-start: 2px; color: rgb(var(--el-muted)); }
 .vi-documentos li[data-falta] > svg { color: rgb(var(--el-gold)); }
-.vi-documentos li > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.vi-documentos li > span { display: grid; justify-items: start; min-inline-size: 0; overflow-wrap: anywhere; }

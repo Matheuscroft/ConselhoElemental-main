@@ -54,7 +54,7 @@ function Plano({ viagem }: { viagem: ItemDaFila }) {
       {documentos.length > 0 && <div className="vi-documentos" role="group" aria-label="Documentos da viagem">
         {plano.exterior === undefined && <p>Se for para fora do Brasil, confira:</p>}
         <ul>{documentos.map(item => <li key={item.id} data-falta={item.falta || undefined}><IdCard size={18} aria-hidden="true" /><span>{item.texto} <Link className="ds-elo" to={rotaDoDocumento(item.id)}>Ver o documento</Link></span></li>)}</ul>
-        {plano.exterior === undefined && <button type="button" className="ds-elo" onClick={() => loja().guardarPlanoDaViagem(viagem.id, { ...plano, exterior: false })}>É no Brasil</button>}
+        {plano.exterior === undefined && <button type="button" className="ds-elo" onClick={() => loja().guardarPlanoDaViagem(viagem.id, { ...plano, exterior: false })}>A viagem é no Brasil</button>}
       </div>}
       {meta && guardado && <div className="li-meta" role="group" aria-label="Juntando para a viagem">
         <p><PiggyBank size={18} aria-hidden="true" /><span>{emReais(guardado.guardado, oculto)} de {emReais(meta.valor, oculto)}</span></p>

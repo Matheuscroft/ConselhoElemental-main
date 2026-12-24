@@ -27,7 +27,7 @@ export function JanelaDosPapeis({ alvo, aoFechar }: { alvo: AlvoDoComprovante; a
 export function JanelaDosComprovantes({ oculto, aoFechar }: { oculto: boolean; aoFechar: () => void }) {
   const registros = useAppStore(state => state.listasItens), itens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos);
   const [conta, setConta] = useState('');
-  const meses = comprovantesPorMes(registros, itens, lancamentos), nomes = [...new Set(meses.flatMap(mes => mes.itens.map(item => item.alvo.nome)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const meses = comprovantesPorMes(registros, itens, lancamentos), nomes = [...new Set(meses.flatMap(mes => mes.itens.filter(item => item.alvo.itemId).map(item => item.alvo.nome)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const escolhida = nomes.includes(conta) ? conta : '', vistos = meses.map(mes => ({ ...mes, itens: mes.itens.filter(item => !escolhida || item.alvo.nome === escolhida) })).filter(mes => mes.itens.length);
   const detalhe = ({ alvo, valor, pago, emAberto, arquivos }: ComprovanteGuardado) => [
     alvo.entrada ? `Entrou em ${dataDe(alvo.dia)}` : pago ? `${alvo.itemId ? 'Paga' : 'Saiu'} em ${dataDe(pago)}` : `${emAberto ? 'Ainda não paga, vence' : 'Cobrança de'} ${dataDe(alvo.dia)}`,

@@ -5,6 +5,7 @@
 .cofre-papeis h3, .cofre-mes-guardado > h3 { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); }
 .cofre-mes-guardado > h3::first-letter { text-transform: uppercase; }
 .cofre-mes-guardado > details > summary { min-block-size: 56px; }
+.cofre-mes-guardado > details + details { border-block-start: 1px solid var(--ds-fio); }
 .cofre-mes-guardado > details > summary > span { display: grid; gap: 2px; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .cofre-mes-guardado > details > summary strong { font-size: var(--ds-text-body); font-weight: 500; }
 .cofre-mes-guardado > details > summary small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
