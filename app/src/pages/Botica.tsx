@@ -110,7 +110,7 @@ export function Botica() {
     const unidade = formaDe(item.forma).plural;
     if (compra?.itemId === item.id) return <form className="botica-inline" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.')), undefined, compra.validade || undefined); setCompra(null); }, 'Compra registrada.'); }}>
       <label className="ds-campo"><span>Quantidade comprada ({unidade})</span><input inputMode="decimal" required value={compra.valor} onChange={event => setCompra({ ...compra, valor: event.target.value })} /></label>
-      <label className="ds-campo"><span>Validade da embalagem nova (opcional)</span><CampoDeData rotulo="Validade da embalagem nova" value={compra.validade} onChange={validade => setCompra({ ...compra, validade })} /></label>
+      <label className="ds-campo"><span>Validade (opcional)</span><CampoDeData rotulo="Validade da embalagem nova" value={compra.validade} onChange={validade => setCompra({ ...compra, validade })} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button><button type="button" className="ds-elo" onClick={() => setCompra(null)}>Cancelar</button></form>;
     if (ajuste?.itemId === item.id) return <form className="botica-inline" onSubmit={event => {
       event.preventDefault();

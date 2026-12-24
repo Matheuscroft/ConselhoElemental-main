@@ -42,7 +42,7 @@ function CampoDaPausa({ rascunho: r, aoMudar }: { rascunho: Rascunho; aoMudar: P
       <div className="botica-form-duas">
         <label className="ds-campo"><span>Dias seguidos com</span><input type="number" inputMode="numeric" required min={1} max={365} value={pausa.com} onChange={event => muda({ com: event.target.value })} /></label>
         <label className="ds-campo"><span>Dias seguidos sem</span><input type="number" inputMode="numeric" required min={1} max={365} value={pausa.sem} onChange={event => muda({ sem: event.target.value })} /></label>
-        <label className="ds-campo"><span>Primeiro dia da cartela ou série atual</span><CampoDeData rotulo="Primeiro dia da cartela ou série atual" required value={pausa.desde || r.inicio} onChange={desde => muda({ desde: desde === r.inicio ? '' : desde })} /></label>
+        <label className="ds-campo"><span>Primeiro dia da cartela atual</span><CampoDeData rotulo="Primeiro dia da cartela atual" required value={pausa.desde || r.inicio} onChange={desde => muda({ desde: desde === r.inicio ? '' : desde })} /></label>
       </div>
       <small className="botica-limites">A conta segue sozinha a partir desse dia. Nos dias de pausa não há dose, nem aviso, nem dose esquecida.</small>
     </>}
@@ -168,7 +168,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   const telaHorarios = <fieldset className="botica-horarios"><legend>Horários e dose ({forma.plural})</legend>
     <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Preencher os horários">{INTERVALOS.map(cada =>
       <button key={cada} type="button" aria-pressed={intervalo === cada} onClick={() => aoMudar({ horarios: horariosACada(r.horarios, cada) })}>{cada === 24 ? '1 vez ao dia' : `${cada} em ${cada} h`}</button>)}</div>
-    {intervalo !== null && intervalo < 24 && <small className="botica-limites" role="status">Escolha a primeira hora: as outras acompanham. Dá para ajustar cada uma depois.</small>}
+    {intervalo !== null && intervalo < 24 && <small className="botica-limites" role="status"><strong>{r.horarios.map(h => h.hora).join(' · ')}</strong>. Mude a primeira hora e as outras acompanham.</small>}
     {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
       <RoloDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: mudarHora(r.horarios, index, hora) })} />
       <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
