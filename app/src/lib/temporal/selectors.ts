@@ -257,6 +257,8 @@ export const buildTemporalCommitments = (
   });
 
   snapshot.projects.forEach((project) => {
+    // A arquivada e a concluída não têm mais prazo a cumprir.
+    if (project.status === 'archived' || project.status === 'completed' || project.isCompleted) return;
     pushDueCommitment(commitments, {
       sourceType: 'project',
       sourceId: project.id,
