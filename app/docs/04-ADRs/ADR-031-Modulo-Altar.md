@@ -1,0 +1,492 @@
+---
+title: "ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção"
+date: "2026-12-23"
+status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; esperam a mesma prática uma vez por dia e as regras da aura. Fases 1 e 2 publicadas em 23/12/2026, com o SQL `sync_altar` aplicado"
+---
+
+# ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção
+
+## Contexto
+
+O app é de mago, mas a magia de verdade só aparece em três lugares: Chakras, Oráculo e Astrolábio. Matheus quer que ela entre por inteiro: rituais, objetos consagrados, oração, bênção, energia, corpos sutis, aura e as tradições do mundo, "bem completo e amarrado".
+
+O que já existe e serve de base:
+
+- **Subáreas** Meditação, Oração, Ritual, Magia e Estudo espiritual, em Água › Espiritualidade.
+- **O nome "Ritual"**, reservado para isso em [00-Entidades](../01-Domain-Core/00-Entidades.md).
+- **Oráculo:** consagração do baralho e as correspondências da Golden Dawn ([ADR-014](ADR-014-Modulo-Oraculo.md)).
+- **Chakras:** respiração e meditação guiadas, sem reter o ar ([ADR-017](ADR-017-Modulo-Chakras.md)).
+- **Astrolábio:** o peso de cada elemento no mapa (`src/lib/astrologia/equilibrio.ts`).
+- **Espelho:** acessórios no guarda-roupa, com "Usei hoje" ([ADR-024](ADR-024-Modulo-Espelho.md)).
+- **Repouso:** diário de sonhos, com o selo lúcido ([ADR-010](ADR-010-Modulo-Sono.md)).
+- **Personagem:** a aura tem a cor do signo e o tamanho do nível (`src/lib/sanctuary/zodiac.ts`).
+
+O levantamento das tradições, com fontes, está em [05-Tradicoes-e-Praticas-Magicas](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md).
+
+## O que Matheus já definiu (23/12/2026)
+
+1. **Amplo:** toda religião e tradição cabe, inclusive a católica. Oração e bênção entram.
+2. **O objeto consagrado tem um poder** de acordo com o que se consagrou, e não é fictício, porque a pessoa consagrou de verdade.
+3. **O ritual dos 4 elementos é só um exemplo.** As pessoas criam os seus e associam o que quiserem.
+4. **Espiritualidade é sempre Água, e o principal da magia é Água.** Algumas práticas elementares podem dar também ponto de outro elemento: a trataka, de olhar a chama, dá Fogo. Cultivar ervas é Terra. Isso ajusta a primeira ideia, de o elemento vir só da prática.
+5. **Ritual e prática valem pontos**, feitos no módulo ou como ciclo.
+6. **Grande Obra não muda.** A alquimia tem a própria obra, com outro nome.
+7. **Quatro corpos com visual**, e outros sistemas de corpos.
+8. **Aura manchada** quando a pessoa se descuida no app: ideia para o futuro.
+9. **Lutas têm elemento**, como em *Avatar*, e um vínculo mágico, sem deixar de ser Terra por serem exercício.
+10. **Éter é o centro, sem pontos**, e cada tradição mostra o próprio sistema de elementos.
+11. **Sombras:** a pessoa aprende a reconhecer e integrar as suas, com as dos elementos e as do mapa astral. A imagem dele é o Angemon, que integra o Devimon e vira HolyAngemon, com um braço escuro.
+12. **Tudo o que foi levantado fica salvo**, com fonte.
+13. **O módulo se chama Altar.**
+14. **Pontos:** base 5, sem limite por dia; prática elementar 70% Água e 30% no outro elemento; ritual dos quatro elementos 40% Água e 20% em cada um dos outros; áreas novas Vontade, Respiração e Natureza; a respiração e a meditação dos Chakras também pagam.
+
+## Em uma frase
+
+Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para **aprender**, e uma camada leve de **intenção** sobre o resto do app.
+
+## Princípios
+
+1. **Uma prática, muitas vozes.** Intenção, gesto, objeto, palavra e momento existem em quase toda tradição. Por isso é um módulo só, e a tradição é um **caminho** dentro dele.
+2. **Cada caminho na sua voz.** O caminho muda as palavras (benzer, abençoar, consagrar, carregar) e o que o app sugere. A oração de quem é religioso nunca aparece como "magia".
+3. **O app não afirma nem nega.** Diz "na tradição tal". Não promete efeito, não prevê e não diagnostica.
+4. **O poder é real porque faz algo.** Um objeto consagrado muda o que o app faz naquele dia. Não dá bônus.
+5. **Rito fechado não se ensina.** O que pede iniciação ou mestre tem ficha e registro, sem passo a passo.
+6. **Nada nasce sem intenção de alguém.** O app não cria maldição, amarração nem controle da vontade alheia.
+7. **Crença é dado sensível.** Ver Privacidade.
+
+## O desenho
+
+### 1. Caminhos (fase 1)
+
+- A pessoa escolhe **um, vários ou nenhum**, e muda quando quiser. Todos os nomes do levantamento já estão na escolha.
+- Pode **criar o seu**, com nome, palavras e correspondências próprias (para ela, a Água pode ser proteção).
+- O caminho define: o verbo da consagração, os modelos sugeridos e o que **não** se sugere. No católico, por exemplo, o app não oferece Oráculo, horas planetárias nem "poder" de objeto, porque o Catecismo rejeita amuletos e adivinhação.
+
+### 2. Criador de rituais (fase 1)
+
+| Peça | O que é |
+|---|---|
+| **Intenção** | proteção, cura, gratidão, coragem, despedida, abertura, limpeza, amor-próprio, ou texto livre |
+| **Passos em ordem** | gesto, respiração, meditação, visualização, mudra, palavra ou oração, canto, silêncio, escrita, movimento, oferenda. Tempo opcional |
+| **Elemento do passo** | nenhum, na maioria (fica Água), ou aquele **sobre** o qual o passo é: ver Pontuação |
+| **Associações** | caminho, planeta, dia, fase da Lua, chakra, carta, corpo, cristal, erva, objeto consagrado, santo, guia, orixá, divindade, elemental |
+| **Repetição** | uma vez, ou como ciclo (fase 2) |
+
+- **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
+- **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
+- **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
+- **Um passo pode ser um ciclo** que já existe (previsto para a fase 2, **ainda não feito**). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
+
+**Modelos da fase 1**, para mostrar que cabe de tudo. Os textos são rascunho até a revisão. A última coluna diz de onde vêm os pontos:
+
+| Modelo | Passos | Pontos |
+|---|---|---|
+| Quatro elementos | sentir o corpo, tocar a água e notar a emoção, respirar, sentir o calor da vela | Água, com Fogo, Ar e Terra |
+| Trataka | acomodar-se, olhar a chama, fechar os olhos, descansar | Água, com Fogo |
+| Lua nova | escrever uma intenção, acender a vela, guardar o papel | Água |
+| Novena | nove dias da mesma oração, com o pedido | Água |
+| Sigilo | frase, desenho, foco, esquecer | Água |
+| Limpeza da casa | abrir janelas, defumar ou borrifar, agradecer | Água |
+| Banho de ervas | escolher, preparar, deixar ir | Água |
+| Mantra | 108 repetições ou um tempo | Água |
+| Memória de quem veio antes | foto, vela, uma lembrança | Água |
+| Dia do planeta | dia, cor e intenção do planeta | Água |
+| Despedida | escrever, ler, rasgar | Água |
+
+### 3. Práticas avulsas e diário (fase 1)
+
+- **Prática avulsa**, num toque: oração, bênção, vela, banho, defumação, mantra, mudra, energia nas mãos (qi, chi, ki), visualização, sigilo, gratidão, trataka, aterramento, passe recebido e as demais do [catálogo de práticas](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#16-catálogo-de-práticas-e-o-elemento-de-cada-uma).
+- **Intuição:** anotar um palpite e voltar depois para marcar se fez sentido. Sem nota de acerto.
+- **Diário mágico:** o que fez, a intenção, a Lua do dia, como se sentiu e, mais tarde, o que aconteceu.
+- **Marca de cada prática:** *sozinho*, *com orientação* ou *com iniciação*. Ela vem do nível de cobertura do levantamento.
+
+### 4. Consagrados (fase 3)
+
+- **Ficha:** objeto, foto, para quê, quem consagrou (a pessoa, um padre, uma mãe de santo, outro), quando, como, e se pede renovação.
+- **Tipos:** colar, anel, medalha, escapulário, terço, patuá, talismã, omamori, figa, cristal, vela, imagem, instrumento, tatuagem, baralho.
+- **Um registro só por objeto:** o que se veste liga-se à peça do Espelho e o baralho ao do Oráculo.
+- **Usar:** "Está comigo hoje", ou pelo "Usei hoje" do Espelho.
+
+**O poder** é uma ação do app, escolhida pela pessoa ao consagrar:
+
+| Para | No dia em que está com ela |
+|---|---|
+| Coragem | traz para a frente o encargo mais adiado |
+| Foco | abre o cronômetro com a intenção escrita |
+| Calma | respiração a um toque |
+| Proteção | abre e fecha o dia com a frase ou oração dela |
+| Amor | lembra alguém do Laços |
+| Fartura | mostra a meta do Cofre |
+| Sono | convida a desligar na hora escolhida |
+| Memória | mostra a lembrança ligada ao objeto |
+
+- **No caminho católico e em quem preferir**, chama-se **compromisso**, e a ação é só lembrar a oração.
+- **História do objeto:** dias com ele, rituais em que esteve e, ao lado, a Maré desses dias. Nunca diz que um causou o outro.
+- **Não se mede força.** Passou da data de renovar, o app só pergunta.
+
+### 5. A camada no resto do app (fase 4)
+
+- **Intenção** opcional em encargo, ciclo e treino: "ofereço este treino a…". Aparece ao executar e no diário. Não muda pontos.
+- **Repouso:** selo **projeção** ao lado de lúcido, com a ficha sobre paralisia do sono.
+- **Morada:** bênção e limpeza espiritual da casa. **Jardim:** ervas ligadas a rituais.
+- **Magia tecnológica:** sigilo desenhado na tela e salvo como imagem, e **servidor**: um lembrete com nome, função e prazo para se encerrar.
+- **Botica:** quem registra uma cerimônia com ayahuasca e tem antidepressivo cadastrado vê um aviso para falar com quem receitou. Nunca sugere parar o remédio.
+
+### 6. Corpos (fase 6, página própria)
+
+Terá ADR próprio quando chegar a vez. O que já se sabe:
+
+- **Quatro corpos em camadas** em volta do mago: físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). O mental pode ser geométrico, sem forma humana.
+- **Trocar de sistema:** 3 (espiritismo), 4 (app), 5 (Vedanta), 7 (teosofia), com os Chakras por cima.
+- **Mostra o agora, não a soma.** Os Pilares mostram o que já foi feito; os Corpos leem as últimas semanas:
+
+| Corpo | Lê |
+|---|---|
+| Físico | Repouso, Hidratação, Caldeirão, Treinos |
+| Emocional | Maré, Laços, Arcádia |
+| Mental | Leitura, Liceu, Idiomas |
+| Vontade | Ofício, encargos concluídos, rituais |
+
+- **Quem não usa um módulo não tem o corpo apagado por isso.** Sem dado, ele fica neutro.
+- **Aura:** a cor do signo e o tamanho do nível continuam. A **mancha** é uma camada nova:
+  - só nasce do que a pessoa **escolheu cuidar e largou**;
+  - sai ao retomar, sem dívida acumulada;
+  - **nunca** vem de tristeza, doença, vício, recaída, falta de dinheiro ou de não ter fé;
+  - dá para desligar, e só a própria pessoa vê.
+
+### 7. Momento e afinidade (fase 7)
+
+- **Bom momento:** dia do planeta, hora planetária e Lua. A hora planetária é cálculo novo, com o nascer e o pôr do sol da cidade; o método está no levantamento.
+- **Afinidade:** o mapa astral sugere uma **tendência** ("seu mapa tem muita Água: sonho, intuição e imagem com emoção podem vir fácil"), sem porcentagem nem chance. Terra pode ser mais cética e preferir o que se toca.
+- **Mapa e prática, lado a lado:** "seu mapa sugere Água; você pratica mais com Fogo". Não se soma aos pontos elementais, como já manda o [ADR-013](ADR-013-Modulo-Astrologia.md).
+- **Títulos, e não classes:** todos são magos. O caminho dá um título: bruxo, feiticeiro, alquimista, cerimonialista, benzedor, místico, oraculista, druida, tecnomago. Pode haver mais de um. Não muda pontos nem tranca nada. **"Xamã", "pajé" e cargos de terreiro não são títulos do app**, porque se recebem de uma comunidade.
+
+### 8. Compêndio (fase 8)
+
+- Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
+- **Temas transversais:** elementais (gnomos, ondinas, silfos, salamandras, e o duende como folclore), energia vital, planetas, egrégora, obsessão, medicinas, as três cabalas, as sete leis do Caibalion e o Corpus Hermeticum.
+- Tradição nova é ficha nova, sem mudar o módulo.
+
+**A obra alquímica.** A **Grande Obra do app fica como está**. Na alquimia, "Grande Obra" é a tradução de *magnum opus*, então o nome precisa ser outro:
+
+| Nome | Serve? |
+|---|---|
+| **Magnum Opus** (decidido por Matheus em 23/12/2026) | É o nome latino completo da própria obra, sem confusão com a Grande Obra do app |
+| Pedra Filosofal | É o **resultado** da obra, não o processo. Fica como o símbolo que se forma no fim |
+| Santo Graal | É **outra lenda**, a do rei Artur. Entra no compêndio, sem ligação forçada |
+
+Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigredo** (o que se desfaz), **albedo** (o que se limpa), **citrinitas** (o que clareia, opcional) e **rubedo** (o que se completa). Tem notas e rituais ligados, sem prazo, sem pontos e sem vínculo com as Grandes Obras. A pedra muda de cor a cada fase.
+
+### 9. Éter (confirmado por Matheus em 23/12/2026)
+
+- **Os quatro continuam sendo os que valem ponto.** Cada tradição mostra o próprio sistema (cinco fases, pancha bhuta, godai) sem converter.
+- **Éter é o centro, não um quinto pote.** É o que aparece quando os quatro se encontram. Não tem área, XP nem ponto.
+  - No ritual dos quatro elementos, é o fecho opcional: um momento de silêncio.
+  - No Santuário, o centro da mesa se acende no dia em que a pessoa fez algo dos quatro. Não há contagem, sequência nem cobrança.
+  - Em Corpos, é a matéria da aura. Já existe no Chakras: o laríngeo, da expressão, tem o Éter como elemento da tradição (ADR-017), também sem mudar pontos.
+- **Luz e sombra não são elementos:** são os dois lados de cada um. Ver Sombras, a seguir.
+
+### 10. Sombras (fase 5; a prática de escrita, já na fase 1)
+
+**Aprovado por Matheus em 23/12/2026:** os quatro passos, a marca no mago e pontos só pela sessão.
+
+A ideia vem de Jung: a sombra é a parte de si que a pessoa não reconhece, e o alvo é integrar, não eliminar.
+
+**O caminho, em quatro passos, sem prazo:**
+
+1. **Reconhecer.** A pessoa dá nome à sombra. O app só oferece portas de entrada (abaixo).
+2. **Escutar.** Quando ela aparece? O que tenta proteger?
+3. **Achar o dom.** A força que está presa ali: na raiva, o limite; na rigidez, a firmeza.
+4. **Integrar.** Um ritual de integração e um gesto pequeno na vida real, que pode virar encargo. Quem decide que integrou é a pessoa, e ela pode voltar a qualquer passo.
+
+**A sombra de cada elemento** (texto em rascunho):
+
+| Elemento | Na falta | No excesso | Dom ao integrar |
+|---|---|---|---|
+| Fogo | apatia, medo de agir | raiva, pressa | coragem e limite |
+| Água | frieza, distância | afogar-se no que sente | empatia e entrega |
+| Ar | confusão, silêncio | dispersão, viver na cabeça | clareza e palavra |
+| Terra | desamparo, falta de chão | rigidez, apego | firmeza e cuidado |
+
+O éter não tem sombra: é o centro onde as quatro se encontram.
+
+**Portas de entrada:**
+
+| Porta | O que o app já tem |
+|---|---|
+| Elemento | o de menor e o de maior presença no mapa |
+| Mapa astral | Lilith, Plutão, Saturno, Quíron e nodo sul; e, com a hora, as casas 8 e 12 |
+| Chakras | a falta e o excesso de cada um |
+| Oráculo | uma carta invertida |
+| Os outros | o que irrita demais, ou o que se admira demais, em alguém |
+
+- **O app pergunta, nunca afirma.** "Seu mapa tem Saturno na casa 8. Isso conversa com você?", e jamais "sua sombra é". A pessoa pode dizer não.
+- **Sombra de luz:** o que se admira nos outros pode ser um talento próprio não reconhecido. Entra pelo mesmo caminho.
+
+**A marca no mago.** Cada sombra integrada vira um traço escuro com o brilho do seu elemento, a começar por um braço. É beleza e força, como em HolyAngemon, com desenho próprio do app. Dá para esconder, e só a pessoa vê. O visual é com Fábio e chega junto com os Corpos, na fase 6.
+
+| | Mancha da aura | Sombra integrada |
+|---|---|---|
+| Vem de | largar o que se escolheu cuidar | olhar para si |
+| Fica | até retomar | para sempre, se a pessoa quiser |
+| Significa | "volte aqui" | "isto também sou eu" |
+
+**Pontos:** a sessão paga como qualquer prática, em Água, no mesmo limite do dia. Reconhecer ou integrar não dá bônus, para ninguém inventar sombra por ponto.
+
+**Cuidados:**
+
+- Não é terapia e não procura trauma. Toda pergunta pode ser pulada, e a sessão fecha com um passo de volta ao corpo.
+- O apoio do CVV (188) aparece ali, como já é nos Chakras.
+- Integrar não é desculpa para ferir alguém: o texto separa sentir de fazer.
+- Sombra não é mal. O app não a chama de trevas, demônio ou obsessor.
+- Nada de sombra aparece em recado, Santuário ou painel.
+
+### 11. Outros oráculos (fase 9) e em grupo (fase 10)
+
+- **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
+- **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
+
+### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
+
+Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#19-símbolos-números-sons-e-presenças). Nada disto dá pontos por si: paga a prática, como qualquer outra.
+
+| O quê | No app | Fase |
+|---|---|---|
+| **Presenças** | quem a pessoa cultua: divindade, santo, orixá, guia, anjo, antepassado. Nome, dia, o que oferece, orações e rituais ligados. Só ela vê | 3, com os Consagrados |
+| **Repetições de um passo** | 3, 7, 9 ou 108 vezes, com contador, como um terço ou japamala | 2 |
+| **Sino do passo** | um toque no começo e no fim do tempo; som opcional | 4 |
+| **Símbolos** | galeria por tradição, com origem e sentido; escolher um como marca de um ritual ou objeto | 8 |
+| **Geometria sagrada** | fichas e desenhos para contemplar ou traçar, ponto a ponto | 8 |
+| **Números** | ficha de cada número por tradição, sem significado único | 8 |
+| **333, 777, 11:11** | anotar como palpite, na Intuição que já existe; a ficha conta de onde vem a ideia | 1 e 8 |
+| **Sons e frequências** | fichas; tigela, sino e Om como prática. Sem promessa de cura por hertz | 8 |
+| **Anjos** | oração ao anjo da guarda como prática; hierarquias, 72 nomes e magia enoquiana em ficha | 8 |
+| **Goétia** | ficha com a história e o que são os selos. O app **não ensina evocação**, como já está em Fora do escopo | 8 |
+| **Scrying** | espelho, água, chama ou cristal; anota-se o que se viu, sem interpretação do app | 9 |
+
+- **Quem já trabalha com um selo ou espírito** registra do seu jeito: no próprio ritual, em Presenças ou como objeto. O app guarda, não orienta.
+- **Vevê e ponto riscado** ficam só na ficha: são de casa e de iniciação.
+- **Números e sinais** nunca viram aviso nem recado do app ("você viu 333"). Quem repara é a pessoa.
+
+### 13. Roda do ano (fase 1; pedida por Matheus em 23/12/2026)
+
+- **De quem quiser:** qualquer pessoa escolhe observar os **sabás**, os **esbás** de Lua cheia, os de Lua nova ou nenhum. Não depende do caminho, e nenhum caminho liga ou esconde.
+- **Datas:** solstícios e equinócios pela conta de céu que o app já tem; os outros quatro, no dia 1º da tradição gaélica. Começa no hemisfério da pessoa e ela pode trocar, porque há quem siga o Norte morando no Sul.
+- **Na aba Hoje:** as próximas quatro, com "Celebrei" de três dias antes a três depois. Vai para o diário uma vez por festa.
+- **Dois modelos de ritual:** Festa da estação e Lua cheia, ao lado da Lua nova.
+- **Sem cobrança:** festa que passou some, sem falta nem sequência. Não há recado do Santuário nesta fase; se houver, será genérico, porque crença é dado sensível.
+- **Pontos:** nenhum agora. Na fase 2, vale o que valer uma prática.
+
+### 14. Preparos e transmutação mental (proposta de 23/12/2026)
+
+Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da mente e das emoções. O conteúdo está na [seção 11 do levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#11-alquimia-a-obra-a-pedra-e-o-graal). Nada disto cria pontos.
+
+**Preparos (fase 3, com os Consagrados).** O que se faz com as mãos e se guarda: banho, óleo, água, sachê, defumação, poção, garrafada, tintura.
+
+- **Ficha:** nome, tipo, para quê, ingredientes (com ligação às plantas do Jardim), quando fez, até quando guardar e o que achou.
+- **O app registra a receita da pessoa; não receita.** Sem dose, sem indicação e sem promessa de cura.
+- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir.
+- **Pontos:** cadastrar não paga. Preparar com um ritual paga como ritual, pela regra que já existe.
+
+**Transmutação mental (fase 8, com a Opus).** Levar um estado ao seu oposto, do medo à coragem, pela atenção e pela vontade. É o que o Caibalion ensina, com as leis do Mentalismo, da Vibração e da Polaridade.
+
+- **No app:** um ritual pronto, "do que sinto ao que quero sentir": nomear o estado, achar o oposto, dar um passo na direção dele e anotar.
+- **Com as Sombras (fase 5):** transmutar não é negar. Primeiro se reconhece o que se sente.
+- **Sem promessa:** não trata depressão, ansiedade nem trauma.
+
+## Cobertura das listas
+
+Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
+
+| Item | Fase | Onde |
+|---|---|---|
+| Rituais, 4 elementos, elemento na prática | 1 | Criador de rituais; Pontuação |
+| Sabás e esbás, para qualquer pessoa | 1 | Roda do ano |
+| Trataka e outras práticas elementares | 1 | Catálogo de práticas |
+| Ervas: cultivar e usar | 1 | Cultivar no Jardim (Terra); usar no Altar (Água) |
+| Éter e cinco elementos chineses | 1, 6 e 8 | Éter; fichas |
+| Sombras dos elementos e do mapa, integração | 1, 5 e 6 | Sombras |
+| Lutas e seus elementos | 2 | Treinos; Pontuação |
+| Oração, bênção, práticas católicas e de outras religiões | 1 | Práticas, caminhos |
+| Meditação, respiração, pranayama, mudras | 1 | Passos (componente dos Chakras) |
+| Qi, chi, ki, mana, prana | 1 e 8 | Prática "energia nas mãos"; ficha |
+| Visualização, pensamento com emoção, intuição, psíquica | 1 | Passos e intuição |
+| Passe, energia passada pelo mestre (shaktipat, Reiki) | 1 e 8 | Registro; ficha |
+| O que se faz sozinho e o que pede mestre | 1 | Marca de cada prática |
+| Amuletos, escapulários, colares, poderes | 3 | Consagrados |
+| Bruxaria de cristais | 3 e 8 | Consagrados; ficha |
+| Intenção sobre o app | 4 | Camada |
+| Projeção astral | 4 | Repouso |
+| Magia tecnológica, sigilos, servidores | 1 e 4 | Modelo de sigilo; camada |
+| Quatro corpos, outros sistemas, corpos sem forma humana | 6 | Corpos |
+| Aura, manchas na aura | 6 | Corpos |
+| Vícios | — | Nunca mancham a aura. Cuidado com vício não é deste módulo |
+| Dias da semana, planetas, horários | 7 | Bom momento |
+| Afinidade pelo mapa, Água, Peixes, Terra cética | 7 | Afinidade |
+| Classes: bruxas, feiticeiros, outros magos | 7 | Títulos |
+| Elementais, duendes, ondinas | 1 e 8 | Associação; ficha |
+| Obsessores, espiritismo | 8 | Ficha, só como crença da doutrina |
+| Cabala hermética, cristã e judaica; planetas, tarô | 8 | Fichas; Oráculo já usa a Golden Dawn |
+| Alquimia: sal, enxofre, mercúrio, nigredo, rubedo, pedra, Graal | 8 | Opus e fichas |
+| Caibalion e Corpus Hermeticum | 8 | Fichas separadas |
+| Poções, garrafadas, espagíria, banhos, óleos e sachês | 1, 3 e 8 | Banho e sachê como prática; Preparos; ficha da espagíria |
+| Alquimia mental e das emoções | 5 e 8 | Sombras; transmutação mental |
+| Magia do caos, verde, cerimonial, feitiçaria | 1 e 8 | Caminhos; fichas |
+| Xamanismo indígena, vodu, medicinas da natureza | 8 | Fichas e registro |
+| Runas, I Ching e outras divinações | 9 | Oráculo |
+| Geometria sagrada, símbolos das tradições, números (3, 4, 333, 777), frequências de som | 8 | Símbolos, números, sons e presenças |
+| Magia de anjos, selos da Goétia | 8 | Fichas |
+| Divindades que a pessoa cultua | 1 e 3 | Associação do ritual; Presenças |
+| Scrying | 9 | Oráculo |
+| Egrégora | 8 e 10 | Ficha; em grupo |
+
+## Pontuação
+
+**Decidido por Matheus em 23/12/2026:**
+
+- Ritual e prática **pagam**, feitos no módulo ou como ciclo.
+- **Espiritualidade é sempre Água**, e o principal da magia é Água.
+- Algumas práticas elementares podem pagar também em outro elemento.
+- **Base 5**, sem limite de práticas por dia.
+- **Prática elementar:** 70% Água e 30% no outro elemento.
+- **Três áreas novas** e pontos para a respiração e a meditação dos Chakras.
+
+**Como fica (o que ainda é proposta está marcado):**
+
+| Regra | Proposta |
+|---|---|
+| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (falta confirmar) |
+| **Uma vez só** | Construído assim (falta confirmar): a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
+| **Limite por dia** | Nenhum (decidido). Toda prática diferente paga |
+| **Elemento comum** | 100% Água, na subárea da prática (Oração, Meditação, Ritual ou Magia) |
+| **Prática elementar** | 70% Água e 30% no outro elemento (decidido) |
+| **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
+| **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
+| **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
+| **Apagar** | Não tira pontos; só desmarcar a execução tira |
+| **Prana** | Nada. Segue parado (item D.5) |
+
+**Quando a prática é elementar: "sobre" ou "com"?** Se tirar o elemento, a prática acaba?
+
+| Prática | Resposta | Pontos |
+|---|---|---|
+| Trataka | sem chama não existe: é **sobre** o Fogo | Água e Fogo |
+| Respiração como prática | sem ar não existe: é **sobre** o Ar | Água e Ar |
+| Aterramento, pés na terra | é **sobre** a Terra | Água e Terra |
+| Oração com vela | a oração continua sem a vela: é **com** | Água |
+| Meditação, mantra | a respiração só acompanha | Água |
+| Banho, defumação, sachê | a erva é **usada** na magia | Água |
+| Cultivar e colher ervas | é cuidado de planta | Terra, no Jardim. Não paga aqui de novo |
+
+O total é sempre o mesmo; a exceção só muda para onde vai uma parte. Assim ninguém ganha mais por marcar elementos.
+
+**Por que 40/20/20/20.** A Água entra duas vezes: como um dos quatro e como a magia. E a base 5 fecha em pontos inteiros: 2 de Água e 1 de cada outro. Com 25% para cada, seria 1,25. A regra comum dos ciclos aceita até três áreas, então quatro pedem uma regra própria do Altar, como a do Ateliê.
+
+**Onde moram os 30%.** Um ponto precisa de uma área, e a área tem um elemento só. Como Espiritualidade é Água, a parte de Fogo, Ar ou Terra cai fora dela, e o catálogo não tem área que sirva (Fogo é trabalho e arte; Ar é estudo e comunicação). Por isso, como foi feito com Terra › Técnica no Ateliê, há três áreas novas (aprovadas e criadas em 23/12/2026, com glifos provisórios), que também servem a ciclos comuns.
+
+| Elemento | Área nova | Serve também para |
+|---|---|---|
+| Fogo | **Vontade** | foco, coragem, força interior |
+| Ar | **Respiração** | exercícios de respirar, voz |
+| Terra | **Natureza** | pés na terra, contato com o verde |
+
+**Lutas elementais (aprovado por Matheus em 23/12/2026).** Toda luta mostra o selo do seu elemento, sem pontos. A tabela está no [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#17-lutas-e-os-elementos). O treino comum paga como hoje, 100% Terra. Se a pessoa marcar **"praticar com o elemento"**, o mesmo total se reparte, pela regra que já existe (70/30 e 60/25/15):
+
+| Luta de | Terra (exercício) | Elemento da luta | Água (magia) |
+|---|---|---|---|
+| Fogo ou Ar | 60% | 25% | 15% |
+| Água | 70% | — | 30% |
+| Terra | 70% | — | 30% |
+
+- **Terra vem sempre primeiro**, porque é exercício. O total não muda, e nada paga de novo no Altar.
+- **A marca é da pessoa, a cada treino.** O app não liga esporte a elemento sozinho: a regra atual do Treinos proíbe a associação automática.
+- **O que muda na prática:** uma intenção antes e uma nota curta depois. Sem isso, é treino comum.
+- **Força e recorde** seguem só em Terra. A mudança na recompensa do Treinos está aprovada, e as áreas de Fogo e de Ar já existem.
+
+**Chakras (decidido por Matheus em 23/12/2026):** a respiração e a meditação de lá pagam como as do Altar, desde a fase 2. Isso muda o [ADR-017](ADR-017-Modulo-Chakras.md), em que não pagavam. Feita num lugar, a mesma prática não paga de novo no outro no mesmo dia (falta confirmar). O ciclo comum antigo "Prática do chakra" continua pagando à parte. A leitura dos chakras, o Oráculo e o Astrolábio seguem sem pontos.
+
+**Como foi construído (fase 2, 23/12/2026):**
+
+- **Regra:** `src/lib/altar/pontos.ts` (`altar-v1`), fora de `calculateTaskScore`. A conclusão do dia é calculada dos registros, com id fixo, como no Ateliê e no Jardim.
+- **Ciclos:** o que se repete é um ciclo `modulo_altar` por ritual ou prática, com o **nome escolhido pela pessoa**, que é avisada de que ele aparece nos Ciclos e nos avisos. O avulso paga por um ciclo só, de nome neutro ("Práticas do Altar"), fora da rotina.
+- **Desfazer:** "Não fiz" tira os pontos do registro; "Apagar" tira a nota do diário e **mantém os pontos**, guardando só o necessário para a conta.
+- **Só vale daqui para a frente:** o que foi anotado antes da fase 2 não paga.
+- **Lutas:** `src/lib/altar/lutas.ts`. O recibo do treino guarda a divisão, e o total não muda. Num treino misto, só a parte de luta se reparte.
+
+## Privacidade
+
+- **Convicção religiosa é dado pessoal sensível** na LGPD (art. 5º, II). Caminho, orações, intenções, objetos e diário só a pessoa vê.
+- **Santuário e recados:** texto genérico ("sua prática de hoje"), sem caminho, santo, orixá nem intenção.
+- Nada disso vai a painel, estatística de uso ou IA.
+- **Apagar tudo do Altar** existe desde a fase 1, e tudo entra na cópia de segurança e na exclusão da conta.
+- Fotos em espaço privado da conta, como as do Jardim.
+
+## Segurança
+
+- Só respiração suave, sem reter nem acelerar.
+- Sem dose, preparo ou indicação de medicinas; sem sugestão de duração de jejum; nada para ingerir.
+- Aviso curto sobre fogo, fumaça e alergia nos modelos que os usam.
+- O app nunca diz que há obsessor, maldição ou espírito. Relato que assusta recebe uma sugestão de procurar ajuda.
+- Textos de tradição viva passam por alguém que a pratique antes de publicar.
+
+## Dados
+
+Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Registro.md)), em tabelas de nome neutro, sem "magia" nem "religião": `practice_items` guarda o que se cadastra e `practice_records`, o que acontece.
+
+| `kind` | O que guarda | Lista | Fase |
+|---|---|---|---|
+| `caminho` | escolhidos e criados, com o verbo e as correspondências | itens | 1 |
+| `ritual` | intenção, passos, associações | itens | 1 |
+| `roda` | sabás e esbás que a pessoa observa e o hemisfério | itens | 1 |
+| `feito` | ritual ou prática, dia, elementos, nota, como se sentiu, retorno | registros | 1 |
+| `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
+| `consagrado` | objeto, para quê, por quem, renovação, ação, peça ou baralho ligado | itens | 3 |
+| `sombra` | nome dado pela pessoa, porta, elemento, passo, dom, notas, se aparece no mago | itens | 5 |
+| `opus` | fase, notas, rituais ligados | itens | 8 |
+
+Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
+
+## Fases
+
+Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
+
+| Fase | Entrega | Depende de |
+|---|---|---|
+| **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
+| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
+| **3. Consagrados** | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
+| **4. Camada** | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica | fase 1 |
+| **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
+| **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
+| **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |
+| **8. Compêndio** | fichas de todas as tradições, temas, Opus | levantamento conferido |
+| **9. Outros oráculos** | runas, I Ching e demais | Oráculo |
+| **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
+
+## Decisões em aberto (Matheus)
+
+1. **Nome: decidido, Altar** (23/12/2026). "O altar do dia", no Santuário, já aparece como **"A mesa do dia"**. Nomes que ficaram de fora:
+
+   | Nome | A favor | Contra |
+   |---|---|---|
+   | Círculo | círculo mágico e círculo de oração | genérico; o Laços já tem círculos |
+   | Ara | "altar" em latim, curto | precisa de explicação |
+   | Templo | qualquer religião | grande e formal; perto de Santuário |
+   | Nemeton | bosque sagrado celta, bonito | de uma tradição só |
+   | Atanor | o forno do alquimista | de uma tradição só; perto de Caldeirão |
+   | Rito | curto e direto | seco; confunde com Ritual |
+
+   Outros títulos para o Santuário: "Os elementos do dia", "A roda do dia", "O chamado do dia". Já em uso no app: Santuário, Grimório, Oráculo, Caldeirão, Relíquias, Arcano (Cassino).
+2. **Pontos (fase 2):** confirmar "uma vez por dia" para a mesma prática e a régua de tempo. O resto está decidido.
+3. **Aura:** as quatro regras da mancha.
+4. **Nome da obra alquímica: decidido, Magnum Opus** (23/12/2026).
+5. **Quem revisa** as fichas das tradições vivas.
+6. **Símbolos, números, sons e presenças:** a seção 12 inteira, em especial Presenças na fase 3 e a Goétia só como ficha.
+7. **Preparos e transmutação mental:** a seção 14.
+
+## Fora do escopo
+
+- Ensinar rito fechado, feitura, oferenda ou evocação de espíritos.
+- Venda de objetos, consultas ou cursos.
+- IA que interpreta ou aconselha: IA é funcionalidade futura em todo o app.
+- Previsão, diagnóstico espiritual ou nota de "nível espiritual".

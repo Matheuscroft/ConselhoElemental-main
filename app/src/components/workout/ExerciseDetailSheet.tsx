@@ -11,6 +11,7 @@ import { FitnessButton } from '@/components/fitness-kit/FitnessButton';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { MuscleDistributionBars } from './MuscleDistributionBars';
+import { SeloDaLuta } from '@/components/workout/SeloDaLuta';
 import {
   CATEGORY_ICONS,
   CATEGORY_LABELS,
@@ -141,6 +142,7 @@ export const ExerciseDetailSheet: React.FC<ExerciseDetailSheetProps> = ({exercis
         <MidiaDoExercicio title={exercise.name} src={exercise.videoUrl} poster={exercise.imageUrl} exercicio={exercise} />
         {resumo && <p className="fitness-exercise-description fu-resumo">{resumo}</p>}
         {foco && <p className="fitness-exercise-focus fu-foco"><Target size={14} aria-hidden="true" />Foco: {foco}</p>}
+        {exercise.category === 'martial_arts' && <SeloDaLuta luta={exercise.family} />}
         <div className="fitness-exercise-tags"><span data-nivel={exercise.level}>{LEVEL_LABELS[exercise.level]}</span><span>{exercise.measureMode === 'duration' ? <Timer size={14} aria-hidden="true" /> : <Repeat2 size={14} aria-hidden="true" />}{exercise.measureMode === 'duration' ? 'Registro por tempo' : 'Registro por repetições'}</span>{equipamento && <span><Dumbbell size={14} aria-hidden="true" />{equipamento}</span>}{exercise.durationLabel && <span><Activity size={14} aria-hidden="true" />{exercise.durationLabel}</span>}</div>
         {exercise.instructions.length > 0 && <FichaPassos titulo={getInstructionsLabel(exercise.source)} icone={<ListChecks size={18} aria-hidden="true" />} passos={exercise.instructions} />}
         {exercise.breathing && <section className="mo-respiracao"><h3 className="ds-titulo-ornado"><Wind size={18} aria-hidden="true" />Respiração</h3><p className="fitness-exercise-description">{exercise.breathing}</p></section>}

@@ -2,6 +2,7 @@ import { LevelingCalculatorService } from '../../services/leveling-calculator.ts
 import { nivelDeVfx, type NivelVfx } from '../momentos/nivel-vfx.ts';
 import type { ElementoDoDia } from '../momentos/elemento-do-dia.ts';
 import { recordedShares } from '../cycles/area-split.ts';
+import { partesDoTreino } from '../altar/lutas.ts';
 
 /**
  * What the person just did, read from the difference between two states of the
@@ -19,7 +20,7 @@ export interface ConclusaoNova {
   /** A cycle with two or three areas: what each one got of `xp`. */
   readonly parcelas?: readonly ParcelaNova[];
 }
-export interface ParcelaNova { readonly areaId: string; readonly elemento: ElementoDoDia; readonly xp: number }
+export interface ParcelaNova { /** Vazio na luta praticada com o elemento: o treino não paga por área. */ readonly areaId: string; readonly elemento: ElementoDoDia; readonly xp: number }
 
 /** An element crossed into a higher level of the frame (Fluxo, then Domínio). */
 export interface AscensaoNova {
@@ -79,6 +80,8 @@ export interface EstadoLido {
   readonly livros?: readonly LivroLido[];
   readonly habits: readonly HabitoLido[];
   readonly actions: readonly AcaoLida[];
+  /** Os recibos dos treinos: a luta praticada com o elemento traz as suas partes (ADR-031). */
+  readonly executionLogs?: readonly { readonly id: string; readonly subjectId?: string; readonly executedValue?: number; readonly elementShares?: unknown }[];
   /** Quests and Great Works: finishing one is a completion of its own, paying its bonus to its element. */
   readonly conquistas?: readonly ConquistaLida[];
   readonly user: UsuarioLido;
@@ -98,6 +101,10 @@ export function nivelDoElemento(usuario: UsuarioLido, elemento: ElementoDoDia): 
 
 function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
   const mapa = new Map<string, ConclusaoNova>();
+  const partesDaLuta = (acha: (log: NonNullable<EstadoLido['executionLogs']>[number]) => boolean) => {
+    const log = estado.executionLogs?.find(acha);
+    return log && partesDoTreino(log)?.map((p) => ({ areaId: '', elemento: p.elementId as ElementoDoDia, xp: Math.round(p.xp * 10) / 10 }));
+  };
   const visitar = (habitos: readonly HabitoLido[]) => {
     for (const habito of habitos) {
       for (const c of habito.completions ?? []) {
@@ -107,7 +114,7 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
           : treino && typeof c.executedScore === 'number' && Number.isFinite(c.executedScore) ? Math.round(c.executedScore * 10) / 10 : 0;
         // A parent whose children already paid carries an explicit 0 of its own: it must not announce "+0".
         if (c.xpAwarded === 0) continue;
-        const parcelas = recordedShares(c)?.map((p) => ({ areaId: p.areaId, elemento: p.elementId, xp: p.xp }));
+        const parcelas = treino ? partesDaLuta((log) => log.id === c.id) : recordedShares(c)?.map((p) => ({ areaId: p.areaId, elemento: p.elementId, xp: p.xp }));
         mapa.set(`ciclo:${c.id}`, {
           tipo: 'conclusao', id: `ciclo:${c.id}`, nome: habito.title ?? '',
           elemento: treino ? 'terra' : c.xpGuardado ? null : comoElemento(c.xpElementId ?? habito.elementId),
@@ -144,11 +151,13 @@ function recibos(estado: EstadoLido): Map<string, ConclusaoNova> {
     if (acao.completionXp && acao.completionXp.amount === 0) continue;
     // A workout action pays its score to Terra without a paid snapshot.
     const treino = acao.sourceModule === 'modulo_treino' && !acao.completionXp;
+    const parcelas = treino ? partesDaLuta((log) => log.subjectId === acao.id) : undefined;
     mapa.set(`acao:${acao.id}`, {
       tipo: 'conclusao', id: `acao:${acao.id}`, nome: acao.title ?? '',
       elemento: treino ? 'terra' : acao.completionXp?.guardado ? null : comoElemento(acao.completionXp?.elementId ?? acao.elementId),
       ...(acao.completionXp?.guardado ? { guardado: true } : {}),
       xp: treino ? (typeof acao.completedScore === 'number' && Number.isFinite(acao.completedScore) ? Math.round(acao.completedScore * 10) / 10 : 0) : acao.completionXp?.amount ?? 0,
+      ...(parcelas ? { parcelas } : {}),
     });
   }
   return mapa;

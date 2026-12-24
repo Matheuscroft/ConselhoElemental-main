@@ -30,7 +30,7 @@ type Aba = typeof ABAS[number];
 /** Sem o céu calculado, a tela só deixa de convidar. */
 const lunacaoDe = (dia: string) => { try { return periodoEm('moon', dia); } catch { return null; } };
 
-/** Chakras (ADR-017, fases 1 e 2): conhecer os sete, fazer a leitura, escolher um foco, praticar e comparar. Não dá pontos. */
+/** Chakras (ADR-017, fases 1 e 2): conhecer os sete, fazer a leitura, escolher um foco, praticar e comparar. Só respirar e meditar pagam (ADR-031). */
 export default function Chakras() {
   const guardadas = useAppStore(state => state.leiturasDosChakras);
   const dono = useAppStore(state => state.user.id);
@@ -124,7 +124,7 @@ export default function Chakras() {
 
       <TabsContent value="historico">
         <Historico leituras={leituras} aoApagar={apagarLeituraDosChakras} aoApagarTodas={apagarLeiturasDosChakras} aoLer={ler} />
-        <HistoricoDePraticas praticas={praticas} aoApagar={apagarPraticaDosChakras} />
+        <HistoricoDePraticas praticas={praticas} aoApagar={apagarPraticaDosChakras} aoDesmarcar={id => useAppStore.getState().desmarcarPraticaDosChakras(id)} />
       </TabsContent>
     </Tabs>
     <button type="button" className="ds-elo chak-sobre-elo" onClick={abrirSobre}>Sobre os chakras e esta leitura</button>
