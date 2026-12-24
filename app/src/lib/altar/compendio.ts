@@ -31,13 +31,13 @@ export const NIVEIS: Readonly<Record<Nivel, { nome: string; oQue: string }>> = {
   R: { nome: 'Pede mestre, iniciação ou comunidade', oQue: 'O app não ensina o rito. Você anota o que viveu, e aprende com quem pode ensinar.' },
 };
 
-const OBJETOS: Ligacao = { rotulo: 'Objetos e sigilos', para: '/altar?aba=objetos' }, RODA: Ligacao = { rotulo: 'Roda do Ano', para: '/altar' }, OPUS: Ligacao = { rotulo: 'Magnum Opus', para: '/altar?aba=diario' };
+const OBJETOS: Ligacao = { rotulo: 'Objetos e sigilos', para: '/altar?aba=objetos' }, RODA: Ligacao = { rotulo: 'Roda do Ano', para: '/altar?roda=' }, OPUS: Ligacao = { rotulo: 'Magnum Opus', para: '/altar?aba=diario' };
 const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligacao = { rotulo: 'Runas no Oráculo', para: '/oraculo?arte=runas' }, REPOUSO: Ligacao = { rotulo: 'Repouso', para: '/repouso' }, CHAKRAS: Ligacao = { rotulo: 'Chakras', para: '/chakras' };
 const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao = { rotulo: 'Jardim', para: '/jardim' }, ASTROLABIO: Ligacao = { rotulo: 'Astrolábio', para: '/astrolabio' }, MOMENTO: Ligacao = { rotulo: 'O momento, no Altar', para: '/altar' };
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   'alquimia-ocidental': [OPUS], caibalion: [OPUS], paracelsismo: [OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS],
-  wicca: [RODA, OBJETOS], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [RUNAS], 'magia-runica': [RUNAS], 'bruxaria-verde': [JARDIM], 'bruxaria-lunar': [MOMENTO], 'bruxaria-de-cristais': [OBJETOS],
+  wicca: [RODA, OBJETOS], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [RUNAS], 'magia-runica': [RUNAS], 'bruxaria-verde': [JARDIM], 'bruxaria-lunar': [RODA, MOMENTO], 'bruxaria-de-cristais': [OBJETOS],
   'magia-do-caos': [OBJETOS], sigilos: [OBJETOS], servidores: [OBJETOS], 'tecnomagia-e-tecnopaganismo': [OBJETOS], 'projecao-astral': [REPOUSO], conscienciologia: [REPOUSO], 'yoga-dos-sonhos': [REPOUSO], 'banho-de-ervas': [JARDIM], defumacao: [JARDIM],
   'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS],
 };

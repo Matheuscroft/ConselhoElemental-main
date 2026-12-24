@@ -15,7 +15,7 @@ import { AppLayout } from '@/components/layout';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { Abas } from '@/components/ui/Abas';
 import { consagradosDe } from '@/lib/altar/consagrados';
-import { MODELOS } from '@/lib/altar/modelos';
+import { modeloPorId } from '@/lib/altar/modelos';
 import { AREA_DO_ALTAR, rituaisDe } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
@@ -24,21 +24,23 @@ import './altar.css';
 
 const Circulos = lazy(() => import('@/components/altar/Circulos'));
 const Compendio = lazy(() => import('@/components/altar/Compendio'));
+const PaginaDaRoda = lazy(() => import('@/components/altar/PaginaDaRoda'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
 /** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
-  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo');
+  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo'), roda = params.get('roda');
   if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
   if (grupo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo os círculos…</p>}><Circulos aberto={grupo} convite={params.get('convite') ?? undefined} /></Suspense></div></AppLayout>;
+  if (roda !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Roda do Ano…</p>}><PaginaDaRoda aberta={roda} /></Suspense></div></AppLayout>;
   return <AsAbas />;
 }
 
 /** À parte do Compêndio e dos círculos: quem sai dele para um modelo de ritual (`?modelo=`) encontra a folha aberta. */
 function AsAbas() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
-  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = MODELOS.find(item => item.id === params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
+  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
   useCalendarioLocal();
   const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', ritual = rituaisDe(itens).find(item => item.id === fazendo?.ritual), objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
   const fazer = (id: string) => setFazendo({ ritual: id });
