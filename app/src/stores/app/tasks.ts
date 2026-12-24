@@ -3,6 +3,7 @@ import { apagandoSemPerder } from './preservando';
 /** Encargos (rituais): criar, concluir, ordenar, duplicar e virar ciclo. Os passos ficam em `task-steps`. */
 import { operationalDateKey } from '@/lib/temporal/recurrence';
 import { withTaskXpUpdate } from '@/lib/task-rewards';
+import { pontosDaAcao } from '@/lib/lacos/comunidade';
 import { periodDueDate } from '@/lib/temporal/periodo';
 import { planningStampFor } from '@/lib/domain/planejamento';
 import type { Task, Habit, ElementId, Action, TaskItem } from '@/types';
@@ -182,7 +183,8 @@ export const createTasksSlice = (set: StoreSet, get: StoreGet) => ({
           // No bonus for leaving the area out any more (Matheus, 10/12/2026): with no area the points wait for one.
           const hasCategory = true;
           
-          const score = calculateTaskScore(
+          // Voluntariado (ADR-019) has its own rule; every other encargo keeps the common one.
+          const score = pontosDaAcao(task, timeMinutes) ?? calculateTaskScore(
             task.baseValue || 1,
             task.effortLevel || 1,
             timeMinutes,
