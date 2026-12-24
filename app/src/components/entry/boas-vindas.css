@@ -1,475 +1,103 @@
 /*
- * The welcome. The sanctuary lives behind it (see fundo-santuario.css); in
- * front sits one pane of real glass with the four elements and the two ways
- * in. Every beat is a motion token, in multiples of the stagger, so the
- * whole arrival is one sentence of about two seconds and collapses into a
- * still page for anyone who asked for less movement.
+ * As boas-vindas. A cena mora em altar.css; aqui ficam a marca, a frase, os dois caminhos e os nomes dos elementos
+ * junto dos cristais. A chegada conta uma frase de dois segundos e pouco, sempre em batidas do app: a marca, a
+ * frase, os botões. Quem pede menos movimento recebe a página pronta.
  */
+@property --botao-luz { syntax: "<color>"; inherits: true; initial-value: #5f9af7; }
+/* Este caminho não carrega a folha do tema: as cores que os blocos do guia leem são declaradas aqui, com os mesmos valores. */
 .boas {
-  /*
-   * The welcome path never loads the theme sheet that declares these, and the
-   * glass recipe reads them. Same values, declared once here for this screen.
-   */
-  --el-canvas: 8 11 18;
-  --el-surface: 20 27 39;
-  --el-gold: 213 182 111;
-  --entry-gold: #d5b66f;
-  --entry-text: #f4ece0;
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-block-size: 100dvh;
-  padding-inline: 20px;
-  padding-block: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-bottom));
-  overflow: hidden;
-  background: #070b12;
-  color: #f4ece0;
-  -webkit-tap-highlight-color: transparent;
+  --el-canvas: 8 11 18; --el-surface: 20 27 39; --el-gold: 213 182 111; --el-text: 244 236 224; --el-muted: 170 180 196;
+  position: relative; container-type: inline-size; display: grid; align-items: end; min-block-size: max(100dvh, 35rem); overflow: hidden;
+  background: #070b12; color: #f4ece0; font-family: var(--ds-font-body); -webkit-tap-highlight-color: transparent;
+  transition: --botao-luz var(--ds-duration-conjure) var(--ds-ease);
 }
-
-.boas-pular {
-  position: absolute;
-  inset-block-start: -100px;
-  inset-inline-start: 12px;
-  z-index: 3;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #16202b;
-  color: #f4ece0;
-}
-
-.boas-pular:focus-visible {
-  inset-block-start: 12px;
-}
-
-.boas-topo,
 .boas-corpo {
-  position: relative;
-  z-index: 1;
-  inline-size: min(100%, 460px);
-  margin-inline: auto;
+  position: relative; z-index: 1; display: grid; gap: 20px; inline-size: min(100%, 440px); margin-inline: auto; box-sizing: border-box;
+  padding-inline: 24px; padding-block-end: max(22px, calc(env(safe-area-inset-bottom) + 8px)); text-align: center; pointer-events: none;
+}
+.boas-corpo a { pointer-events: auto; }
+
+/* As falas ocupam a mesma casa: a troca não move nada na tela. */
+.boas-falas { display: grid; align-items: end; }
+.boas-fala { grid-area: 1 / 1; display: grid; gap: 10px; opacity: 0; translate: 0 8px; transition: opacity var(--ds-duration-feedback) var(--ds-ease-exit), translate var(--ds-duration-feedback) var(--ds-ease-exit); }
+.boas-fala[data-ativa] { opacity: 1; translate: none; transition: opacity var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-feedback), translate var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-feedback); }
+.boas-fala p { margin: 0; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(222 226 234 / .92); text-wrap: balance; text-shadow: 0 1px 8px rgb(7 11 18 / .8); }
+
+/* A marca: o nome grande em ouro e, embaixo, a segunda palavra entre fios. */
+.boas-fala .boas-marca { display: grid; justify-items: center; gap: 6px; font-family: var(--ds-font-heading); line-height: 1; text-shadow: none; }
+.boas-marca > span:first-child {
+  margin-inline-end: -.14em; font-size: var(--ds-text-hero); font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fbf0d0 8%, #e2c68a 46%, #a98442 92%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.boas-marca > span:last-child { display: flex; align-items: center; gap: 12px; inline-size: 100%; font-size: var(--ds-text-small); font-weight: 600; letter-spacing: .5em; text-transform: uppercase; color: #e6cf9b; }
+.boas-marca > span:last-child::before, .boas-marca > span:last-child::after {
+  --ds-losango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23d9bb74'/%3E%3Cpath d='M5 3 7 5 5 7 3 5Z' fill='%23111a29'/%3E%3C/svg%3E");
+  content: ""; flex: 1; block-size: 8px; background: var(--ds-losango) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, rgb(213 182 111 / .7)) left center / calc(100% - 10px) 1px no-repeat;
+}
+.boas-marca > span:last-child::after { margin-inline-start: -.5em; background: var(--ds-losango) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, rgb(213 182 111 / .7)) right center / calc(100% - 10px) 1px no-repeat; }
+.boas-fala h1 { margin: 4px 0 0; font-family: var(--ds-font-body); font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.35; letter-spacing: 0; color: #f7f1e4; text-wrap: balance; text-shadow: 0 1px 10px rgb(7 11 18 / .9); }
+
+/* O elemento escolhido: nome, papel, frase e um gostinho do que mora ali. */
+.boas-fala .boas-elemento { position: relative; display: grid; gap: 2px; color: var(--boas-cor); }
+/* A capa dele termina bem ali: uma sombra macia separa o nome das tiras douradas. */
+.boas-elemento::before { content: ""; position: absolute; z-index: -1; inset: -16px 0 -10px; background: radial-gradient(closest-side, rgb(7 11 18 / .8), rgb(7 11 18 / .5) 55%, transparent); }
+.boas-elemento strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); font-weight: 600; line-height: 1.1; letter-spacing: .1em; text-transform: uppercase; }
+.boas-elemento span { font-size: var(--ds-text-body); color: rgb(244 236 224 / .86); }
+.boas-mostra { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.boas-mostra li { display: grid; justify-items: center; gap: 6px; min-inline-size: 0; font-size: var(--ds-text-small); line-height: 1.2; color: rgb(232 230 222 / .92); }
+.boas-mostra li > span {
+  display: grid; place-items: center; inline-size: 42px; block-size: 42px; border-radius: 50%; color: color-mix(in srgb, var(--boas-cor) 78%, white);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--boas-cor) 26%, #14203a), #0b1222 78%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .5), 0 0 0 1px rgb(213 182 111 / .5), 0 0 14px color-mix(in srgb, var(--boas-cor) 22%, transparent);
 }
 
-.boas-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+.boas-acoes { display: grid; gap: 10px; }
+.boas-voz { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.boas-topo .entry-brand {
-  animation: boas-descer var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 2) both;
+/* Os nomes: o toque vale no cristal inteiro, e o nome fica em cima dele. */
+.boas-nomes button {
+  position: absolute; inset-block-start: calc(var(--y) * var(--u)); inset-inline-start: calc(var(--x) * var(--u)); translate: -50% -50%; inline-size: max(48px, 170 * var(--u)); block-size: max(48px, 176 * var(--u));
+  padding: 0; border: 0; border-radius: 16px; background: none; color: #f4ece0; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: opacity var(--ds-duration-settle) var(--ds-ease);
 }
-
-.boas-topo .entry-brand svg {
-  filter: drop-shadow(0 0 8px rgb(213 182 111 / 55%));
+.boas-nomes button > span {
+  position: absolute; inset-block-end: 100%; inset-inline-start: 50%; translate: -50% 0; padding: 2px 8px; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.3; letter-spacing: .06em;
+  text-shadow: 0 1px 2px #000, 0 0 10px rgb(7 11 18 / .95), 0 0 3px rgb(7 11 18 / .9); background: radial-gradient(closest-side, rgb(7 11 18 / .5), transparent);
 }
+.boas[data-foco] .boas-nomes button { opacity: .55; }
+.boas[data-foco] .boas-nomes button[aria-pressed="true"] > span { opacity: 0; }
+.boas .boas-nomes button:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 2px; opacity: 1; }
+/* No teclado, o contorno acompanha o cristal até as mãos. */
+.boas[data-foco] .boas-nomes button[aria-pressed="true"]:focus-visible { inset-block-start: calc(758 * var(--u)); inset-inline-start: calc(512 * var(--u)); scale: 1.3; }
 
-.boas-corpo {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 14px;
-  padding-block: 20px 8px;
-  min-inline-size: 0;
+/* A chegada. */
+.boas-marca, .boas-fala h1, .boas-fala h1 + p, .boas-acoes { animation: boas-sobe calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) backwards; }
+.boas-fala h1 { animation-delay: calc(var(--ds-stagger) * 5); }
+.boas-fala h1 + p { animation-delay: calc(var(--ds-stagger) * 8); }
+.boas-acoes { animation-delay: calc(var(--ds-stagger) * 12); }
+.boas-nomes { animation: boas-surge calc(var(--ds-duration-conjure) * 1.6) var(--ds-ease) calc(var(--ds-duration-conjure) * 2.6) backwards; }
+.boas[data-acesa] .boas-nomes { animation-delay: var(--ds-duration-settle); }
+@keyframes boas-sobe { from { opacity: 0; translate: 0 14px; } }
+@keyframes boas-surge { from { opacity: 0; } }
+
+@media (max-width: 340px) {
+  .boas-corpo { padding-inline: 18px; }
+  .boas-marca > span:first-child { font-size: var(--ds-text-display); }
+  .boas-fala h1 { font-size: var(--ds-text-body); }
 }
-
-.boas-saudacao {
-  margin: 0;
-  color: rgb(232 204 138);
-  font-size: var(--ds-text-lead);
-  text-shadow: 0 1px 14px rgb(7 11 18 / 85%);
-  animation: boas-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 4) both;
+/* Tela baixa para a largura que tem: o papel vai ao lado do nome, e o cristal entre as mãos fica inteiro. */
+@media (min-aspect-ratio: 1/2) {
+  .boas-fala .boas-elemento { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
 }
-
-.boas-corpo h1 {
-  margin: 0;
-  font-family: Cinzel, Georgia, serif;
-  font-size: var(--ds-fluid-display);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  text-shadow: 0 2px 26px rgb(7 11 18 / 92%), 0 0 2px rgb(7 11 18 / 60%);
-  overflow-wrap: break-word;
+@media (max-height: 620px) {
+  .boas-corpo { gap: 14px; padding-block-end: max(16px, calc(env(safe-area-inset-bottom) + 4px)); }
+  .boas-fala { gap: 8px; }
 }
-
-.boas-linha {
-  display: block;
-  animation: boas-linha calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) calc(var(--ds-stagger) * 5) both;
+@media (max-height: 480px) and (orientation: landscape) {
+  .boas { min-block-size: 100dvh; grid-template-columns: 1fr 1fr; align-items: center; }
+  .boas-corpo { grid-column: 2; padding: 16px max(16px, env(safe-area-inset-right)) 16px 8px; }
+  .boas-marca > span:first-child { font-size: var(--ds-text-display); }
+  .boas-mostra { gap: 2px; }
+  .boas-mostra li { font-size: var(--ds-text-micro); }
 }
-
-.boas-linha-ouro {
-  color: #ecd29a;
-  animation-delay: calc(var(--ds-stagger) * 7);
-}
-
-/* The second line catches the light once, as a gold thread running through the letters. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .boas-linha-ouro {
-    background: linear-gradient(100deg, #f4ece0 0%, #f4dfa8 38%, #d6b66f 60%, #f4ece0 100%) 0% 0 / 240% 100% no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    text-shadow: none;
-    filter: drop-shadow(0 2px 14px rgb(7 11 18 / 80%));
-    animation:
-      boas-linha calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) calc(var(--ds-stagger) * 7) both,
-      boas-fio calc(var(--ds-duration-conjure) * 3) ease-in-out calc(var(--ds-stagger) * 12) both;
-  }
-}
-
-/* ---------- The pane of glass ---------- */
-/* Glass comes from .ds-glass-float: this only lets a little more of the sanctuary through and gives it its light. */
-.boas-painel.ds-glass-float {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-inline-size: 0;
-  margin-block-start: 4px;
-  padding: 16px;
-  border-radius: 16px;
-  background: rgb(var(--el-surface) / 96%);
-  animation: boas-painel var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 8) both;
-}
-
-/* The rim: one pixel of light around the glass, brightest where the finger is. At rest it sits on the top edge, where a lamp catches a sheet of glass. */
-.boas-painel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    200px circle at var(--luz-x, 50%) var(--luz-y, 0px),
-    rgb(255 255 255 / 85%),
-    rgb(213 182 111 / 55%) 38%,
-    transparent 74%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.42;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-
-/* The light inside the glass, under the content. */
-.boas-painel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    300px circle at var(--luz-x, 50%) var(--luz-y, 0px),
-    rgb(213 182 111 / 16%),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-
-.boas-painel[data-luz-acesa]::before,
-.boas-painel[data-luz-acesa]::after,
-.boas-painel:focus-within::before {
-  opacity: 1;
-  transition-duration: var(--ds-duration-feedback);
-}
-
-.boas-resumo {
-  margin: 0;
-  max-inline-size: 38ch;
-  color: rgb(244 236 224 / 84%);
-  font-size: var(--ds-text-body);
-  line-height: 1.5;
-  animation: boas-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 10) both;
-}
-
-/* ---------- The four seals ---------- */
-.boas-elementos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.boas-selo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-inline-size: 0;
-  min-block-size: 56px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--selo-cor) 38%, transparent);
-  border-radius: 12px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--selo-cor) 17%, transparent),
-    color-mix(in srgb, var(--selo-cor) 5%, transparent)
-  );
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 18px -8px color-mix(in srgb, var(--selo-cor) 60%, transparent);
-  animation: boas-selo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * (12 + var(--selo-i))) both;
-  transition: border-color var(--ds-duration-feedback) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-
-.boas-selo-botao {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  inline-size: 100%;
-  min-block-size: 56px;
-  padding: 8px;
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: scale var(--ds-duration-press) var(--ds-ease-conjure);
-}
-.boas-selo-botao:active { scale: 0.96; }
-.boas-selo-botao:focus-visible { outline: 2px solid #d6b66f; outline-offset: 2px; }
-.boas-selo:has([aria-pressed='true']) {
-  border-color: color-mix(in srgb, var(--selo-cor) 90%, white);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--selo-cor) 34%, transparent), color-mix(in srgb, var(--selo-cor) 12%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 0 26px -2px color-mix(in srgb, var(--selo-cor) 70%, transparent);
-}
-
-/* The element chosen lights the whole screen, once and softly. */
-.boas-luz-elemento {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 110% 60% at 50% 70%, color-mix(in srgb, var(--boas-cor, transparent) 62%, transparent), transparent 100%),
-    radial-gradient(ellipse 90% 40% at 50% 38%, color-mix(in srgb, var(--boas-cor, transparent) 28%, transparent), transparent 100%);
-  opacity: 0;
-  transition: opacity var(--ds-duration-settle) var(--ds-ease);
-}
-.boas-luz-elemento[data-acesa] { opacity: 1; }
-
-.boas-dica {
-  margin: 0;
-  min-block-size: 2.9em;
-  color: rgb(244 236 224 / 62%);
-  font-size: var(--ds-text-small);
-  line-height: 1.45;
-  transition: color var(--ds-duration-feedback) var(--ds-ease);
-  animation: boas-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 16) both;
-}
-.boas-dica[data-ativa] { color: rgb(244 236 224 / 92%); }
-
-.boas-sigilo {
-  position: relative;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  inline-size: 34px;
-  block-size: 34px;
-  border-radius: 50%;
-  animation: boas-sigilo var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-stagger) * (13 + var(--selo-i))) both;
-}
-
-/* The glow of each sigil breathes, one after another. */
-.boas-sigilo::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--selo-cor) 46%, transparent), transparent 68%);
-  animation: boas-pulso calc(var(--ds-duration-conjure) * 6) ease-in-out calc(var(--ds-duration-conjure) * (3 + var(--selo-i))) infinite alternate;
-}
-
-.boas-sigilo svg {
-  position: relative;
-}
-
-.boas-selo-texto {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
-  line-height: 1.2;
-  overflow-wrap: break-word;
-}
-
-.boas-selo strong {
-  color: var(--selo-cor);
-  font-size: var(--ds-text-body);
-  font-weight: 600;
-}
-
-.boas-selo-texto span {
-  color: rgb(244 236 224 / 78%);
-  font-size: var(--ds-text-micro);
-}
-
-/* ---------- The two ways in ---------- */
-.boas-acoes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-block-start: 2px;
-}
-
-.boas-primaria,
-.boas-secundaria {
-  -webkit-appearance: none;
-  appearance: none;
-  touch-action: manipulation;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  font-size: var(--ds-text-lead);
-  text-decoration: none;
-  transition:
-    scale var(--ds-duration-feedback) var(--ds-ease-conjure),
-    translate var(--ds-duration-feedback) var(--ds-ease),
-    box-shadow var(--ds-duration-feedback) var(--ds-ease),
-    background-color var(--ds-duration-feedback) var(--ds-ease),
-    border-color var(--ds-duration-feedback) var(--ds-ease);
-}
-
-.boas-primaria {
-  min-block-size: 56px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid #e9d095;
-  background: linear-gradient(180deg, #ecd49b 0%, #d5b66f 55%, #bf9d55 100%);
-  color: #1a1408;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 10px 30px -6px rgb(213 182 111 / 45%);
-  animation: boas-mola var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-stagger) * 17) both;
-}
-
-/* The glint: a band of light that crosses the button once it has arrived, and again from time to time. */
-.boas-primaria::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 70%) 50%, transparent 68%);
-  translate: -120% 0;
-  animation: boas-lampejo calc(var(--ds-duration-conjure) * 9) ease-in-out calc(var(--ds-stagger) * 24) infinite;
-}
-
-.boas-secundaria {
-  min-block-size: 48px;
-  border: 1px solid rgb(244 236 224 / 40%);
-  background: rgb(255 255 255 / 4%);
-  color: #f4ece0;
-  animation: boas-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 19) both;
-}
-
-.boas-primaria:active,
-.boas-secundaria:active {
-  scale: 0.97;
-}
-
-@media (hover: hover) {
-  .boas-primaria:hover {
-    translate: 0 -2px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 14px 38px -6px rgb(213 182 111 / 65%);
-  }
-
-  .boas-secundaria:hover {
-    border-color: rgb(244 236 224 / 70%);
-    background: rgb(255 255 255 / 9%);
-  }
-}
-
-.boas-primaria:focus-visible,
-.boas-secundaria:focus-visible {
-  outline: 2px solid #d6b66f;
-  outline-offset: 3px;
-}
-
-/* ---------- The arrival ---------- */
-@keyframes boas-descer {
-  from { opacity: 0; translate: 0 -10px; }
-}
-
-@keyframes boas-subir {
-  from { opacity: 0; translate: 0 14px; }
-}
-
-@keyframes boas-linha {
-  from { opacity: 0; translate: 0 0.5em; filter: blur(10px); }
-}
-
-@keyframes boas-fio {
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
-}
-
-@keyframes boas-painel {
-  from { opacity: 0; translate: 0 32px; }
-}
-
-@keyframes boas-selo {
-  from { opacity: 0; translate: 0 12px; border-color: transparent; }
-  55% { box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 30px 2px color-mix(in srgb, var(--selo-cor) 62%, transparent); }
-}
-
-@keyframes boas-sigilo {
-  from { opacity: 0; scale: 0.3; rotate: -30deg; }
-}
-
-@keyframes boas-pulso {
-  from { opacity: 0.45; scale: 0.9; }
-  to { opacity: 1; scale: 1.12; }
-}
-
-@keyframes boas-mola {
-  from { opacity: 0; translate: 0 26px; scale: 0.94; }
-}
-
-@keyframes boas-lampejo {
-  0% { translate: -120% 0; }
-  18%, 100% { translate: 120% 0; }
-}
-
-/* ---------- System preferences ---------- */
-/* Someone who asked for less transparency gets a pane that is nearly solid, so the blur has nothing left to show. */
-@media (prefers-reduced-transparency: reduce) {
-  .boas-painel.ds-glass-float {
-    background: rgb(var(--el-surface) / 96%);
-  }
-}
-
-/* The end state is the base style, so switching the animations off is enough. */
 @media (prefers-reduced-motion: reduce) {
-  .boas-topo .entry-brand,
-  .boas-saudacao,
-  .boas-linha,
-  .boas-linha-ouro,
-  .boas-painel.ds-glass-float,
-  .boas-resumo,
-  .boas-selo,
-  .boas-sigilo,
-  .boas-sigilo::before,
-  .boas-primaria,
-  .boas-primaria::after,
-  .boas-dica,
-  .boas-secundaria {
-    animation: none;
-  }
-}
-
-/* Narrow phones: the four seals give the words the room so none breaks mid-word. */
-@media (max-width: 400px) {
-  .boas-selo-botao { gap: 6px; padding: 6px; }
-  .boas-sigilo { inline-size: 28px; block-size: 28px; }
+  .boas-marca, .boas-fala h1, .boas-fala h1 + p, .boas-acoes, .boas-nomes { animation: none; }
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { EntryWelcome } from '@/components/entry/EntryWelcome';
 import { FocoInicial } from '@/components/entry/FocoInicial';
 import { PesquisaInicial } from '@/components/entry/PesquisaInicial';
@@ -23,9 +23,15 @@ const GrimorioCena = lazy(() => import('@/components/intro/GrimorioCena'));
  * entry, and every auth, import and session guard behind it is untouched.
  */
 export function PrimeiroAcesso() {
-  const [step, setStep] = useState<FirstRunStep>(() => initialFirstRunStep());
+  const [inicial] = useState<FirstRunStep>(() => initialFirstRunStep());
+  const [step, setStep] = useState<FirstRunStep>(inicial);
   /** Only what was actually watched may be spoken of as having happened. */
   const [despertou, setDespertou] = useState(false);
+
+  // The four questions are the quiet moment to bring the pictures of the entry that comes after them.
+  useEffect(() => {
+    if (step === 'pesquisa' || step === 'foco') void import('@/components/entry/altar-vivo').then((m) => m.aquecerAltar()).catch(() => undefined);
+  }, [step]);
 
   const avancar = useCallback((viuTudo: boolean) => {
     rememberAwakeningSeen();
@@ -79,7 +85,7 @@ export function PrimeiroAcesso() {
     );
   }
 
-  return <EntryWelcome />;
+  return <EntryWelcome direto={inicial === 'entrada'} />;
 }
 
 export default PrimeiroAcesso;

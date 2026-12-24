@@ -25,7 +25,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
  assert.deepEqual(source.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')),[]);
  const compiledSource=source.outputText;
  const mod={exports:{}};new Function('require','module','exports','window','navigator','document','URL','setTimeout',compiledSource)(id=>{
-  if(id.endsWith('/entry/EntryVisuals'))return {EntryArtwork:()=>null,EntryBrand:()=>null};
+  if(id.endsWith('/entry/EntryVisuals'))return {CenaDeEntrada:()=>null,EntryBrand:()=>null};
   if(id==='react')return react;
   if(id.endsWith('/progress-storage'))return {progressStorage:()=>window.localStorage};
   if(id.endsWith('.css'))return {};
@@ -94,7 +94,7 @@ test('resending confirmation only appears after the signup notice, needs no pass
 });
 test('the entry shows Google first, the e-mail form opens on demand, and no name or tab promise leaks',async()=>{
  const f=fixture();await flush();f.render();const c=f.content();
- assert.ok(c.indexOf('Continuar com Google')<c.indexOf('Manter conectado neste aparelho')&&c.indexOf('Manter conectado neste aparelho')<c.indexOf('Entrar com e-mail'));
+ assert.ok(c.indexOf('Continuar com Google')<c.indexOf('Entrar com e-mail')&&c.indexOf('Entrar com e-mail')<c.indexOf('Manter conectado neste aparelho'),'Manter conectado vale para os dois caminhos e fica embaixo deles');
  assert.match(c,/Não tem conta\? Criar conta com e-mail/);assert.doesNotMatch(c,/Acesso à conta|Já tenho conta|Fábio|nesta aba/);
  const panel=()=>f.nodes().find(n=>n.props?.id==='account-email-panel');assert.equal(panel().props['data-open'],false);
  f.click('Entrar com e-mail');assert.equal(panel().props['data-open'],true);
@@ -251,8 +251,8 @@ test('static: no manual sync screen is left in the account screen or the account
  const account=readFileSync('src/components/backup/AccountWorkspace.tsx','utf8'),card=readFileSync('src/components/backup/AccountConnectionCard.tsx','utf8');
  for(const source of [account,card])assert.doesNotMatch(source,manual);
  assert.doesNotMatch(card,/Sincronizar agora|onClick=\{\(\) => void sync\.flush/);
- assert.match(account,/<EntryArtwork elements=\{false\} \/>/);
- assert.doesNotMatch(readFileSync('src/components/backup/account-journey.css','utf8'),/backdrop-filter|font-size:\s*\d/);
+ assert.match(account,/<CenaDeEntrada modo=\{accessMode\} /);
+ for(const css of ['src/components/backup/acesso-conta.css','src/components/entry/cena-de-entrada.css'])assert.doesNotMatch(readFileSync(css,'utf8'),/backdrop-filter|font-size:\s*\d/);
 });
 
 test('signing in with another account on a linked device hands the device over and opens the new account',async()=>{

@@ -32,7 +32,7 @@ export async function accessAccount(client: Client, input: { mode: AccountAccess
     check();
     if (result.error) throw accountAccessFailure(result.error, 'Não foi possível confirmar o pedido. Confira seu e-mail antes de repetir e revise a política de senha.', 'signup');
     // Even an autoconfirm session is not adopted. The following login is explicit.
-    return { kind: 'confirmation' as const, message: 'Se este e-mail precisar de confirmação, você receberá um link. Depois, entre para validar o acesso. Nenhum progresso foi enviado.' };
+    return { kind: 'confirmation' as const, message: 'Se este e-mail precisar de confirmação, você receberá um link. Abra-o e volte para entrar.' };
   }
   const result = await client.auth.signInWithPassword(credentials); check();
   if (result.error) throw accountAccessFailure(result.error, 'Não foi possível entrar. Confira os dados e a confirmação do e-mail.', 'login');
@@ -48,5 +48,5 @@ export async function resendAccountConfirmation(client: Client, email: string, o
   const result = await client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: accountConfirmationRedirect(origin) } });
   if (!current()) throw new Error('A conferência mudou. Confira o e-mail antes de repetir.');
   if (result.error) throw accountAccessFailure(result.error, 'Não foi possível confirmar o envio. Aguarde e confira seu e-mail antes de repetir.', 'resend');
-  return 'Se houver confirmação pendente para este e-mail, você receberá outro link. Nenhum progresso foi enviado.';
+  return 'Se houver confirmação pendente para este e-mail, você receberá outro link.';
 }

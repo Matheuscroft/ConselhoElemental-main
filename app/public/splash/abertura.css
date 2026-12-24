@@ -106,11 +106,31 @@ html { background: #05070c; }
 @keyframes ab-pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes ab-neblina { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 
+/* Entry routes (data-cena, set in the head of index.html): the opening scene is the one those screens live in, drawn by
+   the same sheet (src/components/entry/altar.css, written in the page by vite-boot-preload.ts), so nothing moves when the
+   real screen takes over. First four lights in the dark, one after the other; then the pictures come up over them. The
+   words appear only after signing in, when the whole app has to arrive. */
+[data-cena], [data-cena] .abertura { background: #070b12; }
+.ab-coluna { display: none; position: absolute; inset-block: 0; left: 50%; inline-size: min(100vw, 480px); transform: translateX(-50%); }
+[data-cena] .ab-coluna { display: block; }
+[data-cena] :is(.quadro, .abertura__pct), [data-cena] .abertura:not([data-reaberta]) .abertura__estado { display: none; }
+@media (min-width: 600px) and (max-width: 1366px) and (pointer: coarse) { .ab-coluna { inline-size: 600px; } }
+/* A picture that was already in the device shows at once ('ja'); one that had to travel comes up gently. */
+.abertura .altar img, .abertura .altar-cristal i { opacity: 0; transition: opacity 500ms ease-out; }
+.abertura .altar img[data-ok], .abertura .altar[data-ok] .altar-cristal i { opacity: 1; }
+.abertura :is(.altar img[data-ok="ja"], .altar[data-ok="ja"] .altar-cristal i), .abertura[data-reaberta] :is(.altar img, .altar-cristal i) { opacity: 1; transition: none; }
+.abertura .altar-cristal::before { animation: ab-ronda 2880ms ease-in-out calc(var(--vez) * 720ms) infinite; }
+@keyframes ab-ronda { 0%, 42%, 100% { opacity: .6; transform: scale(.86); } 14% { opacity: 1; transform: scale(1.3); } }
+/* From one of these screens to the next the page is another document: the old picture melts into the new one (the rule that turns it on is in `index.html`). */
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 420ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .veu { transition: none; }
   .abertura { transition: none; }
   .quadro__img { transition: none; }
   .chama[data-on], .selo-chao[data-on] { animation: none; opacity: 1; }
+  .abertura .altar-cristal::before { animation: none; }
+  .abertura .altar img, .abertura .altar-cristal i { transition: none; }
   .neblina { animation: none; }
   .barra__fio::after, .barra__gema { transition: none; }
 }

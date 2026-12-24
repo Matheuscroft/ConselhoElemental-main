@@ -23,7 +23,34 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&amp;family=Cinzel+Decorative:wght@400;700&amp;family=Cormorant+Garamond:wght@400;500&amp;family=DM+Sans:wght@400;500;600&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&amp;family=Cinzel+Decorative:wght@400;700&amp;family=Cormorant+Garamond:wght@400;500&amp;family=DM+Sans:wght@400;500;600&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" /></noscript>
 
-    <link rel="preload" as="image" href="/splash/santuario.webp" type="image/webp" fetchpriority="high" />
+    <!-- Sem acesso salvo, todo caminho termina nas boas-vindas ou no acesso: a cena de abertura já é a dessas telas (o mago, a galáxia e os cristais), e é ela que se baixa primeiro (a do santuário, escondida e preguiçosa, nem chega a baixar). A primeira visita começa no santuário, que leva ao despertar. Fica antes da folha de estilo: script embaixo dela esperaria por ela -->
+    <script>(function(){
+  var p=location.pathname,v=new URLSearchParams(location.search).get('progresso'),chave='conselho-elemental-tab-access-v1',salvo=null,visto=false;
+  try{salvo=localStorage.getItem(chave)||sessionStorage.getItem(chave);visto=localStorage.getItem('ce:inicio:despertar-visto')==='sim';}catch(e){}
+  var volta=/[?&#](code|access_token|error|error_code)=/.test(location.search+location.hash);
+  var inicio=v==='inicio'||/^\/boas-vindas\/?$/.test(p)||(p==='/'&&!v&&!salvo);
+  var acesso=volta||v==='conta'||v==='recuperar'||/^\/(auth|entrar|cadastro)\/?$/.test(p)||(!salvo&&!v);
+  var cena=!volta&&inicio?(visto?'boas-vindas':''):acesso?'acesso':'';
+  // O relógio da galáxia: a tela seguinte faz a mesma conta e continua do mesmo ponto (ver horaDoAltar)
+  if(cena){document.documentElement.setAttribute('data-cena',cena);document.documentElement.setAttribute('style','--altar-hora:-'+(Date.now()/1000%3600).toFixed(2)+'s');}
+  function pede(h,t){var l=document.createElement('link');l.rel='preload';l.as='image';l.type=t;l.setAttribute('fetchpriority','high');l.href=h;document.head.appendChild(l);}
+  if(cena)['galaxia','mago','cristais'].forEach(function(n){pede('/sanctuary/altar/'+n+'-v1.avif','image/avif');});else pede('/splash/santuario.webp','image/webp');
+  // Quem está chegando baixa só a própria tela; o app, bem mais pesado, vem quando ela já apareceu (a abertura avisa). Baixar não executa nada
+  var baixa=/*baixa*/{};
+  function traz(tela,calma){(baixa[tela]||[]).forEach(function(h){var n=document.createElement('link'),folha=/\.css$/.test(h);n.rel=folha?'preload':'modulepreload';if(folha)n.as='style';if(calma)n.setAttribute('fetchpriority','low');n.crossOrigin='';n.href=h;document.head.appendChild(n);});}
+  // O núcleo primeiro; o que ele importa e o Santuário, a primeira parada de quem entra, vêm junto e sem pressa, em vez de cada um esperar o anterior
+  function app(casa){traz('app');traz('resto',1);if(casa)traz('santuario',1);}
+  var entrada=v==='recuperar'?v:cena||(inicio?'boas-vindas':'');
+  if(entrada)traz(entrada);
+  if(volta)app(1);
+  else if(cena)window.__trazerApp=function(){window.__trazerApp=null;app(1);};
+  // O conserto do aparelho não carrega mais nada: ele tem de abrir quando o próprio app é o problema
+  else if(!entrada&&v!=='reparar')app(!v&&/^\/(santuario\/?)?$/.test(p));
+})();</script>
+    <!-- De uma tela de entrada para outra a página é outro documento, e a imagem velha se desfaz na nova. A regra mora aqui porque o navegador a procura quando o corpo da página começa: numa folha ainda a caminho, ela não conta -->
+    <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+    <!-- A cena das telas de entrada mora na própria página: vite-boot-preload.ts escreve aqui a folha delas (src/components/entry/altar.css) -->
+    <!--altar-->
     <link rel="stylesheet" href="/splash/abertura.css" />
 
     <title>Conselho Elemental</title>
@@ -32,7 +59,7 @@
     
 <div class="abertura" id="abertura" role="status" aria-live="polite" aria-label="Carregando santuário">
 <div class="quadro">
-<img class="quadro__img" src="/splash/santuario.webp" width="828" height="1472" alt="" decoding="async" fetchpriority="high" onload="this.dataset.ok=1" />
+<img class="quadro__img" loading="lazy" src="/splash/santuario.webp" width="828" height="1472" alt="" decoding="async" fetchpriority="high" onload="this.dataset.ok=1" />
 <div class="neblina neblina--a"></div>
 <div class="neblina neblina--b"></div>
 <div class="selo-chao"></div>
@@ -54,6 +81,16 @@
 <i class="chama" style="left:77.16%;top:72.50%;--i:15"></i>
 <div class="veu"></div>
 </div>
+<div class="ab-coluna"><div class="altar"><div class="altar-caixa">
+<div class="altar-disco"><picture><source type="image/avif" srcset="/sanctuary/altar/galaxia-v1.avif" /><img loading="lazy" src="/sanctuary/altar/galaxia-v1.webp" alt="" decoding="sync" fetchpriority="high" onload="this.dataset.ok=performance.now()<600?'ja':1" /></picture></div>
+<div class="altar-figura">
+<div class="altar-mago"><picture><source type="image/avif" srcset="/sanctuary/altar/mago-v1.avif" /><img loading="lazy" src="/sanctuary/altar/mago-v1.webp" alt="" decoding="sync" fetchpriority="high" onload="this.closest('.altar').dataset.ok=this.dataset.ok=performance.now()<600?'ja':1" /></picture></div>
+<span class="altar-cristal" data-e="terra" style="--vez:2"><i></i></span>
+<span class="altar-cristal" data-e="ar" style="--vez:3"><i></i></span>
+<span class="altar-cristal" data-e="agua" style="--vez:1"><i></i></span>
+<span class="altar-cristal" data-e="fogo" style="--vez:0"><i></i></span>
+</div>
+</div></div></div>
 <div class="abertura__rodape">
 <p class="abertura__pct" id="ab-pct">0%</p>
 <div class="barra"><span class="barra__fio"></span><span class="barra__gema"></span></div>
@@ -67,12 +104,12 @@
   // A pristine copy: after a sign-in the same scene comes back until the Santuário paints (one loading screen, not three).
   var modelo=primeira.cloneNode(true),viva=null,alvo=6;
   window.__abertura=function(p){if(p>alvo)alvo=p>100?100:p;};
-  // Ends only when the root shows real content: a route still waiting for its code is marked data-abertura-espera.
-  function pronto(){return !!root.firstElementChild&&!root.querySelector('[data-abertura-espera]');}
+  // Ends only when the root shows a real screen, by its main part or its title: the place of the notices mounts before any of them, and a route still waiting for its code is marked data-abertura-espera.
+  function pronto(){return !!root.querySelector('main,h1,[aria-labelledby]')&&!root.querySelector('[data-abertura-espera]');}
   function iniciar(el,desde){
     var pct=el.querySelector('.abertura__pct'),chamas=el.querySelectorAll('.chama'),selo=el.querySelector('.selo-chao');
-    var v=0,fim=false,saiu=false,id,limite,obs;alvo=desde;viva=el;
-    function sair(){if(saiu)return;saiu=true;if(viva===el)viva=null;el.setAttribute('data-saindo','');setTimeout(function(){clearInterval(id);if(el.parentNode)el.parentNode.removeChild(el);},700);}
+    var v=0,fim=false,saiu=false,conferir=0,id,limite,obs;alvo=desde;viva=el;
+    function sair(){if(saiu)return;saiu=true;if(viva===el)viva=null;el.setAttribute('data-saindo','');setTimeout(function(){clearInterval(id);if(el.parentNode)el.parentNode.removeChild(el);if(window.__trazerApp)window.__trazerApp();},700);}
     function terminar(){if(fim)return;fim=true;alvo=100;if(obs)obs.disconnect();clearTimeout(limite);}
     function passo(){
       if(fim){v+=(100-v)*.6+3;}
@@ -87,7 +124,12 @@
       if(fim&&v>=100)sair();
     }
     id=setInterval(passo,60);
-    obs=new MutationObserver(function(){if(pronto())terminar();});
+    obs=new MutationObserver(function(){
+      if(fim)return;
+      if(pronto()){terminar();return;}
+      // A screen with none of those still opens, only a little later.
+      if(!conferir&&root.firstElementChild)conferir=setTimeout(function(){conferir=0;if(root.firstElementChild&&!root.querySelector('[data-abertura-espera]'))terminar();},1500);
+    });
     obs.observe(root,{childList:true,subtree:true});
     // Never stuck: whatever happens, the scene lifts after 30 s.
     limite=setTimeout(terminar,30000);
@@ -95,7 +137,10 @@
   /** Brings the scene back (empty root, right after sign-in; the account part is done, so it resumes at 40%). */
   window.__reabrirAbertura=function(){
     if(viva)return true;
-    var el=modelo.cloneNode(true);root.parentNode.insertBefore(el,root);iniciar(el,40);return true;
+    var el=modelo.cloneNode(true),fotos=el.querySelectorAll('.altar img');el.setAttribute('data-reaberta','');
+    // The pictures are already in memory: without the lazy flag they are there in the first frame, and the scene never blinks.
+    for(var i=0;i<fotos.length;i++)fotos[i].removeAttribute('loading');
+    root.parentNode.insertBefore(el,root);iniciar(el,40);return true;
   };
   iniciar(primeira,alvo);
 })();
