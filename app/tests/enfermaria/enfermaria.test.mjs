@@ -87,7 +87,8 @@ test('onde os pontos caem: a área da especialidade, a coluna pelo problema e o 
   assert.deepEqual(lib.areaDoAtendimento(atendimento('a', { especialidade: 'odontologia' }), []), { areaId: 'area-saude-fisica', subareaId: 'sub-saude-fisica-bucal' });
   assert.deepEqual(lib.areaDoAtendimento(atendimento('a', { especialidade: 'ortopedia', problemas: ['l'] }), [lombar]).subareaId, 'sub-saude-fisica-coluna');
   assert.equal(lib.areaDoAtendimento(atendimento('a', { tipo: 'exame' }), []).subareaId, 'sub-saude-fisica-exames');
-  assert.equal(lib.areaDoAtendimento(atendimento('a', { especialidade: 'psicologia' }), []).areaId, 'area-emocoes');
+  assert.equal(lib.areaDoAtendimento(atendimento('a', { especialidade: 'psicologia' }), []).subareaId, 'sub-desenvolvimento-terapia', 'terapia é Desenvolvimento pessoal (Matheus, 24/12/2026)');
+  assert.equal(lib.areaDoAtendimento(atendimento('a', { especialidade: 'psiquiatria' }), []).areaId, 'area-emocoes');
   assert.equal(lib.areaDoAtendimento(atendimento('a'), []).subareaId, 'sub-saude-fisica-checkup');
 });
 
