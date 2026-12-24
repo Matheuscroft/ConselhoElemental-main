@@ -14,9 +14,10 @@ import {
   BASE_DA_CONSULTA, MODULO_DA_ENFERMARIA, areaDoAtendimento, cicloDoAtendimento, encargoDe, foiNoDia, meioDia,
   arquivosDaEnfermaria, conferirReceita, conferirResultado, pagaComPontos, semProblema, semProfissional, somarDias, tituloDoAtendimento, type CicloLido,
 } from '@/lib/enfermaria/regras';
+import { conferirParaLevar, conferirSessao, idDaSessao, paraLevar } from '@/lib/enfermaria/sessoes';
 import {
-  atendimentosDe, ehDiaDoCiclo, idDoDiaDoCiclo, problemasDe,
-  receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type Receita, type RegistroDaEnfermaria,
+  atendimentosDe, donoDoCaderno, ehDiaDoCiclo, ehDoCaderno, idDoDiaDoCiclo, problemasDe,
+  receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type NotaDaSessao, type Receita, type RegistroDaEnfermaria,
 } from '@/lib/enfermaria/tipos';
 import { arquivosDoSorriso } from '@/lib/enfermaria/sorriso';
 import type { Local } from '@/lib/enfermaria/corpo';
@@ -200,8 +201,30 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
     apagarAtendimentoDaEnfermaria: (id: string): string[] => {
       const a = atendimento(id);
       if (a) desfazerDoCore(a);
-      set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => r.id !== id && !(ehDiaDoCiclo(r) && r.de === id)) }));
+      set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => r.id !== id && !(ehDiaDoCiclo(r) && r.de === id) && !(ehDoCaderno(r) && donoDoCaderno(r) === id)) }));
       return a?.arquivos ?? [];
+    },
+
+    /** O caderno das sessões: o que ficou e o combinado de um dia. Uma por dia. Não paga nem marca a ida. */
+    guardarSessao: (atendimentoId: string, nota: Pick<NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => {
+      if (!atendimento(atendimentoId)) throw new Error('Este atendimento não existe mais.');
+      const erro = conferirSessao(nota, hoje());
+      if (erro) throw new Error(erro);
+      const ficou = nota.ficou?.trim() || undefined, combinado = nota.combinado?.trim() || undefined;
+      guardarRegistro({ id: idDaSessao(atendimentoId, nota.dia), kind: 'nota', sessaoDe: atendimentoId, dia: nota.dia, ficou, combinado, combinadoFeito: combinado && nota.combinadoFeito ? true : undefined });
+    },
+
+    anotarParaLevar: (atendimentoId: string, texto: string) => {
+      if (!atendimento(atendimentoId)) throw new Error('Este atendimento não existe mais.');
+      const erro = conferirParaLevar(texto);
+      if (erro) throw new Error(erro);
+      guardarRegistro({ id: crypto.randomUUID(), kind: 'nota', levarPara: atendimentoId, texto: texto.trim(), criadoEm: new Date().toISOString() });
+    },
+
+    /** Marca que levou, ou devolve à lista. */
+    marcarLevado: (atendimentoId: string, id: string, levou: boolean) => {
+      const { falta, levado } = paraLevar(get().saudeRegistros, atendimentoId), item = [...falta, ...levado].find(r => r.id === id);
+      if (item) guardarRegistro({ ...item, levadoEm: levou ? hoje() : undefined });
     },
 
     /** O resultado de um exame: texto, dia e arquivos. Não paga nem muda o encargo. */

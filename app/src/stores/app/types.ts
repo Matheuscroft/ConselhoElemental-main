@@ -341,6 +341,9 @@ export interface AppState {
   apagarReceitaDaEnfermaria: (id: string) => string[];
   arquivosDoRegistro: (id: string, arquivos: string[]) => void;
   guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
+  guardarSessao: (atendimentoId: string, nota: Pick<import('@/lib/enfermaria/tipos').NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => void;
+  anotarParaLevar: (atendimentoId: string, texto: string) => void;
+  marcarLevado: (atendimentoId: string, id: string, levou: boolean) => void;
   apagarNotaDaEnfermaria: (id: string) => void;
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;

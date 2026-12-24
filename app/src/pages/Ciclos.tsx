@@ -43,6 +43,7 @@ import { validateRecurrence, dateToInput } from '@/lib/temporal/recurrence';
 import { advanceDailyView } from '@/lib/cycles/daily-view';
 import { HydrationCycleLink } from '@/components/hidratacao/HydrationCycleLink';
 import { BocaDoCiclo } from '@/components/enfermaria/BocaDoCiclo';
+import { SessaoDoCiclo } from '@/components/enfermaria/SessaoDoCiclo';
 import { cuidadoDoCiclo } from '@/lib/enfermaria/rotina-da-boca';
 import { AguaDoCiclo, FundoDeAgua } from '@/components/hidratacao/AguaDoCiclo';
 import { findHydrationHabit, goalOf as metaDaAgua } from '@/stores/app/hydration';
@@ -2054,6 +2055,7 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_hidratacao' ? <HydrationCycleLink habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_botica' ? <DosesDoCiclo habit={habit} date={selectedDate} />
                       : modelo.origem === 'boca' ? <BocaDoCiclo habit={habit} date={selectedDate} />
+                      : habit.sourceModule === 'modulo_enfermaria' ? <SessaoDoCiclo habit={habit} />
                       : habit.sourceModule === 'modulo_leitura' ? <LeituraDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_idiomas' ? <EstudoDoCiclo habit={habit} date={selectedDate} />
                       : habit.sourceModule === 'modulo_liceu' ? <LiceuDoCiclo habit={habit} date={selectedDate} />
