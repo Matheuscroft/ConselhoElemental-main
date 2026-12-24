@@ -610,6 +610,10 @@ export interface AppState {
   removerConsagrado: (id: string) => string[];
   marcarComigo: (id: string, comigo: boolean, dia?: string) => void;
   renovarConsagrado: (id: string, dia?: string) => void;
+  porNaMesa: (id: string, lugar?: import('@/lib/altar/tipos').LugarNaMesa) => void;
+  terMaterial: (material: string, tem: boolean) => void;
+  materialNaMesa: (material: string) => void;
+  registrarFeitico: (feitico: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   pararDeRenovar: (id: string) => void;
   porIntencao: (alvo: string, nome: string, frase: string) => void;
   guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;

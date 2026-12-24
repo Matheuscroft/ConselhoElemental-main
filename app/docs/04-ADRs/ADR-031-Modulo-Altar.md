@@ -134,6 +134,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
 - **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
 - **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
+- **O altar para ver** (24/12/2026), no alto da aba Hoje: uma mesa sob a Lua do dia, com a vela, o cálice, o incenso e o vaso de terra. Cada um se acende no dia em que a pessoa pratica com aquele elemento; com os quatro, o centro também (seção 9). Os objetos consagrados aparecem sobre o pano, até nove, e a pessoa arruma arrastando ou com as setas. O lugar fica na ficha do objeto (`lugar`), sem SQL. A tatuagem não vai à mesa, porque mora no corpo. Não paga nem mede nada. Desenhos próprios em `public/altar`, feitos por `scripts/desenhos/altar.mjs`; regra em `src/lib/altar/mesa.ts`; testes em `tests/altar/mesa.test.mjs`.
 
 ### 5. A camada no resto do app (fase 4)
 
@@ -357,6 +358,15 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **Com as Sombras (fase 5):** transmutar não é negar. Primeiro se reconhece o que se sente.
 - **Sem promessa:** não trata depressão, ansiedade nem trauma.
 
+### 15. Livro de feitiços e materiais (pedido de Matheus em 24/12/2026)
+
+- **O livro** mora em `/altar?livro=`: feitiços prontos e os que a pessoa escreve, separados pelo para quê (proteção, coragem, amor-próprio, fartura, sono, limpeza, abrir caminhos e soltar).
+- **Um feitiço é um ritual por dentro** (`kind: 'ritual'`, com `feitico`): passos, a mesma tela cheia e o mesmo formulário. `rituaisDe` não o traz: a lista dele é a do livro. Fazer um pronto não o copia; "Fazer do meu jeito" copia.
+- **Pontos (decidido por Matheus em 24/12/2026):** feitiço vale igual a ritual: base 5 com a régua de tempo, a mesma divisão por elemento, uma vez por dia cada um, e pode ir para os Ciclos. Ter um material ou escrever um feitiço não paga.
+- **Regras dos prontos:** textos do app, de costumes comuns, sem falar por tradição nenhuma. Nada para comer ou beber, nada que queime além de vela e incenso, nada sobre a vontade de outra pessoa, nenhuma promessa de resultado, e sempre um gesto na vida real. Um teste confere parte disto.
+- **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
+- **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
@@ -426,6 +436,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
 | **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
 | **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
+| **Feitiço** | Igual a ritual (decidido em 24/12/2026, seção 15) |
 | **Apagar** | Não tira pontos; só desmarcar a execução tira |
 | **Prana** | Nada. Segue parado (item D.5) |
 
@@ -502,7 +513,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `kind` | O que guarda | Lista | Fase |
 |---|---|---|---|
 | `caminho` | escolhidos e criados, com o verbo e as correspondências | itens | 1 |
-| `ritual` | intenção, passos, associações | itens | 1 |
+| `ritual` | intenção, passos, associações, materiais e se é do livro de feitiços | itens | 1 |
 | `roda` | sabás e esbás que a pessoa observa e o hemisfério | itens | 1 |
 | `feito` | ritual ou prática, dia, elementos, nota, como se sentiu, retorno | registros | 1 |
 | `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
@@ -515,6 +526,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
 | `sombra` | nome dado pela pessoa, porta, elemento, o que se escutou, dom, gesto, notas, o dia em que foi integrada | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
+| `material` | o que a pessoa tem em casa e, se estiver no altar, o lugar | itens | seção 15 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
 
