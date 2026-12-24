@@ -31,6 +31,7 @@ const PROPRIO: ReadonlyMap<string, Partial<Jeito>> = new Map([
   ...varios(['Bruxaria de cristais'], { praticas: ['cristais', 'festa-do-ano', 'vela', 'circulo', 'meditacao', 'nos'], pecas: [pedra('ametista'), pedra('cristal-de-rocha')] }),
   ...varios(['Bruxaria verde', 'Bruxaria de cozinha'], { praticas: ['banho-ervas', 'sache', 'festa-do-ano', 'aterramento', 'vela', 'cristais'], pecas: [erva('alecrim'), erva('lavanda')] }),
   ...varios(['Budismo', 'Budismo: zen, vipassana, metta', 'Meditação Transcendental e Brahma Kumaris'], { praticas: ['meditacao', 'respiracao', 'mantra', 'gratidao', 'caminhada'] }),
+  ...varios(['Taoismo', 'Yin-yang e cinco fases (wuxing)', 'Tai chi', 'Alquimia interna (neidan)', 'Qigong', 'Feng shui'], { praticas: ['qigong', 'meditacao', 'respiracao', 'energia-maos', 'caminhada', 'oferenda'], modelos: ['ciclo-das-fases', 'limpeza-casa', 'antepassados'] }),
   ...varios(['Reiki', 'Johrei (Igreja Messiânica)'], { praticas: ['passe', 'energia-maos', 'meditacao', 'gratidao', 'respiracao'] }),
 ].map(([nome, jeito]) => [nome, jeito]));
 
