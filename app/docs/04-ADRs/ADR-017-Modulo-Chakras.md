@@ -17,7 +17,7 @@ Um teste sozinho se responde uma vez e se esquece. O app já registra sono, humo
 ## Decisões de Matheus (16/12/2026)
 
 1. **Nome: Chakras** (`/chakras`), em Espiritualidade.
-2. **Pontos: nenhum.** Ler, escolher o foco, praticar ou anotar não dá XP nem mexe em Prana. Yoga feita em Treinos e ciclos comuns seguem as regras que já têm. **Mudança decidida por Matheus em 23/12/2026:** a respiração e a meditação guiadas passam a pagar como as do Altar (base 5, [ADR-031](ADR-031-Modulo-Altar.md)). Construído no mesmo dia, ainda não publicado; o que foi feito antes não paga.
+2. **Pontos: nenhum.** Ler, escolher o foco, praticar ou anotar não dá XP nem mexe em Prana. Yoga feita em Treinos e ciclos comuns seguem as regras que já têm. **Mudança decidida por Matheus em 23/12/2026:** a respiração e a meditação guiadas passam a pagar como as do Altar (base 5, [ADR-031](ADR-031-Modulo-Altar.md)). Publicado no mesmo dia; o que foi feito antes não paga.
 3. **Tom de reflexão.** Sem diagnóstico, sem "bloqueado", sem promessa de cura.
 4. **A origem é dita na tela:** as cores do arco-íris e os temas psicológicos são leitura ocidental moderna.
 

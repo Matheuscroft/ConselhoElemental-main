@@ -1,7 +1,7 @@
 ---
 title: "ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção"
 date: "2026-12-23"
-status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; esperam a mesma prática uma vez por dia e as regras da aura. Fases 1 e 2 construídas em 23/12/2026, ainda não publicadas"
+status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; esperam a mesma prática uma vez por dia e as regras da aura. Fases 1 e 2 publicadas em 23/12/2026, com o SQL `sync_altar` aplicado"
 ---
 
 # ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção
