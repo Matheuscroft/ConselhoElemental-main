@@ -181,7 +181,7 @@ A conclusão do Jardim (`jardim-v1`, [ADR-029](../04-ADRs/ADR-029-Modulo-Jardim.
 
 A conclusão do Altar (`altar-v1`, [ADR-031](../04-ADRs/ADR-031-Modulo-Altar.md)) leva de **uma a quatro** partes, com a Água sempre primeiro: 100% Água; 70/30 com mais um elemento; 60/20/20 com mais dois; 40/20/20/20 com os quatro. A Água cai em Espiritualidade; Fogo, Ar e Terra, nas áreas Vontade, Respiração e Natureza. A conta fica em `lib/altar/pontos.ts`, fora de `calculateTaskScore`.
 
-O treino de luta paga 100% Terra. Se a pessoa marcar **"praticar com o elemento"**, o mesmo total se reparte: Terra 60%, elemento 25% e Água 15% (Fogo e Ar), ou Terra 70% e Água 30% (Água e Terra). Num treino misto, só a parte de luta se reparte. A divisão fica no recibo do treino (`lib/altar/lutas.ts`).
+O treino de luta paga 100% Terra. Se a pessoa marcar **"praticar com o elemento"**, o mesmo total se reparte: Terra 70% e o elemento 30% (Fogo, Ar e Água); a luta de Terra segue 100% Terra. Se marcar também que **é prática espiritual**: Terra 60%, elemento 25% e Água 15% (Fogo e Ar), ou Terra 70% e Água 30% (Água e Terra). Aprovado por Matheus em 24/12/2026. Num treino misto, só a parte de luta se reparte. A divisão fica no recibo do treino (`lib/altar/lutas.ts`).
 
 ### 3.4 Sem área: pontos guardados (Matheus, 10/12/2026)
 

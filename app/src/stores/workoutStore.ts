@@ -285,7 +285,7 @@ export const useWorkoutStore = create<WorkoutState>()(
       },
 
       praticarComElemento: (pratica, habitId) => {
-        const limpa = pratica && { elementId: pratica.elementId, ...(pratica.intencao ? { intencao: pratica.intencao.slice(0, LIMITE_DA_INTENCAO) } : {}) };
+        const limpa = pratica && { elementId: pratica.elementId, ...(pratica.espiritual ? { espiritual: true as const } : {}), ...(pratica.intencao ? { intencao: pratica.intencao.slice(0, LIMITE_DA_INTENCAO) } : {}) };
         const marcar = (session: NativeWorkoutSession): NativeWorkoutSession => { const { pratica: _antes, ...resto } = session; void _antes; return limpa ? { ...resto, pratica: limpa } : resto; };
         if (!habitId) { set((state) => (state.activeNativeSession ? { activeNativeSession: marcar(state.activeNativeSession) } : {})); return; }
         const draft = get().updateHabitCheckin(habitId, 0, 0, {});

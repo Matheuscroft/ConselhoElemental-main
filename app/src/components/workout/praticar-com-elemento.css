@@ -3,7 +3,9 @@
 .praticar-elemento > legend { padding: 0 6px; font-size: var(--ds-text-body); font-weight: 600; }
 .praticar-elemento p { margin: 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(255 255 255 / 74%); overflow-wrap: anywhere; }
 .praticar-elemento label { display: grid; gap: 6px; font-size: var(--ds-text-small); color: rgb(255 255 255 / 82%); }
-.praticar-elemento :is(input, textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; background: rgb(0 0 0 / 24%); color: inherit; font-size: var(--ds-text-body); }
+.praticar-elemento label.praticar-espiritual { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.praticar-elemento :is(input:not([type="checkbox"]), textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; background: rgb(0 0 0 / 24%); color: inherit; font-size: var(--ds-text-body); }
+.praticar-elemento [type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: rgb(var(--el-gold, 214 182 111)); }
 .praticar-elemento textarea { min-height: 84px; resize: vertical; }
 /* A intenção posta no Altar (fase 4). */
 .intencao-do-treino { margin: 12px 0 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); line-height: 1.5; color: rgb(255 255 255 / 82%); overflow-wrap: anywhere; }
