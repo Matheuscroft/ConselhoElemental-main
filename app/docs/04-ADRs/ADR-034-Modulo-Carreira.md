@@ -57,6 +57,15 @@ O **Negócio próprio** (AJ.3) continua separado, em Empreendedorismo: clientes,
 - **Marcar uma conversa** passa a vaga para "Em entrevistas", se ela ainda não estava lá ou adiante.
 - **Contato do Laços:** usa o nome de lá. Apagar daqui não mexe no Laços.
 
+## Como ficou a fase 2 (24/12/2026)
+
+- **Onde ficam:** no fim da Trajetória, em "Para mostrar". Uma quinta aba não caberia no celular.
+- **Currículo:** um só, por enquanto. Guarda o que a pessoa escreve (nome, objetivo, contato, resumo, habilidades) e o que ela tirou. O resto é lido na hora: um feito novo já aparece.
+- **O que é oferecido:** toda a trajetória com os feitos, os cursos concluídos ou em andamento, os idiomas (com o nível, quando a pessoa se avaliou) e o portfólio. Curso trancado, interrompido ou só pretendido não aparece.
+- **Dados pedidos:** só o nome. A tela lembra que documento, idade e endereço completo não são necessários.
+- **Portfólio:** o que vem das Grandes Obras concluídas e das obras prontas do Ateliê é trazido uma vez, com texto próprio. Mudar ou apagar aqui não mexe no original.
+- **Não ficou:** mais de uma versão do currículo e fotos no portfólio.
+
 ## Decisões em aberto (Matheus)
 
 1. **Nome:** "Carreira" por enquanto. Sugestões, se quiser um nome místico: **Ascensão** ou **Senda**.
