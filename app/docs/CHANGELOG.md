@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `35522a9` · Altar (ADR-031), ritual em tela cheia: cada passo ganha um fundo vivo, com som se a pessoa quiser; dá para escrever e desenhar no próprio passo, soltar o que se escreveu e terminar num fecho antes de anotar. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `49c7b24` · Altar em grupo (ADR-038): círculos fechados, com convite por código, encontros com dia e hora, presença com uma palavra e a egrégora do grupo. O grupo vê só o nome que a pessoa escolhe e o que ela conta ali. Sem regra nova de pontos: o ritual do círculo paga como qualquer ritual. SQL `20270115120000_circulos_do_altar.sql`.
 - 24/12/2026 · `e072898` · Altar (ADR-031), pedras e ervas do Compêndio: cada uma das 40 pedras e das 24 ervas ganhou o seu desenho, e as duas listas viraram vitrine; tocar abre o desenho grande com a ficha. Sem pontos e sem SQL.
 - 24/12/2026 · `015f278` · Altar (ADR-031), Hermetismo por dentro: a tradição reúne as ideias centrais e as vertentes (Corpus Hermeticum, Tábua de Esmeralda, Caibalion e Franz Bardon), que saem da lista solta. As sete leis e as sete esferas passam de lado, como os chakras, com desenho, exemplo, pergunta e "Usar na minha vida", que leva um gesto para os Encargos ou para um ritual. Sem regra nova de pontos e sem SQL.

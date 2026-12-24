@@ -190,7 +190,7 @@
 @media (prefers-reduced-motion: reduce) { .modulo-altar .circulo-halo { transition: none; } }
 
 /* O ritual em tela cheia: a cena ocupa tudo, e o texto fica embaixo, sobre um véu. */
-.modulo-altar.altar-ritual[data-slot] { --altar-fundo: #0d0b1c; inset: 0; translate: none; transform: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; inline-size: 100%; max-inline-size: var(--app-largura, 480px); block-size: 100dvh; max-block-size: none; margin: 0 auto; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--altar-fundo) 55%, #fff 8%), var(--altar-fundo) 60%); color: rgb(var(--el-text)); }
+.modulo-altar.altar-ritual[data-slot] { --altar-fundo: #0d0b1c; inset: 0; translate: none; transform: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; inline-size: 100%; max-inline-size: var(--app-largura, 480px); block-size: 100dvh; max-block-size: none; margin: 0 auto; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--altar-fundo) 88%, #fff), var(--altar-fundo) 60%); color: rgb(var(--el-text)); }
 .altar-ritual[data-cena='vela'] { --altar-fundo: #1d0f0a; }
 .altar-ritual[data-cena='agua'] { --altar-fundo: #061c2b; }
 .altar-ritual[data-cena='terra'] { --altar-fundo: #0b1a12; }
@@ -210,7 +210,7 @@
 .altar-palco > .altar-cena { animation: altar-surgir var(--ds-duration-conjure) ease-out both; }
 .altar-palco > .altar-ritual-nome { margin-block-start: auto; padding-block-end: 12px; text-align: center; }
 .altar-palco > .altar-ritual-nome + .altar-cena { margin-block-start: 0; }
-.altar-ritual .altar-ritual-nome > * { margin: 0; padding: 0; text-align: center; }
+.modulo-altar.altar-ritual .altar-ritual-nome > [data-slot] { margin: 0; padding: 0; text-align: center; }
 .altar-ritual-nome > h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.2; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
 .altar-ritual .altar-guia { font-size: var(--ds-text-title); line-height: 1.45; text-wrap: balance; }
 .altar-ritual .altar-feito { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); color: rgb(var(--el-gold)); }

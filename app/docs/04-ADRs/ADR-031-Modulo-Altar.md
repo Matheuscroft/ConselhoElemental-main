@@ -73,6 +73,8 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 | **Repetição** | uma vez, ou como ciclo (fase 2) |
 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
+- **O ritual como experiência** (construído em 24/12/2026): entrada, passos, fecho ("Está feito") e só então o que anotar. Cada passo tem um fundo vivo (vela, água, terra, ar, Lua ou estrelas), escolhido pelo elemento, pelo que o passo diz ou pelo tipo dele (`lib/altar/cena.ts`). É cenário: não muda o elemento nem os pontos. "Apague a vela" apaga a chama; a Lua é a do dia. O som de cada cena começa desligado.
+- **Escrever e desenhar no passo:** o que se escreve volta nos passos que falam da frase e chega pronto na nota; "Soltar" desfaz as palavras, que não ficam em lugar nenhum. O desenho pode ir para Sigilos. Nada é gravado antes de "Anotar no diário".
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
 - **Um passo pode ser um ciclo** que já existe (construído em 24/12/2026). No fim do ritual, os ciclos ligados aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos: não há regra nova de pontos. Só se ligam ciclos criados pela própria pessoa e que se marcam num toque; os dos módulos concluem pelos registros deles. Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
