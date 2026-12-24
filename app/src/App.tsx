@@ -7,6 +7,7 @@ import { ActiveFitnessSession } from '@/pages/fitness/ActiveFitnessSession';
 import { WorkoutPreview } from '@/pages/fitness/WorkoutPreview';
 import { WorkoutSummary } from '@/pages/fitness/WorkoutSummary';
 import { lazy, Suspense, useContext, useEffect, useSyncExternalStore } from 'react';
+import { LocalizacaoAoEntrar } from '@/components/temporal/LocalizacaoAoEntrar';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Toaster } from '@/components/ui/sonner';
@@ -105,10 +106,10 @@ function ProtectedRoute() {
   const accountView = useSyncExternalStore(accountSync?.subscribe ?? subscribeSignedOut, accountSync?.getSnapshot ?? getSignedOutView, getSignedOutView);
   // Dev-only and opt-in: see src/lib/dev/qa-bypass.ts. Placed after the hooks so
   // the rules of hooks hold, and before every redirect so it skips them all.
-  if (qaBypassAuth()) return <Outlet />;
+  if (qaBypassAuth()) return <><LocalizacaoAoEntrar /><Outlet /></>;
 
   if (accountSync && accountView.status !== 'stopped') {
-    return <Outlet />;
+    return <><LocalizacaoAoEntrar /><Outlet /></>;
   }
 
   return <AccountEntryRedirect />;

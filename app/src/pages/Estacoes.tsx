@@ -40,7 +40,7 @@ export const Estacoes = () => {
     <Link className="ceu-elo" to="/temporal/ano"><span><strong>Veja sua jornada ao longo do ano</strong><small>Meses, atividades e datas que você quer lembrar.</small></span><ArrowRight size={20} aria-hidden="true" /></Link>
     <details className="ceu-dobra ds-dobra"><summary>Como esta página funciona</summary>
       <InterruptorHemisferio valor={hemisphere} onChange={setHemisphere} />
-      <p>Hoje, a ilha tem a luz desta hora em {city.name}, a cidade do santuário, e a Lua do céu dela vem na fase da data. Em outro dia, cada estação aparece na hora mais bonita dela. A lanterna da árvore e o botão do canto trocam o dia pela noite. A cidade se escolhe na sua conta, no alto da tela.</p>
+      <p>Hoje, a ilha tem a luz desta hora em {city.name}, de onde você olha o céu, e a Lua do céu dela vem na fase da data. Em outro dia, cada estação aparece na hora mais bonita dela. A lanterna da árvore e o botão do canto trocam o dia pela noite. A cidade se escolhe na sua conta, no alto da tela.</p>
       <p>As estações começam nos solstícios e equinócios, calculados para o seu horário; o dia em que acontecem já conta inteiro. Elas são opostas entre os hemisférios; o clima local pode seguir outros ritmos.</p>
       <p>O hemisfério inicial usa a latitude já salva no app; sem ela, o padrão é Sul. A seleção acima muda apenas esta visualização. Os textos são convites à reflexão{TEXTOS_EM_REVISAO ? ', e os dos signos estão em revisão' : ''}. O tema do ano, as metas e as etapas não dão pontos, e o selo de um "Cumpri" é só visual: quem pontua é o que você faz nos ciclos e encargos.</p>
     </details>
