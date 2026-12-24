@@ -109,6 +109,8 @@ export const ACERVOS: readonly Acervo[] = [
   { id: 'pedras', nome: 'Pedras', abertura: 'O que cada tradição vê em cada pedra.', aviso: 'Pedra não trata doença. Não beba água em que ficou uma pedra, e não lixe nem quebre: o pó faz mal.', itens: naturais(l.pedras), ligacoes: [OBJETOS] },
   { id: 'ervas', nome: 'Ervas', abertura: 'Como cada erva aparece em banhos, defumações e proteção.', aviso: 'Só história e uso de fora: nada aqui é para beber. Planta sem cuidado escrito não é planta segura. Na gravidez, com criança, bicho ou remédio, pergunte antes a um profissional.', itens: naturais(l.ervas), ligacoes: [JARDIM, OBJETOS] },
 ];
+/** O desenho de cada um, feito por `scripts/desenhos`. Para trocar por outra arte, basta trocar o arquivo. */
+export const desenhoDoNatural = (acervo: Pick<Acervo, 'id'>, item: Pick<Natural, 'id'>) => `/compendio/${acervo.id}/${item.id}.webp`;
 export const acervoPorId = (id: string | null | undefined) => ACERVOS.find(acervo => acervo.id === id);
 export function buscarNoAcervo(acervo: Acervo, busca: string): readonly Natural[] {
   const alvo = semAcento(busca.trim());
