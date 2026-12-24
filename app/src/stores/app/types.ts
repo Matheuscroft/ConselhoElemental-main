@@ -584,6 +584,7 @@ export interface AppState {
   guardarRitual: (id: string, guardado: boolean) => void;
   removerRitual: (id: string) => void;
   registrarRitual: (id: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
+  registrarRitualDoCirculo: (ritual: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   registrarPratica: (praticaId: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
   updateFeito: (id: string, detalhe: Omit<import('./altar').DetalheDoFeito, 'dia'> & { retorno?: string }) => void;
   addPalpite: (frase: string) => import('@/lib/altar/tipos').Palpite;

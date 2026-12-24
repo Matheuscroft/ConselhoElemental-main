@@ -158,3 +158,20 @@
 .compendio-desenho { inline-size: min(100%, 13rem); margin: 8px auto; fill: none; stroke: rgb(var(--el-gold)); stroke-width: .8; }
 .compendio-desenho .cheio { fill: rgb(var(--el-gold)); stroke: none; }
 .compendio-desenho .vazio { fill: rgb(var(--el-bg, 16 14 36)); stroke: none; }
+
+/* Círculos (fase 10, ADR-038). A luz do centro cresce com as presenças do grupo. */
+.modulo-altar .circulo-egregora { justify-items: center; }
+.modulo-altar .circulo-egregora > svg { display: block; inline-size: min(100%, 12rem); margin-inline: auto; overflow: visible; }
+.modulo-altar .circulo-halo { opacity: calc(.08 + var(--luz) * .6); transition: opacity .6s; }
+.modulo-altar .circulo-chama { fill: rgb(var(--el-gold)); opacity: calc(.35 + var(--luz) * .65); }
+.modulo-altar .circulo-anel { fill: none; stroke: rgb(var(--el-gold) / .4); stroke-width: .8; }
+.modulo-altar .circulo-ponta { fill: rgb(var(--el-gold)); }
+.modulo-altar .circulo-cabeca { inline-size: 100%; padding-block: 0; }
+.modulo-altar .circulo-palavras { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.modulo-altar .circulo-palavras small { color: rgb(var(--el-muted)); }
+.modulo-altar .circulo-passos { inline-size: 100%; }
+.modulo-altar .circulo-passos ol { display: grid; gap: 6px; margin: 0; padding-inline-start: 1.4em; overflow-wrap: anywhere; }
+.modulo-altar .circulo-convite { display: grid; gap: 8px; padding-block-start: 12px; }
+.modulo-altar .circulo-codigo { margin: 0; font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; letter-spacing: .08em; text-align: center; user-select: all; }
+.altar-janela .circulo-contar { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .modulo-altar .circulo-halo { transition: none; } }

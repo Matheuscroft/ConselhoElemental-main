@@ -17,6 +17,7 @@ import { Servidores } from './Sigilos';
 
 /** À parte: traz a conta do céu. */
 const Momento = lazy(() => import('./Momento'));
+const ProximoEncontro = lazy(() => import('./ProximoEncontro'));
 
 /** A aba Hoje: o que já foi feito no dia, os rituais à mão, o catálogo de práticas e um palpite. */
 export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoIr: (aba: 'rituais' | 'diario') => void }) {
@@ -33,6 +34,7 @@ export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: stri
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => aoIr('diario')}>Abrir o diário</button></div>
     </section>}
 
+    <Suspense fallback={null}><ProximoEncontro /></Suspense>
     <PresencasDeHoje hoje={hoje} aoFazer={aoFazer} />
     <ComVoceHoje hoje={hoje} aoAnotar={setPratica} />
     <Servidores hoje={hoje} curto />

@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `HASH` · Altar em grupo (ADR-038): círculos fechados, com convite por código, encontros com dia e hora, presença com uma palavra e a egrégora do grupo. O grupo vê só o nome que a pessoa escolhe e o que ela conta ali. Sem regra nova de pontos: o ritual do círculo paga como qualquer ritual. SQL `20270115120000_circulos_do_altar.sql`.
 - 24/12/2026 · `fc4b288` · Altar (ADR-031), Compêndio: uma ficha para cada uma das 217 tradições, com história, crenças, práticas e fontes, mais temas, pedras e ervas. O nome da tradição abre a ficha. Publicado sem revisão prévia, por decisão de Matheus: as fichas de tradição viva dizem na tela que falta o olhar de quem as pratica. Sem pontos e sem SQL.
 - 24/12/2026 · `92336bf` · Altar (ADR-031), passo do ritual ligado a um ciclo: no fim do ritual, os ciclos da pessoa que fazem parte dele aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `811257c` · Meu diário (ADR-036), módulo novo em Água: páginas de escrita livre que se guardam sozinhas, com busca, perguntas para quem está sem ideia e "Neste dia". Os Reunidos mostram por data o que já foi escrito em livros, cursos e outros módulos; o que é íntimo só aparece se a pessoa ligar. Sem pontos e sem SQL.

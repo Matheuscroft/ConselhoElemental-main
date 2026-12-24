@@ -22,6 +22,7 @@ import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './altar.css';
 
+const Circulos = lazy(() => import('@/components/altar/Circulos'));
 const Compendio = lazy(() => import('@/components/altar/Compendio'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
@@ -37,6 +38,9 @@ export function Altar() {
 
   const compendio = params.get('compendio');
   if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
+
+  const grupo = params.get('grupo');
+  if (grupo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo os círculos…</p>}><Circulos aberto={grupo} convite={params.get('convite') ?? undefined} /></Suspense></div></AppLayout>;
 
   return <AppLayout>
     <div className="elemental-system liceu modulo-altar">
