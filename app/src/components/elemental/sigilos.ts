@@ -191,6 +191,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 12.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6Z',
     ornamento: 'M12 1.8h.01 M3 4.5h.01 M21 4.5h.01',
   },
+  // A carreira: os degraus que sobem até a estrela acesa (traço provisório; o desenho final passa por Fábio).
+  carreira: {
+    traco: 'M3 20H7.5V16H12V12H16.5V8H21 M3 20V21.5H21V8 M17.8 4.4 18.9 2 20 4.4 22.4 5 20 5.6',
+    nucleo: 'M18.9 2 19.7 4.2 21.9 5 19.7 5.8 18.9 8 18.1 5.8 15.9 5 18.1 4.2Z',
+    ornamento: 'M3 13h.01 M7.5 9.5h.01 M12 6h.01',
+  },
   // O repouso: a lua sobre o leito.
   repouso: {
     traco: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z M3 12v8 M3 17h18v3 M21 17v-1.5a2.5 2.5 0 0 0-2.5-2.5H8v4',
