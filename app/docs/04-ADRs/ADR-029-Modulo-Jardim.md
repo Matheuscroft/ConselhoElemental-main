@@ -163,7 +163,7 @@ Duas listas no app (`jardimItens` e `jardimRegistros`), sincronizadas por regist
      - **Quem confirma é a pessoa:** o nome escrito só sugere. A resposta fica em `especie`, na própria planta (sem SQL).
      - **O app nunca diz que uma planta é segura.** Fora da lista, ou para um bicho de que a fonte não fala, ele diz que não tem informação.
      - Só aparece para quem tem bicho presente no [Bestiário](ADR-030-Modulo-Bestiario.md), que mostra o atalho na aba Bichos. Não mexe em pontos.
-     - **Fora da lista por falta de fonte aberta:** zamioculca, hortênsia, mamona e samambaia. As cítricas são citadas só por alergia de contato e ficaram de fora para não banalizar o aviso.
+     - **Fora da lista por falta de fonte aberta:** zamioculca (só um caso em gato, sem descrição), hortênsia e samambaia. A mamona entrou depois, com Domina e outros (2024) e Pohanka (2026). As cítricas são citadas só por alergia de contato e ficaram de fora para não banalizar o aviso.
      - **Falta:** um veterinário ler a lista.
 
 ## Fora do escopo
