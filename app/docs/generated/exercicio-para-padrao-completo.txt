@@ -373,3 +373,20 @@ martial_arts | Jiu-jitsu tradicional · rolagem / luta de treino | luta-solo | c
 martial_arts | Lethwei · prática técnica | luta-soco | categoria
 martial_arts | Lethwei · rounds / combate | luta-soco | categoria
 martial_arts | Lethwei · manoplas / saco / aparadores | luta-soco | categoria
+martial_arts | Tai chi · prática técnica | luta-forma | categoria
+martial_arts | Tai chi · rounds / combate | luta-forma | categoria
+martial_arts | Tai chi · formas / kata / sequência | luta-forma | categoria
+martial_arts | Baguazhang · prática técnica | luta-forma | categoria
+martial_arts | Baguazhang · rounds / combate | luta-forma | categoria
+martial_arts | Baguazhang · formas / kata / sequência | luta-forma | categoria
+martial_arts | Xingyiquan · prática técnica | luta-forma | categoria
+martial_arts | Xingyiquan · rounds / combate | luta-forma | categoria
+martial_arts | Xingyiquan · formas / kata / sequência | luta-forma | categoria
+martial_arts | Hung Gar · prática técnica | luta-soco | categoria
+martial_arts | Hung Gar · rounds / combate | luta-soco | categoria
+martial_arts | Hung Gar · formas / kata / sequência | luta-forma | categoria
+martial_arts | Hung Gar · manoplas / saco / aparadores | luta-soco | categoria
+martial_arts | Shaolin do Norte · prática técnica | luta-chute | categoria
+martial_arts | Shaolin do Norte · rounds / combate | luta-chute | categoria
+martial_arts | Shaolin do Norte · formas / kata / sequência | luta-forma | categoria
+martial_arts | Shaolin do Norte · manoplas / saco / aparadores | luta-chute | categoria

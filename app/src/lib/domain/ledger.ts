@@ -19,6 +19,7 @@ import { diaSemAula } from '../liceu/grade';
 import { MODULO_DA_ENFERMARIA, diaCancelado } from '../enfermaria/regras';
 import type { ItemDoLiceu, RegistroDoLiceu } from '../liceu/tipos';
 import { semArea } from '../areas/sem-area';
+import { partesDoTreino } from '../altar/lutas';
 import { AREAS_WITH_SUBAREAS } from '../../constants/areas-with-subareas';
 
 type Data = Record<string, unknown>;
@@ -125,15 +126,18 @@ export function collectLedger({ core }: LedgerInput): LedgerEvent[] {
     if (xp !== null) events.push({ ...base, id: `planning:${base.id}`, source: 'planning', areaId: null, subareaId: null, element: 'ar', xp, minutes: null, ruleset: 'air-planning-v1' });
   };
 
-  // Native workouts (and native encargos): the execution log is the receipt; it pays Terra.
+  // Native workouts (and native encargos): the execution log is the receipt; it pays Terra. A fight practised with an
+  // element (ADR-031) carries its parts, Terra first; the total is the same.
   for (const log of list(core.executionLogs)) {
     if (typeof log.id !== 'string') continue;
     nativeLogIds.add(log.id);
     const xp = positive(log.executedValue);
     if (xp === null) continue;
+    const partes = partesDoTreino(log);
     const event: LedgerEvent = { id: `native:${log.id}`, source: 'native', subjectId: textOf(log.subjectId), rootId: textOf(log.subjectId), areaId: null, subareaId: null,
-      occurredAt: textOf(log.timestamp), day: null, element: 'terra', xp, minutes: minutesOf(log.actualTimeMinutes), ruleset: textOf(log.ruleVersion) };
+      occurredAt: textOf(log.timestamp), day: null, element: 'terra', xp: partes?.[0].xp ?? xp, minutes: minutesOf(log.actualTimeMinutes), ruleset: textOf(log.ruleVersion) };
     events.push(event);
+    for (const parte of partes?.slice(1) ?? []) events.push({ ...event, id: `${event.id}:${parte.elementId}`, element: parte.elementId, xp: parte.xp, minutes: null, extraShare: true });
     spark(event, log.fireSpark);
   }
 

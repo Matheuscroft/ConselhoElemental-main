@@ -1,6 +1,6 @@
 /**
  * As práticas dos chakras (ADR-017, fase 2). Ritmos e durações aprovados por Matheus em 16/12/2026; os textos são
- * rascunho. Nada daqui retém o ar, acelera a respiração, dá pontos ou promete efeito. Puro.
+ * rascunho. Nada daqui retém o ar, acelera a respiração ou promete efeito. Os pontos são os do Altar (`lib/altar/pontos.ts`). Puro.
  */
 import { IDS_DOS_CHAKRAS, type ChakraId } from './chakras';
 

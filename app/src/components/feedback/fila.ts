@@ -43,7 +43,7 @@ export function noticiasDeConclusoes(
     return conclusoes.map((c) => ({
       id: novoId(), tipo: 'conclusao', nome: c.nome, elemento: c.elemento, xp: c.xp,
       ...(c.guardado ? { guardado: true } : {}),
-      ...(c.parcelas ? { parcelas: c.parcelas.map((p) => ({ area: nomeDaArea(p.areaId), elemento: p.elemento, xp: p.xp })) } : {}),
+      ...(c.parcelas ? { parcelas: c.parcelas.map((p) => ({ area: p.areaId ? nomeDaArea(p.areaId) : '', elemento: p.elemento, xp: p.xp })) } : {}),
     }));
   }
   const elementos = new Set(conclusoes.map((c) => c.elemento));

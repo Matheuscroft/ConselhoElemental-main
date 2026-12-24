@@ -43,25 +43,28 @@ test('yoga: as poses do ADR existem no catálogo', () => {
 
 const pratica = (id, feitaEm) => ({ id, tipo: 'pratica', dia: feitaEm.slice(0, 10), feitaEm, chakra: 'raiz', pratica: 'respiracao', minutos: 2 });
 
-test('anotar e apagar uma prática não paga nada, vai no sync como prática e não se confunde com leitura', async () => {
+test('anotar paga uma vez por dia (ADR-031), apagar mantém os pontos e desmarcar os tira; vai no sync como prática e não se confunde com leitura', async () => {
   const f = fixture(), { core } = f, s = () => core.getState();
-  const retrato = () => JSON.stringify([s().user, s().habits, s().executionLogs, s().tasks]);
-  const antes = retrato();
+  const pontos = () => [s().user.xp_water, s().user.totalScore], antes = pontos();
   s().registrarPraticaDosChakras(pratica('p1', '2026-12-16T10:00:00.000Z'));
   s().registrarPraticaDosChakras(pratica('p2', '2026-12-16T11:00:00.000Z'));
   assert.deepEqual(lerPraticasDosChakras(s().leiturasDosChakras).map(p => p.id), ['p2', 'p1']);
+  const pagos = pontos();
+  assert.ok(pagos[0] > antes[0] && pagos[1] > antes[1]);
   s().apagarLeiturasDosChakras();
   assert.equal(s().leiturasDosChakras.length, 2);
   const copia = JSON.parse(await f.createProgressBackup(f.captureProgress('http://fixture.test')));
   const linhas = toRecords({ core: copia.stores.core.state, fitness: copia.stores.fitness.state }).filter(r => r.table === 'chakra_entries');
   assert.deepEqual(linhas.map(r => r.kind), ['pratica', 'pratica']);
   s().apagarPraticaDosChakras('p1');
-  assert.deepEqual(s().leiturasDosChakras.map(p => p.id), ['p2']);
-  assert.equal(retrato(), antes);
+  assert.deepEqual(lerPraticasDosChakras(s().leiturasDosChakras).map(p => p.id), ['p2']);
+  assert.deepEqual(pontos(), pagos, 'apagar não tira pontos');
+  s().desmarcarPraticaDosChakras('p2');
+  assert.ok(pontos()[0] < pagos[0], 'desmarcar tira');
   assert.deepEqual(lerPraticasDosChakras([{ id: 'x', tipo: 'pratica' }, { id: 'l' }, null]), []);
 });
 
-test('colocar nos Ciclos cria um ciclo comum, reconhecido depois, sem pagar nada ao criar', () => {
+test('o ciclo comum de um chakra, de antes da ADR-031, continua comum e é reconhecido, sem pagar nada ao criar', () => {
   const { core } = fixture(), s = () => core.getState();
   const xp = JSON.stringify(s().user);
   s().addHabit({ title: 'Prática do chakra Raiz', sourceRefId: refDoCiclo('raiz'), areaId: 'area-espiritualidade', elementId: 'agua', recurrenceType: 'DAILY' });

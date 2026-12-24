@@ -96,6 +96,7 @@ export function auditWorkouts(data: Data, path: string, report: Report): void {
     fields(v, p, ['durationSeconds', 'totalER'], true);
     fields(v, p, ['baseValue', 'activeDurationSeconds', 'pausedSeconds']);
     if ('effortLevel' in v && (!Number.isInteger(v.effortLevel) || (v.effortLevel as number) < 1 || (v.effortLevel as number) > 5)) bad(p, 'Esforço da sessão inválido.');
+    if (v.pratica !== undefined && !(typeof v.pratica === 'object' && v.pratica !== null && ['fogo', 'agua', 'ar', 'terra'].includes((v.pratica as { elementId?: string }).elementId ?? ''))) bad(p, 'Elemento da prática de luta inválido.');
     if ('executionMode' in v && !['LIVE', 'CHECKIN'].includes(v.executionMode as string)) bad(p, 'Modo de execução da sessão inválido.');
     if ('durationSource' in v && !['MEASURED', 'DECLARED_PLANNED'].includes(v.durationSource as string)) bad(p, 'Origem da duração da sessão inválida.');
     for (const key of ['templateId', 'sequenceId', 'coreEntityId', 'coreHabitId', 'coreExecutionLogId']) {

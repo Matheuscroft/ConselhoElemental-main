@@ -3,11 +3,14 @@ import { calculateEstimatedDuration } from './workout-duration';
 import { WORKOUT_ER_BASE_VALUE } from './workout-balance';
 import { projectNativeLeafReward } from '@/lib/core/native-action-completion';
 
+/** The volume each exercise really did (checked sets only), in the order of the list. */
+export const exerciseVolumes = (exercises: NativeWorkoutSession['exerciseResults']) => exercises.map((exercise) => exercise.sets.reduce((sum, series) => sum +
+  (series.completed && !series.skipped ? (series.measureMode === 'reps' ? series.reps ?? 0 : (series.durationSeconds ?? 0) / 2) * (series.loadFactor ?? 1) : 0), 0));
+
 /** Consolidated reward of checked sets. Exercise shares split the one Core cap. */
 export function projectWorkoutProgress(exercises: NativeWorkoutSession['exerciseResults'], plannedMinutes: number,
   effortLevel: number, measuredSeconds?: number) {
-  const exerciseER = exercises.map((exercise) => exercise.sets.reduce((sum, series) => sum +
-    (series.completed && !series.skipped ? (series.measureMode === 'reps' ? series.reps ?? 0 : (series.durationSeconds ?? 0) / 2) * (series.loadFactor ?? 1) : 0), 0));
+  const exerciseER = exerciseVolumes(exercises);
   const totalER = exerciseER.reduce((sum, value) => sum + value, 0);
   const durationOf = (onlyCompleted: boolean) => calculateEstimatedDuration(exercises.map((exercise) => ({
     sets: exercise.sets.filter((series) => !onlyCompleted || (series.completed && !series.skipped)).map((series) => ({ ...series,

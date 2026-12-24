@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { DEFAULT_SCORES, formatTime } from '@/constants';
+import { formatTime } from '@/constants';
+import { RepetirNosCiclos } from '@/components/altar/RepetirNosCiclos';
+import { chaveDaPratica } from '@/lib/altar/pontos';
 import { YOGA_POSES } from '@/constants/yoga-poses';
 import { chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { MINUTOS_DA_MEDITACAO, MINUTOS_DA_RESPIRACAO, POSES, PRATICAS, RITMOS, refDoCiclo, type Ritmo, type TipoDePratica } from '@/lib/chakras/praticas';
@@ -62,23 +64,18 @@ function Poses({ chakra }: { chakra: ChakraId }) {
   </section>;
 }
 
-function NosCiclos({ chakra }: { chakra: ChakraId }) {
+/** Respirar e meditar se repetem pelo Altar, com um pagamento só por dia. O ciclo comum de um chakra, criado antes, segue a regra dele. */
+function NosCiclos({ chakra, pratica }: { chakra: ChakraId; pratica: TipoDePratica }) {
   const nome = chakraPorId(chakra)!.nome;
   const jaEsta = useAppStore(state => state.habits.some(habit => !habit.parentId && habit.sourceRefId === refDoCiclo(chakra) && !habit.recurrenceConfig.until));
-  const criar = () => useAppStore.getState().addHabit({
-    title: `Prática do chakra ${nome}`, sourceRefId: refDoCiclo(chakra), areaId: 'area-espiritualidade', subareaId: 'sub-espiritualidade-meditacao', elementId: 'agua',
-    recurrenceType: 'DAILY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }, plannedPoints: DEFAULT_SCORES.CICLO.plannedPoints, plannedTimeMinutes: 0,
-  });
   return <section className="ds-moldura chak-nos-ciclos" aria-labelledby="pratica-ciclo">
     <h2 id="pratica-ciclo" className="ds-titulo-ornado">Nos Ciclos</h2>
-    {jaEsta ? <p className="chak-nota" role="status">“Prática do chakra {nome}” está nos Ciclos. <Link className="chak-elo-texto" to="/ciclos">Abrir Ciclos</Link></p> : <>
-      <p className="chak-nota">Cria um ciclo diário comum; a frequência você muda nos Ciclos. Concluir segue a regra de qualquer ciclo.</p>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={criar}>Colocar nos Ciclos</button>
-    </>}
+    <div className="liceu modulo-altar"><RepetirNosCiclos chave={chaveDaPratica(pratica)} nomeSugerido={PRATICAS[pratica]} minutosSugeridos={5} /></div>
+    {jaEsta && <p className="chak-nota" role="status">“Prática do chakra {nome}” também está nos Ciclos, como ciclo comum, com os pontos dele. <Link className="chak-elo-texto" to="/ciclos">Abrir Ciclos</Link></p>}
   </section>;
 }
 
-/** A tela de práticas de um chakra. Praticar não dá pontos, e anotar é escolha da pessoa. */
+/** A tela de práticas de um chakra. Anotar é escolha da pessoa, e é o que paga (ADR-031). */
 export function Praticas({ chakra, sessao, aoMudar, aoVoltar }: { chakra: ChakraId; sessao: SessaoDePratica | null; aoMudar: (sessao: SessaoDePratica | null) => void; aoVoltar: () => void }) {
   const { nome, tema, cor } = chakraPorId(chakra)!;
   const titulo = useRef<HTMLHeadingElement>(null), daqui = sessao?.chakra === chakra;
@@ -102,7 +99,7 @@ export function Praticas({ chakra, sessao, aoMudar, aoVoltar }: { chakra: Chakra
       {([...tipos, 'yoga'] as const).map(tipo => <button key={tipo} type="button" aria-pressed={modo === tipo} onClick={() => setModo(tipo)}>{tipo === 'yoga' ? 'Yoga' : PRATICAS[tipo]}</button>)}
     </div>
     {modo === 'yoga' ? <Poses chakra={chakra} /> : <Preparar key={`${chakra}-${modo}`} chakra={chakra} pratica={modo} aoComecar={escolhida => { aoMudar(comecarSessao(escolhida, Date.now())); setAberta(true); }} />}
-    <NosCiclos chakra={chakra} />
+    {modo !== 'yoga' && <NosCiclos key={modo} chakra={chakra} pratica={modo} />}
     <JanelaDaPratica sessao={sessao} aberta={aberta} aoMudar={aoMudar} aoAnotar={anotar} aoFechar={() => { if (sessao) aoMudar(pausarSessao(sessao, Date.now())); setAberta(false); }} aoEncerrar={() => { setAberta(false); aoMudar(null); }} />
   </div>;
 }

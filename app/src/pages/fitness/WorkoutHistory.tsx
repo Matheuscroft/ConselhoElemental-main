@@ -17,6 +17,7 @@ import { CATEGORY_ICONS, CATEGORY_LABELS } from '@/lib/workout';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { formatEarthXp } from '@/lib/workout/native-reward-preview';
 import { resolveNativeSessionXp } from '@/lib/workout/native-session-reward';
+import { partesDoTreino } from '@/lib/altar/lutas';
 import { useAppStore } from '@/stores/appStore';
 
 /** The one pane of glass of this tab: how many sessions the period holds, counted when it is first seen. */
@@ -62,6 +63,8 @@ export const WorkoutHistory: React.FC = () => {
         dateLabel: formatDayLabel(date),
         sortDate: date,
         reward: resolveNativeSessionXp(session, coreState),
+        // Luta praticada com o elemento (ADR-031): os pontos não foram só para a Terra.
+        dividido: coreState.executionLogs.some((log) => log.id === session.coreExecutionLogId && !!partesDoTreino(log)),
         category: session.exerciseResults[0]?.modality ?? template?.modality ?? 'mixed',
       };
     })
@@ -128,7 +131,7 @@ export const WorkoutHistory: React.FC = () => {
                   modalityLabel={CATEGORY_LABELS[item.category] ?? undefined}
                   element={elementoDaModalidade(item.category)}
                   metricValue={item.reward == null ? 'XP indisponível' : `+${formatEarthXp(item.reward)} XP`}
-                  metricNode={item.reward == null ? undefined : <ElementalXpBadge value={`+${formatEarthXp(item.reward)}`} element="terra" size="sm" />}
+                  metricNode={item.reward == null || item.dividido ? undefined : <ElementalXpBadge value={`+${formatEarthXp(item.reward)}`} element="terra" size="sm" />}
                   metricUnit=""
                   icon={CATEGORY_ICONS[item.category] ?? CATEGORY_ICONS.mixed}
                   onClick={() => navigate(`/treinos/resumo/${item.id}`)}

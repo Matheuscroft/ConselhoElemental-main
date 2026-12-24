@@ -109,9 +109,9 @@ const POR_PERFIL: Readonly<Record<string, string>> = {
   anti_rotation: 'rotacao-tronco', carry: 'carregada', shrug: 'carregada', isometric_hold: 'prancha',
 };
 
-const LUTA_FORMA = /formas|kata|sequencia|kendo|esgrima|espada|wai kru|ram muay/;
+const LUTA_FORMA = /tai chi|baguazhang|xingyiquan|formas|kata|sequencia|kendo|esgrima|espada|wai kru|ram muay/;
 const LUTA_SOLO = /jiu|judo|luta olimpica|greco|luta livre|sambo|aikido|sumo|rolagem/;
-const LUTA_CHUTE = /chute|taekwondo|capoeira|savate/;
+const LUTA_CHUTE = /chute|shaolin|taekwondo|capoeira|savate/;
 
 /** Arte marcial pelo nome (que já traz a arte e o formato do treino). */
 function padraoDeLuta(nome: string, familia: string): string {

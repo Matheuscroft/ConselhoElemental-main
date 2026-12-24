@@ -6,7 +6,7 @@
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
-export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario';
+export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario' | 'altar';
 
 export const COLUNAS = 2;
 
@@ -45,6 +45,7 @@ export const CARTOES: ReadonlyArray<CartaoInfo> = [
   { id: 'oraculo', titulo: 'Oráculo', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '2x1' },
   { id: 'cofre', titulo: 'Cofre', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1' },
   { id: 'chakras', titulo: 'Chakras', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+  { id: 'altar', titulo: 'Altar', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 0 },
 ];
 
 export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }
