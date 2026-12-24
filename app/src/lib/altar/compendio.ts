@@ -15,7 +15,7 @@ import { INDIGENA } from './fichas/indigena';
 import { MODERNA } from './fichas/moderna';
 import { POPULAR } from './fichas/popular';
 import type { TextoLongo } from './fichas/tipos';
-import { GUIAS, SEQUENCIAS } from './guias/hermetismo';
+import { GUIAS, SEQUENCIAS } from './guias';
 import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
 
 export type Nivel = 'F' | 'M' | 'R';
@@ -122,7 +122,7 @@ export const temaPorId = (id: string | null | undefined) => TEMAS.find(tema => t
 /** As leis eram um tema; hoje moram no Caibalion. O endereço antigo continua valendo. */
 export const enderecoAtual = (id: string) => id === 'tema-leis' ? 'caibalion' : id;
 /** O que a ficha mostra por dentro também entra na busca. */
-const textoDeDentro = (id: string) => [...(SEQUENCIAS[id]?.cenas ?? []).flatMap(cena => [cena.nome, cena.tema, cena.diz]), ...(GUIAS[id]?.ideias ?? []).flatMap(ideia => [ideia.nome, ideia.texto]), ...(GUIAS[id]?.situacoes ?? []).map(item => item.frase)];
+const textoDeDentro = (id: string) => [...(SEQUENCIAS[id]?.cenas ?? []).flatMap(cena => [cena.nome, cena.tema, cena.diz, cena.falta ?? '', cena.sobra ?? '']), ...(GUIAS[id]?.ideias ?? []).flatMap(ideia => [ideia.nome, ideia.texto]), ...(GUIAS[id]?.situacoes ?? []).map(item => item.frase)];
 
 /** Busca sem acento, no nome, no texto e nas práticas. Quem tem o nome vem antes. */
 export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema[]; naturais: { acervo: Acervo; item: Natural }[] } {

@@ -52,3 +52,11 @@ test('ScrollToTop effect does not issue a top reset when opening or changing a d
     if (originalWindow === undefined) delete globalThis.window; else globalThis.window = originalWindow;
   }
 });
+
+test('trocar de cena na mesma página fica no lugar; chegar de outra página volta ao topo', () => {
+  const { preserveSamePlace, MESMO_LUGAR } = loadComponent('src/components/layout/discovery-scroll.ts');
+  assert.equal(preserveSamePlace('/altar', '/altar', { ...MESMO_LUGAR, cena: 'geburah' }), true);
+  for (const state of [null, undefined, {}, { mesmoLugar: false }]) assert.equal(preserveSamePlace('/altar', '/altar', state), false);
+  assert.equal(preserveSamePlace(undefined, '/altar', MESMO_LUGAR), false);
+  assert.equal(preserveSamePlace('/santuario', '/altar', MESMO_LUGAR), false);
+});
