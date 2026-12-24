@@ -141,6 +141,18 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **Magia tecnológica:** sigilo desenhado na tela e salvo como imagem, e **servidor**: um lembrete com nome, função e prazo para se encerrar.
 - **Botica:** quem registra uma cerimônia com ayahuasca e tem antidepressivo cadastrado vê um aviso para falar com quem receitou. Nunca sugere parar o remédio.
 
+**Como foi construído (24/12/2026):**
+
+- **Intenção:** escrita no Altar, na aba Hoje, para um encargo, ciclo ou treino. A frase aparece no cronômetro e no treino em curso, só para quem a escreveu. O diário lê o que foi feito com ela do próprio encargo, ciclo ou treino, desde o dia em que foi posta. Não há campo novo nos formulários deles.
+- **Sigilo:** desenho a dedo num quadro, guardado como traços, não como foto, e baixado como SVG. As letras que sobram da frase, sem repetir, aparecem como ponto de partida.
+- **Servidor:** nome, função e prazo obrigatório. Aparece na aba Hoje e, no dia do prazo, pede para ser encerrado. Não manda aviso fora do Altar, por privacidade.
+- **Presenças** (seção 12): quem a pessoa cultua, com dia da semana ou data do ano, oferenda, oração e rituais ligados. "Hoje é dia de" aparece só no dia.
+- **Preparos** (seção 14): a receita é da pessoa. O que é de beber leva aviso, e também quando uma planta ligada pode estar na lista de tóxicas do Jardim, que fala de bichos, não de gente.
+- **Repetições e sino** (seção 12): o passo pode pedir de 2 a 108 repetições, contadas a um toque; o sino do começo e do fim é uma escolha guardada só no aparelho.
+- **Ayahuasca:** o aviso só aparece quando a pessoa marca, em "Missa, culto, gira ou cerimônia" ou em "Jornada ou transe", e nada fica guardado. O app cita o remédio da Botica que reconhece pelo nome, em uso ou parado há até 60 dias, e diz que não reconhece todos.
+- **Morada:** "Abençoar a casa" e "Limpeza da casa" abrem o modelo no Altar, só para quem já usa o módulo. **Jardim:** a planta mostra os rituais e preparos que a usam. **Repouso:** selo Projeção, com filtro e a ficha da paralisia do sono.
+- Nada nesta fase paga.
+
 ### 6. Corpos (fase 6, página própria)
 
 Terá ADR próprio quando chegar a vez. O que já se sabe:
@@ -451,6 +463,11 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
 | `consagrado` | objeto, para quê, por quem, renovação, ação, peça ou baralho ligado | itens | 3 |
 | `comigo` | um dia com um objeto | registros | 3 |
+| `intencao` | o encargo, ciclo ou treino, e a frase | itens | 4 |
+| `sigilo` | nome, frase e os traços do desenho | itens | 4 |
+| `servidor` | nome, função, prazo, sigilo, se foi encerrado | itens | 4 |
+| `presenca` | nome, quem é, dia, oferenda, oração, rituais | itens | 4 |
+| `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
 | `sombra` | nome dado pela pessoa, porta, elemento, passo, dom, notas, se aparece no mago | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
 
@@ -465,7 +482,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
 | **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
-| **4. Camada** | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica | fase 1 |
+| **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
 | **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
 | **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |

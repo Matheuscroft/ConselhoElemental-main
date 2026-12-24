@@ -19,7 +19,7 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
   const [etiquetas, setEtiquetas] = useState<string[]>(dados?.etiquetas ?? []);
   const [nova, setNova] = useState('');
   const [tom, setTom] = useState<TomDoSonho | null>(dados?.tom ?? null);
-  const [lucido, setLucido] = useState(dados?.lucido ?? false), [recorrente, setRecorrente] = useState(dados?.recorrente ?? false);
+  const [lucido, setLucido] = useState(dados?.lucido ?? false), [recorrente, setRecorrente] = useState(dados?.recorrente ?? false), [projecao, setProjecao] = useState(dados?.projecao ?? false);
   const [erro, setErro] = useState('');
 
   const juntar = (bruta: string) => {
@@ -35,7 +35,7 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
     // Uma etiqueta que ficou escrita no campo entra junto.
     const todas = nova.trim() ? [...new Set([...etiquetas, limparEtiqueta(nova)])] : etiquetas;
     try {
-      const entrada = { texto, etiquetas: todas, tom, lucido, recorrente };
+      const entrada = { texto, etiquetas: todas, tom, lucido, recorrente, projecao };
       if (editando) useAppStore.getState().updateSonho(editando.id, entrada); else useAppStore.getState().addSonho({ ...entrada, dia });
       const ciclo = sonhosNosCiclos(useAppStore.getState().habits);
       aoFechar(dia, editando ? 'Sonho corrigido.' : ciclo ? `Sonho guardado: +${BASE_DO_SONHO} de Água no ciclo.` : 'Sonho guardado.');
@@ -74,8 +74,13 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
       <div>
         <button type="button" aria-pressed={lucido} onClick={() => setLucido(!lucido)}><Sparkles size={16} aria-hidden="true" />Lúcido</button>
         <button type="button" aria-pressed={recorrente} onClick={() => setRecorrente(!recorrente)}>Recorrente</button>
+        <button type="button" aria-pressed={projecao} onClick={() => setProjecao(!projecao)}>Projeção</button>
       </div>
-      <p className="repouso-dica">Lúcido é quando você sabia que estava sonhando. Recorrente é um sonho que volta.</p>
+      <p className="repouso-dica">Lúcido é quando você sabia que estava sonhando. Recorrente é um sonho que volta. Projeção é quando você sentiu que saiu do corpo.</p>
+      {projecao && <details className="repouso-ficha"><summary>Acordou sem conseguir se mexer?</summary>
+        <p>Pode ser paralisia do sono: o corpo continua relaxado, como no sonho, enquanto você já acordou. É comum sentir peso no peito ou alguém no quarto. Assusta, dura de segundos a poucos minutos e passa sozinha.</p>
+        <p>Ajuda respirar devagar e tentar mexer um dedo ou a língua. Dormir pouco, em horários irregulares ou de barriga para cima aumenta a chance.</p>
+        <p>Se acontece muito, atrapalha o sono ou vem com muita sonolência de dia, fale com um médico.</p></details>}
     </fieldset>
 
     {erro && <p className="repouso-erro" role="alert">{erro}</p>}

@@ -9,12 +9,13 @@ import type { Modelo } from '@/lib/altar/modelos';
 import { chaveDoRitual } from '@/lib/altar/pontos';
 import { INTENCOES, LIMITES, TIPOS_DE_PASSO, caminhosDe, minutosDosPassos, type Passo, type Ritual, type TipoDePasso } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { EscolhaDasPlantas } from './EscolhaDasPlantas';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 import type { ElementId } from '@/types';
 
 export interface Rascunho { ritual?: Ritual; modelo?: Modelo }
-type Linha = Omit<Passo, 'minutos'> & { minutos: string };
-const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, minutos: passo?.minutos ? String(passo.minutos) : '' });
+type Linha = Omit<Passo, 'minutos' | 'vezes'> & { minutos: string; vezes: string };
+const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
 const OPCOES_DE_TIPO = TIPOS_DE_PASSO.map(tipo => ({ valor: tipo.id, rotulo: tipo.nome }));
 const NENHUM = 'nenhum';
 const OPCOES_DE_ELEMENTO = [{ valor: NENHUM, rotulo: 'Nenhum' }, ...(['fogo', 'ar', 'agua', 'terra'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))];
@@ -23,12 +24,12 @@ const OPCOES_DE_ELEMENTO = [{ valor: NENHUM, rotulo: 'Nenhum' }, ...(['fogo', 'a
 export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rascunho: Rascunho; aoFechar: () => void }) {
   const base = ritual ?? modelo, itens = useAppStore(state => state.altarItens), caminhos = caminhosDe(itens), [pedir, confirmacao] = useConfirmar();
   const [nome, setNome] = useState(base?.nome ?? ''), [intencao, setIntencao] = useState(base?.intencao ?? ''), [passos, setPassos] = useState<Linha[]>(() => base ? base.passos.map(passo => linha(passo)) : [linha()]);
-  const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [erro, setErro] = useState('');
+  const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [plantaIds, setPlantaIds] = useState<string[]>(ritual?.plantaIds ?? []), [erro, setErro] = useState('');
   const mudar = (id: string, parte: Partial<Linha>) => setPassos(passos.map(passo => passo.id === id ? { ...passo, ...parte } : passo));
   const mover = (i: number, para: number) => { const nova = [...passos], [tirado] = nova.splice(i, 1); nova.splice(para, 0, tirado); setPassos(nova); };
   const concluir = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); if (!falha) aoFechar(); };
   const salvar = () => concluir(() => {
-    const entrada = { nome, intencao, passos: passos.map(passo => ({ ...passo, minutos: numero(passo.minutos) })), associacoes: associacoes.split(','), caminhoId: caminhoId === NENHUM ? undefined : caminhoId, modelo: modelo?.id };
+    const entrada = { nome, intencao, passos: passos.map(passo => ({ ...passo, minutos: numero(passo.minutos), vezes: numero(passo.vezes) })), associacoes: associacoes.split(','), plantaIds, caminhoId: caminhoId === NENHUM ? undefined : caminhoId, modelo: modelo?.id };
     if (ritual) useAppStore.getState().updateRitual(ritual.id, entrada); else useAppStore.getState().addRitual(entrada);
   });
   return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
@@ -53,12 +54,14 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rasc
               <div className="ds-campo"><span>Tipo</span><Seletor rotulo={`Tipo do passo ${i + 1}`} opcoes={OPCOES_DE_TIPO} value={passo.tipo} onChange={valor => mudar(passo.id, { tipo: valor as TipoDePasso })} /></div>
               <div className="ds-campo"><span>Sobre o elemento</span><Seletor rotulo={`Elemento do passo ${i + 1}`} opcoes={OPCOES_DE_ELEMENTO} value={passo.elemento ?? NENHUM} onChange={valor => mudar(passo.id, { elemento: valor === NENHUM ? undefined : valor as ElementId })} /></div>
               <label className="ds-campo"><span>Minutos</span><input inputMode="numeric" value={passo.minutos} placeholder="Livre" onChange={e => mudar(passo.id, { minutos: e.target.value })} /></label>
+              <label className="ds-campo"><span>Repetir</span><input inputMode="numeric" value={passo.vezes} placeholder="Uma vez" aria-label={`Quantas vezes repetir o passo ${i + 1}`} onChange={e => mudar(passo.id, { vezes: e.target.value })} /></label>
             </div>
           </li>)}</ol>
           {passos.length < LIMITES.passos && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassos([...passos, linha()])}><Plus size={16} aria-hidden="true" />Novo passo</button>}
         </section>
 
         <label className="ds-campo"><span>Associações (opcional)</span><input value={associacoes} onChange={e => setAssociacoes(e.target.value)} placeholder="Lua cheia, quartzo, alecrim, um santo" /></label>
+        <EscolhaDasPlantas valor={plantaIds} aoMudar={setPlantaIds} />
         {caminhos.length > 0 && <div className="ds-campo"><span>Caminho (opcional)</span><Seletor rotulo="Caminho" opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...caminhos.map(caminho => ({ valor: caminho.id, rotulo: caminho.nome }))]} value={caminhoId} onChange={setCaminhoId} /></div>}
         {ritual && !ritual.guardado && <RepetirNosCiclos chave={chaveDoRitual(ritual.id)} nomeSugerido={ritual.nome} minutosSugeridos={minutosDosPassos(ritual.passos)} />}
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
