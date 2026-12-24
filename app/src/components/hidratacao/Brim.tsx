@@ -95,7 +95,7 @@ export function Brim({ recipientes, total, alvo, inicial, alcancada, onFechar, o
 
   return <div className="brim" data-modo={modo}>
     <div className="brim-topo">
-      <button type="button" className="brim-redondo" aria-label="Registros, recipientes e meta" onClick={onAjustes}><SlidersHorizontal size={17} aria-hidden="true" /></button>
+      <button type="button" className="brim-redondo" aria-label="Histórico, recipientes e meta" onClick={onAjustes}><SlidersHorizontal size={17} aria-hidden="true" /></button>
       <h1 className="sr-only">Hidratação</h1>
       <div className="brim-modos brim-fichas ds-fichas ds-fichas--linha" role="radiogroup" aria-label="Temperatura">
         {bebida.modos.map(item => <button key={item} type="button" role="radio" aria-checked={item === modo}

@@ -26,8 +26,8 @@ export function FundoDeAgua({ habit, date }: { habit: Habit; date: Date }) {
     style={{ '--nivel': nivel } as CSSProperties}><span className="agua-massa" /></span>;
 }
 
-/** Os controles de encher: recipientes de um toque, valor livre e desfazer o último. Os registros são os do módulo. */
-export function AguaDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
+/** Os controles de encher: recipientes de um toque, valor livre e desfazer o último. Os registros são os do módulo. `soSomar` tira a leitura e o rodapé, onde a tela já os mostra. */
+export function AguaDoCiclo({ habit, date, soSomar }: { habit: Habit; date: Date; soSomar?: boolean }) {
   const hydration = useAppStore(state => state.user.hydration);
   const drinkWater = useAppStore(state => state.drinkWater), drinkWaterAmount = useAppStore(state => state.drinkWaterAmount);
   const undoWater = useAppStore(state => state.undoWater);
@@ -51,9 +51,9 @@ export function AguaDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   };
 
   return <div className="agua-ciclo" onClick={event => event.stopPropagation()}>
-    <p className="agua-leitura" role="status">
+    {!soSomar && <p className="agua-leitura" role="status">
       <strong>{numero(total)}</strong><span>de {numero(meta)} ml</span><em>{situacao}</em>
-    </p>
+    </p>}
     <div className="agua-goles">
       {rapidos.map(recipiente => {
         const Icone = ICONE[recipiente.tipo] ?? GlassWater;
@@ -75,10 +75,10 @@ export function AguaDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
     </form>}
     {excesso && <p className="agua-alerta" role="alert">Mais de 1 L em uma hora: vá com calma.</p>}
     {erro && <p className="agua-alerta" role="alert">{erro}</p>}
-    <div className="agua-rodape">
+    {!soSomar && <div className="agua-rodape">
       {ultimo ? <button type="button" className="agua-elo" onClick={() => agir(() => undoWater(ultimo.id))}>
         <Undo2 size={15} aria-hidden="true" />Desfazer {numero(ultimo.quantity)} ml</button> : <span />}
       <Link className="agua-elo" to="/hidratacao">Abrir Hidratação<ArrowUpRight size={15} aria-hidden="true" /></Link>
-    </div>
+    </div>}
   </div>;
 }
