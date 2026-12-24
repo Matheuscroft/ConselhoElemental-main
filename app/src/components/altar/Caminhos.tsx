@@ -42,7 +42,7 @@ export function Caminhos() {
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
     </section>
 
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, rituais, a roda do ano, o diário e os palpites. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { useAppStore.getState().apagarTudoDoAltar(); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, rituais, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { useAppStore.getState().apagarTudoDoAltar(); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
     {folha && <FolhaDoCaminho caminho={folha.caminho} aoFechar={() => setFolha(null)} />}
     {confirmacao}
   </>;
@@ -62,7 +62,7 @@ function FolhaDoCaminho({ caminho, aoFechar }: { caminho?: Caminho; aoFechar: ()
         {!caminho?.catalogo && <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={e => setNome(e.target.value)} /></label>}
         <label className="ds-campo"><span>Como você diz (opcional)</span><input value={verbo} maxLength={30} onChange={e => setVerbo(e.target.value)} placeholder={verboDoCaminho(caminho?.catalogo)} /></label>
         <div className="liceu-duas">{ELEMENTOS.map(id => <label key={id} className="ds-campo"><span>{ELEMENTS[id].name} é</span><input value={elementos[id] ?? ''} maxLength={LIMITES.associacao} onChange={e => setElementos({ ...elementos, [id]: e.target.value })} /></label>)}</div>
-        <p className="liceu-nota">Isto não muda pontos.</p>
+        <p className="liceu-nota">Isto é só para você: não muda pontos.</p>
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>

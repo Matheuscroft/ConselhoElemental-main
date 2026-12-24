@@ -6,8 +6,10 @@ import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { Modelo } from '@/lib/altar/modelos';
-import { INTENCOES, LIMITES, TIPOS_DE_PASSO, caminhosDe, type Passo, type Ritual, type TipoDePasso } from '@/lib/altar/tipos';
+import { chaveDoRitual } from '@/lib/altar/pontos';
+import { INTENCOES, LIMITES, TIPOS_DE_PASSO, caminhosDe, minutosDosPassos, type Passo, type Ritual, type TipoDePasso } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { RepetirNosCiclos } from './RepetirNosCiclos';
 import type { ElementId } from '@/types';
 
 export interface Rascunho { ritual?: Ritual; modelo?: Modelo }
@@ -58,11 +60,12 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rasc
 
         <label className="ds-campo"><span>Associações (opcional)</span><input value={associacoes} onChange={e => setAssociacoes(e.target.value)} placeholder="Lua cheia, quartzo, alecrim, um santo" /></label>
         {caminhos.length > 0 && <div className="ds-campo"><span>Caminho (opcional)</span><Seletor rotulo="Caminho" opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...caminhos.map(caminho => ({ valor: caminho.id, rotulo: caminho.nome }))]} value={caminhoId} onChange={setCaminhoId} /></div>}
+        {ritual && !ritual.guardado && <RepetirNosCiclos chave={chaveDoRitual(ritual.id)} nomeSugerido={ritual.nome} minutosSugeridos={minutosDosPassos(ritual.passos)} />}
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => concluir(() => useAppStore.getState().guardarRitual(ritual.id, !ritual.guardado))}>{ritual.guardado ? 'Trazer de volta' : 'Guardar'}</button>}
-          {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${ritual.nome}"?`, texto: 'O ritual sai da lista. O que você já fez continua no diário.', acao: 'Apagar', aoConfirmar: () => concluir(() => useAppStore.getState().removerRitual(ritual.id)) })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
+          {ritual && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${ritual.nome}"?`, texto: 'O ritual sai da lista e da rotina. O que você já fez continua no diário, com os pontos.', acao: 'Apagar', aoConfirmar: () => concluir(() => useAppStore.getState().removerRitual(ritual.id)) })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
         </div>
       </form>
       {confirmacao}

@@ -1,22 +1,37 @@
 /**
- * Módulo Altar (ADR-031), fase 1: caminhos, rituais, práticas, palpites e o diário. Nada aqui cria ciclo nem dá pontos; isso é a
- * fase 2, com os valores aprovados por Matheus. Apagar um ritual não apaga o que já foi feito com ele: o diário guarda o nome.
+ * Módulo Altar (ADR-031): caminhos, rituais, práticas, palpites e o diário. Apagar um ritual não apaga o que já foi feito com ele: o
+ * diário guarda o nome.
+ *
+ * Pontos (fase 2): cada dia vale o que o diário diz (`lib/altar/pontos.ts`), somando a respiração e a meditação dos Chakras. Quem paga
+ * são ciclos `modulo_altar`: `altar-dia`, um só e sempre fora da rotina, para o que é avulso; e um por ritual ou prática que a pessoa
+ * manda repetir. Marcar esse ciclo nos Ciclos anota no diário. Ponto só sai ao desmarcar.
  */
 import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { MODELOS } from '@/lib/altar/modelos';
-import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
-import { elementosDaPratica, praticaPorId } from '@/lib/altar/praticas';
 import {
-  LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
+  BASE_DA_PRATICA, CICLO_DO_DIA, MODULO_DO_ALTAR, NOME_NEUTRO, REF_DO_DIA, REGRA_DO_ALTAR, chaveDaPratica, chaveDoFeito, chaveDoRitual, diaDoAltar, esvaziarFeito, idDoCicloDoAltar,
+  naRotina, parteDoCiclo, praticasDosChakrasPagas,
+} from '@/lib/altar/pontos';
+import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
+import { elementosDaPratica, praticaPorId, subareaDaPratica } from '@/lib/altar/praticas';
+import {
+  AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Feito, type ItemDoAltar, type Observancia, type Palpite, type Passo, type RegistroDoAltar, type Resposta, type Ritual, type Sentir,
 } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import type { ElementId } from '@/types';
+import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
+import { fireSparkOf } from '@/lib/domain/ledger';
+import { preservadosDe } from '@/lib/domain/preservados';
+import { somarDias } from '@/lib/temporal/ultima-vez';
+import type { ElementId, Habit, HabitCompletion, RecurrenceConfig, RecurrenceType } from '@/types';
+import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
 export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; caminhoId?: string; modelo?: string }
-export interface DetalheDoFeito { dia?: string; intencao?: string; nota?: string; sentir?: Sentir }
+/** Um ritual ou prática posto nos Ciclos. */
+export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
+export interface DetalheDoFeito { dia?: string; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
 
 const ELEMENTOS: readonly ElementId[] = ['agua', 'fogo', 'ar', 'terra'];
 const hoje = () => dailyDateKey(new Date());
@@ -62,9 +77,75 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
     return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined };
   };
-  const validarDetalhe = ({ intencao, nota, sentir }: DetalheDoFeito) => {
+  const minutosDe = (minutos: number | undefined) => {
+    if (minutos !== undefined && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= LIMITES.minutosDoFeito)) throw new Error(`O tempo vai de 1 a ${LIMITES.minutosDoFeito} minutos.`);
+    return minutos;
+  };
+  const validarDetalhe = ({ intencao, nota, sentir }: Omit<DetalheDoFeito, 'dia' | 'minutos'>) => {
     if (sentir && !SENTIRES.some(item => item.id === sentir)) throw new Error('Escolha como se sentiu.');
     return { intencao: texto(intencao, LIMITES.nome), nota: texto(nota, LIMITES.nota), sentir };
+  };
+
+  // ---------- pontos (fase 2) ----------
+
+  const cicloDe = (id: string) => get().habits.find(habit => habit.id === id && habit.sourceModule === MODULO_DO_ALTAR);
+  const repetindo = (chave: string) => { const habit = cicloDe(idDoCicloDoAltar(chave)); return !!habit && naRotina(habit.recurrenceConfig, hoje()); };
+  const carimbo = (chave: string): { paga: true; ciclo?: true } => repetindo(chave) ? { paga: true, ciclo: true } : { paga: true };
+  /** O id é fixo: dois aparelhos sem rede criam o mesmo ciclo, e a junção não paga duas vezes. */
+  const criarCiclo = (id: string, dados: Pick<Habit, 'title' | 'sourceRefId' | 'subareaId' | 'recurrenceType' | 'recurrenceConfig' | 'plannedTimeMinutes'>): Habit => {
+    const criado = get().addHabit({
+      ...dados, description: '', sourceModule: MODULO_DO_ALTAR, elementId: 'agua', areaId: AREA_DO_ALTAR,
+      areaSecondaryId1: null, subareaSecondaryId1: null, areaTertiaryId1: null, subareaTertiaryId1: null,
+      baseValue: BASE_DA_PRATICA, plannedPoints: BASE_DA_PRATICA, effortLevel: 1,
+    });
+    set(state => ({ habits: state.habits.map(outro => outro.id === criado.id ? { ...outro, id } : outro) }));
+    return cicloDe(id)!;
+  };
+
+  /** Deixa a conclusão do dia de um ciclo igual ao que o diário diz: cria, troca ou tira. O XP acompanha a diferença. */
+  const acertarCiclo = (id: string, ref: string, dia: string, pagos: ReturnType<typeof diaDoAltar>) => {
+    // Se a pessoa apagou o ciclo, o que o dia pagou já foi guardado no personagem: não paga outra vez.
+    if (preservadosDe(get().user).some(({ evento }) => evento?.subjectId === id && evento.day === dia)) return;
+    const { pontos, minutos, parcelas } = parteDoCiclo(pagos, ref), achado = cicloDe(id);
+    if (!achado && (!pontos || ref !== REF_DO_DIA)) return;
+    const habit = achado ?? criarCiclo(id, { title: NOME_NEUTRO, sourceRefId: REF_DO_DIA, subareaId: null, recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [], until: somarDias(hoje(), -1) }, plannedTimeMinutes: 0 });
+    const doDia = habit.completions.filter(feita => feita.dateKey === dia), atual = doDia[0], conclusao = `${id}:${dia}`;
+    if (!pontos && !atual) return;
+    if (pontos && doDia.length === 1 && atual.id === conclusao && atual.xpAwarded === pontos && atual.timeSpentMinutes === minutos && JSON.stringify(atual.xpShares) === JSON.stringify(parcelas)) return;
+    const nova: HabitCompletion | null = pontos ? {
+      id: conclusao, habitId: id, dateKey: dia, completionDate: atual?.completionDate ?? (dia === hoje() ? new Date() : new Date(`${dia}T12:00:00`)),
+      timeSpentMinutes: minutos, scoreEarned: pontos, executedScore: pontos, plannedScoreAtCompletion: pontos, xpAwarded: pontos, xpElementId: 'agua',
+      xpRuleset: REGRA_DO_ALTAR, formulaVersion: REGRA_DO_ALTAR, xpShares: parcelas, fireSpark: fireSparkOf(pontos),
+    } : null;
+    set(state => {
+      const habits = state.habits.map(outro => {
+        if (outro.id !== id) return outro;
+        const completions = [...outro.completions.filter(feita => feita.dateKey !== dia), ...(nova ? [nova] : [])];
+        return { ...outro, completions, ...getScheduledStreak(state, outro, completions) };
+      });
+      return { habits, user: applyCycleXpDelta(state.user, state.habits, habits) };
+    });
+    get().recomputeUserProgress();
+  };
+  const pagosNoDia = (dia: string) => diaDoAltar(get().altarRegistros, get().leiturasDosChakras, dia, minutos => calculateHabitExecutedScore({ plannedPoints: BASE_DA_PRATICA, baseValue: BASE_DA_PRATICA, effortLevel: 1, childHabits: [], semanticType: null } as unknown as Habit, minutos));
+  const acertarDia = (dia: string) => {
+    const pagos = pagosNoDia(dia);
+    acertarCiclo(CICLO_DO_DIA, REF_DO_DIA, dia, pagos);
+    get().habits.filter(habit => habit.sourceModule === MODULO_DO_ALTAR && habit.id !== CICLO_DO_DIA).forEach(habit => acertarCiclo(habit.id, habit.sourceRefId ?? '', dia, pagos));
+  };
+  /** Leva para o ciclo próprio o que já foi feito daquela prática no dia. Diz se havia algo. */
+  const passarParaOCiclo = (chave: string, dia: string): boolean => {
+    if (!pagosNoDia(dia).some(item => item.chave === chave)) return false;
+    set(state => ({
+      altarRegistros: state.altarRegistros.map(item => item.kind === 'feito' && item.paga && item.dia === dia && chaveDoFeito(item) === chave ? { ...item, ciclo: true as const } : item),
+      leiturasDosChakras: state.leiturasDosChakras.map(item => praticasDosChakrasPagas([item]).some(pratica => pratica.dia === dia && chaveDaPratica(pratica.pratica) === chave) ? { ...item, ciclo: true } : item),
+    }));
+    return true;
+  };
+  const gravarFeito = (novo: Feito): Feito => { gravarRegistro(novo); acertarDia(novo.dia); return novo; };
+  const pararDeRepetir = (chave: string) => {
+    const habit = cicloDe(idDoCicloDoAltar(chave));
+    if (habit && naRotina(habit.recurrenceConfig, hoje())) get().updateHabit(habit.id, { recurrenceConfig: { ...habit.recurrenceConfig, until: somarDias(hoje(), -1) } });
   };
 
   return {
@@ -104,9 +185,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (!festa || !podeAnotar(festa, hoje())) throw new Error('Esta festa não está perto de hoje.');
       const feita = get().altarRegistros.find((item): item is Feito => item.kind === 'feito' && item.festa === chave);
       if (feita) return feita;
-      const novo: Feito = { id: crypto.randomUUID(), kind: 'feito', dia: hoje(), nome: festa.nome, pratica: 'festa-do-ano', festa: chave, elementos: ['agua'] };
-      gravarRegistro(novo);
-      return novo;
+      const novo: Feito = { id: crypto.randomUUID(), kind: 'feito', dia: hoje(), nome: festa.nome, pratica: 'festa-do-ano', festa: chave, elementos: ['agua'], ...carimbo(chaveDaPratica('festa-do-ano')) };
+      return gravarFeito(novo);
     },
 
     addRitual: (entrada: EntradaDeRitual): Ritual => {
@@ -118,25 +198,24 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const { cadastro, guardado, modelo } = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.');
       gravarItem(limpo<Ritual>({ id, kind: 'ritual', ...validarRitual({ ...entrada, modelo }), guardado, cadastro }));
     },
-    guardarRitual: (id: string, guardado: boolean) => gravarItem(limpo<Ritual>({ ...achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), guardado: guardado || undefined })),
-    removerRitual: (id: string) => { achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'); set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id) })); },
+    /** Guardado ou apagado, o ritual para de se repetir; o que já foi feito continua pago. */
+    guardarRitual: (id: string, guardado: boolean) => { gravarItem(limpo<Ritual>({ ...achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), guardado: guardado || undefined })); if (guardado) pararDeRepetir(chaveDoRitual(id)); },
+    removerRitual: (id: string) => { achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'); pararDeRepetir(chaveDoRitual(id)); set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id) })); },
 
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */
     registrarRitual: (id: string, detalhe: DetalheDoFeito = {}): Feito => {
       const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
-      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: id, elementos: elementosDosPassos(ritual.passos), ...dados });
-      gravarRegistro(novo);
-      return novo;
+      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(id)), ...dados });
+      return gravarFeito(novo);
     },
     registrarPratica: (praticaId: string, detalhe: DetalheDoFeito = {}): Feito => {
       const pratica = praticaPorId(praticaId);
       if (!pratica) throw new Error('Prática não encontrada.');
-      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), ...validarDetalhe(detalhe) });
-      gravarRegistro(novo);
-      return novo;
+      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
+      return gravarFeito(novo);
     },
     /** Muda a nota, o que sentiu e o retorno ("o que aconteceu depois"). O dia e o nome ficam. */
-    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia'> & { retorno?: string }) => {
+    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos'> & { retorno?: string }) => {
       const atual = registro<Feito>(id, 'feito'), depois = texto(detalhe.retorno, LIMITES.nota);
       gravarRegistro(limpo<Feito>({ ...atual, ...validarDetalhe(detalhe), retorno: depois ? { dia: atual.retorno?.texto === depois ? atual.retorno.dia : hoje(), texto: depois } : undefined }));
     },
@@ -154,8 +233,75 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (resposta && !RESPOSTAS.some(item => item.id === resposta)) throw new Error('Escolha uma resposta.');
       gravarRegistro(limpo<Palpite>({ ...atual, conferido: resposta ? { dia: hoje(), resposta } : undefined }));
     },
-    removerDoDiarioDoAltar: (id: string) => set(state => ({ altarRegistros: state.altarRegistros.filter(item => item.id !== id) })),
-    /** Caminhos, rituais, diário e palpites. Nada mais no app depende deles. */
-    apagarTudoDoAltar: () => set({ altarItens: [], altarRegistros: [] }),
+    /** Apaga do diário. Os pontos ficam: só saem ao desmarcar. */
+    removerDoDiarioDoAltar: (id: string) => set(state => {
+      const alvo = state.altarRegistros.find(item => item.id === id);
+      return { altarRegistros: alvo?.kind === 'feito' && alvo.paga ? esvaziarFeito(alvo, state.altarRegistros, state.leiturasDosChakras) : state.altarRegistros.filter(item => item.id !== id) };
+    }),
+    /** "Não fiz": sai do diário e leva os pontos. */
+    desmarcarNoAltar: (id: string) => {
+      const { dia } = registro<Feito>(id, 'feito');
+      set(state => ({ altarRegistros: state.altarRegistros.filter(item => item.id !== id) }));
+      acertarDia(dia);
+    },
+
+    /** Põe um ritual ou uma prática nos Ciclos, com o nome que a pessoa escolher. Chamar de novo muda os dias e o nome. */
+    repetirNoAltar: (chave: string, entrada: EntradaDeRepeticao) => {
+      const [tipo, id] = [chave.slice(0, chave.indexOf(':')), chave.slice(chave.indexOf(':') + 1)], pratica = tipo === 'pratica' ? praticaPorId(id) : undefined;
+      if (tipo === 'ritual') achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'); else if (!pratica) throw new Error('Prática não encontrada.');
+      const nome = texto(entrada.nome, LIMITES.nome), { type, config } = entrada.agenda;
+      if (!nome) throw new Error('Dê um nome ao ciclo.');
+      if (type === 'WEEKLY' && !config.daysOfWeek?.length) throw new Error('Escolha ao menos um dia da semana.');
+      const agenda = { recurrenceType: type, recurrenceConfig: { ...config, until: config.until && config.until >= hoje() ? config.until : undefined }, plannedTimeMinutes: minutosDe(entrada.minutos) ?? 0 }, ciclo = cicloDe(idDoCicloDoAltar(chave));
+      if (ciclo) get().updateHabit(ciclo.id, { ...agenda, title: nome });
+      else criarCiclo(idDoCicloDoAltar(chave), { ...agenda, title: nome, sourceRefId: chave, subareaId: pratica ? subareaDaPratica(pratica) : 'sub-espiritualidade-ritual' });
+      // Se já foi feito hoje, o ciclo nasce marcado.
+      if (passarParaOCiclo(chave, hoje())) acertarDia(hoje());
+    },
+    /** Sai da rotina. O histórico e os pontos ficam. */
+    pararDeRepetirNoAltar: pararDeRepetir,
+    carimboDoAltar: carimbo,
+    acertarDiaDoAltar: acertarDia,
+    /** Depois de abrir ou de sincronizar: cada dia volta a valer o que a união dos registros diz (dois aparelhos). */
+    acertarAltar: () => {
+      const { altarRegistros, leiturasDosChakras, habits } = get();
+      new Set([
+        ...altarRegistros.flatMap(item => item.kind === 'feito' && item.paga ? [item.dia] : []), ...praticasDosChakrasPagas(leiturasDosChakras).map(item => item.dia),
+        ...habits.flatMap(habit => habit.sourceModule === MODULO_DO_ALTAR ? habit.completions.flatMap(feita => feita.dateKey ?? []) : []),
+      ]).forEach(acertarDia);
+    },
+    /** Marcar nos Ciclos é anotar no diário. Devolve os pontos que o dia ganhou. */
+    concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number): number => {
+      const dia = dailyDateKey(date), ref = habit.sourceRefId ?? '', tempo = Math.round(minutos), detalhe = { dia, minutos: tempo >= 1 ? Math.min(tempo, LIMITES.minutosDoFeito) : undefined };
+      if (dia > hoje() || ref === REF_DO_DIA || pagosNoDia(dia).some(item => item.chave === ref && item.ciclo)) return 0;
+      const antes = get().user.totalScore;
+      const id = ref.slice(ref.indexOf(':') + 1), ritual = ref.startsWith('ritual:');
+      if (ritual ? !get().altarItens.some(item => item.id === id && item.kind === 'ritual') : !praticaPorId(id)) return 0;
+      // O que já estava no diário daquele dia passa a contar no ciclo; só anota de novo se não havia nada.
+      if (!passarParaOCiclo(ref, dia)) { if (ritual) get().registrarRitual(id, detalhe); else get().registrarPratica(id, detalhe); passarParaOCiclo(ref, dia); }
+      acertarDia(dia);
+      return Math.max(0, get().user.totalScore - antes);
+    },
+    /** Desmarcar nos Ciclos tira os pontos. O que tem nota, intenção ou retorno fica no diário, sem pagar. */
+    desfazerCicloDoAltar: (habit: Habit, date: Date) => {
+      const dia = dailyDateKey(date), ref = habit.sourceRefId ?? '';
+      if (ref === REF_DO_DIA) return;
+      set(state => ({
+        altarRegistros: state.altarRegistros.flatMap((item): RegistroDoAltar[] => {
+          if (item.kind !== 'feito' || !item.paga || item.dia !== dia || chaveDoFeito(item) !== ref) return [item];
+          return !item.apagado && (item.nota || item.sentir || item.retorno || (item.intencao && item.pratica)) ? [limpo<Feito>({ ...item, paga: undefined, ciclo: undefined })] : [];
+        }),
+        leiturasDosChakras: state.leiturasDosChakras.map(item => {
+          const pratica = praticasDosChakrasPagas([item])[0];
+          return pratica && pratica.dia === dia && chaveDaPratica(pratica.pratica) === ref ? limpo({ ...item, paga: undefined, ciclo: undefined }) : item;
+        }),
+      }));
+      acertarDia(dia);
+    },
+    /** Caminhos, rituais, diário, palpites e os ciclos daqui. Os pontos ficam, guardados com um nome que não diz o que foi feito. */
+    apagarTudoDoAltar: () => {
+      for (const { id } of get().habits.filter(habit => habit.sourceModule === MODULO_DO_ALTAR)) { get().updateHabit(id, { title: NOME_NEUTRO }); get().deleteHabit(id); }
+      set({ altarItens: [], altarRegistros: [] });
+    },
   };
 }

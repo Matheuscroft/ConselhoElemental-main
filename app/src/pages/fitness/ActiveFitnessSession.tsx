@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { PraticarComElemento } from '@/components/workout/PraticarComElemento';
 import { ExerciseCard, FitnessHeader, FitnessPageShell } from '@/components/fitness-kit';
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { TreinoBarraAcao } from '@/components/fitness-kit/treino-barra';
@@ -95,6 +96,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
   const togglePause = useWorkoutStore(state => state.toggleSessionPause);
   const finishSession = useWorkoutStore((state) => state.finishSession);
   const discardNativeSession = useWorkoutStore((state) => state.discardNativeSession);
+  const praticarComElemento = useWorkoutStore((state) => state.praticarComElemento);
   const [expanded, setExpanded] = useState<string | null>(session.exerciseResults[0]?.id ?? null);
   // Which exercises have their full demonstration open; kept for this session only, never persisted.
   const [demosAbertas, setDemosAbertas] = useState<Record<string, boolean>>({});
@@ -146,6 +148,7 @@ function SessionExecution({ onFinished }: { onFinished: (session: NativeWorkoutS
     <BraseiroDaSessao sessao={session} descanso={descanso} concluidas={completed} total={sets.length} rajada={{ n: feitas.rajadas + fimDeDescanso, forca: descanso ? 1 : .6 }} sino={sino}
       aoTrocarSino={() => { guardarSinoDoDescanso(!sino); setSino(!sino); if (!sino) preparar(); }} aoAlternar={togglePause} />
     <p className="progressao-sr" role="status">{completed} de {sets.length} séries concluídas. {session.pausedAt ? 'Treino em pausa: este período não conta.' : 'Os descansos contam no tempo total; a pausa é só para interromper o treino.'}</p>
+    <PraticarComElemento exercicios={session.exerciseResults} valor={session.pratica} aoMudar={praticarComElemento} />
     <section aria-labelledby="treino-exercicios" className="ds-moldura mt-4"><h2 id="treino-exercicios" className="ds-titulo-ornado">Exercícios</h2><div className="space-y-4">{emOrdem.map((exercise) => {
       const done = exercise.sets.filter((series) => series.completed && !series.skipped).length;
       const definition = catalog.find((item) => item.id === exercise.exerciseId);

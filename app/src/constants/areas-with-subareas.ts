@@ -1,7 +1,7 @@
 import type { Area } from '@/types';
 
 export const AREAS_WITH_SUBAREAS: Area[] = [
-  // 🌱 TERRA (11 áreas)
+  // 🌱 TERRA (13 áreas)
   {
     id: 'area-saude',
     name: 'Exercício Físico',
@@ -211,8 +211,24 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     isUserSelected: false,
     isCustom: false,
   },
+  {
+    // Natureza (ADR-031, Matheus, 23/12/2026): destino da parte de Terra das práticas do Altar; serve também a ciclos e encargos. Cultivar planta segue no Jardim.
+    id: 'area-natureza',
+    name: 'Natureza',
+    description: 'Estar com a terra, o verde e as estações',
+    elementId: 'terra',
+    color: '#6A994E',
+    parentId: null,
+    subareas: [
+      { id: 'sub-natureza-pes-na-terra', name: 'Pés na terra', description: '', elementId: 'terra', color: '#6A994E', parentId: 'area-natureza', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-natureza-ar-livre', name: 'Tempo ao ar livre', description: '', elementId: 'terra', color: '#6A994E', parentId: 'area-natureza', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-natureza-estacoes', name: 'Estações e ciclos', description: '', elementId: 'terra', color: '#6A994E', parentId: 'area-natureza', subareas: [], isUserSelected: false, isCustom: false },
+    ],
+    isUserSelected: false,
+    isCustom: false,
+  },
 
-  // 🔥 FOGO (8 áreas)
+  // 🔥 FOGO (9 áreas)
   {
     id: 'area-carreira',
     name: 'Carreira',
@@ -347,8 +363,24 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     isUserSelected: false,
     isCustom: false,
   },
+  {
+    // Vontade (ADR-031, Matheus, 23/12/2026): destino da parte de Fogo das práticas do Altar; serve também a ciclos e encargos.
+    id: 'area-vontade',
+    name: 'Vontade',
+    description: 'Foco, coragem e força interior',
+    elementId: 'fogo',
+    color: '#FF9F1C',
+    parentId: null,
+    subareas: [
+      { id: 'sub-vontade-foco', name: 'Foco', description: '', elementId: 'fogo', color: '#FF9F1C', parentId: 'area-vontade', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-vontade-coragem', name: 'Coragem', description: '', elementId: 'fogo', color: '#FF9F1C', parentId: 'area-vontade', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-vontade-forca-interior', name: 'Força interior', description: '', elementId: 'fogo', color: '#FF9F1C', parentId: 'area-vontade', subareas: [], isUserSelected: false, isCustom: false },
+    ],
+    isUserSelected: false,
+    isCustom: false,
+  },
 
-  // 🌊 ÁGUA (6 áreas)
+  // 🌊 ÁGUA (7 áreas)
   {
     id: 'area-relacionamentos',
     name: 'Relacionamentos',
@@ -466,7 +498,7 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     isCustom: false,
   },
 
-  // 🌬️ AR (7 áreas)
+  // 🌬️ AR (8 áreas)
   {
     id: 'area-estudos',
     name: 'Estudos',
@@ -574,6 +606,22 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
       { id: 'sub-criatividade-brainstorm', name: 'Brainstorm', description: '', elementId: 'ar', color: '#BDE0FE', parentId: 'area-criatividade', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-criatividade-escrita-criativa', name: 'Escrita criativa', description: '', elementId: 'ar', color: '#BDE0FE', parentId: 'area-criatividade', subareas: [], isUserSelected: false, isCustom: false },
       { id: 'sub-criatividade-desenvolvimento-ideias', name: 'Desenvolvimento de ideias', description: '', elementId: 'ar', color: '#BDE0FE', parentId: 'area-criatividade', subareas: [], isUserSelected: false, isCustom: false },
+    ],
+    isUserSelected: false,
+    isCustom: false,
+  },
+  {
+    // Respiração (ADR-031, Matheus, 23/12/2026): destino da parte de Ar das práticas do Altar; serve também a ciclos e encargos.
+    id: 'area-respiracao',
+    name: 'Respiração',
+    description: 'Respirar com atenção e soltar a voz',
+    elementId: 'ar',
+    color: '#9BB8ED',
+    parentId: null,
+    subareas: [
+      { id: 'sub-respiracao-exercicios', name: 'Exercícios de respiração', description: '', elementId: 'ar', color: '#9BB8ED', parentId: 'area-respiracao', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-respiracao-voz', name: 'Voz e som', description: '', elementId: 'ar', color: '#9BB8ED', parentId: 'area-respiracao', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-respiracao-pausa', name: 'Pausa para respirar', description: '', elementId: 'ar', color: '#9BB8ED', parentId: 'area-respiracao', subareas: [], isUserSelected: false, isCustom: false },
     ],
     isUserSelected: false,
     isCustom: false,

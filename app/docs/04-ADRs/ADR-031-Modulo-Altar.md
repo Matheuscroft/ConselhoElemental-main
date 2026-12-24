@@ -1,7 +1,7 @@
 ---
 title: "ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção"
 date: "2026-12-23"
-status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; valores, nome e regras da aura esperam decisão. Fase 1 (sem pontos) construída em 23/12/2026, ainda não publicada"
+status: "Rascunho — escrito a pedido de Matheus em 23/12/2026. O que ele já disse está em \"O que Matheus já definiu\"; o resto é proposta. Que o ritual e a prática pagam e que a magia é Água, ele decidiu; nome, valor, falta de limite por dia, 70/30, 40/20/20/20 e áreas novas também; 60/20/20 e o nome Magnum Opus também; esperam a mesma prática uma vez por dia e as regras da aura. Fases 1 e 2 construídas em 23/12/2026, ainda não publicadas"
 ---
 
 # ADR-031: Módulo Altar (magia, rituais e objetos consagrados) e a camada de intenção
@@ -37,6 +37,8 @@ O levantamento das tradições, com fontes, está em [05-Tradicoes-e-Praticas-Ma
 10. **Éter é o centro, sem pontos**, e cada tradição mostra o próprio sistema de elementos.
 11. **Sombras:** a pessoa aprende a reconhecer e integrar as suas, com as dos elementos e as do mapa astral. A imagem dele é o Angemon, que integra o Devimon e vira HolyAngemon, com um braço escuro.
 12. **Tudo o que foi levantado fica salvo**, com fonte.
+13. **O módulo se chama Altar.**
+14. **Pontos:** base 5, sem limite por dia; prática elementar 70% Água e 30% no outro elemento; ritual dos quatro elementos 40% Água e 20% em cada um dos outros; áreas novas Vontade, Respiração e Natureza; a respiração e a meditação dos Chakras também pagam.
 
 ## Em uma frase
 
@@ -73,7 +75,7 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
-- **Um passo pode ser um ciclo** que já existe (fase 2). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
+- **Um passo pode ser um ciclo** que já existe (previsto para a fase 2, **ainda não feito**). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
 
 **Modelos da fase 1**, para mostrar que cabe de tudo. Os textos são rascunho até a revisão. A última coluna diz de onde vêm os pontos:
 
@@ -169,11 +171,11 @@ Terá ADR próprio quando chegar a vez. O que já se sabe:
 
 | Nome | Serve? |
 |---|---|
-| **Opus** (proposta) | É o nome latino da própria obra, curto e sem confusão |
+| **Magnum Opus** (decidido por Matheus em 23/12/2026) | É o nome latino completo da própria obra, sem confusão com a Grande Obra do app |
 | Pedra Filosofal | É o **resultado** da obra, não o processo. Fica como o símbolo que se forma no fim |
 | Santo Graal | É **outra lenda**, a do rei Artur. Entra no compêndio, sem ligação forçada |
 
-Uma Opus é uma transformação interior que a pessoa acompanha: **nigredo** (o que se desfaz), **albedo** (o que se limpa), **citrinitas** (o que clareia, opcional) e **rubedo** (o que se completa). Tem notas e rituais ligados, sem prazo, sem pontos e sem vínculo com as Grandes Obras. A pedra muda de cor a cada fase.
+Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigredo** (o que se desfaz), **albedo** (o que se limpa), **citrinitas** (o que clareia, opcional) e **rubedo** (o que se completa). Tem notas e rituais ligados, sem prazo, sem pontos e sem vínculo com as Grandes Obras. A pedra muda de cor a cada fase.
 
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
@@ -275,6 +277,23 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 - **Sem cobrança:** festa que passou some, sem falta nem sequência. Não há recado do Santuário nesta fase; se houver, será genérico, porque crença é dado sensível.
 - **Pontos:** nenhum agora. Na fase 2, vale o que valer uma prática.
 
+### 14. Preparos e transmutação mental (proposta de 23/12/2026)
+
+Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da mente e das emoções. O conteúdo está na [seção 11 do levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md#11-alquimia-a-obra-a-pedra-e-o-graal). Nada disto cria pontos.
+
+**Preparos (fase 3, com os Consagrados).** O que se faz com as mãos e se guarda: banho, óleo, água, sachê, defumação, poção, garrafada, tintura.
+
+- **Ficha:** nome, tipo, para quê, ingredientes (com ligação às plantas do Jardim), quando fez, até quando guardar e o que achou.
+- **O app registra a receita da pessoa; não receita.** Sem dose, sem indicação e sem promessa de cura.
+- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir.
+- **Pontos:** cadastrar não paga. Preparar com um ritual paga como ritual, pela regra que já existe.
+
+**Transmutação mental (fase 8, com a Opus).** Levar um estado ao seu oposto, do medo à coragem, pela atenção e pela vontade. É o que o Caibalion ensina, com as leis do Mentalismo, da Vibração e da Polaridade.
+
+- **No app:** um ritual pronto, "do que sinto ao que quero sentir": nomear o estado, achar o oposto, dar um passo na direção dele e anotar.
+- **Com as Sombras (fase 5):** transmutar não é negar. Primeiro se reconhece o que se sente.
+- **Sem promessa:** não trata depressão, ansiedade nem trauma.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
@@ -310,6 +329,8 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | Cabala hermética, cristã e judaica; planetas, tarô | 8 | Fichas; Oráculo já usa a Golden Dawn |
 | Alquimia: sal, enxofre, mercúrio, nigredo, rubedo, pedra, Graal | 8 | Opus e fichas |
 | Caibalion e Corpus Hermeticum | 8 | Fichas separadas |
+| Poções, garrafadas, espagíria, banhos, óleos e sachês | 1, 3 e 8 | Banho e sachê como prática; Preparos; ficha da espagíria |
+| Alquimia mental e das emoções | 5 e 8 | Sombras; transmutação mental |
 | Magia do caos, verde, cerimonial, feitiçaria | 1 e 8 | Caminhos; fichas |
 | Xamanismo indígena, vodu, medicinas da natureza | 8 | Fichas e registro |
 | Runas, I Ching e outras divinações | 9 | Oráculo |
@@ -326,17 +347,21 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 - Ritual e prática **pagam**, feitos no módulo ou como ciclo.
 - **Espiritualidade é sempre Água**, e o principal da magia é Água.
 - Algumas práticas elementares podem pagar também em outro elemento.
+- **Base 5**, sem limite de práticas por dia.
+- **Prática elementar:** 70% Água e 30% no outro elemento.
+- **Três áreas novas** e pontos para a respiração e a meditação dos Chakras.
 
-**Proposta para amarrar, à espera do sim dele:**
+**Como fica (o que ainda é proposta está marcado):**
 
 | Regra | Proposta |
 |---|---|
-| **Valor** | Base 5 com a régua de tempo dos Ciclos, igual a um ciclo comum |
-| **Uma vez só** | A mesma prática paga uma vez por dia. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
-| **Teto** | Até três práticas pagas por dia; as outras ficam no diário |
+| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (falta confirmar) |
+| **Uma vez só** | Construído assim (falta confirmar): a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
+| **Limite por dia** | Nenhum (decidido). Toda prática diferente paga |
 | **Elemento comum** | 100% Água, na subárea da prática (Oração, Meditação, Ritual ou Magia) |
-| **Prática elementar** | 70% Água e 30% no outro elemento |
-| **Ritual com vários elementos** | 70% Água e os 30% divididos por igual. Quatro elementos: 70 Água, 10 Fogo, 10 Ar, 10 Terra |
+| **Prática elementar** | 70% Água e 30% no outro elemento (decidido) |
+| **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
+| **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
 | **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
 | **Apagar** | Não tira pontos; só desmarcar a execução tira |
 | **Prana** | Nada. Segue parado (item D.5) |
@@ -355,7 +380,9 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 
 O total é sempre o mesmo; a exceção só muda para onde vai uma parte. Assim ninguém ganha mais por marcar elementos.
 
-**Onde moram os 30%.** Um ponto precisa de uma área, e a área tem um elemento só. Como Espiritualidade é Água, a parte de Fogo, Ar ou Terra cai fora dela, e o catálogo não tem área que sirva (Fogo é trabalho e arte; Ar é estudo e comunicação). Proposta, como foi feito com Terra › Técnica no Ateliê: três áreas novas, que também servem a ciclos comuns.
+**Por que 40/20/20/20.** A Água entra duas vezes: como um dos quatro e como a magia. E a base 5 fecha em pontos inteiros: 2 de Água e 1 de cada outro. Com 25% para cada, seria 1,25. A regra comum dos ciclos aceita até três áreas, então quatro pedem uma regra própria do Altar, como a do Ateliê.
+
+**Onde moram os 30%.** Um ponto precisa de uma área, e a área tem um elemento só. Como Espiritualidade é Água, a parte de Fogo, Ar ou Terra cai fora dela, e o catálogo não tem área que sirva (Fogo é trabalho e arte; Ar é estudo e comunicação). Por isso, como foi feito com Terra › Técnica no Ateliê, há três áreas novas (aprovadas e criadas em 23/12/2026, com glifos provisórios), que também servem a ciclos comuns.
 
 | Elemento | Área nova | Serve também para |
 |---|---|---|
@@ -371,12 +398,20 @@ O total é sempre o mesmo; a exceção só muda para onde vai uma parte. Assim n
 | Água | 70% | — | 30% |
 | Terra | 70% | — | 30% |
 
-- **Terra vem sempre primeiro**, porque é exercício. O total não muda, e nada paga de novo no Altar nem gasta o limite de três práticas.
+- **Terra vem sempre primeiro**, porque é exercício. O total não muda, e nada paga de novo no Altar.
 - **A marca é da pessoa, a cada treino.** O app não liga esporte a elemento sozinho: a regra atual do Treinos proíbe a associação automática.
 - **O que muda na prática:** uma intenção antes e uma nota curta depois. Sem isso, é treino comum.
-- **Força e recorde** seguem só em Terra. A mudança na recompensa do Treinos está aprovada; a parte de Fogo e de Ar espera a decisão das áreas novas.
+- **Força e recorde** seguem só em Terra. A mudança na recompensa do Treinos está aprovada, e as áreas de Fogo e de Ar já existem.
 
-**Chakras:** a respiração e a meditação de lá hoje não pagam (ADR-017). São as mesmas do Altar; se uma paga, proponho que a outra pague igual, dentro do mesmo teto. Muda uma decisão de Matheus e só vale com o sim dele. A leitura dos chakras, o Oráculo e o Astrolábio seguem sem pontos.
+**Chakras (decidido por Matheus em 23/12/2026):** a respiração e a meditação de lá pagam como as do Altar, desde a fase 2. Isso muda o [ADR-017](ADR-017-Modulo-Chakras.md), em que não pagavam. Feita num lugar, a mesma prática não paga de novo no outro no mesmo dia (falta confirmar). O ciclo comum antigo "Prática do chakra" continua pagando à parte. A leitura dos chakras, o Oráculo e o Astrolábio seguem sem pontos.
+
+**Como foi construído (fase 2, 23/12/2026):**
+
+- **Regra:** `src/lib/altar/pontos.ts` (`altar-v1`), fora de `calculateTaskScore`. A conclusão do dia é calculada dos registros, com id fixo, como no Ateliê e no Jardim.
+- **Ciclos:** o que se repete é um ciclo `modulo_altar` por ritual ou prática, com o **nome escolhido pela pessoa**, que é avisada de que ele aparece nos Ciclos e nos avisos. O avulso paga por um ciclo só, de nome neutro ("Práticas do Altar"), fora da rotina.
+- **Desfazer:** "Não fiz" tira os pontos do registro; "Apagar" tira a nota do diário e **mantém os pontos**, guardando só o necessário para a conta.
+- **Só vale daqui para a frente:** o que foi anotado antes da fase 2 não paga.
+- **Lutas:** `src/lib/altar/lutas.ts`. O recibo do treino guarda a divisão, e o total não muda. Num treino misto, só a parte de luta se reparte.
 
 ## Privacidade
 
@@ -418,7 +453,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | Fase | Entrega | Depende de |
 |---|---|---|
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
-| **2. Pontos, ciclos e lutas** | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas | valores e áreas novas |
+| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica | fase 1 |
 | **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
@@ -430,7 +465,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 
 ## Decisões em aberto (Matheus)
 
-1. **Nome.** Altar é a proposta: vale para a bruxa, o católico, o umbandista e o budista. O título "O altar do dia", no Santuário, passaria a **"A mesa do dia"**. Outros nomes para o módulo:
+1. **Nome: decidido, Altar** (23/12/2026). "O altar do dia", no Santuário, já aparece como **"A mesa do dia"**. Nomes que ficaram de fora:
 
    | Nome | A favor | Contra |
    |---|---|---|
@@ -442,11 +477,12 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    | Rito | curto e direto | seco; confunde com Ritual |
 
    Outros títulos para o Santuário: "Os elementos do dia", "A roda do dia", "O chamado do dia". Já em uso no app: Santuário, Grimório, Oráculo, Caldeirão, Relíquias, Arcano (Cassino).
-2. **Pontos (fase 2):** valor, teto de três por dia, divisão 70/30, as três áreas novas e a prática dos Chakras. Lutas e Sombras já estão aprovadas.
+2. **Pontos (fase 2):** confirmar "uma vez por dia" para a mesma prática e a régua de tempo. O resto está decidido.
 3. **Aura:** as quatro regras da mancha.
-4. **Nome da obra alquímica:** Opus é a proposta.
+4. **Nome da obra alquímica: decidido, Magnum Opus** (23/12/2026).
 5. **Quem revisa** as fichas das tradições vivas.
 6. **Símbolos, números, sons e presenças:** a seção 12 inteira, em especial Presenças na fase 3 e a Goétia só como ficha.
+7. **Preparos e transmutação mental:** a seção 14.
 
 ## Fora do escopo
 

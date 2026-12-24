@@ -12,6 +12,7 @@ import { sessionClockSeconds } from '@/lib/workout/session-clock';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { progressStorage } from '@/lib/storage/progress-storage';
 import { useAppStore } from '@/stores/appStore';
+import { LIMITE_DA_INTENCAO, LIMITE_DA_NOTA, type PraticaDaLuta } from '@/lib/altar/lutas';
 import { completeFitnessSession, scheduleWorkoutAsHabit, scheduleSequenceAsRotation, workoutHabitData } from '@/lib/workout/fitness-core-adapter';
 import { projectTemplateReward } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
@@ -144,6 +145,10 @@ interface WorkoutState extends SavedWorkouts {
   scheduleWorkoutAsHabit: (templateId: string, daysOfWeek: number[]) => string;
   scheduleSequenceAsRotation: (sequenceId: string, daysOfWeek: number[]) => string;
   discardNativeSession: (sessionId: string) => boolean;
+  /** Luta praticada com o elemento (ADR-031): marca (ou desmarca) a sessão aberta ou, com `habitId`, o registro de hoje do ciclo. */
+  praticarComElemento: (pratica: PraticaDaLuta | undefined, habitId?: string) => void;
+  /** A nota curta de depois do treino. Não muda pontos. */
+  anotarPratica: (sessionId: string, nota: string) => void;
   previewTemplateReward: (templateId: string) => ReturnType<typeof projectTemplateReward> | undefined;
 
   /** The catalog's own description of an exercise, by its readable id (`legacyId`). */
@@ -274,6 +279,16 @@ export const useWorkoutStore = create<WorkoutState>()(
         return structuredClone(draft);
       },
 
+      praticarComElemento: (pratica, habitId) => {
+        const limpa = pratica && { elementId: pratica.elementId, ...(pratica.intencao ? { intencao: pratica.intencao.slice(0, LIMITE_DA_INTENCAO) } : {}) };
+        const marcar = (session: NativeWorkoutSession): NativeWorkoutSession => { const { pratica: _antes, ...resto } = session; void _antes; return limpa ? { ...resto, pratica: limpa } : resto; };
+        if (!habitId) { set((state) => (state.activeNativeSession ? { activeNativeSession: marcar(state.activeNativeSession) } : {})); return; }
+        const draft = get().updateHabitCheckin(habitId, 0, 0, {});
+        set((state) => ({ nativeCheckins: { ...state.nativeCheckins, [habitId]: marcar(draft) } }));
+      },
+      anotarPratica: (sessionId, nota) => set((state) => ({ nativeHistory: state.nativeHistory.map((item) => item.id === sessionId && item.pratica
+        ? { ...item, pratica: { ...item.pratica, nota: nota.trim().slice(0, LIMITE_DA_NOTA) || undefined } } : item) })),
+
       finishHabitCheckin: (habitId) => {
         const core = useAppStore.getState();
         const habit = core.habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_treino');
@@ -316,7 +331,7 @@ export const useWorkoutStore = create<WorkoutState>()(
         const previous = get().nativeCheckins[habitId];
         const session = { ...started, executionMode: 'LIVE' as const, durationSource: 'MEASURED' as const,
           coreHabitId: habitId as UUIDv4, ...(previous && new Date(previous.startedAt).toDateString() === new Date().toDateString()
-            ? { exerciseResults: structuredClone(previous.exerciseResults) } : {}) };
+            ? { exerciseResults: structuredClone(previous.exerciseResults), ...(previous.pratica ? { pratica: previous.pratica } : {}) } : {}) };
         set((state) => {
           const checkins = { ...state.nativeCheckins }; delete checkins[habitId];
           return { nativeCheckins: checkins, activeNativeSession: session };

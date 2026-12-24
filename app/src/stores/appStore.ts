@@ -107,7 +107,7 @@ export const useAppStore = create<AppState>()(
       ...createJardimSlice(set, get),
       ...createBestiarioSlice(set, get),
       ...createAltarSlice(set, get),
-      ...createChakrasSlice(set),
+      ...createChakrasSlice(set, get),
       ...createLacosSlice(set, get),
       ...createArcadiaSlice(set, get),
       ...createEnfermariaSlice(set, get),
@@ -133,6 +133,7 @@ export const useAppStore = create<AppState>()(
         state.acertarMorada();
         state.acertarJardim();
         state.acertarBestiario();
+        state.acertarAltar();
       },
       partialize: (state) => ({
         executionLogs: state.executionLogs,

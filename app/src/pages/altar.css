@@ -47,6 +47,8 @@
 .altar-cena { display: grid; gap: 16px; min-width: 0; text-align: center; }
 .altar-cena > small { color: var(--elem-acento); }
 .altar-guia { margin: 0; font-size: var(--ds-text-lead); line-height: 1.6; outline: none; overflow-wrap: anywhere; }
+.altar-cena > .ds-elo { align-self: center; justify-self: center; }
+.altar-sentido { margin: 0; color: var(--elem-acento); overflow-wrap: anywhere; }
 .altar-cena .ds-campo { text-align: start; }
 .altar-tempo { display: grid; justify-items: center; gap: 12px; }
 .altar-tempo p { margin: 0; }
@@ -55,3 +57,8 @@
 .altar-sopro[data-fase='inspirar'] { scale: 1.15; }
 .altar-pe { display: flex; justify-content: space-between; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .altar-sopro { transition: none; scale: 1; } }
+
+/* Fase 2: pontos do dia e repetição nos Ciclos. */
+.modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
+.modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
+.modulo-altar .altar-repetir > .ds-botao { justify-self: start; }

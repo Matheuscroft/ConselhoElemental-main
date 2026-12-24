@@ -287,6 +287,7 @@ export interface AppState {
   apagarLeiturasDosChakras: () => void;
   registrarPraticaDosChakras: (nova: PraticaDosChakras) => void;
   apagarPraticaDosChakras: (id: string) => void;
+  desmarcarPraticaDosChakras: (id: string) => void;
 
   // ========== METAS DO CÉU (src/stores/app/metas-do-ceu.ts) ==========
   metasDoCeu: MetaDoCeu[];
@@ -553,6 +554,14 @@ export interface AppState {
   addPalpite: (frase: string) => import('@/lib/altar/tipos').Palpite;
   conferirPalpite: (id: string, resposta: import('@/lib/altar/tipos').Resposta | null) => void;
   removerDoDiarioDoAltar: (id: string) => void;
+  desmarcarNoAltar: (id: string) => void;
+  repetirNoAltar: (chave: string, entrada: import('./altar').EntradaDeRepeticao) => void;
+  pararDeRepetirNoAltar: (chave: string) => void;
+  carimboDoAltar: (chave: string) => { paga: true; ciclo?: true };
+  acertarDiaDoAltar: (dia: string) => void;
+  acertarAltar: () => void;
+  concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number) => number;
+  desfazerCicloDoAltar: (habit: Habit, date: Date) => void;
   apagarTudoDoAltar: () => void;
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];

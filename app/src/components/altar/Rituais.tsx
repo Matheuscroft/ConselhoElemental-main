@@ -18,7 +18,7 @@ export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; 
       <h2 id="altar-meus" className="ds-titulo-ornado">Seus rituais</h2>
       {!ativos.length && <p className="liceu-nota altar-quieto">Nenhum ainda. Use um modelo abaixo ou crie do zero.</p>}
       {ativos.length > 0 && <ul className="liceu-lista liceu-fios">{ativos.map(ritual => <li key={ritual.id} className="altar-linha">
-        <div><strong>{ritual.nome}</strong><small>{[`${ritual.passos.length} ${ritual.passos.length === 1 ? 'passo' : 'passos'}`, ritual.intencao].filter(Boolean).join(' · ')}</small></div>
+        <div><strong>{ritual.nome}</strong><small>{[`${ritual.passos.length} ${ritual.passos.length === 1 ? 'passo' : 'passos'}`, ritual.intencao].filter(Boolean).join(' · ')}</small>{ritual.associacoes && <small>{ritual.associacoes.join(', ')}</small>}</div>
         <SelosDosElementos elementos={elementosDosPassos(ritual.passos)} />
         <div className="altar-botoes">
           <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar: ${ritual.nome}`} onClick={() => aoEditar({ ritual })}><Pencil size={16} aria-hidden="true" /></button>

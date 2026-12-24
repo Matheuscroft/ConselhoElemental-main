@@ -350,6 +350,19 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 **Sete operações** ⚠ (não achadas em fonte nesta pesquisa): calcinação, dissolução, separação, conjunção, fermentação, destilação, coagulação.
 
+**Preparos: o que é o quê** (Matheus, 23/12/2026). As linhas ⚠ vêm de resultados de busca; as páginas não foram lidas.
+
+| Nome | O que é |
+|---|---|
+| **Poção** | Nome geral da bebida mágica ou de cura ([Potion](https://en.wikipedia.org/wiki/Potion)) |
+| **Espagíria** ⚠ | Ramo da alquimia ligado a Paracelso: separa a planta em sal, enxofre e mercúrio e junta de novo ([Spagyric](https://en.wikipedia.org/wiki/Spagyric)) |
+| **Garrafada** ⚠ | Remédio popular brasileiro: plantas numa bebida, em geral vinho ou cachaça. **Não é espagíria**, porque só macera a planta, sem separar e recombinar. Riscos: plantas sem comprovação e venda sem regra própria ([Saúde em Debate, 2018](https://scielosp.org/pdf/sdeb/2018.v42n116/248-262/pt)) |
+| **Banho, óleo, sachê, defumação** | Uso de fora, sem ingerir (seções 4 e 16) |
+
+**Origem da garrafada: a conferir.** A busca aponta um estudo que a liga à Triaga Brasílica, remédio dos jesuítas ([Fiocruz](https://www.arca.fiocruz.br/handle/icict/30337)). O peso das tradições indígenas e africanas não apareceu nessas fontes; não afirmar nenhuma das duas na ficha antes de ler.
+
+**Alquimia mental.** O Caibalion chama de **transmutação mental** a arte de mudar estados da mente, o capítulo III do livro ([texto no Gutenberg](https://www.gutenberg.org/cache/epub/14209/pg14209-images.html)) ⚠. Liga-se ao Mentalismo, à Vibração e à Polaridade: o medo e a coragem como dois polos da mesma coisa. É ideia de 1908, e não da alquimia antiga.
+
 ## 12. Hermetismo: as sete leis e as três cabalas
 
 **Caibalion:** mentalismo, correspondência, vibração, polaridade, ritmo, causa e efeito, gênero. O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre Deus, o mundo e a alma.
@@ -487,7 +500,7 @@ Ideia de Matheus (23/12/2026): cada luta tem um elemento, como em *Avatar*, e co
 | **Ar** | giro, esquiva, distância | baguazhang, capoeira, taekwondo, savate, esgrima |
 | **A pessoa escolhe** | reúne vários jeitos | MMA, kung fu / wushu (depende do estilo), pencak silat, kendo, xingyiquan |
 
-As 25 lutas do Treinos estão aqui. Tai chi, baguazhang, xingyiquan, Hung Gar e Shaolin do Norte ainda não existem lá.
+Todas as lutas do Treinos estão aqui. Tai chi, baguazhang, xingyiquan, Hung Gar e Shaolin do Norte entraram no catálogo de lá em 23/12/2026.
 
 ## 18. Outros sistemas de elementos, éter, luz e trevas
 
@@ -616,3 +629,5 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 9. Movimentos brasileiros sem fonte lida, como Cultura Racional e Legião da Boa Vontade.
 10. Revisão por praticantes das tradições de nível R, antes de publicar a ficha.
 11. Cubo de Metatron; o 4 como mundo material fora dos quatro elementos; significado de 7, 12, 13, 40 e 108; e a fonte primária das frequências Solfeggio e de 432 Hz.
+12. Garrafada (origem, bebidas, riscos) e espagíria: ler os estudos citados na seção 11. Em 23/12/2026, as páginas da SciELO e da Fiocruz não abriram.
+13. Transmutação mental: ler os capítulos III, IX, X e XV do Caibalion.

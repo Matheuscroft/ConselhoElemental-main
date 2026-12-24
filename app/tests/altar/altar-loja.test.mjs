@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 
-// Altar (ADR-031), a loja: caminhos, rituais, diário e palpites; nenhum ponto na fase 1, apagar não mexe no diário, cópias e dois aparelhos.
+// Altar (ADR-031), a loja: caminhos, rituais, diário e palpites; apagar não mexe no diário (os pontos estão em altar-pontos.test.mjs), cópias e dois aparelhos.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/tipos'; export * from './src/lib/altar/modelos'; export * from './src/lib/altar/roda'; export * from './src/lib/sync/record-sync'; export * from './src/lib/sync/sync-transport';
   export { recordsFaithfully, SYNC_TABLES } from './src/lib/sync/records'; export { encodeCore, decodeCore } from './src/lib/domain/format2'; export { dailyDateKey } from './src/lib/cycles/daily-tracking';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -50,20 +50,23 @@ test('ritual: limpa o que veio vazio, recusa o que não vale e edita sem perder 
   for (const modelo of lib.MODELOS) assert.equal(s().addRitual({ ...modelo, modelo: modelo.id }).modelo, modelo.id);
 });
 
-test('fazer anota no diário com os elementos certos e não dá ponto, Prana nem ciclo; apagar o ritual não mexe no diário', () => {
-  const { s } = novo(), conta = () => plain({ user: s().user, habits: s().habits, tasks: s().tasks }), antes = conta(), ritual = s().addRitual(vela);
+test('fazer anota no diário com os elementos certos e não mexe em Prana nem em encargo; apagar o ritual não mexe no diário nem nos pontos', () => {
+  const { s } = novo(), conta = () => plain({ prana: s().user.pranaLevel, tasks: s().tasks }), antes = conta(), ritual = s().addRitual(vela);
   const feito = s().registrarRitual(ritual.id, { nota: ' calma ', sentir: 'leve' }), pratica = s().registrarPratica('trataka', { dia: mais(-1) });
   assert.deepEqual([feito.nome, plain(feito.elementos), feito.intencao, feito.nota, feito.dia], ['Vela', ['agua', 'fogo'], 'Proteção', 'calma', HOJE]);
   assert.deepEqual([plain(pratica.elementos), pratica.dia], [['agua', 'fogo'], mais(-1)]);
   assert.throws(() => s().registrarPratica('trataka', { dia: mais(1) }), /já chegou/);
   assert.throws(() => s().registrarPratica('nada'), /não encontrada/);
+  const pontos = s().user.totalScore;
+  assert.ok(pontos > 0);
   s().removerRitual(ritual.id);
+  assert.equal(s().user.totalScore, pontos);
   assert.deepEqual(lib.diarioDoAltar(s().altarRegistros).map(item => item.nome), ['Vela', pratica.nome]);
   assert.deepEqual(conta(), antes);
 });
 
-test('o retorno guarda o dia em que foi escrito; o palpite é conferido e reaberto; apagar tudo limpa só o Altar', () => {
-  const { s } = novo(), antes = plain(s().user), feito = s().registrarPratica('oracao');
+test('o retorno guarda o dia em que foi escrito; o palpite é conferido e reaberto; apagar tudo limpa só o Altar e deixa os pontos', () => {
+  const { s } = novo(), feito = s().registrarPratica('oracao');
   s().updateFeito(feito.id, { nota: 'n', sentir: 'igual', retorno: 'Veio a resposta.' });
   assert.deepEqual(plain(s().altarRegistros[0].retorno), { dia: HOJE, texto: 'Veio a resposta.' });
   s().updateFeito(feito.id, { retorno: '' });
@@ -78,12 +81,13 @@ test('o retorno guarda o dia em que foi escrito; o palpite é conferido e reaber
   s().removerDoDiarioDoAltar(palpite.id);
   assert.equal(s().altarRegistros.length, 1);
   s().alternarCaminho('umbanda');
+  const pontos = s().user.totalScore;
   s().apagarTudoDoAltar();
-  assert.deepEqual([s().altarItens.length, s().altarRegistros.length, plain(s().user)], [0, 0, antes]);
+  assert.deepEqual([s().altarItens.length, s().altarRegistros.length, s().user.totalScore], [0, 0, pontos]);
 });
 
-test('roda do ano: qualquer pessoa liga, com ou sem caminho; "Celebrei" anota uma vez por festa, sem pontos; desligar mantém o diário', () => {
-  const { s } = novo(), antes = plain(s().user);
+test('roda do ano: qualquer pessoa liga, com ou sem caminho; "Celebrei" anota e paga uma vez por festa; desligar mantém o diário', () => {
+  const { s } = novo();
   assert.throws(() => s().registrarFesta('samhain:2027'), /perto/);
   s().observarRoda({ observa: ['nova', 'sabas', 'cheia'], hemisferio: 'south' });
   assert.deepEqual(plain(lib.rodaDe(s().altarItens)), { id: 'roda', kind: 'roda', observa: ['sabas', 'cheia', 'nova'], hemisferio: 'south', cadastro: HOJE });
@@ -93,9 +97,10 @@ test('roda do ano: qualquer pessoa liga, com ou sem caminho; "Celebrei" anota um
     s().registrarFesta(perto.chave); s().registrarFesta(perto.chave);
     assert.deepEqual([s().altarRegistros.length, s().altarRegistros[0].festa, s().altarRegistros[0].dia], [1, perto.chave, HOJE]);
     assert.ok(lib.festaAnotada(s().altarRegistros, perto.chave));
+    assert.equal(s().habits.find(habit => habit.id === 'altar-dia').completions[0].xpAwarded, 5);
   }
   s().observarRoda({ observa: [], hemisferio: 'south' });
-  assert.deepEqual([s().altarItens.length, s().altarRegistros.length, plain(s().user)], [0, perto ? 1 : 0, antes]);
+  assert.deepEqual([s().altarItens.length, s().altarRegistros.length], [0, perto ? 1 : 0]);
 });
 
 const cheio = () => { const casa = novo(), { s } = casa; s().alternarCaminho('umbanda'); s().observarRoda({ observa: ['sabas'], hemisferio: 'south' }); const ritual = s().addRitual(vela); s().registrarRitual(ritual.id); s().addPalpite('Vai chover'); return { ...casa, ritual }; };

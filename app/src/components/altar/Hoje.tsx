@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
+import { ELEMENTS } from '@/constants';
 import { GRUPOS_DE_PRATICA, PRATICAS_DO_ALTAR, type Pratica } from '@/lib/altar/praticas';
+import { ganhoDoDia } from '@/lib/altar/pontos';
 import { LIMITES, elementosDosPassos, feitosNoDia, rituaisDe } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { SelosDosElementos } from './comum';
@@ -11,14 +13,15 @@ import { RodaDoAno } from './RodaDoAno';
 
 /** A aba Hoje: o que já foi feito no dia, os rituais à mão, o catálogo de práticas e um palpite. */
 export function Hoje({ hoje, aoFazer, aoIr }: { hoje: string; aoFazer: (id: string) => void; aoIr: (aba: 'rituais' | 'diario') => void }) {
-  const itens = useAppStore(state => state.altarItens), registros = useAppStore(state => state.altarRegistros);
+  const itens = useAppStore(state => state.altarItens), registros = useAppStore(state => state.altarRegistros), ciclos = useAppStore(state => state.habits);
   const [pratica, setPratica] = useState<Pratica | null>(null), [grupo, setGrupo] = useState(GRUPOS_DE_PRATICA[0].id), [palpite, setPalpite] = useState('');
-  const rituais = rituaisDe(itens).filter(ritual => !ritual.guardado), feitos = feitosNoDia(registros, hoje);
+  const rituais = rituaisDe(itens).filter(ritual => !ritual.guardado), feitos = feitosNoDia(registros, hoje), ganho = ganhoDoDia(ciclos, hoje), pontos = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   const anotar = () => { if (fazer(() => useAppStore.getState().addPalpite(palpite))) { setPalpite(''); toast('Palpite guardado no diário.'); } };
 
   return <>
-    {feitos.length > 0 && <section className="ds-moldura" aria-labelledby="altar-feitos">
+    {(feitos.length > 0 || ganho.total > 0) && <section className="ds-moldura" aria-labelledby="altar-feitos">
       <h2 id="altar-feitos" className="ds-titulo-ornado">Feito hoje</h2>
+      {ganho.total > 0 && <p className="altar-ganho"><strong>+{pontos(ganho.total)} XP</strong> <span>{ganho.partes.map(parte => `${ELEMENTS[parte.elementId].name} ${pontos(parte.xp)}`).join(' · ')}</span></p>}
       <ul className="liceu-lista liceu-fios">{feitos.map(feito => <li key={feito.id} className="altar-linha"><div><strong>{feito.nome}</strong>{feito.intencao && <small>{feito.intencao}</small>}</div><SelosDosElementos elementos={feito.elementos} /></li>)}</ul>
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => aoIr('diario')}>Abrir o diário</button></div>
     </section>}

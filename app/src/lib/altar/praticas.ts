@@ -60,5 +60,10 @@ export const PRATICAS_DO_ALTAR: readonly Pratica[] = [
   { id: 'transe', nome: 'Jornada ou transe', descricao: 'Anotar uma prática conduzida por alguém experiente.', grupo: 'encontro', quem: 'orientacao' },
 ];
 
+/** Onde a parte de Água cai, dentro de Espiritualidade. O grupo decide; as exceções vêm antes. */
+const SUBAREA_DO_GRUPO: Record<GrupoDePratica, string> = { palavra: 'oracao', quietude: 'meditacao', corpo: 'meditacao', natureza: 'ritual', simbolo: 'magia', encontro: 'ritual' };
+const SUBAREA_PROPRIA: Readonly<Record<string, string>> = { sombra: 'autoconhecimento', danca: 'ritual', 'banho-ervas': 'magia', defumacao: 'magia', sache: 'magia', cristais: 'magia', circulo: 'ritual' };
+export const subareaDaPratica = (pratica: Pratica) => `sub-espiritualidade-${SUBAREA_PROPRIA[pratica.id] ?? SUBAREA_DO_GRUPO[pratica.grupo]}`;
+
 export const praticaPorId = (id: string | undefined) => PRATICAS_DO_ALTAR.find(pratica => pratica.id === id);
 export const elementosDaPratica = (pratica: Pratica): ElementId[] => ['agua', ...(pratica.sobre ?? [])];

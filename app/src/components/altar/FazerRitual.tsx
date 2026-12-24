@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatTime } from '@/constants';
-import { tentar } from '@/components/liceu/comum';
+import { ELEMENTS, formatTime } from '@/constants';
+import { numero, tentar } from '@/components/liceu/comum';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LIMITES, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
+import { CampoDeData } from '@/components/ui/CampoDeData';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
 import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
 import { useAppStore } from '@/stores/appStore';
-import { EscolhaDoSentir } from './comum';
+import { CampoDeMinutos, EscolhaDoSentir } from './comum';
 
 /** O tempo de um passo, pelo relógio do aparelho. É só companhia: a pessoa segue quando quiser. O ritmo do ar é o suave dos Chakras. */
 function Tempo({ passo }: { passo: Passo }) {
@@ -27,10 +29,12 @@ function Tempo({ passo }: { passo: Passo }) {
 
 /** O ritual em tela cheia, um passo por vez. Todo passo pode ser pulado; no fim, a pessoa anota se quiser. */
 export function FazerRitual({ ritual, aoFechar }: { ritual: Ritual; aoFechar: () => void }) {
-  const [i, setI] = useState(0), [nota, setNota] = useState(''), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), guia = useRef<HTMLParagraphElement>(null);
-  const passo: Passo | undefined = ritual.passos[i], total = ritual.passos.length;
+  const [i, setI] = useState(0), [nota, setNota] = useState(''), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), [dia, setDia] = useState(() => dailyDateKey(new Date())), [minutos, setMinutos] = useState(() => String(minutosDosPassos(ritual.passos) || '')), guia = useRef<HTMLParagraphElement>(null);
+  const passo: Passo | undefined = ritual.passos[i], total = ritual.passos.length, itens = useAppStore(state => state.altarItens);
+  // O que a pessoa escreveu que o elemento é para ela, no caminho deste ritual.
+  const sentido = passo?.elemento && caminhosDe(itens).find(caminho => caminho.id === ritual.caminhoId)?.elementos?.[passo.elemento];
   useEffect(() => { guia.current?.focus({ preventScroll: true }); }, [i]);
-  const concluir = () => { const falha = tentar(() => useAppStore.getState().registrarRitual(ritual.id, { nota, sentir })); setErro(falha); if (!falha) { toast('Anotado no diário.'); aoFechar(); } };
+  const concluir = () => { const falha = tentar(() => useAppStore.getState().registrarRitual(ritual.id, { dia, nota, sentir, minutos: numero(minutos) })); setErro(falha); if (!falha) { toast('Anotado no diário.'); aoFechar(); } };
   return <Dialog open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
     <DialogContent className="elemental-system liceu liceu-janela modulo-altar ds-folha altar-janela" data-element={passo?.elemento ?? 'agua'}>
       <DialogHeader><DialogTitle>{ritual.nome}</DialogTitle><DialogDescription>{passo ? `Passo ${i + 1} de ${total}${ritual.intencao ? ` · ${ritual.intencao}` : ''}` : 'Fim do ritual'}</DialogDescription></DialogHeader>
@@ -38,10 +42,15 @@ export function FazerRitual({ ritual, aoFechar }: { ritual: Ritual; aoFechar: ()
       {passo ? <div className="altar-cena" key={passo.id}>
         <small>{nomeDoPasso(passo.tipo)}</small>
         <p ref={guia} tabIndex={-1} className="altar-guia">{passo.texto}</p>
+        {sentido && passo.elemento && <p className="altar-sentido">{ELEMENTS[passo.elemento].name}, para você: {sentido}</p>}
+        {i === 0 && ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
         {passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
         <Tempo passo={passo} />
+        {i === 0 && <button type="button" className="ds-elo" onClick={() => setI(total)}>Já fiz, só anotar</button>}
       </div> : <div className="altar-cena">
         <p ref={guia} tabIndex={-1} className="altar-guia">Fique um instante antes de seguir.</p>
+        <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
+        <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />
         <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} maxLength={LIMITES.nota} value={nota} onChange={e => setNota(e.target.value)} /></label>
         <EscolhaDoSentir valor={sentir} aoMudar={setSentir} />
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}

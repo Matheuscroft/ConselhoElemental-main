@@ -33,9 +33,9 @@ function pontos(d) {
 }
 
 test('todo id de AREAS_WITH_SUBAREAS tem glifo, e nada sobra', () => {
-  assert.equal(AREAS_WITH_SUBAREAS.length, 34);
+  assert.equal(AREAS_WITH_SUBAREAS.length, 37);
   for (const area of AREAS_WITH_SUBAREAS) assert.ok(GLIFOS_AREA[area.id]?.traco, area.id);
-  assert.equal(Object.keys(GLIFOS_AREA).length, 34);
+  assert.equal(Object.keys(GLIFOS_AREA).length, 37);
 });
 
 test('glifos: so MLHVAZ, dentro de 0..24, sem tracos repetidos nem iguais aos SIGILOS', () => {

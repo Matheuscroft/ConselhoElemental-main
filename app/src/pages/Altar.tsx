@@ -20,7 +20,7 @@ import './altar.css';
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
-/** O módulo Altar (ADR-031), fase 1: práticas do dia, rituais, diário e caminhos. Nada aqui dá pontos ainda. */
+/** O módulo Altar (ADR-031), fases 1 e 2: práticas do dia, rituais, diário e caminhos. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
   const [rascunho, setRascunho] = useState<Rascunho | null>(null), [fazendo, setFazendo] = useState<string | null>(null);

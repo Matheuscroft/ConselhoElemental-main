@@ -6,6 +6,7 @@ export const MARTIAL_DISCIPLINES = [
   'Kickboxing', 'Luta olímpica', 'Luta greco-romana', 'Sambo', 'Sanda', 'MMA',
   'Aikido', 'Kung fu / Wushu', 'Hapkido', 'Krav Maga', 'Savate', 'Pencak Silat',
   'Luta livre', 'Sumô', 'Kendo', 'Esgrima', 'Jiu-jitsu tradicional', 'Lethwei',
+  'Tai chi', 'Baguazhang', 'Xingyiquan', 'Hung Gar', 'Shaolin do Norte',
 ];
 
 const legs: MuscleContribution[] = [{ muscleId: 'quadriceps', percentage: 30 }, { muscleId: 'glutes', percentage: 25 }, { muscleId: 'hamstrings', percentage: 20 }, { muscleId: 'calves', percentage: 15 }, { muscleId: 'core', percentage: 10 }];
@@ -148,8 +149,8 @@ const LEGACY_DISCIPLINE_INDEX: Record<string, number> = {
   Taekwondo: 0, 'Jiu-jitsu': 1, Judô: 2, Karatê: 3, Boxe: 4, 'Muay Thai': 5, Capoeira: 6,
 };
 const GRAPPLING_DISCIPLINES = new Set(['Jiu-jitsu', 'Judô', 'Luta olímpica', 'Luta greco-romana', 'Sambo', 'Luta livre', 'Sumô', 'Jiu-jitsu tradicional']);
-const STRIKING_DISCIPLINES = new Set(['Taekwondo', 'Karatê', 'Boxe', 'Muay Thai', 'Kickboxing', 'Sanda', 'MMA', 'Savate', 'Lethwei', 'Kung fu / Wushu', 'Pencak Silat', 'Krav Maga', 'Hapkido']);
-const FORM_DISCIPLINES = new Set(['Taekwondo', 'Karatê', 'Capoeira', 'Aikido', 'Kung fu / Wushu', 'Hapkido', 'Pencak Silat', 'Kendo', 'Esgrima', 'Jiu-jitsu tradicional']);
+const STRIKING_DISCIPLINES = new Set(['Taekwondo', 'Karatê', 'Boxe', 'Muay Thai', 'Kickboxing', 'Sanda', 'MMA', 'Savate', 'Lethwei', 'Kung fu / Wushu', 'Pencak Silat', 'Krav Maga', 'Hapkido', 'Hung Gar', 'Shaolin do Norte']);
+const FORM_DISCIPLINES = new Set(['Taekwondo', 'Karatê', 'Capoeira', 'Aikido', 'Kung fu / Wushu', 'Hapkido', 'Pencak Silat', 'Kendo', 'Esgrima', 'Jiu-jitsu tradicional', 'Tai chi', 'Baguazhang', 'Xingyiquan', 'Hung Gar', 'Shaolin do Norte']);
 const GRAPPLING_MUSCLES = new Set(['Jiu-jitsu', 'Judô', 'Luta olímpica', 'Luta greco-romana', 'Sambo', 'Luta livre', 'Sumô', 'Jiu-jitsu tradicional']);
 
 const martialProfile = (discipline: string) => GRAPPLING_MUSCLES.has(discipline) ? grappling : STRIKING_DISCIPLINES.has(discipline) ? (discipline === 'Boxe' ? arms : kicking) : whole;

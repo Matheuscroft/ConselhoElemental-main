@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 
 // Altar (ADR-031), as listas e as regras puras: caminhos, práticas, modelos e elementos.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/tipos'; export * from './src/lib/altar/praticas'; export * from './src/lib/altar/modelos'; export * from './src/lib/altar/caminhos'; export * from './src/lib/altar/roda';`, resolveDir: process.cwd(), loader: 'ts' },
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/tipos'; export * from './src/lib/altar/praticas'; export * from './src/lib/altar/modelos'; export * from './src/lib/altar/caminhos'; export * from './src/lib/altar/roda'; export { AREAS_WITH_SUBAREAS } from './src/constants/areas-with-subareas';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', out.outputFiles[0].text)(mod, mod.exports);
@@ -68,6 +68,14 @@ test('festas: só o que foi escolhido, em ordem; um ano tem 8 sabás e 12 ou 13 
   assert.deepEqual(tudo.map(festa => festa.dia), tudo.map(festa => festa.dia).sort());
   assert.deepEqual(lib.festasEntre({ observa: ['sabas'], hemisferio: 'south' }, '2027-12-01', '2028-02-10').map(festa => festa.chave), ['litha:2027', 'lughnasadh:2028']);
   assert.deepEqual([lib.distancia('2027-05-01', '2027-05-01'), lib.distancia('2027-05-01', '2027-05-02'), lib.distancia('2027-05-01', '2027-04-29')], ['hoje', 'amanhã', 'há 2 dias']);
+});
+
+test('áreas novas: Vontade é Fogo, Respiração é Ar e Natureza é Terra, com subáreas do mesmo elemento', () => {
+  for (const [id, elemento] of [['area-vontade', 'fogo'], ['area-respiracao', 'ar'], ['area-natureza', 'terra']]) {
+    const area = lib.AREAS_WITH_SUBAREAS.find(item => item.id === id);
+    assert.equal(area.elementId, elemento, id);
+    assert.ok(area.subareas.length && area.subareas.every(sub => sub.elementId === elemento && sub.parentId === id), id);
+  }
 });
 
 test('crença não sai do Altar: nem recado, nem cartão do Santuário mostram caminho, ritual, intenção ou nota', () => {

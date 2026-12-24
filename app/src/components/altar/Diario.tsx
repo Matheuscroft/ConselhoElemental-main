@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NotebookPen, Trash2 } from 'lucide-react';
+import { NotebookPen, Trash2, Undo2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
@@ -55,7 +55,7 @@ function FolhaDoFeito({ feito, aoFechar }: { feito: Feito; aoFechar: () => void 
   const salvar = () => { const falha = tentar(() => useAppStore.getState().updateFeito(feito.id, { intencao, nota, sentir, retorno })); setErro(falha); if (!falha) aoFechar(); };
   return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
     <SheetContent side="bottom" className="elemental-system liceu modulo-altar ds-folha altar-folha">
-      <SheetHeader><SheetTitle>{feito.nome}</SheetTitle><SheetDescription>Volte quando quiser para contar o que aconteceu depois.</SheetDescription></SheetHeader>
+      <SheetHeader><SheetTitle>{feito.nome}</SheetTitle><SheetDescription>{feito.minutos ? `${feito.minutos} min. ` : ''}Volte quando quiser para contar o que aconteceu depois.</SheetDescription></SheetHeader>
       <form className="liceu-form altar-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
         <label className="ds-campo"><span>Intenção</span><input value={intencao} maxLength={LIMITES.nome} onChange={e => setIntencao(e.target.value)} /></label>
         <label className="ds-campo"><span>Nota</span><textarea rows={3} maxLength={LIMITES.nota} value={nota} onChange={e => setNota(e.target.value)} /></label>
@@ -64,7 +64,8 @@ function FolhaDoFeito({ feito, aoFechar }: { feito: Feito; aoFechar: () => void 
         {erro && <p className="liceu-erro" role="alert">{erro}</p>}
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: 'Apagar do diário?', texto: `"${feito.nome}" e a nota deste dia saem do diário.`, acao: 'Apagar', aoConfirmar: () => { useAppStore.getState().removerDoDiarioDoAltar(feito.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Apagar</button>
+          {feito.paga && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: 'Você não fez?', texto: `"${feito.nome}" sai do diário e os pontos deste registro saem também.`, acao: 'Não fiz', aoConfirmar: () => { useAppStore.getState().desmarcarNoAltar(feito.id); aoFechar(); } })}><Undo2 size={16} aria-hidden="true" />Não fiz</button>}
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: 'Apagar do diário?', texto: `"${feito.nome}" e a nota deste dia saem do diário.${feito.paga ? ' Os pontos ficam. Se você não fez, use "Não fiz".' : ''}`, acao: 'Apagar', aoConfirmar: () => { useAppStore.getState().removerDoDiarioDoAltar(feito.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Apagar</button>
         </div>
       </form>
       {confirmacao}

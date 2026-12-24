@@ -87,7 +87,7 @@ export function auditCriticalProgress(snapshot: ProgressSnapshot): CriticalProgr
     }
     if (['xpAwarded', 'xpElementId', 'xpRuleset'].some(name => name in item)
       && (!nonnegative(item.xpAwarded) || !element(item.xpElementId) || typeof item.xpRuleset !== 'string'
-        || (item.xpRuleset !== 'cycle-xp-v1' && item.xpRuleset !== 'oficio-v1' && item.xpRuleset !== 'liceu-v1' && item.xpRuleset !== 'atelie-v1' && item.xpRuleset !== 'morada-v1' && item.xpRuleset !== 'jardim-v1'))) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
+        || (item.xpRuleset !== 'cycle-xp-v1' && item.xpRuleset !== 'oficio-v1' && item.xpRuleset !== 'liceu-v1' && item.xpRuleset !== 'atelie-v1' && item.xpRuleset !== 'morada-v1' && item.xpRuleset !== 'jardim-v1' && item.xpRuleset !== 'altar-v1'))) add(path, 'Recibo de XP do ciclo incompleto ou incompatível.');
     if ('xpShares' in item && !recordedShares(item)) add(path, 'Divisão do XP por área incompleta ou incompatível.');
     if ('recurrenceConfig' in item && shape(item.recurrenceConfig, `${path}.recurrenceConfig`)) {
       if ('until' in item.recurrenceConfig && !validDayKey(item.recurrenceConfig.until)) add(path, 'Data final de recorrência inválida.');

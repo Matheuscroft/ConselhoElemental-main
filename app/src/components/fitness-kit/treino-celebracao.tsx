@@ -15,7 +15,7 @@ const FAISCAS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
  */
 const NOMES: Record<ElementId, string> = { terra: 'Terra', fogo: 'Fogo', agua: 'Água', ar: 'Ar' };
 
-export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, detalhe, recordes = 0 }: {
+export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, detalhe, recordes = 0, partes }: {
   elemento?: ElementId;
   /** Real XP of the session, or null when there is none to show. */
   xp: number | null;
@@ -25,6 +25,8 @@ export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, d
   detalhe?: string;
   /** Records broken in this session; only counted, the list stays in its own card. */
   recordes?: number;
+  /** Luta praticada com o elemento (ADR-031): para onde foram os pontos. */
+  partes?: readonly { elementId: ElementId; xp: number }[];
 }) {
   // Counted in tenths so one decimal of XP is never rounded away.
   const final = xp === null ? 0 : Math.round(xp * 10);
@@ -38,7 +40,7 @@ export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, d
   const ganhou = xp !== null && xp > 0;
   const apoio = recordes > 0
     ? (recordes === 1 ? 'E uma marca nova para guardar.' : `E ${recordes} marcas novas para guardar.`)
-    : ganhou ? 'Cada bloco concluído fortalece a Terra em você.' : 'Sessão registrada no seu histórico.';
+    : partes ? 'A Terra guarda o treino; o resto foi com você.' : ganhou ? 'Cada bloco concluído fortalece a Terra em você.' : 'Sessão registrada no seu histórico.';
 
   return <section className="treino-celebra ds-pane treino-entra" data-element={elemento} data-fresca={fresca} aria-label="Treino concluído">
     <span className="treino-celebra-selo" aria-hidden="true">
@@ -52,7 +54,7 @@ export function TreinoCelebracao({ elemento = 'terra', xp, fresca, formatarXp, d
       <span className="treino-celebra-xp-rotulo">XP</span>
     </p>}
     {ganhou && <ul className="treino-celebra-chips" aria-label="Elementos ganhos">
-      <li data-element={elemento}><ElementIcon element={elemento} size={22} />{NOMES[elemento]} +{formatarXp(xp)}</li>
+      {(partes ?? [{ elementId: elemento, xp }]).map((parte) => <li key={parte.elementId} data-element={parte.elementId}><ElementIcon element={parte.elementId} size={22} />{NOMES[parte.elementId]} +{formatarXp(parte.xp)}</li>)}
     </ul>}
     <p className="treino-celebra-nota">{apoio}</p>
     {detalhe && <p className="treino-celebra-nota">{detalhe}</p>}
