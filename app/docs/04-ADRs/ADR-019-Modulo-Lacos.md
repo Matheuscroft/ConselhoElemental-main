@@ -131,7 +131,18 @@ Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laç
 | Organizar uma ação | Liderança (Fogo) | 3 h | Moderado |
 | Doar sangue | Saúde Física (Terra) | 1 h | Moderado |
 
-- **Valor (falta Matheus confirmar a conta):** ele pediu pelo menos 20 pontos com o esforço e perguntou de 10 vezes o tempo. A conta junta os dois: **10 por hora, no mínimo 20, vezes o esforço**. Em Moderado, até duas horas valem 30, três valem 45 e quatro valem 60. O tempo cronometrado vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum. Até ele confirmar, a página fica fora da `main`.
+- **Valor:** Matheus pediu base 20, proporcional ao tempo e equilibrado com o Ofício e os Treinos, sem exagero em ações curtas (24/12/2026). A conta: **20 na primeira hora, na proporção do tempo, e 10 em cada hora seguinte, vezes o esforço**. Sem tempo informado, conta uma hora. O tempo cronometrado (a partir de 5 minutos) vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum. **Falta o sim dele para os números abaixo;** até lá, a página fica fora da `main`.
+
+| Tempo e esforço | Voluntariado | Ofício |
+|---|---|---|
+| 30 min, Moderado | 15 | 7,5 |
+| 1 h, Moderado | 30 | 15 |
+| 1 h, Forte | 40 | 20 |
+| 2 h, Moderado | 45 | 30 |
+| 3 h, Moderado | 60 | 45 |
+| 4 h, Forte | 100 | 80 |
+
+  Para comparar, um treino de 100 repetições em 45 minutos, em Moderado, rende 45.
 - **Entregar coisas** não é uma ação daqui: quem paga é a entrega de "Para doar", para não pagar duas vezes.
 - **Dinheiro** não aparece entre as ações: doação nunca vale pelo valor. Objetos ficam em "Para doar", nas [Listas](ADR-028-Modulo-Listas.md).
 - **Sem SQL.**

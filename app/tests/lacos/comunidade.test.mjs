@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 
-// Comunidade (ADR-019): cada ação é um encargo em Voluntariado, que vale 10 por hora, no mínimo 20, vezes o esforço; com segunda área, o total se divide 70/30.
+// Comunidade (ADR-019): cada ação é um encargo em Voluntariado, que vale 20 na primeira hora e 10 nas seguintes, vezes o esforço; com segunda área, o total se divide 70/30.
 const out = await build({ stdin: { contents: `export * from './src/lib/lacos/comunidade'; export { AREAS } from './src/constants';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
@@ -22,16 +22,17 @@ test('a área e a subárea existem no catálogo, em Água, e nenhuma ação pron
 
 const criar = (s, entrada) => { const { id } = s().addTask(lib.encargoDaAcao(entrada)); s().updateTask(id, { sourceModule: lib.MODULO_DA_COMUNIDADE }); return s().tasks.find(task => task.id === id); };
 
-test('vale 10 por hora, no mínimo 20, vezes o esforço', () => {
-  assert.deepEqual([[0, 1], [30, 1], [60, 3], [120, 3], [180, 3], [240, 4], [480, 5]].map(([min, esforco]) => lib.pontosDoVoluntariado(min, esforco)), [20, 20, 30, 30, 45, 80, 224]);
+test('vale 20 na primeira hora, na proporção, e 10 em cada hora seguinte, vezes o esforço', () => {
+  assert.deepEqual([[0, 1], [30, 3], [60, 3], [60, 4], [120, 3], [180, 3], [240, 4], [480, 3]].map(([min, esforco]) => lib.pontosDoVoluntariado(min, esforco)), [20, 15, 30, 40, 45, 60, 100, 135]);
   const s = loja();
   assert.throws(() => lib.encargoDaAcao({ nome: ' ' }), /qual é a ação/); assert.throws(() => lib.encargoDaAcao({ nome: 'x', dia: 'sábado' }), /dia/);
   assert.throws(() => lib.encargoDaAcao({ nome: 'x', tambem: 'area-comunidade' }), /área/); assert.throws(() => lib.encargoDaAcao({ nome: 'x', minutos: 0 }), /tempo/); assert.throws(() => lib.encargoDaAcao({ nome: 'x', esforco: 9 }), /esforço/);
   const antes = pontos(s), acao = criar(s, { nome: ' Plantar  na praça ', onde: 'Praça da matriz', nota: 'levar luva', minutos: 180, esforco: 3 });
   assert.deepEqual([acao.title, acao.description, acao.elementId], ['Plantar na praça', 'Praça da matriz · levar luva', 'agua']);
   assert.deepEqual(pontos(s), antes, 'combinar não paga');
-  assert.equal(s().completeTask(acao.id), 45); s().uncompleteTask(acao.id); assert.deepEqual(pontos(s), antes, 'desfazer devolve tudo');
-  assert.equal(s().completeTask(acao.id, 300), 75, 'o tempo cronometrado vale mais que o previsto');
+  assert.equal(s().completeTask(acao.id), 60); s().uncompleteTask(acao.id); assert.deepEqual(pontos(s), antes, 'desfazer devolve tudo');
+  assert.equal(s().completeTask(acao.id, 300), 90, 'o tempo cronometrado vale mais que o previsto'); s().uncompleteTask(acao.id);
+  assert.equal(s().completeTask(acao.id, 0.2), 60, 'cronômetro ligado por engano não conta');
   // À mão, na mesma subárea, continua um encargo comum; e a ação mudada de área também.
   const mao = s().addTask({ title: 'x', areaId: 'area-comunidade', subareaId: 'sub-comunidade-voluntariado', effortLevel: 3 }); assert.equal(s().completeTask(mao.id), 2);
   const outra = criar(s, { nome: 'y' }); s().updateTask(outra.id, { areaId: 'area-familia', subareaId: 'sub-familia-pais' }); assert.ok(s().completeTask(outra.id) < 20);

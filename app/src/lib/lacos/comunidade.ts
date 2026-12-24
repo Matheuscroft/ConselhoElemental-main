@@ -12,15 +12,20 @@ export const AREA_DA_COMUNIDADE = 'area-comunidade', SUBAREA_DO_VOLUNTARIADO = '
 
 export const MODULO_DA_COMUNIDADE = 'modulo_comunidade';
 
-/** Por hora, como o Ofício e a aula, mas nunca menos que o mínimo, tudo vezes o esforço. Não mudar sem Matheus. */
-export const PONTOS_POR_HORA_DE_VOLUNTARIADO = 10, MINIMO_DO_VOLUNTARIADO = 20;
+/**
+ * Base 20 na primeira hora, na proporção do tempo, e 10 em cada hora seguinte, como no Ofício; tudo vezes o esforço. Fica no patamar de
+ * um treino de uma hora e, nas ações longas, perto do Ofício. Sem tempo informado, conta uma hora. Não mudar sem Matheus.
+ */
+export const BASE_DO_VOLUNTARIADO = 20, PONTOS_DAS_OUTRAS_HORAS = 10;
 export function pontosDoVoluntariado(minutos: number, esforco: number): number {
-  const porHora = Number.isFinite(minutos) && minutos > 0 ? minutos / 60 * PONTOS_POR_HORA_DE_VOLUNTARIADO : 0;
-  return Math.round(Math.max(MINIMO_DO_VOLUNTARIADO, porHora) * (EFFORT_MULTIPLIERS[esforco] ?? 1));
+  const horas = Number.isFinite(minutos) && minutos > 0 ? minutos / 60 : 1;
+  return Math.round((Math.min(horas, 1) * BASE_DO_VOLUNTARIADO + Math.max(0, horas - 1) * PONTOS_DAS_OUTRAS_HORAS) * (EFFORT_MULTIPLIERS[esforco] ?? 1));
 }
+/** Um cronômetro ligado por menos que isso foi engano: vale o tempo previsto. */
+const MINUTOS_MEDIDOS = 5;
 /** O valor de um encargo criado na página, ou `null` nos outros: os que a pessoa pôs em Voluntariado à mão pagam como encargo comum. O tempo cronometrado vale mais que o previsto. */
 export const pontosDaAcao = (task: Pick<Task, 'sourceModule' | 'subareaId' | 'plannedTimeMinutes' | 'effortLevel'>, minutos = 0): number | null =>
-  task.sourceModule === MODULO_DA_COMUNIDADE && task.subareaId === SUBAREA_DO_VOLUNTARIADO ? pontosDoVoluntariado(minutos > 0 ? minutos : task.plannedTimeMinutes ?? 0, task.effortLevel ?? 1) : null;
+  task.sourceModule === MODULO_DA_COMUNIDADE && task.subareaId === SUBAREA_DO_VOLUNTARIADO ? pontosDoVoluntariado(minutos >= MINUTOS_MEDIDOS ? minutos : task.plannedTimeMinutes ?? 0, task.effortLevel ?? 1) : null;
 
 /** Onde os 30% podem cair, por elemento: qualquer área do catálogo, fora a própria Comunidade. */
 export const AREAS_TAMBEM = (['terra', 'fogo', 'ar', 'agua'] as const).map(elemento => ({ elemento, areas: AREAS_WITH_SUBAREAS.filter(area => area.elementId === elemento && area.id !== AREA_DA_COMUNIDADE).map(({ id, name }) => ({ id, nome: name })) }));
