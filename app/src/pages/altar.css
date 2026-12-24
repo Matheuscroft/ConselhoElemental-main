@@ -434,3 +434,20 @@
 .guia-porta-sinais svg { inline-size: 30px; block-size: 30px; margin: 0; }
 .guia-porta-sinais .compendio-desenho { stroke-width: 3; }
 .guia-portas em { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 36px; font-style: normal; font-weight: 600; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+
+/* Cerimônia de consagração (seção 4): o objeto vai de apagado a aceso; --luz de 0 a 1. */
+.altar-na-luz { position: relative; display: grid; place-items: center; align-self: center; flex: none; margin-block: auto 4px; inline-size: min(46vw, 11.5rem, 26dvh); aspect-ratio: 1; }
+.altar-na-luz::before { content: ''; position: absolute; inset: -42%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 150 / .75), rgb(255 200 110 / .26) 46%, transparent); mix-blend-mode: screen; opacity: var(--luz); scale: calc(.7 + var(--luz) * .3); transition: opacity 1.4s ease-out, scale 1.4s ease-out; }
+.altar-na-luz > :is(img, span) { position: relative; inline-size: 100%; block-size: 100%; object-fit: contain; filter: brightness(calc(.42 + var(--luz) * .68)) saturate(calc(.45 + var(--luz) * .65)) drop-shadow(0 6px 14px rgb(0 0 0 / .6)); transition: filter 1.4s ease-out; }
+.altar-na-luz > .altar-na-luz-foto { object-fit: cover; border-radius: 50%; }
+/* Altura firme: o objeto não pula de um passo para o outro. */
+.altar-palco > .altar-na-luz + .altar-cena:not(.altar-anotar) { margin-block-start: 0; min-block-size: 9.5rem; align-content: start; }
+.altar-sem-desenho { display: grid; place-items: center; color: rgb(var(--el-gold)); font-size: 40px; line-height: 1; }
+.altar-tipos .altar-sem-desenho { inline-size: 56px; block-size: 56px; }
+.altar-na-luz > .altar-sem-desenho { scale: 2.2; }
+.altar-mesa-objeto[data-chegou]::before { content: ''; position: absolute; inset: -90%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 226 150 / .85), rgb(255 200 110 / .25) 50%, transparent); mix-blend-mode: screen; animation: altar-chegar 4.5s ease-out both; }
+@keyframes altar-chegar { from { opacity: 0; scale: .3; } 25% { opacity: 1; scale: 1.1; } to { opacity: 0; scale: 1.3; } }
+.altar-veste { display: grid; justify-items: center; }
+.altar-veste > svg { inline-size: min(100%, 20rem); -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.altar-veste-luz { animation: altar-luz 4.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .altar-veste-luz { animation: none; } .altar-mesa-objeto[data-chegou]::before { animation-duration: .01s; } .altar-na-luz::before, .altar-na-luz > :is(img, span) { transition: none; } }

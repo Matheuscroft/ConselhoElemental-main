@@ -130,11 +130,21 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 
 - **Onde:** aba Objetos, e "Com você hoje" na aba Hoje. Todo poder acontece dentro do Altar: nada vai para recado, painel ou outra tela.
 - **Escolhas de Astro Boy, para Matheus ajustar se quiser:** Coragem traz primeiro o encargo vencido e depois o mais antigo; o cronômetro de Foco é só companhia, sem concluir nada nem pagar; Proteção mostra a frase conforme a hora do dia; em Amor, Fartura e Memória a pessoa pode deixar o app escolher (quem o Laços sugere, a primeira meta, a lembrança mais recente); a renovação é de 1, 3, 6 ou 12 meses.
-- **Consagrar ou renovar com um ritual** paga como o ritual; sem ritual, só anota o dia. Estar com o objeto não paga.
+- **Consagrar ou renovar com um ritual ou com a cerimônia** paga como o ritual; sem cerimônia, só anota o dia. Estar com o objeto não paga.
 - **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
 - **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
 - **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
 - **O altar para ver** (24/12/2026), no alto da aba Hoje: uma mesa sob a Lua do dia, com a vela, o cálice, o incenso e o vaso de terra. Cada um se acende no dia em que a pessoa pratica com aquele elemento; com os quatro, o centro também (seção 9). Os objetos consagrados aparecem sobre o pano, até nove, e a pessoa arruma arrastando ou com as setas. O lugar fica na ficha do objeto (`lugar`), sem SQL. A tatuagem não vai à mesa, porque mora no corpo. Não paga nem mede nada. Desenhos próprios em `public/altar`, feitos por `scripts/desenhos/altar.mjs`; regra em `src/lib/altar/mesa.ts`; testes em `tests/altar/mesa.test.mjs`.
+
+**A cerimônia de consagração (aprovada por Matheus em 24/12/2026):**
+
+- **"Consagrar um objeto"** pergunta o que é, para quê e de que jeito, e abre a tela cheia do ritual. O objeto (o desenho do tipo ou a foto) entra apagado, ganha luz a cada passo e se acende por inteiro no fecho. Só então ele é guardado e vai para o altar. Quem sai no meio volta à ficha com tudo o que escreveu, e nada fica gravado.
+- **Os jeitos:** com os quatro elementos (terra, água, ar e fogo, a entrega da intenção e um minuto de silêncio); com uma bênção (oração e, se for da fé da pessoa, água benta); com um ritual dela; já consagrado por outra pessoa, em que ela só conta quem e quando; e só cadastrar. Tatuagem não passa pelos elementos.
+- **Os textos são do app** e não falam por nenhuma tradição. Há aviso sobre chama, fumaça e o que o sal e a água estragam.
+- **Renovar** é a versão curta: o objeto, a frase e um minuto. Com ritual ligado, continua sendo o ritual.
+- **Pontos, sem regra nova:** a cerimônia e a renovação pagam como um ritual. Todas são a mesma prática: repetir no mesmo dia, com outro objeto, só soma os minutos. Receber um objeto já consagrado, só cadastrar e marcar "está comigo" não pagam.
+- **O objeto no mago:** em "Com você hoje", o mago da pessoa aparece com o que ela leva: no peito, no punho, na mão, na cintura ou ao lado. O brilho diz que está com ela, nunca quanta força tem. Lugar cheio, o objeto segue só na lista. Sem personagem criado, não aparece. **Só dentro do Altar**, porque crença não vai para outra tela. Os lugares são provisórios, até o olhar de Fábio.
+- **Sem SQL.** Regra em `src/lib/altar/cerimonia.ts`; testes em `tests/altar/cerimonia.test.mjs`.
 
 ### 5. A camada no resto do app (fase 4)
 
