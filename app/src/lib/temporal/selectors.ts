@@ -1,3 +1,4 @@
+import { pontosDaAcao } from '@/lib/lacos/comunidade';
 import { completionDay } from '@/lib/cycles/completion-day';
 import { recurrenceMatchesDate, operationalDate } from './recurrence';
 import { EFFORT_MULTIPLIERS } from '@/constants';
@@ -40,6 +41,9 @@ const toRoundedTaskScore = (task: Task): number => {
   if (typeof task.completedScore === 'number') {
     return Math.max(0, Math.round(task.completedScore));
   }
+
+  const daComunidade = pontosDaAcao(task);
+  if (daComunidade !== null) return daComunidade;
 
   const baseValue = task.baseValue ?? 1;
   const effortLevel = task.effortLevel ?? 1;

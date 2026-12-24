@@ -109,6 +109,44 @@ Uma festa é um momento com mais três listas:
 - **O que falta:** comprar, levar, reservar. Cada item pode virar encargo.
 - **Gasto:** opcional, ligado a uma saída do Cofre. O valor mora no Cofre.
 
+### Comunidade (publicada em 24/12/2026)
+
+Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laços, `/lacos/comunidade`, e não um módulo novo; abre pelo Início do Laços e pela subárea Voluntariado nos Pilares.
+
+- **Ações prontas:** com gente, no bairro, com o que você sabe e doar, mais "Outra ação". A pessoa combina um dia ou diz "Já fiz hoje".
+- **Sem registro próprio:** cada ação é um encargo comum em Água › Comunidade & Impacto Social › Voluntariado. A página só lê esses encargos: os combinados e os feitos.
+- **Divisão (decidida por Matheus em 24/12/2026):** 70% Comunidade e 30% na área do que se fez, dividindo o total, sem somar. Vale só para encargos de Voluntariado com segunda área; os outros encargos continuam pagando só na principal.
+- **Ações já configuradas (pedido dele):** cada ação pronta vem com área, tempo e esforço, e a pessoa pode mudar. Na ação própria, ela escolhe a área entre todas do catálogo.
+
+| Ação | Os 30% vão para | Tempo | Esforço |
+|---|---|---|---|
+| Distribuir comida | Nutrição (Terra) | 2 h | Moderado |
+| Visitar quem está só, Ouvir quem precisa, Ensinar algo de graça | Comunicação (Ar) | 1 h | Moderado |
+| Ajudar um vizinho | Casa & Ambiente (Terra) | 1 h | Moderado |
+| Plantar na praça | Natureza (Terra) | 2 h | Moderado |
+| Limpar um lugar público | Natureza (Terra) | 2 h | Forte |
+| Cuidar de animais de rua | Natureza (Terra) | 1 h | Moderado |
+| Participar de um mutirão | Projetos Pessoais (Fogo) | 4 h | Forte |
+| Oferecer seu trabalho | Profissão (Fogo) | 2 h | Moderado |
+| Organizar uma ação | Liderança (Fogo) | 3 h | Moderado |
+| Doar sangue | Saúde Física (Terra) | 1 h | Moderado |
+
+- **Valor (aprovado por Matheus em 24/12/2026):** ele pediu base 20, proporcional ao tempo e equilibrado com o Ofício e os Treinos, sem exagero em ações curtas (24/12/2026). A conta: **20 na primeira hora, na proporção do tempo, e 10 em cada hora seguinte, vezes o esforço**. Sem tempo informado, conta uma hora. O tempo cronometrado (a partir de 5 minutos) vale mais que o previsto. Só para ações criadas na página; o que se põe em Voluntariado à mão paga como encargo comum.
+
+| Tempo e esforço | Voluntariado | Ofício |
+|---|---|---|
+| 30 min, Moderado | 15 | 7,5 |
+| 1 h, Moderado | 30 | 15 |
+| 1 h, Forte | 40 | 20 |
+| 2 h, Moderado | 45 | 30 |
+| 3 h, Moderado | 60 | 45 |
+| 4 h, Forte | 100 | 80 |
+
+  Para comparar, um treino de 100 repetições em 45 minutos, em Moderado, rende 45.
+- **Entregar coisas** não é uma ação daqui: quem paga é a entrega de "Para doar", para não pagar duas vezes.
+- **Dinheiro** não aparece entre as ações: doação nunca vale pelo valor. Objetos ficam em "Para doar", nas [Listas](ADR-028-Modulo-Listas.md).
+- **Sem SQL.**
+
 ### Onde aparece
 
 - **Página `/lacos`**, com três abas:
