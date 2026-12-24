@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fixture } from '../backup/load-progress.mjs';
 
+// O calendário destes testes para em 09/12/2026, uma quarta comum, e as horas seguem correndo. Com o dia de verdade, eles falhavam em
+// feriado nacional e na véspera (o app diz, com razão, que é folga) e seguravam a publicação.
+const DateReal = Date, agora = new DateReal();
+const desvio = new DateReal(2026, 11, 9).getTime() - new DateReal(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+globalThis.Date = class extends DateReal {
+  constructor(...partes) { if (partes.length) super(...partes); else super(DateReal.now() + desvio); }
+  static now() { return DateReal.now() + desvio; }
+};
+
 // Ofício (ADR-008), fase 1: a conta dos pontos, a jornada com exceções, o ponto, o ciclo e a Harmonia.
 const empacotar = async conteudo => {
   const out = await build({ stdin: { contents: conteudo, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false,
