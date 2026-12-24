@@ -17,7 +17,7 @@ function fixture({released=true,callback=true}={}){
  function pending(name,args){return new Promise((resolve,reject)=>calls.push({name,args,resolve,reject}));}
  const exports={};
  new Function('require','exports','window','navigator',source)(id=>{
-  if(id.endsWith('/entry/EntryVisuals'))return {EntryArtwork:()=>null,EntryBrand:()=>null};
+  if(id.endsWith('/entry/EntryVisuals'))return {CenaDeEntrada:()=>null,EntryBrand:()=>null};
   if(id==='react')return react;if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};if(id==='lucide-react')return {ArrowLeft:'icon',KeyRound:'icon'};
   if(id.endsWith('account-auth-messages'))return messagesModule.exports;
   if(id.endsWith('account-recovery'))return {createPasswordRecovery(){constructions++;return controller;}};
@@ -37,7 +37,7 @@ test('email callback validates automatically, then matching passwords and confir
 });
 
 test('accepted recovery request confirms generically, counts down and only then permits one resend on the isolated client',async()=>{
- const f=fixture({callback:false});f.fill('email','synthetic@example.invalid');f.submit();await tick();f.calls[0].resolve('Generic request accepted');await tick();f.render();assert.match(f.content(),/Generic request accepted/);assert.match(f.content(),/Enviar novamente em 00:60/);
+ const f=fixture({callback:false});f.fill('email','synthetic@example.invalid');f.submit();await tick();f.calls[0].resolve('Generic request accepted');await tick();f.render();assert.match(f.content(),/Generic request accepted/);assert.match(f.content(),/Enviar novamente em 01:00/);
  f.submit();await tick();assert.equal(f.calls.length,1);f.advance(60_000);assert.match(f.content(),/Enviar link novamente/);f.submit();await tick();assert.equal(f.constructions,1);assert.equal(f.calls[1].name,'request');f.calls[1].resolve('Generic request accepted');await tick();f.render();f.unmount();assert.equal(f.disposals,1);
 });
 

@@ -17,3 +17,5 @@
 /* Com o cartão no ar, o bloco sobe acima do personagem: a 390x844 o cartão inteiro cabe acima do dock, sem rolar. */
 .ep-cena[data-primeiro] { display: flex; flex-direction: column; }
 .ep-cena[data-primeiro] > .ep-altar { order: -1; margin: 12px 0 var(--ds-ritmo-lista); }
+/* Aqui a mesa é a primeira coisa da tela: chega primeiro também, em vez de deixar um vão no alto até o fim da entrada. */
+.ep-cena[data-primeiro][data-entrada="plena"] .ep-next { animation-delay: var(--ds-stagger); }

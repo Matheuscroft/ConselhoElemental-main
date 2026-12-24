@@ -20,8 +20,11 @@ function inclinacaoSemPedido(): boolean {
  *
  * Nothing re-renders. The loop only runs while the numbers are still
  * travelling, reads the layout at most once a frame, and stops off screen.
+ *
+ * A scene that draws itself (a canvas) passes `aoMudar`, a stable function, and
+ * gets the two numbers there instead of in the stylesheet.
  */
-export function useParalaxe(cenaRef: RefObject<HTMLElement | null>, ativo: boolean) {
+export function useParalaxe(cenaRef: RefObject<HTMLElement | null>, ativo: boolean, aoMudar?: (x: number, y: number) => void) {
   useEffect(() => {
     const cena = cenaRef.current;
     if (!cena || !ativo) return;
@@ -35,6 +38,7 @@ export function useParalaxe(cenaRef: RefObject<HTMLElement | null>, ativo: boole
     let anterior: number | undefined;
 
     const escrever = () => {
+      if (aoMudar) { aoMudar(atual.x, atual.y); return; }
       cena.style.setProperty('--par-x', atual.x.toFixed(3));
       cena.style.setProperty('--par-y', atual.y.toFixed(3));
     };
@@ -99,10 +103,11 @@ export function useParalaxe(cenaRef: RefObject<HTMLElement | null>, ativo: boole
       cena.removeEventListener('pointerleave', soltar);
       cena.removeEventListener('pointercancel', soltar);
       if (comInclinacao) window.removeEventListener('deviceorientation', aoInclinar);
+      if (aoMudar) return;
       cena.style.removeProperty('--par-x');
       cena.style.removeProperty('--par-y');
     };
-  }, [cenaRef, ativo]);
+  }, [cenaRef, ativo, aoMudar]);
 }
 
 /**
