@@ -5,6 +5,7 @@ import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { momentoDaDose, readBoticaSettings, unidadeDe, verboDe, doseAindaNaoChegou } from '@/lib/botica/itens';
+import { horariosNoDia } from '@/lib/botica/fases';
 import { PilulaIcone } from './PilulaIcone';
 import { BoticaCycleLink } from './BoticaCycleLink';
 import './doses-do-ciclo.css';
@@ -25,7 +26,7 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   if (!item) return <BoticaCycleLink habit={habit} date={date} />;
 
   const dia = dailyDateKey(date), agora = new Date(), verbo = verboDe(item.forma);
-  const quantidades = [...new Set(item.horarios.map(h => h.dose))];
+  const horarios = horariosNoDia(item, dia), quantidades = [...new Set(horarios.map(h => h.dose))];
   const comum = quantidades.length === 1 ? `${quantidades[0].toLocaleString('pt-BR')} ${unidadeDe(item.forma, quantidades[0])} por vez` : null;
   const legenda = [comum, item.instrucoes].filter(Boolean).join(', ');
 
@@ -36,7 +37,7 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
 
   return <div className="doses-ciclo botica" onClick={event => event.stopPropagation()}>
     <ul className="doses-cartela">
-      {item.horarios.map(horario => {
+      {horarios.map(horario => {
         const registro = (habit.dailyEntries ?? []).find(entry => entry.dateKey === dia && entry.doseId === horario.id);
         const pulada = !registro && settings.pulos.some(p => p.itemId === item.id && p.doseId === horario.id && p.dateKey === dia);
         const cedo = !registro && !pulada && momentoDaDose(date, horario.hora) > agora;

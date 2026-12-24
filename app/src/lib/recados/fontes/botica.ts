@@ -28,7 +28,7 @@ export const recadosDaBotica: FonteDeRecados = (estado, agora, { nomes }) => {
   const acabando: { id: string; nome: string; dias: number }[] = [], validade: { id: string; nome: string; dias: number }[] = [];
   for (const item of ativos) {
     const estoque = estoqueDe(item, settings, entradasDe(item.id).map(entrada => ({ ...entrada, itemId: item.id })));
-    const situacao = situacaoDoEstoque(item, estoque);
+    const situacao = situacaoDoEstoque(item, estoque, agora, entradasDe(item.id));
     if (situacao?.acabou) acabando.push({ id: item.id, nome: item.nome, dias: 0 });
     else if (situacao?.avisar && situacao.diasRestantes !== null) acabando.push({ id: item.id, nome: item.nome, dias: situacao.diasRestantes });
     else if (estoque === null) {
