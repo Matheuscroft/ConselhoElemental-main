@@ -13,11 +13,12 @@ import { BASE_DO_CUIDADO, REGRA_DA_MORADA } from '@/lib/morada/pontos';
 import { diaDeLista, faxinasDoDia } from '@/lib/morada/registros';
 import { bikesDe, pedaladasDaBike, type Pedalada } from '@/lib/morada/pedaladas';
 import { conferirFicha, NOTAS_MAX, type EntradaDaFicha } from '@/lib/morada/ficha';
+import { conferirOrcamento, conferirReforma, etapasDa, mesmoServico, type EntradaDeOrcamento, type EntradaDeReforma } from '@/lib/morada/reforma';
 import { repartirMinutos } from '@/lib/morada/ritmo';
 import { vencimentoPorUso } from '@/lib/morada/uso';
 import {
   AREA_CASA, AREA_VEICULOS, SUBAREA_DOCUMENTOS, SUBAREA_VEICULOS, ehVeiculo, MODELOS_DE_LISTA, MODULO_DA_MORADA, SUBAREAS_DA_LISTA, SUBAREA_LIMPEZA, SUBAREA_MANUTENCAO, TIPOS_DE_BEM, idDoCicloDaLista, idDoCicloDoCuidado, tipoDeBem,
-  type Bem, type Cuidado, type Documento, type Esforco, type ItemDaMorada, type Lista, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RegistroDeGasto, type RegistroDeLeitura, type RegistroDePedalada, type RitmoDaLista, type TipoDeBem, type UnidadeDeUso,
+  type Bem, type Cuidado, type Documento, type Esforco, type EtapaDaReforma, type ItemDaMorada, type Lista, type Orcamento, type Reforma, type QuemFez, type RegistroDaMorada, type RegistroDeCuidado, type RegistroDeFaxina, type RegistroDeGasto, type RegistroDeLeitura, type RegistroDePedalada, type RitmoDaLista, type TipoDeBem, type UnidadeDeUso,
 } from '@/lib/morada/tipos';
 import { somarDias } from '@/lib/temporal/ultima-vez';
 import type { Habit, HabitCompletion, RecurrenceType } from '@/types';
@@ -69,6 +70,12 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
   };
   const guardar = (...novos: ItemDaMorada[]) => set(state => ({ moradaItens: [...state.moradaItens, ...novos] }));
   const trocar = (novo: ItemDaMorada) => set(state => ({ moradaItens: state.moradaItens.map(outro => outro.id === novo.id ? novo : outro) }));
+  /** Quem recebe um gasto: um bem ou uma reforma. */
+  const donoDoGasto = (id: string): Bem | Reforma => {
+    const dono = get().moradaItens.find((item): item is Bem | Reforma => item.id === id && (item.kind === 'bem' || item.kind === 'reforma'));
+    if (!dono) throw new Error('Bem não encontrado.');
+    return dono;
+  };
   const trocarRegistros = (tirar: (registro: RegistroDaMorada) => boolean, novos: RegistroDaMorada[] = []) =>
     set(state => ({ moradaRegistros: [...state.moradaRegistros.filter(registro => !tirar(registro)), ...novos] }));
 
@@ -376,9 +383,9 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ moradaItens: state.moradaItens.filter(item => item.id !== id) }));
     },
 
-    /** Um gasto do veículo (o pagamento de um documento, uma multa): só soma no custo; não paga ponto. */
+    /** Um gasto do veículo (o pagamento de um documento, uma multa) ou de uma reforma: só soma no custo; não paga ponto. */
     registrarGasto: (bemId: string, entrada: EntradaDeGasto): RegistroDeGasto => {
-      achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      donoDoGasto(bemId);
       const dia = entrada.dia ?? hoje(), titulo = texto(entrada.titulo);
       if (!titulo) throw new Error('Diga o que foi.');
       if (!chaveValida(dia) || dia > hoje()) throw new Error('A data não pode ser no futuro.');
@@ -399,11 +406,64 @@ export function createMoradaSlice(set: StoreSet, get: StoreGet) {
       if (!(valor > 0)) throw new Error('Este registro não tem valor.');
       if (registro.noCofre) throw new Error('Este valor já está no Cofre.');
       const bemId = registro.kind === 'gasto' ? registro.paiId : achar<Cuidado>(registro.paiId, 'cuidado', 'Cuidado não encontrado.').paiId;
-      const bem = achar<Bem>(bemId, 'bem', 'Bem não encontrado.');
+      const bem = donoDoGasto(bemId);
       const titulo = registro.kind === 'gasto' ? registro.titulo : achar<Cuidado>(registro.paiId, 'cuidado', 'Cuidado não encontrado.').titulo;
       const lancamento = get().anotarNoCofre({ kind: 'out', valor, dia: registro.dia, descricao: `${titulo} · ${bem.nome}` });
       trocarRegistros(item => item.id === registroId, [{ ...registro, noCofre: lancamento.id }]);
       return lancamento.id;
+    },
+
+    // ── a reforma (fase 5): etapas, orçamentos e gastos. Só registro, nada paga ─────────────────────
+    addReforma: (entrada: EntradaDeReforma): Reforma => {
+      const nova: Reforma = { id: crypto.randomUUID(), kind: 'reforma', ...conferirReforma(entrada), cadastro: hoje() };
+      guardar(nova);
+      return nova;
+    },
+    updateReforma: (id: string, entrada: EntradaDeReforma) => {
+      const { terminou, listaId, cadastro } = achar<Reforma>(id, 'reforma', 'Reforma não encontrada.');
+      trocar(limpo<Reforma>({ id, kind: 'reforma', ...conferirReforma(entrada), terminou, listaId, cadastro }));
+    },
+    terminarReforma: (id: string, terminou: boolean) => trocar(limpo<Reforma>({ ...achar<Reforma>(id, 'reforma', 'Reforma não encontrada.'), terminou: terminou ? hoje() : undefined })),
+    /** Tira a reforma com as etapas, os orçamentos e os gastos daqui. O que já foi ao Cofre e a lista de materiais ficam lá. */
+    removerReforma: (id: string) => {
+      achar<Reforma>(id, 'reforma', 'Reforma não encontrada.');
+      set(state => ({ moradaItens: state.moradaItens.filter(item => item.id !== id && !((item.kind === 'etapa' || item.kind === 'orcamento') && item.paiId === id)) }));
+      trocarRegistros(registro => registro.kind === 'gasto' && registro.paiId === id);
+    },
+    addEtapaDaReforma: (reformaId: string, titulo: string): EtapaDaReforma => {
+      achar<Reforma>(reformaId, 'reforma', 'Reforma não encontrada.');
+      const certo = texto(titulo), outras = etapasDa(get().moradaItens, reformaId);
+      if (!certo) throw new Error('Diga qual é a etapa.');
+      const nova: EtapaDaReforma = { id: crypto.randomUUID(), kind: 'etapa', paiId: reformaId, titulo: certo, ordem: Math.max(0, ...outras.map(etapa => etapa.ordem)) + 1, cadastro: hoje() };
+      guardar(nova);
+      return nova;
+    },
+    marcarEtapaDaReforma: (id: string, feita: boolean) => trocar(limpo<EtapaDaReforma>({ ...achar<EtapaDaReforma>(id, 'etapa', 'Etapa não encontrada.'), feita: feita ? hoje() : undefined })),
+    addOrcamento: (reformaId: string, entrada: EntradaDeOrcamento): Orcamento => {
+      achar<Reforma>(reformaId, 'reforma', 'Reforma não encontrada.');
+      const novo: Orcamento = { id: crypto.randomUUID(), kind: 'orcamento', paiId: reformaId, ...conferirOrcamento(entrada), cadastro: hoje() };
+      guardar(novo);
+      return novo;
+    },
+    updateOrcamento: (id: string, entrada: EntradaDeOrcamento) => {
+      const antes = achar<Orcamento>(id, 'orcamento', 'Orçamento não encontrado.'), dados = conferirOrcamento(entrada);
+      // Mudou de serviço: a escolha era do outro.
+      trocar(limpo<Orcamento>({ id, kind: 'orcamento', paiId: antes.paiId, ...dados, escolhido: mesmoServico(antes, dados) ? antes.escolhido : undefined, cadastro: antes.cadastro }));
+    },
+    /** Um escolhido por serviço: escolher outro troca. */
+    escolherOrcamento: (id: string, escolhido: boolean) => {
+      const alvo = achar<Orcamento>(id, 'orcamento', 'Orçamento não encontrado.');
+      for (const outro of get().moradaItens) if (outro.kind === 'orcamento' && outro.paiId === alvo.paiId && mesmoServico(outro, alvo) && !!outro.escolhido !== (escolhido && outro.id === id))
+        trocar(limpo<Orcamento>({ ...outro, escolhido: escolhido && outro.id === id ? true : undefined }));
+    },
+    removerDaReforma: (id: string) => set(state => ({ moradaItens: state.moradaItens.filter(item => !(item.id === id && (item.kind === 'etapa' || item.kind === 'orcamento'))) })),
+    /** A lista de materiais mora nas Listas; aqui fica só a ligação. Se a pessoa a apagou lá, começa outra. */
+    listaDeMateriais: (reformaId: string): string => {
+      const reforma = achar<Reforma>(reformaId, 'reforma', 'Reforma não encontrada.');
+      if (reforma.listaId && get().listasItens.some(item => item.id === reforma.listaId && item.kind === 'lista')) return reforma.listaId;
+      const lista = get().criarListaPessoal({ titulo: `Materiais: ${reforma.nome}`.slice(0, 60), tipo: 'compras' });
+      trocar({ ...reforma, listaId: lista.id });
+      return lista.id;
     },
 
     /** Escolhe a bike de uma pedalada do Treinos (quando há mais de uma). `null` desfaz a escolha. */
