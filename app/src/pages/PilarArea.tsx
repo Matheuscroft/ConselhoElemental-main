@@ -115,7 +115,7 @@ function DomainWorkspace({ elementId, areaId }: { elementId?: string; areaId?: s
       <div className="domains-subarea-grid">{searchedSubareas.map((subarea, position) => {
         const isYogaSubarea = subarea.id === 'sub-saude-yoga';
         const isCalisteniaSubarea = subarea.id === 'sub-saude-calistenia';
-        const isHidratacaoSubarea = subarea.id === 'sub-nutricao-hidratacao';
+        const isHidratacaoSubarea = subarea.id === 'sub-nutricao-hidratacao' || subarea.id === 'sub-fonte-beber';
         const isBoticaSubarea = ['sub-saude-fisica-medicamentos', 'sub-nutricao-suplementacao', 'sub-saude-fisica-pele'].includes(subarea.id);
         const isLivrosSubarea = subarea.id === 'sub-leitura-livros';
         const isIdiomasSubarea = subarea.id === 'sub-comunicacao-idiomas';

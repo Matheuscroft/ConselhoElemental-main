@@ -450,6 +450,23 @@ export const AREAS_WITH_SUBAREAS: Area[] = [
     isCustom: false,
   },
   {
+    // Fonte (Matheus, 23/12/2026): o contato direto com a água, que as outras áreas de Água, do sentir e do conviver, não
+    // cobriam. Recebe 30% da Hidratação; a parte do corpo continua em Terra › Nutrição › Hidratação.
+    id: 'area-fonte',
+    name: 'Fonte',
+    description: 'O contato com a água: beber, banhar-se, mar, rio e chuva',
+    elementId: 'agua',
+    color: '#5FB3C8',
+    parentId: null,
+    subareas: [
+      { id: 'sub-fonte-beber', name: 'Beber água', description: '', elementId: 'agua', color: '#5FB3C8', parentId: 'area-fonte', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-fonte-banho', name: 'Banho e imersão', description: '', elementId: 'agua', color: '#5FB3C8', parentId: 'area-fonte', subareas: [], isUserSelected: false, isCustom: false },
+      { id: 'sub-fonte-mar-rio-chuva', name: 'Mar, rio e chuva', description: '', elementId: 'agua', color: '#5FB3C8', parentId: 'area-fonte', subareas: [], isUserSelected: false, isCustom: false },
+    ],
+    isUserSelected: false,
+    isCustom: false,
+  },
+  {
     id: 'area-comunidade',
     name: 'Comunidade & Impacto Social',
     description: 'Voluntariado e impacto social',
