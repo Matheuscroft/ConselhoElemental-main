@@ -309,7 +309,21 @@ export interface Vacina {
   onde?: string;
   lote?: string;
 }
-export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | Receita;
+/** Ciclo menstrual (ADR-037). São `nota` para caber na tabela de hoje. Só existe para quem ligou. */
+export type Fluxo = 'veio' | 'leve' | 'medio' | 'intenso' | 'escape';
+export interface AjustesDoCiclo {
+  id: string;
+  kind: 'nota';
+  ciclo: 'ajustes';
+  /** Desligar esconde; o que foi anotado fica. */
+  ligado: boolean;
+  /** De quantos em quantos dias costuma vir, pela pessoa. */
+  costume?: number;
+  semPrevisao?: true;
+}
+/** Um dia anotado, com id `ciclo:dia:<AAAA-MM-DD>`, igual em todos os aparelhos. */
+export interface DiaMenstrual { id: string; kind: 'nota'; ciclo: 'dia'; dia: string; fluxo?: Fluxo; sintomas?: string[]; nota?: string }
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | AjustesDoCiclo | DiaMenstrual | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
@@ -323,7 +337,7 @@ export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
 export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
 export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota' && 'problemaId' in item);
-export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro);
+export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro) && !('ciclo' in registro);
 export const ehVacina = (registro: RegistroDaEnfermaria): registro is Vacina => registro.kind === 'nota' && 'vacina' in registro;
 /** De qual atendimento é a anotação do caderno. */
 export const donoDoCaderno = (registro: NotaDaSessao | ParaLevar) => 'sessaoDe' in registro ? registro.sessaoDe : registro.levarPara;

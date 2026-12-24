@@ -14,6 +14,8 @@ import { FormDaSessao } from './Caderno';
 import { FormDaVacina } from './Vacinas';
 import { FormDeReceita, FormDeResultado, FormDeTratamento } from './Papeis';
 import { ApagarProblema, DaParte, FormDeAtendimento, FormDeNota, FormDeProblema, FormDeProfissional, Privacidade, Remarcar } from './Formularios';
+import { diaEscrito } from '@/lib/enfermaria/ciclo-menstrual';
+import { JanelaDoDia } from './CicloMenstrual';
 import '@/pages/enfermaria.css';
 import '@/pages/boca.css';
 
@@ -39,6 +41,7 @@ function titulo(pedido: PedidoDeJanela): string {
     case 'vacina': return pedido.id ? 'Editar a dose' : 'Anotar vacina';
     case 'remarcar': return 'Remarcar';
     case 'apagar-problema': return 'Apagar problema?';
+    case 'dia-menstrual': return diaEscrito(pedido.dia);
     case 'privacidade': return 'Privacidade e dados';
     case 'receita': return pedido.id ? 'Receita' : 'Nova receita';
     case 'resultado': return 'Resultado do exame';
@@ -67,6 +70,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'vacina': return <FormDaVacina pedido={pedido} aoSalvar={fechar} />;
     case 'remarcar': return <Remarcar id={pedido.id} aoSalvar={fechar} />;
     case 'apagar-problema': return <ApagarProblema id={pedido.id} aoSair={fechar} />;
+    case 'dia-menstrual': return <JanelaDoDia dia={pedido.dia} aoSair={fechar} />;
     case 'privacidade': return <Privacidade aoSair={fechar} />;
     case 'receita': return <FormDeReceita id={pedido.id} problemaId={pedido.problemaId} aoSalvar={fechar} />;
     case 'resultado': return <FormDeResultado id={pedido.id} aoSalvar={fechar} />;
