@@ -5,6 +5,8 @@ import { numero, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Seletor } from '@/components/ui/Seletor';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { podeLigar } from '@/lib/altar/ciclos';
+import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import type { Modelo } from '@/lib/altar/modelos';
 import { chaveDoRitual } from '@/lib/altar/pontos';
 import { INTENCOES, LIMITES, TIPOS_DE_PASSO, caminhosDe, minutosDosPassos, type Passo, type Ritual, type TipoDePasso } from '@/lib/altar/tipos';
@@ -16,7 +18,7 @@ import type { ElementId } from '@/types';
 
 export interface Rascunho { ritual?: Ritual; modelo?: Modelo }
 type Linha = Omit<Passo, 'minutos' | 'vezes'> & { minutos: string; vezes: string };
-const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
+const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, cicloId: passo?.cicloId, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
 const OPCOES_DE_TIPO = TIPOS_DE_PASSO.map(tipo => ({ valor: tipo.id, rotulo: tipo.nome }));
 const NENHUM = 'nenhum';
 const OPCOES_DE_ELEMENTO = [{ valor: NENHUM, rotulo: 'Nenhum' }, ...(['fogo', 'ar', 'agua', 'terra'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))];
@@ -26,6 +28,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rasc
   const base = ritual ?? modelo, itens = useAppStore(state => state.altarItens), caminhos = caminhosDe(itens), [pedir, confirmacao] = useConfirmar();
   const [nome, setNome] = useState(base?.nome ?? ''), [intencao, setIntencao] = useState(base?.intencao ?? ''), [passos, setPassos] = useState<Linha[]>(() => base ? base.passos.map(passo => linha(passo)) : [linha()]);
   const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [plantaIds, setPlantaIds] = useState<string[]>(ritual?.plantaIds ?? []), [marca, setMarca] = useState(ritual?.marca), [erro, setErro] = useState('');
+  const habits = useAppStore(state => state.habits), ciclos = habits.filter(habit => podeLigar(habit, dailyDateKey(new Date()))).map(habit => ({ valor: habit.id, rotulo: habit.title })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
   const mudar = (id: string, parte: Partial<Linha>) => setPassos(passos.map(passo => passo.id === id ? { ...passo, ...parte } : passo));
   const mover = (i: number, para: number) => { const nova = [...passos], [tirado] = nova.splice(i, 1); nova.splice(para, 0, tirado); setPassos(nova); };
   const concluir = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); if (!falha) aoFechar(); };
@@ -44,6 +47,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rasc
         <section className="altar-passos" aria-label="Passos">
           <h3>Passos</h3>
           <p className="liceu-nota">Marque um elemento só quando o passo é sobre ele. Olhar a chama é Fogo; rezar com uma vela acesa é Água, como o resto.</p>
+          {ciclos.length > 0 && <p className="liceu-nota">Se um passo já é um ciclo seu, ligue os dois: no fim do ritual você marca o ciclo ali mesmo.</p>}
           <ol>{passos.map((passo, i) => <li key={passo.id} className="altar-passo">
             <header><b>{i + 1}</b><div className="altar-botoes">
               <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Subir o passo ${i + 1}`} disabled={!i} onClick={() => mover(i, i - 1)}><ArrowUp size={16} aria-hidden="true" /></button>
@@ -57,6 +61,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo }, aoFechar }: { rasc
               <label className="ds-campo"><span>Minutos</span><input inputMode="numeric" value={passo.minutos} placeholder="Livre" onChange={e => mudar(passo.id, { minutos: e.target.value })} /></label>
               <label className="ds-campo"><span>Repetir</span><input inputMode="numeric" value={passo.vezes} placeholder="Uma vez" aria-label={`Quantas vezes repetir o passo ${i + 1}`} onChange={e => mudar(passo.id, { vezes: e.target.value })} /></label>
             </div>
+            {ciclos.length > 0 && <div className="ds-campo"><span>Também é o ciclo</span><Seletor rotulo={`Ciclo do passo ${i + 1}`} opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...ciclos]} value={ciclos.some(ciclo => ciclo.valor === passo.cicloId) ? passo.cicloId! : NENHUM} onChange={valor => mudar(passo.id, { cicloId: valor === NENHUM ? undefined : valor })} /></div>}
           </li>)}</ol>
           {passos.length < LIMITES.passos && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassos([...passos, linha()])}><Plus size={16} aria-hidden="true" />Novo passo</button>}
         </section>

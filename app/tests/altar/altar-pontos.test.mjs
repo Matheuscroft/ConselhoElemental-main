@@ -5,7 +5,7 @@ import { fixture } from '../backup/load-progress.mjs';
 
 // Altar, fase 2 (ADR-031; Matheus, 23/12/2026): base 5 com a régua dos Ciclos, sem limite por dia, a mesma prática uma vez por dia,
 // 70/30 e 40/20/20/20; ponto só sai ao desmarcar.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/tipos'; export * from './src/lib/altar/pontos'; export * from './src/lib/altar/praticas'; export { AREAS_WITH_SUBAREAS } from './src/constants/areas-with-subareas';
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/tipos'; export * from './src/lib/altar/pontos'; export * from './src/lib/altar/praticas'; export * from './src/lib/altar/ciclos'; export { AREAS_WITH_SUBAREAS } from './src/constants/areas-with-subareas';
   export { recordedShares } from './src/lib/cycles/area-split'; export { lerPraticasDosChakras } from './src/lib/chakras/praticas'; export { dailyDateKey } from './src/lib/cycles/daily-tracking';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
@@ -268,4 +268,47 @@ test('Sol: mais tempo não vale mais pontos, nem no Altar nem nos Ciclos', () =>
   assert.ok(!ciclo.plannedTimeMinutes);
   s().concluirCicloDoAltar(ciclo, new Date(), 180);
   assert.equal(s().user.totalScore - antes, 10);
+});
+
+test('Sol: Água e Fogo, com o aviso de não olhar direto, e o ciclo sem cronômetro', () => {
+  for (const id of ['saudar-sol', 'banho-sol']) {
+    const pratica = lib.praticaPorId(id);
+    assert.deepEqual(plain(lib.elementosDaPratica(pratica)), ['agua', 'fogo']);
+    assert.match(pratica.aviso, /Nunca olhe direto para o Sol/);
+    assert.equal(lib.cicloSemTempo({ sourceModule: 'modulo_altar', sourceRefId: `pratica:${id}` }), true);
+  }
+  for (const habit of [{ sourceModule: 'modulo_altar', sourceRefId: 'pratica:trataka' }, { sourceModule: 'modulo_altar', sourceRefId: 'ritual:x' }, { sourceRefId: 'pratica:banho-sol' }, {}]) assert.equal(lib.cicloSemTempo(habit), false);
+});
+
+test('um passo ligado a um ciclo: o fim do ritual marca só o que a pessoa confirmou, e cada ciclo paga o que pagaria nos Ciclos', () => {
+  const { s } = novo(), criar = (title, extra = {}) => s().addHabit({ title, areaId: 'area-saude-mental', recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] }, plannedTimeMinutes: 10, ...extra });
+  criar('Meditar'); criar('Meditar à parte'); criar('Alongar');
+  const id = nome => s().habits.find(habit => habit.title === nome).id;
+  // A referência: o mesmo ciclo marcado nos Ciclos.
+  s().completeHabit(id('Meditar à parte'), 10, new Date());
+  const ritual = s().addRitual({ nome: 'Manhã', passos: [{ tipo: 'meditacao', texto: 'Medite.', cicloId: id('Meditar') }, { tipo: 'silencio', texto: 'De novo.', cicloId: id('Meditar') }, { tipo: 'movimento', texto: 'Alongue.', cicloId: id('Alongar') }, { tipo: 'gesto', texto: 'Feche.', cicloId: 'nao-existe' }] });
+  assert.equal(ritual.passos[3].cicloId, undefined, 'ciclo que não existe não fica ligado');
+  assert.deepEqual(plain(lib.ciclosDoRitual(ritual.passos, s().habits, HOJE)).map(item => [item.nome, item.feito]), [['Meditar', false], ['Alongar', false]], 'na ordem, sem repetir');
+
+  s().registrarRitual(ritual.id, { ciclos: [id('Meditar'), id('Meditar à parte'), 'outro'] });
+  assert.equal(pagoEm(s, 'altar-dia'), 5, 'o ritual vale o mesmo');
+  assert.ok(pagoEm(s, id('Meditar')) > 0);
+  assert.equal(pagoEm(s, id('Meditar')), pagoEm(s, id('Meditar à parte')));
+  assert.equal(parte(s, id('Alongar')), undefined, 'o que ela tirou não é marcado');
+
+  const antes = total(s);
+  s().registrarRitual(ritual.id, { ciclos: [id('Meditar')] });
+  assert.equal(total(s), antes, 'repetir no dia não paga de novo');
+  assert.equal(ciclo(s, id('Meditar')).completions.length, 1);
+  assert.equal(lib.ciclosDoRitual(ritual.passos, s().habits, HOJE)[0].feito, true);
+});
+
+test('só se liga ciclo da própria pessoa que se marca num toque, e só vale no dia dele', () => {
+  const { s } = novo(), semana = new Date(`${HOJE}T12:00:00`).getDay();
+  s().addHabit({ title: 'Outro dia', areaId: 'area-saude-mental', recurrenceType: 'WEEKLY', recurrenceConfig: { daysOfWeek: [(semana + 1) % 7] }, plannedTimeMinutes: 10 });
+
+  const outro = s().habits.find(habit => habit.title === 'Outro dia');
+  assert.equal(lib.podeLigar(outro, HOJE), true);
+  assert.deepEqual(plain(lib.ciclosDoRitual([{ cicloId: outro.id }], s().habits, HOJE)), []);
+  for (const muda of [{ sourceModule: 'modulo_sono' }, { parentId: 'x' }, { childHabits: [outro] }, { dailyTracking: { target: 3, step: 1, unit: 'copo' } }, { recurrenceConfig: { until: mais(-1) } }]) assert.equal(lib.podeLigar({ ...outro, ...muda }, HOJE), false, Object.keys(muda)[0]);
 });

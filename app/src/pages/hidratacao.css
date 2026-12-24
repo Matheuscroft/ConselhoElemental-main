@@ -206,3 +206,9 @@
 /* Adicionar: ds-botao primário em largura cheia. */
 .brim-tela .brim-adicionar { inline-size: 100%; min-block-size: 54px; margin-top: 12px; font-variant-numeric: tabular-nums; }
 .brim-tela .brim-adicionar:disabled { opacity: 1; background: #1c6f98; color: var(--tinta); cursor: default; }
+
+/* Lembrete de água: o cartão de ajuste dentro da folha da Hidratação. */
+.hidra-lembrete { margin-block-start: 16px; grid-template-columns: minmax(0, 1fr); }
+.hidra-folha.elemental-system .hidra-lembrete h3 { font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hidra-lembrete .hidra-metas { margin-block-start: 0; }
+.hidra-lembrete-horas { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 12px; font-size: var(--ds-text-small); }

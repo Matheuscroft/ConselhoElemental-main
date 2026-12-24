@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Coffee, Eye, EyeOff, GlassWater, Minus, Plus, Undo2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Brim, type Gole } from '@/components/hidratacao/Brim';
+import { LembreteDaAgua } from '@/components/hidratacao/LembreteDaAgua';
 import { miniaturas } from '@/components/hidratacao/palco-agua';
 import { Recipiente3D } from '@/components/hidratacao/Recipiente3D';
 import { formaDe } from '@/lib/hidratacao/brim';
@@ -122,6 +123,7 @@ export function Hidratacao() {
           </li>)}</ol>}
           <div className="ds-topo-acoes"><Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link></div>
         </section>
+        <LembreteDaAgua />
         <RecipientesSecao recipientes={deAgua} retorno={retornoEm('recipientes')}
           onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome} adicionado aos recipientes.`)}
           onArquivar={(recipiente, arquivado) => agir('recipientes', () => setHydrationVesselArchived(recipiente.id, arquivado), arquivado ? `${recipiente.nome} escondido.` : `${recipiente.nome} de volta.`)} />

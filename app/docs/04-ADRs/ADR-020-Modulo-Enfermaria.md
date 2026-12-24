@@ -229,6 +229,7 @@ Pedido de Matheus para a terapia; vale para todo atendimento que se repete, meno
 | Exame de rotina que se repete (sangue todo ano) | Ciclo | Como um ciclo comum, base 5 |
 | Exame único | Encargo | Como qualquer encargo |
 | Pronto atendimento, procedimento e cirurgia | Só registro | Não paga |
+| Luz da manhã | Ciclo de todo dia | Sempre 5, uma vez por dia, 100% Terra, sem contar minutos (Matheus, 24/12/2026) |
 | Problema, receita, nota, parte ausente, mudar a situação | Só registro | Não paga |
 
 - **Só "Fui" paga** (no exame, "Feito"), no dia em que aconteceu. Marcar, remarcar e "Não fui" não pagam. O resultado do exame não paga: o trabalho foi ir fazer.
@@ -369,6 +370,16 @@ Ideia de Matheus de 23/12/2026 (item AJ.11), nos Papéis.
 - **O app não recomenda:** não há calendário de vacinação nem aviso do que falta. A próxima dose é a que a pessoa anotar, e vale a da última dose.
 - **Recado:** a partir de 14 dias antes, genérico: não diz que é vacina nem qual.
 - **Sem pontos e sem SQL novo:** é um registro `nota` de `health_records`, fora do caderno das sessões e das notas dos problemas.
+
+## Luz da manhã (24/12/2026)
+
+Ideia de Matheus: tomar sol como cuidado do corpo. O lado mágico é a prática "Banho de sol", do Altar ([ADR-031](ADR-031-Modulo-Altar.md)); feitos no mesmo dia, cada um paga o seu.
+
+- **O que é:** sair um pouco ao ar livre de manhã, com a pele protegida. A base é o relógio do corpo e o sono ([fonte](https://en.wikipedia.org/wiki/Health_effects_of_sunlight_exposure)).
+- **Onde fica:** na aba Corpo. Entra nos Ciclos num toque e se marca aqui ou lá.
+- **Pontos (aprovado por Matheus):** sempre 5, uma vez por dia, 100% Terra. O tempo não é guardado nem pago, e o cartão não tem cronômetro, para o app não premiar quem fica mais ao Sol.
+- **O app não promete vitamina D nem dá meta de minutos:** o consenso brasileiro de fotoproteção não indica Sol sem proteção para esse fim ([SBP](https://www.sbp.com.br/fotoprotecao-na-crianca/)).
+- **Sem SQL novo:** é um ciclo comum, de id fixo, para dois aparelhos não criarem dois.
 
 ## Decisões de Matheus (17/12/2026)
 

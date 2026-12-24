@@ -1,0 +1,73 @@
+/*
+ * Janela do céu: o botão do app, decidido por Fábio em 24/12/2026. Uma janela de cantos recortados, como as molduras do
+ * guia, com a noite por dentro e uma luz no horizonte; ao apertar, o sol nasce. Vale dentro de `data-botao="ceu"`:
+ * primeiro na entrada, depois no app inteiro. A cor da luz é `--botao-luz`, e a página pode dar a do elemento dela.
+ * Um primário por tela. As molduras são imagens de nove fatias: servem a qualquer largura, e nada aqui usa filtro.
+ *
+ * O `#ceu` dentro do `:is()` não existe na página: só empresta o peso de um id, para a peça vencer a receita de latão
+ * do tema sem `!important`.
+ */
+[data-botao="ceu"] {
+  --botao-luz: #5f9af7;
+  --ceu-noite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.35' stop-color='%23d9bc80'/%3E%3Cstop offset='0.7' stop-color='%23a5854a'/%3E%3Cstop offset='1' stop-color='%237a5d2e'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070d24'/%3E%3Cstop offset='0.4' stop-color='%23102155'/%3E%3Cstop offset='1' stop-color='%231e3f9e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.5'/%3E%3Cpath d='M13.6 4.6H82.4A9 9 0 0 0 91.4 13.6V42.4A9 9 0 0 0 82.4 51.4H13.6A9 9 0 0 0 4.6 42.4V13.6A9 9 0 0 0 13.6 4.6Z' fill='none' stroke='%23f0dca8' stroke-opacity='.42' stroke-width='.7'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  --ceu-pedra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23978d6f'/%3E%3Cstop offset='1' stop-color='%235a5340'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2318223c' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%230c1428' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23857b60'/%3E%3C/svg%3E");
+  --ceu-brasa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d77f77'/%3E%3Cstop offset='1' stop-color='%237d3733'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2333151d' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%231d0b12' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23c06a62'/%3E%3C/svg%3E");
+  --ceu-apagada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23978d6f'/%3E%3Cstop offset='1' stop-color='%235a5340'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23121c36' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%230b1328' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%236d6550'/%3E%3C/svg%3E");
+  --ceu-estrelas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='34' viewBox='0 0 150 34'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='9' cy='9' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='24' cy='16' r='0.9' fill-opacity='0.85'/%3E%3Ccircle cx='37' cy='8' r='0.55' fill-opacity='0.68'/%3E%3Ccircle cx='52' cy='13' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='66' cy='9.5' r='1.1' fill-opacity='0.95'/%3E%3Ccircle cx='79' cy='18' r='0.55' fill-opacity='0.68'/%3E%3Ccircle cx='93' cy='9' r='0.8' fill-opacity='0.80'/%3E%3Ccircle cx='108' cy='15' r='0.6' fill-opacity='0.70'/%3E%3Ccircle cx='121' cy='7.5' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='134' cy='13' r='0.95' fill-opacity='0.88'/%3E%3Ccircle cx='146' cy='20' r='0.5' fill-opacity='0.65'/%3E%3Ccircle cx='16' cy='24' r='0.45' fill-opacity='0.63'/%3E%3Ccircle cx='59' cy='23' r='0.45' fill-opacity='0.63'/%3E%3Ccircle cx='101' cy='25' r='0.5' fill-opacity='0.65'/%3E%3C/g%3E%3Cpath d='M66 5.6V13.4M62.1 9.5H69.9M134 9.8V16.2M130.8 13H137.2' stroke='%23fff' stroke-width='.5' stroke-opacity='.8'/%3E%3C/svg%3E");
+}
+:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])) {
+  position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-block-size: 50px; padding: 10px var(--botao-folga, 24px); border: 0; border-radius: 12px; background: none; box-shadow: none; filter: none; opacity: 1; transform: none;
+  color: rgb(232 230 222 / .94); font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.25; letter-spacing: .01em;
+  text-align: center; text-decoration: none; text-transform: none; text-shadow: 0 1px 2px rgb(0 0 0 / .55);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  transition: translate var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
+}
+:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"]))::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; border: 18px solid transparent; border-image: var(--ceu-pedra) 18 fill / 18px stretch; }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="perigo"] { color: #ffc4bd; }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="perigo"]::before { border-image-source: var(--ceu-brasa); }
+
+/* O primário: a janela aberta para a noite, com a luz no horizonte. */
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"] { color: #fff; box-shadow: 0 4px 22px -4px color-mix(in srgb, var(--botao-luz) 62%, transparent); }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::before { border-image-source: var(--ceu-noite); }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::after {
+  content: ""; position: absolute; inset: 2px 3px 1.6px; z-index: -1; pointer-events: none;
+  background: var(--ceu-estrelas) 0 0 / 150px 34px round no-repeat, radial-gradient(58% 100% at 50% 118%, #fff 0, color-mix(in srgb, var(--botao-luz) 32%, white) 12%, var(--botao-luz) 29%, color-mix(in srgb, var(--botao-luz) 50%, transparent) 56%, transparent 100%) 50% 100% / 100% 100% no-repeat;
+  transition: background-size var(--ds-duration-reveal) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease);
+}
+
+/* Apertar: o botão cede um fio e o sol aparece. */
+:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):active { translate: 0 1.5px; }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):active { box-shadow: 0 0 26px 0 color-mix(in srgb, var(--botao-luz) 45%, #ffd9a0); }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:is(:active, [data-ocupado])::after {
+  background-image: var(--ceu-estrelas), radial-gradient(var(--ceu-sol, 64%) 100% at 50% 116%, #fff 0, #ffeccb 10%, #ffc987 19%, var(--botao-luz) 36%, color-mix(in srgb, var(--botao-luz) 52%, transparent) 60%, transparent 100%);
+  background-size: 150px 34px, 100% 122%;
+}
+@media (hover: hover) {
+  :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):hover:not(:active)::after { background-size: 150px 34px, 108% 114%; }
+  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):hover { color: #fff; }
+}
+
+/* Desligado: a janela sem luz. */
+:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):is(:disabled, [aria-disabled="true"]):not([data-ocupado]) { color: rgb(255 255 255 / .5); box-shadow: none; cursor: not-allowed; }
+:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):is(:disabled, [aria-disabled="true"]):not([data-ocupado])::before { border-image-source: var(--ceu-apagada); }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:is(:disabled, [aria-disabled="true"]):not([data-ocupado])::after { opacity: 0; }
+
+/* Trabalhando (data-ocupado): o sol atravessa o horizonte até terminar. */
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado] { cursor: progress; }
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado]::after { --ceu-sol: 50%; background-size: 150px 34px, 80% 122%; animation: ds-sol-atravessa calc(var(--ds-duration-conjure) * 2.4) ease-in-out infinite alternate; }
+@keyframes ds-sol-atravessa { from { background-position: 0 0, -150% 100%; } to { background-position: 0 0, 250% 100%; } }
+
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo]:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 3px; }
+
+/* O fantasma continua sem moldura: só a palavra, com o fio dourado embaixo. */
+:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="fantasma"] {
+  min-block-size: 44px; padding: 8px 12px; border: 0; background: none; box-shadow: none; color: rgb(232 230 222 / .88); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; letter-spacing: 0; text-transform: none;
+  text-decoration: underline; text-decoration-color: rgb(213 182 111 / .55); text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])), :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::after { transition: none; }
+  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):active { translate: none; }
+  :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado]::after { animation: none; }
+}

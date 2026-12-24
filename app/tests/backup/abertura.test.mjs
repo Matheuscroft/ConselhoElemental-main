@@ -39,7 +39,6 @@ test('the percentage follows the real stages and ends at 100 only when the app h
   const stages = [['src/main.tsx', 14], ['src/main.tsx', 22], ['src/mount-account-resume.ts', 32], ['src/mount-account-resume.ts', 62], ['src/mount-account-app.ts', 76], ['src/mount-account-app.ts', 92]];
   for (const [file, n] of stages) assert.match(readFileSync(file, 'utf8'), new RegExp(`etapa\\(${n}\\)`), `${file} reports ${n}`);
   assert.match(html, /MutationObserver/);
-  assert.match(html, /function pronto\(\)\{return !!root\.firstElementChild&&!root\.querySelector\('\[data-abertura-espera\]'\)/);
   assert.match(html, /subtree:true/);
   assert.match(css, /\[data-saindo\]/);
 });
@@ -65,4 +64,41 @@ test('the scene waits for real content: every route loading fallback is marked, 
   for (const fallback of fallbacks) assert.match(fallback, /data-abertura-espera/);
   assert.match(html, /window\.__reabrirAbertura=function/);
   assert.match(html, /setTimeout\(terminar,30000\)/);
+});
+
+/** Runs the page's opening script with a root whose content the test chooses, and a clock it moves. */
+function openingScene() {
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((found) => found[1]).find((text) => text.includes('__reabrirAbertura'));
+  let now = 0, seq = 0, notify = () => {};
+  const timers = new Map(), has = new Set(), marks = new Set();
+  const root = { get firstElementChild() { return has.size ? {} : null; }, querySelector: (selector) => (selector.split(',').some((part) => has.has(part)) ? {} : null) };
+  const scene = { cloneNode: () => scene, setAttribute: (name) => marks.add(name), querySelector: () => ({ textContent: '', setAttribute() {} }), querySelectorAll: () => [], style: { setProperty() {} }, parentNode: null };
+  const window = {}, document = { getElementById: (id) => (id === 'root' ? root : scene) };
+  const add = (run, wait, every) => { timers.set(++seq, { run, at: now + wait, every }); return seq; };
+  const pass = (ms) => { for (const end = now + ms; now < end;) { now += 20; for (const [id, timer] of [...timers]) if (timers.has(id) && timer.at <= now) { if (timer.every) timer.at = now + timer.every; else timers.delete(id); timer.run(); } } };
+  class Observer { constructor(callback) { notify = callback; } observe() {} disconnect() { notify = () => {}; } }
+  new Function('window', 'document', 'MutationObserver', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', script)(
+    window, document, Observer, (run, wait) => add(run, wait), (id) => timers.delete(id), (run, wait) => add(run, wait, wait), (id) => timers.delete(id));
+  return { show: (...parts) => { has.clear(); for (const part of parts) has.add(part); notify(); }, pass, get leaving() { return marks.has('data-saindo'); } };
+}
+
+test('the scene stays while the app only has its notices or a route is still waiting for its code', () => {
+  const scene = openingScene();
+  scene.show('section'); scene.pass(1200);
+  assert.equal(scene.leaving, false, 'the place of the notices is not a screen');
+  scene.show('section', '[data-abertura-espera]'); scene.pass(6000);
+  assert.equal(scene.leaving, false, 'the route is still waiting for its code');
+  scene.show('section', 'main', 'h1'); scene.pass(700);
+  assert.equal(scene.leaving, true, 'a real screen lifts it at once');
+});
+
+test('a screen without a main part or a title still opens, and nothing keeps the scene for more than 30 seconds', () => {
+  const plain = openingScene();
+  plain.show('div'); plain.pass(2400);
+  assert.equal(plain.leaving, true);
+  const stuck = openingScene();
+  stuck.show('[data-abertura-espera]'); stuck.pass(29000);
+  assert.equal(stuck.leaving, false);
+  stuck.pass(2400);
+  assert.equal(stuck.leaving, true);
 });

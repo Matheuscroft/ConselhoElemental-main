@@ -24,6 +24,11 @@ export const ID_DOS_DOCUMENTOS = 'documentos';
 /** A fatura e o comprovante dos pagamentos (ADR-033, fase 2): a tela é do Cofre; aqui só moram os registros. */
 export const ID_DOS_COMPROVANTES = 'comprovantes';
 
+/** A Carreira (ADR-034): a tela é do módulo; aqui só moram os registros. */
+export const ID_DA_CARREIRA = 'carreira';
+/** O Negócio próprio (ADR-035), do mesmo jeito. */
+export const ID_DO_NEGOCIO = 'negocio';
+
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
 export type CorredorId = 'hortifruti' | 'padaria' | 'carnes' | 'laticinios' | 'mercearia' | 'congelados' | 'bebidas' | 'limpeza' | 'higiene' | 'pet' | 'outros';
@@ -69,6 +74,35 @@ export interface FichaDoDocumento {
 }
 /** O pagamento de que são os arquivos. `dia` é o vencimento ou, no avulso, o dia do lançamento. */
 export interface ComprovanteDoPagamento { dia: string; itemId?: string; periodo?: string; entrada?: true; faturas?: string[]; comprovantes?: string[] }
+/** Um cargo que já passou. `de` e `ate` são "2019" ou "2019-03". `oficioId`: foi uma mudança dentro de um trabalho do Ofício. */
+export interface CargoPassado { tipo: 'cargo'; empresa?: string; de?: string; ate?: string; oficioId?: string }
+/** O que a pessoa fez de importante num trabalho. `em`: o id do cargo daqui ou `oficio:<id>`. */
+export interface FeitoNoTrabalho { tipo: 'feito'; em: string; texto: string; quando?: string }
+export interface PassoDaMeta { id: string; texto: string; feito?: string; /** O encargo, quando virou um. */ tarefaId?: string }
+/** `negocio`: aparece no Negócio próprio, e não na Carreira. */
+export interface MetaDeCarreira { tipo: 'meta'; negocio?: true; porque?: string; ate?: string; passos?: PassoDaMeta[]; fim?: { dia: string; como: 'cumpri' | 'soltei' } }
+export type EtapaDaVaga = 'quero' | 'enviada' | 'conversa' | 'proposta' | 'aceita' | 'nao' | 'desisti';
+export interface EncontroDaVaga { id: string; nome: string; dia: string; hora?: string; nota?: string; tarefaId?: string }
+/** `mudou`: o dia em que entrou na etapa de agora. */
+export interface Vaga { tipo: 'vaga'; etapa: EtapaDaVaga; mudou: string; empresa?: string; link?: string; salario?: string; contatoId?: string; sobre?: string; encontros?: EncontroDaVaga[] }
+/** Só o nome é pedido. `pessoaId` é alguém do Laços; `falar`, o jeito de chamar. */
+export interface ContatoDeTrabalho { tipo: 'contato'; pessoaId?: string; empresa?: string; papel?: string; falar?: string; ultima?: string }
+/** O que a pessoa escreve no currículo; o resto é lido na hora. `fora`: os ids que ela tirou. */
+export interface CurriculoGuardado { tipo: 'curriculo'; objetivo?: string; contato?: string; resumo?: string; habilidades?: string; fora?: string[] }
+/** Um trabalho do portfólio. `de`: de onde foi trazido; o texto daqui é da pessoa e não muda o original. */
+export interface TrabalhoDoPortfolio { tipo: 'trabalho'; texto?: string; link?: string; quando?: string; de?: { modulo: 'obra' | 'atelie'; id: string } }
+export type RegistroDaCarreira = CargoPassado | FeitoNoTrabalho | MetaDeCarreira | Vaga | ContatoDeTrabalho | CurriculoGuardado | TrabalhoDoPortfolio;
+// Negócio próprio (ADR-035). Dinheiro em centavos; o nome de cada coisa é o do item, e `nota` é só da pessoa.
+export interface DadosDoNegocio { tipo: 'dados'; faz?: string; contato?: string }
+export interface ServicoDoNegocio { tipo: 'servico'; preco?: number; /** "hora", "peça". */ por?: string; sobre?: string; parado?: true }
+export interface ClienteDoNegocio { tipo: 'cliente'; pessoaId?: string; falar?: string }
+export type EtapaDoTrabalho = 'proposta' | 'enviada' | 'andamento' | 'entregue' | 'nao';
+/** O preço fica como foi combinado: mudar o serviço depois não muda a linha. */
+export interface LinhaDoTrabalho { id: string; texto: string; quantidade: number; valor: number; servicoId?: string }
+export interface RecebidoDoTrabalho { id: string; valor: number; dia: string; /** O lançamento do Cofre, quando foi para lá. */ lancamentoId?: string }
+/** `mudou`: o dia em que entrou na etapa de agora. `para`: o nome de um cliente que foi apagado. */
+export interface TrabalhoDoNegocio { tipo: 'trabalho'; etapa: EtapaDoTrabalho; mudou: string; clienteId?: string; para?: string; validade?: string; entrega?: string; texto?: string; linhas?: LinhaDoTrabalho[]; recebidos?: RecebidoDoTrabalho[]; tarefaId?: string }
+export type RegistroDoNegocio = DadosDoNegocio | ServicoDoNegocio | ClienteDoNegocio | TrabalhoDoNegocio;
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -82,6 +116,8 @@ export interface ItemDeLista {
   /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
   /** Só nos documentos: a validade (sem ela, não vence) e o resto. */ documento?: ValidadeDoDocumento; ficha?: FichaDoDocumento;
   /** Só na fatura e no comprovante de um pagamento do Cofre. */ comprovante?: ComprovanteDoPagamento;
+  /** Só na Carreira. */ carreira?: RegistroDaCarreira;
+  /** Só no Negócio próprio. */ negocio?: RegistroDoNegocio;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

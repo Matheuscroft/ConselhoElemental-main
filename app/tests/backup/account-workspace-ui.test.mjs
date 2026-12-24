@@ -19,17 +19,18 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
  const memory=new Map([['conselho-elemental-storage','synthetic core'],['dominio-do-mago-workout-storage-v1','synthetic fitness']]);if(empty)memory.clear();if(pending)memory.set(key,'synthetic intent');if(bound)memory.set('conselho-elemental-account-binding-v1','synthetic binding');
  const baseline={pair:{core:empty?null:'synthetic core',fitness:empty?null:'synthetic fitness'},snapshot:empty?null:(snapshotData??{}),localMode:null};
  const react={useState(initial){const i=si++;if(!(i in slots))slots[i]=initial;return [slots[i],next=>slots[i]=next];},useRef(initial){return refs[ri++]??={current:initial};},useEffect(fn){if(!mounted)cleanup=fn();}};
- const ACCESS='conselho-elemental-tab-access-v1',device=new Map(),sessionMemory=new Map(rememberChoice===undefined?[]:[['conselho-elemental-account-remember-v1',rememberChoice]]),remembered=[],signOuts=[];
+ const ACCESS='conselho-elemental-tab-access-v1',device=new Map(),sessionMemory=new Map(rememberChoice===undefined?[]:[['conselho-elemental-account-remember-v1',rememberChoice]]),remembered=[],signOuts=[],soltos=[];
  const window={location:{origin:'https://fixture.test',assign:url=>navigations.push(url),reload:()=>navigations.push('reload')},localStorage:{getItem:k=>(k===ACCESS?device:memory).get(k)??null,setItem:(k,v)=>(k===ACCESS?device:memory).set(k,v),removeItem:k=>(k===ACCESS?device:memory).delete(k)},sessionStorage:{getItem:k=>sessionMemory.get(k)??null,setItem:(k,v)=>sessionMemory.set(k,v),removeItem:k=>sessionMemory.delete(k)},addEventListener:(_,fn)=>listeners.add(fn),removeEventListener:(_,fn)=>listeners.delete(fn)};
  const source=ts.transpileModule(readFileSync('src/components/backup/AccountWorkspace.tsx','utf8').replaceAll('import.meta.env.VITE_SUPABASE_URL',JSON.stringify('https://synthetic.invalid')).replaceAll('import.meta.env.VITE_SUPABASE_ANON_KEY',JSON.stringify('synthetic-public-key')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX},reportDiagnostics:true});
  assert.deepEqual(source.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')),[]);
  const compiledSource=source.outputText;
  const mod={exports:{}};new Function('require','module','exports','window','navigator','document','URL','setTimeout',compiledSource)(id=>{
-  if(id.endsWith('/entry/EntryVisuals'))return {EntryArtwork:()=>null,EntryBrand:()=>null};
+  if(id.endsWith('/entry/EntryVisuals'))return {CenaDeEntrada:()=>null,EntryBrand:()=>null};
   if(id==='react')return react;
   if(id.endsWith('/progress-storage'))return {progressStorage:()=>window.localStorage};
   if(id.endsWith('.css'))return {};
   if(id.endsWith('/connect-account-progress'))return Object.fromEntries(['connectCurrentAccountProgress','receiveReviewedAccountProgress','resumeAccountConnection'].map(name=>[name,(...args)=>new Promise((resolve,reject)=>requests.push({name,args,resolve,reject}))]));
+  if(id.endsWith('/push-client'))return {soltarAparelho:async()=>{soltos.push(1);}};
   if(id.endsWith('/account-deleted'))return {takeAccountDeletedNotice:()=>false};
   if(id.endsWith('/account-switch'))return {releaseDeviceFromPreviousAccount:async()=>{switches.push('release');if(switchFails)throw Error('Há alterações da outra conta que ainda não foram salvas nela.');memory.delete('conselho-elemental-account-binding-v1');}};
   if(id.endsWith('/sync-transport'))return {createSyncTransport:(_,owner)=>({synthetic:'records',owner})};
@@ -60,7 +61,7 @@ const receipt={userId:uid,operationId:'synthetic-operation',revision:'synthetic-
   return require(id);
  },mod,mod.exports,window,{locks:{}},{body:{append(){}},createElement:()=>({click(){download++;},remove(){}})},{createObjectURL:()=> 'blob:synthetic',revokeObjectURL(){}},fn=>timers.push(fn));
  function render(){si=ri=0;tree=mod.exports.AccountWorkspace({notice,onStart:handoff?session=>handoffs.push(session):undefined});mounted=true;}render();const nodes=()=>flatten(tree);
- return {switches,device,remembered,signOuts,sessionMemory,render,nodes,handoffs,requests,sessions,memory,navigations,listeners,timers,get constructions(){return constructions;},get disposals(){return disposals;},get downloads(){return download;},content:()=>text(tree),
+ return {switches,device,remembered,signOuts,soltos,sessionMemory,render,nodes,handoffs,requests,sessions,memory,navigations,listeners,timers,get constructions(){return constructions;},get disposals(){return disposals;},get downloads(){return download;},content:()=>text(tree),
   click(label){const b=nodes().find(n=>n.type==='button'&&text(n.props.children)===label);assert.ok(b,label);b.props.onClick?.();render();},
   fill(type,value,index=0){nodes().filter(n=>n.type==='input'&&n.props.type===type)[index].props.onChange({target:{value}});render();},
   toggle(index,value=true){nodes().filter(n=>n.type==='input'&&n.props.type==='checkbox'&&n.props.name!=='keep-connected')[index].props.onChange({target:{checked:value}});render();},
@@ -93,7 +94,7 @@ test('resending confirmation only appears after the signup notice, needs no pass
 });
 test('the entry shows Google first, the e-mail form opens on demand, and no name or tab promise leaks',async()=>{
  const f=fixture();await flush();f.render();const c=f.content();
- assert.ok(c.indexOf('Continuar com Google')<c.indexOf('Manter conectado neste aparelho')&&c.indexOf('Manter conectado neste aparelho')<c.indexOf('Entrar com e-mail'));
+ assert.ok(c.indexOf('Continuar com Google')<c.indexOf('Entrar com e-mail')&&c.indexOf('Entrar com e-mail')<c.indexOf('Manter conectado neste aparelho'),'Manter conectado vale para os dois caminhos e fica embaixo deles');
  assert.match(c,/Não tem conta\? Criar conta com e-mail/);assert.doesNotMatch(c,/Acesso à conta|Já tenho conta|Fábio|nesta aba/);
  const panel=()=>f.nodes().find(n=>n.props?.id==='account-email-panel');assert.equal(panel().props['data-open'],false);
  f.click('Entrar com e-mail');assert.equal(panel().props['data-open'],true);
@@ -222,6 +223,7 @@ test('Sair erases both copies and revokes only this session on the server, leavi
  f.sessionMemory.set('conselho-elemental-tab-access-v1','tab copy');// a stray second copy must go too
  f.click('Sair desta conta');await flush();f.render();
  assert.equal(f.device.has('conselho-elemental-tab-access-v1'),false);assert.equal(f.sessionMemory.has('conselho-elemental-tab-access-v1'),false);
+ assert.equal(f.soltos.length,1,'sair para os avisos deste aparelho');
  assert.deepEqual(f.signOuts,[{scope:'local'}]);assert.equal(f.disposals,1);assert.deepEqual([...f.memory.entries()],before);
 });
 
@@ -249,8 +251,8 @@ test('static: no manual sync screen is left in the account screen or the account
  const account=readFileSync('src/components/backup/AccountWorkspace.tsx','utf8'),card=readFileSync('src/components/backup/AccountConnectionCard.tsx','utf8');
  for(const source of [account,card])assert.doesNotMatch(source,manual);
  assert.doesNotMatch(card,/Sincronizar agora|onClick=\{\(\) => void sync\.flush/);
- assert.match(account,/<EntryArtwork elements=\{false\} \/>/);
- assert.doesNotMatch(readFileSync('src/components/backup/account-journey.css','utf8'),/backdrop-filter|font-size:\s*\d/);
+ assert.match(account,/<CenaDeEntrada modo=\{accessMode\} /);
+ for(const css of ['src/components/backup/acesso-conta.css','src/components/entry/cena-de-entrada.css'])assert.doesNotMatch(readFileSync(css,'utf8'),/backdrop-filter|font-size:\s*\d/);
 });
 
 test('signing in with another account on a linked device hands the device over and opens the new account',async()=>{

@@ -1,0 +1,115 @@
+/*
+ * O acesso e a recuperação da conta. A cena mora em altar.css e o botão em botao-ceu.css; aqui ficam o lugar do
+ * texto, a moldura e os campos. A pintura não sai do lugar quando a pessoa vem das boas-vindas: quem muda é a noite, que
+ * sobe junto com o texto e, por isso, acompanha sozinha o formulário que abre.
+ */
+/* Este caminho não carrega a folha do tema: as cores que os blocos do guia leem são declaradas aqui, com os mesmos valores. */
+.entrada {
+  --el-canvas: 8 11 18; --el-surface: 20 27 39; --el-gold: 213 182 111; --el-text: 244 236 224; --el-muted: 170 180 196;
+  position: relative; container-type: inline-size; display: flex; flex-direction: column; min-block-size: 100svh; box-sizing: border-box; overflow-x: clip;
+  background: #070b12; color: #f4ece0; color-scheme: dark; font-family: var(--ds-font-body); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent;
+}
+.entrada [hidden] { display: none !important; }
+/*
+ * O vão entre a marca e o texto. O título mora logo abaixo das mãos do mago em todos os estados: o teto é o pé da
+ * pintura (a mesma medida de altar.css no enquadre alto). Falta altura, é este vão que cede, até o mínimo; sobra, a
+ * sobra vai para o rodapé, e nada fica solto no meio da tela.
+ */
+.entrada::before { content: ""; order: 1; flex: 999 0 clamp(84px, 21svh, 190px); max-block-size: calc(.69 * clamp(100cqi, 56svh, 128cqi) - 24px); }
+
+/* O alto: a marca, que volta ao começo, e um caminho de volta quando existe. */
+.entrada-topo { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, calc(env(safe-area-inset-top) + 2px)) 18px 0; }
+.entrada-topo a { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; text-shadow: 0 1px 2px #000, 0 0 12px rgb(7 11 18 / .9); }
+.entrada-topo .entry-brand { gap: 8px; min-block-size: 48px; color: #e2c68a; }
+.entrada-topo .entry-brand svg { inline-size: 30px; block-size: 30px; }
+.entrada-topo .entry-brand span { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.2; letter-spacing: .04em; color: #f4ece0; }
+.entrada-topo .entry-top-link { gap: 6px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(232 230 222 / .92); }
+
+.entrada-corpo {
+  position: relative; z-index: 1; order: 2; flex: 1 0 auto; display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; box-sizing: border-box;
+  padding: 0 max(18px, calc((100cqi - 440px) / 2)) max(8px, calc(env(safe-area-inset-bottom) + 2px));
+}
+.entrada-corpo::before {
+  content: ""; position: absolute; z-index: -1; inset: -56px 0 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(7 11 18 / .3) 24px, rgb(7 11 18 / .8) 60px, rgb(7 11 18 / .94) 120px, #070b12 220px);
+}
+.entrada-corpo > * { margin: 0; min-inline-size: 0; }
+.entrada-corpo .ds-topo-guia h1 { gap: 10px; letter-spacing: .06em; text-shadow: 0 0 18px rgb(213 182 111 / .3), 0 1px 10px rgb(7 11 18 / .9); outline: none; }
+.entrada-corpo .ds-topo-guia p { font-size: var(--ds-text-body); color: rgb(222 226 234 / .92); text-shadow: 0 1px 8px rgb(7 11 18 / .8); }
+
+/* O cartão: a moldura do guia, com a noite por dentro. */
+.entrada-cartao { display: grid; grid-template-columns: minmax(0, 1fr); padding: 18px 16px 14px; }
+.entrada-cartao > * { margin: 0; min-inline-size: 0; }
+.entrada-cartao p { margin: 0; font-size: var(--ds-text-body); line-height: 1.5; color: rgb(222 226 234 / .92); }
+.entrada-cartao .ds-titulo-ornado { margin-block-end: 6px; }
+.entrada-corpo .ds-botao[data-tipo]:not([data-tipo="fantasma"]) { inline-size: 100%; min-block-size: 52px; }
+.entrada-cartao > * + :is(.ds-botao[data-tipo], form, .entrada-erro, .entrada-aviso), .entrada-cartao > :is(.entrada-erro, .entrada-aviso) + * { margin-block-start: 14px; }
+/* Um recado que pede uma ação: frase inteira, por isso sem versalete nem fios. */
+.entrada-recado { margin-block-end: 4px; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.3; color: #f4ece0; text-wrap: balance; }
+
+/* Campos: o do guia, um pouco mais alto, com a letra que o celular não amplia. */
+.entrada form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.entrada .ds-campo > :is(span, label) { font-size: var(--ds-text-small); font-weight: 600; }
+.entrada .ds-campo input { min-block-size: 50px; background-color: rgb(5 9 18 / .72); }
+.entrada .ds-campo input::placeholder { color: rgb(170 180 196 / .8); }
+.entrada .ds-campo input:disabled { opacity: .6; }
+.entrada-senha { position: relative; }
+.entrada-senha input { padding-inline-end: 54px; }
+.entrada-senha button { position: absolute; inset-block-start: 3px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(214 220 232 / .86); cursor: pointer; }
+.entrada-senha button:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: -2px; }
+.entrada-nota { font-size: var(--ds-text-small); line-height: 1.45; color: rgb(190 198 212); }
+
+/* Links: a palavra e o fio dourado embaixo, sempre com 44 de altura. */
+.entrada-elo {
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: 0 4px; border: 0; background: none; color: #ecd59f; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.3; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgb(213 182 111 / .5); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
+}
+.entrada-elo:hover { color: #fbeecb; text-decoration-color: currentColor; }
+.entrada-elo:disabled { opacity: .55; cursor: default; }
+:is(.entrada-elo, .entrada-topo a, .entrada-pe a):focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 2px; border-radius: 6px; }
+
+.entrada-pe { display: flex; margin-block-start: auto; justify-content: center; align-items: center; gap: 8px; font-size: var(--ds-text-small); color: rgb(170 180 196 / .8); text-align: center; }
+.entrada-pe a { display: inline-flex; align-items: center; min-block-size: 44px; color: rgb(190 198 212); text-decoration-color: rgb(170 180 196 / .45); text-underline-offset: 5px; }
+
+/* Avisos: o erro e a boa notícia, com o sinal desenhado, para o leitor de tela não o ler. */
+.entrada-aviso, .entrada-erro { position: relative; display: grid; gap: 4px; padding: 12px 14px 12px 46px; border: 1px solid rgb(139 206 227 / .42); border-radius: 12px; background: rgb(18 40 56 / .6); animation: entrada-surge var(--ds-duration-settle) var(--ds-ease) backwards; }
+.entrada-cartao :is(.entrada-aviso, .entrada-erro) { font-size: var(--ds-text-small); line-height: 1.5; color: #d3edf4; text-wrap: pretty; }
+.entrada-inteira { white-space: nowrap; }
+.entrada-aviso svg { position: absolute; inset-block-start: 13px; inset-inline-start: 14px; color: #8bcee3; }
+.entrada-erro { border-color: rgb(255 150 135 / .5); background: rgb(66 22 24 / .55); }
+.entrada-cartao .entrada-erro, .entrada-cartao .entrada-erro p { font-size: var(--ds-text-small); color: #ffcfc8; }
+/* Atenção não é falha: o mesmo quadro, em âmbar. */
+.entrada-erro[data-tom="atencao"] { border-color: rgb(236 192 110 / .5); background: rgb(58 42 16 / .5); }
+.entrada-cartao .entrada-erro[data-tom="atencao"], .entrada-cartao .entrada-erro[data-tom="atencao"] p { color: #f6dfae; }
+.entrada-erro::before {
+  content: ""; position: absolute; inset-block-start: 13px; inset-inline-start: 14px; inline-size: 20px; block-size: 20px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%;
+  background: linear-gradient(currentColor, currentColor) 50% 4px / 2px 6px no-repeat, linear-gradient(currentColor, currentColor) 50% 12px / 2px 2px no-repeat;
+}
+
+/* O recado vazio continua na página, para o leitor de tela ouvir quando chegar, mas não ocupa lugar. */
+.entrada [role="status"]:empty { position: absolute; }
+
+/* A espera: um fio de luz que corre, sem prometer quanto falta. */
+.entrada-espera { display: grid; justify-items: center; gap: 14px; padding-block: 6px 8px; text-align: center; }
+.entrada-espera::after { content: ""; inline-size: min(72%, 220px); block-size: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent, rgb(213 182 111 / .95), #fff4d2, rgb(213 182 111 / .95), transparent) 0 0 / 46% 100% no-repeat, linear-gradient(90deg, transparent, rgb(213 182 111 / .3), transparent); animation: entrada-corre calc(var(--ds-duration-conjure) * 2) var(--ds-ease) infinite alternate; }
+@keyframes entrada-corre { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
+
+/* A chegada: a noite já está posta; só o texto e o cartão sobem. */
+@keyframes entrada-sobe { from { opacity: 0; translate: 0 12px; } }
+@keyframes entrada-surge { from { opacity: 0; } }
+.entrada-corpo > * { animation: entrada-sobe var(--ds-duration-conjure) var(--ds-ease) backwards; }
+.entrada-corpo > :nth-child(2) { animation-delay: calc(var(--ds-stagger) * 1.5); }
+.entrada-corpo > :nth-child(n + 3) { animation-delay: calc(var(--ds-stagger) * 3); }
+
+@media (max-width: 340px) {
+  .entrada-topo .entry-brand svg, .entrada-corpo .ds-topo-guia h1::before, .entrada-corpo .ds-topo-guia h1::after { display: none; }
+  .entrada-corpo .ds-topo-guia h1 { justify-content: center; }
+  .entrada-corpo .ds-botao[data-tipo]:not([data-tipo="fantasma"]) { --botao-folga: 8px; white-space: nowrap; }
+}
+/* Celular deitado: a cena vira uma faixa, e o texto vem logo. */
+@media (max-height: 480px) and (orientation: landscape) { .entrada::before { flex: none; block-size: 40px; } }
+@media (prefers-reduced-motion: reduce) {
+  .entrada-corpo > *, .entrada-aviso, .entrada-erro, .entrada-espera::after { animation: none; }
+  .entrada-espera::after { background-position: 50% 0, 0 0; }
+  .entrada-elo { transition: none; }
+}

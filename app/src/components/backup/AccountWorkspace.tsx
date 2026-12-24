@@ -1,19 +1,19 @@
 import { progressStorage } from '@/lib/storage/progress-storage';
-import { EntryArtwork, EntryBrand } from '@/components/entry/EntryVisuals';
+import { CenaDeEntrada, EntryBrand, Recado } from '@/components/entry/EntryVisuals';
 import { takeAccountDeletedNotice } from '@/lib/backup/account-deleted';
 import { connectCurrentAccountProgress } from '@/lib/backup/connect-account-progress';
 import { releaseDeviceFromPreviousAccount } from '@/lib/backup/account-switch';
-import './account-journey.css';
 import './acesso-conta.css';
 import { ACCOUNT_RESOLUTION_KEY } from '@/lib/backup/account-resolution-key';
 import { accountErrorCode } from '@/lib/backup/account-auth-messages';
 import { accessAccount, resendAccountConfirmation, validAccountAccess, validAccountEmail, type AccountAccessMode } from '@/lib/backup/account-access';
 import { takeOAuthReturn, type AccountReturnNotice, type AccountOAuthReturn } from '@/lib/backup/account-return';
 import { ACCOUNT_OAUTH_LABELS, completeAccountOAuth, oauthPkceOptions, oauthReturnFailure, startAccountOAuth, type AccountOAuthProvider } from '@/lib/backup/account-oauth';
+import { soltarAparelho } from '@/lib/push/push-client';
 import type { LiveAccountSession } from '@/lib/backup/account-live-sync';
 import { ACCOUNT_BINDING_KEY, inspectAccountBinding } from '@/lib/backup/account-binding';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Mail, MailCheck } from 'lucide-react';
 import { readWorkspaceBaseline } from '@/lib/backup/workspace-preview';
 import { STORE_KEYS, type ProgressSnapshot } from '@/lib/backup/progress-backup';
 import { ACCOUNT_INTENT_KEY, inspectAccountIntent } from '@/lib/backup/account-intent';
@@ -54,11 +54,11 @@ const GoogleIcon=()=><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden
 export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (session: LiveAccountSession) => void; notice?: AccountReturnNotice } = {}) {
   const startsSignup=new URLSearchParams(window.location.search ?? '').get('modo') === 'cadastro' || window.location.pathname === '/cadastro';
   const [accessMode,setAccessMode]=useState<AccountAccessMode>(startsSignup ? 'signup' : 'login'),[confirmation,setConfirmation]=useState('');
-  const [emailOpen,setEmailOpen]=useState(startsSignup),[signupSent,setSignupSent]=useState(false),[authSource,setAuthSource]=useState<'google'|'email'>('google');
+  const [emailOpen,setEmailOpen]=useState(notice==='returned'),[signupSent,setSignupSent]=useState(false),[authSource,setAuthSource]=useState<'google'|'email'>('google');
   // Shown once after this device erased an account deleted on another device (Matheus, 01/12/2026).
   // Read once: the notice is removed when taken, so later renders get false and the first value stays.
   const [deletedElsewhere]=useState(takeAccountDeletedNotice(typeof window==='undefined'?undefined:window.sessionStorage));
-  const [authFeedback,setAuthFeedback]=useState(deletedElsewhere?'Esta conta foi excluída em outro aparelho. Os dados deste aparelho também foram apagados.':notice==='oauth'?'Conferindo seu acesso…':notice==='returned'?'O link foi aberto e suas credenciais foram removidas do endereço. Entre para validar o acesso.':notice==='invalid'?'O link não pôde ser confirmado aqui. Entre ou solicite outra confirmação.':''),[authError,setAuthErrorText]=useState(''),[authCode,setAuthCode]=useState<string|null>(null);
+  const [authFeedback,setAuthFeedback]=useState(deletedElsewhere?'Esta conta foi excluída em outro aparelho. Os dados deste aparelho também foram apagados.':notice==='oauth'?'Conferindo seu acesso…':notice==='returned'?'O link foi aberto. Use abaixo o e-mail e a senha que você criou.':notice==='invalid'?'Este link não pôde ser confirmado aqui. Entre ou peça outro.':''),[authError,setAuthErrorText]=useState(''),[authCode,setAuthCode]=useState<string|null>(null);
   const setAuthError=(reason:string,code:string|null=null)=>{setAuthErrorText(reason);setAuthCode(code);};
   const [keepConnected,setKeepConnected]=useState(true);
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[userId,setUserId]=useState<string|null>(null);
@@ -146,7 +146,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     catch{opened.dispose();}
   }
   function clearAccess(forget=false) {
-    if(forget)forgetSavedAccess();
+    if(forget){forgetSavedAccess();void soltarAparelho();}
     const opened=session.current;session.current=null;identity.current=null;
     if(forget&&opened)signOutLocal(opened);else opened?.dispose();setUserId(null);setPassword('');setConfirmation('');setAuthFeedback('');setAuthError('');
   }
@@ -290,7 +290,7 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
     else{
       // Unreadable summary counts as progress: it is united, never overwritten.
       const snapshot=readWorkspaceBaseline(storage,origin).snapshot,hasLocal=!!snapshot&&!summarizeLocalJourney(snapshot).empty;
-      setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Trazendo seu progresso para este aparelho…');
+      setMessage(hasLocal?'Juntando o progresso deste aparelho com o da conta…':'Conferindo o que já está na sua conta…');
       // Loaded only here: linking reads the account's rows (ADR-005), code the sign-in screen does not need up front.
       const [{uniteAccountProgress},{createSyncTransport}]=await Promise.all([import('@/lib/backup/unite-account-progress'),import('@/lib/sync/sync-transport')]);
       if(!current())return;
@@ -305,89 +305,85 @@ export function AccountWorkspace({ onStart, notice = 'none' }: { onStart?: (sess
   }
   function openAgain(){void run(async token=>{await openJourneyShowing(token);});}
   const showResend=signupSent||authCode==='email_not_confirmed';
-  const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="restore-workspace-error"><p>{authError}</p></div>:null;
+  const authErrorBlock=authError?<div id="entry-auth-error" role="alert" className="entrada-erro"><p>{authError}</p></div>:null;
   const step: Step = ready && blocked ? 'ajuste' : !ready || !userId ? 'entrada' : 'abrindo';
-  const spinner = busy ? <LoaderCircle className="entry-spinner" size={18} aria-hidden="true" /> : null;
-  const statusLine = <p className="account-step-status" role="status" aria-live="polite">{busy ? (message || 'Aguarde, não feche esta página…') : message}</p>;
-  const failure = (friendly?: string) => error ? <div role="alert" className="restore-workspace-error account-step-error"><p>{error}</p>{friendly && <p>{friendly}</p>}</div> : null;
+  const signup=accessMode==='signup',working=busy||undefined;
+  const statusLine = <p className="entrada-nota" role="status" aria-live="polite">{busy ? (message || 'Aguarde, não feche esta página…') : message}</p>;
+  const failure = (friendly?: string, tom?: 'atencao') => error ? <div role="alert" className="entrada-erro" data-tom={tom}><p>{error}</p>{friendly && <p>{friendly}</p>}</div> : null;
   const feedback = (friendly?: string) => <>{failure(friendly)}{statusLine}</>;
 
   // One small view per step; each returns its title, its lead sentence and its body.
   const stepAbrindo = () => ({ title: error ? 'Não deu para abrir agora' : 'Abrindo sua jornada', lead: signedInNotice(email), body: error ? <>
     {feedback('Seu progresso continua guardado neste aparelho e na conta.')}
-    <button type="button" disabled={!ready||busy||!onStart} onClick={openAgain}>{spinner}Tentar de novo</button>
-  </> : <p className="account-step-wait" role="status" aria-live="polite"><LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />{message || 'Aguarde um instante.'}</p> });
+    <button type="button" className="ds-botao" data-tipo="primario" data-ocupado={working} disabled={!ready||busy||!onStart} onClick={openAgain}>Tentar de novo</button>
+  </> : <p className="entrada-espera" role="status" aria-live="polite">{message || 'Aguarde um instante.'}</p> });
   const stepAjuste = () => ({ title: blockKind === 'progress' ? 'Alguns dados deste aparelho precisam de ajuste' : blockKind === 'restore' ? 'Uma importação ficou pela metade' : 'Reconectar este aparelho', lead: 'Nada do seu progresso é apagado.', body: blockKind === 'progress' ? <>
-    <p className="restore-workspace-error">Estes dados precisam de revisão. Nada foi alterado.</p>
-    <details className="account-support"><summary>Detalhes para suporte</summary>
+    <p>Estes dados precisam de revisão. Nada foi alterado.</p>
+    <details className="acesso-detalhes"><summary>Detalhes para suporte</summary>
       {error && <p>{error}</p>}
       <ul>{progressIssues.slice(0,6).map((issue,index)=><li key={`${issue.path}-${index}`}><code>{issue.path}</code>: {issue.message}</li>)}</ul>
-      {progressIssues.length>6&&<small>Há mais {progressIssues.length-6} ocorrências do mesmo tipo.</small>}
+      {progressIssues.length>6&&<small className="entrada-nota">Há mais {progressIssues.length-6} ocorrências do mesmo tipo.</small>}
     </details>
     {statusLine}
   </> : blockKind === 'restore' ? <>
-    <p>Uma importação ficou pela metade neste navegador. Termine-a antes de continuar.</p>
-    {failure()}
-    <a className="account-outline-link" href="/?progresso=restaurar">Terminar importação</a>
+    <p>Termine-a antes de continuar.</p>
+    <a className="ds-botao" data-tipo="primario" href="/?progresso=restaurar">Terminar importação</a>
     {statusLine}
   </> : <>
-    <p>Isto remove só os vínculos antigos deste aparelho. Atividades, XP e treinos não são apagados.</p>
-    {failure()}
-    <button type="button" disabled={busy||!repairable} onClick={resetLocalConnection}>Reconectar este aparelho</button>
+    {failure(undefined,'atencao')}
+    <button type="button" className="ds-botao" data-tipo="primario" data-ocupado={working} disabled={busy||!repairable} onClick={resetLocalConnection}>Reconectar este aparelho</button>
     {statusLine}
   </> });
   const views: Record<Exclude<Step, 'entrada'>, () => { title: string; lead: string; body: ReactNode }> = { abrindo: stepAbrindo, ajuste: stepAjuste };
-  const view = step === 'entrada' ? null : views[step]();
-  const signedView = userId ? view : null;
-  const entryTitle = accessMode === 'signup' ? 'Comece sua jornada' : 'Sua jornada continua';
-  const entryLead = accessMode === 'signup' ? 'Crie sua conta para ver seu progresso em qualquer aparelho.' : 'Entre para ver seu progresso em qualquer aparelho.';
-  return <div className="entry-shell acesso-cena" data-modo={accessMode}>
+  // Back from Google the opening already shows: the form would only flash, disabled, while the return is checked.
+  const returning = notice==='oauth'&&!userId&&!!authFeedback&&!authError&&(busy||!ready);
+  const view = returning ? { title: 'Abrindo sua jornada', lead: 'Só um instante.', body: <p className="entrada-espera" role="status" aria-live="polite">{authFeedback}</p> } : step === 'entrada' ? null : views[step]();
+  const signed = !!userId || returning;
+  const entryTitle = signup ? 'Comece sua jornada' : signupSent ? 'Confira seu e-mail' : notice==='returned' ? 'Falta só entrar' : 'Sua jornada continua';
+  const entryLead = signup ? 'Com a conta, seu progresso vai com você.' : signupSent ? 'Depois é só entrar por aqui.' : notice==='returned' ? 'Sua conta está quase aberta.' : 'Entre e siga de onde parou.';
+  const card = view && <section key={returning ? 'abrindo' : step} className="ds-moldura entrada-cartao" data-step={returning ? 'abrindo' : step} aria-labelledby={signed ? undefined : 'account-step-title'} aria-label={signed ? view.title : undefined}>
+    {!signed && <><h2 id="account-step-title" className="entrada-recado">{view.title}</h2><p>{view.lead}</p></>}
+    {view.body}
+    {userId && !busy && <button type="button" className="entrada-elo" disabled={!ready} onClick={()=>closeAccess()}>Sair desta conta</button>}
+  </section>;
+  return <CenaDeEntrada modo={accessMode} abrindo={returning||step==='abrindo'&&!error}>
     <a className="entry-skip" href="#account-workspace-title">Ir para o acesso da conta</a>
-    <div className="entry-masthead"><EntryBrand /><a className="entry-top-link" href="/santuario" hidden={!userId}><ArrowLeft size={16} aria-hidden="true" />Voltar ao app</a></div>
-    <div className="entry-layout">
-    <EntryArtwork elements={false} />
-    <main className="restore-workspace account-workspace entry-main" aria-labelledby="account-workspace-title">
-    <header className="ds-topo-guia"><h1 id="account-workspace-title" ref={heading} tabIndex={-1}>{signedView ? signedView.title : entryTitle}</h1>
-    <p>{signedView ? signedView.lead : entryLead}</p></header>
-    <section className="entry-access-card ds-moldura acesso-cartao" aria-label="Acesso à conta" hidden={!!userId}>
-      {authFeedback&&<p className="entry-auth-feedback" role="status" aria-live="polite"><MailCheck size={19} aria-hidden="true" /><span>{authFeedback}</span></p>}
-      <div className="account-entry" hidden={!!userId}>
-        <div className="account-oauth" role="group" aria-label="Entrar com Google">
-          <button type="button" className="restore-workspace-secondary account-oauth-button ds-botao" disabled={!ready||busy||!!userId} onClick={()=>startOAuth('google')}><GoogleIcon/>{ACCOUNT_OAUTH_LABELS.google}</button>
-        </div>
-        {authSource!=='email'&&authErrorBlock}
-        <div className="account-keep">
-          <label className="restore-workspace-consent account-keep-connected"><input type="checkbox" name="keep-connected" checked={keepConnected} disabled={!ready||busy||!!userId} onChange={event=>setKeepConnected(event.target.checked)}/>Manter conectado neste aparelho</label>
-          <small className="account-keep-connected-note">Desmarque se o aparelho não for seu.</small>
-        </div>
-        <p className="account-oauth-divider"><span>ou</span></p>
-        <button type="button" className="restore-workspace-secondary account-email-toggle ds-botao" data-tipo="secundario" aria-expanded={emailOpen} aria-controls="account-email-panel" disabled={busy||!!userId} onClick={toggleEmail}>Entrar com e-mail</button>
-        <div id="account-email-panel" className="account-reveal" data-open={emailOpen}><div className="account-reveal-inner"><div>
-          <form aria-busy={busy} onSubmit={event=>{event.preventDefault();authenticate(accessMode);}}>
-        <label htmlFor="entry-email" className="ds-campo"><span>E-mail</span><input id="entry-email" ref={emailField} enterKeyHint="next" type="email" name="account-email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" required value={email} aria-describedby={authError ? 'entry-auth-error' : undefined} disabled={!ready||busy||!!userId} onChange={event=>setEmail(event.target.value)}/></label>
-        <div className="ds-campo"><label htmlFor="entry-password">Senha</label><div className="entry-password"><input id="entry-password" enterKeyHint={accessMode==='signup'?'next':'go'} autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showPassword ? 'text' : 'password'} name="account-password" autoComplete={accessMode==='signup'?'new-password':'current-password'} required minLength={accessMode==='signup'?8:undefined} value={password} aria-describedby={accessMode==='signup'?'entry-password-help':undefined} disabled={!ready||busy||!!userId} onChange={event=>setPassword(event.target.value)}/><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} disabled={busy} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
-        {accessMode==='signup'&&<>
-          <div className="ds-campo"><label htmlFor="entry-confirmation">Confirme a senha</label><div className="entry-password"><input id="entry-confirmation" enterKeyHint="done" autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showConfirmation ? 'text' : 'password'} name="account-password-confirmation" autoComplete="new-password" required minLength={8} value={confirmation} disabled={!ready||busy} onChange={event=>setConfirmation(event.target.value)}/><button type="button" aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} disabled={busy} onClick={()=>setShowConfirmation(!showConfirmation)}>{showConfirmation ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div></div>
-          <small id="entry-password-help">Use pelo menos 8 caracteres. Você pode colar uma senha do seu gerenciador.</small>{confirmation&&confirmation!==password&&<small role="status">As senhas ainda não coincidem.</small>}
-        </>}
-        {accessMode==='login'&&<a className="restore-workspace-back entry-recovery-link" href="/?progresso=recuperar">Esqueci minha senha</a>}
-        <button type="submit" className="ds-botao" data-tipo="primario" disabled={!ready||busy||!!userId||!validAccountAccess(accessMode,email,password,confirmation)}>{busy&&<LoaderCircle className="entry-spinner" size={18} aria-hidden="true" />}{!ready ? 'Preparando acesso…' : busy ? 'Aguarde…' : accessMode==='signup'?'Criar minha conta':'Entrar'}</button>
-      </form>
-          {showResend&&<div className="account-resend"><button type="button" className="restore-workspace-secondary ds-botao" data-tipo="secundario" disabled={!ready||busy||!!userId||!validAccountEmail(email)} onClick={resend}>Reenviar confirmação de e-mail</button><small>Confira também a caixa de spam.</small></div>}
-          {authSource==='email'&&authErrorBlock}
-        </div></div></div>
-        {accessMode==='login'?<p className="account-switch">Não tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('signup')}>Criar conta com e-mail</button></p>:<p className="account-switch">Já tem conta? <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>switchMode('login')}>Entrar</button></p>}
+    <div className="entrada-topo"><EntryBrand /><a className="entry-top-link" href="/santuario" hidden={!userId}><ArrowLeft size={16} aria-hidden="true" />Voltar ao app</a></div>
+    <main className="entrada-corpo" aria-labelledby="account-workspace-title">
+    <header className="ds-topo-guia"><h1 id="account-workspace-title" ref={heading} tabIndex={-1}>{signed && view ? view.title : entryTitle}</h1>
+    <p>{signed && view ? view.lead : entryLead}</p></header>
+    {/* What needs fixing comes before the sign-in it blocks. */}
+    {!signed&&card}
+    <section className="ds-moldura entrada-cartao" aria-label="Acesso à conta" hidden={signed}>
+      {authFeedback&&<p className="entrada-aviso" role="status" aria-live="polite"><MailCheck size={20} aria-hidden="true" /><Recado>{authFeedback}</Recado></p>}
+      <button type="button" className="acesso-google" data-ocupado={authSource==='google'?working:undefined} disabled={!ready||busy||!!userId} onClick={()=>startOAuth('google')}><GoogleIcon/>{ACCOUNT_OAUTH_LABELS.google}</button>
+      {authSource!=='email'&&authErrorBlock}
+      <p className="ds-titulo-ornado acesso-ou">{emailOpen?'ou com e-mail':'ou'}</p>
+      <div className="acesso-revela" data-open={!emailOpen}><div><div>
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-expanded={emailOpen} aria-controls="account-email-panel" disabled={busy||!!userId} onClick={toggleEmail}><Mail size={20} aria-hidden="true" />{signup?'Criar conta com e-mail':'Entrar com e-mail'}</button>
+      </div></div></div>
+      <div id="account-email-panel" className="acesso-revela" data-open={emailOpen}><div><div>
+        <form aria-busy={busy} onSubmit={event=>{event.preventDefault();authenticate(accessMode);}}>
+          <label htmlFor="entry-email" className="ds-campo"><span>E-mail</span><input id="entry-email" ref={emailField} enterKeyHint="next" type="email" name="account-email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" required value={email} aria-describedby={authError ? 'entry-auth-error' : undefined} disabled={!ready||busy||!!userId} onChange={event=>setEmail(event.target.value)}/></label>
+          <div className="ds-campo"><label htmlFor="entry-password">Senha</label><div className="entrada-senha"><input id="entry-password" enterKeyHint={signup?'next':'go'} autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showPassword ? 'text' : 'password'} name="account-password" autoComplete={signup?'new-password':'current-password'} required minLength={signup?8:undefined} value={password} aria-describedby={signup?'entry-password-help':undefined} disabled={!ready||busy||!!userId} onChange={event=>setPassword(event.target.value)}/><button type="button" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} disabled={busy} onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
+            {signup&&<small id="entry-password-help" className="entrada-nota">Pelo menos 8 caracteres.</small>}</div>
+          {signup&&<div className="ds-campo"><label htmlFor="entry-confirmation">Repita a senha</label><div className="entrada-senha"><input id="entry-confirmation" enterKeyHint="done" autoCapitalize="none" autoCorrect="off" spellCheck={false} type={showConfirmation ? 'text' : 'password'} name="account-password-confirmation" autoComplete="new-password" required minLength={8} value={confirmation} disabled={!ready||busy} onChange={event=>setConfirmation(event.target.value)}/><button type="button" aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} disabled={busy} onClick={()=>setShowConfirmation(!showConfirmation)}>{showConfirmation ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button></div>
+            {confirmation&&confirmation!==password&&<small className="entrada-nota" role="status">As senhas ainda não coincidem.</small>}</div>}
+          {!signup&&<a className="entrada-elo" href="/?progresso=recuperar">Esqueci minha senha</a>}
+          <button type="submit" className="ds-botao" data-tipo="primario" data-ocupado={authSource==='email'?working:undefined} disabled={!ready||busy||!!userId||!validAccountAccess(accessMode,email,password,confirmation)}>{!ready ? 'Preparando acesso…' : busy ? 'Aguarde…' : signup?'Criar minha conta':'Entrar'}</button>
+        </form>
+        {showResend&&<><button type="button" className="ds-botao" data-tipo="secundario" disabled={!ready||busy||!!userId||!validAccountEmail(email)} onClick={resend}>Reenviar confirmação de e-mail</button><small className="entrada-nota">Confira também a caixa de spam.</small></>}
+        {authSource==='email'&&authErrorBlock}
+      </div></div></div>
+      <div className="acesso-manter">
+        <label><input type="checkbox" name="keep-connected" checked={keepConnected} disabled={!ready||busy||!!userId} onChange={event=>setKeepConnected(event.target.checked)}/>Manter conectado neste aparelho</label>
+        <small className="entrada-nota">Desmarque se o aparelho não for seu.</small>
       </div>
     </section>
-    {view && <section key={step} className="account-step ds-moldura acesso-cartao" data-step={step} aria-labelledby={userId ? undefined : 'account-step-title'} aria-label={userId ? view.title : undefined}>
-      {!userId && <h2 id="account-step-title" className="ds-titulo-ornado">{view.title}</h2>}
-      {view.body}
-      {userId && <div className="account-step-footer">
-        <button type="button" className="account-link-button" disabled={!ready||busy} onClick={()=>closeAccess()}>Sair desta conta</button>
-      </div>}
-    </section>}
-    {!view && <><p role="status" aria-live="polite">{busy?'Aguarde, não feche esta página…':message}</p>{error&&<p role="alert" className="restore-workspace-error">{error}</p>}</>}
-  </main></div>
-    <footer className="entry-footer"><a href="/privacidade.html">Privacidade</a><span aria-hidden="true"> · </span><a href="/?progresso=reparar">Reparar este aparelho</a></footer>
-  </div>;
+    {!signed&&(signup?<p className="acesso-troca">Já tem conta? <button type="button" className="entrada-elo" disabled={!ready||busy} onClick={()=>switchMode('login')}>Entrar</button></p>:<p className="acesso-troca">Não tem conta? <button type="button" className="entrada-elo" disabled={!ready||busy} onClick={()=>switchMode('signup')}>Criar conta com e-mail</button></p>)}
+    {signed&&card}
+    {!view && <><p className={busy?'sr-only':'entrada-nota acesso-troca'} role="status" aria-live="polite">{busy?'Aguarde, não feche esta página…':message}</p>{error&&<p role="alert" className="entrada-erro">{error}</p>}</>}
+    <footer className="entrada-pe"><a href="/privacidade.html">Privacidade</a><span aria-hidden="true">·</span><a href="/?progresso=reparar">Reparar este aparelho</a></footer>
+  </main>
+  </CenaDeEntrada>;
 }

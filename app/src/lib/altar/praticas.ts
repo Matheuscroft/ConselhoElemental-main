@@ -70,3 +70,7 @@ export const subareaDaPratica = (pratica: Pratica) => `sub-espiritualidade-${SUB
 
 export const praticaPorId = (id: string | undefined) => PRATICAS_DO_ALTAR.find(pratica => pratica.id === id);
 export const elementosDaPratica = (pratica: Pratica): ElementId[] => ['agua', ...(pratica.sobre ?? [])];
+
+/** O ciclo de uma prática que não conta tempo: o cartão dele não tem cronômetro. */
+export const cicloSemTempo = (habit: { sourceModule?: string; sourceRefId?: string | null }): boolean =>
+  habit.sourceModule === 'modulo_altar' && !!habit.sourceRefId?.startsWith('pratica:') && !!praticaPorId(habit.sourceRefId.slice('pratica:'.length))?.semTempo;

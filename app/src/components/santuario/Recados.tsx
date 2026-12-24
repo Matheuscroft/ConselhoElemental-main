@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { Link } from 'react-router-dom';
 import { BedDouble, BookOpen, Briefcase, CalendarHeart, CookingPot, Flower2, House, Orbit, PawPrint, Sprout, Stethoscope, Droplet, Dumbbell, GraduationCap, HeartHandshake, Languages, MoonStar, Palette, ScanFace, ScrollText, Settings2, TreePalm, Vault, Waves, X, type LucideIcon } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
+import { AvisoDoSantuario } from './AvisoDoSantuario';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SigiloBotica } from '@/components/botica/SigiloBotica';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
@@ -190,6 +191,7 @@ function AjustesDosRecados({ aberta, aoFechar, gravado, aoMudar }: { aberta: boo
         <div><h3 id="rc-nomes">Nomes nos recados</h3><p>{gravado.nomes ? 'Mostra a pessoa, o item ou a conta' : 'Texto genérico, como “Um aniversário amanhã”'}</p></div>
         <button type="button" role="switch" className="ajuste-chave" aria-checked={gravado.nomes} aria-labelledby="rc-nomes" onClick={() => aoMudar({ ...gravado, nomes: !gravado.nomes })}><span /></button>
       </div></section>
+      <AvisoDoSantuario />
       <section className="ajuste" aria-labelledby="rc-modulos">
         <h3 id="rc-modulos" className="rc-ajuste-titulo">Quem manda recados</h3>
         {MODULOS_DE_RECADO.map(modulo => {

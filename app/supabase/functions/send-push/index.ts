@@ -1,43 +1,39 @@
 /**
- * Envia os avisos de dose que venceram (Web Push). Roda a cada minuto, chamada pelo pg_cron.
+ * Envia os avisos que venceram (Web Push). O pg_cron a chama a cada minuto, só quando há aviso vencido.
  *
- * Só lê instantes e assinaturas: não conhece remédio, dose nem item. O texto é fixo e genérico.
- * Quem chama prova que é o agendador pelo cabeçalho `x-cron-secret` (o segredo `PUSH_CRON_SECRET`);
- * por isso a função é publicada com `--no-verify-jwt`. Sem o segredo configurado, ela recusa tudo.
+ * Só lê instantes e assinaturas: não conhece remédio, dose, item nem módulo. O texto é fixo e genérico, e a tela que o toque
+ * abre é escolhida no aparelho pelo service worker.
+ * Quem chama prova que é o agendador pelo cabeçalho `x-cron-secret`, conferido no cofre do banco (`push_confere_agendador`,
+ * migração 20270113120000); por isso a função é publicada sem a conferência de JWT. Sem o segredo certo, ela recusa tudo.
  *
- * Segredos necessários: PUSH_CRON_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: ou https:).
+ * Segredos necessários: VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY.
  * Gerar as chaves VAPID: `npx web-push generate-vapid-keys` (a pública vai também em VITE_VAPID_PUBLIC_KEY do app).
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import webpush from 'npm:web-push@3.6.7';
 import { jsonResponse } from '../_shared/cors.ts';
+import { destinoConhecido } from './destinos.ts';
 
 const JANELA_MINUTOS = 30; // aviso que ficou para trás por mais que isto já não serve: sai da fila sem enviar
 const LOTE = 200;
-const MENSAGEM = JSON.stringify({ t: 'Conselho Elemental', b: 'Você tem um lembrete agora.', u: '/botica' });
-
-/** Comparação em tempo constante, para o segredo não vazar pelo tempo de resposta. */
-function iguais(a: string, b: string): boolean {
-  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
-  let diferenca = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diferenca |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diferenca === 0;
-}
+const MENSAGEM = JSON.stringify({ t: 'Conselho Elemental', b: 'Você tem um lembrete agora.' });
+/** O contato que o protocolo pede para quem envia: o endereço público do app. */
+const ASSUNTO = 'https://conselho-elemental-main.vercel.app';
 
 type Pendente = { id: string; endpoint: string; push_assinaturas: { p256dh: string; auth: string } | null };
 
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return jsonResponse(405, { error: 'Method not allowed' });
 
-  const segredo = Deno.env.get('PUSH_CRON_SECRET') ?? '';
-  const enviado = request.headers.get('x-cron-secret') ?? '';
-  if (!segredo || !iguais(segredo, enviado)) return jsonResponse(401, { error: 'Unauthorized' });
-
-  const publica = Deno.env.get('VAPID_PUBLIC_KEY'), privada = Deno.env.get('VAPID_PRIVATE_KEY'), assunto = Deno.env.get('VAPID_SUBJECT');
-  if (!publica || !privada || !assunto) return jsonResponse(500, { error: 'VAPID not configured' });
-  webpush.setVapidDetails(assunto, publica, privada);
-
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
+  const segredo = request.headers.get('x-cron-secret') ?? '';
+  const { data: confere } = segredo.length === 64 ? await admin.rpc('push_confere_agendador', { segredo }) : { data: false };
+  if (confere !== true) return jsonResponse(401, { error: 'Unauthorized' });
+
+  const publica = Deno.env.get('VAPID_PUBLIC_KEY'), privada = Deno.env.get('VAPID_PRIVATE_KEY');
+  if (!publica || !privada) return jsonResponse(500, { error: 'VAPID not configured' });
+  webpush.setVapidDetails(ASSUNTO, publica, privada);
+
   const agora = new Date();
   const limite = new Date(agora.getTime() - JANELA_MINUTOS * 60000).toISOString();
 
@@ -60,7 +56,7 @@ Deno.serve(async (request) => {
 
   let enviados = 0, descartados = 0;
   for (const [endpoint, { chaves, ids }] of porAparelho) {
-    if (chaves) {
+    if (chaves && destinoConhecido(endpoint)) {
       try {
         await webpush.sendNotification({ endpoint, keys: chaves }, MENSAGEM, { TTL: 600, urgency: 'high' });
         enviados++;

@@ -17,7 +17,6 @@ import { PilulaIcone } from '@/components/botica/PilulaIcone';
 import { RoloDeHora } from '@/components/botica/RoloDeHora';
 import { AssistenteItem } from '@/components/botica/AssistenteItem';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
-import { useAvisosDoAparelho } from '@/components/botica/useAvisosDoAparelho';
 import { PorNaLista } from '@/components/listas/PorNaLista';
 import { Abas } from '@/components/ui/Abas';
 import { Dica } from '@/components/ui/Dica';
@@ -67,7 +66,6 @@ export function Botica() {
     if (receitaExiste) setEdicao({ rascunho: rascunhoNovo(), receitaId: receitaPedida });
     setParams(atual => { const proximo = new URLSearchParams(atual); proximo.delete('receita'); return proximo; }, { replace: true });
   }, [receitaPedida, receitaExiste, setParams]);
-  const avisos = useAvisosDoAparelho();
   const tira = useRef<HTMLDivElement>(null);
   const abridor = useRef<HTMLElement | null>(null);
 
@@ -328,8 +326,7 @@ export function Botica() {
       </section>}
 
       </div>}
-      {/* Fora das abas: a agenda precisa chegar ao servidor em qualquer uma delas. */}
-      <div className="ds-moldura bot-push"><AvisosDePush avisos={avisos} oculto={aba !== 'meus'} aoAvisar={(texto, erro) => setAviso({ texto, erro })} /></div>
+      {aba === 'meus' && <div className="ds-moldura bot-push"><AvisosDePush aoAvisar={(texto, erro) => setAviso({ texto, erro })} /></div>}
       </> : <section className="ds-convite" aria-labelledby={`${id}-convite`}>
         <i className="ds-convite-medalhao" aria-hidden="true"><Pill size={26} /></i>
         <h2 id={`${id}-convite`}>Seus elixires começam aqui</h2>
