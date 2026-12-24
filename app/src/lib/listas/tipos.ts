@@ -12,6 +12,9 @@ export const ID_DO_MERCADO = 'mercado';
 /** "Para doar" (23/12/2026): os itens apontam para este id. Não há registro de lista: a seção existe sempre. */
 export const ID_DA_DOACAO = 'doacao';
 
+/** Os planos de viagem (ADR-025, 24/12/2026): a tela é da Arcádia; aqui só moram as linhas, sem registro de lista. */
+export const ID_DAS_VIAGENS = 'viagens';
+
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
 export type CorredorId = 'hortifruti' | 'padaria' | 'carnes' | 'laticinios' | 'mercearia' | 'congelados' | 'bebidas' | 'limpeza' | 'higiene' | 'pet' | 'outros';
@@ -41,6 +44,11 @@ export const pedidoEscrito = (modulo: ModuloDeOrigem) => modulo === 'morada' || 
 export interface OrigemDoItem { modulo: ModuloDeOrigem; id?: string }
 /** De onde veio o que está separado para doar: o nome é o de lá enquanto existir. */
 export interface OrigemDaDoacao { modulo: 'espelho' | 'morada' | 'biblioteca'; id: string }
+/** O plano de uma viagem da fila da Arcádia. Valores em centavos. */
+export interface PlanoDeViagem { filaId: string; ida?: string; volta?: string; previsto?: number; nota?: string; /** A mala, nas Listas. */ malaId?: string; /** A meta, no Cofre. */ metaId?: string }
+export type TipoDeParada = 'transporte' | 'hospedagem' | 'passeio' | 'comida' | 'documento' | 'outro';
+/** Uma linha do roteiro. `noCofre` é o lançamento do valor, uma vez só. */
+export interface ParadaDaViagem { tipo: TipoDeParada; dia?: string; hora?: string; onde?: string; link?: string; valor?: number; noCofre?: string }
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -51,6 +59,7 @@ export interface ItemDeLista {
   /** Na volta da viagem: não foi na mala. */ ficou?: true;
   /** Só em "Para doar": a peça, o bem ou o livro separado. */ doar?: OrigemDaDoacao;
   /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. */ entregue?: { dia: string; para?: string };
+  /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */
