@@ -6,6 +6,14 @@
 import dados from '@/data/compendio.json';
 import { toxicaPorId } from '@/lib/jardim/toxicas';
 import { BRUXARIA } from './fichas/bruxaria';
+import { AFRO } from './fichas/afro';
+import { ANTIGA } from './fichas/antiga';
+import { ASIATICA } from './fichas/asiatica';
+import { CRISTA } from './fichas/crista';
+import { HERMETICA } from './fichas/hermetica';
+import { INDIGENA } from './fichas/indigena';
+import { MODERNA } from './fichas/moderna';
+import { POPULAR } from './fichas/popular';
 import type { TextoLongo } from './fichas/tipos';
 import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
 
@@ -33,7 +41,7 @@ export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS],
 };
 
-export const LONGOS: Readonly<Record<string, TextoLongo>> = { ...BRUXARIA };
+export const LONGOS: Readonly<Record<string, TextoLongo>> = { ...BRUXARIA, ...HERMETICA, ...MODERNA, ...POPULAR, ...AFRO, ...INDIGENA, ...CRISTA, ...ASIATICA, ...ANTIGA };
 const brutas = new Map(dados.fichas.map(item => [item.nome, item]));
 export const FICHAS: readonly Ficha[] = CAMINHOS.flatMap(({ id, nome, grupo }) => {
   const bruta = brutas.get(nome);
@@ -73,6 +81,14 @@ export const TEMAS: readonly Tema[] = [
   { id: 'egregora', nome: 'Egrégora e obsessão', abertura: 'Duas ideias sobre influência invisível, cada uma da sua tradição.', aviso: 'O app nunca diz que alguém tem um obsessor. Voz, visão ou medo que não passa pede cuidado de saúde.', itens: [
     { nome: 'Egrégora', texto: 'Entidade ou mente que nasceria do pensamento de um grupo', fontes: [wiki('Egregore', 'Egregore')] },
     { nome: 'Obsessão', texto: 'No espiritismo, a influência persistente de um espírito sobre alguém. É crença dessa doutrina', fontes: [wiki('Obsessão', 'Obsess%C3%A3o_(espiritismo)', 'pt')] }] },
+  { id: 'sol', nome: 'O Sol', abertura: 'Muitos povos viram no Sol uma divindade. O corpo também precisa da luz, na medida certa.',
+    aviso: 'Nunca olhe direto para o Sol, nem no eclipse: pode causar cegueira. Sol demais queima e aumenta o risco de câncer de pele. Evite das 10 às 16 horas.', itens: [
+      { nome: 'Divindades solares', texto: 'Aparecem em quase toda a história escrita, ligadas a força e poder. Hélio era o Sol entre os gregos', fontes: [wiki('Solar deity', 'Solar_deity')] },
+      { nome: 'Inti', texto: 'O deus do Sol dos incas, protetor do império. Os incas o viam em vários aspectos, conforme a hora do Sol', fontes: [wiki('Inti', 'Inti')] },
+      { nome: 'Surya Namaskar', texto: 'A saudação ao Sol do yoga, com 8 a 12 posturas ligadas. Tomou a forma atual no começo do século XX', fontes: [wiki('Sun Salutation', 'Surya_Namaskar')] },
+      { nome: 'Liber Resh', texto: 'Quatro saudações diárias da Thelema: ao amanhecer, virado para o leste; ao meio-dia, para o sul; ao pôr do sol, para o oeste; e à meia-noite, para o norte', fontes: [wiki('Liber Resh', 'Liber_Resh_vel_Helios')] },
+      { nome: 'Sol e Fogo', texto: 'Na astrologia antiga, o Sol rege de dia os signos de Fogo: Áries, Leão e Sagitário', fontes: [wiki('Astrology and the classical elements', 'Astrology_and_the_classical_elements')] },
+      { nome: 'O que a ciência mostra', texto: 'A luz do dia acerta o relógio do corpo, e o Sol na pele ajuda a formar vitamina D. O excesso queima, envelhece a pele e pode causar câncer', fontes: [wiki('Light and circadian rhythm', 'Light_effects_on_circadian_rhythm'), wiki('Health effects of sunlight', 'Health_effects_of_sunlight_exposure')] }], ligacoes: [{ rotulo: 'Saudar o Sol, em Hoje', para: '/altar' }] },
   { id: 'medicinas', nome: 'Medicinas da natureza', abertura: 'Ayahuasca, rapé, kambô, peiote e cogumelos pertencem a povos e religiões, com quem os conduza. Aqui não há dose, preparo nem indicação.',
     aviso: 'A ayahuasca com antidepressivos pode ser fatal. Fale com quem receitou o remédio e não pare por conta própria.', itens: [
       { nome: 'Lei, no Brasil', texto: 'O uso religioso da ayahuasca é reconhecido, e a venda é vedada. Mescalina, do peiote, e psilocibina, dos cogumelos, são proibidas', fontes: [{ nome: 'Resolução CONAD nº 1/2010', url: 'https://www.normasbrasil.com.br/norma/resolucao-1-2010_113527.html' }, wiki('Mescaline', 'Mescaline'), wiki('Legal status', 'Legal_status_of_psilocybin_mushrooms')] },

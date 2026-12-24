@@ -413,6 +413,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | Prática | Resposta | Pontos |
 |---|---|---|
 | Trataka | sem chama não existe: é **sobre** o Fogo | Água e Fogo |
+| Saudar o Sol | sem Sol não existe: é **sobre** o Fogo (Matheus, 24/12/2026) | Água e Fogo |
 | Respiração como prática | sem ar não existe: é **sobre** o Ar | Água e Ar |
 | Aterramento, pés na terra | é **sobre** a Terra | Água e Terra |
 | Oração com vela | a oração continua sem a vela: é **com** | Água |
@@ -543,6 +544,8 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
    - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
    - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos.
+   - **Fichas longas (pedido de Matheus, 24/12/2026):** cada uma das 217 tradições tem "História" e "No que acredita", além das práticas. Os textos ficam em `src/lib/altar/fichas/<grupo>.ts`, com as nossas palavras, a partir das fontes da ficha. O teste acusa tradição sem ficha longa. Ficam em rascunho até a revisão dele.
+   - **O Sol (ideia de Matheus, 24/12/2026):** tema no Compêndio e prática "Saudar o Sol" (70/30, Água e Fogo), com aviso de nunca olhar direto para o Sol. Tomar sol como cuidado do corpo espera a decisão dele sobre os pontos.
    - **Textos em rascunho:** Sombras (menos os gestos), fases da Magnum Opus, tendências, títulos, artes e todo o Compêndio.
 
 ## Fora do escopo

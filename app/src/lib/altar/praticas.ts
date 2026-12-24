@@ -47,6 +47,7 @@ export const PRATICAS_DO_ALTAR: readonly Pratica[] = [
   { id: 'oferenda', nome: 'Oferenda no altar da casa', descricao: 'Flor, água, luz ou alimento, em agradecimento.', grupo: 'natureza', quem: 'sozinho' },
   { id: 'antepassados', nome: 'Memória de quem veio antes', descricao: 'Uma foto, uma luz, uma lembrança.', grupo: 'natureza', quem: 'sozinho' },
   { id: 'festa-do-ano', nome: 'Roda do ano ou Lua', descricao: 'Celebrar a estação, uma data santa ou a fase da Lua.', grupo: 'natureza', quem: 'sozinho' },
+  { id: 'saudar-sol', nome: 'Saudar o Sol', descricao: 'Receber a luz ao amanhecer ou ao entardecer, com uma palavra, um gesto ou silêncio.', grupo: 'natureza', quem: 'sozinho', sobre: ['fogo'], aviso: 'Nunca olhe direto para o Sol: isso pode ferir a vista para sempre. Proteja a pele e evite o Sol forte, das 10 às 16 horas.' },
   { id: 'caminhada', nome: 'Caminhada ou peregrinação', descricao: 'Andar com uma intenção, também num labirinto.', grupo: 'natureza', quem: 'sozinho' },
 
   { id: 'vela', nome: 'Vela com intenção', descricao: 'Acender uma vela por alguém ou por algo.', grupo: 'simbolo', quem: 'sozinho', aviso: CHAMA },

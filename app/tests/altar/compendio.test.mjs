@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { DESTINO, ORIGEM, emTexto, gerar, limpar, linksDe } from '../../scripts/gerar-compendio.mjs';
 
 // Compêndio do Altar (ADR-031, fase 8): as fichas saem do levantamento, e nenhuma tradição fica de fora.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { praticaPorId, elementosDaPratica } from './src/lib/altar/praticas';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const lib = mod.exports, tudo = [...lib.FICHAS, ...lib.TEMAS.flatMap(tema => tema.itens)];
@@ -71,9 +71,8 @@ test('pedras e ervas: tudo com fonte, veneno com aviso, bichos pela lista do Jar
   assert.ok(lib.buscarNoCompendio('arruda').naturais.some(({ item: natural }) => natural.id === 'arruda'));
 });
 
-test('fichas longas: o grupo inteiro, com história e crenças em texto limpo', () => {
-  const prontos = ['bruxaria'], grupo = lib.FICHAS.filter(ficha => prontos.includes(ficha.grupo));
-  assert.deepEqual(grupo.filter(ficha => !ficha.longa).map(ficha => ficha.id), []);
+test('fichas longas: todas as tradições, com história e crenças em texto limpo', () => {
+  assert.deepEqual(lib.FICHAS.filter(ficha => !ficha.longa).map(ficha => ficha.id), []);
   assert.deepEqual(Object.keys(lib.LONGOS).filter(id => !lib.fichaPorId(id)), []);
   for (const { id, longa } of lib.FICHAS) if (longa) for (const texto of [longa.historia, longa.crencas]) {
     assert.ok(texto.length >= 90 && texto.length <= 700, `${id}: ${texto.length}`);
@@ -81,4 +80,10 @@ test('fichas longas: o grupo inteiro, com história e crenças em texto limpo', 
     assert.doesNotMatch(texto, /[[\]*⚠|]|https?:|conferir|magia (branca|negra)|garante|vai curar/i, id);
   }
   assert.equal(lib.buscarNoCompendio('yggdrasil').fichas[0].id, 'paganismo-nordico-heathenry-asatru');
+});
+
+test('o Sol: prática sobre o Fogo, e o aviso de não olhar direto aparece nos dois lugares', () => {
+  const pratica = lib.praticaPorId('saudar-sol');
+  assert.deepEqual(lib.elementosDaPratica(pratica), ['agua', 'fogo']);
+  for (const { aviso } of [pratica, lib.temaPorId('sol')]) assert.match(aviso, /Nunca olhe direto para o Sol/);
 });
