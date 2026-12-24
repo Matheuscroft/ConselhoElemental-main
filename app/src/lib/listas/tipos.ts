@@ -26,6 +26,8 @@ export const ID_DOS_COMPROVANTES = 'comprovantes';
 
 /** A Carreira (ADR-034): a tela é do módulo; aqui só moram os registros. */
 export const ID_DA_CARREIRA = 'carreira';
+/** O Negócio próprio (ADR-035), do mesmo jeito. */
+export const ID_DO_NEGOCIO = 'negocio';
 
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
@@ -77,7 +79,8 @@ export interface CargoPassado { tipo: 'cargo'; empresa?: string; de?: string; at
 /** O que a pessoa fez de importante num trabalho. `em`: o id do cargo daqui ou `oficio:<id>`. */
 export interface FeitoNoTrabalho { tipo: 'feito'; em: string; texto: string; quando?: string }
 export interface PassoDaMeta { id: string; texto: string; feito?: string; /** O encargo, quando virou um. */ tarefaId?: string }
-export interface MetaDeCarreira { tipo: 'meta'; porque?: string; ate?: string; passos?: PassoDaMeta[]; fim?: { dia: string; como: 'cumpri' | 'soltei' } }
+/** `negocio`: aparece no Negócio próprio, e não na Carreira. */
+export interface MetaDeCarreira { tipo: 'meta'; negocio?: true; porque?: string; ate?: string; passos?: PassoDaMeta[]; fim?: { dia: string; como: 'cumpri' | 'soltei' } }
 export type EtapaDaVaga = 'quero' | 'enviada' | 'conversa' | 'proposta' | 'aceita' | 'nao' | 'desisti';
 export interface EncontroDaVaga { id: string; nome: string; dia: string; hora?: string; nota?: string; tarefaId?: string }
 /** `mudou`: o dia em que entrou na etapa de agora. */
@@ -89,6 +92,17 @@ export interface CurriculoGuardado { tipo: 'curriculo'; objetivo?: string; conta
 /** Um trabalho do portfólio. `de`: de onde foi trazido; o texto daqui é da pessoa e não muda o original. */
 export interface TrabalhoDoPortfolio { tipo: 'trabalho'; texto?: string; link?: string; quando?: string; de?: { modulo: 'obra' | 'atelie'; id: string } }
 export type RegistroDaCarreira = CargoPassado | FeitoNoTrabalho | MetaDeCarreira | Vaga | ContatoDeTrabalho | CurriculoGuardado | TrabalhoDoPortfolio;
+// Negócio próprio (ADR-035). Dinheiro em centavos; o nome de cada coisa é o do item, e `nota` é só da pessoa.
+export interface DadosDoNegocio { tipo: 'dados'; faz?: string; contato?: string }
+export interface ServicoDoNegocio { tipo: 'servico'; preco?: number; /** "hora", "peça". */ por?: string; sobre?: string; parado?: true }
+export interface ClienteDoNegocio { tipo: 'cliente'; pessoaId?: string; falar?: string }
+export type EtapaDoTrabalho = 'proposta' | 'enviada' | 'andamento' | 'entregue' | 'nao';
+/** O preço fica como foi combinado: mudar o serviço depois não muda a linha. */
+export interface LinhaDoTrabalho { id: string; texto: string; quantidade: number; valor: number; servicoId?: string }
+export interface RecebidoDoTrabalho { id: string; valor: number; dia: string; /** O lançamento do Cofre, quando foi para lá. */ lancamentoId?: string }
+/** `mudou`: o dia em que entrou na etapa de agora. `para`: o nome de um cliente que foi apagado. */
+export interface TrabalhoDoNegocio { tipo: 'trabalho'; etapa: EtapaDoTrabalho; mudou: string; clienteId?: string; para?: string; validade?: string; entrega?: string; texto?: string; linhas?: LinhaDoTrabalho[]; recebidos?: RecebidoDoTrabalho[]; tarefaId?: string }
+export type RegistroDoNegocio = DadosDoNegocio | ServicoDoNegocio | ClienteDoNegocio | TrabalhoDoNegocio;
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -103,6 +117,7 @@ export interface ItemDeLista {
   /** Só nos documentos: a validade (sem ela, não vence) e o resto. */ documento?: ValidadeDoDocumento; ficha?: FichaDoDocumento;
   /** Só na fatura e no comprovante de um pagamento do Cofre. */ comprovante?: ComprovanteDoPagamento;
   /** Só na Carreira. */ carreira?: RegistroDaCarreira;
+  /** Só no Negócio próprio. */ negocio?: RegistroDoNegocio;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

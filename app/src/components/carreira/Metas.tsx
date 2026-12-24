@@ -11,14 +11,14 @@ import { LIMITES } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
 
 /** Aonde quer chegar, por quê e em que passos. Um passo pode virar encargo; sem isso, é só marcar. */
-export function Metas() {
-  const registros = useAppStore(state => state.listasItens), loja = useAppStore.getState, abertas = metasAbertas(registros), fechadas = metasFechadas(registros);
+export function Metas({ negocio = false }: { negocio?: boolean }) {
+  const registros = useAppStore(state => state.listasItens), loja = useAppStore.getState, abertas = metasAbertas(registros, negocio), fechadas = metasFechadas(registros, negocio);
   const [janela, setJanela] = useState<{ meta?: Meta } | null>(null), [pedir, confirmacao] = useConfirmar();
   const apagar = (meta: Meta) => pedir({ titulo: `Apagar "${meta.nome}"?`, acao: 'Apagar', texto: 'Saem a meta e os passos. O que já está nos encargos continua lá. Não dá para desfazer.', aoConfirmar: () => { loja().removerDaCarreira(meta.id); setJanela(null); } });
   return <>
     {!abertas.length && <section className="ds-moldura" aria-label="Metas"><div className="ds-convite">
       <i className="ds-convite-medalhao" aria-hidden="true"><Flag size={26} /></i>
-      <h2>{fechadas.length ? 'Nenhuma meta aberta' : 'Aonde quer chegar?'}</h2><p>Um cargo novo, uma mudança de área, um salário, um lugar para trabalhar. Depois, um passo de cada vez.</p>
+      <h2>{fechadas.length ? 'Nenhuma meta aberta' : 'Aonde quer chegar?'}</h2><p>{negocio ? 'Um lançamento, o primeiro cliente, uma loja aberta, um produto novo.' : 'Um cargo novo, uma mudança de área, um salário, um lugar para trabalhar.'} Depois, um passo de cada vez.</p>
     </div></section>}
     {abertas.map(meta => <CartaoDaMeta key={meta.id} meta={meta} aoAjustar={() => setJanela({ meta })} />)}
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Nova meta</button></div>
@@ -26,7 +26,7 @@ export function Metas() {
       <ul className="liceu-lista liceu-fios">{fechadas.map(meta => <li key={meta.id} className="carr-fechada"><span><strong>{meta.nome}</strong><small>{meta.carreira.fim!.como === 'cumpri' ? 'Cumprida' : 'Deixada'} em {dataCurta(meta.carreira.fim!.dia)}</small></span>
         <span className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => loja().reabrirMetaDeCarreira(meta.id)}>Reabrir</button><button type="button" className="ds-elo" aria-label={`Apagar ${meta.nome}`} onClick={() => apagar(meta)}>Apagar</button></span></li>)}</ul>
     </details>}
-    {janela && <FolhaDaMeta meta={janela.meta} aoFechar={() => setJanela(null)} aoApagar={apagar} />}
+    {janela && <FolhaDaMeta meta={janela.meta} negocio={negocio} aoFechar={() => setJanela(null)} aoApagar={apagar} />}
     {confirmacao}
   </>;
 }
@@ -62,12 +62,12 @@ function CartaoDaMeta({ meta, aoAjustar }: { meta: Meta; aoAjustar: () => void }
   </section>;
 }
 
-function FolhaDaMeta({ meta, aoFechar, aoApagar }: { meta?: Meta; aoFechar: () => void; aoApagar: (meta: Meta) => void }) {
+function FolhaDaMeta({ meta, negocio, aoFechar, aoApagar }: { meta?: Meta; negocio: boolean; aoFechar: () => void; aoApagar: (meta: Meta) => void }) {
   const [nome, setNome] = useState(meta?.nome ?? ''), [porque, setPorque] = useState(meta?.carreira.porque ?? ''), [ate, setAte] = useState(meta?.carreira.ate ?? ''), [erro, setErro] = useState('');
-  const salvar = () => { const falha = tentar(() => useAppStore.getState().guardarMetaDeCarreira({ nome, porque, ate }, meta?.id)); setErro(falha); if (!falha) aoFechar(); };
+  const salvar = () => { const falha = tentar(() => useAppStore.getState().guardarMetaDeCarreira({ nome, porque, ate, negocio }, meta?.id)); setErro(falha); if (!falha) aoFechar(); };
   return <Folha titulo={meta ? 'Ajustar meta' : 'Nova meta'} descricao="Os passos entram depois, um por um." aoFechar={aoFechar}>
     <form className="liceu-form" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
-      <label className="ds-campo"><span>Aonde quer chegar</span><input value={nome} maxLength={LIMITES.nome} autoComplete="off" placeholder="Coordenar uma equipe" onChange={evento => { setNome(evento.target.value); setErro(''); }} /></label>
+      <label className="ds-campo"><span>Aonde quer chegar</span><input value={nome} maxLength={LIMITES.nome} autoComplete="off" placeholder={negocio ? 'Lançar o site da loja' : 'Coordenar uma equipe'} onChange={evento => { setNome(evento.target.value); setErro(''); }} /></label>
       <label className="ds-campo"><span>Por que isso importa (opcional)</span><textarea value={porque} maxLength={TEXTO_MAX} rows={3} onChange={evento => setPorque(evento.target.value)} /></label>
       <div className="ds-campo"><span>Até quando (opcional)</span><CampoDeData rotulo="Até quando" value={ate} vazio="Sem prazo" onChange={dia => { setAte(dia); setErro(''); }} /></div>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
