@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { createAccountDatabase, userQuery } from '../backup/load-account-db.mjs';
 import { fixture } from '../backup/load-progress.mjs';
 
-// "Para doar" (ADR-028): separar sem tirar do lugar, entregar, desfazer, não pagar e chegar ao servidor sem SQL novo.
+// "Para doar" (ADR-028): separar sem tirar do lugar, entregar pagando um encargo por dia e lugar, desfazer e chegar ao servidor sem SQL novo.
 const out = await build({ stdin: { contents: `export * from './src/lib/listas/doacoes'; export { itensDaLista, listasDe } from './src/lib/listas/tipos';
   export { recordsFaithfully, toRecords } from './src/lib/sync/records'; export { encodeCore, decodeCore } from './src/lib/domain/format2';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
@@ -34,8 +34,8 @@ test('separar não tira do lugar nem repete, e a lista acompanha o nome de lá',
   assert.deepEqual(lib.listasDe(s().listasItens), [], 'não aparece entre as listas da pessoa');
 });
 
-test('entregar: a peça sai como doada, o bem é arquivado, o livro fica; desfazer volta tudo; nada paga', () => {
-  const { s, livro } = loja(), antes = xp(s), prana = s().user.pranaLevel;
+test('entregar: a peça sai como doada, o bem é arquivado, o livro fica; desfazer volta tudo', () => {
+  const { s, livro } = loja(), antes = xp(s);
   const ids = [s().separarParaDoar('', { modulo: 'espelho', id: 'casaco' }), s().separarParaDoar('', { modulo: 'morada', id: 'sofa' }), s().separarParaDoar('', { modulo: 'biblioteca', id: livro.id })].map(item => item.id);
   const resto = s().separarParaDoar('Panela');
   assert.throws(() => s().entregarDoacao(ids, { dia: dia(1) }), /já passou/);
@@ -44,11 +44,36 @@ test('entregar: a peça sai como doada, o bem é arquivado, o livro fica; desfaz
   assert.deepEqual([s().espelhoItens[0].saida, s().moradaItens[0].arquivado, s().books.length], ['doada', true, 1]);
   assert.deepEqual(espera(s), ['Panela']);
   assert.deepEqual(plain(lib.entregas(s().listasItens)).map(e => [e.dia, e.para, e.itens.map(i => i.nome)]), [[dia(0), 'Bazar', ['Casaco', 'Sofá', 'Duna']]]);
-  assert.deepEqual([xp(s), s().user.pranaLevel, s().tasks.length], [antes, prana, 0], 'nem ponto, nem Prana, nem encargo');
+  assert.equal(s().tasks.length, 1, 'três coisas, um encargo');
   s().voltarDoacao(ids);
   assert.deepEqual([s().espelhoItens[0].saida, s().moradaItens[0].arquivado, espera(s).length, lib.entregas(s().listasItens).length], [undefined, undefined, 4, 0]);
+  assert.deepEqual([xp(s), s().tasks.length], [antes, 0], 'desfazer desmarca o encargo');
   s().entregarDoacao([resto.id], { dia: dia(-1) });
   assert.equal(lib.entregas(s().listasItens)[0].para, undefined);
+});
+
+test('a entrega paga como um encargo comum em Comunidade, um por dia e lugar; separar e apagar não mexem nos pontos', () => {
+  const { s } = loja(), agua = () => s().user.xp_water, separar = (...nomes) => nomes.map(nome => s().separarParaDoar(nome).id);
+  // A régua: um encargo comum na mesma área, criado e concluído à mão.
+  const comum = loja(), feito = comum.s().addTask({ title: 'x', dueDate: dia(0), areaId: 'area-comunidade', subareaId: 'sub-comunidade-voluntariado' }), vale = comum.s().completeTask(feito.id);
+  assert.ok(vale > 0);
+  const [a, b, c, d] = separar('Panela', 'Cobertor', 'Prato', 'Copo'), zero = agua();
+  assert.deepEqual([s().tasks.length, agua()], [0, zero], 'separar não paga');
+  assert.equal(s().entregarDoacao([a], { dia: dia(0), para: 'Bazar' }), vale);
+  const [tarefa] = s().tasks;
+  assert.deepEqual([tarefa.title, tarefa.areaId, tarefa.subareaId, tarefa.elementId, tarefa.isCompleted], ['Entregar doação · Bazar', 'area-comunidade', 'sub-comunidade-voluntariado', 'agua', true]);
+  assert.equal(s().entregarDoacao([b], { dia: dia(0), para: 'Bazar' }), 0, 'mesmo dia e lugar: já pagou');
+  assert.equal(s().entregarDoacao([c], { dia: dia(0), para: 'Vizinha' }), vale, 'outro lugar é outra entrega');
+  assert.deepEqual([s().tasks.length, agua()], [2, zero + 2 * vale]);
+  s().voltarDoacao([a]);
+  assert.equal(agua(), zero + 2 * vale, 'ainda há algo naquela entrega');
+  s().voltarDoacao([b]);
+  assert.deepEqual([s().tasks.length, agua()], [1, zero + vale]);
+  s().tirarDaDoacao(c);
+  assert.equal(agua(), zero + vale, 'apagar do histórico não tira pontos');
+  assert.equal(s().entregarDoacao([d], { dia: dia(0), para: 'Vizinha' }), 0, 'nem abre caminho para pagar de novo');
+  assert.throws(() => s().entregarDoacao([a], { dia: dia(1) }), /já passou/);
+  assert.equal(s().tasks.length, 1, 'erro não cria encargo');
 });
 
 test('a peça que saiu por outro caminho não espera entrega; se voltar ao armário, volta para a lista', () => {

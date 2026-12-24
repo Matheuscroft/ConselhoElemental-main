@@ -11,6 +11,9 @@ export const ID_DO_MERCADO = 'mercado';
 
 /** "Para doar" (23/12/2026): os itens apontam para este id. Não há registro de lista: a seção existe sempre. */
 export const ID_DA_DOACAO = 'doacao';
+/** A entrega é um encargo comum daqui (Matheus, 24/12/2026). */
+export const AREA_DA_DOACAO = 'area-comunidade';
+export const SUBAREA_DA_DOACAO = 'sub-comunidade-voluntariado';
 
 /** Os planos de viagem (ADR-025, 24/12/2026): a tela é da Arcádia; aqui só moram as linhas, sem registro de lista. */
 export const ID_DAS_VIAGENS = 'viagens';
@@ -63,7 +66,7 @@ export interface ItemDeLista {
   /** O item da lista livre que virou encargo. */ tarefaId?: string;
   /** Na volta da viagem: não foi na mala. */ ficou?: true;
   /** Só em "Para doar": a peça, o bem ou o livro separado. */ doar?: OrigemDaDoacao;
-  /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. */ entregue?: { dia: string; para?: string };
+  /** Só em "Para doar": o dia em que foi entregue e, se a pessoa disser, para quem ou onde. `tarefaId` é o encargo da entrega. */ entregue?: { dia: string; para?: string; tarefaId?: string };
   /** Só nas viagens: o plano ou uma linha do roteiro. */ viagem?: PlanoDeViagem; parada?: ParadaDaViagem;
   /** Só nos documentos pessoais. */ documento?: ValidadeDoDocumento;
   cadastro: string;
