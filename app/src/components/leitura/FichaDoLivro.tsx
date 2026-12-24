@@ -2,6 +2,7 @@ import { BookOpen, PencilLine, RotateCcw, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { tempoDeAudio } from '@/lib/leitura/extras';
 import { GENEROS, emPercentual, type EstadoDoLivro, type Livro } from '@/lib/leitura/livros';
+import { BotaoParaDoar } from '@/components/listas/BotaoParaDoar';
 import { Aprendizados } from './Aprendizados';
 import { Capa } from './Capa';
 import { CitacoesEEmprestimo } from './CitacoesEEmprestimo';
@@ -63,6 +64,8 @@ export function FichaDoLivro({ livro, daVez, nomeDaAreaSecundaria, aoFechar, aoM
           <div className="biblioteca-acoes">
             <button type="button" className="ds-elo" onClick={() => aoEditar(livro)}><PencilLine size={16} aria-hidden="true" />Editar</button>
             <button type="button" className="ds-elo" onClick={() => aoRemover(livro)}><Trash2 size={16} aria-hidden="true" />Remover</button>
+            {/* E-book e audiolivro não se entregam. */}
+            {!emPercentual(livro) && <BotaoParaDoar className="ds-elo" nome={livro.titulo} origem={{ modulo: 'biblioteca', id: livro.id }} />}
           </div>
         </div>
 
