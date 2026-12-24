@@ -1,7 +1,7 @@
 ---
 title: "ADR-033: Módulo Documentos"
 date: "2026-12-24"
-status: "Aceito — pedido por Matheus em 24/12/2026. Fase 1 construída no mesmo dia, em `feat/documentos`; o SQL do espaço de arquivos espera o sim dele. Nome provisório, sem senha extra"
+status: "Aceito — pedido por Matheus em 24/12/2026. Fase 1 construída, aprovada e com o SQL aplicado no mesmo dia. Nome provisório, sem senha extra"
 ---
 
 # ADR-033: Módulo Documentos
@@ -79,4 +79,4 @@ Nenhum. Guardar documento é registro. Se renovar der trabalho, a pessoa cria um
 ## Decisões em aberto (Matheus)
 
 1. **Nome:** "Documentos" por enquanto. Ele perguntou por um nome místico. Sugestões: **Tabulário** (o arquivo oficial da Roma antiga), **Pergaminhos** ou **Relicário**.
-2. **SQL** da fase 1: escrito, espera o sim.
+2. **SQL** da fase 1: aprovado e aplicado em 24/12/2026.
