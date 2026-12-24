@@ -262,6 +262,15 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 - Sombra não é mal. O app não a chama de trevas, demônio ou obsessor.
 - Nada de sombra aparece em recado, Santuário ou painel.
 
+**Como foi construído (24/12/2026):**
+
+- Mora na aba Diário. Os quatro passos são quatro fichas de uma folha só, abertas em qualquer ordem; ela abre no primeiro passo ainda em branco. Só o nome é obrigatório.
+- As pistas de cada porta são perguntas ("Costuma falar de… Isso conversa com você?"). No Oráculo entram as últimas cartas viradas e invertidas. Sem mapa ou sem carta, a porta leva ao Astrolábio ou ao Oráculo.
+- O **ritual de integração** é um modelo ("Integrar uma sombra", sete passos), que vira um ritual da pessoa no primeiro uso.
+- O **gesto** vira encargo com um toque, sem área nem valor escolhidos, como na lista livre, e leva só o texto do gesto.
+- Toda sessão fecha com a volta ao corpo e, se a pessoa quiser, é anotada como a prática "Escrita de sombra", que paga. Nos sete passos do ritual, o último também volta ao corpo.
+- A sombra tem um fio escuro com o brilho do elemento, e o fio acende quando ela é integrada. A marca no mago fica para os Corpos.
+
 ### 11. Outros oráculos (fase 9) e em grupo (fase 10)
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
@@ -468,7 +477,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `servidor` | nome, função, prazo, sigilo, se foi encerrado | itens | 4 |
 | `presenca` | nome, quem é, dia, oferenda, oração, rituais | itens | 4 |
 | `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
-| `sombra` | nome dado pela pessoa, porta, elemento, passo, dom, notas, se aparece no mago | itens | 5 |
+| `sombra` | nome dado pela pessoa, porta, elemento, o que se escutou, dom, gesto, notas, o dia em que foi integrada | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
@@ -483,7 +492,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
-| **5. Sombras** | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
+| **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
 | **6. Corpos** | quatro corpos, outros sistemas, aura e manchas, éter, marca das sombras no mago | ADR próprio; visual com Fábio |
 | **7. Momento e afinidade** | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** | fichas de todas as tradições, temas, Opus | levantamento conferido |
