@@ -161,9 +161,10 @@ O app guarda em duas listas (`moradaItens` e `moradaRegistros`), como o Ateliê 
 | `home_items` | `bem` | (fase 4) o bem pode levar `ficha`: compra, valor em centavos, loja, garantia até, link do manual e `notas` (até 3 caminhos `morada:<conta>/<id>`) |
 | `home_items` | `documento` | Documento do veículo (fase 3b): bem (`parent_id`), título e o encargo (`tarefaId`) |
 | `home_items` | `lista` | Lista: título, cômodo, subárea, esforço, itens (título e id), ritmo opcional; o ciclo é o `morada-lista-<id>` |
+| `home_items` | `reforma`, `etapa`, `orcamento` | (fase 5) a reforma e, com `parent_id` nela, as etapas e os orçamentos |
 | `home_records` | `historico` | Detalhe de um cuidado feito: dia, quem fez, lugar, valor em centavos, nota (id `<cuidado>:<dia>`) |
 | `home_records` | `faxina` | Faxina: lista, dia, minutos do cronômetro (0 = sem), itens marcados |
-| `home_records` | `gasto` | Gasto do veículo (fase 3b): bem, dia, valor em centavos, título, documento pago, lançamento do Cofre |
+| `home_records` | `gasto` | Gasto do veículo (fase 3b) ou da reforma (fase 5): bem ou reforma, dia, valor em centavos, título, documento pago, lançamento do Cofre |
 | `home_records` | `pedalada` | Pedalada do Treinos atribuída a uma bike (fase 3b, só com mais de uma): bike, dia, referência `<sessão>:<exercício>` |
 | `home_records` | `leitura` | Leitura de uso (fase 3a): bem (`parent_id`), dia, valor em km ou horas (id `<bem>:<dia>`) |
 
@@ -197,6 +198,18 @@ O ciclo de uma lista tem a conclusão do dia **calculada a partir das faxinas** 
 - **Relógio, Santuário e recados** usam o mesmo `relogioDoCuidado`, agora com as duas frases e a ocorrência no id do recado (`@uso:<limite>`): "Trocar o óleo · Carro: faltam 300 km".
 - **Fica para a 3b:** o vencimento por uso ainda **não** vira encargo na lista do dia (o ciclo segue pelo tempo), porque isso pede um desenho com o motor dos Ciclos; avisa pelo cartão, pelo "Próximo cuidado" e pelos recados.
 
+## O que a fase 5 entrega (reformas; construída, espera o sim do SQL)
+
+Ideia de Matheus de 23/12/2026 (item AJ.6). O nome é "Reforma", para não confundir com Grandes Obras.
+
+- **Aba Reformas:** cada reforma tem nome e, se a pessoa quiser, cômodo, valor previsto, prazo e observações.
+- **Etapas** de marcar, na ordem em que entram, com o dia em que ficaram prontas.
+- **Orçamentos por serviço:** os do mesmo serviço se comparam, do mais barato ao mais caro, com a diferença. Só um é o escolhido em cada serviço, e o "combinado" soma os escolhidos.
+- **Gastos:** usam o `gasto` que a Garagem já tinha, com "Lançar no Cofre" uma vez só. A tela mostra previsto, combinado, gasto e o que resta ou passou.
+- **Lista de materiais:** é uma lista de compras das [Listas](ADR-028-Modulo-Listas.md); aqui fica só a ligação.
+- **Apagar** tira as etapas, os orçamentos e os gastos daqui. O que foi para o Cofre e a lista de materiais continuam.
+- **Nada paga ponto.** Ficam para depois: fotos de antes e depois e etapa que vira encargo.
+
 ## O que a fase 4 entrega
 
 Decisões de Matheus em 21/12/2026: a nota fiscal vai para um **espaço privado novo no servidor** (mesmo padrão da Enfermaria e do Liceu); a garantia **avisa com um recado 30 dias antes** de acabar; **todos os bens** ganham a ficha.
@@ -226,12 +239,14 @@ Decisões de Matheus em 21/12/2026: a bike é escolhida na Morada, os documentos
 2. **Faxina por cômodo (construída)** — ritmo por item, rodízio por limite, faxina rápida de 15 minutos.
 3. **Garagem e uso** — **3a (publicada):** área Veículos, Garagem, leituras e prazo por km ou horas. **3b (construída):** km vindos do Treinos, documentos (IPVA, seguro) como encargos, custo com "Lançar no Cofre" e o vencimento por uso na lista do dia.
 4. **Inventário (construída; publica depois do sim do SQL do balde)** — ficha do bem: nota fiscal no espaço privado, garantia com recado 30 dias antes, manual por link, compra, valor e loja.
+5. **Reformas (construída; publica depois do sim do SQL)** — etapas, orçamentos comparados, gastos com o Cofre e lista de materiais.
 
 ## Decisões em aberto (Matheus)
 
 Decididos em 21/12/2026: as regras das listas, a base 5 dos cuidados, a fase 1 e a fase 2 (decisões 5 a 8), o nome Garagem e a área própria de Veículos (decisão 9). Falta:
 
 1. **Cronômetro sem item pago:** confirmar a leitura do código descrita em "Pontuação" (a parte do tempo só vale com ao menos um item pago).
+2. **SQL das reformas** (`20270110120000_sync_reforma.sql`): só soma `reforma`, `etapa` e `orcamento` aos tipos aceitos em `home_items`. **Precisa ir ao servidor antes de publicar**, porque ele recusa tipo que não conhece.
 
 ## Fora do escopo
 
