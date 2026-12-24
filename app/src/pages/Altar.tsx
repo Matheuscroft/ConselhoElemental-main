@@ -7,12 +7,15 @@ import { FazerRitual } from '@/components/altar/FazerRitual';
 import { FolhaDoRitual, type Rascunho } from '@/components/altar/FolhaDoRitual';
 import { Hoje } from '@/components/altar/Hoje';
 import { Objetos } from '@/components/altar/Objetos';
+import { Preparos } from '@/components/altar/Preparos';
 import { Rituais } from '@/components/altar/Rituais';
+import { Servidores, Sigilos } from '@/components/altar/Sigilos';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { Abas } from '@/components/ui/Abas';
 import { consagradosDe } from '@/lib/altar/consagrados';
+import { MODELOS } from '@/lib/altar/modelos';
 import { AREA_DO_ALTAR, rituaisDe } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
@@ -22,10 +25,10 @@ import './altar.css';
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
-/** O módulo Altar (ADR-031), fases 1 a 3: práticas do dia, rituais, objetos consagrados, diário e caminhos. Os pontos são os de `lib/altar/pontos.ts`. */
+/** O módulo Altar (ADR-031), fases 1 a 4: práticas do dia, rituais, objetos consagrados, diário, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
-  const [rascunho, setRascunho] = useState<Rascunho | null>(null), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
+  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = MODELOS.find(item => item.id === params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
   useCalendarioLocal();
   const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', ritual = rituaisDe(itens).find(item => item.id === fazendo?.ritual), objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
   const fazer = (id: string) => setFazendo({ ritual: id });
@@ -43,7 +46,7 @@ export function Altar() {
       <div role="tabpanel" id="altar-painel" className="altar-painel" aria-labelledby={`altar-aba-${aba}`}>
         {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
-            : aba === 'objetos' ? <Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} />
+            : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
             : aba === 'diario' ? <Diario hoje={hoje} /> : <Caminhos />}
       </div>
     </div>

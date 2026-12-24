@@ -2448,6 +2448,7 @@ export const Ciclos: React.FC = () => {
           </DialogHeader>
           
           {activeHabitData && <ElementalTimer
+              alvo={`ciclo:${activeHabitData.id}`}
               title={activeHabitData.title}
               detalhe={detalheDoEstudo}
               element={activeHabitData.elementId}
@@ -2471,6 +2472,7 @@ export const Ciclos: React.FC = () => {
             <DialogDescription id="cycles-execution-description">Execute um passo por vez. O relógio conta a etapa atual; o total do ciclo aparece embaixo.</DialogDescription>
           </DialogHeader>
           {activeHabitData && <ElementalTimer
+              alvo={`ciclo:${activeHabitData.id}`}
               title={executionCurrentTask?.title ?? activeHabitData.title}
               detalhe={[executionCurrentPath, executionCurrentTask?.description, executionCurrentTask && tempoMedioMin(executionCurrentTask.completions) !== null && `média ${formatDuration(tempoMedioMin(executionCurrentTask.completions)!)}`].filter(Boolean).join(' · ') || undefined}
               element={activeHabitData.elementId}

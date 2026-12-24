@@ -17,13 +17,13 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
 }) {
   const id = useId();
   const [busca, setBusca] = useState(''), [etiqueta, setEtiqueta] = useState<string | null>(null), [tom, setTom] = useState<TomDoSonho | null>(null);
-  const [lucido, setLucido] = useState(false), [recorrente, setRecorrente] = useState(false);
+  const [lucido, setLucido] = useState(false), [recorrente, setRecorrente] = useState(false), [projecao, setProjecao] = useState(false);
   const agora = new Date();
   const dias = Array.from({ length: DIAS_PARA_TRAS + 1 }, (_, i) => chaveDoDia(diasAntes(agora, DIAS_PARA_TRAS - i)));
   const doDia = sonhosDoDia(registros, selecionado), tentativa = tentativaDoDia(registros, selecionado), pode = podeAnotarSonho(selecionado, agora);
   const todos = todosOsSonhos(registros), tentativas = registros.filter(item => item.tipo === 'sonho' && item.sonho && !item.sonho.lembrou).length;
-  const filtrados = filtrarSonhos(registros, { busca, etiqueta, tom, lucido, recorrente });
-  const filtrando = !!(busca.trim() || etiqueta || tom || lucido || recorrente);
+  const filtrados = filtrarSonhos(registros, { busca, etiqueta, tom, lucido, recorrente, projecao });
+  const filtrando = !!(busca.trim() || etiqueta || tom || lucido || recorrente || projecao);
   const etiquetas = etiquetasMaisUsadas(registros);
 
   const cartao = (registro: RegistroDeSono) => {
@@ -32,7 +32,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
       <div className="repouso-registro-cabeca">
         <CloudMoon size={18} aria-hidden="true" />
         <p><strong>{dataCurta(registro.dia)}</strong>
-          <small>{[dados.tom ? nomeDoTom(dados.tom) : '', dados.lucido ? 'lúcido' : '', dados.recorrente ? 'recorrente' : ''].filter(Boolean).join(' · ') || 'Sonho'}</small></p>
+          <small>{[dados.tom ? nomeDoTom(dados.tom) : '', dados.lucido ? 'lúcido' : '', dados.recorrente ? 'recorrente' : '', dados.projecao ? 'projeção' : ''].filter(Boolean).join(' · ') || 'Sonho'}</small></p>
         <button type="button" className="ds-elo" aria-label={`Editar o sonho de ${dataCurta(registro.dia)}`} onClick={() => aoEditar(registro)}><PencilLine size={18} aria-hidden="true" /></button>
         <button type="button" className="ds-elo" aria-label={`Apagar o sonho de ${dataCurta(registro.dia)}`} onClick={() => aoApagar(registro)}><Trash2 size={18} aria-hidden="true" /></button>
       </div>
@@ -78,6 +78,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
             {TONS.map(([chave, nome]) => <button key={chave} type="button" aria-pressed={tom === chave} onClick={() => setTom(tom === chave ? null : chave)}>{nome}</button>)}
             <button type="button" aria-pressed={lucido} onClick={() => setLucido(!lucido)}><Sparkles size={14} aria-hidden="true" />Lúcido</button>
             <button type="button" aria-pressed={recorrente} onClick={() => setRecorrente(!recorrente)}>Recorrente</button>
+            {(projecao || todos.some(item => item.sonho!.projecao)) && <button type="button" aria-pressed={projecao} onClick={() => setProjecao(!projecao)}>Projeção</button>}
             {etiquetas.map(item => <button key={item.etiqueta} type="button" aria-pressed={etiqueta === item.etiqueta} onClick={() => setEtiqueta(etiqueta === item.etiqueta ? null : item.etiqueta)}>{item.etiqueta} <small>{item.vezes}</small></button>)}
           </div>
           {filtrados.length === 0 ? <p className="repouso-situacao">Nenhum sonho com esse filtro.</p> : <ul className="repouso-lista">{filtrados.map(cartao)}</ul>}
