@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Clapperboard, Gamepad2, ListPlus, MapPin, Palette, Plane, Plus, Tv, type LucideIcon } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { LIMITES, TIPOS_DA_FILA, filaDe, tipoDaFila, type ItemDaFila, type TipoDaFila } from '@/lib/arcadia/tipos';
+import { enderecoDaViagem } from '@/lib/arcadia/viagens';
 import { useAppStore } from '@/stores/appStore';
 import { Ingresso, IngressoRasgado, Ingressos } from './Ingressos';
 import { Miniatura } from './Miniatura';
@@ -35,10 +37,11 @@ export function FichaDoItem({ item, abrir, fechar }: { item: ItemDaFila; abrir: 
     {item.situacao === 'feito'
       ? <button type="button" className="ds-botao arcadia-principal" data-tipo="primario" onClick={() => { guardarNaFila({ ...item, situacao: 'quero' }); fechar(); }}>Voltar para a fila</button>
       : <button type="button" className="ds-botao arcadia-principal" data-tipo="primario" onClick={() => abrir({ tipo: 'registrar', item })}>Registrar</button>}
+    {item.tipo === 'viagem' && <Link className="ds-botao arcadia-principal" data-tipo="secundario" to={enderecoDaViagem(item.id)}><Plane size={18} aria-hidden="true" />{item.situacao === 'feito' ? 'Ver o roteiro' : 'Planejar a viagem'}</Link>}
     <div className="arcadia-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'fila', item })}>Editar</button>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
-        tipo: 'confirmar', titulo: `Apagar “${item.titulo}”?`, texto: 'Sai da fila. Os momentos já registrados continuam.', rotulo: 'Apagar', aoConfirmar: () => apagarDaFila(item.id),
+        tipo: 'confirmar', titulo: `Apagar “${item.titulo}”?`, texto: item.tipo === 'viagem' ? 'Sai da fila, com o roteiro. Os momentos já registrados, a mala e a meta continuam.' : 'Sai da fila. Os momentos já registrados continuam.', rotulo: 'Apagar', aoConfirmar: () => apagarDaFila(item.id),
       })}>Apagar</button>
     </div>
   </div>;

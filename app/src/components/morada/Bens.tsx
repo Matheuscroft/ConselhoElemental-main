@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Archive, Check, Gauge, History, Pencil, Plus, Trash2 } from 'lucide-react';
 import { dataCurta, tentar } from '@/components/liceu/comum';
+import { BotaoParaDoar } from '@/components/listas/BotaoParaDoar';
 import { lerNumero } from '@/lib/morada/numeros';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Seletor } from '@/components/ui/Seletor';
@@ -221,6 +222,7 @@ function FolhaDoBem({ bem, garagem, aoFechar }: { bem: Bem | null; garagem: bool
         <div className="liceu-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
           {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarBem(bem.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>}
+          {bem && !bem.arquivado && <BotaoParaDoar className="ds-botao" nome={bem.nome} origem={{ modulo: 'morada', id: bem.id }} />}
           {bem && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${bem.nome}"?`, texto: 'Saem junto os cuidados, o histórico, a ficha com as notas fiscais, os documentos e os gastos. Não dá para desfazer. Os pontos já ganhos ficam.', acao: 'Tirar o bem', aoConfirmar: () => { descartarNotas(useAppStore.getState().removerBem(bem.id)); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar o bem</button>}
         </div>
       </form>

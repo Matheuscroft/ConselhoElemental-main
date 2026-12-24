@@ -324,6 +324,13 @@ export interface AppState {
   apagarLazer: (id: string) => void;
   guardarNaFila: (entrada: import('./arcadia').EntradaDaFila) => import('@/lib/arcadia/tipos').ItemDaFila;
   apagarDaFila: (id: string) => void;
+  guardarPlanoDaViagem: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDoPlano) => void;
+  guardarParada: (filaId: string, entrada: import('@/lib/arcadia/viagens').EntradaDeParada, id?: string) => import('@/lib/listas/tipos').ItemDeLista;
+  marcarParada: (id: string, resolvido: boolean) => void;
+  tirarParada: (id: string) => void;
+  paradaNoCofre: (id: string) => LancamentoDoCofre;
+  malaDaViagem: (filaId: string, modeloId: string) => string;
+  juntarParaViagem: (filaId: string, valor?: number) => ItemDoCofre;
   guardarTeto: (entrada: import('./arcadia').EntradaDoTeto) => import('@/lib/arcadia/tipos').TetoDoDia;
   apagarTeto: (id: string) => void;
   apagarTudoDaArcadia: () => void;
@@ -345,6 +352,9 @@ export interface AppState {
   apagarReceitaDaEnfermaria: (id: string) => string[];
   arquivosDoRegistro: (id: string, arquivos: string[]) => void;
   guardarNotaDaEnfermaria: (nota: import('@/lib/enfermaria/tipos').Nota) => void;
+  guardarSessao: (atendimentoId: string, nota: Pick<import('@/lib/enfermaria/tipos').NotaDaSessao, 'dia' | 'ficou' | 'combinado' | 'combinadoFeito'>) => void;
+  anotarParaLevar: (atendimentoId: string, texto: string) => void;
+  marcarLevado: (atendimentoId: string, id: string, levou: boolean) => void;
   apagarNotaDaEnfermaria: (id: string) => void;
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
@@ -650,6 +660,10 @@ export interface AppState {
   updateEmprestado: (id: string, entrada: import('./listas').EntradaDeEmprestado) => void;
   marcarDevolvido: (id: string, devolvido: boolean) => void;
   removerEmprestado: (id: string) => void;
+  separarParaDoar: (nome: string, doar?: import('@/lib/listas/tipos').OrigemDaDoacao) => import('@/lib/listas/tipos').ItemDeLista;
+  entregarDoacao: (ids: readonly string[], entrega: { dia: string; para?: string }) => void;
+  voltarDoacao: (ids: readonly string[]) => void;
+  tirarDaDoacao: (id: string) => void;
   juntarParaDesejo: (id: string, preco?: number) => ItemDoCofre;
   anotarCompraNoCofre: (listaId: string, valor: number) => LancamentoDoCofre;
   // Ateliê (ADR-022).

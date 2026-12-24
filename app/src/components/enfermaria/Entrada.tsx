@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dentesPorExtenso, type FeitoNaIda } from '@/lib/enfermaria/dentes';
 import { especialidade, nomeDoLocal } from '@/lib/enfermaria/corpo';
-import { esperandoResposta, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
+import { esperandoResposta, quando, tituloDoAtendimento, type AMarcar } from '@/lib/enfermaria/regras';
 import type { Atendimento, Problema } from '@/lib/enfermaria/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { FeitosPorDente } from './Dentes';
@@ -42,14 +42,27 @@ function FizeramAlgo({ atendimento: a, aoSair }: { atendimento: Atendimento; aoS
   </section>;
 }
 
-/** As perguntas de quem já passou do dia e, logo depois de um "Fui", o que fizeram nos dentes e se tem retorno. */
+/** Depois do "Fui" num dia do que se repete: o caminho para anotar enquanto está fresco. Não paga: a ida já pagou. */
+function ComoFoi({ atendimento: a, dia, aoSair }: { atendimento: Atendimento; dia: string; aoSair: () => void }) {
+  const abrir = useAbrirJanela(), { hoje } = useEnfermaria(), titulo = tituloDoAtendimento(a);
+  return <section className="ds-moldura enf-secao enf-pergunta" aria-label={`Quer anotar como foi? ${titulo}`}>
+    <p><strong>Quer anotar como foi?</strong><small>{titulo}, {quando(dia, hoje)}: o que ficou e o combinado até a próxima. Não muda os pontos.</small></p>
+    <div className="enf-duas">
+      <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { aoSair(); abrir({ tipo: 'sessao', atendimentoId: a.id, dia, diaFixo: true }); }}>Anotar</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoSair}>Agora não</button>
+    </div>
+  </section>;
+}
+
+/** As perguntas de quem já passou do dia e, logo depois de um "Fui", o que fizeram nos dentes, se tem retorno ou como foi a sessão. */
 export function Perguntas({ so }: { /** Só as idas que passam por aqui. */ so?: (atendimento: Atendimento) => boolean }) {
-  const estado = useEnfermaria(), [recente, setRecente] = useState<Atendimento | null>(null), [passo, setPasso] = useState<'dentes' | 'retorno'>('retorno');
+  const estado = useEnfermaria(), [recente, setRecente] = useState<Atendimento | null>(null), [passo, setPasso] = useState<'dentes' | 'retorno'>('retorno'), [sessao, setSessao] = useState<{ atendimento: Atendimento; dia: string } | null>(null);
   const temRetorno = (a: Atendimento) => a.tipo === 'consulta' || a.tipo === 'retorno';
-  const aoIr = (a: Atendimento) => { setPasso(a.dentes?.length ? 'dentes' : 'retorno'); setRecente(a); };
+  const aoIr = (a: Atendimento, dia: string) => { if (a.repete) return setSessao({ atendimento: a, dia }); setPasso(a.dentes?.length ? 'dentes' : 'retorno'); setRecente(a); };
   return <>
     {recente && passo === 'dentes' && <FizeramAlgo key={recente.id} atendimento={recente} aoSair={() => temRetorno(recente) ? setPasso('retorno') : setRecente(null)} />}
     {recente && passo === 'retorno' && <TemRetorno atendimento={recente} aoSair={() => setRecente(null)} />}
+    {sessao && <ComoFoi atendimento={sessao.atendimento} dia={sessao.dia} aoSair={() => setSessao(null)} />}
     {esperandoResposta(estado, estado.hoje).filter(c => !so || so(c.atendimento)).map(c => <FoiAoAtendimento key={`${c.atendimento.id}:${c.dia}`} compromisso={c} aoIr={aoIr} />)}
   </>;
 }
