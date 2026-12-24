@@ -31,6 +31,7 @@ import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/li
 import type { EntradaDeReceita } from '@/lib/alimentacao/receitas';
 import type { Meta } from '@/lib/alimentacao/metas';
 import type { Destino } from './alimentacao';
+import type { IdDaFamilia, TipoDeCampo } from '@/lib/oficio/campos';
 import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
@@ -824,6 +825,12 @@ export interface AppState {
   removeTurnoRegistrado: (id: string) => void;
   prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
   soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
+  // Os campos do dia por profissão: só para acompanhar, nunca mudam pontos.
+  anotarNoDia: (oficioId: string, dia: string, campoId: string, valor: unknown) => void;
+  escolherFamiliaDoOficio: (oficioId: string, familia: IdDaFamilia | 'nenhuma' | null) => void;
+  ligarCampoDoOficio: (oficioId: string, campoId: string, ligado: boolean) => void;
+  criarCampoDoOficio: (oficioId: string, entrada: { nome: string; tipo: TipoDeCampo; opcoes?: readonly string[] }) => void;
+  tirarCampoDoOficio: (oficioId: string, campoId: string) => void;
   registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
 
   // ========== ALIMENTAÇÃO (src/stores/app/alimentacao.ts) ==========

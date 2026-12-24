@@ -1,0 +1,185 @@
+/**
+ * Campos do dia por família de profissão (ADR-008; Matheus, 24/12/2026). Cada família traz poucos campos, todos opcionais; a
+ * pessoa desliga os que não usa e cria os dela. Servem só para acompanhar: nunca mudam pontos. O que se anota mora no turno do
+ * dia (`TurnoRegistrado.detalhes`) e a escolha dos campos mora no ofício (`Oficio.campos`). Em saúde e atendimento só entram
+ * quantidades, nunca o nome de quem foi atendido. Puro.
+ */
+import { chaveDoDia, dataDaChave, diasEntre, minutosDoDia, previstoDoDia, somarDiasNaChave, type Excecao, type Oficio, type TurnoRegistrado } from './jornada';
+
+export type TipoDeCampo = 'numero' | 'minutos' | 'escolha' | 'texto' | 'sim-nao';
+export const TIPOS_DE_CAMPO: ReadonlyArray<readonly [TipoDeCampo, string]> = [['numero', 'Quantidade'], ['minutos', 'Tempo'], ['escolha', 'Escolha'], ['texto', 'Texto curto'], ['sim-nao', 'Sim ou não']];
+export interface Campo { id: string; nome: string; tipo: TipoDeCampo; opcoes?: string[] }
+export type ValorDoCampo = number | string | boolean;
+export type Detalhes = Record<string, ValorDoCampo>;
+
+export type IdDaFamilia = 'saude' | 'consulta' | 'educacao' | 'escritorio';
+/** O que a pessoa escolheu para um ofício. Sem isto, valem os campos da família da profissão. */
+export interface CamposDoOficio { familia?: IdDaFamilia | 'nenhuma'; desligados?: string[]; proprios?: Campo[] }
+export interface Familia { id: IdDaFamilia; nome: string; exemplo: string; dica?: string; profissoes: readonly string[]; campos: readonly Campo[] }
+
+const SO_QUANTIDADE = 'Anote só quantidades: nunca o nome de quem você atendeu.';
+export const FAMILIAS: readonly Familia[] = [
+  { id: 'saude', nome: 'Saúde em plantão', exemplo: 'enfermagem, medicina, cuidado', dica: SO_QUANTIDADE,
+    profissoes: ['medico', 'enfermeiro', 'tecnico-enfermagem', 'cuidador', 'farmaceutico', 'biomedico', 'tecnico-laboratorio'],
+    campos: [
+      { id: 'plantao', nome: 'Tipo de plantão', tipo: 'escolha', opcoes: ['Diurno', 'Noturno', '24 horas', 'Sobreaviso'] },
+      { id: 'setor', nome: 'Setor', tipo: 'texto' },
+      { id: 'atendimentos', nome: 'Atendimentos', tipo: 'numero' },
+      { id: 'troca', nome: 'Foi troca de plantão', tipo: 'sim-nao' },
+    ] },
+  { id: 'consulta', nome: 'Consultas e visitas', exemplo: 'psicologia, fisioterapia, odontologia', dica: SO_QUANTIDADE,
+    profissoes: ['psicologo', 'fisioterapeuta', 'dentista', 'nutricionista', 'fonoaudiologo', 'terapeuta-ocupacional', 'veterinario', 'assistente-social', 'agente-saude', 'massoterapeuta'],
+    campos: [
+      { id: 'atendimentos', nome: 'Atendimentos', tipo: 'numero' },
+      { id: 'faltaram', nome: 'Faltaram ou desmarcaram', tipo: 'numero' },
+      { id: 'registros', nome: 'Prontuários e registros', tipo: 'minutos' },
+    ] },
+  { id: 'educacao', nome: 'Educação', exemplo: 'professor, pedagogia, monitoria',
+    profissoes: ['professor', 'professor-idiomas', 'professor-universitario', 'pedagogo', 'auxiliar-educacao'],
+    campos: [
+      { id: 'aulas', nome: 'Aulas dadas', tipo: 'numero' },
+      { id: 'turmas', nome: 'Turmas', tipo: 'texto' },
+      { id: 'planejamento', nome: 'Planejamento', tipo: 'minutos' },
+      { id: 'correcao', nome: 'Correções', tipo: 'minutos' },
+    ] },
+  { id: 'escritorio', nome: 'Tecnologia e escritório', exemplo: 'programação, análise, administração',
+    profissoes: ['programador', 'analista-sistemas', 'contador', 'analista-administrativo', 'assistente-administrativo', 'secretario', 'gerente', 'analista-dados', 'cientista-dados', 'engenheiro-dados', 'analista-bi',
+      'desenvolvedor', 'devops', 'analista-suporte', 'qa', 'product-manager', 'scrum-master', 'seguranca-informacao', 'ux-designer', 'tecnico-ti', 'administrador-redes', 'analista-financeiro', 'analista-rh',
+      'auxiliar-administrativo', 'analista-marketing', 'analista-fiscal', 'auditor', 'consultor', 'economista', 'administrador', 'analista-logistica', 'comprador', 'analista-juridico', 'servidor-administrativo', 'auxiliar-contabil', 'estagiario'],
+    campos: [
+      { id: 'projeto', nome: 'Projeto', tipo: 'texto' },
+      { id: 'foco', nome: 'Tempo em foco', tipo: 'minutos' },
+      { id: 'reunioes', nome: 'Reuniões', tipo: 'minutos' },
+    ] },
+];
+
+type ComCampos = Pick<Oficio, 'profissao'> & { campos?: CamposDoOficio };
+/** A família escolhida pela pessoa; sem escolha, a da profissão no catálogo. */
+export function familiaDo(oficio: ComCampos): Familia | null {
+  const escolhida = oficio.campos?.familia;
+  if (escolhida) return FAMILIAS.find(item => item.id === escolhida) ?? null;
+  const profissao = oficio.profissao.catalogoId;
+  return profissao ? FAMILIAS.find(item => item.profissoes.includes(profissao)) ?? null : null;
+}
+/** Os campos que aparecem no dia: os da família menos os desligados, e os da pessoa. */
+export const camposDo = (oficio: ComCampos): Campo[] =>
+  [...(familiaDo(oficio)?.campos ?? []).filter(campo => !oficio.campos?.desligados?.includes(campo.id)), ...(oficio.campos?.proprios ?? [])];
+
+// ---------- validação ----------
+
+export const MAXIMO_DE_PROPRIOS = 12;
+/** Um campo criado pela pessoa. A escolha precisa de pelo menos duas opções. */
+export function validarCampo(entrada: { nome: string; tipo: TipoDeCampo; opcoes?: readonly string[] }, id: string, existentes: readonly Campo[]): Campo {
+  const nome = entrada.nome.trim().slice(0, 40);
+  if (!nome) throw new Error('Dê um nome ao campo.');
+  if (!TIPOS_DE_CAMPO.some(([tipo]) => tipo === entrada.tipo)) throw new Error('Escolha o tipo do campo.');
+  if (existentes.some(item => item.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'))) throw new Error('Já existe um campo com esse nome.');
+  if (entrada.tipo !== 'escolha') return { id, nome, tipo: entrada.tipo };
+  const opcoes = [...new Set((entrada.opcoes ?? []).map(item => item.trim().slice(0, 30)).filter(Boolean))].slice(0, 8);
+  if (opcoes.length < 2) throw new Error('Escreva pelo menos duas opções, separadas por vírgula.');
+  return { id, nome, tipo: 'escolha', opcoes };
+}
+/** O valor pronto para guardar; `null` tira a anotação (vazio, zero ou "não"). */
+export function valorValido(campo: Campo, valor: unknown): ValorDoCampo | null {
+  if (campo.tipo === 'sim-nao') return valor === true ? true : null;
+  if (campo.tipo === 'numero' || campo.tipo === 'minutos') {
+    const numero = Math.round(Number(valor));
+    if (!Number.isFinite(numero) || numero <= 0) return null;
+    return Math.min(numero, campo.tipo === 'minutos' ? 1440 : 99999);
+  }
+  const texto = typeof valor === 'string' ? valor.trim().slice(0, 80) : '';
+  return !texto || (campo.tipo === 'escolha' && !campo.opcoes?.includes(texto)) ? null : texto;
+}
+
+// ---------- o que foi anotado ----------
+
+type TurnoAnotado = Pick<TurnoRegistrado, 'oficioId' | 'dia'> & { detalhes?: Detalhes };
+/** As anotações de um dia. Moram num turno só; se o dia juntar dois anotados (dois aparelhos), cada campo vale uma vez. */
+export const detalhesDoDia = (turnos: readonly TurnoAnotado[], oficioId: string, dia: string): Detalhes =>
+  Object.assign({}, ...turnos.filter(item => item.oficioId === oficioId && item.dia === dia).map(item => item.detalhes ?? {})) as Detalhes;
+
+/** Os textos já usados num campo, do mais recente para o mais antigo: tocar em vez de digitar de novo. */
+export function usadosAntes(turnos: readonly TurnoAnotado[], oficioId: string, campoId: string, quantos = 4): string[] {
+  const textos = turnos.filter(item => item.oficioId === oficioId && typeof item.detalhes?.[campoId] === 'string')
+    .sort((a, b) => a.dia < b.dia ? 1 : -1).map(item => item.detalhes![campoId] as string);
+  return [...new Set(textos)].slice(0, quantos);
+}
+
+// ---------- o mês ----------
+
+export const emHoras = (minutos: number) => { const h = Math.floor(minutos / 60), m = Math.round(minutos % 60); return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
+export interface Quadro { id: string; rotulo: string; valor: string; detalhe?: string; /** 0 a 100, quando é uma parte do todo. */ parte?: number }
+
+const dias = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+const media = (valor: number) => valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
+/** Noturno pelo que a pessoa marcou; sem marcar, pelo turno: entrou às 18h ou depois, ou virou a noite. */
+function foiNoite(turno: TurnoRegistrado, detalhes: Detalhes): boolean {
+  if (typeof detalhes.plantao === 'string') return detalhes.plantao === 'Noturno';
+  const entrada = new Date(turno.entrada);
+  return entrada.getHours() >= 18 || (!!turno.saida && chaveDoDia(new Date(turno.saida)) > turno.dia && entrada.getHours() >= 12);
+}
+/** A maior fila de dias seguidos numa lista de chaves. */
+export function maiorSequencia(chaves: readonly string[]): number {
+  const lista = [...new Set(chaves)].sort();
+  let maior = 0, atual = 0;
+  lista.forEach((dia, i) => { atual = i > 0 && diasEntre(lista[i - 1], dia) === 1 ? atual + 1 : 1; maior = Math.max(maior, atual); });
+  return maior;
+}
+/** O próximo turno previsto que ainda não começou, nos próximos 30 dias. */
+export function proximoTurno(oficio: Oficio, excecoes: readonly Excecao[], agora: Date): { quando: Date; minutosAte: number } | null {
+  for (let i = 0, hoje = chaveDoDia(agora); i <= 30; i++) {
+    const dia = somarDiasNaChave(hoje, i), base = dataDaChave(dia);
+    const quando = previstoDoDia(oficio, excecoes, dia).turnos.map(turno => new Date(base.getFullYear(), base.getMonth(), base.getDate(), Number(turno.inicio.slice(0, 2)), Number(turno.inicio.slice(3))))
+      .filter(data => data > agora).sort((a, b) => a.getTime() - b.getTime())[0];
+    if (quando) return { quando, minutosAte: Math.round((quando.getTime() - agora.getTime()) / 60000) };
+  }
+  return null;
+}
+
+/** O mês da profissão (`mes` = "AAAA-MM"): os quadros da família primeiro, depois os dos campos da pessoa. Só o que tem dado aparece. */
+export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], mes: string): Quadro[] {
+  const doMes = turnos.filter(item => item.oficioId === oficio.id && item.dia.startsWith(mes)), familia = familiaDo(oficio)?.id;
+  const chaves = [...new Set(doMes.map(item => item.dia))].sort();
+  if (!chaves.length) return [];
+  const anotados = chaves.map(dia => ({ dia, detalhes: detalhesDoDia(doMes, oficio.id, dia), minutos: minutosDoDia(doMes, oficio.id, dia) }));
+  const ativos = camposDo(oficio), tem = (id: string) => ativos.some(campo => campo.id === id), quadros: Quadro[] = [], usados = new Set<string>();
+  const soma = (id: string) => anotados.reduce((total, item) => total + (typeof item.detalhes[id] === 'number' ? item.detalhes[id] as number : 0), 0);
+  const por = (quadro: Quadro, ...ids: string[]) => { quadros.push(quadro); ids.forEach(id => usados.add(id)); };
+
+  if (familia === 'saude') {
+    const noites = chaves.filter(dia => doMes.some(turno => turno.dia === dia && foiNoite(turno, anotados.find(item => item.dia === dia)!.detalhes)));
+    por({ id: 'plantoes', rotulo: 'Plantões', valor: String(chaves.length), detalhe: noites.length ? `${noites.length} à noite` : undefined }, 'plantao');
+    if (maiorSequencia(noites) > 1) por({ id: 'noites', rotulo: 'Noites seguidas', valor: String(maiorSequencia(noites)), detalhe: 'a maior sequência' });
+  }
+  if (familia === 'consulta' && tem('atendimentos') && tem('faltaram') && soma('faltaram') > 0) {
+    const marcados = soma('atendimentos') + soma('faltaram'), parte = Math.round(soma('faltaram') / marcados * 100);
+    por({ id: 'faltaram', rotulo: 'Faltaram', valor: `${parte}%`, detalhe: `${soma('faltaram')} de ${marcados} marcados`, parte }, 'faltaram');
+  }
+  if (familia === 'educacao') {
+    const fora = (tem('planejamento') ? soma('planejamento') : 0) + (tem('correcao') ? soma('correcao') : 0), aulas = tem('aulas') ? soma('aulas') : 0;
+    if (fora > 0) por({ id: 'fora-da-sala', rotulo: 'Fora da sala', valor: emHoras(fora), detalhe: aulas ? `${emHoras(fora / aulas)} por aula dada` : 'planejamento e correções' }, 'planejamento', 'correcao');
+  }
+  if (familia === 'escritorio') for (const [id, rotulo] of [['foco', 'Em foco'], ['reunioes', 'Em reunião']] as const) {
+    // A parte é do tempo trabalhado nos dias em que a pessoa anotou, e não do mês todo.
+    const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0), total = comEle.reduce((s, item) => s + item.minutos, 0);
+    if (!tem(id) || !total) continue;
+    const parte = Math.min(100, Math.round(soma(id) / total * 100));
+    por({ id, rotulo, valor: `${parte}%`, detalhe: `${emHoras(soma(id))} em ${dias(comEle.length)}`, parte }, id);
+  }
+
+  for (const campo of ativos) {
+    if (usados.has(campo.id)) continue;
+    const valores = anotados.flatMap(item => item.detalhes[campo.id] === undefined ? [] : [item.detalhes[campo.id]]);
+    if (!valores.length) continue;
+    const base = { id: campo.id, rotulo: campo.nome };
+    if (campo.tipo === 'numero') { const total = soma(campo.id); quadros.push({ ...base, valor: total.toLocaleString('pt-BR'), detalhe: `média de ${media(total / valores.length)} por dia` }); }
+    else if (campo.tipo === 'minutos') quadros.push({ ...base, valor: emHoras(soma(campo.id)), detalhe: `em ${dias(valores.length)}` });
+    else if (campo.tipo === 'sim-nao') quadros.push({ ...base, valor: dias(valores.length) });
+    else {
+      const conta = [...valores.reduce((mapa, valor) => mapa.set(String(valor), (mapa.get(String(valor)) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+      quadros.push({ ...base, valor: conta[0][0], detalhe: conta.length > 1 ? `${dias(conta[0][1])}; ${conta.slice(1, 3).map(([nome, n]) => `${nome}, ${n}`).join('; ')}` : dias(conta[0][1]) });
+    }
+  }
+  return quadros;
+}
