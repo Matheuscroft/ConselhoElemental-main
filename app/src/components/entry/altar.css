@@ -1,0 +1,69 @@
+/*
+ * O altar: o mago de mãos abertas, a galáxia que gira atrás dele e os quatro cristais. É o lugar por trás de toda a
+ * entrada e também a abertura da página: `vite-boot-preload.ts` escreve esta folha na cabeça do index.html, e assim as
+ * duas são sempre a mesma cena, no mesmo lugar. Por isso ela não usa as variáveis do app nem regra de largura mínima.
+ *
+ * A pintura tem 1024 por 1536 unidades e `--u` é o tamanho de uma; todo lugar abaixo está nessas unidades. O desenho
+ * vivo (`altar-vivo.ts`) mede os lugares aqui, na própria tela, e por isso pousa exatamente em cima da cena parada.
+ */
+.altar { position: absolute; inset: 0; z-index: 0; overflow: hidden; container-type: inline-size; background: #070b12; pointer-events: none; }
+/* O mago cresce com a tela até onde o texto começa; nos aparelhos com recorte no alto, o chapéu desce para não ficar atrás dele. */
+.altar-caixa {
+  --m: clamp(104cqi, (100svh - 318px) * 1.63, 195cqi); --u: calc(var(--m) / 1536); --topo: calc(env(safe-area-inset-top, 0px) * .8);
+  position: absolute; inset: 0 0 auto; block-size: calc(var(--topo) + 1180 * var(--u));
+}
+.altar-caixa::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 9% 9%, #dfe8ff 0 .6px, transparent 1.2px), radial-gradient(circle at 23% 4%, #fff 0 .8px, transparent 1.5px), radial-gradient(circle at 31% 17%, #cfdcff 0 .5px, transparent 1.1px), radial-gradient(circle at 6% 27%, #fff 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 70% 6%, #fff 0 .7px, transparent 1.4px), radial-gradient(circle at 82% 12%, #d6e2ff 0 .9px, transparent 1.7px), radial-gradient(circle at 93% 5%, #fff 0 .5px, transparent 1.1px), radial-gradient(circle at 77% 21%, #fff 0 .5px, transparent 1.1px), radial-gradient(circle at 96% 19%, #dfe8ff 0 .7px, transparent 1.4px), radial-gradient(circle at 15% 68%, #dfe8ff 0 .6px, transparent 1.2px), radial-gradient(circle at 88% 74%, #fff 0 .6px, transparent 1.2px);
+}
+/* A galáxia: um disco deitado e inclinado. O ângulo sai do relógio (`--altar-hora`), e assim ela não pula de uma tela para outra. */
+.altar-disco { position: absolute; inset-block-start: calc(var(--topo) - 187 * var(--u)); inset-inline-start: calc(50% - 720 * var(--u)); inline-size: calc(1440 * var(--u)); aspect-ratio: 1; rotate: -23deg; scale: 1 .46; }
+.altar-disco img { animation: altar-gira 180s linear var(--altar-hora, 0s) infinite; }
+.altar-figura { position: absolute; inset-block-start: var(--topo); inset-inline-start: calc(50% - 512 * var(--u)); inline-size: calc(1024 * var(--u)); block-size: calc(1536 * var(--u)); }
+.altar-mago { position: absolute; inset-inline: 0; inset-block-start: calc(70 * var(--u)); block-size: calc(992 * var(--u)); }
+.altar picture, .altar img { display: block; inline-size: 100%; block-size: 100%; }
+
+/* Os cristais: o lugar de cada um, o quadro dele na tira e a cor da luz. Dois flutuam sobre as mãos e dois no peito; os nomes que se tocam usam os mesmos lugares. */
+.altar [data-e="terra"] { --x: 204; --y: 574; --q: 0%; --luz: 96 222 96; --passo: 3s; }
+.altar [data-e="fogo"] { --x: 384; --y: 850; --q: 100%; --luz: 255 128 48; --passo: 3.6s; }
+.altar [data-e="ar"] { --x: 640; --y: 850; --q: 33.3333%; --luz: 255 230 190; --passo: 4s; }
+.altar [data-e="agua"] { --x: 820; --y: 574; --q: 66.6667%; --luz: 92 190 255; --passo: 4.5s; }
+.altar-cristal { position: absolute; inset-block-start: calc(var(--y) * var(--u)); inset-inline-start: calc(var(--x) * var(--u)); inline-size: calc(178 * var(--u)); aspect-ratio: 4 / 5; translate: -50% -50%; transition: opacity 420ms ease-out, scale 720ms cubic-bezier(.2, .8, .2, 1), translate 720ms cubic-bezier(.2, .8, .2, 1); }
+.altar-cristal::before { content: ""; position: absolute; inset: -30% -55%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--luz) / .42), rgb(var(--luz) / .14) 52%, transparent); }
+.altar-cristal i {
+  position: absolute; inset: 0; animation: altar-boia var(--passo) ease-in-out var(--altar-hora, 0s) infinite alternate;
+  background: url("/sanctuary/altar/cristais-v1.webp") var(--q) 0 / 400% 100%;
+  background-image: image-set(url("/sanctuary/altar/cristais-v1.avif") type("image/avif"), url("/sanctuary/altar/cristais-v1.webp") type("image/webp"));
+}
+.altar[data-foco] .altar-cristal { opacity: .5; scale: .88; }
+.altar[data-foco] .altar-cristal[data-ativo] { z-index: 1; opacity: 1; scale: 1.3; }
+/* Nas boas-vindas o escolhido vem para entre as mãos. */
+.altar[data-enquadre="inteiro"][data-foco] .altar-cristal[data-ativo] { translate: calc(-50% + (512 - var(--x)) * var(--u)) calc(-50% + (758 - var(--y)) * var(--u)); scale: 1.42; }
+
+/* O acesso: ele menor, inteiro acima do texto, e os cristais em volta do chapéu, porque as mãos ficam atrás do cartão. */
+:is(.altar[data-enquadre="alto"], [data-cena="acesso"] .abertura) .altar-caixa { --m: clamp(100cqi, 56svh, 128cqi); --topo: calc(env(safe-area-inset-top, 0px) * .8 + 28px); }
+:is(.altar[data-enquadre="alto"], [data-cena="acesso"] .abertura) [data-e="terra"] { --x: 112; --y: 596; }
+:is(.altar[data-enquadre="alto"], [data-cena="acesso"] .abertura) [data-e="fogo"] { --x: 200; --y: 300; }
+:is(.altar[data-enquadre="alto"], [data-cena="acesso"] .abertura) [data-e="agua"] { --x: 824; --y: 300; }
+:is(.altar[data-enquadre="alto"], [data-cena="acesso"] .abertura) [data-e="ar"] { --x: 912; --y: 596; }
+
+/* A cena viva entra por cima da parada: vinda do escuro, ela já nasce escura e acende sozinha, e a parada some na hora; vinda de uma cena acesa, uma se desfaz na outra. */
+.altar-tela, .altar-tela canvas { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
+.altar-disco, .altar-mago, .altar-tela { transition: opacity 600ms ease-out; }
+.altar[data-estado="espera"]:not([data-acesa]) :is(.altar-disco, .altar-mago, .altar-cristal), .altar:is([data-estado="espera"], [data-estado="parada"]) .altar-tela { opacity: 0; }
+.altar[data-estado="viva"] :is(.altar-disco, .altar-mago, .altar-cristal) { visibility: hidden; transition: visibility 0s 640ms; }
+.altar[data-estado="viva"]:not([data-acesa]) :is(.altar-disco, .altar-mago, .altar-cristal, .altar-tela) { transition: none; }
+
+/* Celular deitado: nas boas-vindas a cena fica de um lado e o texto do outro. */
+@media (max-height: 480px) and (orientation: landscape) {
+  :is(.altar[data-enquadre="inteiro"], [data-cena="boas-vindas"] .abertura .altar) { inset-inline-end: 50%; }
+  :is(.altar[data-enquadre="inteiro"], [data-cena="boas-vindas"] .abertura) .altar-caixa { --m: min(150cqi, 148svh); --topo: calc(50svh - .34 * var(--m)); }
+}
+
+@keyframes altar-gira { to { rotate: 1turn; } }
+@keyframes altar-boia { from { translate: 0 -3.2%; } to { translate: 0 3.2%; } }
+@media (prefers-reduced-motion: reduce) {
+  .altar-disco img, .altar-cristal i { animation: none; }
+  .altar :is(.altar-disco, .altar-mago, .altar-tela, .altar-cristal) { transition: none; }
+}

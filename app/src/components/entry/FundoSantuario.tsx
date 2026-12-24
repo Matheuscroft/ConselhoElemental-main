@@ -1,107 +1,114 @@
-import type { CSSProperties } from 'react';
-import './fundo-santuario.css';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useMotionPreference } from '@/components/motion/useMotionPreference';
+import { useParalaxe } from '@/components/sanctuary/useCenaViva';
+import { CRISTAIS, horaDoAltar } from '@/lib/sanctuary/altar';
+import type { ElementId } from '@/types';
+import type { AltarVivo } from './altar-vivo';
+import './altar.css';
 
-const BASE = '/sanctuary/despertar';
+const BASE = '/sanctuary/altar';
+/** Quanto a cena parada espera pela viva antes de aparecer sozinha, em milissegundos. */
+const PACIENCIA = 1_800;
 
-const ELEMENTOS = ['terra', 'fogo', 'agua', 'ar'] as const;
-
-/**
- * Embers and motes in the four colours, fixed so every opening paints the same
- * sky. `x` is where each starts, `t` how many slow beats it takes to rise,
- * `dx` how far it drifts sideways on the way up.
- */
-const BRASAS = Array.from({ length: 14 }, (_, i) => ({
-  elemento: ELEMENTOS[i % 4],
-  x: 6 + ((i * 53) % 88),
-  t: 9 + ((i * 5) % 7),
-  tamanho: 2 + (i % 3),
-  dx: ((i * 37) % 41) - 20,
-}));
+/** `espera`: a viva está chegando. `viva`: a tela desenha. `parada`: ficam as imagens. */
+type Estado = 'espera' | 'viva' | 'parada';
 
 export interface FundoSantuarioProps {
-  /** How present the sanctuary still is. The journey moves away from it. */
-  readonly opacidade: number;
-  /**
-   * Brings the plate to life for the entry: it breathes, the four elements
-   * glow around it, embers rise and the light comes up on arrival. The depth
-   * reads `--par-x` and `--par-y` from whichever ancestor writes them.
-   */
-  readonly viva?: boolean;
+  /** Quem recebe o dedo: a raiz da tela que mostra a cena. */
+  readonly cenaRef: RefObject<HTMLElement | null>;
+  /** O elemento em destaque: o cristal dele vem à frente, ele o olha e os outros baixam. */
+  readonly foco?: ElementId | null;
+  /** Um toque num elemento. Muda a cada toque, mesmo no mesmo elemento. */
+  readonly toque?: { readonly elemento: ElementId; readonly vez: number } | null;
+  /** `inteiro` é a tela de boas-vindas; `alto` é a do acesso, com ele menor e os cristais em volta do chapéu. */
+  readonly enquadre?: 'inteiro' | 'alto';
+  /** Acende do escuro. Sem isto a cena já aparece acesa. */
+  readonly chegada?: boolean;
+  /** O que fica no lugar dos cristais e se toca: os nomes dos elementos. */
+  readonly children?: ReactNode;
 }
 
-function Placa() {
-  return (
-    <picture>
-      <source
-        type="image/avif"
-        srcSet={`${BASE}/placa-base-390w.avif 390w, ${BASE}/placa-base-780w.avif 780w`}
-        sizes="100vw"
-      />
-      <source
-        type="image/webp"
-        srcSet={`${BASE}/placa-base-390w.webp 390w, ${BASE}/placa-base-780w.webp 780w`}
-        sizes="100vw"
-      />
-      <img src={`${BASE}/reserva-390w.webp`} alt="" decoding="async" />
-    </picture>
-  );
+/** A imagem em AVIF, com reserva em WebP. O `<img>` não leva `src` de propósito: com ele o navegador baixaria as duas. */
+function Camada({ nome, imagemRef }: { nome: string; imagemRef: RefObject<HTMLImageElement | null> }) {
+  return <picture>
+    <source type="image/avif" srcSet={`${BASE}/${nome}.avif`} />
+    <source type="image/webp" srcSet={`${BASE}/${nome}.webp`} />
+    <img ref={imagemRef} alt="" decoding="async" fetchPriority="high" />
+  </picture>;
 }
 
 /**
- * The sanctuary kept behind the screens that follow the awakening, so the
- * opening reads as one place instead of three. The plate is already in cache
- * by the time anyone gets here, so it costs nothing but a paint, and each
- * screen sits a little further from it as the journey comes indoors.
+ * O mago de mãos abertas, a galáxia atrás dele e os quatro cristais: o lugar por trás de toda a entrada. As imagens vêm
+ * primeiro e bastam; quando o aparelho desenha, a cena ganha luz, respiração e olhar (ver `altar-vivo.ts`).
  */
-export function FundoSantuario({ opacidade, viva = false }: FundoSantuarioProps) {
-  const estilo = { '--fundo-opacidade': opacidade } as CSSProperties;
+export function FundoSantuario({ cenaRef, foco = null, toque = null, enquadre = 'inteiro', chegada = true, children }: FundoSantuarioProps) {
+  const reduzido = useMotionPreference();
+  const caixaRef = useRef<HTMLDivElement>(null), figuraRef = useRef<HTMLDivElement>(null), telaRef = useRef<HTMLDivElement>(null);
+  const galaxiaRef = useRef<HTMLImageElement>(null), magoRef = useRef<HTMLImageElement>(null);
+  const altar = useRef<AltarVivo | null>(null), focoAgora = useRef<ElementId | null>(foco);
+  const [estado, setEstado] = useState<Estado>('espera');
+  /** A parada já apareceu por causa da demora: a viva se desfaz nela, em vez de começar do escuro. */
+  const [tarde, setTarde] = useState(false);
+  const [estilo] = useState(() => ({ '--altar-hora': `${-horaDoAltar().toFixed(2)}s` }) as CSSProperties);
 
-  if (!viva) {
-    return (
-      <div className="fundo-santuario" aria-hidden="true" style={estilo}>
-        <Placa />
-      </div>
-    );
-  }
+  const olhar = useCallback((x: number, y: number) => { altar.current?.olhar(x, y); }, []);
+  useParalaxe(cenaRef, !reduzido, olhar);
+
+  useEffect(() => {
+    const caixa = caixaRef.current, figura = figuraRef.current, moldura = telaRef.current, galaxia = galaxiaRef.current, mago = magoRef.current;
+    if (reduzido || !caixa || !figura || !moldura || !galaxia || !mago) return;
+    let vale = true, demorou = false, naTela = true;
+    const desistir = window.setTimeout(() => { demorou = true; if (vale && !altar.current) { setTarde(true); setEstado('parada'); } }, PACIENCIA);
+    const ritmo = () => altar.current?.correr(naTela && !document.hidden);
+    /** Os lugares saem da própria tela: a folha manda, e a cena viva pousa em cima da parada. */
+    const medir = () => {
+      const fora = caixa.getBoundingClientRect(), dentro = figura.getBoundingClientRect(), u = dentro.width / 1024;
+      if (!u) return;
+      const cristais = [...figura.querySelectorAll('.altar-cristal')].map((no) => { const { left, top } = getComputedStyle(no); return { x: parseFloat(left) / u, y: parseFloat(top) / u }; });
+      altar.current?.tamanho({ largura: fora.width, altura: fora.height, x: dentro.left - fora.left, y: dentro.top - fora.top, u, cristais });
+    };
+    const medida = new ResizeObserver(medir);
+    const vista = new IntersectionObserver(([e]) => { naTela = e?.isIntersecting ?? true; ritmo(); });
+    const imagem = (nome: string) => { const i = new Image(); i.decoding = 'async'; i.src = `${BASE}/${nome}`; return i; };
+
+    void (async () => {
+      try {
+        await Promise.all([galaxia.decode(), mago.decode()]);
+        const cristais = imagem(/\.avif$/.test(mago.currentSrc) ? 'cristais-v1.avif' : 'cristais-v1.webp'), relevo = imagem('relevo-v1.webp');
+        const [{ montarAltar }] = await Promise.all([import('./altar-vivo'), cristais.decode(), relevo.decode()]);
+        if (!vale) return;
+        const tela = document.createElement('canvas');
+        const montado = montarAltar(tela, { galaxia, mago, cristais, relevo }, { chegada: chegada && !demorou, aoColo: enquadre === 'inteiro', aoPerder: () => { if (vale) setEstado('parada'); } });
+        if (!montado) { setEstado('parada'); return; }
+        altar.current = montado;
+        moldura.replaceChildren(tela);
+        montado.foco(focoAgora.current); medir();
+        medida.observe(caixa); vista.observe(caixa); document.addEventListener('visibilitychange', ritmo);
+        ritmo(); setEstado('viva');
+      } catch { if (vale) setEstado('parada'); } // sem rede ou sem WebGL: ficam as imagens
+      finally { window.clearTimeout(desistir); }
+    })();
+
+    return () => {
+      vale = false; window.clearTimeout(desistir); medida.disconnect(); vista.disconnect(); document.removeEventListener('visibilitychange', ritmo);
+      altar.current?.desmontar(); altar.current = null; moldura.replaceChildren(); setTarde(false); setEstado('espera');
+    };
+  }, [reduzido, chegada, enquadre]);
+
+  useEffect(() => { focoAgora.current = foco; altar.current?.foco(foco); }, [foco]);
+  useEffect(() => { if (toque) altar.current?.tocar(toque.elemento); }, [toque]);
 
   return (
-    <div className="fundo-santuario" data-viva="" aria-hidden="true" style={estilo}>
-      <div className="fundo-camada fundo-camada-placa">
-        <div className="fundo-placa">
-          <Placa />
+    <div className="altar" data-enquadre={enquadre} data-estado={reduzido ? 'parada' : estado} data-acesa={chegada && !tarde ? undefined : ''} data-foco={foco ?? undefined} style={estilo}>
+      <div className="altar-caixa" ref={caixaRef}>
+        <div className="altar-disco" aria-hidden="true"><Camada nome="galaxia-v1" imagemRef={galaxiaRef} /></div>
+        <div className="altar-figura" ref={figuraRef} aria-hidden="true">
+          <div className="altar-mago"><Camada nome="mago-v1" imagemRef={magoRef} /></div>
+          {CRISTAIS.map((id) => <span key={id} className="altar-cristal" data-e={id} data-ativo={foco === id ? '' : undefined}><i /></span>)}
         </div>
+        <div className="altar-tela" ref={telaRef} aria-hidden="true" />
+        {children && <div className="altar-figura">{children}</div>}
       </div>
-
-      <div className="fundo-camada fundo-camada-luzes">
-        {ELEMENTOS.map((elemento) => (
-          <span
-            key={elemento}
-            className={`fundo-luz fundo-luz-${elemento}`}
-            style={{ '--fundo-cor': `var(--element-${elemento})` } as CSSProperties}
-          />
-        ))}
-      </div>
-
-      <div className="fundo-camada fundo-camada-brasas">
-        {BRASAS.map((brasa, i) => (
-          <i
-            key={i}
-            className="fundo-brasa"
-            style={
-              {
-                '--fundo-cor': `var(--element-${brasa.elemento})`,
-                '--b-x': `${brasa.x}%`,
-                '--b-t': brasa.t,
-                '--b-i': i,
-                '--b-tam': `${brasa.tamanho}px`,
-                '--b-dx': `${brasa.dx}px`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-
-      <div className="fundo-lampejo" />
     </div>
   );
 }

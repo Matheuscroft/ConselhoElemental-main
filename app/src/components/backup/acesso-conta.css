@@ -1,264 +1,65 @@
 /*
- * Passada UAU da tela de acesso a conta. Camada visual somente: nada aqui
- * decide o que aparece, so como aparece. Tudo vive sob `.acesso-cena`, a raiz
- * desta tela, para nao vazar para as outras telas de entrada.
- *
- * O santuario fica atras (a mesma placa da abertura), a luz do dedo e escrita
- * em --luz-x e --luz-y pelo cartao, e o cartao de acesso e uma moldura do guia
- * (ver 11-Estilo-do-Guia.md), sem vidro e sem blur.
+ * O que só o acesso à conta tem: o botão do Google, o e-mail que abre no lugar do botão, "Manter conectado" e a troca
+ * entre entrar e criar conta. A cena, a moldura e os campos são de components/entry/cena-de-entrada.css. Camada visual:
+ * nada aqui decide o que aparece.
  */
 
-/* ---------- O lugar: santuario atras, luz suave por cima ---------- */
-.entry-shell.acesso-cena { position: relative; isolation: isolate; overflow-x: clip; --elem-acento: rgb(var(--el-gold)); }
-.acesso-cena::before, .acesso-cena::after { content: ''; position: fixed; inset: 0; pointer-events: none; }
-.acesso-cena::before {
-  z-index: -2;
-  /* The plate is darkened enough that text on it clears AA: 55% at the top, solid ground by the lower third. */
-  background:
-    linear-gradient(to bottom, rgb(7 11 18 / 58%) 0%, rgb(7 11 18 / 80%) 38%, rgb(7 11 18 / 94%) 70%, #070b12 100%),
-    image-set(url('/sanctuary/despertar/placa-base-390w.webp') 1x, url('/sanctuary/despertar/placa-base-780w.webp') 2x) 50% 30% / cover no-repeat;
+/* Google: o botão oficial claro, na altura e no canto dos outros. Trabalhando, uma luz corre no pé dele. */
+.acesso-google {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; inline-size: 100%; min-block-size: 52px; padding: 10px 18px; border: 0; border-radius: 12px;
+  background: #fff; color: #1f1f1f; font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.25; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 22px rgb(0 0 0 / .34); transition: translate var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease);
 }
-.acesso-cena::after {
-  z-index: -1;
-  background:
-    radial-gradient(60% 38% at 18% 8%, rgb(var(--el-gold) / 15%), transparent 70%),
-    radial-gradient(55% 34% at 88% 30%, rgb(139 206 227 / 11%), transparent 72%);
-  animation: acesso-respirar calc(var(--ds-duration-conjure) * 8) ease-in-out infinite alternate;
-}
-@media (min-width: 768px) {
-  .acesso-cena::before {
-    background:
-      linear-gradient(to bottom, rgb(7 11 18 / 58%) 0%, rgb(7 11 18 / 80%) 38%, rgb(7 11 18 / 94%) 70%, #070b12 100%),
-      url('/sanctuary/despertar/placa-base-1024w.webp') 50% 30% / cover no-repeat;
-  }
-}
-@keyframes acesso-respirar { from { opacity: .55; translate: 0 0; } to { opacity: 1; translate: 0 12px; } }
-.acesso-cena .entry-halo { box-shadow: var(--sombra-3) inset; animation: acesso-respirar calc(var(--ds-duration-conjure) * 7) ease-in-out infinite alternate; }
+.acesso-google svg { flex: none; }
+.acesso-google:active:not(:disabled) { translate: 0 1.5px; background: #e9eefa; }
+.acesso-google:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 3px; }
+.acesso-google:disabled { cursor: default; }
+.acesso-google:disabled:not([data-ocupado]) { opacity: .5; }
+.acesso-google[data-ocupado]::after { content: ""; position: absolute; inset: auto 0 0; block-size: 3px; background: linear-gradient(90deg, transparent, #4285f4, transparent) 0 0 / 40% 100% no-repeat; animation: acesso-corre calc(var(--ds-duration-conjure) * 1.4) linear infinite; }
+@keyframes acesso-corre { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@media (hover: hover) { .acesso-google:hover:not(:disabled) { background: #f3f6fc; } }
 
-/* ---------- Entrada coreografada: marca, titulo, cartao, botoes ---------- */
-@keyframes acesso-subir { from { opacity: 0; translate: 0 14px; scale: .985; } }
-@keyframes acesso-troca-a { from { opacity: 0; translate: 0 6px; } }
-@keyframes acesso-troca-b { from { opacity: 0; translate: 0 6px; } }
-.acesso-cena .entry-masthead { animation: acesso-subir var(--ds-duration-settle) var(--ds-ease) backwards; }
-.acesso-cena .entry-artwork { animation: acesso-subir var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-stagger) * 2) backwards; }
-.acesso-cena .entry-main > header { animation: acesso-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 2) backwards; }
-.acesso-cena .entry-main > .entry-access-card { animation: acesso-subir var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-stagger) * 6) backwards; }
-.acesso-cena .account-entry > :is(.account-oauth, .account-keep, .account-oauth-divider, .account-email-toggle, .account-switch) { animation: acesso-subir var(--ds-duration-settle) var(--ds-ease-conjure) backwards; }
-.acesso-cena .account-entry > .account-oauth { animation-delay: calc(var(--ds-stagger) * 9); }
-.acesso-cena .account-entry > .account-keep { animation-delay: calc(var(--ds-stagger) * 11); }
-.acesso-cena .account-entry > .account-oauth-divider { animation-delay: calc(var(--ds-stagger) * 12); }
-.acesso-cena .account-entry > .account-email-toggle { animation-delay: calc(var(--ds-stagger) * 13); }
-.acesso-cena .account-entry > .account-switch { animation-delay: calc(var(--ds-stagger) * 14); }
-/* Changing the mode renames the animation, which restarts it: the heading and the form re-enter. */
-.acesso-cena[data-modo="login"] :is(.entry-main > header h1, .account-reveal-inner form) { animation: acesso-troca-a var(--ds-duration-reveal) var(--ds-ease) backwards; }
-.acesso-cena[data-modo="signup"] :is(.entry-main > header h1, .account-reveal-inner form) { animation: acesso-troca-b var(--ds-duration-reveal) var(--ds-ease) backwards; }
-/* O topo e o do guia (header.ds-topo-guia); aqui so vence a fonte da entrada compartilhada e le sobre a cena. */
-.entry-shell.acesso-cena .entry-main > .ds-topo-guia h1 { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-fluid-title); line-height: 1.15; color: rgb(var(--el-text)); text-shadow: 0 0 18px rgb(var(--el-gold) / 25%), 0 2px 12px rgb(0 0 0 / 55%); }
-.acesso-cena .entry-main > .ds-topo-guia p { color: #bcc6d4; text-shadow: 0 1px 8px rgb(0 0 0 / 55%); }
+/* "ou", entre os mesmos fios do título ornado, sem gritar. */
+.entrada-cartao .acesso-ou { margin-block: 12px; font-size: var(--ds-text-small); font-weight: 600; letter-spacing: .06em; text-transform: none; color: #dcc48d; }
 
-/* ---------- O cartao: moldura do guia, sem vidro ---------- */
-.acesso-cartao { position: relative; }
-.entry-shell.acesso-cena .entry-main :is(.entry-access-card, .account-step).acesso-cartao {
-  padding: 22px 18px 20px;
-  border: 1px solid rgb(var(--el-gold) / 34%);
-  border-radius: 0;
-  background: linear-gradient(180deg, rgb(24 34 54 / 86%), rgb(12 18 31 / 92%));
-  box-shadow: inset 0 0 0 3px rgb(var(--el-canvas) / 85%), inset 0 0 0 4px rgb(var(--el-gold) / 9%), 0 10px 24px rgb(0 0 0 / 26%);
-}
+/* O botão de e-mail se recolhe no mesmo compasso em que o formulário abre: um toma o lugar do outro. Fechado, sai da ordem do foco. */
+.acesso-revela { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--ds-duration-settle) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease), visibility 0s linear var(--ds-duration-settle); }
+.acesso-revela[data-open="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s, var(--ds-duration-press), 0s; }
+/* A folga guarda o anel do foco e o brilho do botão, que o corte comeria. */
+.acesso-revela > div { min-block-size: 0; overflow: hidden; margin-inline: -8px; }
+.acesso-revela > div > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 8px 6px; }
+.acesso-revela .entrada-elo { justify-self: end; margin-block: -8px; }
 
-/* ---------- Divisor: fios com losango ---------- */
-.acesso-cena .account-oauth-divider { color: rgb(var(--el-gold) / 85%); font-family: var(--ds-font-heading); letter-spacing: .08em; }
-.acesso-cena .account-oauth-divider::before, .acesso-cena .account-oauth-divider::after { border-top: 0; flex: 1; min-inline-size: 16px; block-size: 8px; }
-.acesso-cena .account-oauth-divider::before { background: var(--ds-losango) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, rgb(var(--el-gold) / 60%)) left center / calc(100% - 10px) 1px no-repeat; }
-.acesso-cena .account-oauth-divider::after { background: var(--ds-losango) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, rgb(var(--el-gold) / 60%)) right center / calc(100% - 10px) 1px no-repeat; }
-
-/* ---------- Botao do Google: mantem a marca, responde ao toque com mola ---------- */
-.acesso-cena .restore-workspace .account-oauth .account-oauth-button {
-  position: relative;
-  overflow: hidden;
-  min-height: 52px;
-  border-radius: var(--ds-raio-controle);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px rgb(0 0 0 / 38%), 0 0 0 1px rgb(255 255 255 / 40%) inset;
-  transition: background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure);
-}
-.acesso-cena .restore-workspace .account-oauth .account-oauth-button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 38%, rgb(66 133 244 / 16%) 50%, transparent 62%);
-  translate: -110% 0;
-  animation: acesso-lume calc(var(--ds-duration-conjure) * 2) var(--ds-ease) calc(var(--ds-stagger) * 18) 1 both;
-}
-@keyframes acesso-lume { to { translate: 110% 0; } }
-.acesso-cena .restore-workspace .account-oauth .account-oauth-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(0 0 0 / 30%), 0 16px 36px rgb(0 0 0 / 44%), 0 0 26px rgb(255 255 255 / 14%); }
-.acesso-cena .restore-workspace .account-oauth .account-oauth-button:active:not(:disabled) { transform: scale(.97); transition-duration: var(--ds-duration-feedback), var(--ds-duration-press), var(--ds-duration-press); }
-
-/* ---------- Entrar com e-mail: botao secundario do guia, com a seta que gira ---------- */
-.acesso-cena .restore-workspace .account-entry .account-email-toggle {
-  min-height: 52px;
-  border: 1px solid color-mix(in srgb, var(--elem-acento) 60%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: none;
-  color: var(--elem-acento);
-  box-shadow: none;
-}
-.acesso-cena .restore-workspace .account-entry .account-email-toggle::after {
-  content: '';
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  margin-top: -3px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  rotate: 45deg;
-  transition: rotate var(--ds-duration-reveal) var(--ds-ease-conjure), margin var(--ds-duration-reveal) var(--ds-ease);
-}
-.acesso-cena .restore-workspace .account-entry .account-email-toggle[aria-expanded="true"]::after { rotate: 225deg; margin-top: 4px; }
-.acesso-cena .restore-workspace .account-entry .account-email-toggle:hover:not(:disabled) { border-color: var(--elem-acento); background: color-mix(in srgb, var(--elem-acento) 10%, transparent); }
-
-/* ---------- Campos: ds-campo do guia (a entrada compartilhada pede mais especificidade) ---------- */
-.entry-shell.acesso-cena .entry-main form .ds-campo > :is(span, label) { font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / 85%); }
-.entry-shell.acesso-cena .entry-main form .ds-campo input {
-  min-height: 48px;
-  border-color: rgb(var(--el-gold) / 24%);
-  border-radius: var(--ds-raio-controle);
-  background: rgb(8 12 22 / 55%);
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 35%);
-}
-.entry-shell.acesso-cena .entry-main form .ds-campo .entry-password input { padding-right: 52px; }
-.entry-shell.acesso-cena .entry-main form .ds-campo input:hover:not(:disabled) { border-color: rgb(var(--el-gold) / 45%); }
-.entry-shell.acesso-cena .entry-main form .ds-campo input:focus-visible { border-color: rgb(var(--el-gold) / 75%); outline: 2px solid rgb(var(--el-gold) / 60%); outline-offset: 2px; box-shadow: inset 0 2px 6px rgb(0 0 0 / 35%), 0 0 0 3px rgb(var(--el-gold) / 18%), 0 0 16px rgb(var(--el-gold) / 20%); }
-.entry-shell.acesso-cena .entry-main form .ds-campo:focus-within > :is(span, label) { color: #f6e4b4; }
-.entry-shell.acesso-cena .entry-main form .ds-campo input:disabled { opacity: .6; }
-
-/* ---------- Enviar: botao primario dourado do guia ---------- */
-.entry-shell.acesso-cena .entry-main form > button[type=submit] {
-  min-height: 52px;
-  border-radius: var(--ds-raio-controle);
-  border-color: transparent;
-  background: var(--mat-latao-grad), rgb(var(--el-gold));
-  color: rgb(var(--el-canvas));
-  box-shadow: none;
-}
-.entry-shell.acesso-cena .entry-main form > button[type=submit]:disabled { opacity: .45; cursor: not-allowed; }
-
-/* ---------- Links: sublinhado que cresce ---------- */
-.acesso-cena :is(.account-link-button, .account-text-link, .entry-recovery-link) {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: rgb(var(--el-gold) / 55%);
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--ds-duration-feedback) var(--ds-ease), text-decoration-thickness var(--ds-duration-reveal) var(--ds-ease), text-underline-offset var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
-}
-.acesso-cena :is(.account-link-button, .account-text-link, .entry-recovery-link):hover:not(:disabled),
-.acesso-cena :is(.account-link-button, .account-text-link, .entry-recovery-link):focus-visible { text-decoration-color: #f1dba7; text-decoration-thickness: 2px; text-underline-offset: 6px; color: #f1dba7; }
-.acesso-cena .entry-recovery-link { display: inline-flex; align-items: center; justify-self: end; }
-.acesso-cena .account-switch { color: #bcc6d4; }
-
-/* ---------- Manter conectado: linha entre fios, casa quadrada ---------- */
-.acesso-cena .account-keep { padding: .35rem 0; border-block: 1px solid rgb(var(--el-gold) / 24%); }
-.acesso-cena .restore-workspace-consent { color: #d1d7df; }
-.acesso-cena .restore-workspace-consent input[type="checkbox"] {
-  -webkit-appearance: none;
-  appearance: none;
-  display: grid;
-  place-content: center;
-  border: 1px solid rgb(var(--el-gold) / 55%);
-  border-radius: 0;
-  background: rgb(8 12 22 / 55%);
+/* Manter conectado: vale para os dois caminhos, por isso fica embaixo deles. */
+.acesso-manter { display: grid; margin-block-start: 10px; padding-block-start: 6px; border-block-start: 1px solid rgb(213 182 111 / .22); }
+.acesso-manter label { display: flex; align-items: center; gap: 12px; min-block-size: 44px; font-size: var(--ds-text-body); line-height: 1.35; color: rgb(232 230 222 / .94); cursor: pointer; }
+.acesso-manter small { margin: -6px 0 4px 36px; }
+.acesso-manter input {
+  -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center; inline-size: 24px; block-size: 24px; margin: 0; border: 1.5px solid rgb(213 182 111 / .7); border-radius: 4px; background: rgb(5 9 18 / .72); cursor: pointer;
   transition: background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease);
 }
-.acesso-cena .restore-workspace-consent input[type="checkbox"]::after {
-  content: '';
-  width: 6px;
-  height: 11px;
-  border: solid rgb(var(--el-canvas));
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  translate: 0 -1px;
-  scale: 0;
-  transition: scale var(--ds-duration-reveal) var(--ds-ease-conjure);
-}
-.acesso-cena .restore-workspace-consent input[type="checkbox"]:checked { border-color: rgb(var(--el-gold)); background: var(--mat-latao-grad), rgb(var(--el-gold)); }
-.acesso-cena .restore-workspace-consent input[type="checkbox"]:checked::after { scale: 1; }
-.acesso-cena .restore-workspace-consent input[type="checkbox"]:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
-.acesso-cena .restore-workspace-consent input[type="checkbox"]:disabled { opacity: .55; }
+.acesso-manter input::after { content: ""; inline-size: 6px; block-size: 11px; border: solid #0b1120; border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -1px; scale: 0; transition: scale var(--ds-duration-reveal) var(--ds-ease-conjure); }
+.acesso-manter input:checked { border-color: #ecd59f; background: #dcc07d; }
+.acesso-manter input:checked::after { scale: 1; }
+.acesso-manter input:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 3px; }
+.acesso-manter input:disabled { opacity: .55; }
 
-/* ---------- Estados: erro e aviso com presenca ---------- */
-@keyframes acesso-alerta { from { opacity: 0; translate: 0 -6px; scale: .98; box-shadow: 0 0 0 0 rgb(255 120 100 / 45%); } }
-.acesso-cena :is(.account-entry, .account-step) .restore-workspace-error,
-.acesso-cena .restore-workspace-error.account-step-error {
-  position: relative;
-  padding: 14px 14px 14px 48px;
-  border: 1px solid rgb(255 150 135 / 50%);
-  border-left-width: 1px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgb(255 110 90 / 13%), rgb(255 110 90 / 5%));
-  color: #ffc9c2;
-  box-shadow: var(--sombra-2);
-  animation: acesso-alerta var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
-}
-/* The mark is drawn, not typed: a ring with a bar and a dot, so no screen reader reads it. */
-.acesso-cena :is(.account-entry, .account-step) .restore-workspace-error::before,
-.acesso-cena .restore-workspace-error.account-step-error::before {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 14px;
-  width: 21px;
-  height: 21px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  background:
-    linear-gradient(currentColor, currentColor) 50% 5px / 2px 7px no-repeat,
-    linear-gradient(currentColor, currentColor) 50% 14px / 2px 2px no-repeat;
-}
-.entry-shell.acesso-cena .entry-main .entry-auth-feedback {
-  position: relative;
-  align-items: flex-start;
-  padding: 14px 16px;
-  border: 1px solid rgb(139 206 227 / 45%);
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgb(139 206 227 / 13%), rgb(139 206 227 / 5%));
-  color: #d3edf4;
-  box-shadow: var(--sombra-2);
-  animation: acesso-alerta var(--ds-duration-settle) var(--ds-ease-conjure) backwards;
-}
-.acesso-cena .entry-auth-feedback svg { color: #8bcee3; }
-.acesso-cena .account-workspace-release {
-  position: relative;
-  padding: 14px 16px;
-  border: 1px solid rgb(var(--el-gold) / 45%);
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgb(var(--el-gold) / 12%), rgb(var(--el-gold) / 4%));
-  color: #f2e2b9;
-  box-shadow: var(--sombra-2);
-}
-.acesso-cena .account-step-status:not(:empty) { color: #c4e4ed; }
+@media (max-width: 340px) { .acesso-manter small { margin-block-start: 0; } }
 
-/* ---------- Escolhas e cartoes dos passos seguintes ---------- */
-.acesso-cena .account-choice-card { border-color: rgb(255 255 255 / 16%); background: rgb(7 11 18 / 55%); transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); }
-.acesso-cena .account-choice-card:active { transform: scale(.98); transition-duration: var(--ds-duration-feedback), var(--ds-duration-feedback), var(--ds-duration-feedback), var(--ds-duration-press); }
-.acesso-cena .account-choice-card[data-selected="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / 12%); box-shadow: var(--sombra-2); }
-.acesso-cena .account-outline-link { border-radius: 12px; border-color: rgb(var(--el-gold) / 40%); background: rgb(255 255 255 / 4%); transition: background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); }
-.acesso-cena .account-outline-link:hover { background: rgb(var(--el-gold) / 10%); border-color: rgb(var(--el-gold) / 75%); }
-.acesso-cena .account-outline-link:active { transform: scale(.97); transition-duration: var(--ds-duration-feedback), var(--ds-duration-feedback), var(--ds-duration-press); }
-.acesso-cena .restore-workspace .account-step button:not(.account-link-button):not(:disabled) { transition: filter var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease-conjure); }
-.acesso-cena .restore-workspace .account-step button:not(.account-link-button):not(:disabled):active { transform: scale(.97); transition-duration: var(--ds-duration-feedback), var(--ds-duration-press); }
+.acesso-troca { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; font-size: var(--ds-text-small); color: rgb(200 208 220); }
 
-/* ---------- Preferencias do sistema ---------- */
-@media (prefers-reduced-transparency: reduce) {
-  .acesso-cena::before { opacity: .35; }
-  .acesso-cena::after { display: none; }
-}
+/* Trocar entre entrar e criar: o nome da animação muda e ela recomeça, então o título e a frase entram de novo. */
+@keyframes acesso-a { from { opacity: 0; } }
+@keyframes acesso-b { from { opacity: 0; } }
+.entrada[data-modo="login"] .ds-topo-guia > * { animation: acesso-a var(--ds-duration-settle) var(--ds-ease) backwards; }
+.entrada[data-modo="signup"] .ds-topo-guia > * { animation: acesso-b var(--ds-duration-settle) var(--ds-ease) backwards; }
+
+/* Detalhes de um ajuste pendente, para quem for ajudar. */
+.acesso-detalhes summary { display: flex; align-items: center; min-block-size: 44px; font-size: var(--ds-text-small); color: #ecd59f; cursor: pointer; }
+.acesso-detalhes ul { display: grid; gap: 6px; margin: 0; padding-inline-start: 18px; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(200 208 220); }
+
 @media (prefers-reduced-motion: reduce) {
-  .acesso-cena::after, .acesso-cena .entry-halo { animation: none; }
-  .acesso-cena :is(.entry-masthead, .entry-artwork, .entry-main > header, .entry-main > .entry-access-card, .account-entry > *, .entry-auth-feedback, .restore-workspace-error, .account-reveal-inner form, .account-switch, .entry-main > header h1) { animation: none !important; }
-  .acesso-cena .restore-workspace .account-oauth .account-oauth-button::after { animation: none; display: none; }
-  .acesso-cena *, .acesso-cena *::before, .acesso-cena *::after { transition: none !important; }
+  .acesso-google, .acesso-revela, .acesso-manter input, .acesso-manter input::after { transition: none; }
+  .acesso-google[data-ocupado]::after { animation: none; background-position: 50% 0; }
+  .entrada[data-modo] .ds-topo-guia > * { animation: none; }
 }
-
-/* O subtítulo do topo segue o texto corrido do guia (a cena de entrada herda a Cinzel), e o cartão desce um pouco abaixo dele. */
-.acesso-cena .ds-topo-guia p { font-family: var(--ds-font-body); }
-.acesso-cena .ds-topo-guia { margin-block-end: 24px; }
