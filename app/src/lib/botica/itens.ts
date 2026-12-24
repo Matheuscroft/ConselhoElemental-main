@@ -11,7 +11,7 @@
 import { validarLigacao, type LigacaoComAMesa } from '@/lib/alimentacao/da-botica';
 import type { RecurrenceConfig, RecurrenceType } from '@/types';
 import { validarAparencia, type AparenciaBotica } from './aparencia';
-import { dateFromInput, dateToInput, recurrenceMatchesDate, validateRecurrence } from '@/lib/temporal/recurrence';
+import { dateFromInput, dateToInput, faseDaPausa, recurrenceMatchesDate, validateRecurrence, type FaseDaPausa } from '@/lib/temporal/recurrence';
 
 export type CategoriaBotica = 'remedio' | 'suplemento' | 'cuidado';
 export type FormaBotica = 'comprimido' | 'capsula' | 'capsula_gel' | 'liquido' | 'topico' | 'creme' | 'aparelho' | 'gotas' | 'espuma' | 'gel' | 'goma' | 'inalador' | 'injecao' | 'locao' | 'pomada' | 'adesivo' | 'po' | 'spray' | 'supositorio' | 'outro'
@@ -215,6 +215,8 @@ export function validarItem(entrada: EntradaItem, novoId: () => string): Omit<It
     horarios.sort((a, b) => a.hora.localeCompare(b.hora));
   }
   const recurrenceConfig: RecurrenceConfig = { ...entrada.recurrenceConfig };
+  // Os dias de pausa contam do início quando a pessoa não disse em que dia começou a leva atual.
+  if (recurrenceConfig.onDays && recurrenceConfig.restDays && !recurrenceConfig.restAnchor) recurrenceConfig.restAnchor = entrada.inicio;
   // "A cada N dias" conta do início do tratamento quando a pessoa não escolheu outra referência.
   if (entrada.recurrenceType === 'INTERVAL' && !recurrenceConfig.anchor) recurrenceConfig.anchor = entrada.inicio;
   delete recurrenceConfig.time; delete recurrenceConfig.period;
@@ -283,6 +285,18 @@ const agendaDispara = (item: ItemBotica, data: Date): boolean => !item.necessari
   && recurrenceMatchesDate({ recurrenceType: item.recurrenceType, recurrenceConfig: item.recurrenceConfig, createdAt: inicioLocal(item), startDate: inicioLocal(item) }, data);
 
 export const itemNoDia = (item: ItemBotica, data: Date): boolean => !item.arquivado && agendaDispara(item, data);
+
+/** Remédio com dias de pausa (21 com, 7 sem): em que parte está no dia. `null` sem essa agenda, fora do período, pausado ou arquivado. */
+export function pausaDoItem(item: ItemBotica, data: Date): (FaseDaPausa & { /** O dia em que a outra parte começa, YYYY-MM-DD. */ muda: string }) | null {
+  const dia = dateToInput(data);
+  if (item.necessario || item.arquivado || emPausa(item, dia) || dia < item.inicio || (item.fim && dia > item.fim)) return null;
+  if (item.recurrenceType !== 'DAILY' && item.recurrenceType !== 'WEEKLY') return null;
+  const fase = faseDaPausa(item.recurrenceConfig, item.inicio, data);
+  if (!fase) return null;
+  const muda = dateToInput(new Date(data.getFullYear(), data.getMonth(), data.getDate() + fase.faltam, 12));
+  // Depois do fim do tratamento não há outra parte para anunciar.
+  return item.fim && muda > item.fim ? null : { ...fase, muda };
+}
 
 export interface DoseDoDia {
   item: ItemBotica; horario: HorarioBotica;
@@ -412,7 +426,7 @@ export function consumoDiario(item: ItemBotica): number {
   const fracao = tipo === 'INTERVAL' ? 1 / (cfg.everyDays || 1)
     : tipo === 'MONTHLY' ? (cfg.daysOfMonth?.length ?? 1) / 30
       : tipo === 'YEARLY' ? 1 / 365
-        : (cfg.daysOfWeek?.length ?? 7) / 7;
+        : ((cfg.daysOfWeek?.length ?? 7) / 7) * (cfg.onDays && cfg.restDays ? cfg.onDays / (cfg.onDays + cfg.restDays) : 1);
   return porDia * fracao;
 }
 
@@ -429,6 +443,14 @@ export function validarQuantidade(quantidade: number, permitirNegativa = false):
     throw new Error(permitirNegativa ? 'Informe uma quantidade diferente de zero.' : 'Informe uma quantidade maior que zero.');
   }
   return Math.round(quantidade * 1000) / 1000;
+}
+
+/** Quantas vezes cada item "quando necessário" foi usado nos últimos `dias`, contando hoje. */
+export function usosRecentes(settings: Pick<BoticaSettings, 'usos'>, hoje: Date, dias: number): Map<string, number> {
+  const de = dateToInput(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - dias + 1, 12)), ate = dateToInput(hoje);
+  const vezes = new Map<string, number>();
+  for (const uso of settings.usos) if (uso.dateKey >= de && uso.dateKey <= ate) vezes.set(uso.itemId, (vezes.get(uso.itemId) ?? 0) + 1);
+  return vezes;
 }
 
 /** Busca por nome ou princípio ativo, sem acento nem caixa. */

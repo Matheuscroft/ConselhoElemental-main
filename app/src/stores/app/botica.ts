@@ -184,10 +184,12 @@ export function createBoticaSlice(_set: StoreSet, get: StoreGet) {
     },
     undoBoticaUse: (usoId: string) => { const current = settings(); save({ ...current, usos: current.usos.filter(u => u.id !== usoId) }); tirarDaMesa(chaveDoUso(usoId)); },
 
-    addBoticaPurchase: (itemId: string, quantidade: number, date: Date = new Date()) => {
+    /** `validade` (YYYY-MM-DD) é a da embalagem comprada e passa a ser a do item; sem ela, a que estava fica. */
+    addBoticaPurchase: (itemId: string, quantidade: number, date: Date = new Date(), validade?: string) => {
       itemOf(itemId);
+      if (validade && !dateFromInput(validade)) throw new Error('Escolha uma data de validade válida.');
       const current = settings();
-      save({ ...current, lancamentos: [...current.lancamentos, { id: crypto.randomUUID(), itemId, tipo: 'compra', quantidade: validarQuantidade(quantidade), dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() }] });
+      save({ ...current, itens: validade ? current.itens.map(item => item.id === itemId ? { ...item, validade } : item) : current.itens, lancamentos: [...current.lancamentos, { id: crypto.randomUUID(), itemId, tipo: 'compra', quantidade: validarQuantidade(quantidade), dateKey: dailyDateKey(date), recordedAt: new Date().toISOString() }] });
     },
     /** Acerto manual do estoque: lança a diferença (positiva ou negativa), nunca sobrescreve o histórico. */
     adjustBoticaStock: (itemId: string, diferenca: number, date: Date = new Date()) => {

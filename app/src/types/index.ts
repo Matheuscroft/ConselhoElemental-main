@@ -87,6 +87,13 @@ export interface RecurrenceConfig {
   everyDays?: number;
   /** `INTERVAL` only: reference day YYYY-MM-DD that starts the count; editing the start date does not shift it. */
   anchor?: string;
+  /**
+   * `DAILY` e `WEEKLY`: dias seguidos com e dias seguidos sem (Botica: 21 com, 7 sem), sempre os dois juntos, contados de
+   * `restAnchor` (YYYY-MM-DD, o primeiro dia de uma leva; sem ela, o início). Dia de pausa não é dia do ciclo.
+   */
+  onDays?: number;
+  restDays?: number;
+  restAnchor?: string;
   /** Inclusive local date, YYYY-MM-DD; absent means no end date. */
   until?: string;
   /** Optional time of day, local HH:MM (24 h). Only orders and groups the routine; it never changes when a cycle is due. */

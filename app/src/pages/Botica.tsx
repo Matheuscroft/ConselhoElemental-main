@@ -1,14 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { CalendarCheck, ChevronDown, X, ArrowLeft, Pill, Search, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, Flame, MoreHorizontal, PauseCircle, PencilLine, Play, Plus, SkipForward, Undo2 } from 'lucide-react';
+import { CalendarCheck, ChevronDown, X, ArrowLeft, Pill, Search, Archive, ArchiveRestore, Check, Clock, ClipboardCopy, FileText, Flame, MoreHorizontal, PauseCircle, PencilLine, Play, Plus, Printer, SkipForward, Undo2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { useAppStore } from '@/stores/appStore';
 import { findBoticaHabit } from '@/stores/app/botica';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import {
-  CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausadoAgora, situacaoDaValidade, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
+  CATEGORIAS, descreverCompostos, adesaoDosDias, previsaoDoFrasco, pausaDoItem, pausadoAgora, situacaoDaValidade, usosRecentes, resumoDeAdesao, buscarItens, dosesDoDia, estoqueDe, formaDe, readBoticaSettings, unidadeDe, situacaoDoEstoque,
   type ItemBotica, verboDe,
 } from '@/lib/botica/itens';
 import { entradaDe, movimentoDeEstoque, rascunhoDe, rascunhoNovo, type Rascunho } from '@/lib/botica/assistente';
@@ -19,6 +20,7 @@ import { AssistenteItem } from '@/components/botica/AssistenteItem';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { PorNaLista } from '@/components/listas/PorNaLista';
 import { Abas } from '@/components/ui/Abas';
+import { CampoDeData } from '@/components/ui/CampoDeData';
 import { Dica } from '@/components/ui/Dica';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
@@ -48,7 +50,7 @@ export function Botica() {
   const [aviso, setAviso] = useState({ texto: '', erro: false });
   /** `receitaId`: o item novo nasce de uma receita da Enfermaria e volta ligado a ela (ADR-020, fase 2). */
   const [edicao, setEdicao] = useState<{ id?: string; rascunho: Rascunho; receitaId?: string } | null>(null);
-  const [compra, setCompra] = useState<{ itemId: string; valor: string } | null>(null);
+  const [compra, setCompra] = useState<{ itemId: string; valor: string; validade: string } | null>(null);
   const [ajuste, setAjuste] = useState<{ itemId: string; valor: string } | null>(null);
   const [outroHorario, setOutroHorario] = useState<{ itemId: string; doseId: string; hora: string } | null>(null);
   const [verArquivados, setVerArquivados] = useState(false);
@@ -96,6 +98,9 @@ export function Botica() {
   const janelaFechada = edicao === null;
   useEffect(() => { setAviso(atual => atual.erro ? { texto: '', erro: false } : atual); }, [janelaFechada]);
   useEffect(() => { if (tira.current) tira.current.scrollLeft = tira.current.scrollWidth; }, [janela, aba]);
+  /** Quem está nos dias de pausa no dia aberto, e quando volta. */
+  const emDescanso = settings.itens.flatMap(item => { const fase = pausaDoItem(item, dia.data); return fase?.emPausa ? [{ item, volta: fase.muda }] : []; });
+  const diaMes = (chaveDia: string) => chaveDia.split('-').slice(1).reverse().join('/');
   const [rolo, setRolo] = useState<string | null>(null);
   const visiveis = buscarItens(settings.itens.filter(item => verArquivados || !item.arquivado), busca);
 
@@ -103,8 +108,9 @@ export function Botica() {
   /** "Comprei" soma ao estoque; "Ajustar" recebe o que há de verdade e lança só a diferença (o histórico não é reescrito). */
   const acoesEstoque = (item: ItemBotica, estoque: number | null) => {
     const unidade = formaDe(item.forma).plural;
-    if (compra?.itemId === item.id) return <form className="botica-inline" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.'))); setCompra(null); }, 'Compra registrada.'); }}>
+    if (compra?.itemId === item.id) return <form className="botica-inline" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.')), undefined, compra.validade || undefined); setCompra(null); }, 'Compra registrada.'); }}>
       <label className="ds-campo"><span>Quantidade comprada ({unidade})</span><input inputMode="decimal" required value={compra.valor} onChange={event => setCompra({ ...compra, valor: event.target.value })} /></label>
+      <label className="ds-campo"><span>Validade da embalagem nova (opcional)</span><CampoDeData rotulo="Validade da embalagem nova" value={compra.validade} onChange={validade => setCompra({ ...compra, validade })} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button><button type="button" className="ds-elo" onClick={() => setCompra(null)}>Cancelar</button></form>;
     if (ajuste?.itemId === item.id) return <form className="botica-inline" onSubmit={event => {
       event.preventDefault();
@@ -117,7 +123,7 @@ export function Botica() {
       <label className="ds-campo"><span>Quanto há de verdade ({unidade})</span><input inputMode="decimal" required value={ajuste.valor} onChange={event => setAjuste({ ...ajuste, valor: event.target.value })} /></label>
       <button type="submit" className="ds-botao" data-tipo="secundario">Ajustar</button><button type="button" className="ds-elo" onClick={() => setAjuste(null)}>Cancelar</button></form>;
     return <span className="botica-acoes">
-      <button type="button" className="ds-elo" onClick={() => setCompra({ itemId: item.id, valor: '' })}><Plus size={16} aria-hidden="true" />Comprei</button>
+      <button type="button" className="ds-elo" onClick={() => setCompra({ itemId: item.id, valor: '', validade: '' })}><Plus size={16} aria-hidden="true" />Comprei</button>
       <button type="button" className="ds-elo" onClick={() => setAjuste({ itemId: item.id, valor: estoque !== null ? String(Math.max(0, estoque)) : '' })}><PencilLine size={16} aria-hidden="true" />Ajustar estoque</button>
     </span>;
   };
@@ -171,8 +177,8 @@ export function Botica() {
         <p className="bot-secao-nota">{dia.doses.length ? `${dia.tomadas}/${dia.doses.length}` : 'Nada agendado'}</p>
         {dia.doses.length === 0 ? <div className="ds-convite">
           <i className="ds-convite-medalhao" aria-hidden="true"><CalendarCheck size={26} /></i>
-          <p>{dia.ehHoje ? 'Nenhuma dose para hoje. Cadastre um item com horário abaixo.' : 'Nenhuma dose neste dia.'}</p>
-          {dia.ehHoje && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEdicao({ rascunho: rascunhoNovo() })}><Plus size={16} aria-hidden="true" />Novo item</button>}
+          <p>{!dia.ehHoje ? 'Nenhuma dose neste dia.' : emDescanso.length ? 'Nenhuma dose para hoje.' : 'Nenhuma dose para hoje. Cadastre um item com horário abaixo.'}</p>
+          {dia.ehHoje && !emDescanso.length && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEdicao({ rascunho: rascunhoNovo() })}><Plus size={16} aria-hidden="true" />Novo item</button>}
         </div> : <ol className="botica-doses">{dia.doses.map(dose => {
           const { item, horario } = dose;
           const marcada = dose.estado === 'tomada' || dose.estado === 'pulada';
@@ -199,6 +205,8 @@ export function Botica() {
             }}><div className="bot-tomei-as"><span>{verboDe(item.forma).eu} às</span><RoloDeHora rotulo={`Hora da dose de ${item.nome}`} value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></div><button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button></form>}
           </li>;
         })}</ol>}
+        {emDescanso.length > 0 && <ul className="bot-descanso" aria-label="Em dias de pausa">{emDescanso.map(({ item, volta }) => <li key={item.id}>
+          <PauseCircle size={16} aria-hidden="true" /><span><strong>{item.nome}</strong> em dias de pausa. Volta em {diaMes(volta)}.</span></li>)}</ul>}
       </section>
 
       <section className="ds-moldura" aria-labelledby={`${id}-dias`}>
@@ -249,6 +257,10 @@ export function Botica() {
                 <ChevronDown size={18} aria-hidden="true" />
               </button>
               {pausadoAgora(item) && <p className="botica-aviso-item" role="status">Pausado: sem doses na rotina até retomar.</p>}
+              {(() => {
+                const fase = pausaDoItem(item, hoje);
+                return fase && <p className="botica-validade">{fase.emPausa ? `Dia ${fase.dia} de ${fase.de} de pausa. Volta em ${diaMes(fase.muda)}.` : `Dia ${fase.dia} de ${fase.de}. Pausa a partir de ${diaMes(fase.muda)}.`}</p>;
+              })()}
               {(() => {
                 const val = situacaoDaValidade(item, hoje);
                 if (!val || item.arquivado) return null;
@@ -313,16 +325,18 @@ export function Botica() {
             if (lista !== null) { setLista(null); return; }
             const periodo = resumoDeAdesao(adesaoDosDias(settings, entradas, hoje, 30));
             setLista(listaParaMedico(settings.itens, dateToInput(hoje), item => resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig }),
-              { dias: 30, tomadas: periodo.tomadas, vencidas: periodo.vencidas }));
+              { dias: 30, tomadas: periodo.tomadas, vencidas: periodo.vencidas }, { dias: 30, vezes: usosRecentes(settings, hoje, 30) }));
           }}><FileText size={16} aria-hidden="true" />{lista !== null ? 'Fechar' : 'Montar lista'}</button></div>
         {lista !== null && <>
-          <p className="botica-limites">Texto montado neste aparelho com o que você cadastrou. Nada é enviado: copie e cole onde quiser (mensagem, e-mail, anotação).</p>
+          <p className="botica-limites">Texto montado neste aparelho com o que você cadastrou. Nada é enviado: imprima ou copie e cole onde quiser.</p>
           <pre className="botica-lista bot-receita" tabIndex={0} aria-label="Lista de remédios, suplementos e cuidados">{lista}</pre>
+          <div className="bot-lista-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => window.print()}><Printer size={16} aria-hidden="true" />Imprimir</button>
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => {
             const copiar = navigator.clipboard?.writeText(lista);
             if (!copiar) { setAviso({ texto: 'Este navegador não deixou copiar. Selecione o texto e copie.', erro: true }); return; }
             copiar.then(() => setAviso({ texto: 'Lista copiada.', erro: false }), () => setAviso({ texto: 'Não foi possível copiar. Selecione o texto e copie.', erro: true }));
-          }}><ClipboardCopy size={16} aria-hidden="true" />Copiar</button></>}
+          }}><ClipboardCopy size={16} aria-hidden="true" />Copiar</button></div>
+          {createPortal(<pre className="bot-impresso" aria-hidden="true">{lista}</pre>, document.body)}</>}
       </section>}
 
       </div>}

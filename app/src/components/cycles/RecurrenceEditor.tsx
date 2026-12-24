@@ -29,7 +29,8 @@ const opcoesMes = months.map((name, index) => ({ valor: String(index + 1), rotul
 export function resumoDaAgenda(value: RecurrenceEditorValue, referenceDate: Date = new Date()): string {
   const { type, config } = value;
   const hora = cycleTimeLabel(config);
-  const ate = `${hora ? ` · ${hora}` : ''}${config.until ? ` · até ${config.until.split('-').reverse().join('/')}` : ''}`;
+  const pausa = config.onDays && config.restDays ? `, ${config.onDays} ${config.onDays === 1 ? 'dia' : 'dias'} com e ${config.restDays} sem` : '';
+  const ate = `${type === 'DAILY' || type === 'WEEKLY' ? pausa : ''}${hora ? ` · ${hora}` : ''}${config.until ? ` · até ${config.until.split('-').reverse().join('/')}` : ''}`;
   if (type === 'DAILY') return `Todos os dias${ate}`;
   if (type === 'WEEKLY') {
     const dias = config.daysOfWeek;

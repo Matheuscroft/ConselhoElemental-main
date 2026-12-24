@@ -408,3 +408,19 @@ body:has(.botica-acima) [data-slot='sheet-overlay'] { z-index: 70; }
 .bot-eixo:first-child { animation: bot-eixo-sobe .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes bot-eixo-sobe { from { transform: translateY(6px) scaleX(.94); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bot-eixo:first-child { animation: none; } }
+
+/* Dias de pausa (21 com, 7 sem): no cadastro e no dia aberto. */
+.botica-pausa { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.bot-descanso { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-block-start: 1px solid rgb(var(--el-gold) / .2); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.bot-descanso li { display: flex; align-items: center; gap: 8px; }
+.bot-descanso svg { flex: none; color: rgb(var(--el-gold)); }
+.bot-descanso strong { font-weight: 600; color: rgb(var(--el-text)); }
+.bot-lista-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* A lista no papel: só ela, em preto no branco. */
+.bot-impresso { display: none; }
+@media print {
+  body:has(> .bot-impresso) > :not(.bot-impresso) { display: none !important; }
+  html:has(.bot-impresso), body:has(> .bot-impresso) { background: #fff !important; overflow: visible !important; block-size: auto !important; }
+  .bot-impresso { display: block; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, serif; font-size: var(--ds-text-body); line-height: 1.5; color: #000; background: #fff; }
+}

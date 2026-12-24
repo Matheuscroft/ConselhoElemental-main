@@ -29,6 +29,8 @@ export interface Rascunho {
   horarios: { id?: string; hora: string; dose: string }[];
   agenda: { type: RecurrenceType; config: RecurrenceConfig };
   inicio: string; fim: string; avisoDias: string; instrucoes: string; validade: string;
+  /** Dias seguidos com e sem (21 e 7); `desde` é o primeiro dia da leva atual, vazio quando é o próprio início. Nulo sem pausa. */
+  pausa: { com: string; sem: string; desde: string } | null;
   /** Duração em dias; vazio quando a data final foi escolhida direto ou não há fim. */
   duracao: string;
   /** Aviso de reabastecimento ligado. */
@@ -41,6 +43,56 @@ export interface Rascunho {
   mesa?: { alvo: string; gramas: string; refeicaoId: string };
 }
 
+type HorarioDoRascunho = Rascunho['horarios'][number];
+/** De quantas em quantas horas; 24 é uma vez ao dia. Todos dividem o dia, então a conta se repete igual todo dia. */
+export const INTERVALOS = [24, 12, 8, 6, 4] as const;
+const DIA_EM_MIN = 24 * 60;
+const emMinutos = (hora: string) => { const [h, m] = hora.split(':').map(Number); return h * 60 + m; };
+const emHora = (minutos: number) => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
+const horasACada = (primeira: string, cada: number) => Array.from({ length: 24 / cada }, (_, i) => emHora((emMinutos(primeira) + i * cada * 60) % DIA_EM_MIN));
+
+/**
+ * "De 8 em 8 horas": o dia preenchido a partir do primeiro horário, com a dose dele. O horário que já existia na mesma hora
+ * continua sendo o mesmo (o id liga às doses marcadas); os que sobram emprestam o id aos que mudaram de hora.
+ */
+export function horariosACada(atuais: readonly HorarioDoRascunho[], cada: number): HorarioDoRascunho[] {
+  const primeiro = atuais[0] ?? { hora: '08:00', dose: '1' };
+  const horas = horasACada(primeiro.hora, cada);
+  const livres = atuais.filter(h => !horas.includes(h.hora));
+  return horas.map(hora => {
+    const antigo = atuais.find(h => h.hora === hora) ?? livres.shift();
+    return { ...(antigo?.id ? { id: antigo.id } : {}), hora, dose: antigo?.dose ?? primeiro.dose };
+  });
+}
+/** O intervalo que os horários formam, em qualquer ordem; `null` quando são livres. */
+export function intervaloDosHorarios(horarios: readonly Pick<HorarioDoRascunho, 'hora'>[]): number | null {
+  const cada = INTERVALOS.find(valor => 24 / valor === horarios.length);
+  if (!cada) return null;
+  const esperadas = horasACada(horarios[0].hora, cada);
+  return horarios.every(h => esperadas.includes(h.hora)) && new Set(horarios.map(h => h.hora)).size === horarios.length ? cada : null;
+}
+/** Mudar a primeira hora leva as outras junto enquanto elas formam um intervalo; mudar outra ajusta só ela. */
+export function mudarHora(horarios: readonly HorarioDoRascunho[], indice: number, hora: string): HorarioDoRascunho[] {
+  const cada = indice === 0 ? intervaloDosHorarios(horarios) : null;
+  if (!cada) return horarios.map((h, i) => i === indice ? { ...h, hora } : h);
+  const diferenca = emMinutos(hora) - emMinutos(horarios[0].hora);
+  return horarios.map(h => ({ ...h, hora: emHora((((emMinutos(h.hora) + diferenca) % DIA_EM_MIN) + DIA_EM_MIN) % DIA_EM_MIN) }));
+}
+
+/** Só quem toma todo dia ou em dias da semana pode ter dias de pausa. */
+export const aceitaPausa = (r: Pick<Rascunho, 'agenda' | 'necessario'>) => !r.necessario && (r.agenda.type === 'DAILY' || r.agenda.type === 'WEEKLY');
+/** A agenda como o item a guarda: a escolha dos dias mais a pausa, quando há. */
+export function agendaDe(r: Pick<Rascunho, 'agenda' | 'necessario' | 'pausa' | 'inicio'>): Rascunho['agenda'] {
+  if (!r.pausa || !aceitaPausa(r)) return r.agenda;
+  return { type: r.agenda.type, config: { ...r.agenda.config, onDays: Number(r.pausa.com), restDays: Number(r.pausa.sem), restAnchor: r.pausa.desde || r.inicio } };
+}
+/** Separa a pausa do resto da agenda, para o editor de dias não a perder. */
+const separarPausa = (item: Pick<ItemBotica, 'recurrenceType' | 'recurrenceConfig' | 'inicio'>): Pick<Rascunho, 'agenda' | 'pausa'> => {
+  const { onDays, restDays, restAnchor, ...config } = item.recurrenceConfig;
+  return { agenda: { type: item.recurrenceType, config },
+    pausa: onDays && restDays ? { com: String(onDays), sem: String(restDays), desde: restAnchor && restAnchor !== item.inicio ? restAnchor : '' } : null };
+};
+
 /** O rascunho da ligação como o item a guarda. */
 export const ligacaoDe = (mesa: Rascunho['mesa']): LigacaoComAMesa | undefined => {
   if (!mesa?.alvo) return undefined;
@@ -51,7 +103,7 @@ export const ligacaoDe = (mesa: Rascunho['mesa']): LigacaoComAMesa | undefined =
 export const rascunhoNovo = (): Rascunho => ({
   nome: '', aparencia: null, compostos: [{ nome: '', concentracao: '' }], forma: 'comprimido', categoria: 'remedio', necessario: false,
   horarios: [{ hora: '08:00', dose: '1' }], agenda: { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } },
-  inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '', lembrar: true, estoque: '', estoqueBase: null,
+  pausa: null, inicio: dateToInput(new Date()), fim: '', avisoDias: '7', instrucoes: '', validade: '', duracao: '', lembrar: true, estoque: '', estoqueBase: null,
 });
 
 /** `estoque` é o que o app calcula hoje (null para forma não contável); `comCompras` diz se a pessoa já registrou alguma entrada. */
@@ -59,7 +111,7 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
   nome: item.nome, aparencia: item.aparencia ?? null,
   compostos: compostosDe(item).map(c => ({ nome: c.nome, concentracao: c.concentracao ?? '' })).concat(compostosDe(item).length ? [] : [{ nome: '', concentracao: '' }]),
   forma: item.forma, categoria: item.categoria, necessario: item.necessario,
-  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), agenda: { type: item.recurrenceType, config: { ...item.recurrenceConfig } },
+  horarios: item.horarios.map(h => ({ id: h.id, hora: h.hora, dose: String(h.dose) })), ...separarPausa(item),
   inicio: item.inicio, fim: item.fim ?? '', avisoDias: String(item.avisoDias), instrucoes: item.instrucoes ?? '', validade: item.validade ?? '',
   duracao: item.fim ? String(duracaoEmDias(item.inicio, item.fim) ?? '') : '',
   lembrar: item.lembrarReabastecer !== false,
@@ -70,7 +122,7 @@ export const rascunhoDe = (item: ItemBotica, estoque: number | null, comCompras:
 export const entradaDe = (r: Rascunho): EntradaItem => ({
   nome: r.nome, aparencia: r.aparencia, compostos: r.compostos, forma: r.forma, categoria: r.categoria, necessario: r.necessario,
   horarios: r.necessario ? [] : r.horarios.map(h => ({ ...(h.id ? { id: h.id } : {}), hora: h.hora, dose: Number(h.dose.replace(',', '.')) })),
-  recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias),
+  recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}), avisoDias: Number(r.avisoDias),
   ...(r.lembrar ? {} : { lembrarReabastecer: false }), ...(r.validade ? { validade: r.validade } : {}), instrucoes: r.instrucoes,
   ...(r.mesa?.alvo ? { mesa: ligacaoDe(r.mesa) } : {}),
 });
@@ -109,7 +161,7 @@ export function validarEtapa(etapa: EtapaId, r: Rascunho): string | null {
       if (r.necessario) return null;
       return mensagem(() => validarItem({
         nome: 'x', forma: r.forma, categoria: r.categoria, necessario: false, horarios: [{ hora: '08:00', dose: passo }],
-        recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}),
+        recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, ...(r.fim ? { fim: r.fim } : {}),
       }, () => 'x'));
     case 'horarios':
       if (r.necessario) return null;

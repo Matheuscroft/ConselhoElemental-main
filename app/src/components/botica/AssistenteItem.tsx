@@ -12,7 +12,7 @@ import {
   CATEGORIAS, FORMAS, LIMITES, ORDEM_DAS_FORMAS, descreverCompostos, duracaoEmDias, fimPorDuracao, formaDe, totalDeDoses, unidadeDe,
   type CategoriaBotica, type FormaBotica,
 } from '@/lib/botica/itens';
-import { ETAPAS, etapasDe, validarEtapa, type EtapaId, type Rascunho } from '@/lib/botica/assistente';
+import { ETAPAS, INTERVALOS, aceitaPausa, agendaDe, etapasDe, horariosACada, intervaloDosHorarios, mudarHora, validarEtapa, type EtapaId, type Rascunho } from '@/lib/botica/assistente';
 
 const num = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const dataBr = (iso: string) => iso.split('-').reverse().join('/');
@@ -25,6 +25,28 @@ interface Props {
   /** Chamado na última tela. Devolve o texto do erro, ou nada quando salvou. */
   aoSalvar: () => string | void;
   aoCancelar: () => void;
+}
+
+const PAUSAS_PRONTAS = [['21', '7'], ['24', '4']] as const;
+
+/** Dias seguidos com e dias seguidos sem, para o que vem em cartela ou em séries. Os números são os da receita; o app não sugere. */
+function CampoDaPausa({ rascunho: r, aoMudar }: { rascunho: Rascunho; aoMudar: Props['aoMudar'] }) {
+  const { pausa } = r;
+  const muda = (parte: Partial<NonNullable<Rascunho['pausa']>>) => aoMudar({ pausa: { com: '21', sem: '7', desde: '', ...pausa, ...parte } });
+  return <fieldset className="botica-pausa">
+    <legend className="botica-sr">Dias de pausa</legend>
+    <label className="botica-check"><input type="checkbox" checked={pausa !== null} onChange={event => event.target.checked ? muda({}) : aoMudar({ pausa: null })} /> Com dias de pausa (ex.: 21 dias sim, 7 não)</label>
+    {pausa && <>
+      <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Pausas prontas">{PAUSAS_PRONTAS.map(([com, sem]) =>
+        <button key={com} type="button" aria-pressed={pausa.com === com && pausa.sem === sem} onClick={() => muda({ com, sem })}>{com} sim, {sem} não</button>)}</div>
+      <div className="botica-form-duas">
+        <label className="ds-campo"><span>Dias seguidos com</span><input type="number" inputMode="numeric" required min={1} max={365} value={pausa.com} onChange={event => muda({ com: event.target.value })} /></label>
+        <label className="ds-campo"><span>Dias seguidos sem</span><input type="number" inputMode="numeric" required min={1} max={365} value={pausa.sem} onChange={event => muda({ sem: event.target.value })} /></label>
+        <label className="ds-campo"><span>Primeiro dia da cartela ou série atual</span><CampoDeData rotulo="Primeiro dia da cartela ou série atual" required value={pausa.desde || r.inicio} onChange={desde => muda({ desde: desde === r.inicio ? '' : desde })} /></label>
+      </div>
+      <small className="botica-limites">A conta segue sozinha a partir desse dia. Nos dias de pausa não há dose, nem aviso, nem dose esquecida.</small>
+    </>}
+  </fieldset>;
 }
 
 /** Cadastro por telas, uma decisão de cada vez, no estilo dos apps de saúde: tipo, nome, aparência, frequência, horários, estoque e revisão. */
@@ -115,13 +137,14 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
   </fieldset>;
 
-  const totalFim = r.fim ? totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: r.agenda.config, inicio: r.inicio, fim: r.fim, necessario: false }) : null;
+  const totalFim = r.fim ? totalDeDoses({ horarios: r.horarios.map(h => ({ id: '', hora: h.hora, dose: 0 })), recurrenceType: r.agenda.type, recurrenceConfig: agendaDe(r).config, inicio: r.inicio, fim: r.fim, necessario: false }) : null;
   const diasFim = r.fim ? duracaoEmDias(r.inicio, r.fim) : null;
   const telaFrequencia = <>
     <label className="botica-check"><input type="checkbox" checked={r.necessario} disabled={editando} onChange={event => aoMudar({ necessario: event.target.checked })} /> Só quando necessário</label>
     {editando && <small className="botica-limites">Para trocar entre agenda e "quando necessário", crie outro item.</small>}
     {!r.necessario && <>
       <RecurrenceEditor value={r.agenda} onChange={agenda => aoMudar({ agenda })} semHorario referenceDate={new Date(`${r.inicio}T12:00:00`)} />
+      {aceitaPausa(r) && <CampoDaPausa rascunho={r} aoMudar={aoMudar} />}
       <div className="botica-form-duas">
         <label className="ds-campo"><span>Início</span><CampoDeData rotulo="Início" required value={r.inicio} onChange={inicio => {
           const dias = Number(r.duracao);
@@ -141,9 +164,13 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {r.necessario && <p className="botica-limites">O item fica na lista para você registrar "Usei agora" quando precisar. Sem horário, sem ciclo e sem pontos.</p>}
   </>;
 
+  const intervalo = intervaloDosHorarios(r.horarios);
   const telaHorarios = <fieldset className="botica-horarios"><legend>Horários e dose ({forma.plural})</legend>
+    <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Preencher os horários">{INTERVALOS.map(cada =>
+      <button key={cada} type="button" aria-pressed={intervalo === cada} onClick={() => aoMudar({ horarios: horariosACada(r.horarios, cada) })}>{cada === 24 ? '1 vez ao dia' : `${cada} em ${cada} h`}</button>)}</div>
+    {intervalo !== null && intervalo < 24 && <small className="botica-limites" role="status">Escolha a primeira hora: as outras acompanham. Dá para ajustar cada uma depois.</small>}
     {r.horarios.map((h, index) => <div key={h.id ?? index} className="botica-horario">
-      <RoloDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, hora } : x) })} />
+      <RoloDeHora rotulo={`Horário ${index + 1}`} value={h.hora} onChange={hora => aoMudar({ horarios: mudarHora(r.horarios, index, hora) })} />
       <input inputMode="decimal" aria-label={`Dose do horário ${index + 1}`} required value={h.dose} onChange={event => aoMudar({ horarios: r.horarios.map((x, i) => i === index ? { ...x, dose: event.target.value } : x) })} />
       {r.horarios.length > 1 && <button type="button" className="ds-elo" aria-label={`Remover horário ${index + 1}`} onClick={() => aoMudar({ horarios: r.horarios.filter((_, i) => i !== index) })}>Remover</button>}
     </div>)}
@@ -167,7 +194,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     ...(descreverCompostos({ compostos: r.compostos.filter(c => c.nome.trim() || c.concentracao.trim()).map(c => ({ nome: c.nome.trim(), ...(c.concentracao.trim() ? { concentracao: c.concentracao.trim() } : {}) })) })
       ? [{ id: 'nome' as const, rotulo: 'Compostos', valor: descreverCompostos({ compostos: r.compostos.filter(c => c.nome.trim() || c.concentracao.trim()).map(c => ({ nome: c.nome.trim(), ...(c.concentracao.trim() ? { concentracao: c.concentracao.trim() } : {}) })) }) }] : []),
     { id: 'aparencia', rotulo: 'Aparência', valor: `${corPorId(atual.cor)?.rotulo ?? ''}${atual.formato ? `, ${FORMATOS_COMPRIMIDO.find(f => f.id === atual.formato)?.rotulo.toLowerCase()}` : ''}` },
-    { id: 'frequencia', rotulo: 'Frequência', valor: r.necessario ? 'Só quando necessário' : resumoDaAgenda(r.agenda) },
+    { id: 'frequencia', rotulo: 'Frequência', valor: r.necessario ? 'Só quando necessário' : resumoDaAgenda(agendaDe(r)) },
     ...(r.necessario ? [] : [
       { id: 'frequencia' as const, rotulo: 'Período', valor: r.fim ? `${dataBr(r.inicio)} a ${dataBr(r.fim)}${diasFim ? ` (${diasFim} ${diasFim === 1 ? 'dia' : 'dias'})` : ''}` : `Desde ${dataBr(r.inicio)}, sem data final` },
       { id: 'horarios' as const, rotulo: 'Horários', valor: r.horarios.map(h => { const d = Number(h.dose.replace(',', '.')); return `${h.hora} (${num(d)} ${unidadeDe(r.forma, d)})`; }).join(', ') },
