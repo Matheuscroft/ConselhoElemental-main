@@ -6,7 +6,8 @@ import { AccountConnectionContext } from '@/lib/backup/account-connection-contex
 import { apagarArquivosDeDocumento, enviarArquivo, prepararArquivo, tipoDoArquivo, urlDoArquivo } from '@/lib/documentos/arquivos';
 import { ARQUIVOS_POR_DOCUMENTO } from '@/lib/documentos/regras';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
-import { useAppStore } from '@/stores/appStore';
+import '@/pages/liceu.css';
+import './documentos.css';
 
 const NAO_ABRIU = 'Não foi possível abrir o arquivo. Confira a internet.';
 
@@ -19,19 +20,20 @@ export function useDescartarArquivos() {
   };
 }
 
-/** As fotos e os PDF: a lista só diz "Foto 1"; a imagem aparece quando a pessoa abre. Com `documentoId`, dá para juntar e tirar. */
-export function Arquivos({ arquivos, nome, documentoId }: { arquivos: readonly string[]; nome: string; documentoId?: string }) {
+interface PropsDosArquivos { arquivos: readonly string[]; nome: string; limite?: number; rotulo?: string; aoJuntar?: (arquivo: string) => void; aoTirar?: (arquivo: string) => void }
+/** As fotos e os PDF: a lista só diz "Foto 1"; a imagem aparece quando a pessoa abre. Sem `aoJuntar` e `aoTirar`, é só para ver. */
+export function Arquivos({ arquivos, nome, limite = ARQUIVOS_POR_DOCUMENTO, rotulo: rotuloDeJuntar = 'Juntar foto ou PDF', aoJuntar, aoTirar }: PropsDosArquivos) {
   const conta = useContext(AccountConnectionContext), descartar = useDescartarArquivos(), [pedir, confirmacao] = useConfirmar();
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberta, setAberta] = useState<string | null>(null);
-  const fotos = arquivos.filter(arquivo => tipoDoArquivo(arquivo) === 'foto'), loja = useAppStore.getState;
+  const fotos = arquivos.filter(arquivo => tipoDoArquivo(arquivo) === 'foto');
 
   const juntar = async (arquivo: File | undefined) => {
-    if (!arquivo || !conta || !documentoId) return;
+    if (!arquivo || !conta || !aoJuntar) return;
     setOcupado(true); setErro('');
     try {
       const { conteudo, tipo } = await prepararArquivo(arquivo), { client, userId } = await conta.account();
       const enviado = await enviarArquivo(client as unknown as ClienteDeArquivos, userId, conteudo, tipo);
-      try { loja().juntarArquivoNoDocumento(documentoId, enviado); } catch (falha) { descartar([enviado]); throw falha; }
+      try { aoJuntar(enviado); } catch (falha) { descartar([enviado]); throw falha; }
     } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível guardar o arquivo.'); } finally { setOcupado(false); }
   };
   const abrir = async (arquivo: string) => {
@@ -47,7 +49,7 @@ export function Arquivos({ arquivos, nome, documentoId }: { arquivos: readonly s
   };
   const tirar = (arquivo: string, rotulo: string) => pedir({
     titulo: `Tirar ${rotulo}?`, texto: 'O arquivo é apagado de todos os seus aparelhos, e não dá para desfazer.', acao: 'Tirar',
-    aoConfirmar: () => { try { loja().tirarArquivoDoDocumento(documentoId!, arquivo); descartar([arquivo]); } catch (falha) { setErro(falha instanceof Error ? falha.message : NAO_ABRIU); } },
+    aoConfirmar: () => { try { aoTirar?.(arquivo); descartar([arquivo]); } catch (falha) { setErro(falha instanceof Error ? falha.message : NAO_ABRIU); } },
   });
   const rotuloDe = (arquivo: string) => { const pdf = tipoDoArquivo(arquivo) === 'pdf'; return `${pdf ? 'PDF' : 'Foto'} ${arquivos.filter(outro => (tipoDoArquivo(outro) === 'pdf') === pdf).indexOf(arquivo) + 1}`; };
 
@@ -56,10 +58,10 @@ export function Arquivos({ arquivos, nome, documentoId }: { arquivos: readonly s
       const rotulo = rotuloDe(arquivo), Icone = tipoDoArquivo(arquivo) === 'pdf' ? FileText : ImagemIcone;
       return <li key={arquivo}><span><Icone size={18} aria-hidden="true" />{rotulo}</span>
         {conta && <button type="button" className="ds-elo" aria-label={`Abrir ${rotulo}`} onClick={() => void abrir(arquivo)}>Abrir</button>}
-        {documentoId && <button type="button" className="ds-elo" aria-label={`Tirar ${rotulo}`} onClick={() => tirar(arquivo, rotulo)}>Tirar</button>}</li>;
+        {aoTirar && <button type="button" className="ds-elo" aria-label={`Tirar ${rotulo}`} onClick={() => tirar(arquivo, rotulo)}>Tirar</button>}</li>;
     })}</ul>}
-    {!conta && (documentoId || arquivos.length > 0) && <p className="liceu-nota">Entre na sua conta para juntar e ver fotos ou PDF.</p>}
-    {conta && documentoId && arquivos.length < ARQUIVOS_POR_DOCUMENTO && <label className="ds-botao doc-juntar" data-tipo="secundario" data-ocupado={ocupado || undefined}>{ocupado ? 'Enviando…' : 'Juntar foto ou PDF'}
+    {!conta && (aoJuntar || arquivos.length > 0) && <p className="liceu-nota">Entre na sua conta para juntar e ver fotos ou PDF.</p>}
+    {conta && aoJuntar && arquivos.length < limite && <label className="ds-botao doc-juntar" data-tipo="secundario" data-ocupado={ocupado || undefined}>{ocupado ? 'Enviando…' : rotuloDeJuntar}
       <input type="file" accept="image/*,application/pdf" className="sr-only" disabled={ocupado} onChange={evento => { const arquivo = evento.target.files?.[0]; evento.target.value = ''; void juntar(arquivo); }} /></label>}
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     {aberta && <Visor fotos={fotos} primeira={aberta} nome={nome} aoFechar={() => setAberta(null)} />}

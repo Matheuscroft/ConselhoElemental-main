@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bed, Bus, CircleEllipsis, ExternalLink, FileText, Landmark, Luggage, Pencil, PiggyBank, Plus, Ticket, Trash2, Utensils, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bed, Bus, CircleEllipsis, ExternalLink, FileText, IdCard, Landmark, Luggage, Pencil, PiggyBank, Plus, Ticket, Trash2, Utensils, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEscolha } from '@/components/cofre/privacidade';
 import { CampoHora } from '@/components/cycles/CampoHora';
@@ -8,11 +8,14 @@ import { AppLayout } from '@/components/layout';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { Folha, LinhaDeMarcar } from '@/components/listas/pecas';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import { Seletor } from '@/components/ui/Seletor';
 import { filaDe, type ItemDaFila } from '@/lib/arcadia/tipos';
 import { TIPOS_DE_PARADA, custoDaViagem, paradasDa, planoDa, quandoE, roteiro, tipoDeParada, type Parada } from '@/lib/arcadia/viagens';
 import { emReais, lerCentavos } from '@/lib/cofre/dinheiro';
 import { situacaoDaMeta } from '@/lib/cofre/metas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { rotaDoDocumento } from '@/lib/documentos/regras';
+import { documentosDaViagem } from '@/lib/documentos/viagem';
 import { modelosDeMala, resumoDaMala } from '@/lib/listas/mala';
 import { itensDaLista, listaPorId, type PlanoDeViagem, type TipoDeParada } from '@/lib/listas/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -28,12 +31,12 @@ const valorDe = (escrito: string) => escrito.trim() ? lerCentavos(escrito) ?? 0 
 const diaDaSemana = (dia: string) => new Date(`${dia}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 function Plano({ viagem }: { viagem: ItemDaFila }) {
-  const registros = useAppStore(state => state.listasItens), cofreItens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), oculto = useEscolha('cofre:ocultar-valores');
+  const registros = useAppStore(state => state.listasItens), cofreItens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), lacos = useAppStore(state => state.lacosItens), oculto = useEscolha('cofre:ocultar-valores');
   const loja = useAppStore.getState, irPara = useNavigate(), hoje = dailyDateKey(new Date());
   const [folha, mudarFolha] = useState<'plano' | 'parada' | 'mala' | Parada>(), [erro, setErro] = useState('');
   const setFolha = (qual: typeof folha) => { mudarFolha(qual); setErro(''); };
   const plano = planoDa(registros, viagem.id), paradas = useMemo(() => paradasDa(registros, viagem.id), [registros, viagem.id]), dias = roteiro(paradas, plano.ida), custo = custoDaViagem(paradas), faltam = paradas.filter(item => !item.marcado).length;
-  const mala = plano.malaId ? listaPorId(registros, plano.malaId) : undefined, meta = cofreItens.find(item => item.id === plano.metaId && item.kind === 'goal'), guardado = meta && situacaoDaMeta(meta, lancamentos, hoje), fechar = () => mudarFolha(undefined);
+  const mala = plano.malaId ? listaPorId(registros, plano.malaId) : undefined, meta = cofreItens.find(item => item.id === plano.metaId && item.kind === 'goal'), guardado = meta && situacaoDaMeta(meta, lancamentos, hoje), documentos = documentosDaViagem(registros, lacos, plano, hoje), fechar = () => mudarFolha(undefined);
   const juntar = () => setErro(tentar(() => { const criada = loja().juntarParaViagem(viagem.id); toast('Meta criada no Cofre.', { action: { label: 'Desfazer', onClick: () => { if (loja().cofreItens.some(item => item.id === criada.id)) loja().removeItemDoCofre(criada.id); } } }); }));
 
   return <>
@@ -48,6 +51,11 @@ function Plano({ viagem }: { viagem: ItemDaFila }) {
         {plano.previsto && <div><dt>{custo > plano.previsto ? 'Passou' : 'Resta'}</dt><dd>{emReais(Math.abs(plano.previsto - custo), oculto)}</dd></div>}
       </dl>}
       {plano.nota && <p className="arcadia-texto">{plano.nota}</p>}
+      {documentos.length > 0 && <div className="vi-documentos" role="group" aria-label="Documentos da viagem">
+        {plano.exterior === undefined && <p>Se for para fora do Brasil, confira:</p>}
+        <ul>{documentos.map(item => <li key={item.id} data-falta={item.falta || undefined}><IdCard size={18} aria-hidden="true" /><span>{item.texto} <Link className="ds-elo" to={rotaDoDocumento(item.id)}>Ver o documento</Link></span></li>)}</ul>
+        {plano.exterior === undefined && <button type="button" className="ds-elo" onClick={() => loja().guardarPlanoDaViagem(viagem.id, { ...plano, exterior: false })}>É no Brasil</button>}
+      </div>}
       {meta && guardado && <div className="li-meta" role="group" aria-label="Juntando para a viagem">
         <p><PiggyBank size={18} aria-hidden="true" /><span>{emReais(guardado.guardado, oculto)} de {emReais(meta.valor, oculto)}</span></p>
         {!oculto && <progress max={1} value={guardado.fracao} aria-label={`${Math.floor(guardado.fracao * 100)}% guardado`} />}
@@ -88,12 +96,13 @@ function Plano({ viagem }: { viagem: ItemDaFila }) {
 }
 
 function FolhaDoPlano({ viagem, plano, aoFechar }: { viagem: ItemDaFila; plano: PlanoDeViagem; aoFechar: () => void }) {
-  const [ida, setIda] = useState(plano.ida ?? ''), [volta, setVolta] = useState(plano.volta ?? ''), [previsto, setPrevisto] = useState(emCampo(plano.previsto)), [nota, setNota] = useState(plano.nota ?? ''), [erro, setErro] = useState('');
-  const guardar = (evento: FormEvent) => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().guardarPlanoDaViagem(viagem.id, { ida, volta, previsto: valorDe(previsto), nota })); setErro(falha); if (!falha) aoFechar(); };
+  const [ida, setIda] = useState(plano.ida ?? ''), [volta, setVolta] = useState(plano.volta ?? ''), [previsto, setPrevisto] = useState(emCampo(plano.previsto)), [nota, setNota] = useState(plano.nota ?? ''), [destino, setDestino] = useState(plano.exterior === undefined ? '' : plano.exterior ? 'fora' : 'brasil'), [erro, setErro] = useState('');
+  const guardar = (evento: FormEvent) => { evento.preventDefault(); const falha = tentar(() => useAppStore.getState().guardarPlanoDaViagem(viagem.id, { ida, volta, previsto: valorDe(previsto), nota, exterior: destino ? destino === 'fora' : undefined })); setErro(falha); if (!falha) aoFechar(); };
   return <Folha titulo="Plano da viagem" descricao="Tudo é opcional." aoFechar={aoFechar}>
     <form className="liceu-form" noValidate onSubmit={guardar}>
       <div className="ds-campo"><span>Ida</span><CampoDeData rotulo="Dia da ida" value={ida} onChange={setIda} /></div>
       <div className="ds-campo"><span>Volta</span><CampoDeData rotulo="Dia da volta" value={volta} min={ida || undefined} onChange={setVolta} /></div>
+      <div className="ds-campo"><span>Para onde</span><Seletor forma="trilho" rotulo="Para onde" value={destino} onChange={setDestino} opcoes={[{ valor: '', rotulo: 'Sem dizer' }, { valor: 'brasil', rotulo: 'No Brasil' }, { valor: 'fora', rotulo: 'Fora' }]} /></div>
       <label className="ds-campo"><span>Quanto pretende gastar</span><input value={previsto} inputMode="decimal" autoComplete="off" placeholder="2.000,00" onChange={evento => setPrevisto(evento.target.value)} /></label>
       <label className="ds-campo"><span>Observações</span><textarea value={nota} maxLength={1000} rows={3} onChange={evento => setNota(evento.target.value)} /></label>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}

@@ -26,7 +26,8 @@ const ABAS: ReadonlyArray<{ id: AbaDaMorada; rotulo: string }> = [{ id: 'faxina'
 export function Morada() {
   const [params, setParams] = useSearchParams(), { key } = useLocation();
   const listaPedida = params.get('lista') ?? undefined;
-  const [aba, setAba] = useState<AbaDaMorada>('faxina');
+  // `?aba=bens` vem dos Documentos.
+  const [aba, setAba] = useState<AbaDaMorada>(() => ABAS.find(item => item.id === params.get('aba'))?.id ?? 'faxina');
   // Vindo da barra de foco: volta para a faxina em andamento, mesmo se a pessoa já estava aqui, em outra aba.
   const aAbrir = params.has('andamento') ? key : undefined, [vista, setVista] = useState(aAbrir);
   if (aAbrir !== vista) { setVista(aAbrir); if (aAbrir) setAba('faxina'); }

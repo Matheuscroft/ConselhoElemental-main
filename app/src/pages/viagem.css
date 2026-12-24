@@ -8,3 +8,11 @@
 .vi-dia h3 small { font-family: var(--ds-font-body); font-weight: 400; }
 .vi-dia h3 small::first-letter { text-transform: uppercase; }
 .vi-icone { flex: none; color: var(--arcadia); }
+/* O passaporte ou o visto que não cobre a viagem (ADR-033). */
+.vi-documentos { display: grid; justify-items: start; gap: 6px; padding-block: 12px; border-block: 1px solid var(--ds-fio); font-size: var(--ds-text-small); line-height: 1.5; }
+.vi-documentos > p { margin: 0; color: rgb(var(--el-muted)); }
+.vi-documentos ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vi-documentos li { display: flex; align-items: flex-start; gap: 10px; }
+.vi-documentos li > svg { flex: none; margin-block-start: 2px; color: rgb(var(--el-muted)); }
+.vi-documentos li[data-falta] > svg { color: rgb(var(--el-gold)); }
+.vi-documentos li > span { min-inline-size: 0; overflow-wrap: anywhere; }

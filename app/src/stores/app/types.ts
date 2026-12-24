@@ -681,6 +681,9 @@ export interface AppState {
   guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
   renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;
   juntarArquivoNoDocumento: (id: string, arquivo: string) => void;
+  juntarNoPagamento: (alvo: import('@/lib/cofre/comprovantes').AlvoDoComprovante, papel: import('@/lib/cofre/comprovantes').PapelDoPagamento, arquivo: string) => void;
+  tirarDoPagamento: (alvo: import('@/lib/cofre/comprovantes').AlvoDoComprovante, arquivo: string) => void;
+  removerComprovante: (alvo: Pick<import('@/lib/cofre/comprovantes').AlvoDoComprovante, 'id'>) => void;
   tirarArquivoDoDocumento: (id: string, arquivo: string) => void;
   removerAnteriorDoDocumento: (id: string, anteriorId: string) => void;
   removerDocumento: (id: string) => void;
