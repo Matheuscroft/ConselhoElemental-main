@@ -582,6 +582,9 @@ export interface AppState {
   updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
   encerrarServidor: (id: string) => void;
   guardarPresenca: (entrada: import('./altar').EntradaDePresenca, id?: string) => import('@/lib/altar/tipos').Presenca;
+  guardarSombra: (entrada: import('./altar').EntradaDeSombra, id?: string) => import('@/lib/altar/tipos').Sombra;
+  integrarSombra: (id: string, integrada: boolean) => void;
+  gestoViraEncargo: (id: string) => Task;
   guardarPreparo: (entrada: import('./altar').EntradaDePreparo, id?: string) => import('@/lib/altar/tipos').Preparo;
   arquivarNoAltar: (id: string, arquivar: boolean) => void;
   removerDaCamada: (id: string) => void;

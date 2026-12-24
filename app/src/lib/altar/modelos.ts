@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1 e a bênção da casa, da fase 4. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1 , a bênção da casa, da fase 4, e o da integração, da fase 5. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -66,6 +66,15 @@ export const MODELOS: readonly Modelo[] = [
     p('movimento', 'Passe por cada cômodo e deixe uma palavra em cada um.'),
     p('silencio', 'Pare no lugar de que mais gosta e fique um instante.', { minutos: 1 }),
     p('palavra', 'Agradeça.'),
+  ] },
+  { id: 'integrar-sombra', nome: 'Integrar uma sombra', resumo: 'Acolher uma parte sua que ficou de fora.', passos: [
+    p('gesto', 'Sente-se com os pés no chão. Você pode parar quando quiser.', { minutos: 1 }),
+    p('visualizacao', 'Imagine essa parte na sua frente, na forma que vier. Mantenha a distância que for boa para você.'),
+    p('palavra', 'Diga a ela: "eu te vejo". Agradeça pelo que ela tentou proteger.'),
+    p('palavra', 'Diga em voz alta o dom que estava preso ali.'),
+    p('gesto', 'Ponha a mão no peito. Se fizer sentido, imagine que ela volta a fazer parte de você.'),
+    p('escrita', 'Escreva um gesto pequeno que você vai fazer com esse dom.'),
+    p('silencio', 'Olhe três coisas ao seu redor e solte o ar devagar.', { minutos: 1 }),
   ] },
   { id: 'banho-ervas', nome: 'Banho de ervas', resumo: 'A erva na água, com uma intenção.', intencao: 'Limpeza', passos: [
     p('gesto', 'Escolha uma erva que você já conhece e que não irrita a sua pele.'),

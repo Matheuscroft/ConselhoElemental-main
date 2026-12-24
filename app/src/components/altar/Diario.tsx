@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/appStore';
 import { EscolhaDoSentir, SelosDosElementos } from './comum';
 import { fazer } from './fazer';
 import { FeitoComIntencao } from './Intencoes';
+import { Sombras } from './Sombras';
 
 const POR_VEZ = 30;
 /** A Lua do dia sai da data, pela mesma conta da Astrologia: nada a guardar. */
@@ -17,7 +18,7 @@ const luaDoDia = (dia: string) => lunarSnapshot(new Date(`${dia}T12:00:00`)).nam
 const nomeDoDia = (dia: string, hoje: string) => dia === hoje ? 'Hoje' : dia === somarDias(hoje, -1) ? 'Ontem' : dataCurta(dia);
 
 /** O diário: o que foi feito e os palpites, do mais novo para o mais antigo. */
-export function Diario({ hoje }: { hoje: string }) {
+export function Diario({ hoje, aoFazer }: { hoje: string; aoFazer: (ritualId: string) => void }) {
   const registros = useAppStore(state => state.altarRegistros), [aberto, setAberto] = useState<Feito | null>(null), [quantos, setQuantos] = useState(POR_VEZ), [pedir, confirmacao] = useConfirmar();
   const diario = diarioDoAltar(registros), visiveis = diario.slice(0, quantos), dias = [...new Set(visiveis.map(item => item.dia))];
   const apagarPalpite = (item: Palpite) => pedir({ titulo: 'Apagar este palpite?', texto: 'Ele sai do diário.', acao: 'Apagar', aoConfirmar: () => useAppStore.getState().removerDoDiarioDoAltar(item.id) });
@@ -25,7 +26,7 @@ export function Diario({ hoje }: { hoje: string }) {
     <span className="ds-convite-medalhao"><NotebookPen aria-hidden="true" /></span>
     <h2>Um diário só seu</h2>
     <p>O que você fizer e os palpites que anotar aparecem aqui. Só você vê.</p>
-  </div></section><FeitoComIntencao hoje={hoje} /></>;
+  </div></section><Sombras aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
   return <><section className="ds-moldura" aria-labelledby="altar-diario">
     <h2 id="altar-diario" className="ds-titulo-ornado">Diário</h2>
     {dias.map(dia => <section key={dia} className="altar-dia" aria-label={nomeDoDia(dia, hoje)}>
@@ -48,7 +49,7 @@ export function Diario({ hoje }: { hoje: string }) {
     {diario.length > quantos && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => setQuantos(quantos + POR_VEZ)}>Ver mais</button></div>}
     {aberto && <FolhaDoFeito feito={aberto} aoFechar={() => setAberto(null)} />}
     {confirmacao}
-  </section><FeitoComIntencao hoje={hoje} /></>;
+  </section><Sombras aoFazer={aoFazer} /><FeitoComIntencao hoje={hoje} /></>;
 }
 
 function FolhaDoFeito({ feito, aoFechar }: { feito: Feito; aoFechar: () => void }) {

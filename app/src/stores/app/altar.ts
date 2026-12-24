@@ -17,17 +17,18 @@ import {
 } from '@/lib/altar/pontos';
 import { OBSERVANCIAS, podeAnotar, proximasFestas } from '@/lib/altar/roda';
 import { elementosDaPratica, praticaPorId, subareaDaPratica } from '@/lib/altar/praticas';
+import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
-  type Sigilo, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
+  type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
 } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { preservadosDe } from '@/lib/domain/preservados';
 import { somarDias } from '@/lib/temporal/ultima-vez';
-import type { ElementId, Habit, HabitCompletion, RecurrenceConfig, RecurrenceType } from '@/types';
+import type { ElementId, Habit, HabitCompletion, RecurrenceConfig, RecurrenceType, Task } from '@/types';
 import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
@@ -40,6 +41,7 @@ export interface EntradaDeConsagrado {
 export interface EntradaDeSigilo { nome: string; frase?: string; tracos: readonly (readonly number[])[] }
 export interface EntradaDeServidor { nome: string; funcao: string; ate: string; sigiloId?: string }
 export interface EntradaDePresenca { nome: string; tipo: TipoDePresenca; semana?: number; data?: string; oferece?: string; oracao?: string; nota?: string; ritualIds?: readonly string[] }
+export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: string; elemento?: ElementId; luz?: boolean; escuta?: string; protege?: string; dom?: string; gesto?: string; nota?: string }
 export interface EntradaDePreparo { nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; plantaIds?: readonly string[]; feito?: string; guardarAte?: string; beber?: boolean; achou?: string }
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
@@ -337,16 +339,43 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       gravarItem(novo);
       return novo;
     },
+    /** Reconhecer, escutar, achar o dom: cada passo é um texto, em qualquer ordem. Não paga; quem paga é a sessão, pela prática `sombra`. */
+    guardarSombra: (entrada: EntradaDeSombra, id?: string): Sombra => {
+      const atual = id ? achar<Sombra>(id, 'sombra', 'Sombra não encontrada.') : undefined, nome = texto(entrada.nome, LIMITES.nome), gesto = texto(entrada.gesto, LIMITES.nome);
+      if (!nome) throw new Error('Dê um nome a ela.');
+      if (!PORTAS.some(porta => porta.id === entrada.porta)) throw new Error('Escolha de onde ela veio.');
+      if (entrada.elemento && !ELEMENTOS.includes(entrada.elemento)) throw new Error('Escolha um dos quatro elementos.');
+      const novo = limpo<Sombra>({
+        id: atual?.id ?? crypto.randomUUID(), kind: 'sombra', nome, porta: entrada.porta, pista: texto(entrada.pista, LIMITES.nome), elemento: entrada.elemento, luz: entrada.luz || undefined,
+        escuta: texto(entrada.escuta, LIMITES.nota), protege: texto(entrada.protege, LIMITES.nota), dom: texto(entrada.dom, LIMITES.nota), gesto, tarefaId: gesto && gesto === atual?.gesto ? atual.tarefaId : undefined, nota: texto(entrada.nota, LIMITES.nota),
+        integrada: atual?.integrada, guardada: atual?.guardada, cadastro: atual?.cadastro ?? hoje(),
+      });
+      gravarItem(novo);
+      return novo;
+    },
+    /** Só a pessoa decide que integrou, e pode voltar atrás. Não dá bônus. */
+    integrarSombra: (id: string, integrada: boolean) => gravarItem(limpo<Sombra>({ ...achar<Sombra>(id, 'sombra', 'Sombra não encontrada.'), integrada: integrada ? hoje() : undefined })),
+    /** O encargo leva só o gesto, nada da sombra. */
+    gestoViraEncargo: (id: string): Task => {
+      const atual = achar<Sombra>(id, 'sombra', 'Sombra não encontrada.');
+      if (!atual.gesto) throw new Error('Escreva o gesto.');
+      if (atual.tarefaId && get().tasks.some(task => task.id === atual.tarefaId)) throw new Error('Este gesto já é um encargo.');
+      const tarefa = get().addTask({ title: atual.gesto });
+      gravarItem(limpo<Sombra>({ ...atual, tarefaId: tarefa.id }));
+      return tarefa;
+    },
+
     /** Acabou ou não serve mais: sai da frente, sem perder a receita. */
     arquivarNoAltar: (id: string, arquivar: boolean) => {
       const item = get().altarItens.find(outro => outro.id === id);
       if (item?.kind === 'presenca') gravarItem(limpo<Presenca>({ ...item, guardada: arquivar || undefined }));
       else if (item?.kind === 'preparo') gravarItem(limpo<Preparo>({ ...item, guardado: arquivar || undefined }));
+      else if (item?.kind === 'sombra') gravarItem(limpo<Sombra>({ ...item, guardada: arquivar || undefined }));
       else throw new Error('Não encontrado.');
     },
-    /** Apaga um sigilo, servidor, presença ou preparo. O diário e os pontos ficam. */
+    /** Apaga um sigilo, servidor, presença, preparo ou sombra. O diário e os pontos ficam. */
     removerDaCamada: (id: string) => set(state => ({
-      altarItens: state.altarItens.filter(item => item.id !== id || !['sigilo', 'servidor', 'presenca', 'preparo'].includes(item.kind)).map(item => item.kind === 'servidor' && item.sigiloId === id ? limpo<Servidor>({ ...item, sigiloId: undefined }) : item),
+      altarItens: state.altarItens.filter(item => item.id !== id || !['sigilo', 'servidor', 'presenca', 'preparo', 'sombra'].includes(item.kind)).map(item => item.kind === 'servidor' && item.sigiloId === id ? limpo<Servidor>({ ...item, sigiloId: undefined }) : item),
     })),
 
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */
