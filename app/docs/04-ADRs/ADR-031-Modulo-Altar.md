@@ -542,6 +542,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
    - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
    - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
+   - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos.
    - **Textos em rascunho:** Sombras (menos os gestos), fases da Magnum Opus, tendências, títulos, artes e todo o Compêndio.
 
 ## Fora do escopo

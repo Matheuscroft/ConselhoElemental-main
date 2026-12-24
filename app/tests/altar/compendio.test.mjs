@@ -55,3 +55,18 @@ test('nada promete cura, ensina rito fechado nem fala em magia branca ou negra',
   const texto = JSON.stringify([lib.TEMAS, lib.FICHAS, lib.NIVEIS]);
   assert.doesNotMatch(texto, /magia (branca|negra)|garante|vai curar|amarraç|passo a passo/i);
 });
+
+test('pedras e ervas: tudo com fonte, veneno com aviso, bichos pela lista do Jardim', () => {
+  const [pedras, ervas] = lib.ACERVOS, item = (acervo, id) => acervo.itens.find(natural => natural.id === id);
+  assert.deepEqual(lib.ACERVOS.map(acervo => acervo.id), ['pedras', 'ervas']);
+  for (const acervo of lib.ACERVOS) {
+    assert.ok(acervo.itens.length >= 20, acervo.nome);
+    assert.equal(new Set(acervo.itens.map(natural => natural.id)).size, acervo.itens.length);
+    for (const natural of acervo.itens) { assert.ok(natural.fontes.length, natural.nome); assert.doesNotMatch(`${natural.nome} ${natural.texto} ${natural.cuidado ?? ''}`, /[[\]*⚠|]|https?:/, natural.nome); }
+  }
+  for (const id of ['cinabrio', 'galena', 'malaquita', 'sal-halita', 'selenita', 'shungita']) assert.ok(item(pedras, id).cuidado, id);
+  for (const id of ['arruda', 'beladona', 'comigo-ninguem-pode', 'guine', 'verbena']) assert.ok(item(ervas, id).cuidado, id);
+  assert.ok(item(ervas, 'comigo-ninguem-pode').bichos && item(ervas, 'espada-de-sao-jorge').bichos);
+  assert.equal(lib.buscarNoAcervo(pedras, 'agata')[0].id, 'agata');
+  assert.ok(lib.buscarNoCompendio('arruda').naturais.some(({ item: natural }) => natural.id === 'arruda'));
+});

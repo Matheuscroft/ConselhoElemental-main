@@ -648,3 +648,81 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 **Fora do catálogo:** a Legião da Boa Vontade (1950, Alziro Zarur) é entidade beneficente e ecumênica, e não uma religião ([Legion of Good Will](https://en.wikipedia.org/wiki/Legion_of_Good_Will)). O estilo de Toph, em *Avatar*, é o louva-a-deus do sul ([Toph Beifong](https://en.wikipedia.org/wiki/Toph_Beifong)).
 
 **Pedras que pedem cuidado.** Halita e selenita se dissolvem na água ([Halite](https://en.wikipedia.org/wiki/Halite), [Gypsum](https://en.wikipedia.org/wiki/Gypsum)). A malaquita se desfaz em ácido fraco ([Malachite](https://en.wikipedia.org/wiki/Malachite)). Cinábrio (mercúrio), realgar e orpimento (arsênio) e galena (chumbo) são tóxicos ([Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/), [Galena](https://en.wikipedia.org/wiki/Galena)).
+
+## 21. Pedras
+
+Pedido de Matheus em 24/12/2026: listas próprias de pedras e de ervas no Compêndio. É folclore e história, e não efeito: não há base científica para cura por pedras. "Cuidado" vazio não quer dizer que a pedra seja segura.
+
+| Pedra | O que se diz dela | Cuidado | Fonte |
+|---|---|---|---|
+| Ágata | Amuleto contra o mau-olhado. Dizia-se que trazia bons sonhos e o dom de convencer | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Âmbar | Resina de árvore, e não pedra. Já era amuleto na Idade da Pedra, talvez como morada de um espírito | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Ametista | Os gregos a usavam contra a embriaguez. Na Idade Média, protegia o soldado e acalmava a mente | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Amethyst](https://en.wikipedia.org/wiki/Amethyst) |
+| Azeviche | Carvão fóssil. Fazia-se dele amuleto desde a Pré-História; quem o usava o guardava como parte de si | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Berilo | Dava coragem na luta e na disputa e reacendia o amor dos casados. A água-marinha e a esmeralda são berilos | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Cinábrio | Minério vermelho, de onde se tira o mercúrio | tóxico: contém mercúrio. Não manusear, não aquecer, não ter em casa | [Cinnabar](https://en.wikipedia.org/wiki/Cinnabar), [Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/) |
+| Citrino | A "pedra do comerciante", por uma crença de que atrai prosperidade | — | [Citrine](https://en.wikipedia.org/wiki/Citrine_quartz) |
+| Coral | Esqueleto de um animal do mar, e não pedra. Na Itália, só servia de amuleto se não fosse trabalhado | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Cornalina | A pedra mais usada nos amuletos de coração do Egito. Acalmaria a raiva e traria sorte | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Cristal de rocha | Os antigos o tomavam por gelo eterno. No cristianismo, sinal de fé pura; em esfera, serve à vidência | o pó de cortar ou lixar faz mal ao pulmão | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Quartz](https://en.wikipedia.org/wiki/Quartz) |
+| Diamante | Pela dureza, sinal de coragem e de vitória; afastaria fantasmas da noite | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Esmeralda | Reveladora da verdade: mostraria o futuro e desfaria encantamentos | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Galena | Minério cinza e brilhante, de onde se tira o chumbo | tóxica: contém chumbo. O pó não pode ser engolido nem respirado | [Galena](https://en.wikipedia.org/wiki/Galena) |
+| Granada | Com um leão gravado, guardaria a honra, a saúde e o viajante | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Hematita | O nome vem de "sangue". Ligada a Marte: ajudaria o guerreiro, e também quem tem causa na justiça | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Heliotrópio (pedra-de-sangue) | Preservaria a saúde e guardaria de enganos. Usada como amuleto contra sangramento do nariz | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Jade | Pureza, harmonia e proteção na China, onde acompanhava os mortos. Entre os maori, é tesouro com mana próprio | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Jade](https://en.wikipedia.org/wiki/Jade) |
+| Jaspe | Na Antiguidade, a pedra que chamava a chuva | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Lápis-lazúli | Azul com pontos dourados, valiosa na Babilônia e no Egito, em amuletos e escaravelhos. Usada contra a melancolia | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Lapis lazuli](https://en.wikipedia.org/wiki/Lapis_lazuli) |
+| Magnetita (pedra-ímã) | Atrai o ferro. Um amuleto antigo a cortava em forma de coração, com a figura de Hécate | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Malaquita | Talismã de criança: presa ao berço, daria sono tranquilo e afastaria maus espíritos | contém cobre e se desfaz em ácido fraco. Não pôr em água nem em comida | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Malachite](https://en.wikipedia.org/wiki/Malachite) |
+| Obsidiana | Vidro de vulcão, a pedra típica do México antigo. O uso em espelhos rituais está a conferir ⚠ | lasca corta como vidro | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Olho de gato | No Oriente, pedra de boa sorte, pela luz que se move dentro dela | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Olho de tigre | Em alguns lugares, afasta o mau-olhado | — | [Tiger's eye](https://en.wikipedia.org/wiki/Tiger%27s_eye) |
+| Ônix | Esfriaria o ardor do amor e provocaria discórdia, talvez pelo contraste do preto e do branco | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Opala | A fama de azar é superstição tardia. Para os antigos, fazia bem à vista | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Pedra da lua | Sagrada na Índia, presente de namorados. Os romanos a viam como raio de lua endurecido | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Moonstone](https://en.wikipedia.org/wiki/Moonstone_(gemstone)) |
+| Pérola | Vem do mar, e não da terra. Sinal de modéstia e pureza, par do diamante como a Lua é do Sol | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Pirita | Amuleto de povos indígenas da América do Norte, entre os objetos de quem cura | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Quartzo rosa | Hoje é a pedra do amor nas lojas e nos guias. A origem dessa ideia está a conferir ⚠ | — | [Rose quartz](https://en.wikipedia.org/wiki/Rose_quartz) |
+| Realgar e orpimento | Minérios vermelho e amarelo, usados como pigmento | tóxicos: contêm arsênio. Não manusear, não ter em casa | [Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/) |
+| Rubi | Na Índia, o "rei das pedras preciosas" | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Safira | Pedra de reis: guardaria da inveja e atrairia o favor divino | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Sal (halita) | Sal grosso é também um mineral. No Brasil, entra em banhos e limpezas de casa | não deixar na água: se dissolve | [Halite](https://en.wikipedia.org/wiki/Halite) |
+| Selenita | O nome vem da Lua: dizia-se que crescia e minguava com ela | não deixar na água: se dissolve aos poucos | [Selenite](https://en.wikipedia.org/wiki/Selenite_(mineral)), [Gypsum](https://en.wikipedia.org/wiki/Gypsum) |
+| Serpentina | Entre camponeses da Itália, seixo contra picada de bicho peçonhento, sem ser trabalhado | picada de cobra ou escorpião é caso de hospital | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Shungita | Rocha preta da moda nas lojas de cristais | pode ter metais pesados. Não pôr na água de beber | [Crystal healing](https://en.wikipedia.org/wiki/Crystal_healing) |
+| Topázio | Santa Hildegarda o usava para a vista cansada | não pôr nada disso nos olhos | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978) |
+| Turmalina negra | Hoje é a pedra de proteção mais pedida. A origem dessa ideia está a conferir ⚠ | — | [Tourmaline](https://en.wikipedia.org/wiki/Tourmaline) |
+| Turquesa | Protegia o cavaleiro da queda e o cavalo do cansaço. Entre os navajo, é proteção e bênção | — | [Kunz, 1913](https://www.gutenberg.org/ebooks/57978), [Turquoise](https://en.wikipedia.org/wiki/Turquoise) |
+
+## 22. Ervas
+
+Uso de fora: banho, sachê, defumação, enfeite. Sem dose, chá nem preparo. "Cuidado" vazio não quer dizer que a planta seja segura. Os avisos sobre bichos vêm da lista de tóxicas do Jardim.
+
+| Erva | O que se diz dela | Cuidado | Fonte |
+|---|---|---|---|
+| Alecrim | Memória, amizade e fidelidade, em casamentos e enterros. Queimado como incenso desde a Antiguidade; na Umbanda e no Candomblé, em banhos | — | [Grieve, 1931](https://botanical.com/botanical/mgmh/r/rosema17.html), [Alecrim](https://pt.wikipedia.org/wiki/Alecrim) |
+| Alho | Na *Odisseia*, uma planta parecida livrou Ulisses de um feitiço. Na Europa, muitas crenças de proteção | — | [Grieve, 1931](https://botanical.com/botanical/mgmh/g/garlic06.html) |
+| Aroeira-vermelha | No Candomblé, ligada a Ogum, Exu e Oçânhim, em sacudimentos | o fruto pode irritar a garganta e a barriga | [Aroeira-vermelha](https://pt.wikipedia.org/wiki/Aroeira-vermelha) |
+| Arruda | Contra o mau-olhado: um galho atrás da orelha ou na casa. Na Europa medieval, defesa contra bruxas | irrita a pele. Pode causar aborto e hemorragia: grávida não usa, nem quem tem problema de fígado | [Grieve, 1931](https://botanical.com/botanical/mgmh/r/rue---20.html), [Arruda](https://pt.wikipedia.org/wiki/Arruda), [Ruta graveolens](https://en.wikipedia.org/wiki/Ruta_graveolens) |
+| Artemísia | Coroa da noite de São João contra maus espíritos, e proteção do viajante. No Nepal, oferenda e incenso | na gravidez, evitar | [Grieve, 1931](https://botanical.com/botanical/mgmh/m/mugwor61.html), [Artemisia vulgaris](https://en.wikipedia.org/wiki/Artemisia_vulgaris) |
+| Beladona | A planta das bruxas nos livros antigos. Aqui, só a história | venenosa em todas as partes, para gente, cão e gato. Os frutos doces atraem crianças. Não ter em casa | [Grieve, 1931](https://botanical.com/botanical/mgmh/n/nighde05.html) |
+| Comigo-ninguém-pode | Na porta de casa, contra o mau-olhado | tóxica: a folha mordida incha a boca e a garganta. Longe de criança e de bicho | [Comigo-ninguém-pode](https://pt.wikipedia.org/wiki/Comigo-ningu%C3%A9m-pode) |
+| Erva-de-são-joão | O nome grego quer dizer "sobre a aparição": o cheiro afastaria maus espíritos | engolida, tira o efeito de muitos remédios, como a pílula, e pode ser perigosa com antidepressivo | [Grieve, 1931](https://botanical.com/botanical/mgmh/s/sajohn06.html), [NCCIH](https://www.nccih.nih.gov/health/st-johns-wort) |
+| Espada-de-são-jorge | Na entrada da casa, contra o mau-olhado. É folha sagrada nas religiões de matriz africana | tóxica se mordida ou engolida | [Espada-de-são-jorge](https://pt.wikipedia.org/wiki/Espada-de-s%C3%A3o-jorge) |
+| Estramônio (trombeteira) | A "maçã do diabo" dos herbários. Aqui, só a história | venenosa inteira, e secar ou ferver não tira o veneno. Causa delírio e pode matar | [Grieve, 1931](https://botanical.com/botanical/mgmh/t/thorna12.html) |
+| Guiné | Também chamada de tipi e amansa-senhor. O uso em banhos de proteção está a conferir ⚠ | a raiz é usada como abortivo: grávida não usa | [SBQ](https://www.sbq.org.br/30ra/cdrom/resumos/T1029-1.pdf) |
+| Lavanda | Em Portugal e na Espanha, no chão das igrejas em festas e nas fogueiras de São João, contra maus espíritos | o óleo puro é forte e, engolido, é venenoso | [Grieve, 1931](https://botanical.com/botanical/mgmh/l/lavend13.html) |
+| Losna | A erva amarga. No México, coroa das mulheres na festa da deusa do sal | — | [Grieve, 1931](https://botanical.com/botanical/mgmh/w/wormwo37.html) |
+| Louro | Planta de Apolo: coroa de vitória, limpeza de templos e casas e fumaça em Delfos | — | [Laurus nobilis](https://en.wikipedia.org/wiki/Laurus_nobilis) |
+| Mandrágora | A raiz lembra uma pessoa: amuleto de sorte e prosperidade na lareira | venenosa. Não usar | [Grieve, 1931](https://botanical.com/botanical/mgmh/m/mandra10.html) |
+| Manjericão | Na Índia, sagrado a Krishna e Vishnu, protege a casa. Na Europa, tinha fama de criar escorpiões | — | [Grieve, 1931](https://botanical.com/botanical/mgmh/b/basswe18.html) |
+| Mirra | Incenso, óleo santo dos judeus e o *kyphi* dos egípcios | fumaça só com janela aberta; na gravidez, não ingerir | [Grieve, 1931](https://botanical.com/botanical/mgmh/m/myrrh-66.html) |
+| Olíbano | A resina do incenso das cerimônias, usada pelos judeus no templo e hoje em muitas igrejas | fumaça só com janela aberta | [Grieve, 1931](https://botanical.com/botanical/mgmh/f/franki31.html) |
+| Palo santo | "Pau santo" dos Andes: a fumaça limparia a má sorte e os maus pensamentos | fumaça só com janela aberta, longe de bichos | [Bursera graveolens](https://en.wikipedia.org/wiki/Bursera_graveolens) |
+| Sabugueiro | Na Dinamarca, morada da Mãe do Sabugueiro, a quem se pedia licença. Também sinal de luto | — | [Grieve, 1931](https://botanical.com/botanical/mgmh/e/elder-04.html) |
+| Sálvia | A "erva santa" dos romanos, em ritos religiosos | o óleo puro é tóxico em pouca quantidade | [Salvia officinalis](https://en.wikipedia.org/wiki/Salvia_officinalis) |
+| Sálvia branca | Usada em ritos de povos indígenas da América do Norte. Muitos pedem que quem é de fora não a use, e a colheita em excesso preocupa | fumaça só com janela aberta | [Salvia apiana](https://en.wikipedia.org/wiki/Salvia_apiana) |
+| Verbena | A "erva sagrada" dos altares romanos; os druidas a punham na água de purificação | na gravidez, evitar: pode causar aborto | [Grieve, 1931](https://botanical.com/botanical/mgmh/v/vervai08.html), [Verbena officinalis](https://en.wikipedia.org/wiki/Verbena_officinalis) |
+| Visco | Colhido pelos druidas com faca de ouro. Sobre a porta, protegeria a casa | tóxico se engolido | [Grieve, 1931](https://botanical.com/botanical/mgmh/m/mistle40.html), [Viscum album](https://en.wikipedia.org/wiki/Viscum_album) |

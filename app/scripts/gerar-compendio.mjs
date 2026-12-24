@@ -49,6 +49,11 @@ export function gerar(markdown) {
   guardar('obra', obra, segunda); guardar('preparos', preparos, segunda); guardar('leis', leis, segunda); guardar('corpos', corpos, segunda); guardar('elementos', elementos, segunda);
   guardar('geometria', parte(19, 'Geometria')[0], segunda); guardar('numeros', parte(19, 'Números')[0], segunda); guardar('sons', parte(19, 'Sons')[0], segunda);
   guardar('anjos', parte(19, 'Anjos')[0], segunda); guardar('simbolos', parte(19, 'Símbolos')[0], segunda);
+  // Pedras e ervas: listas próprias, com o cuidado em separado. `cuidado` vazio não quer dizer segura.
+  for (const [id, numero] of [['pedras', 21], ['ervas', 22]]) listas[id] = tabelasDe(secoes.get(numero))[0].linhas.map(linha => {
+    const [nome, texto, cuidado] = linha.map(limpar);
+    return { nome, texto: maiuscula(texto), ...(semFonte(cuidado) ? { cuidado: maiuscula(cuidado) } : {}), fontes: linksDe(linha.join(' ')), ...(DUVIDA.test(linha.join('|')) ? { duvida: true } : {}) };
+  });
   return { fichas, listas };
 }
 export const emTexto = dados => `${JSON.stringify(dados, null, 1)}\n`;

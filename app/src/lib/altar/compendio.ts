@@ -4,6 +4,7 @@
  * não dá pontos. Pesado: só a tela do Compêndio importa este arquivo. Puro.
  */
 import dados from '@/data/compendio.json';
+import { toxicaPorId } from '@/lib/jardim/toxicas';
 import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
 
 export type Nivel = 'F' | 'M' | 'R';
@@ -80,16 +81,32 @@ export const TEMAS: readonly Tema[] = [
     { nome: 'No catolicismo', texto: 'Um escapulário não ganha poder: ele lembra um compromisso e a oração', fontes: [{ nome: 'Catecismo, 2111 e 2117', url: 'https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2083-2195_po.html' }] },
     { nome: 'Livro das Sombras', texto: 'Na Wicca, o livro pessoal de ritos e notas', fontes: [wiki('Book of Shadows', 'Book_of_Shadows')] }, { nome: 'Cristais', texto: 'Não há base científica para cura por pedras. Não beba água em que ficou uma pedra: algumas soltam veneno', fontes: [wiki('Crystal healing', 'Crystal_healing')] }], ligacoes: [OBJETOS] },
 ];
+/** Pedras e ervas (Matheus, 24/12/2026): listas próprias, com busca. `cuidado` vazio não quer dizer segura, e a tela diz isso. */
+export interface Natural extends Item { id: string; cuidado?: string; /** O que a lista de tóxicas do Jardim diz, para quem tem bicho. */ bichos?: string }
+export interface Acervo { id: 'pedras' | 'ervas'; nome: string; abertura: string; aviso: string; itens: readonly Natural[]; ligacoes: readonly Ligacao[] }
+const naturais = (itens: readonly (Item & { cuidado?: string })[]): Natural[] => itens.map(item => { const id = semAcento(item.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return { ...item, id, bichos: toxicaPorId(id)?.efeito }; }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+export const ACERVOS: readonly Acervo[] = [
+  { id: 'pedras', nome: 'Pedras', abertura: 'O que cada tradição vê em cada pedra.', aviso: 'Pedra não trata doença. Não beba água em que ficou uma pedra, e não lixe nem quebre: o pó faz mal.', itens: naturais(l.pedras), ligacoes: [OBJETOS] },
+  { id: 'ervas', nome: 'Ervas', abertura: 'Como cada erva aparece em banhos, defumações e proteção.', aviso: 'Só história e uso de fora: nada aqui é para beber. Planta sem cuidado escrito não é planta segura. Na gravidez, com criança, bicho ou remédio, pergunte antes a um profissional.', itens: naturais(l.ervas), ligacoes: [JARDIM, OBJETOS] },
+];
+export const acervoPorId = (id: string | null | undefined) => ACERVOS.find(acervo => acervo.id === id);
+export function buscarNoAcervo(acervo: Acervo, busca: string): readonly Natural[] {
+  const alvo = semAcento(busca.trim());
+  if (!alvo) return acervo.itens;
+  const noNome = (item: Natural) => Number(!semAcento(item.nome).includes(alvo));
+  return acervo.itens.filter(item => semAcento(`${item.nome} ${item.texto} ${item.cuidado ?? ''}`).includes(alvo)).sort((a, b) => noNome(a) - noNome(b));
+}
 export const temaPorId = (id: string | null | undefined) => TEMAS.find(tema => tema.id === id);
 
 /** Busca sem acento, no nome, no texto e nas práticas. Quem tem o nome vem antes. */
-export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema[] } {
+export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema[]; naturais: { acervo: Acervo; item: Natural }[] } {
   const alvo = semAcento(busca.trim());
-  if (!alvo) return { fichas: [...FICHAS], temas: [...TEMAS] };
+  if (!alvo) return { fichas: [...FICHAS], temas: [...TEMAS], naturais: [] };
   const tem = (...textos: (string | undefined)[]) => textos.some(texto => texto && semAcento(texto).includes(alvo)), noNome = (item: { nome: string }) => Number(!tem(item.nome));
   return {
     fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas)).sort((a, b) => noNome(a) - noNome(b)),
     temas: TEMAS.filter(tema => tem(tema.nome, tema.abertura, ...tema.itens.flatMap(item => [item.nome, item.texto]))).sort((a, b) => noNome(a) - noNome(b)),
+    naturais: ACERVOS.flatMap(acervo => buscarNoAcervo(acervo, busca).map(item => ({ acervo, item }))),
   };
 }
 export const nomeDoGrupo = (id: GrupoDeCaminho) => GRUPOS_DE_CAMINHO.find(grupo => grupo.id === id)!.nome;

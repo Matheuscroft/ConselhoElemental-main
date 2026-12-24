@@ -146,6 +146,9 @@
 .compendio-ficha dt, .compendio-itens h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
 .compendio-ficha dd { margin: 2px 0 0; line-height: 1.6; }
 .compendio-ficha > div.ds-moldura { display: grid; gap: 18px; }
+.compendio-ficha > div.compendio-acervo { gap: 0; }
+.compendio-acervo summary small { margin-inline-start: auto; }
+.compendio-acervo details > div { display: grid; gap: 14px; }
 .compendio-fontes, .compendio-ligacoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .compendio-fontes a, .compendio-ligacoes a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
 .compendio-ligacoes { justify-content: center; }

@@ -1,9 +1,9 @@
 /** O Compêndio (ADR-031, fase 8): fichas das tradições e temas. Mora em `/altar?compendio=…`; vazio é a lista. Ler não dá pontos. */
 import { useDeferredValue, useEffect, useState } from 'react';
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
-import { NIVEIS, buscarNoCompendio, fichaPorId, nomeDoGrupo, temaPorId, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
+import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { DesenhoSagrado } from './DesenhoSagrado';
@@ -12,24 +12,28 @@ import { fazer } from './fazer';
 const para = (id: string) => `/altar?compendio=${id}`;
 
 export function Compendio({ aberto }: { aberto: string }) {
-  const ficha = fichaPorId(aberto), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, [busca, setBusca] = useState('');
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [aberto]);
+  const ficha = fichaPorId(aberto), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, acervo = acervoPorId(aberto), dentro = ficha || tema || acervo, [busca, setBusca] = useState(''), comItem = useSearchParams()[0].has('item');
+  // Quem vem da busca para uma pedra ou erva vai direto a ela (`AcervoAberto`).
+  useEffect(() => { if (!comItem) window.scrollTo({ top: 0 }); }, [aberto, comItem]);
   return <>
-    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={ficha || tema ? '/altar?compendio' : '/altar?aba=caminhos'}><ArrowLeft size={16} aria-hidden="true" />{ficha || tema ? 'Compêndio' : 'Altar'}</Link></nav>
-    {ficha ? <FichaAberta ficha={ficha} /> : tema ? <TemaAberto tema={tema} /> : <Indice busca={busca} aoBuscar={setBusca} />}
+    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={dentro ? '/altar?compendio' : '/altar?aba=caminhos'}><ArrowLeft size={16} aria-hidden="true" />{dentro ? 'Compêndio' : 'Altar'}</Link></nav>
+    {ficha ? <FichaAberta ficha={ficha} /> : tema ? <TemaAberto tema={tema} /> : acervo ? <AcervoAberto key={acervo.id} acervo={acervo} /> : <Indice busca={busca} aoBuscar={setBusca} />}
   </>;
 }
 
 function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) => void }) {
-  const alvo = useDeferredValue(busca), buscando = !!alvo.trim(), { fichas, temas } = buscarNoCompendio(alvo);
+  const alvo = useDeferredValue(busca), buscando = !!alvo.trim(), { fichas, temas, naturais } = buscarNoCompendio(alvo);
   return <>
     <header className="ds-topo-guia"><h1>Compêndio</h1><p>De onde vem cada tradição e no que ela acredita.</p></header>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => aoBuscar(evento.target.value)} placeholder="Candomblé, runas, lua" /></label>
+    {!buscando && <nav className="liceu-acoes liceu-acoes-centro" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}</nav>}
+    {naturais.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-naturais"><h2 id="compendio-naturais" className="ds-titulo-ornado">Pedras e ervas</h2>
+      <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica" to={`${para(acervo.id)}&item=${item.id}`}><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
     {temas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
       <ul className="liceu-lista liceu-fios">{temas.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>}
     {fichas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
       {buscando ? <Lista fichas={fichas} comGrupo /> : GRUPOS_DE_CAMINHO.map(grupo => { const daqui = fichas.filter(item => item.grupo === grupo.id); return <details key={grupo.id} className="altar-grupo"><summary>{grupo.nome} <small>{daqui.length}</small></summary><Lista fichas={daqui} /></details>; })}</section>}
-    {!fichas.length && !temas.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
+    {!fichas.length && !temas.length && !naturais.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
     <p className="liceu-nota altar-quieto">Religião não é tipo de magia: aqui ela aparece como religião. Nada disto substitui tratamento de saúde.</p>
   </>;
 }
@@ -62,6 +66,23 @@ function TemaAberto({ tema }: { tema: Tema }) {
       <dl><Fontes fontes={item.fontes} /></dl>{item.duvida && <p className="altar-nota">Em revisão: falta uma fonte melhor.</p>}
     </li>)}</ul></div>
     <Ligacoes ligacoes={tema.ligacoes ?? []} />
+  </article>;
+}
+
+function AcervoAberto({ acervo }: { acervo: Acervo }) {
+  const [params] = useSearchParams(), escolhido = params.get('item'), [busca, setBusca] = useState(''), itens = buscarNoAcervo(acervo, useDeferredValue(busca));
+  useEffect(() => { if (escolhido) document.getElementById(`natural-${escolhido}`)?.scrollIntoView({ block: 'center' }); }, [escolhido]);
+  return <article className="compendio-ficha">
+    <header className="ds-topo-guia"><h1>{acervo.nome}</h1><p>{acervo.abertura}</p></header>
+    <p className="altar-nota altar-aviso">{acervo.aviso}</p>
+    <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => setBusca(evento.target.value)} placeholder={acervo.id === 'pedras' ? 'Ametista, proteção' : 'Arruda, banho'} /></label>
+    {itens.length > 0 ? <div className="ds-moldura compendio-acervo">{itens.map(item => <details key={item.id} id={`natural-${item.id}`} className="altar-grupo" open={item.id === escolhido || undefined}>
+      <summary>{item.nome} {(item.cuidado || item.bichos) && <small>pede cuidado</small>}</summary>
+      <div><p>{ponto(item.texto)}</p>
+      <dl>{item.cuidado && <div><dt>Cuidado</dt><dd>{ponto(item.cuidado)}</dd></div>}{item.bichos && <div><dt>Cães, gatos e outros bichos de casa</dt><dd>{item.bichos}</dd></div>}<Fontes fontes={item.fontes} /></dl>
+      {item.duvida && <p className="altar-nota">Em revisão: falta uma fonte melhor.</p>}</div>
+    </details>)}</div> : <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
+    <Ligacoes ligacoes={acervo.ligacoes} />
   </article>;
 }
 

@@ -3524,6 +3524,747 @@
      }
     ]
    }
+  ],
+  "pedras": [
+   {
+    "nome": "Ágata",
+    "texto": "Amuleto contra o mau-olhado. Dizia-se que trazia bons sonhos e o dom de convencer",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Âmbar",
+    "texto": "Resina de árvore, e não pedra. Já era amuleto na Idade da Pedra, talvez como morada de um espírito",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Ametista",
+    "texto": "Os gregos a usavam contra a embriaguez. Na Idade Média, protegia o soldado e acalmava a mente",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Amethyst",
+      "url": "https://en.wikipedia.org/wiki/Amethyst"
+     }
+    ]
+   },
+   {
+    "nome": "Azeviche",
+    "texto": "Carvão fóssil. Fazia-se dele amuleto desde a Pré-História; quem o usava o guardava como parte de si",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Berilo",
+    "texto": "Dava coragem na luta e na disputa e reacendia o amor dos casados. A água-marinha e a esmeralda são berilos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cinábrio",
+    "texto": "Minério vermelho, de onde se tira o mercúrio",
+    "cuidado": "Tóxico: contém mercúrio. Não manusear, não aquecer, não ter em casa",
+    "fontes": [
+     {
+      "nome": "Cinnabar",
+      "url": "https://en.wikipedia.org/wiki/Cinnabar"
+     },
+     {
+      "nome": "Denver Museum",
+      "url": "https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/"
+     }
+    ]
+   },
+   {
+    "nome": "Citrino",
+    "texto": "A \"pedra do comerciante\", por uma crença de que atrai prosperidade",
+    "fontes": [
+     {
+      "nome": "Citrine",
+      "url": "https://en.wikipedia.org/wiki/Citrine_quartz"
+     }
+    ]
+   },
+   {
+    "nome": "Coral",
+    "texto": "Esqueleto de um animal do mar, e não pedra. Na Itália, só servia de amuleto se não fosse trabalhado",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cornalina",
+    "texto": "A pedra mais usada nos amuletos de coração do Egito. Acalmaria a raiva e traria sorte",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cristal de rocha",
+    "texto": "Os antigos o tomavam por gelo eterno. No cristianismo, sinal de fé pura; em esfera, serve à vidência",
+    "cuidado": "O pó de cortar ou lixar faz mal ao pulmão",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Quartz",
+      "url": "https://en.wikipedia.org/wiki/Quartz"
+     }
+    ]
+   },
+   {
+    "nome": "Diamante",
+    "texto": "Pela dureza, sinal de coragem e de vitória; afastaria fantasmas da noite",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Esmeralda",
+    "texto": "Reveladora da verdade: mostraria o futuro e desfaria encantamentos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Galena",
+    "texto": "Minério cinza e brilhante, de onde se tira o chumbo",
+    "cuidado": "Tóxica: contém chumbo. O pó não pode ser engolido nem respirado",
+    "fontes": [
+     {
+      "nome": "Galena",
+      "url": "https://en.wikipedia.org/wiki/Galena"
+     }
+    ]
+   },
+   {
+    "nome": "Granada",
+    "texto": "Com um leão gravado, guardaria a honra, a saúde e o viajante",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Hematita",
+    "texto": "O nome vem de \"sangue\". Ligada a Marte: ajudaria o guerreiro, e também quem tem causa na justiça",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Heliotrópio (pedra-de-sangue)",
+    "texto": "Preservaria a saúde e guardaria de enganos. Usada como amuleto contra sangramento do nariz",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Jade",
+    "texto": "Pureza, harmonia e proteção na China, onde acompanhava os mortos. Entre os maori, é tesouro com mana próprio",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Jade",
+      "url": "https://en.wikipedia.org/wiki/Jade"
+     }
+    ]
+   },
+   {
+    "nome": "Jaspe",
+    "texto": "Na Antiguidade, a pedra que chamava a chuva",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Lápis-lazúli",
+    "texto": "Azul com pontos dourados, valiosa na Babilônia e no Egito, em amuletos e escaravelhos. Usada contra a melancolia",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Lapis lazuli",
+      "url": "https://en.wikipedia.org/wiki/Lapis_lazuli"
+     }
+    ]
+   },
+   {
+    "nome": "Magnetita (pedra-ímã)",
+    "texto": "Atrai o ferro. Um amuleto antigo a cortava em forma de coração, com a figura de Hécate",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Malaquita",
+    "texto": "Talismã de criança: presa ao berço, daria sono tranquilo e afastaria maus espíritos",
+    "cuidado": "Contém cobre e se desfaz em ácido fraco. Não pôr em água nem em comida",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Malachite",
+      "url": "https://en.wikipedia.org/wiki/Malachite"
+     }
+    ]
+   },
+   {
+    "nome": "Obsidiana",
+    "texto": "Vidro de vulcão, a pedra típica do México antigo. O uso em espelhos rituais está a conferir",
+    "cuidado": "Lasca corta como vidro",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Olho de gato",
+    "texto": "No Oriente, pedra de boa sorte, pela luz que se move dentro dela",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Olho de tigre",
+    "texto": "Em alguns lugares, afasta o mau-olhado",
+    "fontes": [
+     {
+      "nome": "Tiger's eye",
+      "url": "https://en.wikipedia.org/wiki/Tiger%27s_eye"
+     }
+    ]
+   },
+   {
+    "nome": "Ônix",
+    "texto": "Esfriaria o ardor do amor e provocaria discórdia, talvez pelo contraste do preto e do branco",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Opala",
+    "texto": "A fama de azar é superstição tardia. Para os antigos, fazia bem à vista",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Pedra da lua",
+    "texto": "Sagrada na Índia, presente de namorados. Os romanos a viam como raio de lua endurecido",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Moonstone",
+      "url": "https://en.wikipedia.org/wiki/Moonstone_(gemstone)"
+     }
+    ]
+   },
+   {
+    "nome": "Pérola",
+    "texto": "Vem do mar, e não da terra. Sinal de modéstia e pureza, par do diamante como a Lua é do Sol",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Pirita",
+    "texto": "Amuleto de povos indígenas da América do Norte, entre os objetos de quem cura",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Quartzo rosa",
+    "texto": "Hoje é a pedra do amor nas lojas e nos guias. A origem dessa ideia está a conferir",
+    "fontes": [
+     {
+      "nome": "Rose quartz",
+      "url": "https://en.wikipedia.org/wiki/Rose_quartz"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Realgar e orpimento",
+    "texto": "Minérios vermelho e amarelo, usados como pigmento",
+    "cuidado": "Tóxicos: contêm arsênio. Não manusear, não ter em casa",
+    "fontes": [
+     {
+      "nome": "Denver Museum",
+      "url": "https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/"
+     }
+    ]
+   },
+   {
+    "nome": "Rubi",
+    "texto": "Na Índia, o \"rei das pedras preciosas\"",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Safira",
+    "texto": "Pedra de reis: guardaria da inveja e atrairia o favor divino",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Sal (halita)",
+    "texto": "Sal grosso é também um mineral. No Brasil, entra em banhos e limpezas de casa",
+    "cuidado": "Não deixar na água: se dissolve",
+    "fontes": [
+     {
+      "nome": "Halite",
+      "url": "https://en.wikipedia.org/wiki/Halite"
+     }
+    ]
+   },
+   {
+    "nome": "Selenita",
+    "texto": "O nome vem da Lua: dizia-se que crescia e minguava com ela",
+    "cuidado": "Não deixar na água: se dissolve aos poucos",
+    "fontes": [
+     {
+      "nome": "Selenite",
+      "url": "https://en.wikipedia.org/wiki/Selenite_(mineral)"
+     },
+     {
+      "nome": "Gypsum",
+      "url": "https://en.wikipedia.org/wiki/Gypsum"
+     }
+    ]
+   },
+   {
+    "nome": "Serpentina",
+    "texto": "Entre camponeses da Itália, seixo contra picada de bicho peçonhento, sem ser trabalhado",
+    "cuidado": "Picada de cobra ou escorpião é caso de hospital",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Shungita",
+    "texto": "Rocha preta da moda nas lojas de cristais",
+    "cuidado": "Pode ter metais pesados. Não pôr na água de beber",
+    "fontes": [
+     {
+      "nome": "Crystal healing",
+      "url": "https://en.wikipedia.org/wiki/Crystal_healing"
+     }
+    ]
+   },
+   {
+    "nome": "Topázio",
+    "texto": "Santa Hildegarda o usava para a vista cansada",
+    "cuidado": "Não pôr nada disso nos olhos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Turmalina negra",
+    "texto": "Hoje é a pedra de proteção mais pedida. A origem dessa ideia está a conferir",
+    "fontes": [
+     {
+      "nome": "Tourmaline",
+      "url": "https://en.wikipedia.org/wiki/Tourmaline"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Turquesa",
+    "texto": "Protegia o cavaleiro da queda e o cavalo do cansaço. Entre os navajo, é proteção e bênção",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Turquoise",
+      "url": "https://en.wikipedia.org/wiki/Turquoise"
+     }
+    ]
+   }
+  ],
+  "ervas": [
+   {
+    "nome": "Alecrim",
+    "texto": "Memória, amizade e fidelidade, em casamentos e enterros. Queimado como incenso desde a Antiguidade; na Umbanda e no Candomblé, em banhos",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/r/rosema17.html"
+     },
+     {
+      "nome": "Alecrim",
+      "url": "https://pt.wikipedia.org/wiki/Alecrim"
+     }
+    ]
+   },
+   {
+    "nome": "Alho",
+    "texto": "Na Odisseia, uma planta parecida livrou Ulisses de um feitiço. Na Europa, muitas crenças de proteção",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/g/garlic06.html"
+     }
+    ]
+   },
+   {
+    "nome": "Aroeira-vermelha",
+    "texto": "No Candomblé, ligada a Ogum, Exu e Oçânhim, em sacudimentos",
+    "cuidado": "O fruto pode irritar a garganta e a barriga",
+    "fontes": [
+     {
+      "nome": "Aroeira-vermelha",
+      "url": "https://pt.wikipedia.org/wiki/Aroeira-vermelha"
+     }
+    ]
+   },
+   {
+    "nome": "Arruda",
+    "texto": "Contra o mau-olhado: um galho atrás da orelha ou na casa. Na Europa medieval, defesa contra bruxas",
+    "cuidado": "Irrita a pele. Pode causar aborto e hemorragia: grávida não usa, nem quem tem problema de fígado",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/r/rue---20.html"
+     },
+     {
+      "nome": "Arruda",
+      "url": "https://pt.wikipedia.org/wiki/Arruda"
+     },
+     {
+      "nome": "Ruta graveolens",
+      "url": "https://en.wikipedia.org/wiki/Ruta_graveolens"
+     }
+    ]
+   },
+   {
+    "nome": "Artemísia",
+    "texto": "Coroa da noite de São João contra maus espíritos, e proteção do viajante. No Nepal, oferenda e incenso",
+    "cuidado": "Na gravidez, evitar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mugwor61.html"
+     },
+     {
+      "nome": "Artemisia vulgaris",
+      "url": "https://en.wikipedia.org/wiki/Artemisia_vulgaris"
+     }
+    ]
+   },
+   {
+    "nome": "Beladona",
+    "texto": "A planta das bruxas nos livros antigos. Aqui, só a história",
+    "cuidado": "Venenosa em todas as partes, para gente, cão e gato. Os frutos doces atraem crianças. Não ter em casa",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/n/nighde05.html"
+     }
+    ]
+   },
+   {
+    "nome": "Comigo-ninguém-pode",
+    "texto": "Na porta de casa, contra o mau-olhado",
+    "cuidado": "Tóxica: a folha mordida incha a boca e a garganta. Longe de criança e de bicho",
+    "fontes": [
+     {
+      "nome": "Comigo-ninguém-pode",
+      "url": "https://pt.wikipedia.org/wiki/Comigo-ningu%C3%A9m-pode"
+     }
+    ]
+   },
+   {
+    "nome": "Erva-de-são-joão",
+    "texto": "O nome grego quer dizer \"sobre a aparição\": o cheiro afastaria maus espíritos",
+    "cuidado": "Engolida, tira o efeito de muitos remédios, como a pílula, e pode ser perigosa com antidepressivo",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/s/sajohn06.html"
+     },
+     {
+      "nome": "NCCIH",
+      "url": "https://www.nccih.nih.gov/health/st-johns-wort"
+     }
+    ]
+   },
+   {
+    "nome": "Espada-de-são-jorge",
+    "texto": "Na entrada da casa, contra o mau-olhado. É folha sagrada nas religiões de matriz africana",
+    "cuidado": "Tóxica se mordida ou engolida",
+    "fontes": [
+     {
+      "nome": "Espada-de-são-jorge",
+      "url": "https://pt.wikipedia.org/wiki/Espada-de-s%C3%A3o-jorge"
+     }
+    ]
+   },
+   {
+    "nome": "Estramônio (trombeteira)",
+    "texto": "A \"maçã do diabo\" dos herbários. Aqui, só a história",
+    "cuidado": "Venenosa inteira, e secar ou ferver não tira o veneno. Causa delírio e pode matar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/t/thorna12.html"
+     }
+    ]
+   },
+   {
+    "nome": "Guiné",
+    "texto": "Também chamada de tipi e amansa-senhor. O uso em banhos de proteção está a conferir",
+    "cuidado": "A raiz é usada como abortivo: grávida não usa",
+    "fontes": [
+     {
+      "nome": "SBQ",
+      "url": "https://www.sbq.org.br/30ra/cdrom/resumos/T1029-1.pdf"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Lavanda",
+    "texto": "Em Portugal e na Espanha, no chão das igrejas em festas e nas fogueiras de São João, contra maus espíritos",
+    "cuidado": "O óleo puro é forte e, engolido, é venenoso",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/l/lavend13.html"
+     }
+    ]
+   },
+   {
+    "nome": "Losna",
+    "texto": "A erva amarga. No México, coroa das mulheres na festa da deusa do sal",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/w/wormwo37.html"
+     }
+    ]
+   },
+   {
+    "nome": "Louro",
+    "texto": "Planta de Apolo: coroa de vitória, limpeza de templos e casas e fumaça em Delfos",
+    "fontes": [
+     {
+      "nome": "Laurus nobilis",
+      "url": "https://en.wikipedia.org/wiki/Laurus_nobilis"
+     }
+    ]
+   },
+   {
+    "nome": "Mandrágora",
+    "texto": "A raiz lembra uma pessoa: amuleto de sorte e prosperidade na lareira",
+    "cuidado": "Venenosa. Não usar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mandra10.html"
+     }
+    ]
+   },
+   {
+    "nome": "Manjericão",
+    "texto": "Na Índia, sagrado a Krishna e Vishnu, protege a casa. Na Europa, tinha fama de criar escorpiões",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/b/basswe18.html"
+     }
+    ]
+   },
+   {
+    "nome": "Mirra",
+    "texto": "Incenso, óleo santo dos judeus e o kyphi dos egípcios",
+    "cuidado": "Fumaça só com janela aberta; na gravidez, não ingerir",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/myrrh-66.html"
+     }
+    ]
+   },
+   {
+    "nome": "Olíbano",
+    "texto": "A resina do incenso das cerimônias, usada pelos judeus no templo e hoje em muitas igrejas",
+    "cuidado": "Fumaça só com janela aberta",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/f/franki31.html"
+     }
+    ]
+   },
+   {
+    "nome": "Palo santo",
+    "texto": "\"Pau santo\" dos Andes: a fumaça limparia a má sorte e os maus pensamentos",
+    "cuidado": "Fumaça só com janela aberta, longe de bichos",
+    "fontes": [
+     {
+      "nome": "Bursera graveolens",
+      "url": "https://en.wikipedia.org/wiki/Bursera_graveolens"
+     }
+    ]
+   },
+   {
+    "nome": "Sabugueiro",
+    "texto": "Na Dinamarca, morada da Mãe do Sabugueiro, a quem se pedia licença. Também sinal de luto",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/e/elder-04.html"
+     }
+    ]
+   },
+   {
+    "nome": "Sálvia",
+    "texto": "A \"erva santa\" dos romanos, em ritos religiosos",
+    "cuidado": "O óleo puro é tóxico em pouca quantidade",
+    "fontes": [
+     {
+      "nome": "Salvia officinalis",
+      "url": "https://en.wikipedia.org/wiki/Salvia_officinalis"
+     }
+    ]
+   },
+   {
+    "nome": "Sálvia branca",
+    "texto": "Usada em ritos de povos indígenas da América do Norte. Muitos pedem que quem é de fora não a use, e a colheita em excesso preocupa",
+    "cuidado": "Fumaça só com janela aberta",
+    "fontes": [
+     {
+      "nome": "Salvia apiana",
+      "url": "https://en.wikipedia.org/wiki/Salvia_apiana"
+     }
+    ]
+   },
+   {
+    "nome": "Verbena",
+    "texto": "A \"erva sagrada\" dos altares romanos; os druidas a punham na água de purificação",
+    "cuidado": "Na gravidez, evitar: pode causar aborto",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/v/vervai08.html"
+     },
+     {
+      "nome": "Verbena officinalis",
+      "url": "https://en.wikipedia.org/wiki/Verbena_officinalis"
+     }
+    ]
+   },
+   {
+    "nome": "Visco",
+    "texto": "Colhido pelos druidas com faca de ouro. Sobre a porta, protegeria a casa",
+    "cuidado": "Tóxico se engolido",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mistle40.html"
+     },
+     {
+      "nome": "Viscum album",
+      "url": "https://en.wikipedia.org/wiki/Viscum_album"
+     }
+    ]
+   }
   ]
  }
 }
