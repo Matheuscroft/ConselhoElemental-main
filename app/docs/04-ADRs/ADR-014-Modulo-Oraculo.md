@@ -179,4 +179,4 @@ Vale a regra já decidida na Maré ([ADR-007](ADR-007-Modulo-Mare.md)): só a pe
 
 ## Fora do escopo
 
-Previsão, nota de acerto, leitura compartilhada ou pública, leitura sobre outra pessoa com os dados dela, e baralhos comerciais com arte protegida. Runas e I Ching cabem no nome, mas pedem ADR próprio.
+Previsão, nota de acerto, leitura compartilhada ou pública, leitura sobre outra pessoa com os dados dela, e baralhos comerciais com arte protegida. Runas, I Ching e outras artes entraram em 24/12/2026 pela [ADR-031](ADR-031-Modulo-Altar.md), fase 9: uma linha por consulta em `oracle_entries`, de `kind` `consulta`.

@@ -24,9 +24,9 @@
 .orac-iching > div { display: flex; align-items: center; gap: 18px; }
 .orac-iching .orac-nota { margin: 0; }
 .orac-hexagrama { display: flex; flex: none; flex-direction: column-reverse; gap: 7px; inline-size: 76px; }
-.orac-hexagrama i { block-size: 7px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--el-text)) 42%, transparent 42% 58%, rgb(var(--el-text)) 58%); }
-.orac-hexagrama i[data-inteira] { background: rgb(var(--el-text)); }
-.orac-hexagrama i[data-muda] { filter: sepia(1) saturate(4) brightness(.95); box-shadow: 0 0 8px rgb(var(--el-gold) / .6); }
+.orac-hexagrama i { --linha: var(--el-text); block-size: 7px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--linha)) 42%, transparent 42% 58%, rgb(var(--linha)) 58%); }
+.orac-hexagrama i[data-inteira] { background: rgb(var(--linha)); }
+.orac-hexagrama i[data-muda] { --linha: var(--el-gold); }
 .orac-consulta > summary { display: grid; align-content: center; gap: 2px; padding-block: 8px; overflow-wrap: anywhere; }
 .orac-consulta > div { display: grid; gap: 12px; padding-block: 4px 14px; overflow-wrap: anywhere; }
 .orac-consulta p { margin: 0; white-space: pre-line; }
