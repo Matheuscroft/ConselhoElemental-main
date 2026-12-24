@@ -29,7 +29,16 @@ export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: s
 export type Observancia = 'sabas' | 'cheia' | 'nova';
 /** O que a pessoa observa na Roda do Ano. Um registro só, de id fixo; não existe enquanto nada foi escolhido. */
 export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisferio: 'north' | 'south'; cadastro: string }
-export type ItemDoAltar = Caminho | Ritual | Roda;
+
+export type TipoDeObjeto = 'colar' | 'anel' | 'pulseira' | 'medalha' | 'escapulario' | 'terco' | 'patua' | 'talisma' | 'omamori' | 'figa' | 'cristal' | 'vela' | 'imagem' | 'instrumento' | 'tatuagem' | 'baralho' | 'outro';
+export type PoderId = 'compromisso' | 'protecao' | 'coragem' | 'foco' | 'calma' | 'amor' | 'fartura' | 'sono' | 'memoria';
+/** Um objeto consagrado (fase 3). O que se veste aponta para a peça do Espelho e o baralho, para o do Oráculo: a ficha não se repete. */
+export interface Consagrado {
+  id: string; kind: 'consagrado'; nome: string; tipo: TipoDeObjeto; paraQue?: string; /** Quem consagrou; sem nada, a própria pessoa. */ quem?: string; como?: string; /** O dia em que foi consagrado. */ dia: string;
+  poder?: PoderId; frase?: string; hora?: string; /** A pessoa ou a lembrança do Laços, ou a meta do Cofre. */ alvoId?: string;
+  ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; guardado?: boolean; cadastro: string;
+}
+export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado;
 
 export type Sentir = 'leve' | 'igual' | 'mexido';
 export const SENTIRES: readonly { id: Sentir; nome: string }[] = [{ id: 'leve', nome: 'Mais leve' }, { id: 'igual', nome: 'Igual' }, { id: 'mexido', nome: 'Mexido' }];
@@ -46,7 +55,9 @@ export interface Feito {
 export type Resposta = 'sim' | 'parte' | 'nao';
 export const RESPOSTAS: readonly { id: Resposta; nome: string }[] = [{ id: 'sim', nome: 'Fez sentido' }, { id: 'parte', nome: 'Em parte' }, { id: 'nao', nome: 'Não fez' }];
 export interface Palpite { id: string; kind: 'palpite'; dia: string; texto: string; conferido?: { dia: string; resposta: Resposta } }
-export type RegistroDoAltar = Feito | Palpite;
+/** Um dia com um objeto consagrado (`paiId`). O id é fixo: marcar em dois aparelhos dá um registro só. */
+export interface Comigo { id: string; kind: 'comigo'; dia: string; paiId: string }
+export type RegistroDoAltar = Feito | Palpite | Comigo;
 
 export const LIMITES = { nome: 80, texto: 600, nota: 2000, passos: 20, associacoes: 12, associacao: 60, minutos: 60, minutosDoFeito: 600 } as const;
 
@@ -65,7 +76,7 @@ export function elementosDosPassos(passos: readonly Pick<Passo, 'elemento'>[]): 
 }
 
 /** Do mais novo para o mais antigo; no mesmo dia, o último registrado vem primeiro. */
-export const diarioDoAltar = (registros: readonly RegistroDoAltar[]): RegistroDoAltar[] =>
-  registros.filter(item => item.kind !== 'feito' || !item.apagado).map((registro, ordem) => ({ registro, ordem })).sort((a, b) => b.registro.dia.localeCompare(a.registro.dia) || b.ordem - a.ordem).map(({ registro }) => registro);
+export const diarioDoAltar = (registros: readonly RegistroDoAltar[]): (Feito | Palpite)[] =>
+  registros.filter((item): item is Feito | Palpite => item.kind === 'palpite' || (item.kind === 'feito' && !item.apagado)).map((registro, ordem) => ({ registro, ordem })).sort((a, b) => b.registro.dia.localeCompare(a.registro.dia) || b.ordem - a.ordem).map(({ registro }) => registro);
 export const feitosNoDia = (registros: readonly RegistroDoAltar[], dia: string) => registros.filter((item): item is Feito => item.kind === 'feito' && item.dia === dia && !item.apagado);
 export const palpitesAbertos = (registros: readonly RegistroDoAltar[]) => registros.filter((item): item is Palpite => item.kind === 'palpite' && !item.conferido);
