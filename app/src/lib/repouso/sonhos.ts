@@ -24,6 +24,8 @@ export interface DadosDoSonho {
   tom: TomDoSonho | null;
   lucido: boolean;
   recorrente: boolean;
+  /** A pessoa sentiu que saiu do corpo (ADR-031, fase 4). Só um selo: o app não diz o que foi. */
+  projecao?: boolean;
 }
 
 export interface EntradaDeSonho {
@@ -33,6 +35,7 @@ export interface EntradaDeSonho {
   tom?: TomDoSonho | null;
   lucido?: boolean;
   recorrente?: boolean;
+  projecao?: boolean;
 }
 
 /** Um registro de sonho: o sonho e a tentativa (`sonho.lembrou === false`). */
@@ -63,7 +66,7 @@ export function validarSonho(entrada: EntradaDeSonho, id: string, agora: Date = 
   if (etiquetas.length > LIMITES_DO_SONHO.etiquetas) throw new Error(`Use até ${LIMITES_DO_SONHO.etiquetas} etiquetas.`);
   if (etiquetas.some(item => item.length > LIMITES_DO_SONHO.etiqueta)) throw new Error(`Cada etiqueta vai até ${LIMITES_DO_SONHO.etiqueta} caracteres.`);
   if (entrada.tom && !TONS.some(([chave]) => chave === entrada.tom)) throw new Error('Escolha bom, estranho ou pesadelo.');
-  return registroBase(entrada.dia, id, { lembrou: true, texto, etiquetas, tom: entrada.tom ?? null, lucido: !!entrada.lucido, recorrente: !!entrada.recorrente }, agora);
+  return registroBase(entrada.dia, id, { lembrou: true, texto, etiquetas, tom: entrada.tom ?? null, lucido: !!entrada.lucido, recorrente: !!entrada.recorrente, ...(entrada.projecao ? { projecao: true } : {}) }, agora);
 }
 
 /** "Não lembro do sonho": sem texto, sem etiquetas; só a marca de que a pessoa tentou. */
@@ -91,7 +94,7 @@ export function etiquetasMaisUsadas(lista: readonly RegistroDeSono[], limite = 1
   return [...contagem].map(([etiqueta, vezes]) => ({ etiqueta, vezes })).sort((a, b) => b.vezes - a.vezes || a.etiqueta.localeCompare(b.etiqueta, 'pt-BR')).slice(0, limite);
 }
 
-export interface FiltroDeSonhos { busca?: string; etiqueta?: string | null; tom?: TomDoSonho | null; lucido?: boolean; recorrente?: boolean }
+export interface FiltroDeSonhos { busca?: string; etiqueta?: string | null; tom?: TomDoSonho | null; lucido?: boolean; recorrente?: boolean; projecao?: boolean }
 const semAcento = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /** A busca olha o texto e as etiquetas, sem distinguir maiúscula nem acento. */
 export function filtrarSonhos(lista: readonly RegistroDeSono[], filtro: FiltroDeSonhos): RegistroDeSono[] {
@@ -102,6 +105,7 @@ export function filtrarSonhos(lista: readonly RegistroDeSono[], filtro: FiltroDe
     if (filtro.tom && dados.tom !== filtro.tom) return false;
     if (filtro.lucido && !dados.lucido) return false;
     if (filtro.recorrente && !dados.recorrente) return false;
+    if (filtro.projecao && !dados.projecao) return false;
     return !busca || semAcento(dados.texto).includes(busca) || dados.etiquetas.some(etiqueta => semAcento(etiqueta).includes(busca));
   });
 }

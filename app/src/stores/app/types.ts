@@ -576,6 +576,15 @@ export interface AppState {
   marcarComigo: (id: string, comigo: boolean, dia?: string) => void;
   renovarConsagrado: (id: string, dia?: string) => void;
   pararDeRenovar: (id: string) => void;
+  porIntencao: (alvo: string, nome: string, frase: string) => void;
+  guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
+  addServidor: (entrada: import('./altar').EntradaDeServidor) => import('@/lib/altar/tipos').Servidor;
+  updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
+  encerrarServidor: (id: string) => void;
+  guardarPresenca: (entrada: import('./altar').EntradaDePresenca, id?: string) => import('@/lib/altar/tipos').Presenca;
+  guardarPreparo: (entrada: import('./altar').EntradaDePreparo, id?: string) => import('@/lib/altar/tipos').Preparo;
+  arquivarNoAltar: (id: string, arquivar: boolean) => void;
+  removerDaCamada: (id: string) => void;
   apagarTudoDoAltar: () => string[];
   // Jardim (ADR-029).
   jardimItens: import('@/lib/jardim/tipos').ItemDoJardim[];

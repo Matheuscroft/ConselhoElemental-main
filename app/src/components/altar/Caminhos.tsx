@@ -10,6 +10,7 @@ import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipo
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
 import { fazer } from './fazer';
+import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
 const ELEMENTOS: readonly ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
@@ -29,6 +30,8 @@ export function Caminhos() {
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Criar o meu</button></div>
     </section>
 
+    <Presencas />
+
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
       <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>
       <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
@@ -43,7 +46,7 @@ export function Caminhos() {
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
     </section>
 
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, rituais, objetos, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, presenças, rituais, objetos, preparos, sigilos, servidores, intenções, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { descartar(useAppStore.getState().apagarTudoDoAltar()); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
     {folha && <FolhaDoCaminho caminho={folha.caminho} aoFechar={() => setFolha(null)} />}
     {confirmacao}
   </>;

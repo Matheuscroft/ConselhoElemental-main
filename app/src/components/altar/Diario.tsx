@@ -9,6 +9,7 @@ import { somarDias } from '@/lib/temporal/ultima-vez';
 import { useAppStore } from '@/stores/appStore';
 import { EscolhaDoSentir, SelosDosElementos } from './comum';
 import { fazer } from './fazer';
+import { FeitoComIntencao } from './Intencoes';
 
 const POR_VEZ = 30;
 /** A Lua do dia sai da data, pela mesma conta da Astrologia: nada a guardar. */
@@ -20,12 +21,12 @@ export function Diario({ hoje }: { hoje: string }) {
   const registros = useAppStore(state => state.altarRegistros), [aberto, setAberto] = useState<Feito | null>(null), [quantos, setQuantos] = useState(POR_VEZ), [pedir, confirmacao] = useConfirmar();
   const diario = diarioDoAltar(registros), visiveis = diario.slice(0, quantos), dias = [...new Set(visiveis.map(item => item.dia))];
   const apagarPalpite = (item: Palpite) => pedir({ titulo: 'Apagar este palpite?', texto: 'Ele sai do diário.', acao: 'Apagar', aoConfirmar: () => useAppStore.getState().removerDoDiarioDoAltar(item.id) });
-  if (!diario.length) return <section className="ds-moldura"><div className="ds-convite">
+  if (!diario.length) return <><section className="ds-moldura"><div className="ds-convite">
     <span className="ds-convite-medalhao"><NotebookPen aria-hidden="true" /></span>
     <h2>Um diário só seu</h2>
     <p>O que você fizer e os palpites que anotar aparecem aqui. Só você vê.</p>
-  </div></section>;
-  return <section className="ds-moldura" aria-labelledby="altar-diario">
+  </div></section><FeitoComIntencao hoje={hoje} /></>;
+  return <><section className="ds-moldura" aria-labelledby="altar-diario">
     <h2 id="altar-diario" className="ds-titulo-ornado">Diário</h2>
     {dias.map(dia => <section key={dia} className="altar-dia" aria-label={nomeDoDia(dia, hoje)}>
       <h3>{nomeDoDia(dia, hoje)} <small>{luaDoDia(dia)}</small></h3>
@@ -47,7 +48,7 @@ export function Diario({ hoje }: { hoje: string }) {
     {diario.length > quantos && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => setQuantos(quantos + POR_VEZ)}>Ver mais</button></div>}
     {aberto && <FolhaDoFeito feito={aberto} aoFechar={() => setAberto(null)} />}
     {confirmacao}
-  </section>;
+  </section><FeitoComIntencao hoje={hoje} /></>;
 }
 
 function FolhaDoFeito({ feito, aoFechar }: { feito: Feito; aoFechar: () => void }) {
