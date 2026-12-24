@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Archive, BookOpen, Droplets, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { tentar } from '@/components/liceu/comum';
+import { PlantaNoAltar } from '@/components/altar/PlantaNoAltar';
 import { EscreverNaLista } from '@/components/listas/PorNaLista';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
@@ -85,6 +86,7 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
     {sugerido !== null && <p className="liceu-nota">Você costuma regar a cada {sugerido} dias. <button type="button" className="ds-elo" onClick={() => usarRitmo(sugerido)}>Usar {sugerido} dias</button></p>}
     {planta.lembrar && <ul className="jardim-lembrar" aria-label="Para lembrar">{planta.lembrar.map((linha, indice) => <li key={indice}>{linha}</li>)}</ul>}
     <DaMorada planta={planta} />
+    <PlantaNoAltar plantaId={planta.id} />
     <div className="ds-fichas ds-fichas--linha jardim-cuidados" role="group" aria-label={`Cuidados de ${planta.nome}`}>
       {cuidadosDe(itens, planta.id).map(item => <button key={item.id} type="button" title={fraseDoRelogio(relogioDoCuidado(item, registros, hoje), hoje, 'Feito')} onClick={() => setCuidado(item)}>{item.titulo}, {emTempo(item.cadaDias)}</button>)}
       <button type="button" aria-label={`Novo cuidado para ${planta.nome}`} onClick={() => setCuidado('novo')}><Plus size={16} aria-hidden="true" />Cuidado</button>

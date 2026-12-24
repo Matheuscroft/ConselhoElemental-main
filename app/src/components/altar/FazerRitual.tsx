@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Bell, BellOff, Check, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ELEMENTS, formatTime } from '@/constants';
+import { useSino } from '@/components/foco/useSino';
 import { numero, tentar } from '@/components/liceu/comum';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -11,11 +12,30 @@ import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDeMinutos, EscolhaDoSentir } from './comum';
 
+/** O toque no começo e no fim do tempo. Desligado até a pessoa pedir, e guardado só neste aparelho. */
+const CHAVE_DO_SINO = 'altar-sino';
+const lerSino = () => { try { return localStorage.getItem(CHAVE_DO_SINO) === 'sim'; } catch { return false; } };
+
+/** As repetições de um passo, a um toque: terço, japamala, 3, 7, 9 ou 108. Passar do número não é erro. */
+function Contador({ vezes }: { vezes: number }) {
+  const [feitas, setFeitas] = useState(0);
+  return <div className="altar-tempo">
+    <button type="button" className="altar-conta" onClick={() => setFeitas(feitas + 1)} aria-label={`Contar uma vez. ${feitas} de ${vezes}`} style={{ '--altar-parte': Math.min(1, feitas / vezes) } as CSSProperties}><strong>{feitas}</strong><small>de {vezes}</small><Plus size={16} aria-hidden="true" /></button>
+    {feitas > 0 && <button type="button" className="ds-elo" onClick={() => setFeitas(feitas - 1)}>Tirar uma</button>}
+    {feitas >= vezes && <p role="status">Completou. Siga quando quiser.</p>}
+  </div>;
+}
+
 /** O tempo de um passo, pelo relógio do aparelho. É só companhia: a pessoa segue quando quiser. O ritmo do ar é o suave dos Chakras. */
 export function Tempo({ passo }: { passo: Pick<Passo, 'tipo' | 'minutos'> }) {
   const [desde, setDesde] = useState<number | null>(null), [agora, setAgora] = useState(0), total = (passo.minutos ?? 0) * 60;
-  const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, respirar = passo.tipo === 'respiracao';
+  const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, respirar = passo.tipo === 'respiracao', { preparar, tocar } = useSino(), [sino, setSino] = useState(lerSino);
   useEffect(() => { if (!correndo) return; const bater = window.setInterval(() => setAgora(Date.now()), 250); return () => window.clearInterval(bater); }, [correndo]);
+  // Só no instante em que o tempo acaba: trocar o sino depois não toca de novo.
+  const avisar = useRef(() => {});
+  useEffect(() => { avisar.current = () => { if (sino) tocar(396, 3, .28); }; });
+  useEffect(() => { if (fim) avisar.current(); }, [fim]);
+  const trocarSino = () => { try { localStorage.setItem(CHAVE_DO_SINO, sino ? 'nao' : 'sim'); } catch { /* fica só nesta tela */ } if (!sino) preparar(); setSino(!sino); };
   const ritmo = RITMOS[0], ar = faseDaRespiracao(ritmo, segundos);
   if (!total) return null;
   return <div className="altar-tempo">
@@ -23,7 +43,8 @@ export function Tempo({ passo }: { passo: Pick<Passo, 'tipo' | 'minutos'> }) {
     {respirar && correndo && <p aria-live="polite">{ar.fase === 'inspirar' ? 'Inspire' : 'Solte'}</p>}
     {fim ? <p role="status">O tempo passou. Siga quando quiser.</p>
       : correndo ? <p className="altar-relogio" role="timer">{formatTime(Math.ceil(total - segundos))}</p>
-        : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const inicio = Date.now(); setAgora(inicio); setDesde(inicio); }}>Contar {passo.minutos} min</button>}
+        : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const inicio = Date.now(); if (sino) { preparar(); window.setTimeout(() => tocar(528, 2.4, .24), 60); } setAgora(inicio); setDesde(inicio); }}>Contar {passo.minutos} min</button>}
+    {!fim && <button type="button" className="ds-elo" aria-pressed={sino} onClick={trocarSino}>{sino ? <Bell size={16} aria-hidden="true" /> : <BellOff size={16} aria-hidden="true" />}{sino ? 'Com sino' : 'Sem sino'}</button>}
   </div>;
 }
 
@@ -33,6 +54,7 @@ export function FazerRitual({ ritual, objeto, aoFechar }: { ritual: Ritual; /** 
   const passo: Passo | undefined = ritual.passos[i], total = ritual.passos.length, itens = useAppStore(state => state.altarItens);
   // O que a pessoa escreveu que o elemento é para ela, no caminho deste ritual.
   const sentido = passo?.elemento && caminhosDe(itens).find(caminho => caminho.id === ritual.caminhoId)?.elementos?.[passo.elemento];
+  const jardim = useAppStore(state => state.jardimItens), plantas = (ritual.plantaIds ?? []).flatMap(id => jardim.find(item => item.kind === 'planta' && item.id === id) ?? []).map(planta => planta.kind === 'planta' ? planta.nome : '');
   useEffect(() => { guia.current?.focus({ preventScroll: true }); }, [i]);
   const concluir = () => { const falha = tentar(() => { useAppStore.getState().registrarRitual(ritual.id, { dia, nota, sentir, minutos: numero(minutos) }); if (objeto) useAppStore.getState().renovarConsagrado(objeto.id, dia); }); setErro(falha); if (!falha) { toast(objeto ? `Anotado no diário, e na ficha de "${objeto.nome}".` : 'Anotado no diário.'); aoFechar(); } };
   return <Dialog open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
@@ -46,7 +68,9 @@ export function FazerRitual({ ritual, objeto, aoFechar }: { ritual: Ritual; /** 
         {i === 0 && objeto && <p className="liceu-nota">Com você: {objeto.nome}</p>}
         {i === 0 && ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
         {passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
+        {passo.vezes && <Contador vezes={passo.vezes} />}
         <Tempo passo={passo} />
+        {i === 0 && plantas.length > 0 && <p className="liceu-nota">Do seu Jardim: {plantas.join(', ')}</p>}
         {i === 0 && <button type="button" className="ds-elo" onClick={() => setI(total)}>Já fiz, só anotar</button>}
       </div> : <div className="altar-cena">
         <p ref={guia} tabIndex={-1} className="altar-guia">Fique um instante antes de seguir.</p>

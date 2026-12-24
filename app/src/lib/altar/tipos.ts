@@ -21,11 +21,11 @@ export const nomeDoPasso = (tipo: TipoDePasso) => TIPOS_DE_PASSO.find(item => it
 export const INTENCOES: readonly string[] = ['Proteção', 'Cura', 'Gratidão', 'Coragem', 'Despedida', 'Abertura', 'Limpeza', 'Amor-próprio'];
 
 /** `elemento` só quando o passo é **sobre** ele (sem chama não há trataka). A vela que acompanha uma oração não conta. */
-export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number }
+export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number; /** Repetições contadas com um toque, como num terço ou japamala. */ vezes?: number }
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }
-export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; caminhoId?: string; modelo?: string; guardado?: boolean; cadastro: string }
+export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; caminhoId?: string; modelo?: string; guardado?: boolean; cadastro: string }
 export type Observancia = 'sabas' | 'cheia' | 'nova';
 /** O que a pessoa observa na Roda do Ano. Um registro só, de id fixo; não existe enquanto nada foi escolhido. */
 export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisferio: 'north' | 'south'; cadastro: string }
@@ -38,7 +38,20 @@ export interface Consagrado {
   poder?: PoderId; frase?: string; hora?: string; /** A pessoa ou a lembrança do Laços, ou a meta do Cofre. */ alvoId?: string;
   ritualId?: string; renovaEmMeses?: number; /** Os dias em que foi renovado. */ renovado?: string[]; pecaId?: string; baralhoId?: string; foto?: string; guardado?: boolean; cadastro: string;
 }
-export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado;
+
+/** Uma frase oferecida num encargo, ciclo ou treino ("encargo:<id>"). O id é fixo: um alvo tem uma intenção só. */
+export interface Intencao { id: string; kind: 'intencao'; alvo: string; /** O nome do alvo, copiado: o diário continua legível se ele sumir. */ nome: string; frase: string; cadastro: string }
+/** Um símbolo desenhado na tela. Cada traço é uma lista de x, y de 0 a 1000. */
+export interface Sigilo { id: string; kind: 'sigilo'; nome: string; frase?: string; tracos: number[][]; cadastro: string }
+/** Um lembrete com nome, função e prazo para se encerrar. */
+export interface Servidor { id: string; kind: 'servidor'; nome: string; funcao: string; ate: string; sigiloId?: string; encerrado?: string; cadastro: string }
+export type TipoDePresenca = 'divindade' | 'santo' | 'orixa' | 'guia' | 'anjo' | 'antepassado' | 'outro';
+/** Quem a pessoa cultua. O app guarda, não orienta. */
+export interface Presenca { id: string; kind: 'presenca'; nome: string; tipo: TipoDePresenca; /** De 0, domingo, a 6. */ semana?: number; /** "MM-DD" */ data?: string; oferece?: string; oracao?: string; nota?: string; ritualIds?: string[]; guardada?: boolean; cadastro: string }
+export type TipoDePreparo = 'banho' | 'oleo' | 'agua' | 'sache' | 'defumacao' | 'pocao' | 'garrafada' | 'tintura' | 'outro';
+/** O que a pessoa fez com as mãos e guardou. A receita é dela: o app não receita. */
+export interface Preparo { id: string; kind: 'preparo'; nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; /** Plantas do Jardim. */ plantaIds?: string[]; feito: string; guardarAte?: string; beber?: boolean; achou?: string; guardado?: boolean; cadastro: string }
+export type ItemDoAltar = Caminho | Ritual | Roda | Consagrado | Intencao | Sigilo | Servidor | Presenca | Preparo;
 
 export type Sentir = 'leve' | 'igual' | 'mexido';
 export const SENTIRES: readonly { id: Sentir; nome: string }[] = [{ id: 'leve', nome: 'Mais leve' }, { id: 'igual', nome: 'Igual' }, { id: 'mexido', nome: 'Mexido' }];
@@ -59,7 +72,7 @@ export interface Palpite { id: string; kind: 'palpite'; dia: string; texto: stri
 export interface Comigo { id: string; kind: 'comigo'; dia: string; paiId: string }
 export type RegistroDoAltar = Feito | Palpite | Comigo;
 
-export const LIMITES = { nome: 80, texto: 600, nota: 2000, passos: 20, associacoes: 12, associacao: 60, minutos: 60, minutosDoFeito: 600 } as const;
+export const LIMITES = { nome: 80, texto: 600, nota: 2000, passos: 20, associacoes: 12, associacao: 60, vezes: 108, minutos: 60, minutosDoFeito: 600 } as const;
 
 export const idDoCaminho = (catalogo: string) => `caminho:${catalogo}`;
 export const caminhosDe = (itens: readonly ItemDoAltar[]) => itens.filter((item): item is Caminho => item.kind === 'caminho');

@@ -7,10 +7,12 @@ import { numero, tentar } from '@/components/liceu/comum';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { PODE_TER_AYAHUASCA } from '@/lib/altar/camada';
 import { QUEM_FAZ, elementosDaPratica, type Pratica } from '@/lib/altar/praticas';
 import { chaveDaPratica, jaFoiPaga } from '@/lib/altar/pontos';
 import { LIMITES, type Sentir } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import { AvisoDaAyahuasca } from './AvisoDaAyahuasca';
 import { CampoDeMinutos, EscolhaDoSentir, SelosDosElementos } from './comum';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 
@@ -26,6 +28,7 @@ export function FolhaDaPratica({ pratica, aoFechar }: { pratica: Pratica; aoFech
       <form className="liceu-form altar-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
         <p className="altar-ficha"><SelosDosElementos elementos={elementos} /><span>{elementos.map(id => ELEMENTS[id].name).join(' e ')} · {QUEM_FAZ[pratica.quem]}</span></p>
         {pratica.aviso && <p className="liceu-nota altar-aviso">{pratica.aviso}</p>}
+        {PODE_TER_AYAHUASCA.includes(pratica.id) && <AvisoDaAyahuasca />}
         {pratica.id === 'sombra' && <p className="liceu-nota">Precisa conversar? O CVV atende de graça, 24 horas, pelo telefone <a href="tel:188"><strong>188</strong></a>.</p>}
         {(pratica.id === 'respiracao' || pratica.id === 'meditacao') && <Link className="ds-elo" to="/chakras">Praticar com guia, nos Chakras</Link>}
         <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
