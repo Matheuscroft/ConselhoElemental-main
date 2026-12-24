@@ -221,6 +221,8 @@ export const GrandesObras: React.FC = () => {
                 </div>
               </>
             )}
+            {/* Apagada, a janela ainda leva um instante para sair: sem isto ficaria sem nome. */}
+            {!selectedProject && <DialogTitle id="project-detail-title" className="sr-only">Grande Obra apagada</DialogTitle>}
           </DialogContent>
         </Dialog>
 
