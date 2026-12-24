@@ -1,0 +1,25 @@
+/* Histórico da Hidratação: uma barra por dia, na cor da água, com a meta do dia tracejada por cima. */
+.agua-faixas.ds-fichas--linha { justify-content: center; margin-block: 4px 14px; }
+.agua-dias { display: flex; align-items: stretch; margin-block-start: 4px; }
+.agua-dias > button { position: relative; display: grid; grid-template-rows: 104px 20px; flex: 1 1 0; min-inline-size: 0; padding: 6px 0 0; border: 0; cursor: pointer; color: var(--suave); background: transparent; }
+.agua-dias > button[aria-pressed="true"] { color: var(--tinta); background: rgb(124 196 238 / .14); }
+.agua-coluna { position: relative; display: block; border-block-end: 1px solid rgb(242 239 231 / .22); }
+.agua-coluna > i { position: absolute; inset-block: 0; inset-inline: 0; margin-inline: auto; inline-size: min(24px, calc(100% - 3px)); overflow: hidden; }
+.agua-coluna > i::before { content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(var(--bebido) * 100%); border-radius: 4px 4px 0 0; background: #4f9fd4; transition: block-size 260ms ease; }
+.agua-dias > button[aria-pressed="true"] .agua-coluna > i::before { background: #7cc4ee; }
+.agua-coluna > em { position: absolute; inset-inline: 0; inset-block-end: calc(var(--meta) * 100%); border-block-start: 1.5px dashed rgb(170 180 196 / .8); }
+.agua-dias small { position: absolute; inset-block-end: 2px; inset-inline-start: 50%; translate: -50% 0; font-size: var(--ds-text-micro); line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .agua-dias > button:hover { background: rgb(124 196 238 / .08); } .agua-dias > button[aria-pressed="true"]:hover { background: rgb(124 196 238 / .18); } }
+.agua-dias > button:focus-visible { z-index: 1; }
+.agua-legenda { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-size: var(--ds-text-micro); color: var(--suave); }
+.agua-legenda > span { inline-size: 20px; border-block-start: 1.5px dashed rgb(170 180 196 / .8); }
+
+.agua-dia-topo { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-block: 14px 4px; padding-block-start: 8px; border-block-start: 1px solid rgb(var(--el-gold) / .16); text-align: center; }
+.hidra-folha .agua-dia-topo h3 { margin: 0; font: 600 var(--ds-text-body)/1.3 Inter, 'Inter Fallback', sans-serif; letter-spacing: 0; text-align: center; text-transform: none; color: var(--tinta); }
+.agua-dia-topo h3::first-letter { text-transform: uppercase; }
+.agua-dia-topo p { margin: 2px 0 0; font-size: var(--ds-text-small); color: var(--suave); font-variant-numeric: tabular-nums; }
+.agua-dia-topo .hidra-icone:disabled { opacity: .35; cursor: default; }
+.agua-lancar { display: grid; gap: 8px; margin-block: 6px 10px; }
+.agua-lancar .hidra-nota { margin: 0; text-align: center; text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) { .agua-coluna > i::before { transition: none; } }
