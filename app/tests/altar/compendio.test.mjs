@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 import { DESTINO, ORIGEM, emTexto, gerar, limpar, linksDe } from '../../scripts/gerar-compendio.mjs';
 
@@ -54,6 +54,13 @@ test('busca sem acento, no nome antes do texto', () => {
 test('nada promete cura, ensina rito fechado nem fala em magia branca ou negra', () => {
   const texto = JSON.stringify([lib.TEMAS, lib.FICHAS, lib.NIVEIS]);
   assert.doesNotMatch(texto, /magia (branca|negra)|garante|vai curar|amarraç|passo a passo/i);
+});
+
+test('cada pedra e cada erva tem o seu desenho, leve e sem sobra', () => {
+  for (const acervo of lib.ACERVOS) {
+    assert.deepEqual(readdirSync(`public/compendio/${acervo.id}`).sort(), acervo.itens.map(item => `${item.id}.webp`).sort());
+    for (const item of acervo.itens) { const { size } = statSync(`public${lib.desenhoDoNatural(acervo, item)}`); assert.ok(size > 4000 && size < 60000, `${item.id}: ${size}`); }
+  }
 });
 
 test('pedras e ervas: tudo com fonte, veneno com aviso, bichos pela lista do Jardim', () => {

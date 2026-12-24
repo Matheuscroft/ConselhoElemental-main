@@ -15,6 +15,7 @@ import { INDIGENA } from './fichas/indigena';
 import { MODERNA } from './fichas/moderna';
 import { POPULAR } from './fichas/popular';
 import type { TextoLongo } from './fichas/tipos';
+import { GUIAS, SEQUENCIAS } from './guias/hermetismo';
 import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
 
 export type Nivel = 'F' | 'M' | 'R';
@@ -56,7 +57,6 @@ export const TEMAS: readonly Tema[] = [
   { id: 'alquimia', nome: 'Alquimia: a obra e a pedra', abertura: 'A obra é o processo e a pedra é o resultado. O Graal é outra lenda. As fases são nigredo, albedo, citrinitas e rubedo; depois do século XV, muitos autores juntaram as duas últimas.', itens: [...l.obra,
     { nome: 'Sal, enxofre e mercúrio', texto: 'Os três princípios: o fixo, o corpo; o que queima, a alma; o volátil, o espírito', fontes: [{ nome: 'Oxford, Cabinet', url: 'https://www.cabinet.ox.ac.uk/node/3388' }] }], ligacoes: [OPUS] },
   { id: 'preparos', nome: 'Poções, garrafadas e banhos', abertura: 'Nomes parecidos para coisas diferentes.', aviso: 'O app não ensina nada para ingerir. Planta também faz mal e pode mexer com remédio.', itens: l.preparos, ligacoes: [OBJETOS, JARDIM] },
-  { id: 'leis', nome: 'As sete leis do Caibalion', abertura: 'Do livro de 1908, e não da Antiguidade. Os textos antigos atribuídos a Hermes não trazem esta lista.', itens: l.leis.map(item => ({ ...item, fontes: [{ nome: 'The Kybalion, no Gutenberg', url: 'https://www.gutenberg.org/cache/epub/14209/pg14209-images.html' }] })), ligacoes: [OPUS] },
   { id: 'cabalas', nome: 'As três cabalas', abertura: 'Três tradições com o mesmo nome de raiz e propósitos diferentes.', itens: [
     { nome: 'Judaica', texto: 'A de origem: a mística do judaísmo, estudada em geral com mestre', fontes: [wiki('Kabbalah', 'Kabbalah')] },
     { nome: 'Cristã', texto: 'Nasce no Renascimento, com Pico della Mirandola e Reuchlin', fontes: [wiki('Christian Kabbalah', 'Christian_Kabbalah')] },
@@ -109,6 +109,8 @@ export const ACERVOS: readonly Acervo[] = [
   { id: 'pedras', nome: 'Pedras', abertura: 'O que cada tradição vê em cada pedra.', aviso: 'Pedra não trata doença. Não beba água em que ficou uma pedra, e não lixe nem quebre: o pó faz mal.', itens: naturais(l.pedras), ligacoes: [OBJETOS] },
   { id: 'ervas', nome: 'Ervas', abertura: 'Como cada erva aparece em banhos, defumações e proteção.', aviso: 'Só história e uso de fora: nada aqui é para beber. Planta sem cuidado escrito não é planta segura. Na gravidez, com criança, bicho ou remédio, pergunte antes a um profissional.', itens: naturais(l.ervas), ligacoes: [JARDIM, OBJETOS] },
 ];
+/** O desenho de cada um, feito por `scripts/desenhos`. Para trocar por outra arte, basta trocar o arquivo. */
+export const desenhoDoNatural = (acervo: Pick<Acervo, 'id'>, item: Pick<Natural, 'id'>) => `/compendio/${acervo.id}/${item.id}.webp`;
 export const acervoPorId = (id: string | null | undefined) => ACERVOS.find(acervo => acervo.id === id);
 export function buscarNoAcervo(acervo: Acervo, busca: string): readonly Natural[] {
   const alvo = semAcento(busca.trim());
@@ -117,6 +119,10 @@ export function buscarNoAcervo(acervo: Acervo, busca: string): readonly Natural[
   return acervo.itens.filter(item => semAcento(`${item.nome} ${item.texto} ${item.cuidado ?? ''}`).includes(alvo)).sort((a, b) => noNome(a) - noNome(b));
 }
 export const temaPorId = (id: string | null | undefined) => TEMAS.find(tema => tema.id === id);
+/** As leis eram um tema; hoje moram no Caibalion. O endereço antigo continua valendo. */
+export const enderecoAtual = (id: string) => id === 'tema-leis' ? 'caibalion' : id;
+/** O que a ficha mostra por dentro também entra na busca. */
+const textoDeDentro = (id: string) => [...(SEQUENCIAS[id]?.cenas ?? []).flatMap(cena => [cena.nome, cena.tema, cena.diz]), ...(GUIAS[id]?.ideias ?? []).flatMap(ideia => [ideia.nome, ideia.texto]), ...(GUIAS[id]?.situacoes ?? []).map(item => item.frase)];
 
 /** Busca sem acento, no nome, no texto e nas práticas. Quem tem o nome vem antes. */
 export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema[]; naturais: { acervo: Acervo; item: Natural }[] } {
@@ -124,7 +130,7 @@ export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema
   if (!alvo) return { fichas: [...FICHAS], temas: [...TEMAS], naturais: [] };
   const tem = (...textos: (string | undefined)[]) => textos.some(texto => texto && semAcento(texto).includes(alvo)), noNome = (item: { nome: string }) => Number(!tem(item.nome));
   return {
-    fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas, ficha.longa?.historia, ficha.longa?.crencas)).sort((a, b) => noNome(a) - noNome(b)),
+    fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas, ficha.longa?.historia, ficha.longa?.crencas, ...textoDeDentro(ficha.id))).sort((a, b) => noNome(a) - noNome(b)),
     temas: TEMAS.filter(tema => tem(tema.nome, tema.abertura, ...tema.itens.flatMap(item => [item.nome, item.texto]))).sort((a, b) => noNome(a) - noNome(b)),
     naturais: ACERVOS.flatMap(acervo => buscarNoAcervo(acervo, busca).map(item => ({ acervo, item }))),
   };
