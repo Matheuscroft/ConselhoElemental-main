@@ -70,3 +70,15 @@ test('pedras e ervas: tudo com fonte, veneno com aviso, bichos pela lista do Jar
   assert.equal(lib.buscarNoAcervo(pedras, 'agata')[0].id, 'agata');
   assert.ok(lib.buscarNoCompendio('arruda').naturais.some(({ item: natural }) => natural.id === 'arruda'));
 });
+
+test('fichas longas: o grupo inteiro, com história e crenças em texto limpo', () => {
+  const prontos = ['bruxaria'], grupo = lib.FICHAS.filter(ficha => prontos.includes(ficha.grupo));
+  assert.deepEqual(grupo.filter(ficha => !ficha.longa).map(ficha => ficha.id), []);
+  assert.deepEqual(Object.keys(lib.LONGOS).filter(id => !lib.fichaPorId(id)), []);
+  for (const { id, longa } of lib.FICHAS) if (longa) for (const texto of [longa.historia, longa.crencas]) {
+    assert.ok(texto.length >= 90 && texto.length <= 700, `${id}: ${texto.length}`);
+    assert.match(texto, /[.!?"]$/, id);
+    assert.doesNotMatch(texto, /[[\]*⚠|]|https?:|conferir|magia (branca|negra)|garante|vai curar/i, id);
+  }
+  assert.equal(lib.buscarNoCompendio('yggdrasil').fichas[0].id, 'paganismo-nordico-heathenry-asatru');
+});

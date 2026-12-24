@@ -5,13 +5,15 @@
  */
 import dados from '@/data/compendio.json';
 import { toxicaPorId } from '@/lib/jardim/toxicas';
+import { BRUXARIA } from './fichas/bruxaria';
+import type { TextoLongo } from './fichas/tipos';
 import { CAMINHOS, GRUPOS_DE_CAMINHO, semAcento, type GrupoDeCaminho } from './caminhos';
 
 export type Nivel = 'F' | 'M' | 'R';
 export interface Fonte { nome: string; url: string }
 export interface Item { nome: string; texto: string; fontes: readonly Fonte[]; duvida?: boolean }
 export interface Ligacao { rotulo: string; para: string }
-export interface Ficha extends Item { id: string; grupo: GrupoDeCaminho; nivel: Nivel; praticas?: string; ligacoes: readonly Ligacao[]; /** Fonte incompleta, ou tradição viva que pede o olhar de quem a pratica. */ emRevisao: boolean }
+export interface Ficha extends Item { id: string; grupo: GrupoDeCaminho; nivel: Nivel; praticas?: string; ligacoes: readonly Ligacao[]; /** Fonte incompleta, ou tradição viva que pede o olhar de quem a pratica. */ emRevisao: boolean; /** A parte longa (Matheus, 24/12/2026): `fichas/`, por grupo. */ longa?: TextoLongo }
 export interface Tema { id: string; nome: string; abertura: string; aviso?: string; itens: readonly Item[]; ligacoes?: readonly Ligacao[] }
 
 export const NIVEIS: Readonly<Record<Nivel, { nome: string; oQue: string }>> = {
@@ -31,10 +33,11 @@ export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS],
 };
 
+export const LONGOS: Readonly<Record<string, TextoLongo>> = { ...BRUXARIA };
 const brutas = new Map(dados.fichas.map(item => [item.nome, item]));
 export const FICHAS: readonly Ficha[] = CAMINHOS.flatMap(({ id, nome, grupo }) => {
   const bruta = brutas.get(nome);
-  return bruta ? [{ ...bruta, id, grupo, nivel: bruta.nivel as Nivel, ligacoes: LIGACOES[id] ?? [], emRevisao: !!(bruta as Item).duvida || bruta.nivel === 'R' }] : [];
+  return bruta ? [{ ...bruta, id, grupo, nivel: bruta.nivel as Nivel, ligacoes: LIGACOES[id] ?? [], longa: LONGOS[id], emRevisao: !!(bruta as Item).duvida || bruta.nivel === 'R' }] : [];
 });
 export const fichaPorId = (id: string | null | undefined) => FICHAS.find(ficha => ficha.id === id);
 
@@ -104,7 +107,7 @@ export function buscarNoCompendio(busca: string): { fichas: Ficha[]; temas: Tema
   if (!alvo) return { fichas: [...FICHAS], temas: [...TEMAS], naturais: [] };
   const tem = (...textos: (string | undefined)[]) => textos.some(texto => texto && semAcento(texto).includes(alvo)), noNome = (item: { nome: string }) => Number(!tem(item.nome));
   return {
-    fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas)).sort((a, b) => noNome(a) - noNome(b)),
+    fichas: FICHAS.filter(ficha => tem(ficha.nome, ficha.texto, ficha.praticas, ficha.longa?.historia, ficha.longa?.crencas)).sort((a, b) => noNome(a) - noNome(b)),
     temas: TEMAS.filter(tema => tem(tema.nome, tema.abertura, ...tema.itens.flatMap(item => [item.nome, item.texto]))).sort((a, b) => noNome(a) - noNome(b)),
     naturais: ACERVOS.flatMap(acervo => buscarNoAcervo(acervo, busca).map(item => ({ acervo, item }))),
   };

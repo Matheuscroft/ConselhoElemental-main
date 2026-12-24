@@ -46,9 +46,10 @@ function FichaAberta({ ficha }: { ficha: Ficha }) {
     <div className="ds-moldura">
       <p>{ponto(ficha.texto)}</p>
       <dl>
+        {ficha.longa && <><div><dt>História</dt><dd>{ficha.longa.historia}</dd></div><div><dt>No que acredita</dt><dd>{ficha.longa.crencas}</dd></div></>}
         {ficha.praticas && <div><dt>Práticas e objetos</dt><dd>{ponto(ficha.praticas)}</dd></div>}
         <div><dt>{NIVEIS[ficha.nivel].nome}</dt><dd>{NIVEIS[ficha.nivel].oQue}</dd></div>
-        <Fontes fontes={ficha.fontes} />
+        <Fontes fontes={[...ficha.fontes, ...(ficha.longa?.fontes ?? [])]} />
       </dl>
       {ficha.emRevisao && <p className="altar-nota altar-aviso">Ficha em revisão: {ficha.nivel === 'R' ? 'falta o olhar de quem vive esta tradição.' : 'falta uma fonte melhor.'}</p>}
     </div>
