@@ -178,6 +178,13 @@ Salvar um sonho **vale 5 de Água**, e "não lembro" **não pontua**, mas fica m
 4. **Em aberto, sem data:** app nativo com leitura automática do Health Connect e do Apple Saúde. Decisão de produto à parte.
 5. **Depois, com o Prana (D.5):** recuperação do Prana pelo sono, regra de Matheus.
 
+### Fase 3, padrões: como ficou (24/12/2026)
+
+- **Regularidade:** quanto, em média, a hora de dormir e a de acordar se afastam do horário de costume nos últimos 30 dias, com 5 noites no mínimo. Até 30 min a tela diz "bem regulares"; até 1h, "variam um pouco"; acima, "variam bastante". Os cortes são escolha minha, a conferir. O fim de semana é comparado à semana com 3 noites de cada lado. O horário-alvo opcional não foi feito.
+- **O que anda junto** (90 dias, 3 dias de cada lado): humor, energia, foco e desgaste do dia depois de noite na meta e depois de noite curta; a duração da noite depois de treino, de jornada acima de 8h e de meta de água; pesadelos depois de cada tipo de noite. Dia sem noite registrada não entra.
+- **Lua:** a fase aparece escrita na noite e no sonho, e o sono médio por fase é uma curiosidade do Histórico. Não virou desenho nas luas do mês, porque ali a lua cheia já quer dizer meta batida.
+- **Falta** a importação do Samsung Health, que espera um arquivo real.
+
 ## Perguntas em aberto para Matheus
 
 Nenhuma. As respostas de 10/12/2026 são as decisões 7 a 14.
