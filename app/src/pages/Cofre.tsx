@@ -1,11 +1,14 @@
 import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CreditCard, Eye, EyeOff, Landmark, PencilLine, Plus, Repeat, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, Eye, EyeOff, Landmark, Paperclip, PencilLine, Plus, Repeat, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { avisarPagamento, mensagemDe } from '@/components/cofre/avisos';
 import { exigirValor } from '@/components/cofre/erro-de-campo';
+import { JanelaDosComprovantes, JanelaDosPapeis } from '@/components/cofre/Comprovantes';
+import { useDescartarArquivos } from '@/components/documentos/Arquivos';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeTexto, CampoDeValor, CampoDoDia, Formulario, Janela, JanelaValorEDia } from '@/components/cofre/Janelas';
 import { JanelaDoItem } from '@/components/cofre/JanelaDoItem';
 import { CaixaRegistradora } from '@/components/cofre/CaixaRegistradora';
@@ -18,9 +21,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { REVISAO, agendaDaConta } from '@/lib/cofre/ciclos';
 import { fimDoMes, inicioDoMes, mesmoPeriodo, proximaData, somarDias } from '@/lib/cofre/datas';
 import { paraSimular, simular, situacaoDaDivida, type Simulacao } from '@/lib/cofre/dividas';
+import { arquivosDoComprovante, comprovanteDe, comprovantesDe, type AlvoDoComprovante } from '@/lib/cofre/comprovantes';
 import { emReais, lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
 import { REPETICOES } from '@/lib/cofre/itens';
-import { avisoDaAssinatura, hojeLocal, movimentos, naoAnotado, proximos, totaisDeAssinaturas, vencimentos, visaoDoMes, type Movimento, type Vencimento } from '@/lib/cofre/saldo';
+import { avisoDaAssinatura, hojeLocal, idDoPeriodo, movimentos, naoAnotado, proximos, totaisDeAssinaturas, vencimentos, visaoDoMes, type Movimento, type Vencimento } from '@/lib/cofre/saldo';
 import type { ItemDoCofre, Lancamento, TipoDeItem } from '@/lib/cofre/tipos';
 import { monthName } from '@/lib/temporal/periodo';
 import { cicloDoCofre, nosCiclos } from '@/stores/app/cofre';
@@ -43,13 +47,16 @@ type Aberta =
   | { tipo: 'lancamento'; lancamento: Lancamento }
   | { tipo: 'ciclo'; item: ItemDoCofre }
   | { tipo: 'revisao' }
+  | { tipo: 'papeis'; alvo: AlvoDoComprovante }
+  | { tipo: 'comprovantes' }
   | null;
 
 /** O Cofre (ADR-016): quanto há, quanto ainda entra e sai, e o que está combinado. */
 export function Cofre() {
   const id = useId();
   const [params, setParams] = useSearchParams();
-  const itens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), habits = useAppStore(state => state.habits);
+  const itens = useAppStore(state => state.cofreItens), lancamentos = useAppStore(state => state.cofreLancamentos), habits = useAppStore(state => state.habits), registros = useAppStore(state => state.listasItens);
+  const descartar = useDescartarArquivos(), [pedir, confirmacao] = useConfirmar();
   const oculto = useEscolha('cofre:ocultar-valores'), noSantuario = useEscolha('cofre:valores-no-santuario');
   const [aberta, setAberta] = useState<Aberta>(null);
   const [aApagar, setAApagar] = useState<ItemDoCofre | 'tudo' | null>(null);
@@ -67,9 +74,9 @@ export function Cofre() {
   const dividas = itens.filter(item => item.kind === 'debt'), rendas = itens.filter(item => item.kind === 'income');
   const revisao = nosCiclos(habits, REVISAO);
   const pagarDaUrl = params.get('pagar'), periodoDaUrl = params.get('periodo');
-  const naUrl = pagarDaUrl && periodoDaUrl && itens.some(item => item.id === pagarDaUrl) ? { tipo: 'pagar' as const, itemId: pagarDaUrl, periodo: periodoDaUrl } : null;
+  const naUrl = pagarDaUrl && periodoDaUrl && itens.some(item => item.id === pagarDaUrl) ? { tipo: 'pagar' as const, itemId: pagarDaUrl, periodo: periodoDaUrl } : params.get('ver') === 'comprovantes' ? { tipo: 'comprovantes' as const } : null;
   const janela = aberta ?? naUrl;
-  const fechar = () => { setAberta(null); if (params.get('pagar')) setParams({}, { replace: true }); };
+  const fechar = () => { setAberta(null); if (params.get('pagar') || params.get('ver') === 'comprovantes') setParams({}, { replace: true }); };
 
   const tentar = (acao: () => void) => { setErro(''); try { acao(); } catch (falha) { setErro(mensagemDe(falha)); } };
   const paguei = (v: Vencimento) => {
@@ -81,16 +88,28 @@ export function Cofre() {
     });
   };
 
+  const quantosArquivos = (alvo: Pick<AlvoDoComprovante, 'id' | 'itemId' | 'periodo'>) => arquivosDoComprovante(comprovanteDe(registros, alvo)).length;
+  const alvoDo = (v: Vencimento): AlvoDoComprovante => ({ id: v.pagamento?.id ?? idDoPeriodo(v.item.id, v.periodo), nome: v.item.nome, dia: v.vencimento, itemId: v.item.id, periodo: v.periodo });
+  const anexo = (v: Vencimento) => { const alvo = alvoDo(v), n = quantosArquivos(alvo); return <button type="button" className="ds-elo cofre-anexo" aria-label={`Fatura e comprovante de ${v.item.nome}, ${data(v.vencimento, hoje)}${n ? `: ${plural(n, 'arquivo', 'arquivos')}` : ''}`}
+    onClick={() => setAberta({ tipo: 'papeis', alvo })}><Paperclip size={14} aria-hidden="true" />{n ? plural(n, 'arquivo', 'arquivos') : v.pagamento ? 'Juntar comprovante' : 'Juntar fatura'}</button>; };
+  /** Nas janelas de editar: leva aos arquivos daquele lançamento. */
+  const botaoDosPapeis = (alvo: AlvoDoComprovante) => { const n = quantosArquivos(alvo); return <button type="button" className="ds-elo" onClick={() => setAberta({ tipo: 'papeis', alvo })}><Paperclip size={16} aria-hidden="true" />{n ? plural(n, 'arquivo', 'arquivos') : alvo.entrada || !alvo.itemId ? 'Juntar comprovante' : 'Fatura e comprovante'}</button>; };
+  const apagarAvulso = (lancamento: Lancamento) => {
+    const arquivos = arquivosDoComprovante(comprovanteDe(registros, lancamento));
+    const apagar = () => { const acoes = useAppStore.getState(); acoes.removeLancamento(lancamento.id); acoes.removerComprovante(lancamento); descartar(arquivos); fechar(); };
+    if (arquivos.length) pedir({ titulo: 'Apagar com os arquivos?', texto: 'A fatura e o comprovante deste lançamento também são apagados. Não dá para desfazer.', acao: 'Apagar', aoConfirmar: apagar }); else apagar();
+  };
+
   /** A linha de um vencimento: paga (editar ou desfazer) ou a pagar. */
   const linha = (v: Vencimento, adiantado = false) => <li key={`${v.item.id}:${v.periodo}`} data-atrasado={!v.pagamento && v.vencimento < hoje || undefined}>
     <span><small>{v.pagamento ? `Paga em ${data(v.pagamento.dia, hoje)}` : v.vencimento < hoje ? `Atrasada, venceu ${data(v.vencimento, hoje)}` : v.vencimento === hoje ? 'Vence hoje' : `Vence ${data(v.vencimento, hoje)}`}</small></span>
     <b>{v.item.estimado && !v.pagamento ? 'cerca de ' : ''}{reais(v.pagamento?.valor ?? v.valor)}</b>
     {v.pagamento
-      ? <span className="cofre-linha-acoes">
+      ? <span className="cofre-linha-acoes">{anexo(v)}
         <button type="button" className="ds-elo" aria-label={`Editar o pagamento de ${v.item.nome}`} onClick={() => setAberta({ tipo: 'pagar', itemId: v.item.id, periodo: v.periodo })}>Editar</button>
         <button type="button" className="ds-elo" aria-label={`Desfazer o pagamento de ${v.item.nome}`} onClick={() => tentar(() => useAppStore.getState().desfazerPagamento(v.item.id, v.periodo))}>Desfazer</button>
       </span>
-      : <span className="cofre-linha-acoes"><button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Paguei ${v.item.nome}, ${data(v.vencimento, hoje)}`} onClick={() => paguei(v)}>
+      : <span className="cofre-linha-acoes">{anexo(v)}<button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Paguei ${v.item.nome}, ${data(v.vencimento, hoje)}`} onClick={() => paguei(v)}>
         <Check size={16} aria-hidden="true" />{adiantado ? 'Pagar adiantado' : 'Paguei'}</button></span>}
   </li>;
 
@@ -115,7 +134,7 @@ export function Cofre() {
   </div>;
   const novo = (kind: Exclude<TipoDeItem, 'goal'>, texto: string) => <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberta({ tipo: 'item', kind })}><Plus size={16} aria-hidden="true" />{texto}</button>;
 
-  const totais = totaisDeAssinaturas(itens);
+  const totais = totaisDeAssinaturas(itens), temComprovantes = comprovantesDe(registros).length > 0;
 
   return <AppLayout>
     <div className="elemental-system cofre" data-element="terra">
@@ -161,6 +180,7 @@ export function Cofre() {
             </article>;
           })}
           {contas.length > 0 && novo('bill', 'Nova conta')}
+          {temComprovantes && <button type="button" className="ds-elo cofre-ver-comprovantes" onClick={() => setAberta({ tipo: 'comprovantes' })}>Faturas e comprovantes</button>}
         </TabsContent>
 
         <TabsContent value="assinaturas" className="ds-moldura">
@@ -209,9 +229,9 @@ export function Cofre() {
         <ul className="cofre-linhas">
           {[...doMes].reverse().map(m => {
             const gravado = lancamentos.find(l => l.id === m.id);
-            const pagamento = !!m.itemId && !!m.periodo && !m.automatico && itens.some(item => item.id === m.itemId);
+            const arquivos = quantosArquivos(m), pagamento = !!m.itemId && !!m.periodo && !m.automatico && itens.some(item => item.id === m.itemId);
             return <li key={m.id}>
-              <span><strong>{m.descricao}</strong><small>{data(m.dia, hoje)}{m.automatico ? ', sozinho' : ''}</small></span>
+              <span><strong>{m.descricao}</strong><small>{data(m.dia, hoje)}{m.automatico ? ', sozinho' : ''}{arquivos ? `, ${plural(arquivos, 'arquivo', 'arquivos')}` : ''}</small></span>
               <b data-sentido={m.kind}>{m.kind === 'in' ? '+' : '−'} {reais(m.valor)}</b>
               <button type="button" className="ds-botao" data-tipo="fantasma" data-icone aria-label={`Editar ${m.descricao} de ${data(m.dia, hoje)}`}
                 onClick={() => setAberta(pagamento ? { tipo: 'pagar', itemId: m.itemId!, periodo: m.periodo! } : m.automatico && itens.some(item => item.id === m.itemId) ? { tipo: 'ajustar', movimento: m } : { tipo: 'lancamento', lancamento: gravado! })}>
@@ -241,9 +261,9 @@ export function Cofre() {
 
       <section className="ds-moldura" aria-labelledby={`${id}-privacidade`}>
         <h2 id={`${id}-privacidade`} className="ds-titulo-ornado">Privacidade</h2>
-        <p className="cofre-nota">O Cofre não pede senha de banco, número de cartão, CPF nem chave Pix, e nada daqui vai para IA.</p>
+        <p className="cofre-nota">O Cofre não pede senha de banco, número de cartão, CPF nem chave Pix, e nada daqui vai para IA. As faturas e os comprovantes que você juntar ficam num espaço privado: só a sua conta abre.</p>
         <label className="cofre-marcar"><input type="checkbox" checked={noSantuario} onChange={event => escolher('cofre:valores-no-santuario', event.target.checked)} />Mostrar valores no cartão do Santuário</label>
-        {(itens.length > 0 || lancamentos.length > 0) && <button type="button" className="ds-elo cofre-apagar" onClick={() => setAApagar('tudo')}>Apagar tudo do Cofre</button>}
+        {(itens.length > 0 || lancamentos.length > 0 || temComprovantes) && <button type="button" className="ds-elo cofre-apagar" onClick={() => setAApagar('tudo')}>Apagar tudo do Cofre</button>}
       </section>
     </div>
 
@@ -260,32 +280,37 @@ export function Cofre() {
       return <JanelaValorEDia key={`${janela.itemId}:${janela.periodo}`} titulo={pago ? `Pagamento: ${item.nome}` : `Paguei ${item.nome}`} acao={pago ? 'Salvar' : 'Paguei'}
         valorInicial={pago?.valor ?? v?.valor ?? item.valor} diaInicial={pago?.dia ?? hoje} aoFechar={fechar}
         aoSalvar={(valor, dia) => { useAppStore.getState().pagarNoCofre(janela.itemId, janela.periodo, { valor, dia }); }}
-        extra={pago && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().desfazerPagamento(janela.itemId, janela.periodo); fechar(); }}>Desfazer pagamento</button>} />;
+        extra={<>{botaoDosPapeis(v ? alvoDo(v) : { id: pago?.id ?? idDoPeriodo(janela.itemId, janela.periodo), nome: item.nome, dia: pago?.dia ?? hoje, itemId: janela.itemId, periodo: janela.periodo })}
+          {pago && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().desfazerPagamento(janela.itemId, janela.periodo); fechar(); }}>Desfazer pagamento</button>}</>} />;
     })()}
     {janela?.tipo === 'ajustar' && <JanelaValorEDia titulo={janela.movimento.descricao} descricao="Entrou ou saiu sozinho. Corrija se veio diferente." valorInicial={janela.movimento.valor} diaInicial={janela.movimento.dia} aoFechar={fechar}
       aoSalvar={(valor, dia) => { useAppStore.getState().ajustarAutomatico(janela.movimento.itemId!, janela.movimento.periodo!, { valor, dia }); }}
-      extra={<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => {
+      extra={<>{botaoDosPapeis({ id: janela.movimento.id, nome: janela.movimento.descricao, dia: janela.movimento.dia, itemId: janela.movimento.itemId, periodo: janela.movimento.periodo, ...(janela.movimento.kind === 'in' ? { entrada: true as const } : {}) })}<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => {
         const m = janela.movimento; useAppStore.getState().ajustarAutomatico(m.itemId!, m.periodo!, { valor: m.valor, dia: m.dia, naoAconteceu: true }); fechar();
-      }}>Não aconteceu</button>} />}
+      }}>Não aconteceu</button></>} />}
     {janela?.tipo === 'lancamento' && <JanelaValorEDia titulo={janela.lancamento.descricao || (janela.lancamento.kind === 'in' ? 'Entrada' : 'Saída')} valorInicial={janela.lancamento.valor} diaInicial={janela.lancamento.dia} aoFechar={fechar}
       aoSalvar={(valor, dia) => { useAppStore.getState().mudarLancamento(janela.lancamento.id, { valor, dia, descricao: janela.lancamento.descricao }); }}
-      extra={<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().removeLancamento(janela.lancamento.id); fechar(); }}>Apagar</button>} />}
+      extra={<>{botaoDosPapeis({ id: janela.lancamento.id, nome: janela.lancamento.descricao || (janela.lancamento.kind === 'in' ? 'Entrada' : 'Saída'), dia: janela.lancamento.dia, ...(janela.lancamento.kind === 'in' ? { entrada: true as const } : {}) })}
+        <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => apagarAvulso(janela.lancamento)}>Apagar</button></>} />}
+    {janela?.tipo === 'papeis' && <JanelaDosPapeis alvo={janela.alvo} aoFechar={fechar} />}
+    {janela?.tipo === 'comprovantes' && <JanelaDosComprovantes oculto={oculto} aoFechar={fechar} />}
+    {confirmacao}
 
     <AlertDialog open={aApagar !== null} onOpenChange={estaAberta => { if (!estaAberta) setAApagar(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{aApagar === 'tudo' ? 'Apagar tudo do Cofre?' : `Apagar ${aApagar?.nome}?`}</AlertDialogTitle>
           <AlertDialogDescription>{aApagar === 'tudo'
-            ? 'Entradas, contas, assinaturas, dívidas, metas, lançamentos e saldo saem deste aparelho e da sua conta. Os ciclos do Cofre saem da rotina, e os pontos já ganhos ficam. Não dá para desfazer.'
+            ? 'Entradas, contas, assinaturas, dívidas, metas, lançamentos, saldo, faturas e comprovantes saem deste aparelho e da sua conta. Os ciclos do Cofre saem da rotina, e os pontos já ganhos ficam. Não dá para desfazer.'
             : aApagar?.kind === 'goal'
               ? 'A meta é apagada. O que foi guardado nela continua fora do saldo: se quiser usar, retire antes. Não dá para desfazer.'
-              : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo. Não dá para desfazer.'}</AlertDialogDescription>
+              : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo, e as faturas e os comprovantes ficam guardados. Não dá para desfazer.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
           <AlertDialogAction onClick={() => {
             const acoes = useAppStore.getState();
-            if (aApagar === 'tudo') acoes.apagarCofre(); else if (aApagar && itens.some(item => item.id === aApagar.id)) acoes.removeItemDoCofre(aApagar.id);
+            if (aApagar === 'tudo') { const arquivos = comprovantesDe(acoes.listasItens).flatMap(arquivosDoComprovante); acoes.apagarCofre(); descartar(arquivos); } else if (aApagar && itens.some(item => item.id === aApagar.id)) acoes.removeItemDoCofre(aApagar.id);
             setAApagar(null);
           }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
