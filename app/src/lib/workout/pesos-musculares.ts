@@ -198,7 +198,7 @@ const NADO: Readonly<Record<string, PesosDoExercicio>> = {
   paddles: p([DOR, TRI, DA], [PS, DP], [AB]),
 };
 
-const ARTES_DE_CHUTE = new Set(['Taekwondo', 'Karatê', 'Kung fu / Wushu', 'Hapkido', 'Pencak Silat', 'Savate', 'Krav Maga']);
+const ARTES_DE_CHUTE = new Set(['Taekwondo', 'Karatê', 'Kung fu / Wushu', 'Hapkido', 'Pencak Silat', 'Savate', 'Krav Maga', 'Hung Gar', 'Shaolin do Norte']);
 const ARTES_DE_CHUTE_E_SOCO = new Set(['Muay Thai', 'Kickboxing', 'Sanda', 'Lethwei', 'MMA']);
 const ARTES_DE_AGARRE = new Set(['Jiu-jitsu', 'Judô', 'Luta olímpica', 'Luta greco-romana', 'Luta livre', 'Sambo', 'Jiu-jitsu tradicional']);
 
@@ -214,6 +214,7 @@ function pesosDoCardio(id: string, familia: string): PesosDoExercicio | undefine
     case 'Boxe': return p([DA, TRI, OB], [PS, SER, QUA, GLU, PAN, CA], [AB]);
     case 'Sumô': return p([QUA, GLU, ADU], [ANT, CA, AB, PAN]);
     case 'Capoeira': return p([QUA, GLU, FQ], [DA, TRI, AB, OB, ADU, POS], [ANT]);
+    case 'Tai chi': case 'Baguazhang': case 'Xingyiquan': return p([], [QUA, GLU], [AB]);
     case 'Aikido': return p([], [QUA, GLU, ANT], [AB]);
     case 'Kendo': case 'Esgrima': return p([QUA, GLU, PAN], [ANT, DA, TRI], [AB]);
     default: return undefined;

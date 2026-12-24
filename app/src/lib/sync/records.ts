@@ -21,7 +21,7 @@ const record = (value: unknown): value is Data => !!value && typeof value === 'o
 export const SYNC_TABLES = ['profile', 'actions', 'goals', 'goal_items', 'sequences', 'sequence_items', 'events', 'drafts',
   'custom_areas', 'workout_exercises', 'workout_templates', 'workout_sessions', 'body_measurements', 'workout_ratings', 'books', 'mood_entries',
   'work_jobs', 'work_exceptions', 'work_shifts', 'sleep_entries', 'food_entries', 'pantry_foods', 'languages', 'oracle_entries', 'period_goals', 'astro_entries',
-  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records', 'bond_items', 'bond_records', 'health_items', 'health_records', 'art_items', 'art_records', 'home_items', 'home_records', 'self_care_items', 'leisure_items', 'leisure_records', 'list_items', 'pantry_stock', 'plant_items', 'plant_records', 'pet_items', 'pet_records'] as const;
+  'finance_items', 'finance_entries', 'chakra_entries', 'study_items', 'study_records', 'bond_items', 'bond_records', 'health_items', 'health_records', 'art_items', 'art_records', 'home_items', 'home_records', 'self_care_items', 'leisure_items', 'leisure_records', 'list_items', 'pantry_stock', 'plant_items', 'plant_records', 'pet_items', 'pet_records', 'practice_items', 'practice_records'] as const;
 export type SyncTable = typeof SYNC_TABLES[number];
 
 export interface SyncRow {
@@ -197,6 +197,9 @@ export function toRecords(states: SavedStates): SyncRow[] {
   items(core.jardimRegistros ?? [], 'jardimRegistros').forEach((item, index) => add('plant_records', idOf(item, 'jardimRegistros'), idOf(item, 'jardimRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.bestiarioItens ?? [], 'bestiarioItens').forEach((item, index) => add('pet_items', idOf(item, 'bestiarioItens'), idOf(item, 'bestiarioItens', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.bestiarioRegistros ?? [], 'bestiarioRegistros').forEach((item, index) => add('pet_records', idOf(item, 'bestiarioRegistros'), idOf(item, 'bestiarioRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
+  // Altar (ADR-031): paths and rituals in one table; what was done and the hunches in another. Neutral table names on purpose.
+  items(core.altarItens ?? [], 'altarItens').forEach((item, index) => add('practice_items', idOf(item, 'altarItens'), idOf(item, 'altarItens', 'kind'), null, index, item));
+  items(core.altarRegistros ?? [], 'altarRegistros').forEach((item, index) => add('practice_records', idOf(item, 'altarRegistros'), idOf(item, 'altarRegistros', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.listasItens ?? [], 'listasItens').forEach((item, index) => add('list_items', idOf(item, 'listasItens'), idOf(item, 'listasItens', 'kind'), typeof item.paiId === 'string' ? item.paiId : null, index, item));
   items(core.alimentosEmCasa ?? [], 'alimentosEmCasa').forEach((item, index) => add('pantry_stock', idOf(item, 'alimentosEmCasa'), null, null, index, item));
   // Laços (ADR-019): people and groups in one table, moments in another.
@@ -319,6 +322,8 @@ export function fromRecords(rows: readonly SyncRow[]): SavedStates {
     ...(of('plant_records').length ? { jardimRegistros: datas('plant_records') } : {}),
     ...(of('pet_items').length ? { bestiarioItens: datas('pet_items') } : {}),
     ...(of('pet_records').length ? { bestiarioRegistros: datas('pet_records') } : {}),
+    ...(of('practice_items').length ? { altarItens: datas('practice_items') } : {}),
+    ...(of('practice_records').length ? { altarRegistros: datas('practice_records') } : {}),
     ...(of('list_items').length ? { listasItens: datas('list_items') } : {}),
     ...(of('pantry_stock').length ? { alimentosEmCasa: datas('pantry_stock') } : {}),
     user: profile.user,

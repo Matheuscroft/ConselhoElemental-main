@@ -1,0 +1,7 @@
+/* "Praticar com o elemento" (ADR-031): usado na sessão de treino, no cartão do ciclo e no resumo. */
+.praticar-elemento { display: grid; gap: 12px; min-width: 0; margin: 16px 0 0; padding: 14px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 16px; background: rgb(255 255 255 / 4%); }
+.praticar-elemento > legend { padding: 0 6px; font-size: var(--ds-text-body); font-weight: 600; }
+.praticar-elemento p { margin: 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(255 255 255 / 74%); overflow-wrap: anywhere; }
+.praticar-elemento label { display: grid; gap: 6px; font-size: var(--ds-text-small); color: rgb(255 255 255 / 82%); }
+.praticar-elemento :is(input, textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; background: rgb(0 0 0 / 24%); color: inherit; font-size: var(--ds-text-body); }
+.praticar-elemento textarea { min-height: 84px; resize: vertical; }

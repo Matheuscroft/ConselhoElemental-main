@@ -7,7 +7,7 @@ Mapa de onde cada coisa fica. Organizado em 02/12/2026 (item 18 das pendências)
 | [PENDENCIAS.md](PENDENCIAS.md) | O backlog, na ordem combinada com Matheus. Marcar `[x]` com data e commit ao concluir. |
 | [CHANGELOG.md](CHANGELOG.md) | Uma linha por publicação, a mais nova no topo. |
 | [00-Overview/](00-Overview/) | Visão geral e glossário. |
-| [01-Domain-Core/](01-Domain-Core/) | Regras do domínio: entidades, hierarquia, pontuação e Prana, astrologia, modalidades de treino. |
+| [01-Domain-Core/](01-Domain-Core/) | Regras do domínio: entidades, hierarquia, pontuação e Prana, astrologia, modalidades de treino, tradições mágicas (levantamento com fontes). |
 | [02-Platform-Architecture/](02-Platform-Architecture/) | Como o app é construído: módulos, ações e hábitos, lista diária, IA e voz, Grimório, fluxos e UX. |
 | [04-ADRs/](04-ADRs/) | Decisões, uma por arquivo (`ADR-NNN-titulo.md`). |
 | [operacao/](operacao/) | Procedimentos em vigor: publicar, migrações, testes. |

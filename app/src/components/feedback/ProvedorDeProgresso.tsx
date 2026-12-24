@@ -22,8 +22,8 @@ import { getWeekStartsOnPreference } from '@/lib/temporal/preferences';
 import { NoticiaElemental } from './NoticiaElemental';
 import { MAX_VISIVEIS, empilhar, intensidadeDoXp, noticiasDeConclusoes, remover, type Noticia } from './fila';
 
-const lerEstado = (s: { habits: unknown; actions: unknown; user: unknown; books?: unknown; quests?: unknown[]; projects?: unknown[] }) =>
-  ({ habits: s.habits, actions: s.actions, user: s.user, livros: s.books, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
+const lerEstado = (s: { habits: unknown; actions: unknown; executionLogs?: unknown; user: unknown; books?: unknown; quests?: unknown[]; projects?: unknown[] }) =>
+  ({ habits: s.habits, actions: s.actions, executionLogs: s.executionLogs, user: s.user, livros: s.books, conquistas: [...(s.quests ?? []), ...(s.projects ?? [])] }) as unknown as EstadoLido;
 
 const CHAVE_DE_XP: Record<ElementoDoRitual, 'xp_earth' | 'xp_fire' | 'xp_water' | 'xp_air'> = { terra: 'xp_earth', fogo: 'xp_fire', agua: 'xp_water', ar: 'xp_air' };
 

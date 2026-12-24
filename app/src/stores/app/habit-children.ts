@@ -313,6 +313,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         if (targetHabit.sourceModule === 'modulo_atelie') return get().concluirCicloDoAtelie(targetHabit, completionAt, timeSpentMinutes, !!metadata?.timedSeconds);
         // Jardim (ADR-029): the day comes from the waterings and the plant care recorded there.
         if (targetHabit.sourceModule === 'modulo_jardim') return get().conferirCicloDoJardim(completionAt);
+        // Altar (ADR-031): marking the cycle records the practice in the diary, and the day is paid from there.
+        if (targetHabit.sourceModule === 'modulo_altar') return get().concluirCicloDoAltar(targetHabit, completionAt, timeSpentMinutes);
         // Bestiário (ADR-030): the routine only concludes a day its records say is done; each care's cycle runs through the engine below.
         if (ehCicloDaRotina(targetHabit) && !get().rotinaDosBichosPaga(completionAt)) return 0;
         // Morada (ADR-026): a cleaning list's day comes from the recorded cleanings; a care's cycle runs through the engine below.
@@ -539,6 +541,8 @@ export const createHabitChildrenSlice = (set: StoreSet, get: StoreGet) => ({
         const doAtelie = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_atelie');
         if (doAtelie) { get().desfazerCicloDoAtelie(doAtelie, new Date(completionDate)); return; }
         if (get().habits.some((item) => item.id === habitId && item.sourceModule === 'modulo_jardim')) { get().conferirCicloDoJardim(new Date(completionDate)); return; }
+        const doAltar = get().habits.find((item) => item.id === habitId && item.sourceModule === 'modulo_altar');
+        if (doAltar) { get().desfazerCicloDoAltar(doAltar, new Date(completionDate)); return; }
         // Bestiário: while the records say the day is done, the completion stays; it leaves when an item is unmarked there.
         if (ehCicloDaRotina(get().habits.find((item) => item.id === habitId)) && get().rotinaDosBichosPaga(new Date(completionDate))) return;
         const deLista = get().habits.find((item) => item.id === habitId && ehCicloDeLista(get().moradaItens, item));

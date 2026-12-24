@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { Pencil, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { ELEMENTS } from '@/constants';
+import { tentar } from '@/components/liceu/comum';
+import { useConfirmar } from '@/components/morada/useConfirmar';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { GRUPOS_DE_CAMINHO, buscarCaminhos, verboDoCaminho } from '@/lib/altar/caminhos';
+import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipos';
+import { useAppStore } from '@/stores/appStore';
+import type { ElementId } from '@/types';
+import { fazer } from './fazer';
+
+const ELEMENTOS: readonly ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
+
+/** Os caminhos: um, vários ou nenhum. O que não estiver na lista, a pessoa cria. */
+export function Caminhos() {
+  const itens = useAppStore(state => state.altarItens), meus = caminhosDe(itens), escolhidos = new Set(meus.map(caminho => caminho.id));
+  const [busca, setBusca] = useState(''), [folha, setFolha] = useState<{ caminho?: Caminho } | null>(null), [pedir, confirmacao] = useConfirmar();
+  const achados = buscarCaminhos(busca), buscando = !!busca.trim();
+  return <>
+    <section className="ds-moldura" aria-labelledby="altar-meus-caminhos">
+      <h2 id="altar-meus-caminhos" className="ds-titulo-ornado">Seus caminhos</h2>
+      {meus.length ? <ul className="liceu-lista liceu-fios">{meus.map(caminho => <li key={caminho.id} className="altar-linha">
+        <div><strong>{caminho.nome}</strong><small>Você diz “{caminho.verbo ?? verboDoCaminho(caminho.catalogo)}”</small></div>
+        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar: ${caminho.nome}`} onClick={() => setFolha({ caminho })}><Pencil size={16} aria-hidden="true" />Ajustar</button>
+      </li>)}</ul> : <p className="liceu-nota altar-quieto">Escolha um, vários ou nenhum. Dá para mudar quando quiser, e só você vê.</p>}
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Criar o meu</button></div>
+    </section>
+
+    <section className="ds-moldura" aria-labelledby="altar-tradicoes">
+      <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>
+      <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
+      <p className="liceu-nota">Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
+      {GRUPOS_DE_CAMINHO.map(grupo => {
+        const daqui = achados.filter(caminho => caminho.grupo === grupo.id);
+        return daqui.length > 0 && <details key={`${grupo.id}-${buscando}`} className="altar-grupo" open={buscando || undefined}>
+          <summary>{grupo.nome} <small>{daqui.length}</small></summary>
+          <div className="ds-fichas ds-fichas--linha" role="group" aria-label={grupo.nome}>{daqui.map(caminho => <button key={caminho.id} type="button" aria-pressed={escolhidos.has(idDoCaminho(caminho.id))} onClick={() => fazer(() => useAppStore.getState().alternarCaminho(caminho.id))}>{caminho.nome}</button>)}</div>
+        </details>;
+      })}
+      {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
+    </section>
+
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => pedir({ titulo: 'Apagar tudo do Altar?', texto: 'Saem caminhos, rituais, a roda do ano, o diário, os palpites e o que você pôs nos Ciclos daqui. Os pontos ficam. Não dá para desfazer.', acao: 'Apagar tudo', aoConfirmar: () => { useAppStore.getState().apagarTudoDoAltar(); toast('O Altar está vazio.'); } })}>Apagar tudo do Altar</button></div>
+    {folha && <FolhaDoCaminho caminho={folha.caminho} aoFechar={() => setFolha(null)} />}
+    {confirmacao}
+  </>;
+}
+
+function FolhaDoCaminho({ caminho, aoFechar }: { caminho?: Caminho; aoFechar: () => void }) {
+  const [nome, setNome] = useState(caminho?.nome ?? ''), [verbo, setVerbo] = useState(caminho?.verbo ?? ''), [elementos, setElementos] = useState<Partial<Record<ElementId, string>>>(caminho?.elementos ?? {}), [erro, setErro] = useState('');
+  const concluir = (acao: () => unknown) => { const falha = tentar(acao); setErro(falha); if (!falha) aoFechar(); };
+  const salvar = () => concluir(() => {
+    const entrada = { nome, verbo, elementos };
+    if (caminho) useAppStore.getState().updateCaminho(caminho.id, entrada); else useAppStore.getState().addCaminho(entrada);
+  });
+  return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
+    <SheetContent side="bottom" className="elemental-system liceu modulo-altar ds-folha altar-folha">
+      <SheetHeader><SheetTitle>{caminho ? caminho.nome : 'Criar um caminho'}</SheetTitle><SheetDescription>As suas palavras e o que cada elemento é para você.</SheetDescription></SheetHeader>
+      <form className="liceu-form altar-folha-corpo" noValidate onSubmit={evento => { evento.preventDefault(); salvar(); }}>
+        {!caminho?.catalogo && <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={e => setNome(e.target.value)} /></label>}
+        <label className="ds-campo"><span>Como você diz (opcional)</span><input value={verbo} maxLength={30} onChange={e => setVerbo(e.target.value)} placeholder={verboDoCaminho(caminho?.catalogo)} /></label>
+        <div className="liceu-duas">{ELEMENTOS.map(id => <label key={id} className="ds-campo"><span>{ELEMENTS[id].name} é</span><input value={elementos[id] ?? ''} maxLength={LIMITES.associacao} onChange={e => setElementos({ ...elementos, [id]: e.target.value })} /></label>)}</div>
+        <p className="liceu-nota">Isto é só para você: não muda pontos.</p>
+        {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+        <div className="liceu-acoes">
+          <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
+          {caminho && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => concluir(() => useAppStore.getState().removerCaminho(caminho.id))}>Tirar dos meus</button>}
+        </div>
+      </form>
+    </SheetContent>
+  </Sheet>;
+}

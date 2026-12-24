@@ -4,6 +4,8 @@ import type { NativeWorkoutSession, UUIDv4, WorkoutTemplate } from '@/types/work
 import type { Habit, CycleSequence } from '@/types';
 import { AREAS } from '@/constants';
 import { projectTemplateReward } from './native-reward-preview';
+import { exerciseVolumes } from './native-progress-reward';
+import { fracaoDeLuta } from '@/lib/altar/lutas';
 
 export function workoutHabitData(template: WorkoutTemplate, daysOfWeek: number[]): Partial<Habit> {
   const core = useAppStore.getState();
@@ -49,6 +51,7 @@ export function completeFitnessSession(session: NativeWorkoutSession, habitId?: 
     sessionId: session.id, coreEntityId: habitId ? undefined : session.coreEntityId, habitId, title: session.nameSnapshot,
     baseValue: session.baseValue, durationSeconds: session.durationSeconds, completedAt: session.completedAt, effortLevel: session.effortLevel,
     declaredPlannedExecution: session.executionMode === 'CHECKIN',
+    luta: session.pratica ? { elementId: session.pratica.elementId, fracao: fracaoDeLuta(session.exerciseResults, exerciseVolumes(session.exerciseResults)) } : undefined,
     fullCompletion: session.exerciseResults.every((exercise) => exercise.sets.every((series) => series.completed && !series.skipped)),
   });
   return { ...session, coreEntityId: log.subjectId as UUIDv4, coreExecutionLogId: log.id as UUIDv4 };

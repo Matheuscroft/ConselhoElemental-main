@@ -1,4 +1,5 @@
-import type { Action, ExecutionLog, Task } from '@/types';
+import type { Action, ElementId, ExecutionLog, Task } from '@/types';
+import { dividirTreino } from '../altar/lutas.ts';
 
 export interface NativeActionCompletion {
   sessionId: string;
@@ -11,6 +12,8 @@ export interface NativeActionCompletion {
   habitId?: string;
   declaredPlannedExecution?: boolean;
   fullCompletion?: boolean;
+  /** Luta praticada com o elemento (ADR-031): divide a parte da sessão que foi luta; o total não muda. */
+  luta?: { elementId: ElementId; fracao: number };
 }
 
 const effortRules: Record<number, { multiplier: number; cap: number; pranaCost: number }> = {
@@ -60,6 +63,7 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
     subareaId: null, subareaSecondaryId1: null, subareaSecondaryId2: null, elementId: 'terra',
     isInProgress: false, elapsedSeconds: 0, lastStartedAt: null, isExpanded: false, sortOrder: existing?.sortOrder ?? 0,
   };
+  const elementShares = input.luta ? dividirTreino(executedValue, input.luta.elementId, input.luta.fracao) : undefined;
   const log: ExecutionLog = {
     id: crypto.randomUUID(), subjectId: action.id, subjectType: 'ACTION', timestamp,
     sourceModule: 'modulo_treino', sourceRefId: input.sessionId, actualTimeMinutes: minutes, actualEffortLevel: effortLevel,
@@ -67,6 +71,7 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
     durationSource: input.declaredPlannedExecution ? 'DECLARED_PLANNED' : 'MEASURED',
     baseValue: input.baseValue, rawValue, effortCap, pranaDeltaApplied: pranaAfter - pranaBefore,
     ruleVersion: 'core-native-leaf-v3',
+    ...(elementShares ? { elementShares } : {}),
   };
   return { action, log, pranaAfter };
 }

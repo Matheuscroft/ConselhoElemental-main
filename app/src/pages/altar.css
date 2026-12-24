@@ -1,0 +1,64 @@
+/* Altar (ADR-031): só o que o guia (liceu.css, elemental-blocos.css) não traz. Acento: água. Cores e medidas vêm dos tokens. */
+.liceu.modulo-altar { --liceu: var(--element-agua, rgb(var(--el-gold))); }
+.liceu.modulo-altar:not(.altar-folha, .altar-janela) { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.altar-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); min-width: 0; }
+.altar-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
+.altar-linha > div:first-child { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.altar-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.altar-selos { display: inline-flex; gap: 4px; }
+.altar-selos > i { display: inline-flex; color: var(--elem-acento); }
+.altar-anotado { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.altar-quieto { text-align: center; }
+.altar-pratica { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding-block: 10px; text-align: start; overflow-wrap: anywhere; }
+.altar-pratica small { color: rgb(var(--el-muted)); }
+.altar-registro { padding-block: 6px; min-width: 0; overflow-wrap: anywhere; }
+.altar-registro-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.altar-registro > p { margin: 0; padding-block: 4px 8px; }
+.altar-nota { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); white-space: pre-line; }
+.altar-dia h3, .altar-passos h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.altar-dia h3 small { margin-inline-start: 8px; font-family: var(--ds-font-body, inherit); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.altar-dia + .altar-dia { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); }
+.altar-grupo > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; cursor: pointer; }
+.altar-grupo + .altar-grupo { border-block-start: 1px solid var(--ds-fio); }
+.altar-grupo > div { padding-block-end: 14px; }
+.altar-grupo small { color: rgb(var(--el-muted)); }
+
+.altar-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.altar-folha.ds-folha { inline-size: 100%; margin-inline: auto; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+.altar-folha > div:first-child { padding: 0 36px 0 0; }
+.altar-folha .ds-campo > legend, .altar-janela .ds-campo > legend { margin-bottom: 6px; font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
+.altar-ficha { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.altar-aviso { padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); }
+.altar-passos { display: grid; gap: 10px; min-width: 0; }
+.altar-passos > ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.altar-passo { display: grid; gap: 8px; padding-block-start: 10px; border-block-start: 1px solid var(--ds-fio); min-width: 0; }
+.altar-passo > header { display: flex; align-items: center; justify-content: space-between; }
+.altar-passo > header b { font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+.altar-tres { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+@media (min-width: 40rem) { .altar-tres { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .7fr); } }
+
+.altar-janela { display: grid; align-content: space-between; gap: 18px; min-block-size: min(34rem, 86dvh); }
+.altar-janela > div:first-child { padding-inline: 28px; }
+.altar-janela > div:first-child > * { text-align: center; }
+.altar-andamento { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.altar-andamento > i { inline-size: 8px; block-size: 8px; rotate: 45deg; border: 1px solid rgb(var(--el-gold) / .5); }
+.altar-andamento > i[data-feito] { background: rgb(var(--el-gold) / .5); }
+.altar-andamento > i[data-agora] { background: var(--elem-acento); border-color: var(--elem-acento); }
+.altar-cena { display: grid; gap: 16px; min-width: 0; text-align: center; }
+.altar-cena > small { color: var(--elem-acento); }
+.altar-guia { margin: 0; font-size: var(--ds-text-lead); line-height: 1.6; outline: none; overflow-wrap: anywhere; }
+.altar-cena > .ds-elo { align-self: center; justify-self: center; }
+.altar-sentido { margin: 0; color: var(--elem-acento); overflow-wrap: anywhere; }
+.altar-cena .ds-campo { text-align: start; }
+.altar-tempo { display: grid; justify-items: center; gap: 12px; }
+.altar-tempo p { margin: 0; }
+.altar-relogio { font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
+.altar-sopro { inline-size: 72px; block-size: 72px; border-radius: 50%; border: 1px solid var(--elem-acento); background: radial-gradient(circle, var(--elem-acento), transparent 70%); opacity: .55; scale: .7; transition: scale var(--altar-passo) linear; }
+.altar-sopro[data-fase='inspirar'] { scale: 1.15; }
+.altar-pe { display: flex; justify-content: space-between; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .altar-sopro { transition: none; scale: 1; } }
+
+/* Fase 2: pontos do dia e repetição nos Ciclos. */
+.modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
+.modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
+.modulo-altar .altar-repetir > .ds-botao { justify-self: start; }
