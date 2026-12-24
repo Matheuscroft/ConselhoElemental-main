@@ -51,7 +51,7 @@ Em qualquer nível, a pessoa pode anotar a própria prática e criar o próprio 
 | Luciferianismo | Venera Lúcifer como portador da luz ou princípio de libertação | Estudo, invocação | F | [Luciferianism](https://en.wikipedia.org/wiki/Luciferianism) |
 | Satanismo teísta | Correntes que creem em Satã como ser; diferente do de LaVey | — | F | [Theistic Satanism](https://en.wikipedia.org/wiki/Theistic_Satanism) |
 | Picatrix e magia astral | Grande manual árabe de magia dos astros, depois traduzido na Europa | Talismã feito na hora certa | F | [Picatrix](https://en.wikipedia.org/wiki/Picatrix) |
-| Franz Bardon | Hermetista tcheco do século XX | Treino em etapas, trabalho com os elementos (a conferir) | F | [Franz Bardon](https://en.wikipedia.org/wiki/Franz_Bardon) |
+| Franz Bardon | Hermetista tcheco do século XX | Treino em dez passos para corpo, alma e espírito; trabalho com os elementos | F | [Franz Bardon](https://en.wikipedia.org/wiki/Franz_Bardon) |
 | Maçonaria | Fraternidade iniciática ligada, na origem, aos pedreiros medievais; não é religião nem magia, mas influenciou as ordens | — | R | [Freemasonry](https://en.wikipedia.org/wiki/Freemasonry) |
 | Gnosticismo | Correntes religiosas dos primeiros séculos; salvação pelo conhecimento | Estudo | F | [Gnosticism](https://en.wikipedia.org/wiki/Gnosticism) |
 | Gnose de Samael Aun Weor | Movimento esotérico latino-americano do século XX | — | F | [Samael Aun Weor](https://en.wikipedia.org/wiki/Samael_Aun_Weor) |
@@ -66,12 +66,12 @@ Em muitas culturas, "bruxaria" significa fazer mal por meios mágicos; o sentido
 |---|---|---|---|---|
 | Wicca | Religião moderna, apresentada ao público em 1954 por Gerald Gardner | Círculo, Lua, oito festivais, athame, cálice, vela, livro das sombras. Há solitários e covens com iniciação | M | [Wicca](https://en.wikipedia.org/wiki/Wicca), [instrumentos](https://en.wikipedia.org/wiki/Magical_tools_in_Wicca) |
 | Bruxaria tradicional | Grupos modernos que se distinguem da Wicca, inspirados no folclore local, e que se dizem de raiz antiga | Folclore, espíritos do lugar | M | [Neopagan witchcraft](https://en.wikipedia.org/wiki/Neopagan_witchcraft) |
-| Bruxaria verde | Ervas, plantas e natureza ao redor | Horta, sachês, banhos | M | ⚠ [Ann Moura](https://en.wikipedia.org/wiki/Ann_Moura), só sobre a autora |
-| Bruxaria de cozinha | O cuidado e a intenção no preparo da comida e na casa | Comida, temperos, fogão | M | ⚠ [Kitchen witch](https://en.wikipedia.org/wiki/Kitchen_witch), só sobre a boneca de proteção |
-| Bruxaria lunar | Práticas pelas fases da Lua | Água, vela, diário | M | ⚠ |
-| Bruxaria do mar | Água do mar, conchas, marés | Conchas, sal, areia | M | ⚠ |
-| Bruxaria de cristais | Pedras como foco da intenção | Cristais (seção 9) | M | ⚠ |
-| Bruxaria hedge (da cerca) | O limiar entre este mundo e o outro | Transe, sonho, ervas | F | ⚠ |
+| Bruxaria verde | Ervas, plantas e o ritmo das estações. O nome é rótulo moderno, não um papel histórico fixo | Horta, sachês, banhos | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
+| Bruxaria de cozinha | A intenção no preparo da comida e no cuidado da casa. Rótulo moderno; a "bruxa de cozinha" da tradição é outra coisa, uma boneca de proteção | Comida da estação, temperos, fogão | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/), [Kitchen witch](https://en.wikipedia.org/wiki/Kitchen_witch) |
+| Bruxaria lunar | Práticas pelas fases da Lua, sobretudo a cheia e a nova. Rótulo moderno | Água, vela, diário | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
+| Bruxaria do mar | O mar, a maré, a tempestade e os espíritos da costa. Rótulo moderno | Conchas, sal, areia | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
+| Bruxaria de cristais | Pedras como foco da intenção e da proteção. Rótulo moderno | Cristais (seção 9) | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
+| Bruxaria hedge (da cerca) | A cerca é o limiar entre este mundo e o outro. Rótulo moderno | Transe, meditação, antepassados | F | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
 | Bruxaria eclética | Junta práticas de várias religiões e filosofias, sem regra fixa | O que a pessoa escolher | M | [Eclectic paganism](https://en.wikipedia.org/wiki/Eclectic_paganism) |
 | Stregheria | Ítalo-americana, próxima da Wicca; Deusa da Lua e Deus Cornífero | Lua, altar da casa | M | [Stregheria](https://en.wikipedia.org/wiki/Stregheria) |
 | Druidismo moderno | Relação honrosa com a natureza, as plantas, os bichos e os povos | Árvores, estações, poesia | M | [Druidry](https://en.wikipedia.org/wiki/Druidry_(modern)) |
@@ -93,7 +93,7 @@ Em muitas culturas, "bruxaria" significa fazer mal por meios mágicos; o sentido
 |---|---|---|---|---|
 | Magia do caos | Inglaterra, anos 1970, com base em Austin Osman Spare; a crença como ferramenta | Sigilo, mudança de paradigma | M | [Chaos magic](https://en.wikipedia.org/wiki/Chaos_magic) |
 | Sigilos | Antes, assinatura de um espírito; no caos, desenho do que se deseja | Frase, desenho, foco, esquecer | M | [Sigil](https://en.wikipedia.org/wiki/Sigil) |
-| Servidores | Forma-pensamento criada para uma tarefa | Nome, função, prazo para encerrar | M | ⚠ |
+| Servidores | Na magia do caos, uma parte da própria mente que o praticante destaca e encarrega de uma tarefa | Nome, símbolo, tarefa | M | [Spiral Nature](https://www.spiralnature.com/magick/sigservgodpt2/) |
 | Tulpa | Forma-pensamento inspirada no budismo tibetano; hoje, companhia imaginada e voluntária | Concentração | F | [Tulpa](https://en.wikipedia.org/wiki/Tulpa) |
 | Egrégora | Entidade ou mente que nasce do pensamento coletivo de um grupo | Rito em grupo, símbolo comum | F | [Egregore](https://en.wikipedia.org/wiki/Egregore) |
 | Tecnomagia e tecnopaganismo | Espiritualidade em meios digitais | Sigilo na tela, lembrete como servidor, altar digital | M | [Technopaganism](https://en.wikipedia.org/wiki/Technopaganism) |
@@ -104,9 +104,9 @@ Em muitas culturas, "bruxaria" significa fazer mal por meios mágicos; o sentido
 | Nova Era | Movimento espiritual variado, dos anos 1970 em diante | Cristais, meditação, anjos | M | [New Age](https://en.wikipedia.org/wiki/New_Age) |
 | Projeção astral | Experiência fora do corpo buscada de propósito | Relaxamento, diário | F | [Astral projection](https://en.wikipedia.org/wiki/Astral_projection) |
 | Conscienciologia | Movimento brasileiro de Waldo Vieira, dissidente do espiritismo | Projeção da consciência | F | [Conscienciologia](https://pt.wikipedia.org/wiki/Conscienciologia) |
-| Eckankar | Estados Unidos, 1965, Paul Twitchell | Exercícios espirituais (a conferir) | F | [Eckankar](https://en.wikipedia.org/wiki/Eckankar) |
+| Eckankar | Estados Unidos, 1965, Paul Twitchell | Cantar "HU", observar os sonhos | F | [Eckankar](https://en.wikipedia.org/wiki/Eckankar) |
 | Unitário-universalismo | Tradição liberal, sem credo único | Encontro, reflexão | F | [Unitarian Universalism](https://en.wikipedia.org/wiki/Unitarian_Universalism) |
-| Mestres ascensos e chama violeta | Raiz teosófica; no Brasil, também "Fraternidade Branca" (nome a conferir) | Decreto, visualização de cor | M | [Ascended master](https://en.wikipedia.org/wiki/Ascended_master) |
+| Mestres ascensos e chama violeta | Raiz teosófica: mestres que teriam vivido na Terra e passado a outro plano | Decreto, visualização de cor | M | [Ascended master](https://en.wikipedia.org/wiki/Ascended_master) |
 | Registros akáshicos | Da teosofia e da antroposofia: um registro de tudo o que houve | Meditação | F | [Akashic records](https://en.wikipedia.org/wiki/Akashic_records) |
 | Apometria | Tratamento espiritual difundido no Brasil. Sem base científica | — | R | [Apometria](https://pt.wikipedia.org/wiki/Apometria) |
 | Radiônica | Aparelhos ou gráficos para "emitir" energia. Sem base científica | Gráficos | F | [Radionics](https://en.wikipedia.org/wiki/Radionics) |
@@ -174,7 +174,7 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 |---|---|---|---|
 | Xamanismo | Contato com o mundo dos espíritos por estados alterados, para curar ou orientar. Inclui o siberiano | R | [Shamanism](https://en.wikipedia.org/wiki/Shamanism) |
 | Pajelança | Amazônia; o pajé, os encantados, o sopro da fumaça | R | [Pajelança](https://pt.wikipedia.org/wiki/Pajelan%C3%A7a) |
-| Andina | Culto à terra e às montanhas | R | ⚠ [Inca religion](https://en.wikipedia.org/wiki/Religion_in_the_Inca_Empire), só o período inca |
+| Andina | Culto à Pachamama, a terra, e aos Apus, os espíritos das montanhas; hoje convive com o catolicismo. A oferenda (*despacho* ou *pago*) é conduzida por mestre *paqo* e é comum em agosto | R | [Smithsonian](https://festival.si.edu/blog/2015/an-offering-to-pachamama/), [Pachamama](https://en.wikipedia.org/wiki/Pachamama) |
 | Povos da América do Norte | Tenda do suor, busca da visão, *smudging*; cada povo com os seus ritos | R | [Sweat lodge](https://en.wikipedia.org/wiki/Sweat_lodge), [Vision quest](https://en.wikipedia.org/wiki/Vision_quest) |
 | Igreja Nativa Americana | Une crenças indígenas e cristãs; peiote como sacramento | R | [Native American Church](https://en.wikipedia.org/wiki/Native_American_Church) |
 | Neoxamanismo | Formas novas, em geral ocidentais, sem ligação direta com os povos de origem | F | [Neoshamanism](https://en.wikipedia.org/wiki/Neoshamanism) |
@@ -197,7 +197,8 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 
 **Medicinas** (ayahuasca, rapé, kambô, peiote, cogumelos): só registro de que a pessoa participou. Sem dose, preparo, combinação nem indicação.
 
-- **Lei, no Brasil:** o uso religioso da ayahuasca é reconhecido pela [Resolução CONAD nº 1/2010](https://www.normasbrasil.com.br/norma/resolucao-1-2010_113527.html), que veda a venda ([MPF/AC, 2024](https://www.mpf.mp.br/ac/sala-de-imprensa/docs/Despacho-PR-AC-00009299-2024.pdf)). As outras substâncias precisam de consulta própria.
+- **Lei, no Brasil:** o uso religioso da ayahuasca é reconhecido pela [Resolução CONAD nº 1/2010](https://www.normasbrasil.com.br/norma/resolucao-1-2010_113527.html), que veda a venda ([MPF/AC, 2024](https://www.mpf.mp.br/ac/sala-de-imprensa/docs/Despacho-PR-AC-00009299-2024.pdf)). A Anvisa suspendeu a propaganda do kambô, a "vacina do sapo", como remédio, por risco sério à saúde ([Consultor Jurídico, 2005](https://www.conjur.com.br/2005-dez-12/anvisa_tenta_coibir_consumo_vacina_registro/)); uma página da Wikipédia diz que o uso é proibido, e o texto da resolução não foi achado. A mescalina, do peiote, é proibida ([Mescaline](https://en.wikipedia.org/wiki/Mescaline)). A psilocibina é proibida e a situação do cogumelo é incerta ([Legal status](https://en.wikipedia.org/wiki/Legal_status_of_psilocybin_mushrooms)). Sobre o rapé, nenhuma regra própria foi achada.
+- **Rapé:** tabaco em pó, às vezes com cinzas ou outras plantas; entre os Huni Kuin, soprado com *tipi* ou *kuripe* ([Rapé](https://pt.wikipedia.org/wiki/Rap%C3%A9)). O tabaco pelo nariz vicia e aumenta o risco de câncer ([Snuff](https://en.wikipedia.org/wiki/Snuff_(tobacco))).
 - **Risco com remédios:** o cipó inibe a enzima MAO; com antidepressivos do tipo ISRS há risco de síndrome serotoninérgica, que pode ser fatal ([Callaway e Grob, 1998](https://pubmed.ncbi.nlm.nih.gov/9924842/)). A evidência é mais de mecanismo e modelo que de ensaio clínico. O aviso diz para falar com quem receitou e **nunca** sugere parar o remédio.
 
 ## 7. Cristã, espírita, judaica e islâmica
@@ -221,7 +222,8 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 | Espiritismo | França, século XIX, Allan Kardec; reencarnação e comunicação com espíritos | Prece, estudo, água fluidificada | M | [Espiritismo](https://pt.wikipedia.org/wiki/Espiritismo) |
 | Passe espírita | Imposição de mãos para doar energia, feita por passista | Passe recebido | R | [Passe espírita](https://pt.wikipedia.org/wiki/Passe_esp%C3%ADrita) |
 | Mediunidade e psicografia | Comunicação com espíritos, segundo quem a pratica | Registro | R | [Mediunidade](https://pt.wikipedia.org/wiki/Mediunidade), [Psicografia](https://pt.wikipedia.org/wiki/Psicografia) |
-| Racionalismo Cristão | Doutrina espiritualista surgida no Brasil (origem a conferir) | Estudo | F | [Racionalismo Cristão](https://pt.wikipedia.org/wiki/Racionalismo_Crist%C3%A3o) |
+| Racionalismo Cristão | Doutrina espiritualista fundada em Santos, em 1910, por Luiz de Mattos e Luiz Thomaz | Estudo | F | [Racionalismo Cristão](https://pt.wikipedia.org/wiki/Racionalismo_Crist%C3%A3o) |
+| Cultura Racional | Movimento fundado no Rio, em 1935, por Manoel Jacintho Coelho, que vinha da Umbanda; livro *Universo em Desencanto* | Leitura | F | [Rational Culture](https://en.wikipedia.org/wiki/Rational_Culture) |
 | Vale do Amanhecer | Movimento de Planaltina, DF, anos 1960 | — | R | [Vale do Amanhecer](https://pt.wikipedia.org/wiki/Vale_do_Amanhecer) |
 | Cabala judaica | Mística do judaísmo; Árvore da Vida, sefirot, quatro mundos | Estudo, em geral com mestre | R | [Kabbalah](https://en.wikipedia.org/wiki/Kabbalah) |
 | Cabala prática | Ramo judaico que trata de magia, reservado a poucos | Amuletos, nomes | R | [Practical Kabbalah](https://en.wikipedia.org/wiki/Practical_Kabbalah) |
@@ -229,9 +231,9 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 | Ruqyah | Recitação para proteger ou expulsar males, no islã | — | R | [Exorcism in Islam](https://en.wikipedia.org/wiki/Exorcism_in_Islam) |
 | Marabuto e zār | Santos e curadores no islã africano; e o rito dos espíritos zār, do Chifre da África | — | R | [Marabout](https://en.wikipedia.org/wiki/Marabout), [Zār](https://en.wikipedia.org/wiki/Z%C4%81r) |
 | Zoroastrismo | Religião iraniana; o fogo é sagrado | Prece | F | [Zoroastrianism](https://en.wikipedia.org/wiki/Zoroastrianism) |
-| Samaritanos, drusos, iazidis e mandeus | Povos e fés próprias do Oriente Médio; em geral, não se entra de fora (a conferir) | — | F | [Samaritanism](https://en.wikipedia.org/wiki/Samaritanism), [Druze](https://en.wikipedia.org/wiki/Druze), [Yazidism](https://en.wikipedia.org/wiki/Yazidism), [Mandaeism](https://en.wikipedia.org/wiki/Mandaeism) |
+| Samaritanos, drusos, iazidis e mandeus | Povos e fés próprias do Oriente Médio. Drusos, iazidis e mandeus não aceitam conversão; entre os samaritanos, há exceção por casamento | — | F | [Samaritanism](https://en.wikipedia.org/wiki/Samaritanism), [Druze](https://en.wikipedia.org/wiki/Druze), [Yazidism](https://en.wikipedia.org/wiki/Yazidism), [Mandaeism](https://en.wikipedia.org/wiki/Mandaeism) |
 | Santos dos Últimos Dias (mórmons) | Estados Unidos, século XIX | Oração, leitura, jejum | M | [Latter-day Saints](https://en.wikipedia.org/wiki/The_Church_of_Jesus_Christ_of_Latter-day_Saints) |
-| Santa Muerte | Santa popular mexicana, não aceita pela Igreja (a conferir) | Vela, prece | F | [Santa Muerte](https://en.wikipedia.org/wiki/Santa_Muerte) |
+| Santa Muerte | Santa popular mexicana, condenada pela Igreja Católica | Vela, prece | F | [Santa Muerte](https://en.wikipedia.org/wiki/Santa_Muerte) |
 | Amuleto escrito islâmico (ta'wiz) | Pingente ou pequeno pacote com versos do Alcorão, orações ou nomes de Deus. Há debate: uns o proíbem, outros aceitam desde que a proteção seja vista como vinda só de Deus | Objeto | F | [Amulet](https://en.wikipedia.org/wiki/Amulet) |
 
 **O que o catolicismo diz, e o app respeita.** O [Catecismo](https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2083-2195_po.html) rejeita a adivinhação e a astrologia (2116), a magia e os amuletos (2117), e chama de superstição dar eficácia só à matéria da oração ou do sinal (2111). Por isso, no caminho católico, um escapulário **não "ganha poder"**: ele lembra um compromisso e a oração.
@@ -274,7 +276,7 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 | Budismo: zen, vipassana, metta | Atenção, visão clara e bondade amorosa | Meditação sentada, desejo de bem | M | [Zen](https://en.wikipedia.org/wiki/Zen), [Vipassanā](https://en.wikipedia.org/wiki/Samatha-vipassan%C4%81), [Mettā](https://en.wikipedia.org/wiki/Maitr%C4%AB) |
 | Siquismo e jainismo | Religiões da Índia: lembrança do nome divino; não violência | Repetição, contemplação | F | [Sikhism](https://en.wikipedia.org/wiki/Sikhism), [Jainism](https://en.wikipedia.org/wiki/Jainism) |
 | Ayurveda | Medicina tradicional indiana. O app não indica tratamento | — | F | [Ayurveda](https://en.wikipedia.org/wiki/Ayurveda) |
-| Tummo | Prática tibetana do calor interno; costuma usar retenção do ar (a conferir) | — | R | [Tummo](https://en.wikipedia.org/wiki/Tummo) |
+| Tummo | Prática tibetana do calor interno, com retenção do ar | — | R | [Tummo](https://en.wikipedia.org/wiki/Tummo) |
 | Johrei (Igreja Messiânica) | Japão, anos 1930, Mokiti Okada; luz pela imposição das mãos | Johrei recebido | R | [Johrei](https://pt.wikipedia.org/wiki/Johrei), [Igreja Messiânica Mundial](https://pt.wikipedia.org/wiki/Igreja_Messi%C3%A2nica_Mundial) |
 | Seicho-No-Ie | Japão, 1930; religião ligada ao Novo Pensamento | Gratidão, leitura | M | [Seicho-no-ie](https://pt.wikipedia.org/wiki/Seicho-no-ie), [Seicho-No-Ie](https://en.wikipedia.org/wiki/Seicho-No-Ie) |
 | Soka Gakkai | Japão, 1930; budismo de Nichiren | Recitação | M | [Soka Gakkai](https://en.wikipedia.org/wiki/Soka_Gakkai) |
@@ -309,21 +311,21 @@ O boneco espetado precisa de fonte própria antes de a ficha de vodu ser publica
 - **Consagrar** é separar algo para o sagrado ([Sacredness](https://en.wikipedia.org/wiki/Sacredness)). Cada tradição tem o seu verbo: benzer, abençoar, consagrar, imantar, carregar, firmar.
 - **Outros objetos de proteção e prece:** [hamsa](https://en.wikipedia.org/wiki/Hamsa), [olho grego](https://en.wikipedia.org/wiki/Nazar_(amulet)), [mezuzá](https://en.wikipedia.org/wiki/Mezuzah), [ferradura](https://en.wikipedia.org/wiki/Horseshoe), [filtro dos sonhos](https://en.wikipedia.org/wiki/Dreamcatcher), [japamala](https://en.wikipedia.org/wiki/Japamala), [mojo](https://en.wikipedia.org/wiki/Mojo_bag), [ícone](https://en.wikipedia.org/wiki/Icon), [fio de contas ou guia](https://pt.wikipedia.org/wiki/Fio_de_contas), [arruda](https://pt.wikipedia.org/wiki/Arruda), sal grosso.
 - **Livro pessoal:** o [Livro das Sombras](https://en.wikipedia.org/wiki/Book_of_Shadows) da Wicca é o parente mais próximo do diário mágico do app. [Grimório](https://en.wikipedia.org/wiki/Grimoire) é o manual de magia; no app, o nome já é o da página do personagem.
-- **Cristais:** não há base científica para cura por pedras ([Crystal healing](https://en.wikipedia.org/wiki/Crystal_healing)). O app não sugere beber água com pedra: algumas soltam substâncias tóxicas ou se desfazem (lista a fazer, com fonte).
+- **Cristais:** não há base científica para cura por pedras ([Crystal healing](https://en.wikipedia.org/wiki/Crystal_healing)). O app não sugere beber água com pedra: algumas soltam substâncias tóxicas ou se desfazem. A lista está na seção 20.
 
 ## 10. Planetas, dias e horas
 
-Os nomes dos dias em muitas línguas vêm dos sete planetas clássicos; o português é exceção. Metais: [Classical planet](https://en.wikipedia.org/wiki/Classical_planet). A coluna **Temas** é tradição corrente e falta a fonte primária (Agrippa, *De occulta philosophia*). A coluna **Esfera** é a da cabala hermética; só Sol e Marte foram achados em fonte ([Yeats Vision](https://yeatsvision.com/Cabbala.html)), o resto está por conferir.
+Os nomes dos dias em muitas línguas vêm dos sete planetas clássicos; o português é exceção. Metais: [Classical planet](https://en.wikipedia.org/wiki/Classical_planet). A coluna **Temas** é o uso corrente, mais amplo que o de Agrippa, que vem ao lado (*De occulta philosophia*, livro I, capítulos 22 a 29, lidos em parte: [texto](https://www.esotericarchives.com/agrippa/agripp1b.htm)). Nos metais, ele dá a Vênus prata e latão, e não cobre. A coluna **Esfera** é o arranjo da Golden Dawn; Kircher usava outro ([Yeats Vision](https://yeatsvision.com/Cabbala.html)).
 
-| Dia | Planeta | Metal | Temas ⚠ | Esfera ⚠ |
-|---|---|---|---|---|
-| Domingo | Sol | Ouro | vitalidade, sucesso, clareza | Tiphareth |
-| Segunda | Lua | Prata | emoção, sonho, intuição | Yesod |
-| Terça | Marte | Ferro | coragem, defesa, corte | Geburah |
-| Quarta | Mercúrio | Mercúrio | palavra, estudo, viagem | Hod |
-| Quinta | Júpiter | Estanho | expansão, justiça, fartura | Chesed |
-| Sexta | Vênus | Cobre | amor, beleza, acordo | Netzach |
-| Sábado | Saturno | Chumbo | limite, término, tempo | Binah |
+| Dia | Planeta | Metal | Temas | Em Agrippa | Esfera |
+|---|---|---|---|---|---|
+| Domingo | Sol | Ouro | vitalidade, sucesso, clareza | glória, vitória, coragem | Tiphareth |
+| Segunda | Lua | Prata | emoção, sonho, intuição | a vida comum | Yesod |
+| Terça | Marte | Ferro | coragem, defesa, corte | ousadia, contenda, ira | Geburah |
+| Quarta | Mercúrio | Mercúrio | palavra, estudo, viagem | eloquência | Hod |
+| Quinta | Júpiter | Estanho | expansão, justiça, fartura | alegria, honra, ganho lícito | Chesed |
+| Sexta | Vênus | Cobre | amor, beleza, acordo | amor, desejo, doçura | Netzach |
+| Sábado | Saturno | Chumbo | limite, término, tempo | tristeza, tesouros escondidos | Binah |
 
 **Horas planetárias** ([método](https://renaissanceastrology.com/planetaryhoursarticle.html), [cálculo](https://kerykeion.net/content/learn-astrology/traditional-planetary-hours-calculation)):
 
@@ -348,18 +350,18 @@ O dia planetário começa ao **nascer do sol**, não à meia-noite. No hemisfér
 
 **Os três princípios** ([Oxford, Cabinet](https://www.cabinet.ox.ac.uk/node/3388)): **sal**, o fixo, corpo; **enxofre**, o que queima, alma; **mercúrio**, o volátil, espírito.
 
-**As operações:** não há lista única. Costumam ser agrupadas em sete ou doze, e nomes, número e ordem mudam de autor para autor. George Ripley, em 1471, lista doze: calcinação, dissolução, separação, conjunção, putrefação, congelação, cibação, sublimação, fermentação, exaltação, multiplicação e projeção ([Magnum opus](https://en.wikipedia.org/wiki/Magnum_opus_(alchemy))). Uma lista de sete com nomes não foi achada em fonte.
+**As operações:** não há lista única. Costumam ser agrupadas em sete ou doze, e nomes, número e ordem mudam de autor para autor. George Ripley, em 1471, lista doze: calcinação, dissolução, separação, conjunção, putrefação, congelação, cibação, sublimação, fermentação, exaltação, multiplicação e projeção ([Magnum opus](https://en.wikipedia.org/wiki/Magnum_opus_(alchemy))). A lista moderna de sete, lida na Tábua de Esmeralda, é calcinação, dissolução, separação, conjunção, fermentação, destilação e coagulação ([Alchemy Lab](https://www.alchemylab.com/emerald_formula.htm)); o texto da Tábua não a traz.
 
-**Preparos: o que é o quê** (Matheus, 23/12/2026). As linhas ⚠ vêm de resultados de busca; as páginas não foram lidas.
+**Preparos: o que é o quê** (Matheus, 23/12/2026).
 
 | Nome | O que é |
 |---|---|
 | **Poção** | Nome geral da bebida mágica ou de cura ([Potion](https://en.wikipedia.org/wiki/Potion)) |
 | **Espagíria** | Método de Paracelso e seguidores: separa a matéria em sal, enxofre e mercúrio e junta de novo, com fermentação, destilação e extração das cinzas ([Paracelsianism](https://en.wikipedia.org/wiki/Paracelsianism)) |
-| **Garrafada** ⚠ | Remédio popular brasileiro: plantas numa bebida, em geral vinho ou cachaça. **Não é espagíria**, porque só macera a planta, sem separar e recombinar. Riscos: plantas sem comprovação e venda sem regra própria ([Saúde em Debate, 2018](https://scielosp.org/pdf/sdeb/2018.v42n116/248-262/pt)) |
+| **Garrafada** | Remédio popular brasileiro: mistura de plantas em vinho ou cachaça, feita por raizeiros a partir de saber religioso e cultural. **Não é espagíria**, porque só macera a planta, sem separar e recombinar. Pode causar reação e intoxicação ([Revista Fitos, 2024](https://revistafitos.far.fiocruz.br/index.php/revista-fitos/article/view/1655)) |
 | **Banho, óleo, sachê, defumação** | Uso de fora, sem ingerir (seções 4 e 16) |
 
-**Origem da garrafada: a conferir.** A busca aponta um estudo que a liga à Triaga Brasílica, remédio dos jesuítas ([Fiocruz](https://www.arca.fiocruz.br/handle/icict/30337)). O peso das tradições indígenas e africanas não apareceu nessas fontes; não afirmar nenhuma das duas na ficha antes de ler.
+**Origem da garrafada: a conferir.** Uma busca aponta um estudo que a liga à Triaga Brasílica, remédio dos jesuítas ([Fiocruz](https://www.arca.fiocruz.br/handle/icict/30337)). O peso das tradições indígenas e africanas não apareceu nessas fontes; não afirmar nenhuma das duas na ficha antes de ler.
 
 **Alquimia mental.** O Caibalion chama de **transmutação mental** a arte de mudar estados da mente, o capítulo III do livro ([texto no Gutenberg](https://www.gutenberg.org/cache/epub/14209/pg14209-images.html)) ⚠. Liga-se ao Mentalismo, à Vibração e à Polaridade: o medo e a coragem como dois polos da mesma coisa. É ideia de 1908, e não da alquimia antiga.
 
@@ -388,7 +390,7 @@ O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre D
 | **Quatro corpos por elemento** | físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). **Correspondência adotada pelo app**, sem fonte única | — |
 | Espiritismo, 3 | corpo, perispírito, espírito | [Perispírito](https://pt.wikipedia.org/wiki/Perisp%C3%ADrito) |
 | Vedanta, 5 (koshas) | alimento, energia, mente, discernimento, bem-aventurança | [Kosha](https://en.wikipedia.org/wiki/Kosha), [Subtle body](https://en.wikipedia.org/wiki/Subtle_body) |
-| Teosofia, 7 | físico, etérico, astral, mental, causal, búdico, átmico ⚠. Blavatsky e Leadbeater não usam a mesma lista | [Quest](https://www.theosophical.org/publications/quest-magazine/4600), [Causal body](https://en.wikipedia.org/wiki/Causal_body) |
+| Teosofia, 7 | Em Sinnett (1883): corpo, vitalidade, corpo astral, alma animal, alma humana, alma espiritual e espírito. Besant e Leadbeater trocaram os nomes depois: duplo etérico, astral, mental, causal | [Quest](https://www.theosophical.org/publications/quest-magazine/4600), [Causal body](https://en.wikipedia.org/wiki/Causal_body) |
 | Egito antigo | muitas partes, entre elas *ka* e *ba* | [Egyptian soul](https://en.wikipedia.org/wiki/Ancient_Egyptian_conception_of_the_soul) |
 | Sufismo | seis sutilezas (*lataif*) | [Lataif](https://en.wikipedia.org/wiki/Lataif-e-Sitta) |
 
@@ -416,7 +418,7 @@ O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre D
 | [Búzios](https://pt.wikipedia.org/wiki/Jogo_de_b%C3%BAzios) | Oráculo das religiões de matriz africana, feito por sacerdote | Registro da consulta | R |
 | [Cartomancia](https://en.wikipedia.org/wiki/Cartomancy) e Lenormand | Baralho comum ou "cigano" | Oráculo, fase 9 | M |
 | [Sonhos](https://en.wikipedia.org/wiki/Oneiromancy) | Ler o sonho como sinal; no app, como reflexão | Repouso | M |
-| [Ogham](https://en.wikipedia.org/wiki/Ogham) | Alfabeto irlandês medieval; o oráculo é moderno (a conferir) | Oráculo, fase 9 | F |
+| [Ogham](https://en.wikipedia.org/wiki/Ogham) | Alfabeto irlandês medieval; o oráculo é moderno, a partir de Robert Graves | Oráculo, fase 9 | F |
 | [Astrologia védica](https://en.wikipedia.org/wiki/Hindu_astrology) e [BaZi](https://en.wikipedia.org/wiki/Four_Pillars_of_Destiny) | Os sistemas indiano e chinês | Compêndio | F |
 | [Psicometria](https://en.wikipedia.org/wiki/Psychometry_(paranormal)) | Sentir a história de um objeto | Compêndio | F |
 
@@ -444,10 +446,10 @@ Matheus definiu em 23/12/2026: **magia é Água**, com algumas exceções para p
 | Visualização | Imagem com emoção | Água | sozinho | [Creative visualization](https://en.wikipedia.org/wiki/Creative_visualization) |
 | Intuição | Notar, anotar e conferir depois | Água | sozinho | ⚠ |
 | Gratidão e afirmação | Palavra dirigida a si ou ao mundo | Água | sozinho | [New Thought](https://en.wikipedia.org/wiki/New_Thought) |
-| Magia de velas | Vela como sinal de uma intenção | Água | sozinho | ⚠ |
+| Magia de velas | Vela como sinal de uma intenção | Água | sozinho | [Hoodoo](https://en.wikipedia.org/wiki/Hoodoo_(spirituality)): velas de cor, cada uma com o seu fim |
 | Trataka | Olhar fixo num ponto; aqui, a chama | Água e **Fogo** | sozinho | [Trāṭaka](https://en.wikipedia.org/wiki/Tr%C4%81%E1%B9%ADaka) |
 | Respiração suave, pranayama | A própria respiração é a prática | Água e **Ar** | sozinho | [Pranayama](https://en.wikipedia.org/wiki/Pranayama) |
-| Aterramento | Pés ou mãos na terra, peso do corpo | Água e **Terra** | sozinho | ⚠ |
+| Aterramento | Pés ou mãos na terra, peso do corpo. Sem promessa de cura: o *earthing* como tratamento é criticado como pseudociência | Água e **Terra** | sozinho | [Energy medicine](https://en.wikipedia.org/wiki/Energy_medicine) |
 | Ritual dos quatro elementos | Corpo, água, respiração, chama | Água, **Fogo**, **Ar** e **Terra** | sozinho | — |
 | Contemplar a água | Mar, rio, chuva, copo | Água | sozinho | ⚠ |
 | Banho de ervas | Usar a erva na água | Água | sozinho | [Banho de ervas](https://pt.wikipedia.org/wiki/Banho_de_ervas) |
@@ -459,7 +461,7 @@ Matheus definiu em 23/12/2026: **magia é Água**, com algumas exceções para p
 | Qigong | Movimento, respiração e atenção | Água | sozinho | [Qigong](https://en.wikipedia.org/wiki/Qigong) |
 | Sigilo, yantra, mandala | Desenhar ou contemplar um símbolo | Água | sozinho | [Sigil](https://en.wikipedia.org/wiki/Sigil), [Mandala](https://en.wikipedia.org/wiki/Mandala) |
 | Quadro de visão | Imagens do que se quer | Água | sozinho | [Dream board](https://en.wikipedia.org/wiki/Dream_board) |
-| Magia dos nós | Atar e desatar uma intenção | Água | sozinho | ⚠ |
+| Magia dos nós | Atar e desatar uma intenção. Marinheiros compravam cordas com três nós para soltar o vento | Água | sozinho | [Museum of Witchcraft and Magic](https://museumofwitchcraftandmagic.co.uk/?p=43219), [Witch's ladder](https://en.wikipedia.org/wiki/Witch%27s_ladder) |
 | Círculo e banimento | Abrir e limpar o espaço | Água | sozinho | [Magic circle](https://en.wikipedia.org/wiki/Magic_circle), [Banishing](https://en.wikipedia.org/wiki/Banishing) |
 | Oferenda no altar da casa | Flor, água, luz, alimento | Água | sozinho | [Votive offering](https://en.wikipedia.org/wiki/Votive_offering) |
 | Memória dos antepassados | Foto, luz, lembrança | Água | sozinho | [Veneration of the dead](https://en.wikipedia.org/wiki/Veneration_of_the_dead) |
@@ -473,7 +475,7 @@ Matheus definiu em 23/12/2026: **magia é Água**, com algumas exceções para p
 | Retenção do ar, respiração forte | Fora do que o app guia | — | com orientação | [Pranayama](https://en.wikipedia.org/wiki/Pranayama) |
 
 - **Ervas:** cultivar e colher é Terra e já se paga no Jardim. **Usar** no banho, na fumaça ou no sachê é magia, Água.
-- **Trataka:** piscar à vontade, parar se arder, vela longe de cortina e de bicho. Cuidados com a vista e com epilepsia a conferir.
+- **Trataka:** piscar à vontade, parar se arder, vela longe de cortina e de bicho. Com epilepsia, há risco de crise; depois de cirurgia nos olhos, evitar; com enxaqueca, pedir orientação ([Yogapedia](https://www.yogapedia.com/how-to-practice-trataka/2/12125)). Glaucoma: as fontes divergem, então vale o cuidado.
 - **Quem cria o próprio ritual** responde à mesma pergunta em cada passo.
 
 ## 17. Lutas e os elementos
@@ -498,7 +500,7 @@ Ideia de Matheus (23/12/2026): cada luta tem um elemento, como em *Avatar*, e co
 | Aikido | "Caminho da harmonia com a energia"; vencer a si mesmo | [Aikido](https://en.wikipedia.org/wiki/Aikido) |
 | Kung fu Shaolin | Une o budismo chan e a luta | [Shaolin kung fu](https://en.wikipedia.org/wiki/Shaolin_kung_fu) |
 | Tai chi, baguazhang, xingyiquan | As três principais artes "internas" chinesas | [Neijia](https://en.wikipedia.org/wiki/Neijia) |
-| Kalaripayattu, silat, kyudo | Índia, Sudeste Asiático e o arco japonês; o lado ritual fica a conferir | [Kalaripayattu](https://en.wikipedia.org/wiki/Kalaripayattu), [Silat](https://en.wikipedia.org/wiki/Silat), [Kyūdō](https://en.wikipedia.org/wiki/Ky%C5%ABd%C5%8D) |
+| Kalaripayattu, silat, kyudo | Kalaripayattu, na Índia: saudação às divindades. Silat, no Sudeste Asiático: ligado a ritos de cura e treino espiritual. Kyudo, o arco japonês: influência xintoísta e zen, mas não é religião | [Kalaripayattu](https://en.wikipedia.org/wiki/Kalaripayattu), [Silat](https://en.wikipedia.org/wiki/Silat), [Kyūdō](https://en.wikipedia.org/wiki/Ky%C5%ABd%C5%8D) |
 
 ### O elemento de cada luta no app
 
@@ -544,7 +546,7 @@ Pedido de Matheus em 23/12/2026. Já estavam no levantamento: Goétia, magia sal
 | Sólidos platônicos | Os cinco poliedros regulares. No *Timeu*, Platão os liga aos elementos | [Platonic solid](https://en.wikipedia.org/wiki/Platonic_solid) |
 | Tetractys | Dez pontos em quatro linhas; símbolo dos pitagóricos | [Tetractys](https://en.wikipedia.org/wiki/Tetractys) |
 | Sri Yantra | Nove triângulos entrelaçados, forma geométrica da Mãe Divina | [Sri Yantra](https://en.wikipedia.org/wiki/Sri_Yantra) |
-| Cubo de Metatron ⚠ | Metatron é um anjo do judaísmo; o cubo não tem fonte lida | [Metatron](https://en.wikipedia.org/wiki/Metatron) |
+| Cubo de Metatron | Treze círculos ligados por linhas. O nome é do fim do século XX, popularizado por Drunvalo Melchizedek; Metatron é um anjo do judaísmo, mas nenhum texto judaico medieval traz a figura | [Satyori](https://satyori.com/sacred-geometry/metatrons-cube/), [Metatron](https://en.wikipedia.org/wiki/Metatron) |
 
 ### Números
 
@@ -553,8 +555,12 @@ Não há um significado único: cada tradição tem o seu.
 | Número | Sentidos | Fonte |
 |---|---|---|
 | 3 | Trindade cristã; Trimurti; os três corpos do Buda; deidades tríplices em muitas mitologias | [Triple deity](https://en.wikipedia.org/wiki/Triple_deity), [Trinity](https://en.wikipedia.org/wiki/Trinity), [Trimurti](https://en.wikipedia.org/wiki/Trimurti), [Trikaya](https://en.wikipedia.org/wiki/Trikaya) |
-| 4 | Mundo material, pelos quatro elementos; azar em muitas culturas do Leste Asiático | [Classical element](https://en.wikipedia.org/wiki/Classical_element), [4](https://en.wikipedia.org/wiki/4) |
+| 4 | Os quatro elementos, que os pitagóricos também liam na tetractys; azar em muitas culturas do Leste Asiático | [Tetractys](https://en.wikipedia.org/wiki/Tetractys), [Classical element](https://en.wikipedia.org/wiki/Classical_element), [4](https://en.wikipedia.org/wiki/4) |
+| 7 | Os sete planetas clássicos e os dias da semana. Para os pitagóricos, 3 do espírito com 4 da matéria | [7](https://en.wikipedia.org/wiki/7) |
 | 9 | O quadrado Luoshu, 3 × 3, ligado aos oito trigramas e ao feng shui | [Luoshu Square](https://en.wikipedia.org/wiki/Luoshu_Square) |
+| 12 | Tribos de Israel, apóstolos, imãs do xiismo; a ordem do céu | [12](https://en.wikipedia.org/wiki/12_(number)) |
+| 13 | Azar para muitos, sem explicação aceita; idade do bar mitzvá; dia de Santo Antônio; o tamanho ideal de um coven | [13](https://en.wikipedia.org/wiki/13_(number)) |
+| 40 | O dilúvio, Moisés, o jejum de Jesus. Muitas vezes quer dizer apenas "muito tempo" | [40](https://en.wikipedia.org/wiki/40_(number)) |
 | 72 | Os 72 nomes tirados do Êxodo, lidos como anjos; e os 72 espíritos da Goétia | [Shem HaMephorash](https://en.wikipedia.org/wiki/Shem_HaMephorash) |
 | 108 | Contas do japamala no hinduísmo e no budismo; toques do sino de Ano-Novo no Japão | [108](https://en.wikipedia.org/wiki/108_(number)) |
 | 666 | O "número da besta" no Apocalipse, na maioria dos manuscritos | [666](https://en.wikipedia.org/wiki/666_(number)) |
@@ -572,10 +578,10 @@ A coincidência que parece dizer algo é o que Jung chamou de [sincronicidade](h
 | Música das esferas | Ideia pitagórica: as proporções dos astros como música | [Musica universalis](https://en.wikipedia.org/wiki/Musica_universalis) |
 | Om | Som sagrado, mantra e símbolo em hinduísmo, budismo, jainismo e sikhismo | [Om](https://en.wikipedia.org/wiki/Om) |
 | Cimática | Vibração que desenha figuras em pó ou líquido. É física | [Cymatics](https://en.wikipedia.org/wiki/Cymatics) |
-| Solfeggio (528 Hz e outras) | Sistema atribuído a Joseph Puleo, dos anos 1970. Sem prova de que cure ou repare DNA | [Science Feedback](https://science.feedback.org/review/no-evidence-support-claim-solfeggio-frequencies-remove-toxins-from-body/) |
-| 432 Hz | Estudos pequenos. Num ensaio de 2025 com 43 pacientes, 432 e 443 Hz baixaram um pouco os batimentos | [ensaio de 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11755923/) |
+| Solfeggio (528 Hz e outras) | Frequências escolhidas por divulgadores modernos. Sem prova de que curem ou reparem DNA | [Skeptoid](https://skeptoid.com/episodes/474), [Science Feedback](https://science.feedback.org/review/no-evidence-support-claim-solfeggio-frequencies-remove-toxins-from-body/) |
+| 432 Hz | Afinação um pouco abaixo do padrão atual, que é 440 Hz. O Instituto Schiller fez campanha por ela desde 1988. Sem prova de cura | [Scientific pitch](https://en.wikipedia.org/wiki/Scientific_pitch), [Concert pitch](https://en.wikipedia.org/wiki/Concert_pitch) |
 
-As duas últimas foram lidas só pelo resumo da busca.
+Um [ensaio de 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11755923/) com 43 pacientes viu pequena queda dos batimentos tanto com 432 quanto com 443 Hz; foi lido só pelo resumo da busca. O Science Feedback também.
 
 ### Anjos e espíritos com selo
 
@@ -631,33 +637,14 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 
 ## 20. Por conferir
 
-1. Fonte para as linhas ⚠: bruxarias verde, de cozinha, lunar, do mar, de cristais e hedge; servidores; andina. Procuradas de novo em 24/12/2026, sem achar.
-2. Temas dos planetas em Agrippa e a tabela das esferas em Regardie ou Wang.
-3. Uma fonte com nomes para as sete operações da alquimia. A citrinitas foi conferida em 24/12/2026.
-4. Os sete corpos da teosofia, com autor e obra.
-5. Pedras tóxicas ou que se desfazem na água.
-6. Lei brasileira para kambô, rapé, peiote e cogumelos.
-7. Magia de velas e de nós, aterramento, intuição e segurança da trataka.
-8. Lado ritual de kalaripayattu, silat e kyudo; e o estilo de Toph, que costuma ser citado como louva-a-deus do sul.
-9. Movimentos brasileiros sem fonte lida, como Cultura Racional e Legião da Boa Vontade.
-10. Revisão por praticantes das tradições de nível R, antes de publicar a ficha.
-11. Cubo de Metatron; o 4 como mundo material fora dos quatro elementos; significado de 7, 12, 13 e 40; e a fonte primária das frequências Solfeggio e de 432 Hz.
-12. Garrafada (origem, bebidas, riscos): ler os estudos citados na seção 11. Em 23/12/2026, as páginas da SciELO e da Fiocruz não abriram.
-13. Transmutação mental: falta ler o capítulo XV do Caibalion; o III, o IX e o X foram lidos em parte.
+1. Intuição e contemplar a água como práticas: sem fonte lida. As bruxarias modernas têm só um guia popular como fonte, não um estudo.
+2. Origem da garrafada e o peso das tradições indígenas e africanas nela.
+3. O texto da Resolução RE nº 8/2004 da Anvisa, sobre o kambô, e a regra do rapé.
+4. Capítulo XV do Caibalion, sobre transmutação mental; o III, o IX e o X foram lidos em parte.
+5. A fonte primária dos nomes "Solfeggio" e a origem moderna do oráculo de runas.
+6. "Fraternidade Branca" como nome brasileiro dos mestres ascensos: saiu da ficha até ter fonte.
+7. Revisão por praticantes das tradições de nível R, antes de publicar a ficha.
 
-**Lido em 24/12/2026, ainda por levar às linhas e às fichas:**
+**Fora do catálogo:** a Legião da Boa Vontade (1950, Alziro Zarur) é entidade beneficente e ecumênica, e não uma religião ([Legion of Good Will](https://en.wikipedia.org/wiki/Legion_of_Good_Will)). O estilo de Toph, em *Avatar*, é o louva-a-deus do sul ([Toph Beifong](https://en.wikipedia.org/wiki/Toph_Beifong)).
 
-- **Bruxarias verde, de cozinha, lunar, do mar, de cristais e hedge:** definições em [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/), que as chama de rótulos modernos, e não papéis históricos fixos.
-- **Nós:** corda com três nós para "vender o vento" a marinheiros ([Museum of Witchcraft and Magic](https://museumofwitchcraftandmagic.co.uk/?p=43219)); cordão com nós e amuletos, achado em 1878 ([Witch's ladder](https://en.wikipedia.org/wiki/Witch%27s_ladder)).
-- **Andina:** oferenda (*despacho*, *challa* ou *pago*) à Pachamama, sobretudo em agosto, e os Apus, espíritos das montanhas ([Smithsonian](https://festival.si.edu/blog/2015/an-offering-to-pachamama/), [Pachamama](https://en.wikipedia.org/wiki/Pachamama)).
-- **Esferas:** Saturno em Binah, Júpiter em Chesed, Marte em Geburah, Sol em Tiphareth, Vênus em Netzach, Mercúrio em Hod e Lua em Yesod são o arranjo da Golden Dawn; o de Kircher é outro ([Yeats Vision](https://yeatsvision.com/Cabbala.html)).
-- **Planetas em Agrippa**, livro I, capítulos 22 a 29 ([texto](http://www.esotericarchives.com/agrippa/agripp1b.htm)): Sol, glória e coragem; Saturno, tristeza; Júpiter, alegria e honra; Marte, ousadia e ira; Vênus, amor; Mercúrio, eloquência.
-- **Sete operações:** calcinação, dissolução, separação, conjunção, fermentação, destilação e coagulação ([Alchemy Lab](https://www.alchemylab.com/emerald_formula.htm)); leitura moderna, sem autor na página.
-- **Cubo de Metatron:** nome do fim do século XX, popularizado por Drunvalo Melchizedek ([Satyori](https://satyori.com/sacred-geometry/metatrons-cube/)).
-- **432 Hz:** sem prova de cura; campanha do Instituto Schiller desde 1988 ([Scientific pitch](https://en.wikipedia.org/wiki/Scientific_pitch)).
-- **Aterramento:** criticado como pseudociência ([Energy medicine](https://en.wikipedia.org/wiki/Energy_medicine)).
-- **Kambô:** proibido no Brasil desde 2004, pela Resolução 8/2004 da Anvisa ([Vacina do sapo](https://pt.wikipedia.org/wiki/Vacina_do_sapo)). Mescalina é proibida ([Mescaline](https://en.wikipedia.org/wiki/Mescaline)).
-- **Trataka:** evitar após cirurgia nos olhos; certas epilepsias podem ter crise; enxaqueca pede orientação ([Yogapedia](https://www.yogapedia.com/how-to-practice-trataka/2/12125)).
-- **Pedras:** halita e selenita se dissolvem na água; cinábrio (mercúrio), realgar e orpimento (arsênio) e galena (chumbo) são tóxicos ([Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/), [Gypsum](https://en.wikipedia.org/wiki/Gypsum), [Galena](https://en.wikipedia.org/wiki/Galena)).
-- **Toph:** louva-a-deus do sul ([Toph Beifong](https://en.wikipedia.org/wiki/Toph_Beifong)).
-- **Continuam sem página lida:** servidores, magia de velas, garrafada e rapé.
+**Pedras que pedem cuidado.** Halita e selenita se dissolvem na água ([Halite](https://en.wikipedia.org/wiki/Halite), [Gypsum](https://en.wikipedia.org/wiki/Gypsum)). A malaquita se desfaz em ácido fraco ([Malachite](https://en.wikipedia.org/wiki/Malachite)). Cinábrio (mercúrio), realgar e orpimento (arsênio) e galena (chumbo) são tóxicos ([Denver Museum](https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/), [Galena](https://en.wikipedia.org/wiki/Galena)).

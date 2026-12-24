@@ -55,7 +55,7 @@ const NOMES: Record<GrupoDeCaminho, readonly string[]> = {
   crista: [
     'Cristianismo', 'Judaísmo', 'Islã', 'Fé bahá’í', 'Católica popular', 'Sacramentais', 'Unção dos enfermos', 'Imposição das mãos',
     'Jejum', 'Hesicasmo', 'Mística e oração contemplativa', 'Via-sacra, adoração, romaria', 'Pentecostal e carismática', 'Cabala cristã',
-    'Espiritismo', 'Passe espírita', 'Mediunidade e psicografia', 'Racionalismo Cristão', 'Vale do Amanhecer', 'Cabala judaica',
+    'Espiritismo', 'Passe espírita', 'Mediunidade e psicografia', 'Racionalismo Cristão', 'Cultura Racional', 'Vale do Amanhecer', 'Cabala judaica',
     'Cabala prática', 'Dhikr', 'Ruqyah', 'Marabuto e zār', 'Zoroastrismo', 'Samaritanos, drusos, iazidis e mandeus', 'Santos dos Últimos Dias (mórmons)',
     'Santa Muerte', 'Amuleto escrito islâmico (ta\'wiz)',
   ],

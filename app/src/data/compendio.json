@@ -293,15 +293,14 @@
   {
    "nome": "Franz Bardon",
    "texto": "Hermetista tcheco do século XX",
-   "praticas": "Treino em etapas, trabalho com os elementos",
+   "praticas": "Treino em dez passos para corpo, alma e espírito; trabalho com os elementos",
    "nivel": "F",
    "fontes": [
     {
      "nome": "Franz Bardon",
      "url": "https://en.wikipedia.org/wiki/Franz_Bardon"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Maçonaria",
@@ -391,61 +390,79 @@
   },
   {
    "nome": "Bruxaria verde",
-   "texto": "Ervas, plantas e natureza ao redor",
+   "texto": "Ervas, plantas e o ritmo das estações. O nome é rótulo moderno, não um papel histórico fixo",
    "praticas": "Horta, sachês, banhos",
    "nivel": "M",
    "fontes": [
     {
-     "nome": "Ann Moura",
-     "url": "https://en.wikipedia.org/wiki/Ann_Moura"
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Bruxaria de cozinha",
-   "texto": "O cuidado e a intenção no preparo da comida e na casa",
-   "praticas": "Comida, temperos, fogão",
+   "texto": "A intenção no preparo da comida e no cuidado da casa. Rótulo moderno; a \"bruxa de cozinha\" da tradição é outra coisa, uma boneca de proteção",
+   "praticas": "Comida da estação, temperos, fogão",
    "nivel": "M",
    "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    },
     {
      "nome": "Kitchen witch",
      "url": "https://en.wikipedia.org/wiki/Kitchen_witch"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Bruxaria lunar",
-   "texto": "Práticas pelas fases da Lua",
+   "texto": "Práticas pelas fases da Lua, sobretudo a cheia e a nova. Rótulo moderno",
    "praticas": "Água, vela, diário",
    "nivel": "M",
-   "fontes": [],
-   "duvida": true
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
   },
   {
    "nome": "Bruxaria do mar",
-   "texto": "Água do mar, conchas, marés",
+   "texto": "O mar, a maré, a tempestade e os espíritos da costa. Rótulo moderno",
    "praticas": "Conchas, sal, areia",
    "nivel": "M",
-   "fontes": [],
-   "duvida": true
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
   },
   {
    "nome": "Bruxaria de cristais",
-   "texto": "Pedras como foco da intenção",
+   "texto": "Pedras como foco da intenção e da proteção. Rótulo moderno",
    "praticas": "Cristais",
    "nivel": "M",
-   "fontes": [],
-   "duvida": true
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
   },
   {
    "nome": "Bruxaria hedge (da cerca)",
-   "texto": "O limiar entre este mundo e o outro",
-   "praticas": "Transe, sonho, ervas",
+   "texto": "A cerca é o limiar entre este mundo e o outro. Rótulo moderno",
+   "praticas": "Transe, meditação, antepassados",
    "nivel": "F",
-   "fontes": [],
-   "duvida": true
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
   },
   {
    "nome": "Bruxaria eclética",
@@ -652,11 +669,15 @@
   },
   {
    "nome": "Servidores",
-   "texto": "Forma-pensamento criada para uma tarefa",
-   "praticas": "Nome, função, prazo para encerrar",
+   "texto": "Na magia do caos, uma parte da própria mente que o praticante destaca e encarrega de uma tarefa",
+   "praticas": "Nome, símbolo, tarefa",
    "nivel": "M",
-   "fontes": [],
-   "duvida": true
+   "fontes": [
+    {
+     "nome": "Spiral Nature",
+     "url": "https://www.spiralnature.com/magick/sigservgodpt2/"
+    }
+   ]
   },
   {
    "nome": "Tulpa",
@@ -785,15 +806,14 @@
   {
    "nome": "Eckankar",
    "texto": "Estados Unidos, 1965, Paul Twitchell",
-   "praticas": "Exercícios espirituais",
+   "praticas": "Cantar \"HU\", observar os sonhos",
    "nivel": "F",
    "fontes": [
     {
      "nome": "Eckankar",
      "url": "https://en.wikipedia.org/wiki/Eckankar"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Unitário-universalismo",
@@ -809,7 +829,7 @@
   },
   {
    "nome": "Mestres ascensos e chama violeta",
-   "texto": "Raiz teosófica; no Brasil, também \"Fraternidade Branca\"",
+   "texto": "Raiz teosófica: mestres que teriam vivido na Terra e passado a outro plano",
    "praticas": "Decreto, visualização de cor",
    "nivel": "M",
    "fontes": [
@@ -817,8 +837,7 @@
      "nome": "Ascended master",
      "url": "https://en.wikipedia.org/wiki/Ascended_master"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Registros akáshicos",
@@ -1358,15 +1377,18 @@
   },
   {
    "nome": "Andina",
-   "texto": "Culto à terra e às montanhas",
+   "texto": "Culto à Pachamama, a terra, e aos Apus, os espíritos das montanhas; hoje convive com o catolicismo. A oferenda (despacho ou pago) é conduzida por mestre paqo e é comum em agosto",
    "nivel": "R",
    "fontes": [
     {
-     "nome": "Inca religion",
-     "url": "https://en.wikipedia.org/wiki/Religion_in_the_Inca_Empire"
+     "nome": "Smithsonian",
+     "url": "https://festival.si.edu/blog/2015/an-offering-to-pachamama/"
+    },
+    {
+     "nome": "Pachamama",
+     "url": "https://en.wikipedia.org/wiki/Pachamama"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Povos da América do Norte",
@@ -1834,7 +1856,7 @@
   },
   {
    "nome": "Racionalismo Cristão",
-   "texto": "Doutrina espiritualista surgida no Brasil",
+   "texto": "Doutrina espiritualista fundada em Santos, em 1910, por Luiz de Mattos e Luiz Thomaz",
    "praticas": "Estudo",
    "nivel": "F",
    "fontes": [
@@ -1842,8 +1864,19 @@
      "nome": "Racionalismo Cristão",
      "url": "https://pt.wikipedia.org/wiki/Racionalismo_Crist%C3%A3o"
     }
-   ],
-   "duvida": true
+   ]
+  },
+  {
+   "nome": "Cultura Racional",
+   "texto": "Movimento fundado no Rio, em 1935, por Manoel Jacintho Coelho, que vinha da Umbanda; livro Universo em Desencanto",
+   "praticas": "Leitura",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Rational Culture",
+     "url": "https://en.wikipedia.org/wiki/Rational_Culture"
+    }
+   ]
   },
   {
    "nome": "Vale do Amanhecer",
@@ -1932,7 +1965,7 @@
   },
   {
    "nome": "Samaritanos, drusos, iazidis e mandeus",
-   "texto": "Povos e fés próprias do Oriente Médio; em geral, não se entra de fora",
+   "texto": "Povos e fés próprias do Oriente Médio. Drusos, iazidis e mandeus não aceitam conversão; entre os samaritanos, há exceção por casamento",
    "nivel": "F",
    "fontes": [
     {
@@ -1951,8 +1984,7 @@
      "nome": "Mandaeism",
      "url": "https://en.wikipedia.org/wiki/Mandaeism"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Santos dos Últimos Dias (mórmons)",
@@ -1968,7 +2000,7 @@
   },
   {
    "nome": "Santa Muerte",
-   "texto": "Santa popular mexicana, não aceita pela Igreja",
+   "texto": "Santa popular mexicana, condenada pela Igreja Católica",
    "praticas": "Vela, prece",
    "nivel": "F",
    "fontes": [
@@ -1976,8 +2008,7 @@
      "nome": "Santa Muerte",
      "url": "https://en.wikipedia.org/wiki/Santa_Muerte"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Amuleto escrito islâmico (ta'wiz)",
@@ -2414,15 +2445,14 @@
   },
   {
    "nome": "Tummo",
-   "texto": "Prática tibetana do calor interno; costuma usar retenção do ar",
+   "texto": "Prática tibetana do calor interno, com retenção do ar",
    "nivel": "R",
    "fontes": [
     {
      "nome": "Tummo",
      "url": "https://en.wikipedia.org/wiki/Tummo"
     }
-   ],
-   "duvida": true
+   ]
   },
   {
    "nome": "Johrei (Igreja Messiânica)",
@@ -2710,45 +2740,38 @@
   "planetas": [
    {
     "nome": "Sol",
-    "texto": "Domingo. Metal: ouro. Temas: vitalidade, sucesso, clareza",
-    "fontes": [],
-    "duvida": true
+    "texto": "Domingo. Metal: ouro. Temas de hoje: vitalidade, sucesso, clareza. Em Agrippa, no século XVI: glória, vitória, coragem. Na cabala hermética: Tiphareth",
+    "fontes": []
    },
    {
     "nome": "Lua",
-    "texto": "Segunda. Metal: prata. Temas: emoção, sonho, intuição",
-    "fontes": [],
-    "duvida": true
+    "texto": "Segunda. Metal: prata. Temas de hoje: emoção, sonho, intuição. Em Agrippa, no século XVI: a vida comum. Na cabala hermética: Yesod",
+    "fontes": []
    },
    {
     "nome": "Marte",
-    "texto": "Terça. Metal: ferro. Temas: coragem, defesa, corte",
-    "fontes": [],
-    "duvida": true
+    "texto": "Terça. Metal: ferro. Temas de hoje: coragem, defesa, corte. Em Agrippa, no século XVI: ousadia, contenda, ira. Na cabala hermética: Geburah",
+    "fontes": []
    },
    {
     "nome": "Mercúrio",
-    "texto": "Quarta. Metal: mercúrio. Temas: palavra, estudo, viagem",
-    "fontes": [],
-    "duvida": true
+    "texto": "Quarta. Metal: mercúrio. Temas de hoje: palavra, estudo, viagem. Em Agrippa, no século XVI: eloquência. Na cabala hermética: Hod",
+    "fontes": []
    },
    {
     "nome": "Júpiter",
-    "texto": "Quinta. Metal: estanho. Temas: expansão, justiça, fartura",
-    "fontes": [],
-    "duvida": true
+    "texto": "Quinta. Metal: estanho. Temas de hoje: expansão, justiça, fartura. Em Agrippa, no século XVI: alegria, honra, ganho lícito. Na cabala hermética: Chesed",
+    "fontes": []
    },
    {
     "nome": "Vênus",
-    "texto": "Sexta. Metal: cobre. Temas: amor, beleza, acordo",
-    "fontes": [],
-    "duvida": true
+    "texto": "Sexta. Metal: cobre. Temas de hoje: amor, beleza, acordo. Em Agrippa, no século XVI: amor, desejo, doçura. Na cabala hermética: Netzach",
+    "fontes": []
    },
    {
     "nome": "Saturno",
-    "texto": "Sábado. Metal: chumbo. Temas: limite, término, tempo",
-    "fontes": [],
-    "duvida": true
+    "texto": "Sábado. Metal: chumbo. Temas de hoje: limite, término, tempo. Em Agrippa, no século XVI: tristeza, tesouros escondidos. Na cabala hermética: Binah",
+    "fontes": []
    }
   ],
   "obra": [
@@ -2816,14 +2839,13 @@
    },
    {
     "nome": "Garrafada",
-    "texto": "Remédio popular brasileiro: plantas numa bebida, em geral vinho ou cachaça. Não é espagíria, porque só macera a planta, sem separar e recombinar. Riscos: plantas sem comprovação e venda sem regra própria",
+    "texto": "Remédio popular brasileiro: mistura de plantas em vinho ou cachaça, feita por raizeiros a partir de saber religioso e cultural. Não é espagíria, porque só macera a planta, sem separar e recombinar. Pode causar reação e intoxicação",
     "fontes": [
      {
-      "nome": "Saúde em Debate, 2018",
-      "url": "https://scielosp.org/pdf/sdeb/2018.v42n116/248-262/pt"
+      "nome": "Revista Fitos, 2024",
+      "url": "https://revistafitos.far.fiocruz.br/index.php/revista-fitos/article/view/1655"
      }
-    ],
-    "duvida": true
+    ]
    },
    {
     "nome": "Banho, óleo, sachê, defumação",
@@ -2900,7 +2922,7 @@
    },
    {
     "nome": "Teosofia, 7",
-    "texto": "Físico, etérico, astral, mental, causal, búdico, átmico. Blavatsky e Leadbeater não usam a mesma lista",
+    "texto": "Em Sinnett (1883): corpo, vitalidade, corpo astral, alma animal, alma humana, alma espiritual e espírito. Besant e Leadbeater trocaram os nomes depois: duplo etérico, astral, mental, causal",
     "fontes": [
      {
       "nome": "Quest",
@@ -2910,8 +2932,7 @@
       "nome": "Causal body",
       "url": "https://en.wikipedia.org/wiki/Causal_body"
      }
-    ],
-    "duvida": true
+    ]
    },
    {
     "nome": "Egito antigo",
@@ -3047,14 +3068,17 @@
    },
    {
     "nome": "Cubo de Metatron",
-    "texto": "Metatron é um anjo do judaísmo; o cubo não tem fonte lida",
+    "texto": "Treze círculos ligados por linhas. O nome é do fim do século XX, popularizado por Drunvalo Melchizedek; Metatron é um anjo do judaísmo, mas nenhum texto judaico medieval traz a figura",
     "fontes": [
+     {
+      "nome": "Satyori",
+      "url": "https://satyori.com/sacred-geometry/metatrons-cube/"
+     },
      {
       "nome": "Metatron",
       "url": "https://en.wikipedia.org/wiki/Metatron"
      }
-    ],
-    "duvida": true
+    ]
    }
   ],
   "numeros": [
@@ -3082,8 +3106,12 @@
    },
    {
     "nome": "4",
-    "texto": "Mundo material, pelos quatro elementos; azar em muitas culturas do Leste Asiático",
+    "texto": "Os quatro elementos, que os pitagóricos também liam na tetractys; azar em muitas culturas do Leste Asiático",
     "fontes": [
+     {
+      "nome": "Tetractys",
+      "url": "https://en.wikipedia.org/wiki/Tetractys"
+     },
      {
       "nome": "Classical element",
       "url": "https://en.wikipedia.org/wiki/Classical_element"
@@ -3095,12 +3123,52 @@
     ]
    },
    {
+    "nome": "7",
+    "texto": "Os sete planetas clássicos e os dias da semana. Para os pitagóricos, 3 do espírito com 4 da matéria",
+    "fontes": [
+     {
+      "nome": "7",
+      "url": "https://en.wikipedia.org/wiki/7"
+     }
+    ]
+   },
+   {
     "nome": "9",
     "texto": "O quadrado Luoshu, 3 × 3, ligado aos oito trigramas e ao feng shui",
     "fontes": [
      {
       "nome": "Luoshu Square",
       "url": "https://en.wikipedia.org/wiki/Luoshu_Square"
+     }
+    ]
+   },
+   {
+    "nome": "12",
+    "texto": "Tribos de Israel, apóstolos, imãs do xiismo; a ordem do céu",
+    "fontes": [
+     {
+      "nome": "12",
+      "url": "https://en.wikipedia.org/wiki/12_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "13",
+    "texto": "Azar para muitos, sem explicação aceita; idade do bar mitzvá; dia de Santo Antônio; o tamanho ideal de um coven",
+    "fontes": [
+     {
+      "nome": "13",
+      "url": "https://en.wikipedia.org/wiki/13_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "40",
+    "texto": "O dilúvio, Moisés, o jejum de Jesus. Muitas vezes quer dizer apenas \"muito tempo\"",
+    "fontes": [
+     {
+      "nome": "40",
+      "url": "https://en.wikipedia.org/wiki/40_(number)"
      }
     ]
    },
@@ -3212,8 +3280,12 @@
    },
    {
     "nome": "Solfeggio (528 Hz e outras)",
-    "texto": "Sistema atribuído a Joseph Puleo, dos anos 1970. Sem prova de que cure ou repare DNA",
+    "texto": "Frequências escolhidas por divulgadores modernos. Sem prova de que curem ou reparem DNA",
     "fontes": [
+     {
+      "nome": "Skeptoid",
+      "url": "https://skeptoid.com/episodes/474"
+     },
      {
       "nome": "Science Feedback",
       "url": "https://science.feedback.org/review/no-evidence-support-claim-solfeggio-frequencies-remove-toxins-from-body/"
@@ -3222,11 +3294,15 @@
    },
    {
     "nome": "432 Hz",
-    "texto": "Estudos pequenos. Num ensaio de 2025 com 43 pacientes, 432 e 443 Hz baixaram um pouco os batimentos",
+    "texto": "Afinação um pouco abaixo do padrão atual, que é 440 Hz. O Instituto Schiller fez campanha por ela desde 1988. Sem prova de cura",
     "fontes": [
      {
-      "nome": "ensaio de 2025",
-      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11755923/"
+      "nome": "Scientific pitch",
+      "url": "https://en.wikipedia.org/wiki/Scientific_pitch"
+     },
+     {
+      "nome": "Concert pitch",
+      "url": "https://en.wikipedia.org/wiki/Concert_pitch"
      }
     ]
    }

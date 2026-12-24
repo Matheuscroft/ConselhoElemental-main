@@ -44,7 +44,7 @@ export function gerar(markdown) {
   const guardar = (id, tabela, frase) => { listas[id] = tabela.linhas.map(linha => ({ nome: limpar(linha[0]), texto: maiuscula(frase(linha.map(limpar))), fontes: linksDe(linha.join(' ')), ...(DUVIDA.test(linha.join('|')) ? { duvida: true } : {}) })); };
   const parte = (numero, titulo) => tabelasDe(secoes.get(numero).split(/^### /m).find(texto => texto.startsWith(titulo)));
   const [planetas] = tabelasDe(secoes.get(10)), [obra, preparos] = tabelasDe(secoes.get(11)), [leis] = tabelasDe(secoes.get(12)), [corpos] = tabelasDe(secoes.get(13)), [elementos] = tabelasDe(secoes.get(18));
-  listas.planetas = planetas.linhas.map(linha => linha.map(limpar)).map(([dia, planeta, metal, temas]) => ({ nome: planeta, texto: `${dia}. Metal: ${metal.toLowerCase()}. Temas: ${temas}`, fontes: [], duvida: true }));
+  listas.planetas = planetas.linhas.map(linha => linha.map(limpar)).map(([dia, planeta, metal, temas, agrippa, esfera]) => ({ nome: planeta, texto: `${dia}. Metal: ${metal.toLowerCase()}. Temas de hoje: ${temas}. Em Agrippa, no século XVI: ${agrippa}. Na cabala hermética: ${esfera}`, fontes: [] }));
   const segunda = linha => linha[1];
   guardar('obra', obra, segunda); guardar('preparos', preparos, segunda); guardar('leis', leis, segunda); guardar('corpos', corpos, segunda); guardar('elementos', elementos, segunda);
   guardar('geometria', parte(19, 'Geometria')[0], segunda); guardar('numeros', parte(19, 'Números')[0], segunda); guardar('sons', parte(19, 'Sons')[0], segunda);
