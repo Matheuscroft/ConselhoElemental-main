@@ -109,13 +109,15 @@ Uma festa é um momento com mais três listas:
 - **O que falta:** comprar, levar, reservar. Cada item pode virar encargo.
 - **Gasto:** opcional, ligado a uma saída do Cofre. O valor mora no Cofre.
 
-### Comunidade (construída em 24/12/2026, espera a decisão dos pontos)
+### Comunidade (construída em 24/12/2026, espera a decisão do valor)
 
 Voluntariado, ideia de Matheus de 23/12/2026 (item AJ.4). É uma página do Laços, `/lacos/comunidade`, e não um módulo novo; abre pelo Início do Laços e pela subárea Voluntariado nos Pilares.
 
 - **Ações prontas:** com gente, no bairro, com o que você sabe e doar, mais "Outra ação". A pessoa combina um dia ou diz "Já fiz hoje".
 - **Sem registro próprio:** cada ação é um encargo comum em Água › Comunidade & Impacto Social › Voluntariado. A página só lê esses encargos: os combinados e os feitos.
-- **Pontos (proposta):** os do encargo comum, 100% em Comunidade, sem regra nova. **Em aberto:** a divisão 70% Comunidade e 30% na área do que se fez.
+- **Divisão (decidida por Matheus em 24/12/2026):** 70% Comunidade e 30% na área do que se fez, dividindo o total, sem somar. Plantar e limpar um lugar público, Natureza; ensinar, Comunicação; oferecer o trabalho, Profissão; organizar, Liderança. As outras ações ficam inteiras em Comunidade. A pessoa pode trocar a área ao combinar. Vale só para encargos de Voluntariado com segunda área; os outros encargos continuam pagando só na principal.
+- **Valor (em aberto):** Matheus acha que voluntariado pode valer mais de 10, porque dá mais trabalho. **Proposta:** a régua do Ofício e da aula, 10 pontos por hora × esforço, com o esforço começando em Moderado. Uma hora vale 15 e duas valem 30; em Forte, 20 por hora. Sem hora informada, conta uma hora. Até ele aprovar, a página fica fora da `main` e o código paga como o encargo comum.
+- **Entregar coisas** não é uma ação daqui: quem paga é a entrega de "Para doar", para não pagar duas vezes.
 - **Dinheiro** não aparece entre as ações: doação nunca vale pelo valor. Objetos ficam em "Para doar", nas [Listas](ADR-028-Modulo-Listas.md).
 - **Sem SQL.**
 
