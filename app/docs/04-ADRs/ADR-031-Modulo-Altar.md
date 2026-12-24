@@ -286,7 +286,7 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
   - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; invertidas só saem se a pessoa ligar a opção, e as que são iguais de cabeça para baixo, nunca. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
-- **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
+- **Em grupo:** ritual e egrégora compartilhados, em círculos fechados, por convite. Construído em 24/12/2026; o desenho está no [ADR-038](ADR-038-Circulos-do-Altar.md).
 
 ### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
 
@@ -512,7 +512,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** (Opus construída em 24/12/2026) | fichas de todas as tradições, temas, Opus | levantamento conferido |
 | **9. Outros oráculos** (construída em 24/12/2026) | runas, I Ching e demais | Oráculo |
-| **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
+| **10. Em grupo** (construída em 24/12/2026) | círculos, encontros, presenças e egrégora | [ADR-038](ADR-038-Circulos-do-Altar.md) |
 
 ## Decisões em aberto (Matheus)
 
@@ -543,7 +543,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
    - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
    - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
-   - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos.
+   - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos. **Desenhos (pedido de Matheus, 24/12/2026):** cada item tem o seu, em `public/compendio/`, feito pelos programas de `scripts/desenhos` (rodar de novo só se a lista mudar); a lista vira vitrine de três por linha, e o item aberto ocupa a linha inteira. Falta o olhar de Fábio.
    - **Fichas longas (pedido de Matheus, 24/12/2026):** cada uma das 217 tradições tem "História" e "No que acredita", além das práticas. Os textos ficam em `src/lib/altar/fichas/<grupo>.ts`, com as nossas palavras, a partir das fontes da ficha. O teste acusa tradição sem ficha longa. Ficam em rascunho até a revisão dele.
    - **O Sol (ideia de Matheus, 24/12/2026):** tema no Compêndio e práticas "Saudar o Sol" e "Banho de sol" (70/30, Água e Fogo), com aviso de nunca olhar direto para o Sol. **Aprovado por Matheus em 24/12/2026:** as duas não pedem minutos (`semTempo`) e ficam na base, para mais tempo de Sol não valer mais pontos. Como cuidado do corpo, é a "Luz da manhã", na Enfermaria ([ADR-020](ADR-020-Modulo-Enfermaria.md)).
    - **Tradições por dentro (pedido de Matheus, 24/12/2026):** o Hermetismo não se resume a um livro. A página dele traz a vida real primeiro (a lei e a esfera do dia, e "O que você está vivendo?"), depois as ideias, as vertentes por época e quem bebeu dele. As vertentes (`src/lib/altar/vertentes.ts`) saem da lista sem busca, mas guardam id, ficha e a chance de serem escolhidas sozinhas. As sete leis, no Caibalion, e as sete esferas, no Corpus, passam de lado como os chakras (`src/lib/altar/guias/hermetismo.ts`). "Usar na minha vida" leva um gesto para os Encargos, só com o texto do gesto, ou abre um modelo de ritual ("Uma ideia no dia"; na Polaridade, o da transmutação). Pontos pelas regras de sempre. O tema das sete leis saiu dos Temas, e o endereço antigo abre o Caibalion. É o modelo para outras tradições com vertentes. Testes em `tests/altar/guias.test.mjs`.

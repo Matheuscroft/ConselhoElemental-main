@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
 import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias';
 import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
-import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Tema } from '@/lib/altar/compendio';
+import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, desenhoDoNatural, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Natural, type Tema } from '@/lib/altar/compendio';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Cenas } from './Cenas';
@@ -32,7 +32,7 @@ function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) 
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => aoBuscar(evento.target.value)} placeholder="Candomblé, runas, lua" /></label>
     {!buscando && <nav className="liceu-acoes liceu-acoes-centro" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}</nav>}
     {naturais.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-naturais"><h2 id="compendio-naturais" className="ds-titulo-ornado">Pedras e ervas</h2>
-      <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica" to={`${para(acervo.id)}&item=${item.id}`}><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
+      <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica compendio-achado" to={`${para(acervo.id)}&item=${item.id}`}><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
     {temas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
       <ul className="liceu-lista liceu-fios">{temas.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>}
     {fichas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
@@ -83,8 +83,8 @@ function AcervoAberto({ acervo }: { acervo: Acervo }) {
     <header className="ds-topo-guia"><h1>{acervo.nome}</h1><p>{acervo.abertura}</p></header>
     <p className="altar-nota altar-aviso">{acervo.aviso}</p>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => setBusca(evento.target.value)} placeholder={acervo.id === 'pedras' ? 'Ametista, proteção' : 'Arruda, banho'} /></label>
-    {itens.length > 0 ? <div className="ds-moldura compendio-acervo">{itens.map(item => <details key={item.id} id={`natural-${item.id}`} className="altar-grupo" open={item.id === escolhido || undefined}>
-      <summary>{item.nome} {(item.cuidado || item.bichos) && <small>pede cuidado</small>}</summary>
+    {itens.length > 0 ? <div className="ds-moldura compendio-vitrine">{itens.map(item => <details key={item.id} id={`natural-${item.id}`} open={item.id === escolhido || undefined}>
+      <summary><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong> {(item.cuidado || item.bichos) && <small>pede cuidado</small>}</summary>
       <div><p>{ponto(item.texto)}</p>
       <dl>{item.cuidado && <div><dt>Cuidado</dt><dd>{ponto(item.cuidado)}</dd></div>}{item.bichos && <div><dt>Cães, gatos e outros bichos de casa</dt><dd>{item.bichos}</dd></div>}<Fontes fontes={item.fontes} /></dl>
       {item.duvida && <p className="altar-nota">Em revisão: falta uma fonte melhor.</p>}</div>
@@ -93,6 +93,8 @@ function AcervoAberto({ acervo }: { acervo: Acervo }) {
   </article>;
 }
 
+/** O nome vem sempre ao lado: a imagem não precisa ser lida em voz alta. */
+const Desenho = ({ acervo, item }: { acervo: Acervo; item: Natural }) => <img src={desenhoDoNatural(acervo, item)} alt="" width={320} height={320} loading="lazy" decoding="async" />;
 const ponto = (texto: string) => /[.!?]$/.test(texto) ? texto : `${texto}.`;
 const Fontes = ({ fontes }: { fontes: readonly Fonte[] }) => fontes.length > 0 && <div><dt>Fontes</dt><dd className="compendio-fontes">{fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer noopener">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (abre em outra aba)</span></a>)}</dd></div>;
 const Ligacoes = ({ ligacoes }: { ligacoes: readonly Ligacao[] }) => ligacoes.length > 0 && <nav className="compendio-ligacoes" aria-label="No app">{ligacoes.map(item => <Link key={item.rotulo} className="ds-elo" to={item.para}>{item.rotulo}</Link>)}</nav>;
