@@ -9,10 +9,10 @@ export type CorpoId = 'fisico' | 'emocional' | 'mental' | 'vontade';
 export interface Corpo { id: CorpoId; nome: string; elemento: ElementId; tema: string; /** De onde vem a luz. */ le: string }
 /** De dentro para fora. */
 export const CORPOS: readonly Corpo[] = [
-  { id: 'fisico', nome: 'Físico', elemento: 'terra', tema: 'O que se toca: sono, água, comida e movimento.', le: 'Repouso, Hidratação, Caldeirão e Treinos' },
-  { id: 'emocional', nome: 'Emocional', elemento: 'agua', tema: 'O que se sente e com quem.', le: 'Maré, Laços e Arcádia' },
-  { id: 'mental', nome: 'Mental', elemento: 'ar', tema: 'O que se pensa, lê e aprende.', le: 'Biblioteca, Liceu e Idiomas' },
-  { id: 'vontade', nome: 'Da vontade', elemento: 'fogo', tema: 'O que se escolhe e se faz.', le: 'Ofício, encargos concluídos e Altar' },
+  { id: 'fisico', nome: 'Físico', elemento: 'terra', tema: 'O que se toca: sono, água, comida e movimento.', le: 'Repouso, Hidratação, Caldeirão, Treinos e seus ciclos de Terra' },
+  { id: 'emocional', nome: 'Emocional', elemento: 'agua', tema: 'O que se sente e com quem.', le: 'Maré, Laços, Arcádia e seus ciclos de Água' },
+  { id: 'mental', nome: 'Mental', elemento: 'ar', tema: 'O que se pensa, lê e aprende.', le: 'Biblioteca, Liceu, Idiomas e seus ciclos de Ar' },
+  { id: 'vontade', nome: 'Da vontade', elemento: 'fogo', tema: 'O que se escolhe e se faz.', le: 'Ofício, encargos concluídos, Altar e seus ciclos de Fogo' },
 ];
 export const corpoPorId = (id: CorpoId) => CORPOS.find(corpo => corpo.id === id)!;
 
@@ -33,7 +33,7 @@ export interface LeituraDoCorpo { corpo: CorpoId; dias: number; luz: Luz }
 export const luzDe = (dias: number): Luz => dias <= 0 ? 'neutro' : dias < 10 ? 'leve' : dias < 19 ? 'presente' : 'vivo';
 
 export interface FonteDosCorpos {
-  habits: readonly Pick<Habit, 'sourceModule' | 'completions'>[];
+  habits: readonly Pick<Habit, 'sourceModule' | 'completions' | 'elementId'>[];
   tasks: readonly Pick<Task, 'isCompleted' | 'completedAt'>[];
   /** Os dias em que houve treino, com ou sem ciclo. */ treinos: readonly string[];
   /** Os dias com algo feito no Altar. */ altar: readonly string[];
@@ -43,7 +43,8 @@ export function lerCorpos({ habits, tasks, treinos, altar }: FonteDosCorpos, des
   const dias: Record<CorpoId, Set<string>> = { fisico: new Set(), emocional: new Set(), mental: new Set(), vontade: new Set() };
   const somar = (corpo: CorpoId, dia: string) => { if (dia >= desde && dia <= hoje) dias[corpo].add(dia); };
   for (const habit of habits) {
-    const corpo = habit.sourceModule && DO_MODULO[habit.sourceModule];
+    // O ciclo criado pela pessoa conta no corpo do elemento dele (Matheus, 24/12/2026).
+    const corpo = habit.sourceModule ? DO_MODULO[habit.sourceModule] : CORPOS.find(item => item.elemento === habit.elementId)?.id;
     if (corpo) for (const feita of habit.completions) somar(corpo, feita.dateKey ?? diaDe(new Date(feita.completionDate)));
   }
   for (const task of tasks) if (task.isCompleted && task.completedAt) somar('vontade', diaDe(new Date(task.completedAt)));

@@ -143,8 +143,8 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 
 **Como foi construído (24/12/2026):**
 
-- **Intenção:** escrita no Altar, na aba Hoje, para um encargo, ciclo ou treino. A frase aparece no cronômetro e no treino em curso, só para quem a escreveu. O diário lê o que foi feito com ela do próprio encargo, ciclo ou treino, desde o dia em que foi posta. Não há campo novo nos formulários deles.
-- **Sigilo:** desenho a dedo num quadro, guardado como traços, não como foto, e baixado como SVG. As letras que sobram da frase, sem repetir, aparecem como ponto de partida.
+- **Intenção:** escrita no Altar, na aba Hoje, para um encargo, ciclo ou treino. A frase aparece no cronômetro e no treino em curso, só para quem a escreveu. O diário lê o que foi feito com ela do próprio encargo, ciclo ou treino, desde o dia em que foi posta. Também nos formulários deles, ao criar e ao editar (item 8 das decisões).
+- **Sigilo:** desenho num quadro, com linhas alisadas, reta, curva, círculo e repetição (item 8 das decisões), guardado como traços, não como foto, e baixado como SVG. As letras que sobram da frase, sem repetir, aparecem como ponto de partida.
 - **Servidor:** nome, função e prazo obrigatório. Aparece na aba Hoje e, no dia do prazo, pede para ser encerrado. Não manda aviso fora do Altar, por privacidade.
 - **Presenças** (seção 12): quem a pessoa cultua, com dia da semana ou data do ano, oferenda, oração e rituais ligados. "Hoje é dia de" aparece só no dia.
 - **Preparos** (seção 14): a receita é da pessoa. O que é de beber leva aviso, e também quando uma planta ligada pode estar na lista de tóxicas do Jardim, que fala de bichos, não de gente.
@@ -184,7 +184,7 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 
 **Como foi construído (24/12/2026):**
 
-- **O momento**, na aba Hoje: dia do planeta, hora planetária e Lua. O dia começa ao nascer do sol. O sol é o da **cidade do Santuário** (`sanctuary-city.ts`), e a tela diz qual é. Onde o sol não nasce, fica só o dia do planeta.
+- **O momento**, na aba Hoje: dia do planeta, hora planetária e Lua. O dia começa ao nascer do sol. O sol é o da **cidade em que a pessoa está** (`sanctuary-city.ts`), e a tela diz qual é. Onde o sol não nasce, fica só o dia do planeta.
 - **Mapa e prática**, na aba Caminhos. A tendência é o elemento de maior peso no mapa; empate mostra os dois; tudo igual não mostra nenhum. "Você pratica mais" aparece com cinco registros. Como toda magia é Água, a Água só conta quando a prática não foi também de outro elemento.
 - **Títulos** saem dos caminhos escolhidos, na forma do mago que a pessoa criou; sem mago, aparecem as duas formas. Oraculista vem de ter leitura guardada no Oráculo. Só os caminhos escolhidos do catálogo dão título.
 - Código em `src/lib/altar/momento.ts` e `afinidade.ts`; testes em `tests/altar/momento.test.mjs`.
@@ -532,10 +532,12 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 8. **Respostas de Matheus em 24/12/2026 ao que foi construído por lógica:**
    - **Mantidos:** a Coragem traz primeiro o encargo vencido; renovação de objeto em 1, 3, 6 ou 12 meses; "Você pratica mais" a partir de cinco registros.
    - **Lutas, em aberto:** Matheus ainda não decidiu como paga a luta vivida como prática espiritual, e com que Água. Até lá vale a divisão atual, só quando a pessoa marca.
-   - **Intenção:** ele quer a opção também ao criar e ao editar. Falta fechar em quais tipos e se vale nos ciclos que vêm de módulos.
-   - **Cidade do Santuário:** ele quer reformar. O app buscaria a localização ao entrar, e não só em Ciclos, e a usaria para horários, céu e estações. Muda a entrada e as telas de Lua e Estações; falta o desenho.
-   - **Runas invertidas, em aberto:** a leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)).
-   - **Símbolo como marca** de ritual ou objeto e **gesto da Sombra**: ele pediu explicação; em aberto.
+   - **Intenção ao criar e ao editar: decidido e construído.** Campo opcional nos formulários de encargo, ciclo e treino, só para quem já usa o Altar. Vale também nos ciclos que vêm de módulos, menos nos do próprio Altar, que já têm a sua. Não muda pontos.
+   - **Localização: decidido e construído.** Ao entrar no app, ele pede a localização uma vez e usa a cidade mais próxima para tudo o que depende do céu: Sol, Lua, estações, hora planetária e luz das cenas. Quem preferir procura a cidade, na entrada ou nas preferências, e a escolha à mão não é trocada sozinha. Guarda só a cidade, no aparelho; a posição exata não é guardada nem enviada. Sem resposta, vale o Recife, como antes. Código em `src/lib/temporal/localizacao.ts` e `sanctuary-city.ts`.
+   - **Símbolo como marca: decidido e construído.** Ritual e objeto podem levar um de quatorze símbolos ou um sigilo da pessoa, que aparece como selo no cartão.
+   - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
+   - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos são rascunho e esperam a leitura de Matheus. O encargo do gesto nasce no elemento da sombra.
+   - **Runas invertidas, em aberto:** a leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Proposta: opção, desligada por padrão. Hoje o app sorteia invertidas.
 
 ## Fora do escopo
 

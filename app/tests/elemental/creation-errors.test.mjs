@@ -82,6 +82,7 @@ function fixture(page, client = null) {
     if (id === '@/constants') return { AREAS: [{ id: 'area', elementId: 'terra' }], ELEMENTS: { terra: { name: 'Terra' } }, EFFORT_LABELS: Object.fromEntries([1, 2, 3, 4, 5].map(n => [n, { label: 'Esforco', description: 'Descricao' }])) };
     if (id.includes('useMotionPreference')) return { useMotionPreference: () => true };
     if (id === '@/lib/supabase') return { isSupabaseAuthEnabled: !!client, supabase: client };
+    if (id.includes('useIntencao')) return { useIntencao: () => ({ mostrar: false, frase: '', mudar() {}, gravar() {} }) };
     if (id === 'framer-motion') return { motion: stub, AnimatePresence: 'AnimatePresence' };
     return stub;
   }, mod, mod.exports);

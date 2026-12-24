@@ -9,7 +9,7 @@ import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { MODELOS } from '@/lib/altar/modelos';
 import { chaveDaPratica, jaFoiPaga } from '@/lib/altar/pontos';
-import { PASSOS_DA_SOMBRA, PORTAS, RITUAL_DE_INTEGRACAO, SOMBRA_DOS_ELEMENTOS, passoDaSombra, sombrasDe, type PassoDaSombra } from '@/lib/altar/sombras';
+import { PASSOS_DA_SOMBRA, PORTAS, RITUAL_DE_INTEGRACAO, SOMBRA_DOS_ELEMENTOS, gestosPara, passoDaSombra, sombrasDe, type PassoDaSombra } from '@/lib/altar/sombras';
 import { LIMITES, rituaisDe, type PortaDaSombra, type Sentir, type Sombra } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
@@ -76,8 +76,9 @@ function FolhaDaSombra({ sombra, aoFechar, aoFazer }: { sombra?: Sombra; aoFecha
         {passo === 'integrar' && <>
           <p className="liceu-nota">Sentir é uma coisa, fazer é outra. O dom é seu, e o limite dos outros continua valendo.</p>
           <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={fazerRitual}><Play size={16} aria-hidden="true" />Fazer o ritual de integração</button></div>
-          <label className="ds-campo"><span>Um gesto pequeno na vida real</span><input value={gesto} maxLength={LIMITES.nome} onChange={e => setGesto(e.target.value)} placeholder="Dizer não uma vez nesta semana" /></label>
-          {tarefa && guardada?.gesto === gesto.trim() ? <p className="liceu-nota">Está nos Encargos.</p> : gesto.trim() && <><div className="liceu-acoes"><button type="button" className="ds-elo" onClick={virarEncargo}><CalendarPlus size={16} aria-hidden="true" />Levar para os Encargos</button></div><p className="liceu-nota">Vai só o texto do gesto, nada da sombra.</p></>}
+          <label className="ds-campo"><span>Um gesto pequeno na vida real</span><input value={gesto} maxLength={LIMITES.nome} onChange={e => setGesto(e.target.value)} placeholder="Escreva o seu ou toque numa sugestão" /></label>
+          {!gesto.trim() && <div className="ds-fichas" role="group" aria-label={elemento ? `Sugestões de ${ELEMENTS[elemento].name}` : 'Sugestões'}>{gestosPara({ elemento, pista, luz: luz || undefined }).map(item => <button key={item} type="button" aria-pressed={false} onClick={() => setGesto(item)}>{item}</button>)}</div>}
+          {tarefa && guardada?.gesto === gesto.trim() ? <p className="liceu-nota">Está nos Encargos.</p> : gesto.trim() && <><div className="liceu-acoes"><button type="button" className="ds-elo" onClick={virarEncargo}><CalendarPlus size={16} aria-hidden="true" />Levar para os Encargos</button></div><p className="liceu-nota">{elemento ? `Vai o texto do gesto, em ${ELEMENTS[elemento].name}. Nada da sombra.` : 'Vai só o texto do gesto, nada da sombra.'}</p></>}
           <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={2} maxLength={LIMITES.nota} value={nota} onChange={e => setNota(e.target.value)} /></label>
           {guardada?.integrada && <p className="altar-frase" role="status">Isto também sou eu.</p>}
           <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="secundario" aria-pressed={!!guardada?.integrada} onClick={integrar}><Check size={16} aria-hidden="true" />{guardada?.integrada ? 'Ainda não integrei' : 'Integrei'}</button></div>

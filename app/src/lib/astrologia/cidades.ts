@@ -1,7 +1,7 @@
 /**
  * Busca na lista de cidades de nascimento (ADR-013). A lista vem junto com o app, num pedaço carregado só quando
  * o cadastro abre; a cidade digitada não sai do aparelho. Gerada por `scripts/gerar-cidades.mjs` (GeoNames, CC BY 4.0).
- * Não é a cidade do céu do Santuário, que é outra preferência.
+ * A mesma lista serve ao lugar de onde a pessoa olha o céu (`temporal/localizacao`), que é outra preferência.
  */
 import type { Cidade } from './nascimento';
 
