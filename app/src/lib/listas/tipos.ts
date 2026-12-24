@@ -28,6 +28,8 @@ export const ID_DOS_COMPROVANTES = 'comprovantes';
 export const ID_DA_CARREIRA = 'carreira';
 /** O Negócio próprio (ADR-035), do mesmo jeito. */
 export const ID_DO_NEGOCIO = 'negocio';
+/** As páginas do Meu diário (ADR-036), do mesmo jeito. */
+export const ID_DO_DIARIO = 'diario';
 
 export const LIMITES = { titulo: 60, nome: 80, nota: 200, unidade: 20, quantidade: 9999, link: 300, preco: 99_999_999, colar: 100 } as const;
 
@@ -103,6 +105,8 @@ export interface RecebidoDoTrabalho { id: string; valor: number; dia: string; /*
 /** `mudou`: o dia em que entrou na etapa de agora. `para`: o nome de um cliente que foi apagado. */
 export interface TrabalhoDoNegocio { tipo: 'trabalho'; etapa: EtapaDoTrabalho; mudou: string; clienteId?: string; para?: string; validade?: string; entrega?: string; texto?: string; linhas?: LinhaDoTrabalho[]; recebidos?: RecebidoDoTrabalho[]; tarefaId?: string }
 export type RegistroDoNegocio = DadosDoNegocio | ServicoDoNegocio | ClienteDoNegocio | TrabalhoDoNegocio;
+/** Uma página do diário. Sem `titulo`, o nome do item é o começo do texto. `criada`: o instante, só para a ordem dentro do dia. */
+export interface PaginaDoDiario { dia: string; titulo?: string; texto: string; criada: string }
 export interface ItemDeLista {
   id: string; kind: 'item'; paiId: string; nome: string;
   quantidade?: number; unidade?: string; corredor?: CorredorId; nota?: string;
@@ -118,6 +122,7 @@ export interface ItemDeLista {
   /** Só na fatura e no comprovante de um pagamento do Cofre. */ comprovante?: ComprovanteDoPagamento;
   /** Só na Carreira. */ carreira?: RegistroDaCarreira;
   /** Só no Negócio próprio. */ negocio?: RegistroDoNegocio;
+  /** Só no Meu diário. */ pagina?: PaginaDoDiario;
   cadastro: string;
 }
 /** O que já foi comprado numa lista (para "os de sempre") e o corredor que a pessoa escolheu para ele. */

@@ -4,7 +4,7 @@ Levantamento que alimenta o módulo Altar ([ADR-031](../04-ADRs/ADR-031-Modulo-A
 
 ## Como ler
 
-**As fichas do compêndio saem daqui**, por `node scripts/gerar-compendio.mjs`: mudou uma linha, rode o comando, e um teste acusa se esquecer. Antes de virar ficha no app, cada linha precisa de uma segunda fonte e da revisão de Matheus. Nas tradições vivas, de preferência também de alguém que as pratique.
+**As fichas do compêndio saem daqui**, por `node scripts/gerar-compendio.mjs`: mudou uma linha, rode o comando, e um teste acusa se esquecer. Antes de virar ficha no app, cada linha precisa de uma segunda fonte. Matheus decidiu publicar sem revisar antes (24/12/2026); nas tradições vivas, a ficha segue marcada "em revisão" até alguém que as pratique olhar.
 
 - **Fonte:** foi lido só o resumo de abertura do artigo ligado (Wikipédia, em 23/12/2026), salvo quando outra fonte aparece. Ele sustenta a origem e a ideia central.
 - **Práticas e objetos:** ponto de partida, de conhecimento geral. Conferir antes de usar.
@@ -645,7 +645,7 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 4. Capítulo XV do Caibalion, sobre transmutação mental; o III, o IX e o X foram lidos em parte.
 5. A fonte primária dos nomes "Solfeggio" e a origem moderna do oráculo de runas.
 6. "Fraternidade Branca" como nome brasileiro dos mestres ascensos: saiu da ficha até ter fonte.
-7. Revisão por praticantes das tradições de nível R, antes de publicar a ficha.
+7. Revisão por praticantes das tradições de nível R. As fichas foram publicadas antes, marcadas "em revisão".
 
 **Fora do catálogo:** a Legião da Boa Vontade (1950, Alziro Zarur) é entidade beneficente e ecumênica, e não uma religião ([Legion of Good Will](https://en.wikipedia.org/wiki/Legion_of_Good_Will)). O estilo de Toph, em *Avatar*, é o louva-a-deus do sul ([Toph Beifong](https://en.wikipedia.org/wiki/Toph_Beifong)).
 

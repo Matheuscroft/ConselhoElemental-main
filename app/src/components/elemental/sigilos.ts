@@ -203,6 +203,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 11.5 13.2 14.3 16 15.5 13.2 16.7 12 19.5 10.8 16.7 8 15.5 10.8 14.3Z',
     ornamento: 'M6.5 18.2h.01 M17.5 18.2h.01',
   },
+  // O diário: o livro aberto com a gota de tinta (traço provisório; o desenho final passa por Fábio).
+  diario: {
+    traco: 'M12 7.5 8 5H2V18H8L12 20.5 16 18H22V5H16Z M12 13V20.5 M4.5 14.5H8',
+    nucleo: 'M12 2 13.6 5.2 12 7.2 10.4 5.2Z',
+    ornamento: 'M5 8.6h2.4 M16.6 8.6h2.4 M16.6 11.6h2.4',
+  },
   // O repouso: a lua sobre o leito.
   repouso: {
     traco: 'M14.5 3.5a4.5 4.5 0 1 0 4 6.6 3.6 3.6 0 0 1-4-6.6Z M3 12v8 M3 17h18v3 M21 17v-1.5a2.5 2.5 0 0 0-2.5-2.5H8v4',

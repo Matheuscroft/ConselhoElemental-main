@@ -4,7 +4,7 @@ import type { TextoLongo } from './tipos';
 export const AFRO: Readonly<Record<string, TextoLongo>> = {
   candomble: {
     historia: 'Formou-se no Brasil no século XIX, sobretudo na Bahia, a partir das religiões de povos africanos trazidos à força, como iorubás, fons e bantos. Sofreu perseguição e foi tratado como crime. Cada terreiro é autônomo e pertence a uma nação, como queto, jeje ou banto.',
-    crencas: 'Há um criador, Olorum, e os orixás, inquices ou voduns, ligados à natureza e à vida de cada pessoa. O axé é a força sagrada que move tudo. Entra-se por iniciação, com quem dirige a casa: babalorixá ou ialorixá.',
+    crencas: 'Há um criador, chamado Olorum na nação queto, e os orixás, inquices ou voduns, ligados à natureza e à vida de cada pessoa. O axé é a força sagrada que move tudo. Entra-se por iniciação, com quem dirige a casa: babalorixá ou ialorixá.',
   },
   umbanda: {
     historia: 'Religião brasileira do começo do século XX. Uma narrativa conta que nasceu em 1908, com o médium Zélio de Moraes. Pesquisadores veem um processo maior, que juntou tradições afro-brasileiras, espiritismo, catolicismo popular e saberes indígenas nas cidades.',
