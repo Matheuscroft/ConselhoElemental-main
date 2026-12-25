@@ -462,3 +462,24 @@
 
 /* O Compêndio vivo (seção 8): a marca de quem tem a pedra ou a erva em casa. */
 .compendio-vitrine .compendio-tenho { display: inline-flex; align-items: center; gap: 4px; color: rgb(var(--el-gold)); }
+/* As runas (Runas.tsx): a vitrine é a das pedras, com quatro por linha quando cabe. */
+.runas-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.runas-painel > section.ds-moldura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.compendio-vitrine.runas-vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); grid-auto-flow: dense; gap: 18px 10px; align-items: start; }
+.runa-letra { display: block; inline-size: auto; block-size: 2.6rem; fill: none; stroke: rgb(var(--el-gold)); stroke-width: .15; stroke-linecap: round; }
+.runas-escrita { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; padding-block: 10px; }
+.runas-escrita > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 2px; }
+.runas-escrita .runa-letra { block-size: 3.6rem; }
+.runas-usadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 12px 16px; }
+.runas-usadas li { display: flex; align-items: center; gap: 12px; }
+.runas-usadas li > span, .runas-composta > p { display: grid; gap: 2px; min-width: 0; }
+.runas-usadas small, .runas-composta small, .runas-grade small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.runas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 8px; }
+.runas-grade button { display: grid; justify-items: center; gap: 4px; min-block-size: 76px; padding: 8px 2px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; }
+.runas-grade button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.runas-grade button:disabled { opacity: .45; }
+.runas-grade button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.runas-composta { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.modulo-altar .runas-composta .altar-sigilo { inline-size: min(100%, 14rem); stroke-width: 26; }
+.runas-guardada { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.runas-guardada > svg { flex: none; color: rgb(var(--el-gold)); }

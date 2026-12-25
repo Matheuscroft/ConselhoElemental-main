@@ -16,8 +16,8 @@
 .orac-marcar input { inline-size: 20px; block-size: 20px; accent-color: rgb(var(--el-gold)); }
 .orac-runas, .orac-numeros { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .orac-runas li, .orac-numeros li { display: flex; align-items: center; gap: 14px; }
-.orac-runas li > b { display: grid; flex: none; place-items: center; inline-size: 60px; block-size: 72px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 46% 54% 50% 50% / 42% 44% 56% 58%; background: radial-gradient(circle at 40% 30%, rgb(255 255 255 / .14), rgb(0 0 0 / .35)); font-size: var(--ds-text-display); font-weight: 400; line-height: 1; color: rgb(var(--el-gold)); }
-.orac-runas li > b[data-invertida] { transform: rotate(180deg); }
+.orac-runa-pedra { flex: none; inline-size: 76px; block-size: 76px; }
+.orac-runa-pedra[data-invertida] { transform: rotate(180deg); }
 .orac-runas li > div, .orac-numeros li > span, .orac-iching > div > p { display: grid; gap: 2px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .orac-numeros b { flex: none; min-inline-size: 3rem; font: 500 var(--ds-text-display)/1 var(--ds-font-heading); text-align: center; color: rgb(var(--el-gold)); }
 .orac-iching { display: grid; gap: 18px; }

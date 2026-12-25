@@ -1,4 +1,4 @@
-/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar] [ids…] [--prova pasta] */
+/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`); com `--runas`, as runas (`public/compendio/runas`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar | --runas] [ids…] [--prova pasta] */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
@@ -6,9 +6,10 @@ import sharp from 'sharp';
 import { VERTICE, fragmento } from './estudio.mjs';
 import { PECAS } from './altar.mjs';
 import { PEDRAS } from './pedras.mjs';
+import { RUNAS } from './runas.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), FORMAS = altar ? PECAS : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : 'public/compendio/pedras'), amostras = prova ? 48 : 220;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), runas = args.includes('--runas'), FORMAS = altar ? PECAS : runas ? RUNAS : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : runas ? 'public/compendio/runas' : 'public/compendio/pedras'), amostras = prova ? 48 : 220;
 await mkdir(pasta, { recursive: true });
 const navegador = await puppeteer.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pagina = await navegador.newPage();
