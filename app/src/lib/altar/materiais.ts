@@ -33,6 +33,8 @@ export const MATERIAIS: readonly ItemDoCatalogo[] = [
 ];
 const PELO_ID = new Map(MATERIAIS.map(item => [item.id, item]));
 export const doCatalogo = (material: string) => PELO_ID.get(material);
+/** Uma pedra ou erva do Compêndio que também se usa. As perigosas ficam só na leitura. */
+export const ehMaterial = (id: string) => PELO_ID.has(id) && !SO_NO_COMPENDIO.includes(id);
 /** O que a pessoa escreveu e o app não conhece aparece como uma caixinha. */
 export const desenhoDoMaterial = (material: string) => PELO_ID.get(material)?.desenho ?? '/altar/outro.webp';
 export const nomeDoMaterial = (material: string) => PELO_ID.get(material)?.nome ?? material;

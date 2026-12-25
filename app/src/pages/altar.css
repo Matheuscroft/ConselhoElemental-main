@@ -486,3 +486,9 @@
 .bruxaria-achados img { inline-size: 100%; block-size: auto; margin-block-end: 8px; }
 .bruxaria-achados strong { color: rgb(var(--el-gold)); font-weight: 500; }
 .bruxaria-achados small { padding-inline: 12px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* O momento sugere (seção 17). */
+.altar-agora > div:first-of-type { display: grid; gap: 4px; justify-items: center; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* O Compêndio vivo (seção 8): a marca de quem tem a pedra ou a erva em casa. */
+.compendio-vitrine .compendio-tenho { display: inline-flex; align-items: center; gap: 4px; color: rgb(var(--el-gold)); }
