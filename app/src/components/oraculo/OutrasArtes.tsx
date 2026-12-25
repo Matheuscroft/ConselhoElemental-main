@@ -1,6 +1,7 @@
 /** Outras artes do Oráculo (ADR-031, fase 9). Runas, I Ching e números o app ajuda a tirar; as demais a pessoa faz e só registra. Não dá pontos. */
 import { useState } from 'react';
 import { Dices, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
 import { useConfirmar } from '@/components/morada/useConfirmar';
@@ -72,6 +73,7 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
         {runas.filter(item => !runaPorId(item.runa)!.simetrica).map(item => <label key={item.runa} className="orac-marcar"><input type="checkbox" checked={item.invertida} onChange={evento => setRunas(runas.map(outra => outra.runa === item.runa ? { ...outra, invertida: evento.target.checked } : outra))} /><span>{runaPorId(item.runa)!.nome} saiu invertida</span></label>)}
       </details>}
       {runas.length > 0 && <PedrasDasRunas runas={runas} />}
+      <Link className="ds-elo" to="/altar?compendio=runas">Ver o que cada runa diz</Link>
     </>}
 
     {arte.id === 'iching' && <>
@@ -103,7 +105,7 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
 }
 
 const PedrasDasRunas = ({ runas }: { runas: readonly RunaTirada[] }) => { const posicoes = POSICOES_DAS_RUNAS[runas.length as 1 | 3]; return <ul className="orac-runas" role="status">{runas.map((item, i) => { const runa = runaPorId(item.runa)!; return <li key={item.runa}>
-  <b data-invertida={item.invertida ? '' : undefined} aria-hidden="true">{runa.sinal}</b><div>{posicoes && <small>{posicoes[i]}</small>}<strong>{runa.nome}{item.invertida && ', invertida'}</strong><span>{maiuscula(runa.sentido)}</span></div></li>; })}</ul>; };
+  <img className="orac-runa-pedra" data-invertida={item.invertida ? '' : undefined} src={`/compendio/runas/${runa.id}.webp`} alt="" width={320} height={320} decoding="async" /><div>{posicoes && <small>{posicoes[i]}</small>}<strong>{runa.nome}{item.invertida && ', invertida'}</strong><span>{maiuscula(runa.sentido)}</span></div></li>; })}</ul>; };
 
 function Hexagrama({ linhas }: { linhas: readonly number[] }) {
   const { hexagrama, mutaveis, seguinte } = lerLinhas(linhas), desenho = (valores: readonly boolean[], muda: readonly number[] = []) => <span className="orac-hexagrama" aria-hidden="true">{valores.map((inteira, i) => <i key={i} data-inteira={inteira ? '' : undefined} data-muda={muda.includes(i + 1) ? '' : undefined} />)}</span>;
