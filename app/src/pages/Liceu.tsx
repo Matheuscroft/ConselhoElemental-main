@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { areaHref } from '@/components/elemental/navigation';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,6 +8,7 @@ import { AppLayout } from '@/components/layout';
 import { AulasDoDia } from '@/components/liceu/AulasDoDia';
 import { Estante } from '@/components/liceu/Estante';
 import { SemanaDeEstudo } from '@/components/liceu/SemanaDeEstudo';
+import { EstudarAgora } from '@/components/liceu/EstudarAgora';
 import { EstudoDoDia } from '@/components/liceu/EstudoDoDia';
 import { ParaRevisar } from '@/components/liceu/Conteudos';
 import { NovoCurso } from '@/components/liceu/NovoCurso';
@@ -27,7 +28,7 @@ import './liceu.css';
 export function Liceu() {
   const itens = useAppStore(state => state.liceuItens), habits = useAppStore(state => state.habits);
   const [novo, setNovo] = useState<{ tipo?: TipoDeCurso; situacao?: SituacaoDoCurso } | null>(null), [plano, setPlano] = useState(false);
-  const navigate = useNavigate();
+  const navigate = useNavigate(), { key } = useLocation(), [params, setParams] = useSearchParams();
   const hoje = new Date(), cursos = cursosDe(itens);
   const emAndamento = cursos.filter(curso => curso.situacao === 'cursando' || curso.situacao === 'pretendo')
     .sort((a, b) => (a.situacao === b.situacao ? 0 : a.situacao === 'cursando' ? -1 : 1) || a.nome.localeCompare(b.nome));
@@ -58,6 +59,7 @@ export function Liceu() {
       <ProximasAvaliacoes />
       <ParaRevisar disciplinas={cursos.filter(curso => curso.situacao === 'cursando').flatMap(curso => disciplinasDe(itens, curso.id))} />
       {cursando && <section className="ds-moldura" aria-labelledby="liceu-estudo"><h2 id="liceu-estudo" className="ds-titulo-ornado">Sessão de estudo</h2>
+        <EstudarAgora pedido={params.get('estudar') ? { chave: key } : null} aoFechar={() => { if (params.get('estudar')) setParams({}, { replace: true, preventScrollReset: true }); }} />
         <EstudoDoDia date={hoje} />
         <SemanaDeEstudo />
         <div className="liceu-acoes">
