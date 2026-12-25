@@ -568,6 +568,22 @@ Mora em `/altar?egito=<hora>`. As fichas do Kemetismo e da magia egípcia levam 
 - **Sem SQL:** nada do que se marca ou se escreve é guardado.
 - **Arquivos:** `lib/altar/guias/egito.ts`, `components/altar/PaginaDoEgito.tsx`, `scripts/desenhos/cenas-do-egito.mjs` (`desenhar-cenas.mjs --egito`, 26 cenas), `tests/altar/egito.test.mjs`. As leituras "na vida real", os grupos e os gestos são rascunho do app.
 
+### 28. O I Ching por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?iching=<número>`. O Taoismo leva para lá, e o Oráculo também.
+
+- **O quadro é o índice:** os 64 em oito por oito, por trigrama (a coluna é o de cima; a fileira, o de baixo) ou pela ordem do livro.
+- **A ficha de cada um:** a imagem, o conselho antigo, a ideia, um caso da vida real, uma pergunta e dois gestos que viram encargo. A imagem e o conselho são resumo nosso do comentário chinês das imagens ("Da Xiang"), conferido no texto original. A ideia, o caso, a pergunta e os gestos são rascunho do app.
+- **Montar o seu:** tocar numa das seis linhas troca o hexagrama na hora.
+- **As linhas que mudam:** marcar as linhas velhas mostra o hexagrama de destino, com a mesma conta do Oráculo.
+- **Os parentes:** o contrário, o de cabeça para baixo e o de dentro. A relação é antiga; os nomes em português são nossos.
+- **Moedas ou varetas:** os passos de cada jeito e quantas linhas de cada tipo saem em 16 (6, 6, 2 e 2 nas moedas; 5, 7, 3 e 1 nas varetas).
+- **No Oráculo**, "Ler o que ele diz" abre a ficha numa folha por cima, para não perder a consulta que ainda não foi guardada. A folha não tem saída para outra página.
+- **Desenhos:** 16 pinturas, uma de cada trigrama no alto e outra embaixo. Juntas duas a duas, formam as 64 paisagens. `quadro.webp` guarda as 16 miniaturas.
+- **Limites:** não prevê o futuro nem decide por ninguém. Saúde, remédio, dinheiro e justiça ficam fora. As fichas mais duras trazem o CVV (188), e a 33, o 180 e o 190.
+- **Sem SQL e sem pontos:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/iching.ts` e `iching-fichas.ts`, `components/altar/PaginaDoIChing.tsx` e `Hexagrama.tsx`, `scripts/desenhos/cenas-do-iching.mjs` (`desenhar-cenas.mjs --iching`), `tests/altar/iching.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
