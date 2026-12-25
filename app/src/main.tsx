@@ -14,6 +14,7 @@ import './lib/backup/startup-screen.css'
 import { startProgressSession } from './lib/backup/progress-startup'
 import { showProgressStartup } from './lib/backup/startup-screen'
 import { registerServiceWorker } from './lib/offline/register-service-worker'
+import { retryImages } from './lib/offline/retry-images'
 import { openProgressStorage, progressStorage } from './lib/storage/progress-storage'
 
 // ── Fase 1: Força Dark Mode globalmente ────────────────────────────────
@@ -26,6 +27,8 @@ etapa(14);
 showProgressStartup(root);
 // The app itself is kept on the device so it opens without a connection.
 registerServiceWorker();
+// Uma imagem que falhou é pedida de novo, em vez de ficar quebrada.
+retryImages();
 function hasValidAccountAccess() {
   const raw=accountAccessStorage(undefined,window).getItem(ACCOUNT_TAB_ACCESS_KEY),project=import.meta.env.VITE_SUPABASE_URL as string|undefined;
   if(!raw||!project)return false;
