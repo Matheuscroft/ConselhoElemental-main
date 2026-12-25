@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `b1332d6` · Ofício (L.7, ADR-008), mais três famílias de profissão: transporte e entregas, vendas e atendimento, beleza e bem-estar ganham campos do dia e contas do mês, como corridas por hora de turno, de quantos atendimentos sai uma venda e o dia mais cheio. Nada muda pontos e não há SQL.
 - 24/12/2026 · `a0e2180` · Ateliê (Z.6, ADR-022), desenhos das musas: as oito ganham rosto em camafeu, na fila das musas, em Hoje e na sessão, e corpo inteiro como vaso grego, nas cartas e na página de cada arte. Quem ainda não tem arte aparece em cinza. Em tela estreita, os nomes das artes não quebram mais no meio. Nada muda pontos e não há SQL.
 - 24/12/2026 · `24c58d5` · Liceu (ADR-018), a página do curso: abre no período atual, com a semana desenhada e a próxima aula, uma casa por disciplina com média, faltas e próxima prova, e "Estudar agora" com o relógio de tinta. Sem pontos novos e sem SQL.
 - 24/12/2026 · `3e87f87` · Ofício (L.6, ADR-008), tela por profissão: o relógio do turno fica no alto e o resto em três abas, Hoje, Semana e Ajustes. Saúde em plantão, consultas e visitas, educação e tecnologia ganham campos do dia e um mês com as contas da profissão; a pessoa também cria os seus. Em saúde, só quantidades, nunca nome de paciente. Nada muda pontos e não há SQL.
