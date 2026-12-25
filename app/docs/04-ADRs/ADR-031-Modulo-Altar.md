@@ -242,6 +242,8 @@ Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigred
 - **Saúde:** as fases não servem para achar nem tratar doença, e isso está escrito na página.
 - **Portas:** a tradição com vertentes mostra no alto um cartão para cada tela detalhada (`convite` na sequência). No Hermetismo, "As sete leis" e "As sete esferas". A aba Caminhos ganhou "Para explorar", com as quatro páginas por dentro.
 
+**O Compêndio vivo (aprovado por Matheus em 24/12/2026):** cada pedra e erva tem dois botões. **"Tenho esta"** guarda nos materiais da pessoa (seção 15), marca "você tem" na vitrine e liga o filtro "Tenho". **"Usar num ritual"** abre ali mesmo um ritual novo, já com ela nos materiais. As de `SO_NO_COMPENDIO`, venenosas ou perigosas de manusear, continuam só na leitura. Nada muda pontos, sem SQL. Testes em `tests/altar/compendio-vivo.test.mjs`.
+
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
 - **Os quatro continuam sendo os que valem ponto.** Cada tradição mostra o próprio sistema (cinco fases, pancha bhuta, godai) sem converter.
@@ -399,6 +401,24 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **Separados de propósito:** Wicca, druidismo e paganismo nórdico são religiões próprias, e ritos afro-brasileiros e indígenas não entram como receita.
 - **Desenhos próprios:** onze peças em 3D (`scripts/desenhos/bruxaria.mjs`, no estúdio das pedras) e oito cenas pintadas (`cenas-da-bruxaria.mjs`), que usam as peças, as ervas e as pedras do app.
 - **Pontos:** nada muda. Ler e responder às perguntas não paga; feitiços e rituais seguem a regra que já existe.
+
+### 17. O momento sugere (aprovado por Matheus em 24/12/2026)
+
+Um cartão "Para agora", na aba Hoje, logo abaixo da mesa, com **uma ideia por vez e o motivo dela**. "Outra ideia" mostra a seguinte (até quatro) e "Hoje não" tira o cartão até amanhã.
+
+A ordem:
+
+1. **O que é de hoje:** o sabá, para quem observa a Roda do Ano; a Lua nova ou cheia; e o dia da semana da tradição (domingo para o catolicismo e o cristianismo em geral, sexta para o islã, o começo do Shabat na sexta para o judaísmo).
+2. **O que está perto:** o sabá que chega em até três dias, com o link para se preparar, ou o que passou há até três dias e ainda não foi anotado.
+3. **O objeto** cuja data de renovar chegou.
+4. **O dia do planeta**, para quem segue uma tradição hermética, a partir das 8 horas, porque o dia planetário começa ao nascer do sol.
+5. **Uma prática do caminho**, diferente a cada dia e só das que se fazem sozinho; sem caminho escolhido, uma que combina com a hora.
+
+- **Respeita o caminho:** segue o filtro da aba Hoje. A Lua não é sugerida a quem só tem caminhos cristãos, judaicos ou islâmicos, a não ser que a pessoa observe os esbás.
+- **Não cobra:** o que já foi feito hoje some, e quem já praticou só recebe o que tem data. Se a pessoa já tem o ritual feito daquele modelo, o cartão abre o dela.
+- **Não guarda crença:** no aparelho fica só o dia do "Hoje não".
+- **Pontos:** nada muda. A sugestão não paga; o que a pessoa fizer paga como sempre.
+- **Rascunho:** os dias da semana e as práticas de cada hora são escolhas de Astro Boy, à espera de quem vive cada tradição. Regra em `src/lib/altar/para-agora.ts`; testes em `tests/altar/para-agora.test.mjs`.
 
 ## Cobertura das listas
 
