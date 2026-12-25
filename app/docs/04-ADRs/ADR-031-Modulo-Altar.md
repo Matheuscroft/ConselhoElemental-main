@@ -584,6 +584,21 @@ Mora em `/altar?iching=<número>`. O Taoismo leva para lá, e o Oráculo também
 - **Sem SQL e sem pontos:** nada do que se toca é guardado.
 - **Arquivos:** `lib/altar/guias/iching.ts` e `iching-fichas.ts`, `components/altar/PaginaDoIChing.tsx` e `Hexagrama.tsx`, `scripts/desenhos/cenas-do-iching.mjs` (`desenhar-cenas.mjs --iching`), `tests/altar/iching.test.mjs`.
 
+### 29. A tradição nórdica por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?nordica=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo nórdico e da magia rúnica.
+- **A árvore Yggdrasil é o índice.** Cada parte do desenho abre uma sala, uma por vez: a copa (três poços e quatro bichos ou grupos de bichos), o salão dourado (nove deuses e deusas), o tronco (os nove mundos), a casa comprida (nove conselhos do Hávamál), o poço (as três nornas), a pedra gravada (festas, ritos e história), a forja (os seis tesouros) e o mar (o Ragnarök em cinco momentos). Sem pedido, abre nos mundos.
+- **As contas, e o que elas não são:** os poemas falam em nove mundos e nenhum diz quais; a página avisa que a lista é a mais usada hoje. Os nove deuses, os nove conselhos e os cinco momentos são escolha nossa, e está escrito. Três nornas, seis tesouros e três ofertas do ano saem dos textos antigos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que pesa hoje?" leva a um conselho, e "Antes de prometer" faz cinco perguntas antes de dar a palavra. Nada do que se responde é guardado.
+- **Não tem raça.** A página conta que há grupos racistas que usam deuses e runas, que muitos praticantes os rejeitam, e fica com estes. As "Nove Nobres Virtudes", dos anos 1970 e ligadas a essa ala, ficam de fora como lista. Nenhum desenho usa sinal adotado por esses grupos: nem runa solta, nem triângulos em nó, nem roda de braços.
+- **Reconstrução:** a religião antiga foi interrompida, e a de hoje é outra coisa, viva e reconhecida na Islândia desde 1973. O sumbel de três brindes é moderno, e a página diz.
+- **Cuidado:** brinde sem álcool; o conselho da bebida traz o CAPS AD; Hel, Baldr, Nidhogg, o pinheiro e o fim do mundo trazem o 188; Thor traz 190 e 180; Freyja, 180. O Ragnarök é mito, e não previsão.
+- **Runas:** ficam na página delas. Aqui há só o caminho até lá.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 21 peças em 3D (`scripts/desenhos/nordica.mjs`) e 52 cenas (`cenas-da-nordica.mjs`), com a opção `--nordica`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-brindes` e `a-raiz-e-a-copa`, valem como qualquer ritual. Testes em `tests/altar/nordica.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

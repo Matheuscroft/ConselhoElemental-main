@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo e os dois do Egito. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito e os dois da tradição nórdica. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -155,6 +155,23 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Agradeça por três coisas, com as suas palavras.', { minutos: 1 }),
     p('silencio', 'Olhe para a luz, quieto.', { minutos: 2 }),
     p('gesto', 'Apague a chama. Coma a fruta ou dê a alguém.'),
+  ] },
+  { id: 'tres-brindes', nome: 'Três brindes', resumo: 'Um copo, três goles: agradecer, lembrar e prometer uma coisa só.', passos: [
+    p('gesto', 'Encha um copo com água, suco ou chá. Sente-se, só ou com quem você gosta.'),
+    p('palavra', 'Primeiro gole: agradeça ao que sustenta você. Pode ser um deus, a terra, um amigo.', { minutos: 1 }),
+    p('palavra', 'Segundo gole: diga o nome de alguém que já se foi, ou que abriu caminho para você.', { minutos: 1 }),
+    p('silencio', 'Fique um instante com essa pessoa na lembrança.', { minutos: 1 }),
+    p('palavra', 'Terceiro gole: prometa uma coisa pequena, que dependa de você, com dia marcado.'),
+    p('escrita', 'Escreva a promessa. Se não der para cumprir, avise em vez de sumir.'),
+    p('gesto', 'Deixe o último gole para uma planta, se for água.'),
+  ] },
+  { id: 'a-raiz-e-a-copa', nome: 'A raiz e a copa', resumo: 'Firmar os pés, regar o que sustenta e olhar de cima.', passos: [
+    p('gesto', 'Fique de pé, ou sente-se com os pés no chão. Sinta o peso do corpo.', { minutos: 1 }),
+    p('respiracao', 'Respire devagar. A cada saída do ar, imagine os pés virando raiz.', { minutos: 2 }),
+    p('escrita', 'Escreva três coisas que alimentam você. Marque a que está seca.'),
+    p('escrita', 'Escreva uma coisa que rói você por baixo. Só dar nome já ajuda.'),
+    p('silencio', 'Erga a cabeça. Olhe o seu mês como se estivesse no alto de uma árvore.', { minutos: 1 }),
+    p('gesto', 'Regue hoje o que está seco: beba água, ligue para alguém ou vá dormir mais cedo.'),
   ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),
