@@ -11,6 +11,7 @@ import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
+import { ehCerimonia } from '@/lib/altar/cerimonia';
 import { feiticoPorId } from '@/lib/altar/feiticos';
 import { idDoMaterial, lerMaterial, limparMateriais } from '@/lib/altar/materiais';
 import { lugarLivre, lugarValido } from '@/lib/altar/mesa';
@@ -41,6 +42,7 @@ import type { StoreGet, StoreSet } from './types';
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
 export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; materiais?: readonly string[]; feitico?: boolean; caminhoId?: string; modelo?: string; marca?: string }
 export interface EntradaDeConsagrado {
+  caminhoId?: string;
   nome: string; tipo: TipoDeObjeto; paraQue?: string; quem?: string; como?: string; dia?: string; poder?: PoderId; frase?: string; hora?: string; alvoId?: string;
   ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string; marca?: string;
 }
@@ -115,7 +117,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (poder?.pede === 'hora' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? '')) throw new Error('Escolha a hora de desligar.');
     const alvos = poder?.pede === 'pessoa' ? estado.lacosItens.filter(item => item.kind === 'pessoa') : poder?.pede === 'meta' ? estado.cofreItens.filter(item => item.kind === 'goal') : poder?.pede === 'lembranca' ? estado.lacosMomentos : [];
     return {
-      nome, tipo: entrada.tipo, paraQue: texto(entrada.paraQue, LIMITES.nome), quem: texto(entrada.quem, LIMITES.nome), como: texto(entrada.como, LIMITES.texto), dia: doDia(entrada.dia), poder: poder?.id, frase, hora,
+      nome, tipo: entrada.tipo, paraQue: texto(entrada.paraQue, LIMITES.nome), quem: texto(entrada.quem, LIMITES.nome), como: texto(entrada.como, LIMITES.texto), caminhoId: estado.altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined, dia: doDia(entrada.dia), poder: poder?.id, frase, hora,
       alvoId: alvos.some(item => item.id === entrada.alvoId) ? entrada.alvoId : undefined,
       ritualId: estado.altarItens.some(item => item.kind === 'ritual' && item.id === entrada.ritualId) ? entrada.ritualId : undefined, renovaEmMeses: entrada.renovaEmMeses,
       pecaId: estado.espelhoItens.some(item => item.kind === 'peca' && item.id === entrada.pecaId) ? entrada.pecaId : undefined,
@@ -246,7 +248,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     removerCaminho: (id: string) => {
       achar<Caminho>(id, 'caminho', 'Caminho não encontrado.');
-      set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id).map(item => item.kind === 'ritual' && item.caminhoId === id ? limpo<Ritual>({ ...item, caminhoId: undefined }) : item) }));
+      set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id).map(item => (item.kind === 'ritual' || item.kind === 'consagrado') && item.caminhoId === id ? limpo<typeof item>({ ...item, caminhoId: undefined }) : item) }));
     },
 
     /** Sabás e esbás, para quem quiser. Sem nada marcado, a Roda some; o que foi anotado fica no diário. */
@@ -280,6 +282,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
 
     // ---------- consagrados (fase 3): nada aqui paga ----------
 
+    /** As regras do cadastro, sem gravar: a cerimônia só começa se o objeto puder ser guardado no fim. */
+    conferirConsagrado: (entrada: EntradaDeConsagrado) => { validarConsagrado(entrada); },
     addConsagrado: (entrada: EntradaDeConsagrado): Consagrado => {
       const novo = limpo<Consagrado>({ id: crypto.randomUUID(), kind: 'consagrado', ...validarConsagrado(entrada), cadastro: hoje() });
       gravarItem(novo);
@@ -434,11 +438,11 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }
       return feito;
     },
-    /** Um feitiço pronto, que não está na lista da pessoa. Paga como ritual (Matheus, 24/12/2026); o dela passa por `registrarRitual`. */
-    registrarFeitico: (feitico: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
-      if (!feitico.feitico) throw new Error('Isto não é um feitiço.');
-      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? feitico.intencao });
-      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: feitico.nome, paiId: feitico.id, elementos: elementosDosPassos(feitico.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(feitico.id)), ...dados }));
+    /** Um feitiço pronto ou a cerimônia de consagração, que não estão na lista da pessoa. Pagam como ritual (Matheus, 24/12/2026); os dela passam por `registrarRitual`. */
+    registrarPronto: (pronto: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
+      if (!pronto.feitico && !ehCerimonia(pronto)) throw new Error('Ritual não encontrado.');
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? pronto.intencao });
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pronto.nome, paiId: pronto.id, elementos: elementosDosPassos(pronto.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(pronto.id)), ...dados }));
     },
     /** O ritual de um encontro do círculo (ADR-038). Não entra na lista de rituais; no diário e nos pontos vale como qualquer ritual, com a mesma identidade para todos. */
     registrarRitualDoCirculo: (ritual: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {

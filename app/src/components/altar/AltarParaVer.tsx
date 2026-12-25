@@ -8,7 +8,8 @@ import { voltaDaLua } from '@/lib/altar/cena';
 import { comigoNoDia } from '@/lib/altar/consagrados';
 import { ELEMENTOS_DA_MESA, acesosNoDia, osDaMesa, type NaMesa } from '@/lib/altar/mesa';
 import { PRATICAS_DO_ALTAR, type Pratica } from '@/lib/altar/praticas';
-import type { LugarNaMesa } from '@/lib/altar/tipos';
+import { botaoDeConsagrar, mesaDosCaminhos } from '@/lib/altar/meus-caminhos';
+import type { Caminho, LugarNaMesa } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
 import { montarCena } from './cena-ritual';
@@ -32,7 +33,7 @@ function Ceu() {
   return <div ref={lugar} className="altar-mesa-ceu" aria-hidden="true" />;
 }
 
-function Peca({ item, comigo, arrumando, aoAbrir }: { item: NaMesa; comigo: boolean; arrumando: boolean; aoAbrir: () => void }) {
+function Peca({ item, comigo, chegou, arrumando, aoAbrir }: { item: NaMesa; comigo: boolean; chegou: boolean; arrumando: boolean; aoAbrir: () => void }) {
   const [solto, setSolto] = useState<LugarNaMesa | null>(null), pega = useRef<{ x: number; y: number; de: LugarNaMesa } | null>(null), { desenho, nome } = item, lugar = solto ?? item.lugar;
   const por = (novo: LugarNaMesa) => fazer(() => useAppStore.getState().porNaMesa(item.id, novo));
   const pegar = (evento: PointerEvent<HTMLButtonElement>) => { if (!arrumando) return; evento.currentTarget.setPointerCapture(evento.pointerId); pega.current = { x: evento.clientX, y: evento.clientY, de: item.lugar }; setSolto(item.lugar); };
@@ -43,16 +44,16 @@ function Peca({ item, comigo, arrumando, aoAbrir }: { item: NaMesa; comigo: bool
   };
   const largar = () => { if (pega.current && solto) por(solto); pega.current = null; setSolto(null); };
   const teclar = (evento: KeyboardEvent) => { const passo = arrumando && PASSO[evento.key]; if (!passo) return; evento.preventDefault(); por({ x: item.lugar.x + passo[0], y: item.lugar.y + passo[1] }); };
-  return <button type="button" className="altar-mesa-objeto" data-tipo={item.tipo} data-comigo={comigo || undefined} data-solto={solto ? '' : undefined} style={{ '--x': lugar.x, '--y': lugar.y, zIndex: 10 + Math.round(lugar.y) } as CSSProperties}
+  return <button type="button" className="altar-mesa-objeto" data-tipo={item.tipo} data-comigo={comigo || undefined} data-chegou={chegou || undefined} data-solto={solto ? '' : undefined} style={{ '--x': lugar.x, '--y': lugar.y, zIndex: 10 + Math.round(lugar.y) } as CSSProperties}
     aria-label={arrumando ? `Mover ${nome}: arraste ou use as setas` : `${nome}${comigo ? ', com você hoje' : ''}`} onClick={() => { if (!arrumando) aoAbrir(); }} onPointerDown={pegar} onPointerMove={levar} onPointerUp={largar} onPointerCancel={() => { pega.current = null; setSolto(null); }} onKeyDown={teclar}>
     <img src={desenho} alt="" draggable={false} />
   </button>;
 }
 
-export function AltarParaVer({ hoje, aoAbrir, aoNovo, aoPraticar }: { hoje: string; aoAbrir: (objetoId: string) => void; aoNovo: () => void; aoPraticar: (pratica: Pratica) => void }) {
+export function AltarParaVer({ hoje, caminhos, chegou, aoAbrir, aoNovo, aoPraticar }: { hoje: string; /** Mudam a toalha e trazem duas peças, só de enfeite. */ caminhos: readonly Caminho[]; chegou?: string; aoAbrir: (objetoId: string) => void; aoNovo: () => void; aoPraticar: (pratica: Pratica) => void }) {
   const itens = useAppStore(state => state.altarItens), registros = useAppStore(state => state.altarRegistros), espelho = useAppStore(state => state.espelhoItens);
   const ir = useNavigate(), [arrumando, setArrumando] = useState(false), [visto, setVisto] = useState<ElementId | null>(null);
-  const naMesa = osDaMesa(itens), acesos = acesosNoDia(registros, hoje), comigo = comigoNoDia(itens, registros, espelho, hoje), todos = acesos.size === 4;
+  const naMesa = osDaMesa(itens), acesos = acesosNoDia(registros, hoje), comigo = comigoNoDia(itens, registros, espelho, hoje), todos = acesos.size === 4, { toalha, pecas } = mesaDosCaminhos(caminhos);
   const comecos = visto && !acesos.has(visto) ? PRATICAS_DO_ALTAR.filter(item => COMECOS[visto].includes(item.id)) : [];
   const nomes = ELEMENTOS_DA_MESA.filter(item => acesos.has(item.id)).map(item => ELEMENTS[item.id].name);
   const frase = arrumando ? 'Arraste cada objeto para o lugar dele.' : visto ? acesos.has(visto) ? `${ELEMENTS[visto].name} está aceso: você praticou com ele hoje.` : `${ELEMENTS[visto].name} se acende quando você pratica com ele.`
@@ -61,18 +62,19 @@ export function AltarParaVer({ hoje, aoAbrir, aoNovo, aoPraticar }: { hoje: stri
     <div className="altar-mesa-cena" data-arrumando={arrumando || undefined} data-centro={todos || undefined}>
       <Ceu />
       <span className="altar-mesa-centro" aria-hidden="true" />
-      <img className="altar-mesa-tampo" src="/altar/mesa.webp" alt="" draggable={false} />
+      <img className="altar-mesa-tampo" src={`/altar/${toalha}.webp`} alt="" draggable={false} />
+      {pecas.map((desenho, vez) => <img key={desenho} className="altar-mesa-enfeite" data-lado={vez ? 'direita' : 'esquerda'} src={desenho} alt="" draggable={false} />)}
       <div className="altar-mesa-fundo">{ELEMENTOS_DA_MESA.map(({ id, peca, nome }) => <button key={id} type="button" className="altar-mesa-elemento" data-element={id} data-aceso={acesos.has(id) || undefined} aria-pressed={visto === id} disabled={arrumando} aria-label={`${nome}, ${ELEMENTS[id].name}: ${acesos.has(id) ? 'aceso hoje' : 'apagado'}`} onClick={() => setVisto(visto === id ? null : id)}>
         <img src={`/altar/${peca}.webp`} alt="" draggable={false} />
         {acesos.has(id) && <span className="altar-mesa-vivo" aria-hidden="true">{id === 'ar' && <svg viewBox="0 0 40 80"><path d="M14 80C6 62 24 54 15 36S22 12 15 0" /><path d="M27 72C35 56 19 46 28 30S22 10 29 0" /></svg>}</span>}
       </button>)}</div>
-      <div className="altar-mesa-frente">{naMesa.map(item => <Peca key={item.id} item={item} comigo={!!item.objeto && comigo.includes(item.objeto)} arrumando={arrumando} aoAbrir={() => item.objeto ? aoAbrir(item.id) : ir(MATERIAIS_DO_LIVRO)} />)}</div>
+      <div className="altar-mesa-frente">{naMesa.map(item => <Peca key={item.id} item={item} comigo={!!item.objeto && comigo.includes(item.objeto)} chegou={chegou === item.id} arrumando={arrumando} aoAbrir={() => item.objeto ? aoAbrir(item.id) : ir(MATERIAIS_DO_LIVRO)} />)}</div>
     </div>
     <p className="altar-mesa-frase" role="status">{frase}</p>
     <div className="liceu-acoes liceu-acoes-centro">
       {arrumando ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setArrumando(false)}><Check size={16} aria-hidden="true" />Pronto</button> : <>
         {comecos.map(pratica => <button key={pratica.id} type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoPraticar(pratica)}>{pratica.nome}</button>)}
-        {!visto && <button type="button" className="ds-elo" onClick={aoNovo}><Plus size={16} aria-hidden="true" />Pôr um objeto</button>}
+        {!visto && <button type="button" className="ds-elo" onClick={aoNovo}><Plus size={16} aria-hidden="true" />{botaoDeConsagrar(caminhos)}</button>}
         {!visto && <Link className="ds-elo" to={MATERIAIS_DO_LIVRO}>Materiais</Link>}
         {!visto && naMesa.length > 0 && <button type="button" className="ds-elo" onClick={() => setArrumando(true)}><Move size={16} aria-hidden="true" />Arrumar</button>}
       </>}

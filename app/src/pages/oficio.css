@@ -1,5 +1,5 @@
 /* Ofício: trabalho, jornada e turnos. Acento: fogo (a área é sempre Fogo › Profissão). */
-.oficio { --oficio: var(--element-fogo); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; display: grid; gap: var(--ds-ritmo-secao); }
+.oficio { --oficio: var(--element-fogo); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); }
 .oficio :is(a, button, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .oficio .ds-moldura { display: grid; gap: 10px; }
 .oficio .ds-moldura > .ds-titulo-ornado { margin-block-end: 4px; }
@@ -9,7 +9,7 @@
 .oficio-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .oficio-acoes-centro { justify-content: center; }
 .oficio-ficha .oficio-acoes { margin-top: 4px; }
-.oficio-form button[aria-pressed='true'], .oficio-avaliacao button[aria-pressed='true'] { border-color: var(--oficio); background: color-mix(in srgb, var(--oficio) 16%, transparent); }
+.oficio-form button[aria-pressed='true'] { border-color: var(--oficio); background: color-mix(in srgb, var(--oficio) 16%, transparent); }
 
 .oficio-janela { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .oficio-ponto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 6px; border-block-start: 1px solid var(--ds-fio); }
@@ -21,11 +21,8 @@
 .oficio-ponto-estado strong { color: rgb(var(--el-text)); font-weight: 600; }
 .oficio-ciclo { display: grid; gap: 8px; padding-block: 8px; }
 
-.oficio-avaliacao { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed rgb(var(--el-muted) / .45); }
-.oficio-avaliacao h3 { margin: 0; font-size: var(--ds-text-lead); }
-.oficio-avaliacao fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .oficio-dias { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
-.oficio-avaliacao legend, .oficio-dias legend { padding: 0; margin-bottom: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.oficio-dias legend { padding: 0; margin-bottom: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 
 .oficio-form { display: grid; gap: 12px; max-inline-size: 640px; }
 .oficio-form h2, .oficio-form h3 { margin: 0; }
@@ -66,6 +63,7 @@
 .oficio-desloc h2 { margin: 0 0 2px; font-size: var(--ds-text-lead); }
 .oficio-desloc p { margin: 0; font-size: var(--ds-text-small); }
 .oficio-perigo { display: flex; flex-wrap: wrap; gap: 8px; }
+.oficio-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-ritmo-secao); }
 /* Vazio: um convite centrado, com o medalhão de latão. */
 
 /* Banco de horas e semanas do revezamento (fase 2). */

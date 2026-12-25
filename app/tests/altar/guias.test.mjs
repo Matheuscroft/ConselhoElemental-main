@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Tradições por dentro (ADR-031; Matheus, 24/12/2026): o Hermetismo e a cabala hermética, e o uso de cada ideia na vida real.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias'; export * from './src/lib/altar/guias/cabala'; export { cartaPorId } from './src/lib/oraculo/cartas'; export * from './src/lib/altar/vertentes'; export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES, elementosDosPassos } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
+// Tradições por dentro (ADR-031; Matheus, 24/12/2026): o Hermetismo, a cabala hermética e os cinco elementos chineses, e o uso de cada ideia na vida real.
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias'; export * from './src/lib/altar/guias/cabala'; export * from './src/lib/altar/guias/fases'; export { cartaPorId } from './src/lib/oraculo/cartas'; export * from './src/lib/altar/vertentes'; export * from './src/lib/altar/compendio'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES, elementosDosPassos } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const lib = mod.exports, cenas = Object.values(lib.SEQUENCIAS).flatMap(sequencia => sequencia.cenas);
@@ -61,6 +61,35 @@ test('a descida pela Árvore vira ritual: um passo por sefirá, só Água', () =
   for (const { id } of origem.itens) assert.ok(lib.fichaPorId(id), id);
 });
 
+test('as cinco fases: a volta gera, a estrela contém, e os dias seguem os planetas', () => {
+  const F = lib.FASES, ids = Object.keys(F), { cenas, semana } = lib.SEQUENCIAS[lib.FICHA_DAS_FASES];
+  assert.deepEqual(ids, ['madeira', 'fogo', 'terra', 'metal', 'agua']);
+  assert.deepEqual(cenas.map(cena => cena.id), ids);
+  ids.forEach((id, i) => {
+    assert.equal(F[id].gera, ids[(i + 1) % 5], id); assert.equal(F[id].contem, ids[(i + 2) % 5], id);
+    assert.equal(F[lib.quemGera(id)].gera, id); assert.equal(F[lib.quemContem(id)].contem, id);
+    // No desenho, a que é gerada vem logo depois, no sentido do relógio.
+    assert.equal((F[id].angulo + 72) % 360, F[F[id].gera].angulo, id);
+    assert.ok(cenas[i].falta && cenas[i].sobra, id); assert.ok(readFileSync(`public/compendio/fases/${id}.webp`).length < 60_000, id);
+  });
+  const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  for (const id of ids) assert.equal(semana[dias.indexOf(F[id].dia)], id);
+});
+
+test('as fases e os elementos do app: os quatro aparecem, nenhum par forçado, e o ritual é só Água', () => {
+  assert.deepEqual(lib.COMPARACAO.map(item => item.aqui).sort(), ['agua', 'ar', 'fogo', 'terra']);
+  assert.equal(lib.COMPARACAO.find(item => item.aqui === 'ar').selo, 'Sem par direto');
+  const { roteiro, ideias } = lib.GUIAS[lib.FICHA_DAS_FASES], modelo = lib.MODELOS.find(item => item.id === roteiro.modelo), nomes = lib.SEQUENCIAS[lib.FICHA_DAS_FASES].cenas.map(cena => cena.nome);
+  assert.deepEqual(modelo.passos.map(passo => passo.texto.split(': ')[0]), nomes);
+  assert.deepEqual(lib.elementosDosPassos(modelo.passos), ['agua']);
+  assert.match(ideias.find(item => item.nome === 'E a saúde?').texto, /não para achar nem tratar doença/);
+});
+
+test('o Hermetismo tem uma porta para cada tela detalhada', () => {
+  for (const { id } of lib.VERTENTES.hermetismo) if (lib.SEQUENCIAS[id]) assert.ok(lib.SEQUENCIAS[id].convite, id);
+  assert.match(lib.SEQUENCIAS.caibalion.convite, /Caibalion/); assert.match(lib.SEQUENCIAS['corpus-hermeticum'].convite, /Corpus/);
+});
+
 test('toda cena serve para a vida: exemplo, pergunta, gestos que cabem num encargo e caminhos que existem', () => {
   const rotas = readFileSync('src/App.tsx', 'utf8'), modelos = new Set(lib.MODELOS.map(item => item.id));
   for (const cena of cenas) {
@@ -90,7 +119,7 @@ test('o que pesa tem limite escrito, e nada promete', () => {
 });
 
 test('a busca acha o que está dentro, e o endereço antigo das leis continua valendo', () => {
-  for (const [busca, id] of [['pendulo', 'caibalion'], ['polaridade', 'caibalion'], ['estou com medo', 'hermetismo'], ['tiphareth', 'cabala-hermetica'], ['digo sim a tudo', 'cabala-hermetica']]) assert.ok(lib.buscarNoCompendio(busca).fichas.some(ficha => ficha.id === id), busca);
+  for (const [busca, id] of [['pendulo', 'caibalion'], ['polaridade', 'caibalion'], ['estou com medo', 'hermetismo'], ['tiphareth', 'cabala-hermetica'], ['digo sim a tudo', 'cabala-hermetica'], ['elementos chineses', 'yin-yang-e-cinco-fases-wuxing'], ['minha rotina desandou', 'yin-yang-e-cinco-fases-wuxing']]) assert.ok(lib.buscarNoCompendio(busca).fichas.some(ficha => ficha.id === id), busca);
   assert.equal(lib.temaPorId('leis'), undefined);
   assert.equal(lib.enderecoAtual('tema-leis'), 'caibalion');
   assert.equal(lib.enderecoAtual('wicca'), 'wicca');

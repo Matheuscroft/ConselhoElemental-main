@@ -31,6 +31,7 @@ import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/li
 import type { EntradaDeReceita } from '@/lib/alimentacao/receitas';
 import type { Meta } from '@/lib/alimentacao/metas';
 import type { Destino } from './alimentacao';
+import type { IdDaFamilia, TipoDeCampo } from '@/lib/oficio/campos';
 import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
@@ -604,6 +605,7 @@ export interface AppState {
   acertarAltar: () => void;
   concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number) => number;
   desfazerCicloDoAltar: (habit: Habit, date: Date) => void;
+  conferirConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => void;
   addConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => import('@/lib/altar/tipos').Consagrado;
   updateConsagrado: (id: string, entrada: import('./altar').EntradaDeConsagrado) => string[];
   guardarConsagrado: (id: string, guardado: boolean) => void;
@@ -613,7 +615,7 @@ export interface AppState {
   porNaMesa: (id: string, lugar?: import('@/lib/altar/tipos').LugarNaMesa) => void;
   terMaterial: (material: string, tem: boolean) => void;
   materialNaMesa: (material: string) => void;
-  registrarFeitico: (feitico: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
+  registrarPronto: (pronto: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   pararDeRenovar: (id: string) => void;
   porIntencao: (alvo: string, nome: string, frase: string) => void;
   guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
@@ -824,6 +826,12 @@ export interface AppState {
   removeTurnoRegistrado: (id: string) => void;
   prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
   soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
+  // Os campos do dia por profissão: só para acompanhar, nunca mudam pontos.
+  anotarNoDia: (oficioId: string, dia: string, campoId: string, valor: unknown) => void;
+  escolherFamiliaDoOficio: (oficioId: string, familia: IdDaFamilia | 'nenhuma' | null) => void;
+  ligarCampoDoOficio: (oficioId: string, campoId: string, ligado: boolean) => void;
+  criarCampoDoOficio: (oficioId: string, entrada: { nome: string; tipo: TipoDeCampo; opcoes?: readonly string[] }) => void;
+  tirarCampoDoOficio: (oficioId: string, campoId: string) => void;
   registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
 
   // ========== ALIMENTAÇÃO (src/stores/app/alimentacao.ts) ==========
