@@ -698,3 +698,36 @@
 .caos-resultados .altar-pratica > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .modulo-altar .caos-resultados .altar-sigilo { flex: none; inline-size: 52px; stroke-width: 28; }
 @media (prefers-reduced-motion: reduce) { .caos-saiu > img, .modulo-altar .caos-tiras button { animation: none; } }
+
+/* O Egito (ADR-031, seção 27): a noite e a pessoa usam `.casa-bruxa`. As cores da cheia, da semente e do coração são da página, e não de elemento. */
+.egito-noite button i { display: grid; place-items: center; background: rgb(var(--el-canvas) / .74); font-style: normal; font-size: var(--ds-text-small); }
+.egito-noite button span { padding-inline: 3px; }
+.egito-noite button[aria-current] i { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.egito-pessoa [aria-pressed='true'] span { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.egito-pessoa [aria-pressed='true'] i { box-shadow: 0 0 0 3px rgb(var(--el-gold) / .5), 0 0 22px rgb(var(--el-gold)); }
+.egito-balanca { display: block; inline-size: min(100%, 22rem); block-size: auto; margin: 8px auto; overflow: visible; }
+.egito-metal { fill: rgb(var(--el-gold)); }
+.egito-corda { fill: none; stroke: rgb(var(--el-gold) / .8); stroke-width: 1.4; }
+.egito-coracao { fill: rgb(196 62 58); stroke: rgb(var(--el-gold)); stroke-width: 1.5; }
+.egito-pena { fill: rgb(244 238 222); }
+.egito-pende { transform-origin: 0 0; transition: rotate var(--ds-duration-reveal) var(--ds-ease), translate var(--ds-duration-reveal) var(--ds-ease); }
+.modulo-altar .cenas-gestos.egito-pesos { justify-content: center; margin-block: 12px; }
+.modulo-altar .egito-declaracoes { display: grid; gap: 6px; margin: 4px 0 12px; padding: 0; list-style: none; }
+.egito-declaracoes li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.egito-declaracoes b { color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 500; text-align: end; }
+.egito-cartucho { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; inline-size: fit-content; max-inline-size: 100%; margin: 16px auto; padding: 12px 26px; border: 4px solid rgb(var(--el-gold)); border-radius: 44px; background: rgb(27 58 140 / .4); box-shadow: 8px 0 0 -2px rgb(var(--el-gold)); }
+.egito-cartucho span { display: grid; justify-items: center; }
+.egito-cartucho b { font-family: 'Segoe UI Historic', 'Noto Sans Egyptian Hieroglyphs', sans-serif; font-size: var(--ds-text-hero); font-weight: 400; line-height: 1.3; }
+.egito-cartucho small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.egito-amuleto { inline-size: 42px; block-size: 56px; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.egito-ano path[data-estacao] { opacity: .5; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.egito-ano path[data-atual] { opacity: 1; }
+.egito-ano [data-estacao='cheia'] { fill: rgb(46 124 168); }
+.egito-ano [data-estacao='semente'] { fill: rgb(74 138 84); }
+.egito-ano [data-estacao='colheita'] { fill: rgb(204 146 62); }
+.egito-ano [data-estacao='cinco'] { fill: rgb(150 92 190); }
+.egito-agora { fill: rgb(255 246 220); stroke: rgb(var(--el-canvas)); stroke-width: 2; }
+.egito-ano text { fill: rgb(var(--el-text)); font-size: var(--ds-text-hero); text-anchor: middle; }
+.egito-ano .egito-mes { font-size: var(--ds-text-lead); fill: rgb(var(--el-gold)); }
+.egito-hoje { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .egito-pende, .egito-ano path[data-estacao] { transition: none; } }

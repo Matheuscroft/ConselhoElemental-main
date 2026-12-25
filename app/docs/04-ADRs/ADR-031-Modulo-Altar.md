@@ -555,6 +555,50 @@ Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá
 - **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-e-soltar` e `uma-luz-e-um-obrigado`, valem como qualquer ritual. Testes em `tests/altar/hinduismo.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
 
+### 27. O Egito por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?egito=<hora>`. As fichas do Kemetismo e da magia egípcia levam para lá.
+
+- **O desenho é o índice:** Nut, o céu, engole o Sol, e o rio passa pelas doze horas da noite. As horas seguem o Amduat; juntar esse livro com o mito de Nut é escolha do desenho, e a página diz isso. Cada hora tem cena, leitura para a vida real e três gestos que viram encargo.
+- **A balança do coração:** dez pesos de um dia comum, tirados das 42 declarações, inclinam a balança contra a pena. Cada um traz um jeito pequeno de reparar. Não há nota nem castigo, e a página diz que culpa que não passa pode ser doença (CAPS, CVV 188).
+- **As 42 declarações** do papiro de Ani, resumidas em português e em seis grupos do app, com o número de cada uma no papiro.
+- **O que mais se toca:** as sete partes da pessoa, doze deuses pelos seus sinais, um nome escrito em hieróglifos pelo som e o ano de três estações, com o dia de hoje no calendário copta (conta conferida com a do sistema, de 1950 a 2050).
+- **Dois rituais** como modelo: "Pesar o coração" e "Pão e água". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** a escrita do nome é aproximada; as listas da alma e as histórias mudam com os séculos; não há prova de linhagem direta entre os templos antigos e os grupos de hoje; a frase "comer o coração" não tem tradução certa.
+- **Sem SQL:** nada do que se marca ou se escreve é guardado.
+- **Arquivos:** `lib/altar/guias/egito.ts`, `components/altar/PaginaDoEgito.tsx`, `scripts/desenhos/cenas-do-egito.mjs` (`desenhar-cenas.mjs --egito`, 26 cenas), `tests/altar/egito.test.mjs`. As leituras "na vida real", os grupos e os gestos são rascunho do app.
+
+### 28. O I Ching por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?iching=<número>`. O Taoismo leva para lá, e o Oráculo também.
+
+- **O quadro é o índice:** os 64 em oito por oito, por trigrama (a coluna é o de cima; a fileira, o de baixo) ou pela ordem do livro.
+- **A ficha de cada um:** a imagem, o conselho antigo, a ideia, um caso da vida real, uma pergunta e dois gestos que viram encargo. A imagem e o conselho são resumo nosso do comentário chinês das imagens ("Da Xiang"), conferido no texto original. A ideia, o caso, a pergunta e os gestos são rascunho do app.
+- **Montar o seu:** tocar numa das seis linhas troca o hexagrama na hora.
+- **As linhas que mudam:** marcar as linhas velhas mostra o hexagrama de destino, com a mesma conta do Oráculo.
+- **Os parentes:** o contrário, o de cabeça para baixo e o de dentro. A relação é antiga; os nomes em português são nossos.
+- **Moedas ou varetas:** os passos de cada jeito e quantas linhas de cada tipo saem em 16 (6, 6, 2 e 2 nas moedas; 5, 7, 3 e 1 nas varetas).
+- **No Oráculo**, "Ler o que ele diz" abre a ficha numa folha por cima, para não perder a consulta que ainda não foi guardada. A folha não tem saída para outra página.
+- **Desenhos:** 16 pinturas, uma de cada trigrama no alto e outra embaixo. Juntas duas a duas, formam as 64 paisagens. `quadro.webp` guarda as 16 miniaturas.
+- **Limites:** não prevê o futuro nem decide por ninguém. Saúde, remédio, dinheiro e justiça ficam fora. As fichas mais duras trazem o CVV (188), e a 33, o 180 e o 190.
+- **Sem SQL e sem pontos:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/iching.ts` e `iching-fichas.ts`, `components/altar/PaginaDoIChing.tsx` e `Hexagrama.tsx`, `scripts/desenhos/cenas-do-iching.mjs` (`desenhar-cenas.mjs --iching`), `tests/altar/iching.test.mjs`.
+
+### 29. A tradição nórdica por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?nordica=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo nórdico e da magia rúnica.
+- **A árvore Yggdrasil é o índice.** Cada parte do desenho abre uma sala, uma por vez: a copa (três poços e quatro bichos ou grupos de bichos), o salão dourado (nove deuses e deusas), o tronco (os nove mundos), a casa comprida (nove conselhos do Hávamál), o poço (as três nornas), a pedra gravada (festas, ritos e história), a forja (os seis tesouros) e o mar (o Ragnarök em cinco momentos). Sem pedido, abre nos mundos.
+- **As contas, e o que elas não são:** os poemas falam em nove mundos e nenhum diz quais; a página avisa que a lista é a mais usada hoje. Os nove deuses, os nove conselhos e os cinco momentos são escolha nossa, e está escrito. Três nornas, seis tesouros e três ofertas do ano saem dos textos antigos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que pesa hoje?" leva a um conselho, e "Antes de prometer" faz cinco perguntas antes de dar a palavra. Nada do que se responde é guardado.
+- **Não tem raça.** A página conta que há grupos racistas que usam deuses e runas, que muitos praticantes os rejeitam, e fica com estes. As "Nove Nobres Virtudes", dos anos 1970 e ligadas a essa ala, ficam de fora como lista. Nenhum desenho usa sinal adotado por esses grupos: nem runa solta, nem triângulos em nó, nem roda de braços.
+- **Reconstrução:** a religião antiga foi interrompida, e a de hoje é outra coisa, viva e reconhecida na Islândia desde 1973. O sumbel de três brindes é moderno, e a página diz.
+- **Cuidado:** brinde sem álcool; o conselho da bebida traz o CAPS AD; Hel, Baldr, Nidhogg, o pinheiro e o fim do mundo trazem o 188; Thor traz 190 e 180; Freyja, 180. O Ragnarök é mito, e não previsão.
+- **Runas:** ficam na página delas. Aqui há só o caminho até lá.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 21 peças em 3D (`scripts/desenhos/nordica.mjs`) e 52 cenas (`cenas-da-nordica.mjs`), com a opção `--nordica`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-brindes` e `a-raiz-e-a-copa`, valem como qualquer ritual. Testes em `tests/altar/nordica.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
