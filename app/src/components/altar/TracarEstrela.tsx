@@ -21,6 +21,9 @@ function Risco({ tracos }: { tracos: readonly (readonly Ponto[])[] }) {
   return <g className="estrela-risco" aria-hidden="true">{tracos.map((traco, i) => { const tamanho = comprimento(traco); return <polyline key={i} points={linha(traco)} style={{ '--tamanho': tamanho, '--dura': `${(tamanho * .42).toFixed(2)}s`, '--em': `${(antes[i] * .42 + .3).toFixed(2)}s` } as CSSProperties} />; })}</g>;
 }
 
+/** O quadro mede 3 de lado. O texto entra cem vezes menor, para usar os tamanhos de letra do app. */
+const aqui = (x: number, y: number) => ({ transform: `translate(${x} ${y}) scale(.01)` });
+
 export function EstrelaDeCinco() {
   const [poder, setPoder] = useState<PoderId>('terra'), [modo, setModo] = useState<Modo>('banir'), [vez, setVez] = useState(0), [gesto, setGesto] = useState<Ponto[]>([]), [solto, setSolto] = useState(false), quadro = useRef<SVGSVGElement>(null);
   const { cor, nome, divino } = PODERES.find(item => item.id === poder)!, pontos = pentagrama(poder, modo), ordem = pontasDoPentagrama(poder, modo), juizo = solto && gesto.length > 5 ? conferir(gesto, poder, modo) : null;
@@ -39,7 +42,7 @@ export function EstrelaDeCinco() {
       <polyline className="estrela-guia" points={linha(pontos)} />
       {!gesto.length && <Risco key={`${poder}-${modo}-${vez}`} tracos={[pontos]} />}
       {gesto.length > 0 && <polyline className="estrela-dedo" data-certo={juizo ? juizo.certo ? 'sim' : 'nao' : undefined} points={linha(gesto)} />}
-      {(Object.keys(PONTAS) as PontaId[]).map(id => { const [x, y] = PONTAS[id], { nome: elemento, dx, dy } = PONTA[id], n = ordem.indexOf(id) + 1; return <g key={id}><circle className="estrela-ponta" cx={x} cy={y} r={.095} data-primeira={n === 1 || undefined} /><text className="estrela-numero" x={x} y={y + .045}>{n}</text><text className="estrela-nome" x={x + dx} y={y + dy} textAnchor={dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle'} dx={dx > 0 ? -.14 : dx < 0 ? .14 : 0}>{elemento}</text></g>; })}
+      {(Object.keys(PONTAS) as PontaId[]).map(id => { const [x, y] = PONTAS[id], { nome: elemento, dx, dy } = PONTA[id], n = ordem.indexOf(id) + 1; return <g key={id}><circle className="estrela-ponta" cx={x} cy={y} r={.095} data-primeira={n === 1 || undefined} /><text className="estrela-numero" {...aqui(x, y + .045)}>{n}</text><text className="estrela-nome" {...aqui(x + dx - Math.sign(dx) * .14, y + dy)} textAnchor={dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle'}>{elemento}</text></g>; })}
     </svg>
     <p className="cerimonial-recado" role="status">{recado || 'Veja o risco e repita com o dedo, numa linha só.'}</p>
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => mudar(() => {})}><RotateCcw size={16} aria-hidden="true" />Ver de novo</button></div>
@@ -62,8 +65,8 @@ export function EstrelaDeSeis() {
     <svg className="estrela-quadro" data-parado="" viewBox="-1.5 -1.5 3 3" style={{ '--cor': '#ffd877' } as CSSProperties} role="img" aria-label={`Hexagrama de ${modo}, ${escolhido.nome}`}>
       <circle className="estrela-roda" r={1.02} />
       <Risco key={`${planeta}-${modo}-${vez}`} tracos={tracosDoPlaneta(planeta, modo)} />
-      {([['saturno', 0], ['jupiter', 60], ['venus', 120], ['lua', 180], ['mercurio', 240], ['marte', 300]] as const).map(([id, graus]) => { const a = graus * Math.PI / 180; return <text key={id} className="estrela-planeta" data-aceso={planeta === id || planeta === 'sol' || undefined} x={Math.sin(a) * 1.25} y={-Math.cos(a) * 1.25 + .09}>{`${PLANETAS_DO_RITUAL.find(item => item.id === id)!.sinal}\uFE0E`}</text>; })}
-      <text className="estrela-planeta" data-aceso={planeta === 'sol' || undefined} x={0} y={.09}>{'☉\uFE0E'}</text>
+      {([['saturno', 0], ['jupiter', 60], ['venus', 120], ['lua', 180], ['mercurio', 240], ['marte', 300]] as const).map(([id, graus]) => { const a = graus * Math.PI / 180; return <text key={id} className="estrela-planeta" data-aceso={planeta === id || planeta === 'sol' || undefined} {...aqui(Math.sin(a) * 1.25, -Math.cos(a) * 1.25 + .09)}>{`${PLANETAS_DO_RITUAL.find(item => item.id === id)!.sinal}\uFE0E`}</text>; })}
+      <text className="estrela-planeta" data-aceso={planeta === 'sol' || undefined} {...aqui(0, .09)}>{'☉\uFE0E'}</text>
     </svg>
     <dl><div><dt>{escolhido.nome}</dt><dd>Fala de {escolhido.para}. O dia é {escolhido.dia}.</dd></div><div><dt>Como se risca</dt><dd>{planeta === 'sol' ? 'As seis estrelas, uma sobre a outra.' : `Um triângulo a partir da ponta de ${escolhido.nome} e outro a partir da ponta oposta.`} {modo === 'invocar' ? 'Para invocar, siga o relógio.' : 'Para banir, vá ao contrário do relógio.'}</dd></div></dl>
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setVez(vez + 1)}><RotateCcw size={16} aria-hidden="true" />Ver de novo</button></div>

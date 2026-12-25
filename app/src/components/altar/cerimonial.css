@@ -42,10 +42,10 @@
 .estrela-dedo[data-certo='nao'] { stroke: rgb(255 255 255 / .5); }
 .estrela-ponta { fill: #151935; stroke: rgb(255 255 255 / .6); stroke-width: .014; }
 .estrela-ponta[data-primeira] { fill: var(--cor); stroke: #fff; }
-.estrela-numero, .estrela-nome, .estrela-planeta { fill: #fff; font-size: .13px; text-anchor: middle; pointer-events: none; user-select: none; }
+.estrela-numero, .estrela-nome, .estrela-planeta { fill: #fff; font-size: var(--ds-text-small); text-anchor: middle; pointer-events: none; user-select: none; }
 .estrela-ponta[data-primeira] + .estrela-numero { fill: #0b0d20; }
-.estrela-nome { text-anchor: unset; font-size: .125px; fill: rgb(255 255 255 / .86); }
-.estrela-planeta { font-size: .27px; fill: rgb(255 255 255 / .5); }
+.estrela-nome { text-anchor: unset; fill: rgb(255 255 255 / .86); }
+.estrela-planeta { font-size: var(--ds-text-display); fill: rgb(255 255 255 / .5); }
 .estrela-planeta[data-aceso] { fill: var(--cor); }
 .cerimonial-recado { min-block-size: 3em; margin: 0; text-align: center; text-wrap: balance; }
 
