@@ -62,6 +62,17 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - Pode **criar o seu**, com nome, palavras e correspondências próprias (para ela, a Água pode ser proteção).
 - O caminho define: o verbo da consagração, os modelos sugeridos e o que **não** se sugere. No católico, por exemplo, o app não oferece Oráculo, horas planetárias nem "poder" de objeto, porque o Catecismo rejeita amuletos e adivinhação.
 
+**O caminho muda o Altar (aprovado por Matheus em 24/12/2026):**
+
+- **Os caminhos se somam** e nenhum manda no outro. Quem segue mais de um tem, no alto da aba Hoje, o filtro "Todos" e um botão por caminho. A escolha vale enquanto a página está aberta e não vai para o endereço, porque crença é dado sensível.
+- **Aba Hoje:** "Do seu caminho" traz cinco práticas e dois rituais, um de cada caminho por vez. Os rituais da pessoa ligados ao caminho sobem. Para a bruxaria e o paganismo, a Lua e a Roda do Ano vêm antes. O catálogo inteiro continua mais abaixo.
+- **A palavra:** o botão e a cerimônia falam como o caminho: abençoar, benzer, consagrar ou o verbo que a pessoa escreveu. Com caminhos que dizem de jeitos diferentes, o botão é "Novo objeto", e ela diz de qual caminho o objeto é (`caminhoId` na ficha, sem SQL). Quem abençoa ou benze começa pela bênção; os quatro elementos continuam na escolha.
+- **A mesa:** toalha branca, crua, verde, vinho ou a roxa de sempre, a do primeiro caminho à vista, e duas peças de enfeite, uma de cada caminho. As toalhas branca, crua e vinho não levam a estrela. Provisório, até o olhar de Fábio.
+- **Sem planetas:** dia e hora planetária somem para quem tem só caminhos cristãos; a Lua fica. Com outro caminho junto, voltam, e o filtro segue a mesma regra. Espiritismo, judaísmo, islã e as outras do mesmo grupo continuam com eles.
+- **Caminho criado pela pessoa** não ganha sugestão: o app não adivinha.
+- **Pontos:** nada muda. É só ordem, palavra e aparência.
+- **Rascunho:** as práticas, os rituais e as peças de cada grupo são escolhas de Astro Boy a partir das fichas, à espera de quem vive cada tradição. Regra em `src/lib/altar/meus-caminhos.ts`; testes em `tests/altar/meus-caminhos.test.mjs`.
+
 ### 2. Criador de rituais (fase 1)
 
 | Peça | O que é |
