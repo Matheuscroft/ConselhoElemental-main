@@ -31,6 +31,7 @@ const EXPLORAR = [
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
   { nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos, as regras e os deuses, à beira de um rio', para: '/altar?hinduismo=' },
   { nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=' },
+  { nome: 'Tradição celta', texto: 'As árvores do ogham, os deuses e as cinco direções, num bosque', para: '/altar?celta=' },
   { nome: 'Taoismo', texto: 'O corpo como paisagem, os oito trigramas e os oito imortais', para: '/altar?taoismo=' },
   { nome: 'Grécia e Roma', texto: 'O Olimpo, as máximas, o fio das Moiras e a data de hoje em Roma', para: '/altar?grecia=' },
   { nome: 'Egito', texto: 'As doze horas da noite, a balança do coração e doze deuses', para: '/altar?egito=' },

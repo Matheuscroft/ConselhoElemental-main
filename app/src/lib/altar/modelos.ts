@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia e os dois da tradição nórdica. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica e os dois da celta. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -172,6 +172,23 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Escreva uma coisa que rói você por baixo. Só dar nome já ajuda.'),
     p('silencio', 'Erga a cabeça. Olhe o seu mês como se estivesse no alto de uma árvore.', { minutos: 1 }),
     p('gesto', 'Regue hoje o que está seco: beba água, ligue para alguém ou vá dormir mais cedo.'),
+  ] },
+  { id: 'tres-velas', nome: 'Três velas', resumo: 'A verdade, a natureza e o saber, para quando está tudo escuro.', passos: [
+    p('gesto', 'Escolha uma dúvida. Ponha três velas num lugar firme, longe de pano. Sem vela, use três pedras.'),
+    p('palavra', 'Acenda a primeira, a da verdade. Diga em voz alta o que você já sabe e evita dizer.', { minutos: 2 }),
+    p('silencio', 'Acenda a segunda, a da natureza. Olhe pela janela, ou para uma planta, sem procurar resposta.', { minutos: 3 }),
+    p('escrita', 'Acenda a terceira, a do saber. Escreva o que falta descobrir, e a quem perguntar.'),
+    p('escrita', 'Escreva o primeiro passo, com dia marcado.'),
+    p('gesto', 'Apague as três, uma por uma. Não saia de perto com fogo aceso.'),
+  ] },
+  { id: 'cinco-riachos', nome: 'Os cinco riachos', resumo: 'Um sentido de cada vez, para voltar ao agora.', passos: [
+    p('gesto', 'Pegue um copo de água e algo pequeno de comer. Sente-se onde haja ar.'),
+    p('silencio', 'Olhe em volta. Ache uma coisa que você nunca tinha notado.', { minutos: 1 }),
+    p('silencio', 'Feche os olhos. Conte os sons, do mais longe ao mais perto.', { minutos: 1 }),
+    p('respiracao', 'Respire e procure um cheiro. Se não houver, sinta só o ar.', { minutos: 1 }),
+    p('gesto', 'Coma e beba devagar. Note o gosto antes de engolir.', { minutos: 2 }),
+    p('gesto', 'Passe a mão em algo com textura. Sinta também os pés no chão.', { minutos: 1 }),
+    p('escrita', 'Anote qual sentido estava dormindo.'),
   ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),
