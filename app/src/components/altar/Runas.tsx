@@ -1,4 +1,4 @@
-/** A página das runas (ADR-031, seção 17): as 24 gravadas em pedra, a escrita e a runa composta. Mora em `/altar?compendio=runas`. Não dá pontos. */
+/** A página das runas (ADR-031, seção 18): as 24 gravadas em pedra, a escrita e a runa composta. Mora em `/altar?compendio=runas`. Não dá pontos. */
 import { useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, Link2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';

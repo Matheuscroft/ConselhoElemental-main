@@ -1,5 +1,5 @@
 /**
- * As runas por dentro (ADR-031, seção 17): o que é antigo e o que é leitura de hoje, a escrita e a runa composta. Os nomes e sinais são os
+ * As runas por dentro (ADR-031, seção 18): o que é antigo e o que é leitura de hoje, a escrita e a runa composta. Os nomes e sinais são os
  * do Oráculo (`runas-e-hexagramas.ts`). Não prevê, não promete e não dá pontos. Textos em rascunho, até Matheus revisar. Puro.
  */
 import { RUNAS as DO_ORACULO, type Runa } from '@/lib/oraculo/runas-e-hexagramas';

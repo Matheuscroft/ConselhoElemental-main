@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `8937dec` · Altar (ADR-031, seção 18), a página das runas: as 24 gravadas em pedra, com o som, os poemas antigos, a leitura de hoje e o que é incerto; escrever um nome em runas; e juntar duas ou três num símbolo, que vira sigilo. O Oráculo mostra as mesmas pedras. Nada muda pontos, sem SQL.
 - 24/12/2026 · `6786f59` · Altar (ADR-031, seção 8), o Compêndio vivo: "Tenho esta" e "Usar num ritual" em cada pedra e erva, com um filtro para ver só as que a pessoa tem. As perigosas continuam só na leitura. Nada muda pontos, sem SQL.
 - 24/12/2026 · `baec3bf` · Altar (ADR-031, seção 17), o momento sugere: um cartão "Para agora" na aba Hoje, com uma ideia por vez e o motivo (sabá, Lua, dia da tradição, objeto a renovar, planeta, prática do caminho ou da hora). Dá para ver outra ou dizer "Hoje não". Nada muda pontos, sem SQL.
 - 24/12/2026 · `2e03b7e` · Altar (ADR-031), a casa da bruxa: uma casa que se toca leva a sete jeitos de bruxaria, cada um com cena própria, o que se usa, um dia de exemplo, gestos, feitiços e ritual. Traz também "Qual combina comigo?", os quatro verbos e a história sem mito. Onze peças em 3D e oito cenas desenhadas para o app. Sem regra nova de pontos e sem SQL.

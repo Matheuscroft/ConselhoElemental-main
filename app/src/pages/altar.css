@@ -149,7 +149,7 @@
 .compendio-ficha > div.ds-moldura { display: grid; gap: 18px; }
 /* A vitrine das pedras e o herbário: três por linha; a que se abre ocupa a linha inteira, e as outras preenchem o espaço. */
 .compendio-ficha > div.compendio-vitrine { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 18px 10px; align-items: start; }
-.modulo-altar .compendio-ficha .compendio-vitrine summary { display: grid; justify-items: center; align-content: start; gap: 6px; list-style: none; cursor: pointer; text-align: center; }
+.modulo-altar .compendio-ficha .compendio-vitrine summary { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 6px; list-style: none; cursor: pointer; text-align: center; }
 .modulo-altar .compendio-ficha .compendio-vitrine summary::after { content: none; }
 .compendio-vitrine summary::-webkit-details-marker { display: none; }
 .compendio-vitrine img { inline-size: 100%; max-inline-size: 6.5rem; block-size: auto; aspect-ratio: 1; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); transition: scale var(--ds-duration-press) ease-out; }

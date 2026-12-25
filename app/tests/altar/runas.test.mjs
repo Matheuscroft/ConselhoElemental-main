@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// As runas (ADR-031, seção 17): as 24 com desenho e texto, a escrita pelo som do português e a runa composta, que vira um sigilo.
+// As runas (ADR-031, seção 18): as 24 com desenho e texto, a escrita pelo som do português e a runa composta, que vira um sigilo.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/runas'; export { LIMITES_DO_SIGILO, limparTracos } from './src/lib/altar/camada';`, resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
 const mod = { exports: {} };
