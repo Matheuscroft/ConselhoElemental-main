@@ -2,7 +2,7 @@
  * Os papéis do Bestiário (ADR-030): a folha para quem fica com os bichos e o resumo para a consulta. São texto montado na hora, com o
  * que a pessoa já anotou, para ela ler e mandar. Nada fica guardado, nada paga e nada é interpretado. Puro.
  */
-import { cuidadosDe, plantasDe, type ItemDoJardim, type Planta, type RegistroDoJardim } from '../jardim/tipos';
+import { cuidadosDe, pedeCuidado, plantasDe, type ItemDoJardim, type Planta, type RegistroDoJardim } from '../jardim/tipos';
 import { intervaloDaRega, relogioDaRega, relogioDoCuidado as relogioDoCuidadoDaPlanta, umidaAte } from '../jardim/rega';
 import { avisoPara, toxicidadeDaPlanta } from '../jardim/toxicas';
 import { diaEMes } from '../lacos/datas';
@@ -80,7 +80,7 @@ export function folhaDaAusencia({ bichos, de, ate, hoje, plantas, veterinario, r
     veterinario && bicho.ficha?.veterinario && `Veterinário: ${bicho.ficha.veterinario}`,
   ]));
   const especies = bichos.map(bicho => bicho.ficha?.especie ?? 'outro');
-  const dasPlantas = !plantas ? [] : plantasDe(jardim).filter(planta => !planta.guardada).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).flatMap(planta => {
+  const dasPlantas = !plantas ? [] : plantasDe(jardim).filter(pedeCuidado).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).flatMap(planta => {
     const dias = diasDeRegar(planta, regas, hoje, de, ate), { toxica } = toxicidadeDaPlanta(planta), aviso = toxica && avisoPara(toxica, especies);
     const tarefas = [
       dias.length > 0 && `regar em ${juntar(dias.map(curta))}`,

@@ -21,6 +21,9 @@ export type TipoDeCuidado = 'adubar' | 'girar' | 'pragas' | 'podar' | 'folhas' |
 /** "A cada N dias, da última vez", com um segundo ritmo opcional para os meses frios que a pessoa escolher (1 a 12). */
 export interface RitmoDaRega { cadaDias: number; frio?: { cadaDias: number; meses: number[] } }
 
+/** O que está plantado num canteiro (Horta, 24/12/2026). A previsão é da pessoa. `ate` é o dia em que o plantio acabou. */
+export interface Plantio { id: string; cultura: string; pes?: number; plantadoEm: string; colherEm?: string; ate?: string }
+
 export interface Planta {
   id: string; kind: 'planta'; nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[];
   rega: RitmoDaRega;
@@ -30,6 +33,8 @@ export interface Planta {
   ultimaRega?: string;
   /** Morreu ou foi doada: mantém o histórico e sai da rega e dos avisos. */
   guardada?: boolean; cadastro: string;
+  /** Só na horta: o plantio de agora e os que já acabaram, do mais antigo ao mais novo. */
+  plantio?: Plantio; plantiosAntigos?: Plantio[];
   /** O que a ficha da Morada sabia de uma planta que veio de lá e o Jardim não pergunta: só aparece, não se perde. */
   daMorada?: { marca?: string; modelo?: string; ficha?: FichaDoBem };
 }
@@ -53,12 +58,15 @@ export interface RegistroDeFeito {
   /** Só do que veio da Morada: o profissional ou o lugar, o valor em centavos e o lançamento do Cofre. */
   onde?: string; valor?: number; noCofre?: string;
 }
-export type MarcoDaPlanta = 'folha' | 'flor' | 'muda' | 'colheita';
+/** `broto` e `ponto` são da horta; os outros servem a qualquer planta. */
+export type MarcoDaPlanta = 'folha' | 'flor' | 'muda' | 'colheita' | 'broto' | 'ponto';
 /** Uma anotação do diário (fase 2): marco, nota ou foto de um dia. Não paga nada. `foto` é `foto:<conta>/<arquivo>`, do espaço privado. */
 export interface RegistroDeDiario {
   id: string; kind: 'diario'; paiId: string; dia: string; marco?: MarcoDaPlanta; nota?: string; foto?: string;
   /** A colheita que já foi para "Em casa", no Caldeirão. */
   emCasa?: boolean; criadoEm: string;
+  /** Na horta: de qual plantio é esta anotação e, na colheita, quanto rendeu. A cultura fica gravada, porque o canteiro muda. */
+  plantioId?: string; colheu?: { cultura: string; quantidade?: number; unidade?: string };
 }
 export type RegistroDoJardim = RegistroDeRega | RegistroDeFeito | RegistroDeDiario;
 
@@ -85,6 +93,10 @@ export const CUIDADOS: readonly { id: Exclude<TipoDeCuidado, 'proprio'>; titulo:
 ];
 export const soPagaNoPrazo = (tipo: TipoDeCuidado): boolean => CUIDADOS.some(cuidado => cuidado.id === tipo && cuidado.soNoPrazo);
 
+/** O canteiro que acabou o plantio e ainda não tem outro: descansa, sem pedir água nem cuidado. */
+export const canteiroVazio = (planta: Planta): boolean => !planta.plantio && !!planta.plantiosAntigos?.length;
+/** As plantas que pedem água e cuidado: nem guardadas, nem canteiro vazio. */
+export const pedeCuidado = (planta: Planta): boolean => !planta.guardada && !canteiroVazio(planta);
 export const plantasDe = (itens: readonly ItemDoJardim[]) => itens.filter((item): item is Planta => item.kind === 'planta');
 export const cuidadosDe = (itens: readonly ItemDoJardim[], plantaId?: string) =>
   itens.filter((item): item is CuidadoDaPlanta => item.kind === 'cuidado' && (plantaId === undefined || item.paiId === plantaId));

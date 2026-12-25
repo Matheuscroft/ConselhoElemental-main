@@ -4,7 +4,7 @@
  */
 import { diaPorExtenso, relogioDaUltimaVez, somarDias, type RelogioDaUltimaVez } from '../temporal/ultima-vez';
 import {
-  cuidadosDe, idDaRega, idDoFeito, plantasDe, soPagaNoPrazo,
+  cuidadosDe, idDaRega, idDoFeito, pedeCuidado, plantasDe, soPagaNoPrazo,
   type CuidadoDaPlanta, type ItemDoJardim, type Planta, type RegistroDeFeito, type RegistroDeRega, type RegistroDoJardim, type RitmoDaRega,
 } from './tipos';
 
@@ -37,7 +37,7 @@ export interface LinhaDaRega { planta: Planta; relogio: RelogioDaUltimaVez; /** 
 export function regaDoDia(itens: readonly ItemDoJardim[], registros: readonly RegistroDoJardim[], hoje: string): { faltam: LinhaDaRega[]; respondidas: LinhaDaRega[] } {
   const faltam: LinhaDaRega[] = [], respondidas: LinhaDaRega[] = [];
   for (const planta of plantasDe(itens)) {
-    if (planta.guardada) continue;
+    if (!pedeCuidado(planta)) continue;
     const relogio = relogioDaRega(planta, registros, hoje), resposta = registros.find((item): item is RegistroDeRega => item.kind === 'rega' && item.id === idDaRega(planta.id, hoje));
     if (resposta) respondidas.push({ planta, relogio, resposta });
     else if (venceu(relogio) && !umidaAte(planta.id, registros, hoje)) faltam.push({ planta, relogio });
@@ -84,7 +84,7 @@ export function registrarCuidado(cuidado: CuidadoDaPlanta, registros: readonly R
 export interface LinhaDoCuidado { cuidado: CuidadoDaPlanta; planta: Planta; relogio: RelogioDaUltimaVez }
 /** Os cuidados das plantas presentes que vencem até `dias` dias a partir de hoje, o mais atrasado primeiro. Feito hoje já saiu. */
 export function cuidadosPerto(itens: readonly ItemDoJardim[], registros: readonly RegistroDoJardim[], hoje: string, dias = 0): LinhaDoCuidado[] {
-  const presentes = new Map(plantasDe(itens).filter(planta => !planta.guardada).map(planta => [planta.id, planta]));
+  const presentes = new Map(plantasDe(itens).filter(pedeCuidado).map(planta => [planta.id, planta]));
   return cuidadosDe(itens).flatMap(cuidado => {
     const planta = presentes.get(cuidado.paiId);
     if (!planta || registros.some(item => item.id === idDoFeito(cuidado.id, hoje))) return [];
@@ -95,7 +95,7 @@ export function cuidadosPerto(itens: readonly ItemDoJardim[], registros: readonl
 
 /** O primeiro dia em que alguma planta pede algo (pode já ter passado); `null` sem planta presente. "Ainda úmida" adia só a planta dela. */
 export function proximoDoJardim(itens: readonly ItemDoJardim[], registros: readonly RegistroDoJardim[], hoje: string): string | null {
-  const presentes = plantasDe(itens).filter(planta => !planta.guardada), ids = new Set(presentes.map(planta => planta.id));
+  const presentes = plantasDe(itens).filter(pedeCuidado), ids = new Set(presentes.map(planta => planta.id));
   const dias = [
     ...presentes.map(planta => [relogioDaRega(planta, registros, hoje).proximo, umidaAte(planta.id, registros, hoje)].flatMap(dia => dia ?? []).sort().at(-1)),
     ...cuidadosDe(itens).filter(cuidado => ids.has(cuidado.paiId)).map(cuidado => relogioDoCuidado(cuidado, registros, hoje).proximo),
