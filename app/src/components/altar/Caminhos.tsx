@@ -35,6 +35,7 @@ const EXPLORAR = [
   { nome: 'Taoismo', texto: 'O corpo como paisagem, os oito trigramas e os oito imortais', para: '/altar?taoismo=' },
   { nome: 'Grécia e Roma', texto: 'O Olimpo, as máximas, o fio das Moiras e a data de hoje em Roma', para: '/altar?grecia=' },
   { nome: 'Egito', texto: 'As doze horas da noite, a balança do coração e doze deuses', para: '/altar?egito=' },
+  { nome: 'Magia cerimonial', texto: 'Rituais animados, com estrelas, gestos e nomes que soam', para: '/altar?cerimonial=' },
   { nome: 'I Ching', texto: 'Os 64 hexagramas, as linhas que mudam e como perguntar', para: '/altar?iching=' },
   { nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=' },
   { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },

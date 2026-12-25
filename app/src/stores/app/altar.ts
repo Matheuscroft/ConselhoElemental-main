@@ -12,6 +12,7 @@ import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
 import { ehCerimonia } from '@/lib/altar/cerimonia';
+import { ehCerimonial } from '@/lib/altar/cerimonial-id';
 import { feiticoPorId } from '@/lib/altar/feiticos';
 import { idDoMaterial, lerMaterial, limparMateriais } from '@/lib/altar/materiais';
 import { lugarLivre, lugarValido } from '@/lib/altar/mesa';
@@ -443,9 +444,9 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       }
       return feito;
     },
-    /** Um feitiço pronto ou a cerimônia de consagração, que não estão na lista da pessoa. Pagam como ritual (Matheus, 24/12/2026); os dela passam por `registrarRitual`. */
+    /** Um feitiço pronto, a cerimônia de consagração ou um ritual cerimonial guiado, que não estão na lista da pessoa. Pagam como ritual (Matheus, 24/12/2026); os dela passam por `registrarRitual`. */
     registrarPronto: (pronto: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
-      if (!pronto.feitico && !ehCerimonia(pronto)) throw new Error('Ritual não encontrado.');
+      if (!pronto.feitico && !ehCerimonia(pronto) && !ehCerimonial(pronto)) throw new Error('Ritual não encontrado.');
       const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? pronto.intencao });
       return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pronto.nome, paiId: pronto.id, elementos: elementosDosPassos(pronto.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(pronto.id)), ...dados }));
     },

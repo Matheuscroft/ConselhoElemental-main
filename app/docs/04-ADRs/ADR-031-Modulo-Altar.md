@@ -614,6 +614,22 @@ Mora em `/altar?grecia=<lugar>`. As fichas da magia greco-romana, do Helenismo, 
 - **Sem SQL:** nada do que se toca é guardado.
 - **Arquivos:** `lib/altar/guias/grecia.ts`, `components/altar/PaginaDaGrecia.tsx`, `scripts/desenhos/cenas-da-grecia.mjs` (`desenhar-cenas.mjs --grecia`, 23 cenas), `tests/altar/grecia.test.mjs`. As leituras "na vida real", as traduções e os gestos são rascunho do app.
 
+### 31. A magia cerimonial por dentro (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?cerimonial=<sala ou ritual>`.
+
+- **O templo é o índice:** visto de cima, com nove lugares que se tocam: rituais, estrelas, sons, gestos, armas, lados, graus, diário e vertentes.
+- **Dez rituais em tela cheia:** cruz cabalística, ritual menor do pentagrama, Pilar do Meio, saudações ao Sol, vibrar um nome, ritual menor do hexagrama, Rosa-Cruz, rituais maiores do pentagrama e do hexagrama, e Estrela Rubi. Usam a tela dos rituais do Altar (`FazerRitual`), com um palco próprio.
+- **Tudo se move:** a câmera vira para cada lado, a estrela se risca na ordem certa, o guardião aparece como luz, a figura faz o gesto e as esferas se acendem no corpo. A pessoa segue no seu tempo ou deixa andar sozinho. Com o movimento reduzido no aparelho, cada passo aparece pronto.
+- **A ordem dos riscos** é a do Liber O: cada elemento tem a sua primeira linha, e banir é o mesmo risco ao contrário. Invocar a Água e banir o Ar dão o mesmo desenho; os testes guardam isso.
+- **A estrela com o dedo:** o app diz se a ordem está certa e reconhece quando foi feita outra.
+- **A voz** é feita pelo próprio app no aparelho (Web Audio), sílaba por sílaba, em três tons, com coro nos guardiões. Não há gravação nem arquivo de som. Só toca quando a pessoa liga.
+- **Só para conhecer:** a abertura pelas Torres de Vigia, os chamados enoquianos, a evocação dos grimórios e mais oito têm ficha, e não roteiro.
+- **Cuidados:** os nomes sagrados do judaísmo são tratados com respeito, com opção de usar outra palavra. "Frequências de anjos" aparecem como coisa moderna e sem prova. A evocação fica como história. O CVV (188) está na página.
+- **Pontos:** o ritual paga como qualquer ritual da pessoa, sem regra nova. Repetir o mesmo no dia não paga de novo; rituais diferentes pagam cada um o seu (5 sem dizer o tempo; os dez somam 50), como já é com os da pessoa. Se isso pede um limite, é decisão de Matheus. Ler, ouvir e riscar não pagam. Sem SQL.
+- **Rascunho do app:** as explicações, os exemplos, os gestos do dia a dia e os desenhos.
+- **Arquivos:** `lib/altar/tracados.ts`, `cerimonial-id.ts`, `guias/cerimonial.ts` e `guias/cerimonial-rituais.ts`; `components/altar/PaginaCerimonial.tsx`, `FazerCerimonial.tsx`, `TracarEstrela.tsx`, `palco-cerimonial.ts` e `voz.ts`; `scripts/desenhos/cenas-da-cerimonial.mjs` (`desenhar-cenas.mjs --cerimonial`, 18 cenas); `tests/altar/cerimonial.test.mjs`.
+
 ### 32. A tradição celta por dentro (escolha de Matheus em 25/12/2026)
 
 - **Onde:** `/altar?celta=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo celta, do druidismo moderno, dos druidas antigos e das religiões romana, etrusca e celta antigas.
