@@ -1,16 +1,19 @@
 /** O Compêndio (ADR-031, fase 8): fichas das tradições e temas. Mora em `/altar?compendio=…`; vazio é a lista. Ler não dá pontos. */
 import { useDeferredValue, useEffect, useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, Flame, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
 import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias';
 import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, desenhoDoNatural, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Natural, type Tema } from '@/lib/altar/compendio';
+import { ehMaterial, temEmCasa } from '@/lib/altar/materiais';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Cenas } from './Cenas';
 import { DesenhoSagrado } from './DesenhoSagrado';
 import { fazer } from './fazer';
+import { FolhaDoRitual } from './FolhaDoRitual';
 import { GuiaDaTradicao } from './GuiaDaTradicao';
 
 const para = (id: string) => `/altar?compendio=${id}`;
@@ -77,19 +80,26 @@ function TemaAberto({ tema }: { tema: Tema }) {
 }
 
 function AcervoAberto({ acervo }: { acervo: Acervo }) {
-  const [params] = useSearchParams(), escolhido = params.get('item'), [busca, setBusca] = useState(''), itens = buscarNoAcervo(acervo, useDeferredValue(busca));
+  const [params] = useSearchParams(), escolhido = params.get('item'), [busca, setBusca] = useState(''), achados = buscarNoAcervo(acervo, useDeferredValue(busca));
+  const tem = temEmCasa(useAppStore(state => state.altarItens)), minhas = acervo.itens.filter(item => tem.has(item.id)).length, [soMinhas, setSoMinhas] = useState(false), [usando, setUsando] = useState<Natural | null>(null), itens = soMinhas && minhas ? achados.filter(item => tem.has(item.id)) : achados;
   useEffect(() => { if (escolhido) document.getElementById(`natural-${escolhido}`)?.scrollIntoView({ block: 'center' }); }, [escolhido]);
   return <article className="compendio-ficha">
     <header className="ds-topo-guia"><h1>{acervo.nome}</h1><p>{acervo.abertura}</p></header>
     <p className="altar-nota altar-aviso">{acervo.aviso}</p>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => setBusca(evento.target.value)} placeholder={acervo.id === 'pedras' ? 'Ametista, proteção' : 'Arruda, banho'} /></label>
+    {minhas > 0 && <div className="ds-fichas ds-fichas--linha altar-filtro" role="group" aria-label="Mostrar"><button type="button" aria-pressed={!soMinhas} onClick={() => setSoMinhas(false)}>Todas</button><button type="button" aria-pressed={soMinhas} onClick={() => setSoMinhas(true)}>Tenho ({minhas})</button></div>}
     {itens.length > 0 ? <div className="ds-moldura compendio-vitrine">{itens.map(item => <details key={item.id} id={`natural-${item.id}`} open={item.id === escolhido || undefined}>
-      <summary><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong> {(item.cuidado || item.bichos) && <small>pede cuidado</small>}</summary>
+      <summary><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong> {tem.has(item.id) && <small className="compendio-tenho"><Check size={14} aria-hidden="true" />você tem</small>} {(item.cuidado || item.bichos) && <small>pede cuidado</small>}</summary>
       <div><p>{ponto(item.texto)}</p>
       <dl>{item.cuidado && <div><dt>Cuidado</dt><dd>{ponto(item.cuidado)}</dd></div>}{item.bichos && <div><dt>Cães, gatos e outros bichos de casa</dt><dd>{item.bichos}</dd></div>}<Fontes fontes={item.fontes} /></dl>
-      {item.duvida && <p className="altar-nota">Em revisão: falta uma fonte melhor.</p>}</div>
+      {item.duvida && <p className="altar-nota">Em revisão: falta uma fonte melhor.</p>}
+      {ehMaterial(item.id) && <div className="liceu-acoes">
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-pressed={tem.has(item.id)} aria-label={`Tenho esta: ${item.nome}`} onClick={() => fazer(() => useAppStore.getState().terMaterial(item.id, !tem.has(item.id)))}>{tem.has(item.id) ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}Tenho esta</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Usar num ritual: ${item.nome}`} onClick={() => setUsando(item)}><Flame size={16} aria-hidden="true" />Usar num ritual</button>
+      </div>}</div>
     </details>)}</div> : <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
     <Ligacoes ligacoes={acervo.ligacoes} />
+    {usando && <FolhaDoRitual rascunho={{ materiais: [usando.id] }} aoCriar={() => toast('Ritual guardado. Está na aba Rituais.')} aoFechar={() => setUsando(null)} />}
   </article>;
 }
 

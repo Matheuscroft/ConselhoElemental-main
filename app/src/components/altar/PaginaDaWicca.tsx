@@ -1,4 +1,4 @@
-/** A Wicca (ADR-031, seção 17): o altar é o desenho e o índice, cada peça é uma cena que passa de lado, e depois vêm a Deusa e o Deus, o círculo, a Rede e a história. Mora em `/altar?wicca=…`. Ler não dá pontos. */
+/** A Wicca (ADR-031, seção 18): o altar é o desenho e o índice, cada peça é uma cena que passa de lado, e depois vêm a Deusa e o Deus, o círculo, a Rede e a história. Mora em `/altar?wicca=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
