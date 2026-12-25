@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
+import { fixture } from '../backup/load-progress.mjs';
 
 // A página da magia cerimonial (ADR-031, seção 31; Matheus, 25/12/2026): os traçados do Liber O, os rituais animados, a voz e as fichas.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/tracados'; export * from './src/lib/altar/guias/cerimonial-rituais'; export * from './src/lib/altar/guias/cerimonial'; export * from './src/lib/altar/cerimonial-id'; export { FICHAS, TEMAS, LIGACOES } from './src/lib/altar/compendio'; export { LIMITES } from './src/lib/altar/tipos'; export { partirSilaba, silabasDe, duracaoDaSilaba } from './src/components/altar/voz'; export { POSES, inicioDoNome, tempoDoTraco } from './src/components/altar/palco-cerimonial';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': './src' }, logLevel: 'silent' });
@@ -113,4 +114,15 @@ test('sem promessa: cuidados, respeito aos nomes e a evocação só como histór
   assert.match(texto, /188/); assert.match(T.respeito, /judaísmo/); assert.match(T.anjos, /não há prova/); assert.match(lib.OUTROS_RITUAIS.find(item => item.id === 'evocacao').linhas.at(-1)[1], /como história/);
   assert.doesNotMatch(texto, /Prana|—|garant/i); assert.ok(T.fontes.every(fonte => fonte.url.startsWith('https://')) && T.fontes.length >= 12);
   assert.match(lib.ritualGuiado('vibrar').cuidado, /Pare/); assert.match(lib.ritualGuiado('pilar').cuidado, /não trata doença/);
+});
+
+test('o ritual guiado paga como um ritual igual da pessoa, e repetir no dia não paga de novo', () => {
+  const novo = () => { const f = fixture(); return () => f.core.getState(); }, ganho = fazer => { const s = novo(), antes = s().user.totalScore; fazer(s); return s().user.totalScore - antes; };
+  const cruz = lib.ritualDoAltar(lib.ritualGuiado('cruz'), lib.ESCOLHAS), meu = opcoes => ganho(s => s().registrarRitual(s().addRitual({ nome: cruz.nome, passos: cruz.passos }).id, opcoes));
+  assert.ok(meu({ minutos: 10 }) > 0); assert.equal(ganho(s => s().registrarPronto(cruz, { minutos: 10 })), meu({ minutos: 10 }));
+  assert.equal(ganho(s => { s().registrarPronto(cruz); s().registrarPronto(cruz); }), ganho(s => s().registrarPronto(cruz)));
+  // Rituais diferentes pagam cada um o seu, como já é com os rituais da pessoa e os feitiços.
+  assert.equal(ganho(s => { for (const guiado of lib.RITUAIS_GUIADOS) s().registrarPronto(lib.ritualDoAltar(guiado, lib.ESCOLHAS)); }), ganho(s => { for (const { nome } of lib.RITUAIS_GUIADOS) s().registrarRitual(s().addRitual({ nome, passos: cruz.passos }).id); }));
+  assert.throws(() => novo()().registrarPronto({ ...cruz, id: 'cerimonial:nada' }), /não encontrado/);
+  assert.doesNotMatch(tela + ler('TracarEstrela'), /registrarPronto|addAltar/);
 });

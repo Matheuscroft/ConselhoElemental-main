@@ -149,7 +149,7 @@ export function montarPalco(tela: HTMLCanvasElement, { parado, soCorpo = false }
     if (m.fluxo && (m.fluxo !== 'frente' || pelaFrente)) correr(m.fluxo, t, cx, topo, u);
     const pose = m.poses?.at(-1), firme = parado ? 1 : suave((t - 1) / 1);
     if (pose === 'fogo' || pose === 'agua') { const [x, y] = p([0, pose === 'fogo' ? -2.7 : 1.35]), s = pose === 'fogo' ? 1 : -1; riscar([[[0, -s], [.87, s * .5], [-.87, s * .5], [0, -s]]], x, y, u * .8, COR[pose], firme); }
-    if (pose === 'entrar') for (const mao of [corpo.md, corpo.me]) { const [x, y] = p(mao); brilho(x, y, u * (1.6 + (parado ? 0 : Math.sin(t * 3) * .3)), LUZ_BRANCA, firme * .9); }
+    if (pose === 'entrar') for (const mao of [corpo.md, corpo.me]) { const [x, y] = p(mao); brilho(x, y, u * (1.05 + (parado ? 0 : Math.sin(t * 3) * .2)), LUZ_BRANCA, firme * .6); }
     if (m.tudo) { // As quatro estrelas em volta: a de trás é menor e a da frente, maior.
       const cinco = [pentagrama('terra', 'banir')], cor = COR[q.estrelas.at(-1)?.tom ?? 'azul'], k = parado ? 1 : suave(t / 1.6), cruzes = q.estrelas.at(-1)?.tracos.length === 3 ? q.estrelas.at(-1)!.tracos : cinco; for (const [x, y, r, a] of [[0, -4.1, .75, .75], [3.5, 2.6, 1.05, .95], [-3.5, 2.6, 1.05, .95], [0, 5.3, 1.3, .55]]) { const [px, py] = p([x, y]); riscar(cruzes, px, py, u * r, cor, a * k); }
       if (cruzes === cinco) { const [x, y] = p([0, .95]); riscar(hexagrama('saturno', 'invocar'), x, y, u * .8, COR.ouro, k); }
@@ -159,7 +159,7 @@ export function montarPalco(tela: HTMLCanvasElement, { parado, soCorpo = false }
   const desenhar = (agora: number) => {
     if (!W) return; g.clearRect(0, 0, W, H); if (!quadro) return; const t = parado ? 60 : (agora - inicio) / 1000, dt = Math.min(.05, (agora - ultimo) / 1000); ultimo = agora;
     if (quadro.momento.olhar !== undefined && !quadro.momento.poses && !soCorpo) templo(quadro, t, dt); else corpoNaTela(quadro, t, dt);
-    if (!soCorpo) { const de = livre || H * .5, veu = g.createLinearGradient(0, de - 46, 0, H), cheio = Math.min(.9, 96 / (H - de + 46)); veu.addColorStop(0, 'rgba(6,7,18,0)'); veu.addColorStop(cheio, 'rgba(6,7,18,.8)'); veu.addColorStop(1, 'rgba(6,7,18,.96)'); g.fillStyle = veu; g.fillRect(0, de - 46, W, H); }
+    if (!soCorpo) { const de = livre || H * .5, veu = g.createLinearGradient(0, de - 60, 0, H), cheio = Math.min(.9, 72 / (H - de + 60)); veu.addColorStop(0, 'rgba(6,7,18,0)'); veu.addColorStop(cheio, 'rgba(6,7,18,.8)'); veu.addColorStop(1, 'rgba(6,7,18,.96)'); g.fillStyle = veu; g.fillRect(0, de - 60, W, H); }
   };
   const andar = (agora: number) => { pedido = 0; if (!vivo) return; desenhar(agora); if (!document.hidden) pedido = requestAnimationFrame(andar); };
   const acordar = () => { if (!parado && vivo && !document.hidden && !pedido) pedido = requestAnimationFrame(andar); };

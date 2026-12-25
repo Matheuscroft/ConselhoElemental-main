@@ -59,7 +59,7 @@ export default function PaginaCerimonial({ aberta }: { aberta: string }) {
     </div>
 
     <section className="ds-moldura" aria-labelledby="cerimonial-historia">
-      <h2 id="cerimonial-historia" className="ds-titulo-ornado">A história, sem mito</h2>
+      <h2 id="cerimonial-historia" className="ds-titulo-ornado">História sem mito</h2>
       <dl>{TEXTOS_DO_CERIMONIAL.historia.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}</dl>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS_DO_CERIMONIAL.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS_DO_CERIMONIAL.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS_DO_CERIMONIAL.deOnde}</p>
@@ -122,7 +122,7 @@ function Sons({ tom, aoTrocar }: { tom: TomDaVoz; aoTrocar: (tom: TomDaVoz) => v
       <p>{TEXTOS_DO_CERIMONIAL.sons}</p>
       <div className="cerimonial-soa" role="status">{soa ? <><NomeQueSoa key={soa.vez} nome={NOMES[soa.id]} espera={.05} /><p>{NOMES[soa.id].sentido}</p></> : <p className="liceu-nota">Toque num nome.</p>}</div>
       <div className="ds-campo"><span>Tom da voz</span><Seletor forma="trilho" rotulo="Tom da voz" opcoes={TONS_PARA_ESCOLHER} value={tom} onChange={valor => aoTrocar(valor as TomDaVoz)} /></div>
-      {GRUPOS_DE_NOMES.map(grupo => <div key={grupo.nome} className="ds-campo"><span>{grupo.nome}</span><div className="taoismo-ordens" role="group" aria-label={grupo.nome}>{grupo.ids.map(id => <button key={id} type="button" aria-pressed={soa?.id === id} onClick={() => ouvir(id)}><Volume2 size={14} aria-hidden="true" /> {NOMES[id].nome}</button>)}</div></div>)}
+      {GRUPOS_DE_NOMES.map(grupo => <div key={grupo.nome} className="ds-campo"><span>{grupo.nome}</span><div className="taoismo-ordens cerimonial-vozes" role="group" aria-label={grupo.nome}>{grupo.ids.map(id => <button key={id} type="button" aria-pressed={soa?.id === id} onClick={() => ouvir(id)}><Volume2 size={14} aria-hidden="true" /> {NOMES[id].nome}</button>)}</div></div>)}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { voz().calar(); voz().sino(); }}><Bell size={16} aria-hidden="true" />Tocar o sino</button></div>
     </section>
     <section className="ds-moldura" aria-labelledby="cerimonial-vibrar">
@@ -176,6 +176,6 @@ function DiarioDoMago() {
 function Vertentes() {
   return <section className="ds-moldura" aria-labelledby="cerimonial-sala">
     <h2 id="cerimonial-sala" className="ds-titulo-ornado">As vertentes</h2>
-    <ul className="budismo-escolas">{VERTENTES.map(item => <li key={item.id}><img className="bruxaria-cena" src={cena(`via-${item.id}`)} alt="" width={960} height={720} loading="lazy" decoding="async" /><h3>{item.nome}</h3><small>{item.quando}</small><p>{item.texto}</p><p>{item.hoje}</p><Link className="ds-elo" to={`/altar?compendio=${item.ficha}`}>Ler a ficha</Link></li>)}</ul>
+    <ul className="budismo-escolas cerimonial-vias">{VERTENTES.map(item => <li key={item.id}><img className="bruxaria-cena" src={cena(`via-${item.id}`)} alt="" width={960} height={720} loading="lazy" decoding="async" /><h3>{item.nome}</h3><small>{item.quando}</small><p>{item.texto}</p><p>{item.hoje}</p><Link className="ds-elo" to={`/altar?compendio=${item.ficha}`}>Ler a ficha</Link></li>)}</ul>
   </section>;
 }

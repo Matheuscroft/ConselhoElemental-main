@@ -69,3 +69,12 @@
   .cerimonial-silabas[data-aceso] i, .estrela-risco polyline { animation: none; stroke-dashoffset: 0; }
   .modulo-altar .cerimonial-arvore button { transition: none; }
 }
+
+/* Na hora de anotar, a cena recua. */
+.altar-ritual[data-guiado][data-anotar] canvas { opacity: .14; transition: opacity .6s; }
+
+/* Os nomes que soam: o alto-falante ao lado, e não em cima. */
+.modulo-altar .cerimonial-vozes button { display: inline-flex; align-items: center; gap: 6px; }
+
+/* As vertentes: texto corrido se lê melhor à esquerda. */
+.modulo-altar .cerimonial-vias :is(h3, p) { text-align: start; }
