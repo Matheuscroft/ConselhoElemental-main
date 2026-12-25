@@ -555,6 +555,19 @@ Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá
 - **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-e-soltar` e `uma-luz-e-um-obrigado`, valem como qualquer ritual. Testes em `tests/altar/hinduismo.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
 
+### 27. O Egito por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?egito=<hora>`. As fichas do Kemetismo e da magia egípcia levam para lá.
+
+- **O desenho é o índice:** Nut, o céu, engole o Sol, e o rio passa pelas doze horas da noite. As horas seguem o Amduat; juntar esse livro com o mito de Nut é escolha do desenho, e a página diz isso. Cada hora tem cena, leitura para a vida real e três gestos que viram encargo.
+- **A balança do coração:** dez pesos de um dia comum, tirados das 42 declarações, inclinam a balança contra a pena. Cada um traz um jeito pequeno de reparar. Não há nota nem castigo, e a página diz que culpa que não passa pode ser doença (CAPS, CVV 188).
+- **As 42 declarações** do papiro de Ani, resumidas em português e em seis grupos do app, com o número de cada uma no papiro.
+- **O que mais se toca:** as sete partes da pessoa, doze deuses pelos seus sinais, um nome escrito em hieróglifos pelo som e o ano de três estações, com o dia de hoje no calendário copta (conta conferida com a do sistema, de 1950 a 2050).
+- **Dois rituais** como modelo: "Pesar o coração" e "Pão e água". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** a escrita do nome é aproximada; as listas da alma e as histórias mudam com os séculos; não há prova de linhagem direta entre os templos antigos e os grupos de hoje; a frase "comer o coração" não tem tradução certa.
+- **Sem SQL:** nada do que se marca ou se escreve é guardado.
+- **Arquivos:** `lib/altar/guias/egito.ts`, `components/altar/PaginaDoEgito.tsx`, `scripts/desenhos/cenas-do-egito.mjs` (`desenhar-cenas.mjs --egito`, 26 cenas), `tests/altar/egito.test.mjs`. As leituras "na vida real", os grupos e os gestos são rascunho do app.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

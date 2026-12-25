@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo e os dois do Taoismo. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo e os dois do Egito. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -217,6 +217,20 @@ export const MODELOS: readonly Modelo[] = [
     p('gesto', 'Escolha uma cor ou um objeto do planeta do dia: domingo, Sol; segunda, Lua; terça, Marte; quarta, Mercúrio; quinta, Júpiter; sexta, Vênus; sábado, Saturno.'),
     p('palavra', 'Diga o que você quer cultivar com ele hoje.'),
     p('visualizacao', 'Imagine esse gesto acontecendo no seu dia.', { minutos: 1 }),
+  ] },
+  { id: 'pesar-o-coracao', nome: 'Pesar o coração', resumo: 'Olhar o dia sem se castigar.', intencao: 'Limpeza', passos: [
+    p('gesto', 'Sente-se e ponha a mão no peito.'),
+    p('respiracao', 'Respire devagar, sem forçar.', { minutos: 1 }),
+    p('palavra', 'Diga uma coisa do dia que pesou, e uma que deixou o coração leve.'),
+    p('escrita', 'Escreva um gesto pequeno para reparar amanhã.'),
+    p('visualizacao', 'Imagine o coração e uma pena, um em cada prato, até a balança parar.', { minutos: 1 }),
+  ] },
+  { id: 'pao-e-agua', nome: 'Pão e água', resumo: 'Oferecer, agradecer e depois comer.', intencao: 'Gratidão', passos: [
+    p('gesto', 'Lave as mãos e ponha pão e água num lugar limpo e bonito.'),
+    p('oferenda', 'Ofereça a quem você quer honrar.'),
+    p('palavra', 'Diga em voz alta o nome dessa pessoa ou desse deus, e agradeça.'),
+    p('silencio', 'Fique um instante em silêncio.', { minutos: 1 }),
+    p('gesto', 'Coma o pão e beba a água, ou reparta com alguém.'),
   ] },
   { id: 'despedida', nome: 'Despedida', resumo: 'Escrever, ler e deixar ir.', intencao: 'Despedida', passos: [
     p('escrita', 'Escreva o que ficou por dizer.'),
