@@ -32,13 +32,13 @@ export const NIVEIS: Readonly<Record<Nivel, { nome: string; oQue: string }>> = {
 };
 
 const OBJETOS: Ligacao = { rotulo: 'Objetos e sigilos', para: '/altar?aba=objetos' }, RODA: Ligacao = { rotulo: 'Roda do Ano', para: '/altar?roda=' }, OPUS: Ligacao = { rotulo: 'Magnum Opus', para: '/altar?aba=diario' };
-const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligacao = { rotulo: 'Runas no Oráculo', para: '/oraculo?arte=runas' }, AS_24: Ligacao = { rotulo: 'As 24 runas', para: '/altar?compendio=runas' }, REPOUSO: Ligacao = { rotulo: 'Repouso', para: '/repouso' }, CHAKRAS: Ligacao = { rotulo: 'Chakras', para: '/chakras' };
+const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligacao = { rotulo: 'Runas no Oráculo', para: '/oraculo?arte=runas' }, AS_24: Ligacao = { rotulo: 'As 24 runas', para: '/altar?compendio=runas' }, REPOUSO: Ligacao = { rotulo: 'Repouso', para: '/repouso' }, CHAKRAS: Ligacao = { rotulo: 'Chakras', para: '/chakras' }, OS_72: Ligacao = { rotulo: 'Os 72 espíritos e selos', para: '/altar?compendio=espiritos' };
 const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao = { rotulo: 'Jardim', para: '/jardim' }, ASTROLABIO: Ligacao = { rotulo: 'Astrolábio', para: '/astrolabio' }, MOMENTO: Ligacao = { rotulo: 'O momento, no Altar', para: '/altar' };
 /** Cada jeito de bruxaria abre a sua parte da casa. */
 const naCasa = (id: string): Ligacao => ({ rotulo: 'A casa da bruxa', para: `/altar?bruxaria=${id}` });
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
-  'alquimia-ocidental': [OPUS], caibalion: [OPUS], paracelsismo: [OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS],
+  'alquimia-ocidental': [OPUS], caibalion: [OPUS], paracelsismo: [OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72],
   wicca: [RODA, OBJETOS], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [AS_24, RUNAS], 'magia-runica': [AS_24, RUNAS], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
   'bruxaria-de-cristais': [naCasa('bruxaria-de-cristais'), OBJETOS], 'bruxaria-hedge-da-cerca': [naCasa('bruxaria-hedge-da-cerca'), REPOUSO], 'bruxaria-ecletica': [naCasa('bruxaria-ecletica')], 'bruxaria-tradicional': [naCasa('')],
   'magia-do-caos': [OBJETOS], sigilos: [OBJETOS], servidores: [OBJETOS], 'tecnomagia-e-tecnopaganismo': [OBJETOS], 'projecao-astral': [REPOUSO], conscienciologia: [REPOUSO], 'yoga-dos-sonhos': [REPOUSO], 'banho-de-ervas': [JARDIM], defumacao: [JARDIM],
@@ -80,7 +80,7 @@ export const TEMAS: readonly Tema[] = [
   { id: 'simbolos', nome: 'Símbolos', abertura: 'De onde vem cada um. Um mesmo sinal pode ter mais de uma casa.', itens: l.simbolos, ligacoes: [OBJETOS] },
   { id: 'numeros', nome: 'Números', abertura: 'Não há um sentido único. Ver um número repetido e sentir que ele diz algo é o que Jung chamou de sincronicidade.', aviso: 'Se os sinais começarem a mandar em você ou a assustar, converse com alguém de confiança ou com um profissional.', itens: l.numeros, ligacoes: [{ rotulo: 'Números no Oráculo', para: '/oraculo?arte=numeros' }] },
   { id: 'sons', nome: 'Sons e frequências', abertura: 'Som acompanha oração e meditação em muitos lugares. Nenhuma frequência tem prova de cura.', itens: l.sons },
-  { id: 'anjos', nome: 'Anjos e espíritos com selo', abertura: 'A história das listas, dos nomes e dos selos.', aviso: 'O app não ensina evocação.', itens: l.anjos },
+  { id: 'anjos', nome: 'Anjos e espíritos com selo', abertura: 'A história das listas, dos nomes e dos selos.', aviso: 'O app não ensina evocação.', itens: l.anjos, ligacoes: [OS_72] },
   { id: 'egregora', nome: 'Egrégora e obsessão', abertura: 'Duas ideias sobre influência invisível, cada uma da sua tradição.', aviso: 'O app nunca diz que alguém tem um obsessor. Voz, visão ou medo que não passa pede cuidado de saúde.', itens: [
     { nome: 'Egrégora', texto: 'Entidade ou mente que nasceria do pensamento de um grupo', fontes: [wiki('Egregore', 'Egregore')] },
     { nome: 'Obsessão', texto: 'No espiritismo, a influência persistente de um espírito sobre alguém. É crença dessa doutrina', fontes: [wiki('Obsessão', 'Obsess%C3%A3o_(espiritismo)', 'pt')] }] },

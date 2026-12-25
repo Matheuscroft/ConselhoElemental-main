@@ -338,7 +338,7 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 | **333, 777, 11:11** | anotar como palpite, na Intuição que já existe; a ficha conta de onde vem a ideia | 1 e 8 |
 | **Sons e frequências** | fichas; tigela, sino e Om como prática. Sem promessa de cura por hertz | 8 |
 | **Anjos** | oração ao anjo da guarda como prática; hierarquias, 72 nomes e magia enoquiana em ficha | 8 |
-| **Goétia** | ficha com a história e o que são os selos. O app **não ensina evocação**, como já está em Fora do escopo | 8 |
+| **Goétia** | ficha com a história e o que são os selos. O app **não ensina evocação**, como já está em Fora do escopo. Desde 24/12/2026, os 72 têm página própria, só de leitura (seção 21) | 8 |
 | **Scrying** | espelho, água, chama ou cristal; anota-se o que se viu, sem interpretação do app | 9 |
 
 - **Quem já trabalha com um selo ou espírito** registra do seu jeito: no próprio ritual, em Presenças ou como objeto. O app guarda, não orienta.
@@ -431,6 +431,19 @@ A ordem:
 - **Dados:** nada novo no banco. **Pontos:** nada muda.
 - **Os traços** moram em `src/lib/altar/runas-tracos.ts` e servem à pedra (`scripts/desenhos/runas.mjs`), à escrita e à runa composta. Testes em `tests/altar/runas.test.mjs`.
 - **Rascunho:** os textos e as correspondências de som são de Astro Boy, à espera de Matheus e de quem estuda runas.
+
+### 21. Espíritos e selos (aprovado por Matheus em 24/12/2026)
+
+- **Onde:** `/altar?compendio=espiritos`, pelo Compêndio (botão e busca pelo nome), pelas fichas da Goétia e da magia salomônica e pelo tema dos anjos.
+- **Primeira parte, os 72 da Ars Goetia:** na ordem do livro, com o selo, o posto, como aparece, o que o livro lhe atribui, as legiões, o anjo que faz par e, quando se sabe, o que o nome era antes (Baal, Astarte, Asmodeu). Há busca e filtro por posto.
+- **Os selos são cópias, não redesenhos:** saem das pranchas da edição de 1904, em domínio público, por `scripts/desenhos/selos.mjs`. São 80, porque oito espíritos têm dois.
+- **As gravuras** são de Louis Le Breton, de 1863, em domínio público, preparadas por `scripts/desenhos/gravuras.mjs`. Aquele livro usa outra lista, então só parte dos 72 tem imagem. Quem não tem fica só com o selo.
+- **Só leitura:** o app continua **sem ensinar evocação**. A página não traz invocação, hora, metal, oferenda nem modo de usar o selo, e não deixa guardar o selo da Goétia como símbolo de ritual. Um teste vigia isso.
+- **O que a página explica:** Salomão não escreveu o livro; os pares com anjos são de Thomas Rudd, no século XVII; e daimon, para os gregos, não era demônio.
+- **Religiões vivas:** vevês do vodu e pontos riscados da umbanda e da quimbanda não entram em catálogo. Muitos pertencem a uma casa.
+- **Dados:** nada novo no banco. **Pontos:** nada muda.
+- **Próximas partes:** os selos dos anjos, dos espíritos olímpicos (Arbatel) e dos planetas (Agrippa), que poderão servir de símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ## Cobertura das listas
 
