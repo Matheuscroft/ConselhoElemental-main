@@ -1,8 +1,7 @@
 /** O que o objeto faz no app, e o que a pessoa completa ao escolher. Na ficha do objeto e antes da cerimônia. */
 import { Seletor } from '@/components/ui/Seletor';
-import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { PODERES, poderDe } from '@/lib/altar/consagrados';
-import { LIMITES, caminhosDe, type Consagrado, type PoderId } from '@/lib/altar/tipos';
+import { LIMITES, type Consagrado, type PoderId } from '@/lib/altar/tipos';
 import { pessoasDe } from '@/lib/lacos/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { nomeDaLembranca } from './lembranca';
@@ -11,8 +10,8 @@ const LIVRE = 'nenhum';
 export interface EscolhaDoPoder { poder?: PoderId; frase: string; hora: string; alvoId?: string }
 export const poderInicial = (objeto?: Consagrado): EscolhaDoPoder => ({ poder: objeto?.poder, frase: objeto?.frase ?? '', hora: objeto?.hora ?? '22:30', alvoId: objeto?.alvoId });
 
-export function CampoDoPoder({ valor, aoMudar }: { valor: EscolhaDoPoder; aoMudar: (valor: EscolhaDoPoder) => void }) {
-  const estado = useAppStore.getState(), cristao = caminhosDe(useAppStore(state => state.altarItens)).some(caminho => caminhoDoCatalogo(caminho.catalogo)?.grupo === 'crista'), { poder } = valor, escolhido = poderDe(poder);
+export function CampoDoPoder({ valor, cristao, aoMudar }: { valor: EscolhaDoPoder; /** O objeto é de um caminho cristão. */ cristao: boolean; aoMudar: (valor: EscolhaDoPoder) => void }) {
+  const estado = useAppStore.getState(), { poder } = valor, escolhido = poderDe(poder);
   const alvos = escolhido?.pede === 'pessoa' ? pessoasDe(estado.lacosItens).filter(item => !item.guardada).map(item => ({ valor: item.id, rotulo: item.apelido }))
     : escolhido?.pede === 'meta' ? estado.cofreItens.filter(item => item.kind === 'goal').map(item => ({ valor: item.id, rotulo: item.nome }))
       : escolhido?.pede === 'lembranca' ? estado.lacosMomentos.filter(item => item.situacao === 'aconteceu').sort((a, b) => b.dia.localeCompare(a.dia)).map(item => ({ valor: item.id, rotulo: nomeDaLembranca(item) })) : [];
