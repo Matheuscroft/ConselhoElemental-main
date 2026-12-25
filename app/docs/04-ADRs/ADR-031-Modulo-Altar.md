@@ -444,6 +444,20 @@ A ordem:
 - **Desenhos próprios:** seis peças em 3D (em `scripts/desenhos/bruxaria.mjs`) e quinze cenas (`cenas-da-wicca.mjs`).
 - **Pontos:** nada muda. Os dois rituais novos valem como qualquer ritual.
 
+### 20. A alquimia por dentro (escolha de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?alquimia=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas da alquimia ocidental e do paracelsismo e pelo tema da alquimia no Compêndio.
+- **O laboratório é o índice.** Cada parte do desenho abre uma sala, uma por vez: o vitral (fases), a prateleira (metais), o forno (operações), os três potes (princípios), o mapa na mesa (elementos), o medalhão (símbolos) e o livro (história).
+- **Fases:** nigredo, albedo, citrinitas e rubedo, com a ave e a cor de cada uma, e "Em que fase estou?": três perguntas, nada guardado, com elo para a Magnum Opus, que não mudou.
+- **Metais:** sete, com o planeta e o dia da semana; a sala abre no metal do dia. **Operações:** sete verbos, escolhidos por situação ("Tenho coisas demais"), e os quatro vasos. **Princípios:** enxofre, mercúrio e sal na mesma fogueira: a chama, a fumaça e a cinza.
+- **Elementos:** os quatro e a quinta-essência, com as qualidades antigas. O app tem quatro pilares; o quinto não ganhou pilar.
+- **Símbolos:** ouroboros, leão verde, o Rei e a Rainha (sem ligar a homem e mulher), o ovo e a pedra.
+- **Sem mito:** a página diz que não há lista única de operações, que ninguém provou ter feito ouro e que a maioria dos alquimistas trabalhava com matéria de verdade. A leitura interior é moderna.
+- **Cuidado:** nenhuma receita. Mercúrio, chumbo e ácidos levam aviso; nenhum elixir cura; a nigredo traz o CVV, 188.
+- **Desenhos próprios:** 23 peças em 3D (`scripts/desenhos/alquimia.mjs`) e 28 cenas (`cenas-da-alquimia.mjs`).
+- **Pontos e dados:** nada muda. O ritual novo, `dissolver-e-juntar`, vale como qualquer ritual. Testes em `tests/altar/alquimia.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
+
 ### 21. Espíritos e selos (aprovado por Matheus em 24/12/2026)
 
 - **Onde:** `/altar?compendio=espiritos`, pelo Compêndio (botão e busca pelo nome), pelas fichas da Goétia e da magia salomônica e pelo tema dos anjos.
@@ -454,7 +468,14 @@ A ordem:
 - **O que a página explica:** Salomão não escreveu o livro; os pares com anjos são de Thomas Rudd, no século XVII; e daimon, para os gregos, não era demônio.
 - **Religiões vivas:** vevês do vodu e pontos riscados da umbanda e da quimbanda não entram em catálogo. Muitos pertencem a uma casa.
 - **Dados:** nada novo no banco. **Pontos:** nada muda.
-- **Próximas partes:** os selos dos anjos, dos espíritos olímpicos (Arbatel) e dos planetas (Agrippa), que poderão servir de símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Segunda parte, os anjos (25/12/2026):** `/altar?compendio=anjos`, com quatro abas. Chega-se pelo Compêndio, pela busca do nome e pelas fichas da teurgia, das cabalas, da magia enoquiana, da magia salomônica, do judaísmo, do cristianismo, do islã e do zoroastrismo.
+  - **Arcanjos:** de que tradição vem cada parte, dez nomes com o que as fontes contam, sete listas diferentes dos "sete", os anjos do islã e os Amesha Spenta.
+  - **Ordens:** os nove coros, as dez ordens de Maimônides e o anjo da guarda.
+  - **Os 72:** o nome, as três letras, o coro (Reuchlin) e o versículo (Rudd). Um teste refaz as letras a partir do Êxodo 14:19 a 21, e as 72 batem.
+  - **O nome de uma data:** costume moderno, com cinco graus do Sol para cada nome. A conta usa a posição do Sol, porque as tabelas prontas divergem. A data não é guardada.
+  - **Selos:** os sete anjos dos dias (Heptameron) e os sete espíritos olímpicos (Arbatel), copiados da edição de 1655, em domínio público, por `scripts/desenhos/selos-dos-anjos.mjs`.
+  - Continua só leitura, sem pontos e sem ensinar evocação.
+- **Próximas partes:** os selos dos planetas (Agrippa); usar um selo de anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ## Cobertura das listas

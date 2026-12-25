@@ -1,16 +1,17 @@
-/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`), ou, com `--bruxaria`, as da página da Bruxaria (`public/compendio/bruxaria`), ou, com `--runas`, as runas (`public/compendio/runas`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar|--bruxaria|--runas] [ids…] [--prova pasta] */
+/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`), ou, com `--bruxaria`, as da página da Bruxaria (`public/compendio/bruxaria`), ou, com `--runas`, as runas (`public/compendio/runas`), ou, com `--alquimia`, as da Alquimia (`public/compendio/alquimia`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar|--bruxaria|--runas|--alquimia] [ids…] [--prova pasta] */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { VERTICE, fragmento } from './estudio.mjs';
+import { PECAS_DA_ALQUIMIA } from './alquimia.mjs';
 import { PECAS } from './altar.mjs';
 import { PECAS_DA_BRUXARIA } from './bruxaria.mjs';
 import { PEDRAS } from './pedras.mjs';
 import { RUNAS } from './runas.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), bruxaria = args.includes('--bruxaria'), runas = args.includes('--runas'), FORMAS = altar ? PECAS : bruxaria ? PECAS_DA_BRUXARIA : runas ? RUNAS : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : bruxaria ? 'public/compendio/bruxaria' : runas ? 'public/compendio/runas' : 'public/compendio/pedras'), passadas = id => prova ? 48 : FORMAS[id].amostras ?? 220;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), bruxaria = args.includes('--bruxaria'), runas = args.includes('--runas'), alquimia = args.includes('--alquimia'), FORMAS = alquimia ? PECAS_DA_ALQUIMIA : altar ? PECAS : bruxaria ? PECAS_DA_BRUXARIA : runas ? RUNAS : PEDRAS, pasta = prova ?? (alquimia ? 'public/compendio/alquimia' : altar ? 'public/altar' : bruxaria ? 'public/compendio/bruxaria' : runas ? 'public/compendio/runas' : 'public/compendio/pedras'), passadas = id => prova ? 48 : FORMAS[id].amostras ?? 220;
 await mkdir(pasta, { recursive: true });
 const navegador = await puppeteer.launch({ headless: true, protocolTimeout: 0, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pagina = await navegador.newPage();
