@@ -13,10 +13,10 @@ export function criarCenario(g, W, H, fotos, d) {
   const ceu = (cores, ate = H) => { g.fillStyle = reta(0, 0, 0, ate, cores); g.fillRect(0, 0, W, ate); };
   const estrelas = (n, ate, x0 = 0, x1 = W) => com({ globalCompositeOperation: 'lighter' }, () => { for (let i = 0; i < n; i++) { const x = sorte(x0, x1), y = sorte(0, ate) * sorte(.5, 1), r = sorte(.6, 2.1), a = sorte(.25, .95); g.fillStyle = `rgba(${i % 5 ? '226,234,255' : '255,226,190'},${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (i % 23 === 0) { g.fillStyle = roda(x, y, 9, [[0, 'rgba(200,215,255,.5)'], [1, 'rgba(200,215,255,0)']]); g.fillRect(x - 9, y - 9, 18, 18); } } });
   const brilho = (x, y, r, cor, a = .5) => com({ globalCompositeOperation: 'lighter' }, () => { g.fillStyle = roda(x, y, r, [[0, css(cor, a)], [.35, css(cor, a * .36)], [1, css(cor, 0)]]); g.fillRect(x - r, y - r, r * 2, r * 2); });
-  /** `fase` de 0 (nova) a .5 (cheia) a 1. */
-  const lua = (x, y, r, { fase = .5, halo = 1 } = {}) => {
+  /** `fase` de 0 (nova) a .5 (cheia) a 1. `escuro` é a parte sem luz: de dia, a cor do céu. */
+  const lua = (x, y, r, { fase = .5, halo = 1, escuro = '#1a2144' } = {}) => {
     if (halo) { brilho(x, y, r * 4.2, '#8ea6ff', .3 * halo); brilho(x, y, r * 2, '#dfe6ff', .42 * halo); }
-    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.fillStyle = '#1a2144'; g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.fillStyle = escuro; g.fillRect(x - r, y - r, r * 2, r * 2);
     g.beginPath(); const lado = fase <= .5 ? 1 : -1, k = Math.cos(fase * TAU); g.arc(x, y, r, -Math.PI / 2, Math.PI / 2, lado < 0); g.ellipse(x, y, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === (lado > 0)); g.closePath(); g.clip();
     g.fillStyle = roda(x - r * .25, y - r * .3, r * 1.5, [[0, '#fffdf2'], [.55, '#efe9d6'], [1, '#b9b3b6']]); g.fillRect(x - r, y - r, r * 2, r * 2);
     for (const [a, b, c] of [[-.3, -.32, .3], [.12, -.42, .2], [.34, -.1, .24], [-.42, .1, .2], [-.05, .02, .16], [.2, .42, .2], [-.24, .5, .12], [.52, .3, .1]]) { g.fillStyle = roda(x + a * r, y + b * r, c * r, [[0, 'rgba(120,122,150,.36)'], [.7, 'rgba(120,122,150,.22)'], [1, 'rgba(120,122,150,0)']]); g.beginPath(); g.arc(x + a * r, y + b * r, c * r, 0, TAU); g.fill(); }

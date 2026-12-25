@@ -1,12 +1,13 @@
-/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`. Uso: node scripts/desenhos/desenhar-cenas.mjs [ids…] [--prova pasta] */
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, as da Wicca em `public/compendio/wicca/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca] [ids…] [--prova pasta] */
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
-import { CENAS } from './cenas-da-bruxaria.mjs';
+import { CENAS as DA_BRUXARIA } from './cenas-da-bruxaria.mjs';
+import { CENAS_DA_WICCA } from './cenas-da-wicca.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), pasta = prova ?? 'public/compendio/bruxaria/cenas';
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), CENAS = wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${wicca ? 'wicca' : 'bruxaria'}/cenas`;
 await mkdir(pasta, { recursive: true });
 // Sem a margem vazia, a sombra encosta no pé de cada peça.
 const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
@@ -15,7 +16,8 @@ const navegador = await puppeteer.launch({ headless: true, args: ['--disable-gpu
 try {
   const pagina = await navegador.newPage(); pagina.on('pageerror', erro => console.log('ERRO', erro.message));
   await pagina.addScriptTag({ content: `{${(await ler('./ervas.mjs')).replace(/^export /gm, '')}\nwindow.criarPincel = criarPincel;}` });
-  await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-bruxaria.mjs')).replace(/^export /gm, '')}\nwindow.criarCenario = criarCenario; window.CENAS = CENAS;}` });
+  await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-bruxaria.mjs')).replace(/^export /gm, '')}\nObject.assign(window, { criarCenario, CENAS, fogueira, lenha });}` });
+  if (wicca) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-wicca.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_WICCA;}` });
   await pagina.evaluate(async fotos => { window.FOTOS = {}; await Promise.all(Object.entries(fotos).map(async ([nome, url]) => { const foto = new Image(); foto.src = url; await foto.decode(); window.FOTOS[nome] = foto; })); }, fotos);
   for (const id of ids.length ? ids : Object.keys(CENAS)) {
     const inicio = Date.now(), dados = await pagina.evaluate(id => {

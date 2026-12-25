@@ -245,8 +245,8 @@
 .cenas-trilho > article { flex: 0 0 100%; display: grid; align-content: start; gap: 16px; min-width: 0; padding: 4px 20px 8px; scroll-snap-align: start; scroll-snap-stop: always; }
 .cenas-trilho .compendio-desenho { inline-size: min(56%, 12rem); }
 .cenas-trilho header { display: grid; gap: 2px; text-align: center; }
-.cenas-trilho header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.cenas-trilho h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.15; color: rgb(var(--el-gold)); }
+.cenas-trilho header small, .wicca-faces header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.cenas-trilho h3, .wicca-faces h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.15; color: rgb(var(--el-gold)); }
 .cenas-indice { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cenas-indice button { position: relative; display: grid; place-items: center; min-block-size: 52px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-gold)); cursor: pointer; }
 .cenas-indice svg { inline-size: 28px; block-size: 28px; margin: 0; opacity: .55; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
@@ -514,3 +514,34 @@
 .modulo-altar .runas-composta .altar-sigilo { inline-size: min(100%, 14rem); stroke-width: 26; }
 .runas-guardada { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .runas-guardada > svg { flex: none; color: rgb(var(--el-gold)); }
+
+/* A Wicca: o altar usa `.casa-bruxa`; aqui, o que é só dela. */
+.wicca-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wicca-oito img { block-size: 56px; }
+.wicca-faces > article { display: grid; gap: 16px; min-width: 0; }
+.wicca-faces header { display: grid; gap: 2px; text-align: center; }
+.wicca-cinco { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.wicca-cinco button { display: grid; justify-items: center; align-content: start; gap: 4px; min-inline-size: 0; min-block-size: 48px; padding: 0; border: 0; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); cursor: pointer; }
+.wicca-cinco img { inline-size: 100%; block-size: 64px; object-fit: cover; border-radius: 12px; opacity: .65; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.wicca-cinco [aria-pressed='true'] { color: rgb(var(--el-gold)); }
+.wicca-cinco [aria-pressed='true'] img { opacity: 1; box-shadow: 0 0 0 2px rgb(var(--el-gold)); }
+.wicca-cinco button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; border-radius: 12px; }
+.wicca-circulo { position: relative; inline-size: min(100%, 26rem); margin: 12px auto 0; }
+.wicca-circulo > img { display: block; inline-size: 100%; block-size: auto; border-radius: 50%; }
+.wicca-circulo button { position: absolute; display: grid; justify-items: center; gap: 2px; min-inline-size: 48px; min-block-size: 48px; padding: 0; translate: -50% -17px; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; }
+.wicca-circulo i { inline-size: 34px; block-size: 34px; border: 2px solid rgb(var(--el-text) / .75); border-radius: 50%; background: var(--cor); box-shadow: 0 0 18px var(--cor); }
+.wicca-circulo span { padding: 1px 8px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); line-height: 1.35; }
+.wicca-circulo [aria-pressed='true'] i { border-color: rgb(var(--el-gold)); outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.wicca-circulo button:focus-visible { outline: none; }
+.wicca-circulo button:focus-visible i { outline: 3px solid rgb(var(--el-text)); outline-offset: 3px; }
+.wicca-lado { min-block-size: 5.5em; margin-block: 12px 4px; text-align: center; text-wrap: balance; }
+.wicca-lado strong { color: rgb(var(--el-gold)); font-weight: 500; }
+.wicca-lado p { margin: 2px 0 0; }
+.modulo-altar .wicca-sub { margin: 20px 0 8px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .wicca-passos, .modulo-altar .wicca-perguntas { display: grid; gap: 14px; margin: 0 0 16px; padding: 0; list-style: none; counter-reset: passo; }
+.wicca-passos li, .wicca-perguntas li { position: relative; padding-inline-start: 44px; min-block-size: 30px; counter-increment: passo; line-height: 1.45; }
+.wicca-passos li::before, .wicca-perguntas li::before { content: counter(passo); position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; inline-size: 30px; block-size: 30px; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; color: rgb(var(--el-gold)); }
+.wicca-perguntas li { display: flex; align-items: center; }
+.wicca-passos strong { font-weight: 500; }
+.wicca-passos p { margin: 0; }
+.wicca-passos small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

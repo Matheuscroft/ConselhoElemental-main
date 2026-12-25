@@ -75,7 +75,7 @@ export default function PaginaDaBruxaria({ aberta }: { aberta: string }) {
       <dl>{TEXTOS_DA_BRUXARIA.historia.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}</dl>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS_DA_BRUXARIA.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS_DA_BRUXARIA.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS_DA_BRUXARIA.deOnde}</p>
-      <nav className="compendio-ligacoes" aria-label="No Compêndio"><Link className="ds-elo" to="/altar?compendio=wicca">Wicca</Link><Link className="ds-elo" to="/altar?compendio=bruxaria-tradicional">Bruxaria tradicional</Link><Link className="ds-elo" to="/altar?compendio=feiticaria">Feitiçaria</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Compêndio"><Link className="ds-elo" to="/altar?wicca=">Wicca</Link><Link className="ds-elo" to="/altar?compendio=bruxaria-tradicional">Bruxaria tradicional</Link><Link className="ds-elo" to="/altar?compendio=feiticaria">Feitiçaria</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;
