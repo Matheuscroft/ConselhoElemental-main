@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 25/12/2026 · `30f3ea5` · Altar (ADR-031, seção 21), espíritos e selos: os 72 da Ars Goetia, com os 80 selos copiados da edição de 1904, 36 gravuras de 1863, o que o livro conta e o anjo que faz par. Há busca e filtro por posto. É só leitura: o app continua sem ensinar evocação. Nada muda pontos, sem SQL.
 - 24/12/2026 · `9312a2c` · Jardim (AG, ADR-029), a Horta: aba nova com os canteiros, o que está plantado, a previsão de colheita dada pela pessoa, as fases até o ponto de colher e quanto a horta rendeu no ano. A colheita pode ir direto para o Caldeirão, e o canteiro vazio não pede água. Nada muda pontos e não há SQL.
 - 24/12/2026 · `6d2020d` · Altar (ADR-031), a Wicca por dentro: um altar que se toca, com oito peças, a Deusa e o Deus em cinco cenas, o círculo no Sul e no Norte, a Rede como ajuda para decidir, as linhas e a história sem mito. Dois rituais novos, seis peças em 3D e quinze cenas desenhadas para o app. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `8937dec` · Altar (ADR-031, seção 18), a página das runas: as 24 gravadas em pedra, com o som, os poemas antigos, a leitura de hoje e o que é incerto; escrever um nome em runas; e juntar duas ou três num símbolo, que vira sigilo. O Oráculo mostra as mesmas pedras. Nada muda pontos, sem SQL.

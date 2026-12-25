@@ -545,3 +545,13 @@
 .wicca-passos strong { font-weight: 500; }
 .wicca-passos p { margin: 0; }
 .wicca-passos small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+/* Espíritos e selos (ADR-031, seção 21): o selo em ouro, como no livro, e a gravura de 1863 no papel. */
+.espiritos-filtro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 11rem); gap: 12px; align-items: end; }
+@media (min-width: 480px) { .compendio-ficha > div.compendio-vitrine.espiritos-vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.espiritos-vitrine details { scroll-margin-block-start: 76px; }
+.espiritos-gravura { display: grid; justify-items: center; gap: 8px; margin: 0; }
+.espiritos-gravura > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.compendio-vitrine details[open] .espiritos-gravura img { inline-size: auto; max-inline-size: min(100%, 18rem); max-block-size: 24rem; aspect-ratio: auto; border-radius: 4px; }
+.espiritos-gravura figcaption { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.compendio-vitrine details[open] .espiritos-segundo { max-inline-size: 8rem; }
