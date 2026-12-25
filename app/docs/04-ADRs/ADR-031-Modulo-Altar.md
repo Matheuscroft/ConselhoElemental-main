@@ -475,7 +475,11 @@ A ordem:
   - **O nome de uma data:** costume moderno, com cinco graus do Sol para cada nome. A conta usa a posição do Sol, porque as tabelas prontas divergem. A data não é guardada.
   - **Selos:** os sete anjos dos dias (Heptameron) e os sete espíritos olímpicos (Arbatel), copiados da edição de 1655, em domínio público, por `scripts/desenhos/selos-dos-anjos.mjs`.
   - Continua só leitura, sem pontos e sem ensinar evocação.
-- **Próximas partes:** os selos dos planetas (Agrippa); usar um selo de anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Terceira parte, os planetas (25/12/2026):** `/altar?compendio=planetas`, com os sete quadrados mágicos de Agrippa, o selo de cada planeta e o da sua inteligência, o dia, o metal e o que o livro promete.
+  - **Fonte:** a edição de 1533, exemplar da Biblioteca do Congresso, em domínio público. A inglesa de 1651 tem erros nos números e, no exemplar disponível, corta o selo do Sol. Um teste confere que toda linha, coluna e diagonal soma certo.
+  - **Traçar uma palavra:** cada letra vira um número e a linha passa por eles. O desenho pode ser guardado como sigilo da pessoa e, assim, servir de símbolo num ritual ou objeto. Não pede SQL.
+  - **O espírito** de cada planeta aparece só pelo nome, porque o livro o liga ao que é ruim.
+- **Próximas partes:** usar o próprio selo de um anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ## Cobertura das listas
