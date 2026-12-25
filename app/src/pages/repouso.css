@@ -2,7 +2,6 @@
 .repouso { --repouso: var(--element-terra); color: rgb(var(--el-text)); min-width: 0; max-width: 100%; padding-bottom: 16px; }
 .repouso :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 /* O caminho de volta à esquerda e os ajustes à direita; o título fica sozinho no centro. */
-.repouso-engrenagem { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
 .repouso-painel { display: grid; gap: var(--ds-ritmo-secao, 20px); min-width: 0; }
 .repouso-painel > * { min-width: 0; margin-block: 0; }
 .repouso-dica, .repouso-mensagem, .repouso-mensagem, .repouso-fontes { margin: 6px 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
@@ -15,10 +14,12 @@
 .repouso-faixa > button { min-inline-size: 28px; padding-inline: 2px; }
 .repouso-faixa ol { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
 .repouso-faixa ol button { inline-size: 100%; min-block-size: 76px; display: grid; justify-items: center; align-content: center; gap: 5px; padding: 6px 0; cursor: pointer; color: inherit; font-family: inherit;
-  background: transparent; border: 1px solid transparent; border-radius: 999px; transition: background-color .2s, border-color .2s; }
+  background: transparent; border: 1px solid transparent; border-radius: var(--ds-raio-controle); transition: background-color .2s, border-color .2s; }
 .repouso-faixa small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 .repouso-faixa b { font-size: var(--ds-text-small); }
-.repouso-faixa ol button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: linear-gradient(180deg, rgb(var(--el-gold) / .18), rgb(var(--el-gold) / .04)); }
+.repouso-faixa ol button[aria-pressed='true'], .repouso-sonhos-dias button[aria-pressed='true'], .repouso-mes button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.repouso-faixa ol button[aria-pressed='true'] small, .repouso-sonhos-dias button[aria-pressed='true'] small { color: rgb(255 255 255 / .84); }
+.repouso-mes button[aria-pressed='true'] small { color: #fff; }
 .repouso-faixa ol button:disabled { opacity: .35; cursor: default; }
 .repouso-lua > circle { fill: rgb(var(--el-muted) / .12); stroke: rgb(var(--el-muted) / .5); }
 .repouso-lua > path, .repouso-lua > .repouso-lua-luz { fill: #f4eacb; stroke: none; }
@@ -100,7 +101,6 @@
 .repouso-mes-semana, .repouso-mes ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; }
 .repouso-mes small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 .repouso-mes button { inline-size: 100%; min-block-size: 48px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 2px 0; cursor: pointer; font-family: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 12px; }
-.repouso-mes button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: rgb(var(--el-gold) / .1); }
 
 .repouso-curtas { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
 .repouso-curtas li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; padding: 0 12px 6px; border: 1px solid color-mix(in srgb, var(--repouso) 22%, transparent); border-radius: 10px; font-size: var(--ds-text-small); }
@@ -118,8 +118,6 @@
 .repouso-meta output { display: grid; justify-items: center; min-inline-size: 104px; }
 .repouso-meta output b { font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--ds-fluid-title); }
 .repouso-meta output small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
-.repouso-meta button { inline-size: 48px; block-size: 48px; justify-content: center; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 50%; }
-.repouso-meta button:disabled { opacity: .35; cursor: default; }
 .repouso-trilho { margin: 12px 0; }
 
 .repouso-marcos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
@@ -141,16 +139,15 @@
 .repouso-dias legend { padding: 0; margin-block-end: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .repouso-dias > div { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; margin-inline: -2px; padding-inline: 2px; scroll-snap-type: x proximity; }
 .repouso-dias > div::-webkit-scrollbar { display: none; }
-.repouso-dias button { flex: none; scroll-snap-align: start; display: grid; justify-items: center; align-content: center; gap: 0; min-inline-size: 52px; min-block-size: 52px; padding: 4px 10px; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-micro); text-transform: capitalize; background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-muted) / .28); border-radius: 14px; }
+.repouso-dias button { flex: none; scroll-snap-align: start; display: grid; justify-items: center; align-content: center; gap: 0; min-inline-size: 52px; min-block-size: 52px; padding: 4px 10px; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-micro); text-transform: capitalize; background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-muted) / .28); border-radius: var(--ds-raio-controle); }
 .repouso-dias button b { font-size: var(--ds-text-lead); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.repouso-dias button[aria-pressed='true'] { color: #1b1508; font-weight: 600; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.repouso-dias button[aria-pressed='true'] { font-weight: 600; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .repouso-dias:disabled button:not([aria-pressed='true']) { opacity: .45; }
-.repouso-dias button:focus-visible, .repouso-qualidade button:focus-visible, .repouso-passos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.repouso-dias button:focus-visible, .repouso-qualidade button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 /* Até pegar no sono e vezes que acordou: menos, o número e mais. */
 .repouso-passos { display: grid; gap: 8px; min-inline-size: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.repouso-passos > div { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-block-size: 52px; padding: 4px; border-radius: 14px; border: 1px solid rgb(var(--el-muted) / .28); background: rgb(var(--el-canvas) / .45); }
-.repouso-passos button { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; color: rgb(var(--el-gold)); background: none; border: 0; border-radius: 10px; }
-.repouso-passos button:disabled { color: rgb(var(--el-muted) / .4); cursor: default; }
+.repouso-passos > div { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.repouso-horas:has(> .repouso-passos) { column-gap: 28px; }
 .repouso-passos output { text-align: center; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .repouso-passos output b { font-size: var(--ds-text-lead); font-weight: 600; }
 .repouso-passos output small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
@@ -161,11 +158,11 @@
 .repouso-resumo { text-align: center; margin: -6px 0 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .repouso-qualidade { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .repouso-qualidade legend { margin-bottom: 8px; padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-/* Um seletor segmentado: os cinco num trilho só, o escolhido em latão. */
+/* Um seletor segmentado: os cinco num trilho só, o escolhido aceso. */
 .repouso-qualidade > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 16px; background: rgb(var(--el-canvas) / .45); }
 .repouso-qualidade legend span { color: rgb(var(--el-muted)); }
-.repouso-qualidade button { min-block-size: 48px; padding: 4px 2px; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid transparent; border-radius: 12px; }
-.repouso-qualidade button[aria-pressed='true'] { color: #1b1508; font-weight: 600; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.repouso-qualidade button { min-block-size: 48px; padding: 4px 2px; word-spacing: 8em; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.repouso-qualidade button[aria-pressed='true'] { font-weight: 600; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .repouso-registro .repouso-detalhes { margin-top: 4px; }
 .repouso-registro .repouso-detalhes > summary > small { margin-left: 0; margin-right: auto; }
 .repouso-registro .repouso-detalhes > :not(summary) { margin-top: 12px; }
@@ -176,30 +173,22 @@
 .repouso-ciclo-texto small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
 @media (prefers-reduced-motion: reduce) { .repouso-relogio-arco, .repouso-relogio-estrelas circle, .repouso-chama { animation: none; } }
 
-/* O Salvar fica à mão: preso acima da barra de navegação enquanto o formulário rola. */
-.repouso-registro > button[type='submit'] { position: sticky; inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
 .repouso-registro .repouso-relogio[data-controle] { inline-size: min(100%, 264px); }
 .repouso-sem-ciclo { margin-block-start: 12px; }
 
 /* Dica do guia: uma linha entre fios, o ícone à esquerda, sem caixa tracejada. */
 .repouso .dica-de-uso { margin-block: 0; padding: 2px 0; border: 0; border-radius: 0; border-block: 1px solid var(--ds-fio); }
 
-/* Dar corda para dormir: o anel enche em volta do botão enquanto a coroa gira. */
+/* Dar corda para dormir: a noite enche a janela do botão enquanto a coroa gira. */
 .repouso-corda { display: grid; justify-items: center; gap: 4px; }
 .repouso-corda > small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); letter-spacing: .02em; }
-.repouso-corda-botao { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; inline-size: 176px; block-size: 56px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
-  color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-body); font-weight: 600; background: radial-gradient(120% 140% at 30% 0, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04) 70%);
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform var(--ds-duration-press) var(--ds-ease); }
-.repouso-corda-botao[data-segura] { transform: scale(.97); }
-.repouso-corda-anel { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
-.repouso-corda-trilho { fill: none; stroke: rgb(var(--el-gold) / .3); stroke-width: 1.5; }
-.repouso-corda-fio { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--ds-duration-settle) var(--ds-ease); }
-.repouso-corda-botao[data-segura] .repouso-corda-fio { stroke-dashoffset: 0; transition: stroke-dashoffset var(--segurar) linear; filter: none; }
+.repouso-corda-botao { --botao-icone: 26px; min-inline-size: 168px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.repouso-corda-noite { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #2b2170, #6f5bd0); transition: transform var(--ds-duration-settle) var(--ds-ease); }
+.repouso-corda-botao[data-segura] .repouso-corda-noite { transform: scaleX(1); transition: transform var(--segurar) linear; }
 .repouso-corda-coroa { inline-size: 26px; block-size: 14px; transform-origin: center; transition: transform var(--ds-duration-settle) var(--ds-ease); }
 .repouso-corda-botao[data-segura] .repouso-corda-coroa { transform: rotate(720deg); transition: transform var(--segurar) linear; }
 .repouso-corda-latao { fill: rgb(var(--el-gold) / .85); }
 .repouso-corda-coroa line { stroke: rgb(0 0 0 / .45); stroke-width: 1; }
-.repouso-corda-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; }
 
 /* O pavio aceso no relógio: só transform e opacity animam; a faísca pausa fora da tela e com a aba oculta. */
 .repouso-relogio[data-pavio] .repouso-relogio-arco { opacity: .1; }
@@ -217,16 +206,15 @@
   .repouso-relogio[data-viva][data-pavio='aceso'] .repouso-faisca { animation: repouso-faisca var(--ds-duration-conjure) ease-in-out infinite alternate; }
 }
 @keyframes repouso-faisca { from { opacity: .55; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
-@media (prefers-reduced-motion: reduce) { .repouso-corda-fio, .repouso-corda-coroa, .repouso-corda-botao { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .repouso-corda-noite, .repouso-corda-coroa { transition: none; } }
 
 /* Sonhos (ADR-010, fase 2): o outro lado da noite. Água para o sonho, o mesmo dourado das luas para o que se marca. */
 .repouso-sonhos-fala { margin: 4px 0 0; max-inline-size: 34ch; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .repouso-sonhos-dias { inline-size: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; margin: 14px 0 6px; padding: 0; list-style: none; }
 .repouso-sonhos-dias button { inline-size: 100%; min-block-size: 64px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 4px 0; cursor: pointer; color: inherit; font-family: inherit;
-  background: transparent; border: 1px solid transparent; border-radius: 999px; }
+  background: transparent; border: 1px solid transparent; border-radius: var(--ds-raio-controle); }
 .repouso-sonhos-dias small { text-transform: capitalize; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
 .repouso-sonhos-dias b { font-size: var(--ds-text-small); }
-.repouso-sonhos-dias button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .65); background: linear-gradient(180deg, rgb(var(--el-gold) / .18), rgb(var(--el-gold) / .04)); }
 .repouso-sonhos-marca { font-style: normal; min-block-size: 1em; line-height: 1; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .repouso-sonhos-marca[data-marca='sonho'] { color: var(--element-agua, rgb(var(--el-gold))); text-shadow: 0 0 6px currentColor; }
 .repouso-sonhos-dia { margin: 8px 0 0; font-size: var(--ds-text-body); }
@@ -238,10 +226,10 @@
 .repouso-busca input { flex: 1; min-width: 0; min-block-size: 44px; background: none; border: 0; color: inherit; font: inherit; }
 .repouso-busca input:focus-visible { outline: none; }
 .repouso-busca:focus-within { border-color: rgb(var(--el-gold) / .7); }
-.repouso-filtros, .repouso-sugestoes, .repouso-etiquetas ul, .repouso-selos > div { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
-.repouso-filtros button, .repouso-sugestoes button, .repouso-etiquetas ul button, .repouso-selos button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: var(--ds-text-small); color: inherit;
+.repouso-sugestoes, .repouso-etiquetas ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+.repouso-filtros, .repouso-selos > div { margin: 10px 0; }
+.repouso-sugestoes button, .repouso-etiquetas ul button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: var(--ds-text-small); color: inherit;
   background: transparent; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; }
-.repouso-filtros button[aria-pressed='true'], .repouso-selos button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .8); background: rgb(var(--el-gold) / .16); }
 .repouso-etiquetas ul button { background: rgb(var(--el-gold) / .1); }
 .repouso-etiquetas-nova { display: flex; gap: 8px; align-items: center; }
 .repouso-etiquetas-nova input { flex: 1; min-width: 0; min-block-size: 44px; padding: 0 12px; background: none; color: inherit; font: inherit; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; }

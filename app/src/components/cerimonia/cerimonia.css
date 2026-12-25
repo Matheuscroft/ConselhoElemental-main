@@ -91,19 +91,8 @@
 .cerimonia-passos li { inline-size: 8px; block-size: 8px; border-radius: 50%; background: rgb(var(--el-muted) / .35); transition: inline-size var(--ds-duration-settle) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease); }
 .cerimonia-passos li[data-estado='feito'] { background: color-mix(in srgb, var(--cerimonia-cor) 70%, transparent); }
 .cerimonia-passos li[data-estado='atual'] { inline-size: 24px; border-radius: 4px; background: var(--cerimonia-cor); box-shadow: 0 0 10px var(--cerimonia-aura); }
-.cerimonia-sair {
-  min-block-size: 52px; inline-size: min(100%, 320px); border-radius: 16px; font: 600 var(--ds-text-body)/1 Inter, system-ui, sans-serif; cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--cerimonia-cor) 50%, transparent); background: transparent; color: rgb(var(--el-muted));
-  transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
-}
-.cerimonia-sair[data-pronto='true'] {
-  border-color: transparent; color: rgb(5 7 12); background: linear-gradient(180deg, var(--cerimonia-cor), color-mix(in srgb, var(--cerimonia-cor) 78%, #000));
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--cerimonia-cor) 45%, #000), 0 0 26px -4px var(--cerimonia-aura);
-  animation: cerimonia-chega var(--ds-duration-settle) var(--ds-ease) both;
-}
-.cerimonia-sair:active { transform: translateY(3px); }
-.cerimonia-sair[data-pronto='true']:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--cerimonia-cor) 45%, #000); }
-.cerimonia-sair:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.cerimonia-sair { --botao-luz: var(--cerimonia-aura); --botao-aurora: initial; inline-size: min(100%, 320px); }
+.cerimonia-sair[data-pronto='true'] { animation: cerimonia-chega var(--ds-duration-settle) var(--ds-ease) both; }
 
 /* ---------- A whole journey, trail or Great Work: confetti of light and three rings from the sigil ---------- */
 .cerimonia-festa { position: absolute; inset: 0; z-index: 1; overflow: clip; pointer-events: none; }

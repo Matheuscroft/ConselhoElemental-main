@@ -25,7 +25,7 @@
 .grimoire-rank { display: flex; align-items: center; gap: 7px; color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); line-height: 1.6; }
 .grimoire-identity h3 { margin-top: 10px; font-size: var(--ds-fluid-display-cq); line-height: 1.25; overflow-wrap: anywhere; }
 .grimoire-profile-actions { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 2px 0 18px; }
-.grimoire-profile-actions .ds-botao { min-height: 44px; justify-content: center; gap: 6px; padding-inline: 8px; font-size: clamp(.8rem, 3.6vw, .875rem); font-weight: 500; white-space: nowrap; border: 1px solid rgb(var(--el-gold) / .28); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .35); }
+.grimoire-profile-actions .ds-botao { --botao-folga: 8px; white-space: nowrap; }
 .grimoire-streak { display: grid; gap: 2px; margin: 10px 0 0; }
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
 .grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 56px; right: 0; width: 128px; height: 244px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
@@ -86,10 +86,9 @@
 .grimoire-dialog-close { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--ds-raio-controle); color: rgb(var(--el-muted)); }
 .grimoire-dialog form { display: grid; gap: 16px; margin-top: 16px; }
 /* Folha no padrão do modal "Nova área": placa de superfície, título balanceado, X de 44 px, botões de mesma altura. */
-.grimoire-dialog.ds-folha { background: rgb(var(--el-surface)); border-color: rgb(var(--el-gold) / .4); padding: 24px 18px; }
+.grimoire-dialog.ds-folha { background: rgb(var(--el-surface)); padding: 24px 18px; }
 .grimoire-dialog .ds-folha-pe { position: static; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; padding: 0; background: none; border-top: 0; }
 .grimoire-dialog .ds-folha-pe > button { flex: 1 1 140px; min-block-size: 48px; }
-.grimoire-dialog .ds-folha-pe > button[data-tipo="secundario"] { color: rgb(var(--el-text)); }
 .grimoire-dialog-close { top: 18px; right: 14px; }
 @container (min-width: 520px) {
   .grimoire-resource-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
@@ -325,14 +324,12 @@
 .grimoire-timeline > :nth-child(7) { --i: 6; }
 .grimoire-timeline > :nth-child(n+8) { --i: 7; }
 .grimoire-history[data-chegou="false"] .grimoire-timeline > li { opacity: 0; transform: translateX(-10px); }
-.grimoire-load-more { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.grimoire-load-more:active { scale: .97; transition-duration: var(--ds-duration-press); }
 
 /* ---------- An empty page invites ---------- */
 .gr-vazio { position: relative; isolation: isolate; gap: 12px; padding: 24px 12px 20px; text-align: center; overflow: clip; border: 0; border-radius: 0; background: radial-gradient(ellipse 80% 60% at 50% 0, color-mix(in srgb, var(--semana-aura) 14%, transparent), transparent 100%); }
 .gr-vazio h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); }
 .gr-vazio p { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); }
-.gr-vazio .ds-botao { min-height: 48px; margin-top: 4px; }
+.gr-vazio .ds-botao { margin-top: 4px; }
 .gr-vazio-orbes { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin-bottom: 4px; }
 .gr-vazio-orbe { position: relative; display: block; width: 56px; height: 56px; animation: gr-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out calc(var(--ordem) * var(--ds-duration-reveal) * -1) infinite alternate; }
 .gr-vazio-orbe:is(:nth-child(2), :nth-child(3)) { margin-bottom: 14px; }

@@ -1,5 +1,5 @@
 /** Ciclo menstrual (ADR-037): ligar, anotar o dia, o mês, os ciclos anteriores e os ajustes. Não paga e não recomenda. */
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -130,7 +130,7 @@ export function AjustesDoCicloMenstrual() {
     <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
     <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja().desligarCicloMenstrual(); toast('Desligado. O que você anotou fica guardado.'); }}>Desligar</button>
-      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({ tipo: 'confirmar', titulo: 'Apagar tudo do ciclo?', rotulo: 'Apagar', texto: 'Os dias, as notas e os ajustes do ciclo saem de todos os seus aparelhos. Não dá para desfazer.', aoConfirmar: () => loja().apagarCicloMenstrual() })}>Apagar tudo</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({ tipo: 'confirmar', titulo: 'Apagar tudo do ciclo?', rotulo: 'Apagar', texto: 'Os dias, as notas e os ajustes do ciclo saem de todos os seus aparelhos. Não dá para desfazer.', aoConfirmar: () => loja().apagarCicloMenstrual() })}><Trash2 size={16} aria-hidden="true" />Apagar tudo</button>
     </div>
   </form></details>;
 }

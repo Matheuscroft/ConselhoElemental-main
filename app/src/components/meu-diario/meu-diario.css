@@ -4,10 +4,8 @@
 .md-folha .ds-campo > .md-titulo { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
 .md-folha .ds-campo > .md-texto { min-block-size: 45svh; overflow: hidden; resize: none; font-size: var(--ds-text-body); line-height: 1.7; }
 .md-convite { justify-self: center; min-block-size: 44px; }
-.md-origens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.ds-fichas.md-origens { border: 0; }
 .md-origens legend { margin-block-end: 8px; padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.md-origens button { min-block-size: 44px; padding: 0 14px; font: inherit; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); background: none; border: 1px solid rgb(var(--el-muted) / .4); border-radius: 999px; cursor: pointer; }
-.md-origens button[aria-pressed="true"] { color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); border-color: rgb(var(--el-gold)); }
 .md-trecho { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 12px; }
 .md-trecho > small { color: rgb(var(--el-gold)); }
 .md-trecho > strong { font-weight: 500; overflow-wrap: anywhere; }

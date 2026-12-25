@@ -1,25 +1,20 @@
-/* Segurar para encerrar o treino: o botao principal dourado com uma fogueira; a brasa enche e a chama sobe acima da borda. */
+/* Segurar para encerrar o treino: a janela do céu com uma fogueira. A brasa amanhece da esquerda para a direita e a chama sobe acima da borda. */
 .treino-barra-botoes > .trr-fogueira-caixa { flex: 1 1 0; min-width: 0; display: grid; }
-.trr-fogueira-caixa > .trr-fogueira { inline-size: 100%; }
-.treino-acao.trr-fogueira { position: relative; isolation: isolate; gap: 8px; display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding-inline-start: 56px;
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-/* A brasa e cortada pelo proprio clip; o botao fica sem overflow para a chama poder passar da borda. */
-.trr-brasa-clip { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.trr-brasa { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; opacity: .92;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--element-fogo) 70%, rgb(var(--el-gold))), color-mix(in srgb, var(--element-fogo) 92%, #fff));
+.trr-fogueira-caixa > .trr-fogueira { inline-size: 100%; -webkit-touch-callout: none; }
+.trr-brasa { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, #7d2b12, color-mix(in srgb, var(--aura-fogo) 74%, #7d2b12));
   transition: transform var(--ds-duration-settle) var(--ds-ease); }
 .trr-fogueira[data-segura] .trr-brasa { transform: scaleX(1); transition: transform var(--segurar) linear; }
-.trr-chama { position: absolute; inset-inline-start: 10px; inset-block-end: 8px; inline-size: 40px; block-size: 40px; overflow: visible; pointer-events: none; }
-.trr-lenha rect { fill: #4a2c14; stroke: #24140a; stroke-width: .8; }
+.trr-chama { position: absolute; inset-inline-start: 14px; inset-block-end: 10px; inline-size: 36px; block-size: 36px; overflow: visible; pointer-events: none; }
+.trr-lenha rect { fill: #6b4423; stroke: #24140a; stroke-width: .8; }
 .trr-chama-grupo { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.7); transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), opacity var(--ds-duration-feedback) var(--ds-ease); }
 .trr-fogueira[data-segura] .trr-chama-grupo { transform: translateY(-6px) scale(1.7); transition: transform var(--segurar) var(--ds-ease), opacity var(--ds-duration-feedback) linear; }
-.trr-chama-fora { fill: color-mix(in srgb, var(--element-fogo) 55%, #b32d00); stroke: #7a1f00; stroke-width: .8; }
+.trr-chama-fora { fill: color-mix(in srgb, var(--element-fogo) 55%, #d9480f); stroke: #7a1f00; stroke-width: .8; }
 .trr-chama-dentro { fill: color-mix(in srgb, rgb(var(--el-gold)) 55%, #fff4c2); }
-.trr-fogueira-texto { display: grid; justify-items: start; gap: 1px; text-align: start; }
-.trr-fogueira-texto small { font-size: var(--ds-text-micro); font-weight: 500; opacity: .75; }
-.trr-fogueira[data-segura] { transform: scale(.98); }
+.trr-fogueira-texto { display: grid; justify-items: start; gap: 1px; margin-inline-start: 40px; text-align: start; }
+.trr-fogueira-texto small { font-size: var(--ds-text-micro); font-weight: 500; opacity: .82; }
 /* O puf: a chama estoura e some, um anel de fumaca abre. */
-.trr-puf { position: absolute; inset-inline-start: 6px; inset-block-end: 4px; inline-size: 48px; block-size: 48px; border-radius: 50%; opacity: 0; transform: scale(.3); pointer-events: none;
+.trr-puf { position: absolute; inset-inline-start: 8px; inset-block-end: 4px; inline-size: 48px; block-size: 48px; border-radius: 50%; opacity: 0; transform: scale(.3); pointer-events: none;
   background: radial-gradient(circle, rgb(255 244 214 / .95), color-mix(in srgb, var(--element-fogo) 60%, transparent) 55%, transparent 72%); }
 .trr-fogueira[data-puf] .trr-puf { animation: trr-puf var(--ds-duration-press) ease-out both; }
 .trr-fogueira[data-puf] .trr-chama-grupo { transform: translateY(-10px) scale(2.1); opacity: 0; }
@@ -28,4 +23,4 @@
   .trr-fogueira[data-segura] .trr-chama-fora { animation: trr-tremula var(--ds-duration-feedback) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 }
 @keyframes trr-tremula { from { transform: scale(1, .94) skewX(-3deg); } to { transform: scale(.96, 1.04) skewX(3deg); } }
-@media (prefers-reduced-motion: reduce) { .trr-brasa, .trr-chama-grupo { transition: none; } .trr-fogueira[data-segura] { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .trr-brasa, .trr-chama-grupo { transition: none; } }

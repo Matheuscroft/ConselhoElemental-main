@@ -66,7 +66,7 @@ export function SimpleImportActions({ preview, onBusyChange, onComplete }: Props
     {invalid && <p role="alert" className="restore-workspace-error">O arquivo precisa de revisão. Confira os avisos acima; nenhum dado foi substituído.</p>}
     {error && <p role="alert" className="restore-workspace-error">{error}</p>}
     {busy && <p role="status" aria-live="polite">Importando e conferindo seu progresso. Aguarde a abertura do Santuário.</p>}
-    {needsReload ? <button type="button" disabled={busy} onClick={() => window.location.reload()}>Retomar importação</button>
-      : <button type="button" aria-describedby="simple-import-consent" disabled={busy || invalid} onClick={() => void execute()}>{busy ? 'Importando…' : 'Importar e usar neste aparelho'}</button>}
+    {needsReload ? <button type="button" className="ds-botao" data-tipo="primario" disabled={busy} onClick={() => window.location.reload()}>Retomar importação</button>
+      : <button type="button" className="ds-botao" data-tipo="primario" data-ocupado={busy || undefined} aria-describedby="simple-import-consent" disabled={busy || invalid} onClick={() => void execute()}>{busy ? 'Importando…' : 'Importar e usar neste aparelho'}</button>}
   </section>;
 }

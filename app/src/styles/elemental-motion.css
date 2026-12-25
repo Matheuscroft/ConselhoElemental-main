@@ -71,7 +71,6 @@
     transition-property: opacity;
   }
   [data-state="closed"]:is([data-slot="dialog-content"], [data-slot="dialog-overlay"], [data-slot="sheet-content"], [data-slot="sheet-overlay"]) { animation-name: elemental-feedback-out !important; }
-  .quest-primary:active { transform: none; }
 }
 
 /* Shared disclosures: no delayed interaction, height measurements or animation callbacks. */

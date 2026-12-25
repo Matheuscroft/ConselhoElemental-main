@@ -37,4 +37,4 @@
 
 .doses-erro { margin: 0; font-size: var(--ds-text-micro); color: #ff9a9f; }
 .doses-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-block-end: -4px; padding-inline: 4px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.doses-elo { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin-inline-start: auto; color: rgb(var(--el-text)); white-space: nowrap; }
+.doses-elo { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin-inline-start: auto; color: rgb(var(--el-gold) / .8); white-space: nowrap; }

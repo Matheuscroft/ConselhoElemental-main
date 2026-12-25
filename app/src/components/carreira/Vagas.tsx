@@ -29,13 +29,14 @@ export function Vagas() {
       <small>{etapaPorId(vaga.carreira.etapa).nome}{!proximo && ` · ${dataCurta(vaga.carreira.mudou)}`}</small>{proximo && <small className="carr-proximo"><CalendarClock size={14} aria-hidden="true" />{proximo.nome}, {quandoE(proximo, hoje).toLowerCase()}</small>}</span>
       <ChevronRight size={18} aria-hidden="true" /></Link></li>;
   };
+  const novaVaga = <button type="button" className="ds-botao" data-tipo={abertas.length ? 'secundario' : 'primario'} onClick={() => setNova(true)}><Plus size={18} aria-hidden="true" />Nova vaga</button>;
   return <>
     <section className="ds-moldura" aria-label="Vagas em andamento">
       {abertas.length ? <ul className="liceu-lista liceu-fios">{abertas.map(linha)}</ul> : <div className="ds-convite">
         <i className="ds-convite-medalhao" aria-hidden="true"><Send size={26} /></i>
-        <h2>{encerradas.length ? 'Nada em andamento' : 'Procurando trabalho?'}</h2><p>Guarde cada vaga com o link, a etapa em que está e o que ficou de cada entrevista.</p></div>}
+        <h2>{encerradas.length ? 'Nada em andamento' : 'Procurando trabalho?'}</h2><p>Guarde cada vaga com o link, a etapa em que está e o que ficou de cada entrevista.</p>{novaVaga}</div>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNova(true)}><Plus size={18} aria-hidden="true" />Nova vaga</button></div>
+    {abertas.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{novaVaga}</div>}
     {encerradas.length > 0 && <details className="ds-moldura carr-guardadas"><summary>Encerradas ({encerradas.length})</summary><ul className="liceu-lista liceu-fios">{encerradas.map(linha)}</ul></details>}
     {nova && <FolhaDaVaga aoFechar={() => setNova(false)} aoGuardar={vaga => navegar(rotaDaVaga(vaga.id))} />}
   </>;

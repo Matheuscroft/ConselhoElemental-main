@@ -34,9 +34,16 @@ function downloadCopy(): void {
 
 export function mountDeviceRepair(root: HTMLElement): void {
   document.title = 'Reparar este aparelho — Conselho Elemental';
-  const button = (label: string, primary: boolean) => el('button', label,
-    `display:block;width:100%;min-height:52px;margin:12px 0;padding:12px 16px;border-radius:14px;font:600 16px/1.2 Inter,system-ui,sans-serif;`
-    + (primary ? `background:${GOLD};color:#08090d;border:0;` : `background:transparent;color:#f2efe7;border:1px solid rgba(242,239,231,.35);`));
+  // The app's own button (botao-ceu.css). When that stylesheet is the thing that is stuck, the same colours by hand.
+  const dressed = getComputedStyle(document.documentElement).getPropertyValue('--botao-altura') !== '';
+  const button = (label: string, primary: boolean) => {
+    const node = el('button', label, 'width:100%;margin:12px 0;' + (dressed ? '' : 'min-height:52px;padding:12px 16px;border-radius:12px;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#fff;'
+      + (primary ? 'background:linear-gradient(#070d24,#1e3f9e);border:1.5px solid #d9bc80;' : 'background:#131a2e;border:1px solid #847c63;')));
+    node.type = 'button';
+    node.className = 'ds-botao';
+    node.dataset.tipo = primary ? 'primario' : 'secundario';
+    return node;
+  };
 
   const page = el('main', undefined,
     'box-sizing:border-box;min-height:100dvh;padding:28px 20px 40px;background:#08090d;color:#f2efe7;font:400 16px/1.55 Inter,system-ui,sans-serif;');
@@ -52,14 +59,14 @@ export function mountDeviceRepair(root: HTMLElement): void {
   const skipLabel = el('label', undefined, 'display:flex;gap:10px;align-items:flex-start;margin:8px 0;');
   const skip = el('input');
   skip.type = 'checkbox';
-  skip.style.cssText = 'width:24px;height:24px;flex:none;margin-top:2px;';
+  skip.style.cssText = `width:24px;height:24px;flex:none;margin-top:2px;accent-color:${GOLD};`;
   skipLabel.append(skip, el('span', 'Já tenho uma cópia salva ou não preciso dela.'));
   const repairButton = button('2. Reparar e entrar na conta', true);
   const cancel = el('a', 'Cancelar e voltar', 'display:block;margin-top:20px;text-align:center;color:#aab4c4;');
   cancel.href = '/?progresso=conta';
 
   let copied = false;
-  const refresh = () => { repairButton.disabled = !(copied || skip.checked); repairButton.style.opacity = repairButton.disabled ? '.45' : '1'; };
+  const refresh = () => { repairButton.disabled = !(copied || skip.checked); if (!dressed) repairButton.style.opacity = repairButton.disabled ? '.45' : '1'; };
   refresh();
 
   copyButton.onclick = () => {

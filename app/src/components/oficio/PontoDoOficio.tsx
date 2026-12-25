@@ -20,8 +20,8 @@ type Pergunta = { acao: 'entrar' | 'sair'; previsto: Date; toque: Date; sentido:
 function Confirmacao({ pergunta, aoEscolher, aoEscrever, aoCancelar }: { pergunta: Pergunta; aoEscolher: (quando: Date) => void; aoEscrever: (texto: string) => void; aoCancelar: () => void }) {
   const id = useId(), [outro, setOutro] = useState('');
   const entrando = pergunta.acao === 'entrar';
-  const previsto = <button key="previsto" type="button" className={pergunta.sentido === 'tarde' ? 'ds-botao' : 'ds-elo'} data-tipo={pergunta.sentido === 'tarde' ? 'primario' : undefined} onClick={() => aoEscolher(pergunta.previsto)}>{entrando ? 'Comecei' : 'Saí'} às {hora(pergunta.previsto)} (previsto)</button>;
-  const agora = <button key="agora" type="button" className={pergunta.sentido === 'cedo' ? 'ds-botao' : 'ds-elo'} data-tipo={pergunta.sentido === 'cedo' ? 'primario' : undefined} onClick={() => aoEscolher(pergunta.toque)}>{entrando ? 'Comecei' : 'Saí'} agora ({hora(pergunta.toque)})</button>;
+  const previsto = <button key="previsto" type="button" className="ds-botao" data-tipo={pergunta.sentido === 'tarde' ? 'primario' : 'secundario'} onClick={() => aoEscolher(pergunta.previsto)}>{entrando ? 'Comecei' : 'Saí'} às {hora(pergunta.previsto)} (previsto)</button>;
+  const agora = <button key="agora" type="button" className="ds-botao" data-tipo={pergunta.sentido === 'cedo' ? 'primario' : 'secundario'} onClick={() => aoEscolher(pergunta.toque)}>{entrando ? 'Comecei' : 'Saí'} agora ({hora(pergunta.toque)})</button>;
   return <div className="oficio-confirmacao" role="group" aria-labelledby={`${id}-pergunta`}>
     <p id={`${id}-pergunta`} className="oficio-janela">{entrando ? 'Quando você começou?' : 'Quando você saiu?'}</p>
     {/* Quem saiu antes provavelmente saiu agora; quem tocou depois provavelmente esqueceu. */}
@@ -29,7 +29,7 @@ function Confirmacao({ pergunta, aoEscolher, aoEscrever, aoCancelar }: { pergunt
     <div className="oficio-campo ds-campo"><span>Outro horário</span><CarrosselDeHora rotulo="Outro horário" value={outro} onChange={setOutro} /></div>
     <div className="oficio-ponto-botoes">
       {outro && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoEscrever(outro)}>Usar {outro}</button>}
-      <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Cancelar</button>
     </div>
   </div>;
 }

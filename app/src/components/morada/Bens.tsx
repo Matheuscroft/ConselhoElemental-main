@@ -34,8 +34,8 @@ export function Bens({ garagem = false }: { garagem?: boolean }) {
       <h2 id="morada-bens" className="ds-titulo-ornado">{garagem ? 'Garagem' : 'Bens e cuidados'}</h2>
       {ativos.length ? <ul className="liceu-lista">{ativos.map(bem => <li key={bem.id}><CartaoDoBem bem={bem} garagem={garagem} pedaladas={pedaladas} aoEditar={() => setEditando(bem)} /></li>)}</ul>
         : <div className="ds-convite"><p>{garagem ? 'Nenhum veículo ainda. Cadastre o carro, a moto ou a bike, anote o km de vez em quando e a Morada avisa dos cuidados.' : 'Nenhum bem ainda. Cadastre o ar-condicionado, a caixa d’água ou o filtro, e a Morada lembra de cuidar.'}</p></div>}
-      <div className="liceu-acoes">
-        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />{garagem ? 'Novo veículo' : 'Novo bem'}</button>
+      <div className="liceu-acoes liceu-acoes-centro">
+        <button type="button" className="ds-botao" data-tipo={ativos.length ? 'secundario' : 'primario'} onClick={() => setEditando('novo')}><Plus size={16} aria-hidden="true" />{garagem ? 'Novo veículo' : 'Novo bem'}</button>
         {arquivados.length > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setMostrarArquivados(!mostrarArquivados)}><Archive size={16} aria-hidden="true" />{mostrarArquivados ? 'Esconder' : 'Ver'} arquivados ({arquivados.length})</button>}
       </div>
       {mostrarArquivados && <ul className="liceu-lista liceu-fios">{arquivados.map(bem => <li key={bem.id} className="morada-lista">

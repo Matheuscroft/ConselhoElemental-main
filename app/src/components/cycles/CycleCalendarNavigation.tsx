@@ -7,11 +7,11 @@ import { dateFromInput, dateToInput } from '@/lib/temporal/recurrence';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 
 /** View-only selection; the parent retains its existing date/window callbacks. */
-export function CycleCalendarNavigation({ selectedDate, onSelect, onPrevious, onNext, onToday }: {
-  selectedDate: Date; onSelect: (date: Date) => void; onPrevious: () => void; onNext: () => void; onToday: () => void;
+export function CycleCalendarNavigation({ selectedDate, emHoje, onSelect, onPrevious, onNext, onToday }: {
+  selectedDate: Date; /** O dia escolhido e a faixa estão em hoje: não há para onde voltar. */ emHoje: boolean; onSelect: (date: Date) => void; onPrevious: () => void; onNext: () => void; onToday: () => void;
 }) {
   const id = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null), linha = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false), [draft, setDraft] = useState(''), [error, setError] = useState('');
   function changeOpen(value: boolean) {
     if (value) { setDraft(dateToInput(selectedDate)); setError(''); }
@@ -24,15 +24,16 @@ export function CycleCalendarNavigation({ selectedDate, onSelect, onPrevious, on
   }
   return <>
     <div className="cycle-date-navigation">
-      <button type="button" className="cycle-date-arrow" aria-label="Mostrar sete dias anteriores" onClick={onPrevious}><ChevronLeft size={20} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mostrar sete dias anteriores" onClick={onPrevious}><ChevronLeft size={20} aria-hidden="true" /></button>
       <button type="button" ref={trigger} className="cycle-date-selected" aria-controls={`${id}-calendar`} aria-haspopup="dialog" aria-expanded={open} onClick={() => changeOpen(true)}>
         <span>{selectedDate.toLocaleDateString('pt-BR', { weekday: 'long' })}</span>
         <strong>{selectedDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
         <small><CalendarDays size={14} aria-hidden="true" />Escolher outra data</small>
       </button>
-      <button type="button" className="cycle-date-arrow" aria-label="Mostrar próximos sete dias" onClick={onNext}><ChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mostrar próximos sete dias" onClick={onNext}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
-    <div className="cycle-date-shortcuts"><span>Toque em um dia para ver sua rotina.</span><button type="button" onClick={onToday}>Voltar para hoje</button></div>
+    <div ref={linha} tabIndex={-1} className="cycle-date-shortcuts">{emHoje ? <span>Toque em um dia para ver sua rotina.</span>
+      : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { onToday(); linha.current?.focus({ preventScroll: true }); }}>Ir para hoje</button>}</div>
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent id={`${id}-calendar`} className="cycle-dialog cycle-calendar-dialog" onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus({ preventScroll: true }); }}>
         <DialogHeader><DialogTitle>Escolha seu dia</DialogTitle><DialogDescription>Consulte a rotina de outra data. A seleção não conclui nem altera atividades.</DialogDescription></DialogHeader>
@@ -45,10 +46,10 @@ export function CycleCalendarNavigation({ selectedDate, onSelect, onPrevious, on
           choose(date);
         }}>
           <label htmlFor={`${id}-date`}>Ir direto à data</label>
-          <div><CampoDeData id={`${id}-date`} rotulo="Ir direto à data" required invalido={!!error} descritoPor={error ? `${id}-error` : undefined} value={draft} onChange={value => { setDraft(value); setError(''); }} /><button type="submit">Abrir dia</button></div>
+          <div><CampoDeData id={`${id}-date`} rotulo="Ir direto à data" required invalido={!!error} descritoPor={error ? `${id}-error` : undefined} value={draft} onChange={value => { setDraft(value); setError(''); }} /><button type="submit" className="ds-botao" data-tipo="primario">Abrir dia</button></div>
           {error && <p id={`${id}-error`} role="alert">{error}</p>}
         </form>
-        <footer className="cycle-date-footer"><button type="button" onClick={() => { onToday(); setOpen(false); }}>Ir para hoje</button><button type="button" onClick={() => setOpen(false)}>Cancelar</button></footer>
+        <footer className="cycle-date-footer"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setOpen(false)}>Cancelar</button><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { onToday(); setOpen(false); }}>Ir para hoje</button></footer>
       </DialogContent>
     </Dialog>
   </>;

@@ -157,7 +157,7 @@ export function Cerimonia({ premio, onFechar }: { premio: Premio; onFechar: () =
             <li key={passo} data-estado={pronto || passos.indexOf(passo) < passos.indexOf(beat) ? 'feito' : passo === beat ? 'atual' : 'depois'} />
           ))}
         </ol>
-        <button type="button" className="cerimonia-sair" ref={sairRef} data-pronto={pronto} onClick={encerrar}>
+        <button type="button" className="ds-botao cerimonia-sair" data-tipo={pronto ? 'primario' : 'secundario'} ref={sairRef} data-pronto={pronto} onClick={encerrar}>
           {pronto ? 'Continuar' : 'Pular'}
         </button>
       </footer>

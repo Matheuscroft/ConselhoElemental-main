@@ -37,10 +37,10 @@ function Sessao({ sessao, livro, date }: { sessao: HabitCompletion; livro: Livro
     } catch (error) { setErro(erroDe(error)); }
   }}>
     <label>{percentual ? 'Parei em (%)' : 'Parei na página'}<input type="number" inputMode="numeric" min={0} max={percentual ? 100 : livro.paginas} placeholder={String(naTela(livro.paginaAtual))} value={pagina} onChange={event => setPagina(event.target.value)} /></label>
-    <div role="group" aria-label="Foco da leitura" className="biblioteca-focos">
-      {FOCOS.map(item => <button key={item.id} type="button" className="ds-elo" aria-pressed={foco === item.id} onClick={() => setFoco(atual => atual === item.id ? undefined : item.id)}>{item.nome}</button>)}
+    <div role="group" aria-label="Foco da leitura" className="ds-fichas ds-fichas--linha">
+      {FOCOS.map(item => <button key={item.id} type="button" aria-pressed={foco === item.id} onClick={() => setFoco(atual => atual === item.id ? undefined : item.id)}>{item.nome}</button>)}
     </div>
-    <button type="submit" className="ds-elo" disabled={!pagina.trim() && !foco}>Salvar</button>
+    <button type="submit" className="ds-botao" data-tipo="secundario" data-curto="" disabled={!pagina.trim() && !foco}>Salvar</button>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
   </form>;
 }

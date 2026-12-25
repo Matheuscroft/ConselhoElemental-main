@@ -105,7 +105,7 @@ export function Arcadia() {
           : pedido.tipo === 'fila' ? <FormDaFila item={pedido.item} aoSalvar={fechar} />
           : <div className="arcadia-duas">
             <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>Manter</button>
-            <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
+            <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
           </div>}
       </DialogContent>}
     </Dialog>

@@ -93,10 +93,10 @@ fieldset.ds-campo > legend { margin-bottom: 6px; padding: 0; font-size: var(--ds
 .tp-fundo > .atelie-medalhao[data-tamanho="grande"] { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: min(108%, 420px); block-size: auto; aspect-ratio: 1; translate: -50% -46%; color: rgb(var(--el-gold)); background: none; box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .5), inset 0 0 0 14px transparent, inset 0 0 0 15px rgb(var(--el-gold) / .3); opacity: .13; }
 .tp-fundo > .atelie-medalhao > svg { inline-size: 74%; block-size: 74%; stroke-width: .8; }
 .atelie-vale { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-.atelie-aberta { display: grid; justify-items: center; align-content: center; min-block-size: 48px; min-inline-size: 96px; padding: 4px 16px; cursor: pointer; font-family: inherit; color: rgb(var(--el-text)); background: linear-gradient(180deg, rgb(var(--el-gold) / .22), rgb(var(--el-gold) / .08)); border: 1px solid rgb(var(--el-gold)); border-radius: 12px; }
+.atelie-aberta { display: grid; justify-items: center; align-content: center; min-block-size: 48px; min-inline-size: 96px; padding: 4px 16px; cursor: pointer; font-family: inherit; border: 1px solid; border-radius: 12px; color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .atelie-aberta b { font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.atelie-aberta small { font-size: var(--ds-text-micro); font-weight: 600; color: rgb(var(--el-gold)); }
-.atelie-aberta[data-parada] { border-color: rgb(var(--el-gold) / .4); }
+.atelie-aberta small { font-size: var(--ds-text-micro); font-weight: 600; color: rgb(255 255 255 / .84); }
+.atelie-aberta[data-parada] { border-color: rgb(var(--el-gold) / .4); background: rgb(var(--el-canvas) / .45); }
 .atelie-aberta:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 
 /* Os blocos da prática: a mesma cor na linha e na camada do vidro. */
@@ -147,7 +147,7 @@ fieldset.ds-campo > legend { margin-bottom: 6px; padding: 0; font-size: var(--ds
 
 /* Leva 5: página da arte. Mapas em largura cheia, hora igual aos campos, trabalho em linha do guia. */
 .atelie-mapas { display: grid; grid-template-columns: minmax(0, 1fr); }
-.atelie-mapas > .ds-botao { inline-size: 100%; justify-content: center; white-space: normal; }
+.atelie-mapas > .ds-botao { inline-size: 100%; white-space: normal; }
 .atelie .ds-campo > .hora-ficha { inline-size: 100%; justify-self: stretch; justify-content: flex-start; min-block-size: 48px; padding: 10px 14px; box-sizing: border-box; font-size: var(--ds-text-body); font-weight: 400; border-color: rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle); background: rgb(8 12 22 / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
 .atelie .ds-campo > .hora-ficha > svg:last-child { margin-inline-start: auto; }
 label.liceu-linha.atelie-trabalho { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding-block: 8px; border-block: 1px solid var(--ds-fio); cursor: pointer; }
@@ -190,7 +190,7 @@ label.liceu-linha.atelie-trabalho { display: flex; flex-direction: row; align-it
 }
 @media (prefers-reduced-motion: reduce) { .atelie-leque-carta.ds-pane { transition: none; } }
 @keyframes atelie-leque-pulsa { from { opacity: .45; } to { opacity: 1; } }
-@media (max-width: 22rem) { .atelie-hoje .ds-botao { padding-inline: 12px; } .atelie-hoje .ds-botao > svg { display: none; } .atelie-leque-nome { font-size: var(--ds-text-body); } }
+@media (max-width: 22rem) { .atelie-hoje .ds-botao { --botao-folga: 12px; } .atelie-hoje .ds-botao > svg { display: none; } .atelie-leque-nome { font-size: var(--ds-text-body); } }
 
 /* ---------- 25/12/2026: as abas com as palavras de cada arte, a parede de quadros e o caderno. ---------- */
 .ds-abas-guia.atelie-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

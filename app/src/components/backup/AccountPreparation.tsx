@@ -48,7 +48,7 @@ export function AccountPreparation() {
   return <details className="account-preparation"><summary><UserRoundCheck size={20} aria-hidden="true" />Preparar conta pessoal<ChevronDown size={18} aria-hidden="true" className="account-preparation-chevron" /></summary>
     <p><a className="progress-backup-restore-link" href="/?progresso=conta">Conferir envio para conta com o app pausado</a></p>
     <p>Confira o que está guardado neste navegador. A transferência para sua conta online ainda está em preparação.</p>
-    <button type="button" disabled={busy} onClick={() => void inspect()}>Conferir progresso local</button>
+    <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => void inspect()}>Conferir progresso local</button>
     <p role="status" aria-live="polite">{message}</p>
     {review && <div className="account-preparation-review"><h3>Progresso de {review.profileName}</h3>
       <dl aria-label="Resumo do progresso local"><div><dt>Encargos</dt><dd>{review.summary.tasks}</dd></div><div><dt>Ciclos</dt><dd>{review.summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{review.summary.quests + review.summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{review.summary.drafts}</dd></div><div><dt>Sessões de treino</dt><dd>{review.summary.sessions}</dd></div></dl>
@@ -56,6 +56,6 @@ export function AccountPreparation() {
       <p>A cópia de segurança inclui todo o progresso deste aparelho, com os Treinos.</p>
       <p>O envio online ainda precisa preservar personagem, histórico e Treinos em conjunto. Esta conferência não conecta uma conta nem ativa sincronização.</p>
     </div>}
-    {(busy || review) && <button type="button" className="account-preparation-close" onClick={cancel}>{busy ? 'Cancelar conferência local' : 'Fechar conferência local'}</button>}
+    {(busy || review) && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={cancel}>{busy ? 'Cancelar conferência local' : 'Fechar conferência local'}</button>}
   </details>;
 }

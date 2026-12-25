@@ -11,10 +11,6 @@
 .account-connection-state { display: flex; align-items: flex-start; gap: .6rem; padding-block: .7rem; border-block: 1px solid #303b49; font-size: var(--ds-text-small); color: #dfc17b; }
 .account-connection-state svg { flex: 0 0 auto; margin-top: .15rem; }
 .account-connection-state[data-saved=true] { color: #a9dec9; }
-.account-connection-primary, .account-connection-link { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: .7rem 1rem; border-radius: var(--ds-raio-controle); font: inherit; text-align: center; touch-action: manipulation; }
-.account-connection-primary { background: var(--mat-latao-grad), #d5b66f; border: 1px solid #d5b66f; color: #10141b; font-weight: 600; }
-.account-connection-primary:disabled { opacity: .55; }
-.account-connection-link { background: transparent; border: 1px solid #303b49; color: #dfc17b; }
 .account-hub-dialog :is(a, button, input, summary):focus-visible { outline: 2px solid #d5b66f; outline-offset: 3px; }
 .account-hub-dialog button { min-height: 44px; }
 .account-hub-dialog [data-slot="dialog-close"] { display: grid; place-items: center; min-width: 44px; min-height: 44px; top: .5rem; right: .5rem; }

@@ -9,7 +9,6 @@
 .oficio-erro { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .oficio-acoes-centro { justify-content: center; }
 .oficio-ficha .oficio-acoes { margin-top: 4px; }
-.oficio-form button[aria-pressed='true'] { border-color: var(--oficio); background: color-mix(in srgb, var(--oficio) 16%, transparent); }
 
 .oficio-janela { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .oficio-ponto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 6px; border-block-start: 1px solid var(--ds-fio); }
@@ -46,9 +45,6 @@
 .oficio-dia-topo strong { font-weight: 600; }
 .oficio-dia-topo small { flex: 1; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 .oficio-dia-linha[data-folga] .oficio-dia-topo strong { color: rgb(var(--el-muted)); font-weight: 500; }
-.oficio-novo-turno { min-block-size: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; cursor: pointer; color: rgb(var(--el-gold)); font: inherit; font-size: var(--ds-text-small); font-weight: 600;
-  background: rgb(var(--el-gold) / .06); border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; }
-.oficio-novo-turno:focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
 .oficio-turnos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .oficio-turno { display: inline-flex; align-items: center; gap: 6px; }
 .oficio-turno .hora-ficha { min-block-size: 44px; padding-inline: 10px; font-size: var(--ds-text-body); }
@@ -127,7 +123,7 @@ button.rel-botao:active { transform: scale(.97); }
 .oficio-ponto[data-vivo] .tp-palco[data-embutido] { block-size: clamp(260px, 38dvh, 330px); }
 .oficio-ponto[data-vivo] .tp-palco[data-embutido] .tp-lugar { inset: 8px 0; }
 .oficio-ponto[data-vivo] .tp-digitos { font-weight: 400; }
-.oficio-ponto[data-vivo] > .oficio-ponto-botoes > .ds-botao { flex: 1 1 100%; justify-content: center; }
+.oficio-ponto[data-vivo] > .oficio-ponto-botoes > .ds-botao { flex: 1 1 100%; }
 .oficio-ponto .oficio-bolso-simples { inset: 10px 0; block-size: auto; translate: none; }
 .oficio-bolso-simples :is(.rel-bolso, .rel-botao, .rel-svg) { display: block; inline-size: 100%; block-size: 100%; padding: 0; }
 

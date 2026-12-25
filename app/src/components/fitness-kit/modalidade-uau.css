@@ -101,17 +101,6 @@
 }
 .mo-heroi-numeros dd { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-display); font-variant-numeric: tabular-nums; line-height: 1.15; color: rgb(var(--el-text)); }
 .mo-heroi-numeros dt { font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); overflow-wrap: break-word; }
-.mo-heroi-acao.tr-botao { min-height: 52px; font-weight: 600; }
-/* One pass of light over the main action, after the scene has arrived. */
-.tr-cena[data-entrada="plena"] .mo-heroi-acao::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: mo-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
 
 /* ---------- Busca: a unica superficie de vidro, com a luz do elemento atras ---------- */
 .mo-busca-palco { position: relative; isolation: isolate; }
@@ -508,25 +497,8 @@
 :is(.mo-selo, .mo-ficha .fitness-exercise-tags span)[data-nivel="beginner"] { --nivel: var(--element-terra); }
 :is(.mo-selo, .mo-ficha .fitness-exercise-tags span)[data-nivel="intermediate"] { --nivel: rgb(var(--el-gold)); }
 :is(.mo-selo, .mo-ficha .fitness-exercise-tags span)[data-nivel="advanced"] { --nivel: var(--element-fogo); }
-.mo-mais {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--elem-acento) 40%, transparent);
-  border-radius: var(--ds-raio-controle);
-  background: color-mix(in srgb, var(--elem-aura) 8%, transparent);
-  color: var(--elem-acento);
-  font-size: var(--ds-text-small);
-  font-weight: 500;
-  line-height: 1.35;
-  overflow-wrap: break-word;
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.mo-mais:active { transform: scale(.98); transition-duration: var(--ds-duration-press); }
-.mo-mais:focus-visible, .mo-recolher:focus-visible { outline: 2px solid var(--elem-acento); outline-offset: 2px; }
-@media (hover: hover) { .mo-mais:hover { background: color-mix(in srgb, var(--elem-aura) 14%, transparent); } }
-.mo-recolher { min-height: 44px; border-radius: var(--ds-raio-controle); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
-@media (hover: hover) { .mo-recolher:hover { color: rgb(var(--el-text)); } }
+.mo-mais { inline-size: 100%; margin-block-start: 8px; }
+.mo-recolher { justify-self: center; }
 
 @media (max-width: 380px) {
   .mo-heroi-topo { gap: 16px; padding-left: 6px; }
@@ -706,7 +678,6 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--elem-aura) 10%, transparent), transparent), rgb(var(--el-surface));
   box-shadow: 0 -14px 28px -12px rgb(0 0 0 / .5);
 }
-.mo-ficha .fitness-exercise-add { width: 100%; height: 54px; font-size: var(--ds-text-body); font-weight: 600; }
 
 @media (max-width: 380px) {
   .mo-ficha .mo-ficha-cabeca { gap: 12px; padding: 22px 64px 16px 14px; }
@@ -719,7 +690,6 @@
 @keyframes mo-chegar { from { opacity: 0; transform: translateY(16px) scale(.98); } }
 @keyframes mo-abrir { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes mo-desenhar { from { stroke-dasharray: 0 100; } }
-@keyframes mo-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 @keyframes mo-respirar { from { opacity: .7; } to { opacity: 1; } }
 
 /* ---------- Preferencias do sistema ---------- */
@@ -731,7 +701,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mo-heroi-sigilo { translate: none; }
   :is(.mo-heroi, .mo-busca-palco, .mo-refinar, .mo-grupo, .mo-cartao, .mo-secao > :first-child, .mo-linha, .mo-heroi-arco, .mo-anel-arco, .mo-ficha-arco, .mo-ficha-luz) { animation: none; }
-  .tr-cena[data-entrada] .mo-heroi-acao::after { display: none; }
   .mo-refinar[open] .mo-refinar-corpo, .mo-grupo[data-expanded="true"] > .mo-grupo-conteudo, .mo-ficha details[open] > :not(summary) { animation: none; }
   .mo-chip, .mo-linha, .mo-grupo-toggle, .mo-grupo-sigilo, .mo-passos li > button, .mo-passos-barra > span, .mo-interruptor input::before { transition: none; transform: none; }
   .mo-interruptor input:checked::before { transform: translateX(20px); }

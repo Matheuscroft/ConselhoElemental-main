@@ -53,8 +53,8 @@ export function RestoreComparison({ fileText }: { fileText: string }) {
     <h3>Antes de restaurar</h3>
     <p>Compare este arquivo com o progresso atual. A restauração futura substituirá o conteúdo local das duas partes; não somará XP nem mesclará atividades.</p>
     <div className="progress-backup-actions">
-      <button type="button" disabled={busy} onClick={() => void compare()}><GitCompareArrows size={20} aria-hidden="true" />Comparar com meu progresso</button>
-      {(busy || plan) && <button type="button" onClick={close}>{busy ? 'Cancelar comparação' : 'Fechar prévia'}</button>}
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => void compare()}><GitCompareArrows size={20} aria-hidden="true" />Comparar com meu progresso</button>
+      {(busy || plan) && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={close}>{busy ? 'Cancelar comparação' : 'Fechar prévia'}</button>}
     </div>
     <p role="status" aria-live="polite">{busy ? 'Comparando as contas e os registros…' : message}</p>
     {error && <p role="alert" className="progress-backup-error">{error}</p>}

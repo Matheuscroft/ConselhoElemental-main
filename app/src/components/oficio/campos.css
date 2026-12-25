@@ -3,14 +3,11 @@
 .oficio-dias-anotados, .oficio-meses { justify-content: center; }
 
 /* Quantidade e tempo: nome à esquerda, menos, valor e mais à direita. */
-.oficio-medida { display: grid; grid-template-columns: minmax(0, 1fr) 44px 64px 44px; align-items: center; }
-.oficio-medida > span { padding-inline-end: 10px; font-size: var(--ds-text-body); line-height: 1.3; }
+.oficio-medida { display: grid; grid-template-columns: minmax(0, 1fr) 44px 60px 44px; column-gap: 6px; align-items: center; }
+.oficio-medida > span { padding-inline-end: 4px; font-size: var(--ds-text-body); line-height: 1.3; }
 .oficio .oficio-campos .oficio-medida > :is(output, input:not([type="checkbox"])) { inline-size: 100%; min-block-size: 44px; box-sizing: border-box; display: grid; place-items: center; padding: 0; text-align: center; font: inherit; font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; color: rgb(var(--el-text));
-  background: rgb(var(--el-canvas) / .45); border: solid rgb(var(--el-gold) / .24); border-width: 1px 0; border-radius: 0; appearance: textfield; }
+  background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; appearance: textfield; }
 .oficio-medida > input::-webkit-inner-spin-button { display: none; }
-.oficio-passo { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .07); border: 1px solid rgb(var(--el-gold) / .34); border-radius: 0; }
-.oficio-passo:active { background: rgb(var(--el-gold) / .2); }
-.oficio-passo:disabled { color: rgb(var(--el-muted) / .6); border-color: rgb(var(--el-muted) / .22); background: none; cursor: default; }
 
 .oficio-escolha, .oficio-ligar { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .oficio-escolha > legend { padding: 0; margin-block-end: 8px; }
@@ -36,4 +33,4 @@
 .oficio-ligar { display: grid; }
 .oficio-novo-campo { display: grid; gap: 12px; }
 .oficio-escolher > div { display: grid; gap: 12px; }
-@media (max-width: 22rem) { .oficio-medida { grid-template-columns: minmax(0, 1fr) 44px 56px 44px; } }
+@media (max-width: 22rem) { .oficio-medida { grid-template-columns: minmax(0, 1fr) 44px 44px 44px; column-gap: 4px; } }

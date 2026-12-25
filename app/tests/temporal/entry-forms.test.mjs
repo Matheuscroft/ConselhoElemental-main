@@ -141,8 +141,10 @@ test('calendar groups a daily commitment once for management and deletes only af
   const weekdays = flatten(tree).filter(node => node.type === 'p' && ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].includes(text(node))).map(text);
   assert.deepEqual(weekdays, ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']);
   click('Excluir'); assert.equal(store.getState().commitments.length, 1);
-  click('Manter compromisso'); assert.equal(store.getState().commitments.length, 1);
-  click('Excluir'); click('Confirmar exclusão');
+  click('Manter'); assert.equal(store.getState().commitments.length, 1);
+  click('Excluir');
+  const certeza = flatten(tree).find(node => node.type === 'button' && node.props['data-tipo'] === 'perigo');
+  assert.equal(text(certeza), 'Excluir'); certeza.props.onClick(); render();
   assert.equal(store.getState().commitments.find(item => item.id === saved.id), undefined);
   assert.equal(JSON.stringify(store.getState().user), beforeUser);
 });

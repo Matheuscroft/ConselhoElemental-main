@@ -30,7 +30,7 @@ export const VideoExercisePlayer: React.FC<VideoExercisePlayerProps> = ({ title,
     void videoRef.current?.play().catch(() => { setPlaying(false); setVideoFailed(true); });
   };
 
-  if (videoFailed) return <div className="treino-video-erro" role="status">Não foi possível reproduzir este vídeo. Confira o endereço na edição do treino.<button type="button" onClick={() => { setVideoFailed(false); setPlaying(false); }}>Tentar novamente</button></div>;
+  if (videoFailed) return <div className="treino-video-erro" role="status">Não foi possível reproduzir este vídeo. Confira o endereço na edição do treino.<button type="button" className="ds-botao" data-tipo="secundario" data-curto="" onClick={() => { setVideoFailed(false); setPlaying(false); }}>Tentar novamente</button></div>;
   return (
     <div className={cn('treino-video', className)}>
       {src ? (

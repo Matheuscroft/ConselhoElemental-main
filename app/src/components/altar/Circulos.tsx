@@ -51,7 +51,7 @@ function Lista({ conta, circulos, sumiu, convite, recarregar }: { conta: ContaDo
         : circulos.length ? <ul className="liceu-lista liceu-fios">{circulos.map(circulo => { const [proximo] = encontrosEmOrdem(circulo, Date.now()).aVir; return <li key={circulo.id}><Link className="altar-pratica" to={para(circulo.id)}><strong>{circulo.nome}</strong><small>{[quantas(circulo.pessoas.length, 'pessoa', 'pessoas'), proximo && `${proximo.ritual.nome}, ${quandoEm(proximo.quando)}`].filter(Boolean).join(' · ')}</small></Link></li>; })}</ul>
           : <p className="liceu-nota altar-quieto">Nenhum ainda. Crie um e convide, ou entre com um código.</p>}
       <div className="liceu-acoes liceu-acoes-centro">
-        <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setFolha('criar')}><Plus size={16} aria-hidden="true" />Criar um círculo</button>
+        <button type="button" className="ds-botao" data-tipo={circulos?.length ? 'secundario' : 'primario'} onClick={() => setFolha('criar')}><Plus size={16} aria-hidden="true" />Criar um círculo</button>
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha('entrar')}>Tenho um convite</button>
       </div>
     </section>

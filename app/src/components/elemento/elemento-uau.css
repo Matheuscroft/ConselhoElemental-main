@@ -445,11 +445,8 @@
 }
 .elemento-vazio > p { max-inline-size: 38ch; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: balance; }
 .elemento-vazio-acoes { display: grid; justify-items: center; gap: 2px; margin-block-start: 6px; }
-.elemento-vazio-acoes .ds-botao { min-block-size: 48px; }
 
 /* ---------- Light that answers the finger ---------- */
-.elemento-cena .ds-botao { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.elemento-cena .ds-botao:active:not(:disabled) { transform: scale(.955); transition-duration: var(--ds-duration-press); }
 
 /* ---------- The arrival, once per opening of the app ---------- */
 /*

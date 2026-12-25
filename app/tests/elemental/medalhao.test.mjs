@@ -59,8 +59,9 @@ test('ativo e desabilitado aparecem no invólucro e o ativo e o desabilitado vem
 });
 
 test('o medalhao nao usa backdrop-filter nem fonte literal nem duracao literal', () => {
-  const inicio = regras.indexOf('.ds-medalhao {');
-  const fim = regras.indexOf('@media (prefers-reduced-motion');
+  // A regra do próprio medalhão, no começo da linha: `.ds-vazio-losango > .ds-medalhao {` vem antes no arquivo.
+  const inicio = regras.indexOf('\n.ds-medalhao {');
+  const fim = regras.indexOf('@media (prefers-reduced-motion', inicio);
   const bloco = regras.slice(inicio, fim);
   assert.ok(bloco.length > 500);
   assert.equal(/backdrop-filter/.test(bloco), false);

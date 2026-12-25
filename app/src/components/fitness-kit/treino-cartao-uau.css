@@ -25,8 +25,6 @@
 .tc-recompensa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .tc-recompensa-nota { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 
-.tc-executar { min-height: 52px; font-size: var(--ds-text-body); font-weight: 600; }
-
 /* ---------- Acoes secundarias: icone + rotulo, sem competir ---------- */
 .tc-acoes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .tc-acao { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 6px 2px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); font-weight: 500; line-height: 1.2; cursor: pointer; transition: transform var(--ds-duration-feedback) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }

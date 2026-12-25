@@ -211,9 +211,9 @@ function Contador({ rotulo, valor, min, max, sufixo = '', aoMudar }: { rotulo: s
   return <div className="liceu-linha liceu-contador">
     <span id={`contador-${rotulo}`}>{rotulo}</span>
     <span role="group" aria-labelledby={`contador-${rotulo}`}>
-      <button type="button" aria-label="Menos" disabled={valor <= min} onClick={() => aoMudar(Math.max(min, valor - 1))}><Minus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Menos" disabled={valor <= min} onClick={() => aoMudar(Math.max(min, valor - 1))}><Minus size={18} aria-hidden="true" /></button>
       <output aria-live="polite">{valor}{sufixo}</output>
-      <button type="button" aria-label="Mais" disabled={valor >= max} onClick={() => aoMudar(Math.min(max, valor + 1))}><Plus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mais" disabled={valor >= max} onClick={() => aoMudar(Math.min(max, valor + 1))}><Plus size={18} aria-hidden="true" /></button>
     </span>
   </div>;
 }

@@ -702,7 +702,7 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
         {instrucao ? <p className="grimorio-instrucao" aria-live="polite">{instrucao}</p> : null}
         {estado.fase === 'gesto' && elemento ? <p className="grimorio-alternativa">{INSTRUCAO[elemento].toque}</p> : null}
         {estado.fase === 'lenda' || (nivel === 'C' && !encerrado(estado) && estado.fase !== 'final') ? <p className="grimorio-alternativa">{TEXTO.avancar}</p> : null}
-        {estado.fase === 'final' || transicao ? <button type="button" className="grimorio-comecar" onClick={comecar} disabled={transicao}>{TEXTO.comecar}</button> : null}
+        {estado.fase === 'final' || transicao ? <button type="button" className="ds-botao grimorio-comecar" data-tipo="primario" onClick={comecar} disabled={transicao}>{TEXTO.comecar}</button> : null}
       </div>
       <p className="sr-only" aria-live="polite">{TEXTO.progresso(estado.despertos.length)}</p>
     </section>

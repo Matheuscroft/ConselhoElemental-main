@@ -49,14 +49,14 @@ export default function ActivityReminderControl({ identity, returnTo }: { identi
   }
   if (!REMINDER_WRITES_RELEASED) return null;
   return <section className="temporal-reminder" aria-label="Aviso desta atividade">
-    <button type="button" className="temporal-reminder-toggle" aria-expanded={open} aria-controls={`${id}-panel`} disabled={busy} onClick={() => {
+    <button type="button" className="ds-botao temporal-reminder-toggle" data-tipo="secundario" data-curto="" aria-expanded={open} aria-controls={`${id}-panel`} disabled={busy} onClick={() => {
       if (open) { generation.current++; setOpen(false); setConfirmed(false); } else void inspect();
     }}><BellRing size={18} aria-hidden="true" />Aviso da atividade<ChevronDown size={16} aria-hidden="true" /></button>
     {open && <div id={`${id}-panel`} className="temporal-reminder-panel" aria-busy={busy}>
       <div className="temporal-reminder-heading"><h4>{review?.title ?? 'Confira o aviso'}</h4><button type="button" aria-label="Fechar configuração do aviso" disabled={busy} onClick={() => { generation.current++; setOpen(false); setConfirmed(false); }}><X size={18} aria-hidden="true" /></button></div>
       <p>{identity.day.split('-').reverse().join('/')} · Um aviso não conclui a atividade.</p>
       <p role="status" aria-live="polite">{busy ? 'Preparando a conferência…' : ''}</p>
-      {error && <><p role="alert">{error}</p><button type="button" disabled={busy} onClick={() => void inspect()}>Conferir atividade novamente</button><a href={reminderWorkspaceHref(returnTo)}>Conferir alteração pendente nesta aba</a></>}
+      {error && <><p role="alert">{error}</p><button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => void inspect()}>Conferir atividade novamente</button><a href={reminderWorkspaceHref(returnTo)}>Conferir alteração pendente nesta aba</a></>}
       {review && (review.existing?.status === 'dismissed' ? <p>O aviso desta ocorrência foi dispensado. A atividade continua na sua agenda.</p> : <form onSubmit={event => { event.preventDefault(); void prepare(); }}>
         {review.existing ? <>
           <p>Aviso atual: <time dateTime={review.existing.dueAt}>{new Date(review.existing.dueAt).toLocaleString('pt-BR')}</time></p>
@@ -64,7 +64,7 @@ export default function ActivityReminderControl({ identity, returnTo }: { identi
         </> : <><div className="temporal-reminder-hora"><span>Horário do aviso</span><CarrosselDeHora rotulo="Horário do aviso" value={time} onChange={v => { setTime(v); setConfirmed(false); }} /></div></>}
         <p>Ao continuar, esta tela será pausada para conferir o aviso. Depois você volta ao mesmo dia da agenda.</p>
         <label className="temporal-reminder-consent"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />Quero abrir a conferência antes de salvar.</label>
-        <button type="submit" disabled={busy || !confirmed || (!review.existing && !time)}>Continuar para conferência</button>
+        <button type="submit" className="ds-botao" data-tipo="primario" disabled={busy || !confirmed || (!review.existing && !time)}>Continuar para conferência</button>
       </form>)}
     </div>}
   </section>;

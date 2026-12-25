@@ -5,18 +5,7 @@
 .lab-abas::-webkit-scrollbar { display: none; }
 .lab-abas > button { flex: 1 0 auto; padding-inline: 14px; white-space: nowrap; }
 
-/* Fichas de escolha: quadradas, com fio, a escolhida em dourado. Nada de pílula. */
-.lab-segmentos button {
-  min-block-size: 44px; padding-inline: 16px; border-radius: 0; border: 1px solid rgb(var(--el-gold) / .28);
-  background: rgb(var(--el-canvas) / .5); color: rgb(var(--el-muted)); font: 600 var(--ds-text-small)/1.2 var(--ds-font-body); white-space: nowrap;
-  transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.lab-segmentos button:active { transform: scale(.97); }
-.lab-segmentos button:hover { color: rgb(var(--el-text)); }
-.lab-segmentos button[aria-checked="true"], .lab-segmentos button[aria-pressed="true"] { color: rgb(var(--el-gold)); border-color: rgb(var(--el-gold) / .7); background: rgb(var(--el-gold) / .14); }
-.lab-segmentos button:focus-visible, .lab-faixa:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-/* O secundário do guia é o botão sem tipo: ganha só um fio de latão para se ver como botão. */
-.lab-acao:not([data-primaria]) { border-color: rgb(var(--el-gold) / .35); }
+.lab-faixa:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 
 /* `backwards`, never `both`: a fill that keeps `translate` after the animation would trap the full-screen ceremonies (position: fixed) inside this panel. */
 .lab-painel { display: grid; gap: 16px; animation: lab-chega var(--ds-duration-reveal) var(--ds-ease) backwards; }
@@ -27,7 +16,6 @@
 
 .lab-rotulo { display: flex; justify-content: space-between; gap: 12px; }
 .lab-rotulo b { color: rgb(var(--el-gold)); font-weight: 600; font-variant-numeric: tabular-nums; }
-.lab-segmentos { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-campo .lab-faixa { inline-size: 100%; min-block-size: 44px; padding: 0; border: 0; background: none; accent-color: rgb(var(--el-gold)); }
 
 .lab-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -41,10 +29,8 @@
 .lab-cenarios { display: grid; gap: 8px; padding-block: 12px; border-block: 1px solid var(--ds-fio); }
 .lab-cenarios .lab-rotulo { font: 600 var(--ds-text-micro)/1.3 var(--ds-font-heading); letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--el-gold)); }
 
-/* The main action follows the thumb through a long block, above the dock. */
-.lab-acao[data-fixa] { position: sticky; inset-block-end: calc(5.25rem + env(safe-area-inset-bottom)); z-index: 6; inline-size: 100%; }
 
 /* Diagnóstico do grimório (só no Laboratório) */
-.lab-segmentos button:disabled, .lab-acao:disabled { opacity: .45; }
+.lab-segmentos button:disabled { opacity: .45; }
 .lab-trilha-pos { margin: 0; font: 500 var(--ds-text-small)/1.4 ui-monospace, Menlo, monospace; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; }
 .lab-grimorio-diag { position: fixed; left: 8px; right: 8px; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 96; display: grid; gap: 1px; padding: 6px 8px; border-radius: 8px; background: rgb(0 0 0 / .62); color: #f2efe7; font: 12px/1.3 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; pointer-events: none; }

@@ -33,8 +33,8 @@
 .boca-escolher .boca-arcadas { inline-size: min(100%, 320px); margin-block: 8px; }
 .enf .enf-escolha.boca-numeros > div { display: grid; gap: 4px; }
 .boca-numeros > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-.boca-numeros button { min-block-size: 44px; padding: 0; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: 8px; cursor: pointer; }
-.boca-numeros button[aria-pressed='true'] { color: rgb(var(--el-gold)); font-weight: 700; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.boca-numeros button { min-block-size: 44px; padding: 0; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-raio-controle); cursor: pointer; }
+.boca-numeros button[aria-pressed='true'] { font-weight: 700; color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 
 .boca-habitos { display: grid; }
 .boca-feita { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }

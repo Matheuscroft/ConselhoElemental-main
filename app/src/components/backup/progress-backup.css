@@ -4,12 +4,7 @@
 .progress-backup h2 { font-size: var(--ds-fluid-title-cq); }
 .progress-backup p { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; margin-block: 8px; overflow-wrap: anywhere; }
 .progress-backup-actions { display: grid; grid-auto-rows: 1fr; gap: 10px; margin-block: 18px; }
-.progress-backup button,.progress-backup summary { min-height: 44px; padding: 12px; border-radius: 12px; }
-.progress-backup button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgb(var(--el-gold) / .35); color: rgb(var(--el-gold)); }
-.progress-backup-actions > :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 8px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px; color: rgb(var(--el-gold)); text-align: center; text-decoration: none; }
-.progress-backup-actions > :is(a, button) > svg { flex: none; }
-.progress-backup-actions > button:first-child { background: rgb(var(--el-gold)); color: #10141d; font-weight: 600; }
-.progress-backup button:disabled { opacity: .5; cursor: wait; }
+.progress-backup summary { min-height: 44px; padding: 12px; border-radius: 12px; }
 .progress-backup :is(button,summary,a):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
 .progress-backup summary { cursor: pointer; color: rgb(var(--el-gold)); }
 .progress-backup-preview { padding-block: 16px; border-block: 1px solid var(--grimoire-line); margin-block: 14px; }
@@ -17,6 +12,7 @@
 .progress-backup-preview dt { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .progress-backup-preview dd { font-size: var(--ds-text-title); color: rgb(var(--el-gold)); font-variant-numeric: tabular-nums; }
 .progress-backup .progress-backup-error { color: #ffb4ae; }
+.progress-backup-preview > .ds-botao { inline-size: 100%; }
 .progress-backup-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .progress-backup-details { margin-top: 14px; }
 @media (min-width: 600px) { .progress-backup-actions { grid-template-columns: repeat(2,minmax(0,1fr)); } }
@@ -31,7 +27,7 @@
 .restore-comparison-notices { padding-left: 20px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.6; }
 .restore-comparison-xp { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-block: 12px; font-size: var(--ds-text-micro); }
 .restore-comparison-xp dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
-.progress-backup-restore-link { display: inline-flex; align-items: center; min-height: 44px; color: #d5b66f; text-decoration: underline; text-underline-offset: .2em; }
+.progress-backup-restore-link { display: inline-flex; align-items: center; min-height: 44px; color: #d5b66f; }
 .progress-backup-restore-link:focus-visible { outline: 2px solid #eceae3; outline-offset: 4px; border-radius: .25rem; }
 
 /* Account preparation reuses the grimoire palette and remains quiet until opened. */
@@ -40,11 +36,10 @@
 .account-preparation > summary svg { flex-shrink: 0; }
 .account-preparation-chevron { margin-inline-start: auto; }
 .account-preparation[open] > summary .account-preparation-chevron { transform: rotate(180deg); }
-.account-preparation > button { width: 100%; min-height: 48px; margin-block: 12px; }
+.account-preparation > button { width: 100%; margin-block: 12px; }
 .account-preparation-review { padding-block: 12px; overflow-wrap: anywhere; }
 .account-preparation-review :is(h3,h4) { margin-block: 12px; }
 .account-preparation-review dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-block: 16px; }
 .account-preparation-review dt { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .account-preparation-review dd { margin: 4px 0 0; font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.account-preparation .account-preparation-close { border-color: var(--grimoire-line); color: rgb(var(--el-text)); }
 @media (min-width: 600px) { .account-preparation-review .account-preparation-xp { grid-template-columns: repeat(4,minmax(0,1fr)); } }

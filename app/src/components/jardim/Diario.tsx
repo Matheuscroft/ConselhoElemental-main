@@ -94,7 +94,7 @@ function AntesEDepois({ planta, fotos }: { planta: Planta; fotos: Foto[] }) {
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassando(true)}><Play size={18} aria-hidden="true" />Ver o tempo passar</button></div>
       <Carretel quadros={quadros} escolhido={noMeio} aoEscolher={setNaFila} />
       <p className="ft-legenda" aria-live="polite"><strong>{nome(doMeio)}</strong></p>
-      <div className="ft-lados" role="group" aria-label="Comparar esta foto na cortina">
+      <div className="ds-fichas ds-fichas--linha ft-lados" role="group" aria-label="Comparar esta foto na cortina">
         <button type="button" aria-pressed={doMeio === primeira} disabled={noMeio === fotos.length - 1} onClick={() => comparar('antes')}>Usar como antes</button>
         <button type="button" aria-pressed={doMeio === segunda} disabled={noMeio === 0} onClick={() => comparar('depois')}>Usar como depois</button>
       </div>

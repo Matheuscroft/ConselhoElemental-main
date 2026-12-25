@@ -9,8 +9,7 @@
 .idiomas :is(h1, h2, h3, p) { margin: 0; }
 .idiomas .ds-elo { font-size: var(--ds-text-small); text-decoration: none; }
 .idiomas .ds-elo[disabled] { opacity: .4; }
-/* O topo do guia: a trilha leva o voltar e a engrenagem; o título fica sozinho no centro. */
-.idi-engrenagem { flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .35); background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+/* O topo do guia: a trilha leva o voltar e os ajustes; o título fica sozinho no centro. */
 .idi-topo { margin: -8px 0 0; }
 .idi-dia h2, .idi-cheia h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); line-height: 1.2; text-wrap: balance; }
 .idi-moldura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -22,7 +21,7 @@
 .idi-erro { font-size: var(--ds-text-small); color: #f0b4a4; }
 .idi-centro { justify-self: center; margin-inline: auto; text-align: center; }
 .idi-par { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.idi-par .ds-botao { padding-inline: 8px; }
+.idi-par .ds-botao { --botao-folga: 8px; }
 .idi-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; animation: idi-chega var(--ds-duration-settle) var(--ds-ease) both; }
 .idiomas .abas-pagina { margin-block: 0; }
 @keyframes idi-chega { from { opacity: 0; translate: 0 10px; } }
@@ -57,7 +56,7 @@
 .idi-dia-texto :is(h2, h3) { font-family: var(--ds-font-body); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
 .idi-dia .idi-dia-texto h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-fluid-title); }
 .idi-dia-texto p { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: balance; }
-.idi-dia > .ds-botao { inline-size: 100%; max-inline-size: 420px; margin-block-start: 4px; text-decoration: none; }
+.idi-dia > .ds-botao { inline-size: 100%; max-inline-size: 420px; margin-block-start: 4px; }
 .idi-secao { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: 8px 4px; }
 .idi-secao h2, .idi-cartao-topo h2, .idi-agora h2 { font-family: var(--ds-font-body); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.35; }
 .idi-secao h2 small { font-weight: 400; color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
@@ -125,16 +124,17 @@
 .idi-fichas[data-curtas] button { justify-content: center; padding-inline: 4px; }
 .idi-fichas[data-rolar] { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
 .idi-fichas[data-rolar]::-webkit-scrollbar { display: none; }
-.idi-fichas button { flex: none; display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; min-block-size: 44px; padding: 8px 16px; cursor: pointer; text-align: start; line-height: 1.3; color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-body); border: 1px solid rgb(var(--el-text) / .16); border-radius: 999px; background: rgb(var(--el-canvas) / .4);
+.idi-fichas button { flex: none; display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; min-block-size: 44px; padding: 8px 16px; cursor: pointer; text-align: start; line-height: 1.3; color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-body); border: 1px solid rgb(var(--el-text) / .16); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4);
   transition: background-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-press) var(--ds-ease); }
 .idi-fichas button:active { scale: .96; }
-.idi-fichas button[aria-pressed='true'] { border-color: #0000; color: rgb(var(--el-canvas)); font-weight: 600; background: #f0d59a; }
+.idi-fichas button[aria-pressed='true'] { font-weight: 600; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .idi-legenda { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgb(var(--el-gold) / .18); border-radius: 16px; background: rgb(var(--el-canvas) / .5); overflow: hidden; }
 .idi-legenda button { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 4px 10px; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-micro); cursor: pointer; }
 .idi-legenda button + button { border-inline-start: 1px solid rgb(var(--el-muted) / .14); }
 .idi-legenda b { order: -1; display: none; }
 .idi-legenda button > b { display: block; order: 0; font-size: var(--ds-text-lead); font-weight: 600; color: rgb(var(--el-text)); font-variant-numeric: tabular-nums; line-height: 1.2; }
-.idi-legenda button[aria-pressed='true'] { color: rgb(var(--el-text)); background: rgb(var(--el-gold) / .16); }
+.idi-legenda button[aria-pressed='true'], .idi-legenda button[aria-pressed='true'] > b { color: #fff; }
+.idi-legenda button[aria-pressed='true'] { background: var(--ds-escolha); }
 .idi-grupo { margin-block: 4px 2px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-muted)); }
 .idi-lista { list-style: none; margin: 0; padding: 0; min-width: 0; }
 .idi-lista > li { border-block-end: 1px solid rgb(var(--el-muted) / .13); }
@@ -155,9 +155,9 @@
 .idi-descricao { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 .idi-exemplo { padding: 14px 16px; border-radius: 12px; background: rgb(var(--el-canvas) / .55); font-size: var(--ds-text-lead); line-height: 1.5; overflow-wrap: anywhere; }
 .idi-estados { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.idi-estados button { display: grid; justify-items: center; align-content: center; gap: 8px; min-block-size: 84px; padding: 10px 4px; border: 1px solid rgb(var(--el-text) / .14); border-radius: 16px; background: rgb(var(--el-canvas) / .4); color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
+.idi-estados button { display: grid; justify-items: center; align-content: center; gap: 8px; min-block-size: 84px; padding: 10px 4px; border: 1px solid rgb(var(--el-text) / .14); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
 .idi-estados button:active { scale: .96; }
-.idi-estados button[aria-pressed='true'] { color: rgb(var(--el-text)); border-color: rgb(var(--el-gold) / .8); background: rgb(var(--el-gold) / .14); }
+.idi-estados button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .idi-arrumar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .idi-arrumar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; padding: 0; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; }
 .idi-quieto { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-muted)); cursor: pointer; }
@@ -168,7 +168,6 @@
 .idi-form > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .idi-form h3, .idi-campo > span, .idi-bandeiras legend { font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.4; color: rgb(var(--el-muted)); }
 .idi-salvar { --pe: calc(20px + env(safe-area-inset-bottom)); position: sticky; inset-block-end: calc(var(--pe) * -1); z-index: 2; display: grid; margin: -10px -16px calc(var(--pe) * -1); padding: 10px 16px var(--pe); background: linear-gradient(#0000, rgb(var(--el-surface)) 14px); }
-.idi-salvar .ds-botao:disabled { opacity: 1; color: rgb(var(--el-muted)); background: rgb(var(--el-canvas)); box-shadow: none; }
 .idi-campo { display: grid; gap: 8px; min-width: 0; }
 .idi-campo input, .idi-busca { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; min-block-size: 48px; padding: 10px 14px; font: inherit; font-size: var(--ds-text-body); color: rgb(var(--el-text)); color-scheme: dark; border: 1px solid rgb(var(--el-text) / .16); border-radius: 12px; background: rgb(var(--el-canvas) / .55); }
 .idi-campo input::placeholder, .idi-busca input::placeholder { color: rgb(var(--el-muted) / .8); }
@@ -181,8 +180,8 @@
 .idi-liga { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--ds-text-body); }
 .idi-bandeiras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
 .idi-bandeiras legend { margin-block-end: 10px; padding: 0; }
-.idi-bandeiras label { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 4px 10px; text-align: center; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-text) / .14); border-radius: 16px; background: rgb(var(--el-canvas) / .4); cursor: pointer; }
-.idi-bandeiras label:has(:checked) { border-color: rgb(var(--el-gold) / .8); background: rgb(var(--el-gold) / .14); font-weight: 600; }
+.idi-bandeiras label { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 4px 10px; text-align: center; font-size: var(--ds-text-small); border: 1px solid rgb(var(--el-text) / .14); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); cursor: pointer; }
+.idi-bandeiras label:has(:checked) { font-weight: 600; color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .idi-bandeiras label:has(:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 .idi-bandeiras input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
 .idiomas-bandeira { flex: none; inline-size: 42px; block-size: 28px; border-radius: 12px / 16px; box-shadow: 0 0 0 1px rgb(var(--el-text) / .18); overflow: hidden; }
@@ -281,8 +280,8 @@
 .idi-opcoes, .idi-frases { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-inline-size: 0; margin: 0; padding: 0; border: 0; animation: idi-chega var(--ds-duration-settle) var(--ds-ease) both; }
 .idi-opcoes legend { padding: 0; margin-block-end: 22px; font-size: var(--ds-text-title); font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .idi-opcoes legend small { display: block; margin-block-end: 8px; font-size: var(--ds-text-small); font-weight: 400; color: rgb(var(--el-muted)); }
-.idi-opcoes label, .idi-frases label { position: relative; display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding: 12px 16px; box-sizing: border-box; border: 1px solid rgb(var(--el-text) / .16); border-radius: 16px; background: rgb(var(--el-canvas) / .45); font-size: var(--ds-text-body); line-height: 1.45; cursor: pointer; transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.idi-opcoes label:has(:checked), .idi-frases label:has(:checked) { border-color: rgb(var(--el-gold) / .85); background: rgb(var(--el-gold) / .16); }
+.idi-opcoes label, .idi-frases label { position: relative; display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding: 12px 16px; box-sizing: border-box; border: 1px solid rgb(var(--el-text) / .16); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .45); font-size: var(--ds-text-body); line-height: 1.45; cursor: pointer; transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
+.idi-opcoes label:has(:checked), .idi-frases label:has(:checked) { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .idi-opcoes label[data-quieta]:not(:has(:checked)) { justify-content: center; border-color: #0000; background: none; color: rgb(var(--el-muted)); }
 .idi-opcoes label[data-quieta] { justify-content: center; }
 .idi-opcoes label:has(:focus-visible) { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }

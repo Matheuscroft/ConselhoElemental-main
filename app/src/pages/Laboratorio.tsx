@@ -64,7 +64,7 @@ function PainelNivel() {
       <Bloco titulo="Subida de nível" nota="A tela cheia do anel do Santuário, os quatro elementos e o número novo.">
         <div className="lab-cenarios" role="group" aria-label="Cenários rápidos">
           <span className="lab-rotulo">Cenários rápidos</span>
-          <div className="lab-segmentos">
+          <div className="ds-fichas ds-fichas--linha">
             <button type="button" onClick={() => { setDe(4); setTitulo('Aprendiz'); setFracao(0.12); setFracaoAntes(0.9); setFaltam(120); }}>Subida comum</button>
             <button type="button" onClick={() => { setDe(9); setTitulo('Adepto'); setFracao(0.02); setFracaoAntes(0.98); setFaltam(480); }}>Salto de título</button>
             <button type="button" onClick={() => { setDe(29); setTitulo('Mestre'); setFracao(0.5); setFracaoAntes(0.5); setFaltam(900); }}>Nível alto</button>
@@ -200,7 +200,7 @@ function PainelRecompensa() {
     <Bloco titulo="Recibo de recompensa" nota={progresso.level > nivelAntes ? `Sobe do nível ${nivelAntes} para ${progresso.level}.` : 'Sem subida de nível com estes valores.'}>
       <div className="lab-cenarios" role="group" aria-label="Cenários rápidos">
         <span className="lab-rotulo">Cenários rápidos</span>
-        <div className="lab-segmentos">
+        <div className="ds-fichas ds-fichas--linha">
           <button type="button" onClick={() => { setAntes(380); setGanho(60); setToque((n) => n + 1); }}>Ganho comum</button>
           <button type="button" onClick={() => { const alvo = xpDoNivel(4); setAntes(Math.max(0, alvo - 30)); setGanho(80); setToque((n) => n + 1); }}>Sobe de nível</button>
           <button type="button" onClick={() => { setAntes(2000); setGanho(0); setToque((n) => n + 1); }}>Sem XP</button>

@@ -14,6 +14,6 @@ export function Adicionar({ rotulo, children }: { rotulo: string; children: (fec
   if (!aberto) return <button ref={botao} type="button" className="ds-botao liceu-adicionar" data-tipo="secundario" onClick={() => setAberto(true)}><Plus size={18} aria-hidden="true" />{rotulo}</button>;
   return <div ref={caixa} tabIndex={-1} className="liceu-novo" role="group" aria-label={rotulo}>
     {children(fechar)}
-    <button type="button" className="ds-elo" onClick={fechar}>Fechar sem adicionar</button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={fechar}>Fechar sem adicionar</button>
   </div>;
 }

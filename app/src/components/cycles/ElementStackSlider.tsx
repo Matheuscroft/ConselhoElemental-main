@@ -130,7 +130,7 @@ export function ElementStackSlider({ elemento, onElemento, semConfirmar = false,
       <p className="sr-only" aria-live="polite">{ELEMENTS[atual].name}, {indice + 1} de {ORDEM.length}. {ELEMENTS[atual].description}</p>
       <div className="es-rodape" data-sem-confirmar={semConfirmar ? '' : undefined}>
         {semConfirmar ? null : (
-          <button type="button" className="es-escolher" aria-pressed={escolhido} onClick={() => onElemento(escolhido ? null : atual)}>
+          <button type="button" className="ds-botao es-escolher" data-tipo={escolhido ? 'secundario' : 'primario'} aria-pressed={escolhido} onClick={() => onElemento(escolhido ? null : atual)}>
             {escolhido ? <>✓ {ELEMENTS[atual].name} escolhido</> : <>Escolher {ELEMENTS[atual].name}</>}
           </button>
         )}

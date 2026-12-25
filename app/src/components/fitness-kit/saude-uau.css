@@ -70,7 +70,7 @@
 .saude-cena [data-luz][data-luz-acesa]::after { opacity: 1; transition-duration: var(--ds-duration-feedback); }
 
 /* ---------- Texto e ritmo comuns ---------- */
-.saude-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 20px; }
+.saude-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 20px; }
 .saude-cabeca > div { min-inline-size: 0; }
 .saude-cabeca :is(h1, h2) {
   margin: 0;
@@ -99,19 +99,13 @@
   color: rgb(var(--el-gold));
   cursor: pointer;
 }
-.saude-link:focus-visible,
-.saude-atalho:focus-visible,
-.saude-semana-passo:focus-visible,
-.saude-semana-atual:focus-visible,
-.saude-excluir:focus-visible,
-.saude-runa:focus-visible,
-.saude-detalhes > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.saude-link:focus-visible, .saude-excluir:focus-visible, .saude-runa:focus-visible, .saude-detalhes > summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
 
 .saude-secao { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); color: rgb(var(--el-text)); }
 .saude-cena > .saude-secao, .saude-cena > .saude-secao-linha { margin-block: 28px 12px; }
 .saude-secao-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 12px; min-block-size: 44px; }
 .saude-secao-linha small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.saude-nota { margin: 12px 0 0; font-size: var(--ds-text-micro); line-height: 1.55; color: rgb(var(--el-muted)); text-wrap: pretty; }
+.saude-nota { margin: 12px 0; font-size: var(--ds-text-micro); line-height: 1.55; color: rgb(var(--el-muted)); text-wrap: pretty; }
 .saude-pilha { display: grid; gap: 20px; min-inline-size: 0; }
 .saude-pilha-pagina { margin-block-start: 32px; }
 .saude-lista { display: grid; gap: var(--ds-ritmo-lista); margin: 0; padding: 0; list-style: none; }
@@ -351,8 +345,6 @@
 .saude-medida dd { margin: 0; flex: none; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(var(--el-text)); }
 .saude-medida dd span { margin-inline-start: 3px; font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
 .saude-corpo-convite p { margin: 0; font-size: var(--ds-text-small); line-height: 1.55; color: rgb(var(--el-muted)); text-wrap: pretty; }
-/* A ação principal: ouro cheio, com um brilho por baixo. */
-.saude-corpo .saude-corpo-acao { box-shadow: 0 6px 22px color-mix(in srgb, rgb(var(--el-gold)) 28%, transparent); }
 
 .saude-extras { padding: 16px; border-radius: var(--ds-raio-runa); min-inline-size: 0; }
 .saude-extras dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
@@ -464,11 +456,6 @@
 
 /* ---------- Semana: navegação e os dias ---------- */
 .saude-semana-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 4px; }
-.saude-cena .saude-semana-passo { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; border-radius: 50%; color: rgb(var(--el-text)); cursor: pointer; }
-.saude-semana-passo svg { inline-size: 20px; block-size: 20px; }
-.saude-semana-passo:disabled { opacity: .3; cursor: default; }
-.saude-semana-atual { min-block-size: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--ds-raio-controle); font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-gold)); cursor: pointer; transition: border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.saude-semana-atual[data-fora] { border-color: rgb(var(--el-gold) / .4); background: rgb(var(--el-gold) / .08); }
 
 .saude-dias { display: grid; gap: var(--ds-ritmo-lista); margin: 0; padding: 0; list-style: none; }
 .saude-cena .saude-dia { display: flex; align-items: center; gap: 12px; min-block-size: 64px; padding: 8px 4px 8px 8px; border-radius: var(--ds-raio-runa); }
@@ -485,10 +472,7 @@
 
 /* ---------- Atalhos e fecho de Hoje ---------- */
 .saude-atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block-start: 20px; }
-.saude-cena .saude-atalho { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 52px; padding: 0 12px; border-radius: var(--ds-raio-runa); font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-text)); cursor: pointer; transition: border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure); }
-.saude-cena .saude-atalho:active { transform: scale(.985); transition-duration: var(--ds-duration-press); }
-.saude-atalho svg { flex: none; inline-size: 20px; block-size: 20px; color: rgb(var(--el-gold)); }
-@media (hover: hover) { .saude-cena .saude-atalho:hover { border-color: rgb(var(--el-gold) / .45); } }
+.saude-atalhos > .ds-botao { --botao-folga: 10px; }
 .saude-acao-final { display: flex; justify-content: center; margin-block-start: 28px; }
 
 /* ---------- Telas estreitas (360px) ---------- */
@@ -516,7 +500,7 @@
   .saude-ponto::after, .saude-barra[data-hoje] .saude-barra-preenche::after { animation: none; }
   .saude-ponto::after { display: none; }
   .saude-barra[data-hoje] .saude-barra-preenche::after { display: none; }
-  .saude-cena button.saude-runa:active, .saude-cena .saude-atalho:active { transform: none; }
+  .saude-cena button.saude-runa:active { transform: none; }
   .saude-spark svg { clip-path: none; transition: none; }
 }
 

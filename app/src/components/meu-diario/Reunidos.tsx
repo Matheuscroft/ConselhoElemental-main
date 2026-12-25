@@ -16,7 +16,7 @@ export function Reunidos() {
   const [origens, setOrigens] = useState(ler), [busca, setBusca] = useState(''), [quantos, setQuantos] = useState(POR_VEZ), trechos = reunir(fontes, origens, busca), visiveis = trechos.slice(0, quantos), dias = [...new Set(visiveis.map(item => item.dia))];
   const alternar = (id: OrigemDoTrecho) => { const novas = lerOrigens(origens.includes(id) ? origens.filter(outra => outra !== id) : [...origens, id]); setOrigens(novas); guardar(novas); setQuantos(POR_VEZ); };
   return <>
-    <fieldset className="md-origens"><legend>De onde</legend>{ORIGENS.map(origem => <button key={origem.id} type="button" aria-pressed={origens.includes(origem.id)} onClick={() => alternar(origem.id)}>{origem.nome}</button>)}</fieldset>
+    <fieldset className="ds-fichas ds-fichas--linha md-origens"><legend>De onde</legend>{ORIGENS.map(origem => <button key={origem.id} type="button" aria-pressed={origens.includes(origem.id)} onClick={() => alternar(origem.id)}>{origem.nome}</button>)}</fieldset>
     <p className="liceu-nota">O que é mais íntimo só aparece se você ligar. A escolha vale para este aparelho.</p>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} autoComplete="off" onChange={evento => { setBusca(evento.target.value); setQuantos(POR_VEZ); }} /></label>
     {!trechos.length && <section className="ds-moldura" aria-label="Reunidos"><p className="liceu-nota">{busca.trim() ? 'Nada com essa busca.' : origens.length ? 'Ainda não há nada escrito aí. O que você aprender num livro ou anotar numa aula aparece aqui.' : 'Escolha de onde mostrar.'}</p></section>}

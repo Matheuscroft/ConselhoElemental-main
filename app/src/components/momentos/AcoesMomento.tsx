@@ -12,7 +12,7 @@ export function AcoesMomento({ temFoto, aoEscolher, aoRemover }: {
 }) {
   return (
     <div className="reel-acoes">
-      <label className="reel-acao">
+      <label className="ds-botao" data-tipo="secundario" data-curto="">
         <Camera size={16} aria-hidden="true" />
         {temFoto ? 'Trocar foto' : 'Guardar momento'}
         <input
@@ -26,7 +26,7 @@ export function AcoesMomento({ temFoto, aoEscolher, aoRemover }: {
         />
       </label>
       {temFoto ? (
-        <button type="button" className="reel-acao" onClick={aoRemover}>
+        <button type="button" className="ds-botao" data-tipo="fantasma" data-curto="" onClick={aoRemover}>
           <Trash2 size={16} aria-hidden="true" />
           Remover
         </button>

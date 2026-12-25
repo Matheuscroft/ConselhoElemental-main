@@ -141,8 +141,8 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
   const telaNome = <>
     <label className="ds-campo"><span>Nome (como você chama)</span><input autoFocus required maxLength={LIMITES.nomeMax} value={r.nome} onChange={event => { setDigitando(true); aoMudar({ nome: event.target.value }); }} /></label>
     {digitando && <SugestoesDeRemedio digitado={r.nome} aoEscolher={remedio => { setDigitando(false); aoMudar({ nome: remedio.nome.slice(0, LIMITES.nomeMax), compostos: compostosEscolhidos(remedio, r.compostos) }); }} />}
-    <div role="radiogroup" aria-label="Categoria" className="botica-formatos">
-      {CATEGORIAS.map(c => <button key={c.valor} type="button" role="radio" aria-checked={r.categoria === c.valor} className="ds-elo" onClick={() => aoMudar({ categoria: c.valor as CategoriaBotica })}>{c.rotulo}</button>)}
+    <div role="radiogroup" aria-label="Categoria" className="ds-fichas ds-fichas--linha">
+      {CATEGORIAS.map(c => <button key={c.valor} type="button" role="radio" aria-checked={r.categoria === c.valor} onClick={() => aoMudar({ categoria: c.valor as CategoriaBotica })}>{c.rotulo}</button>)}
     </div>
     <fieldset className="botica-compostos"><legend>Composto ou droga (opcional)</legend>
       {r.compostos.map((c, index) => <div key={index} className="botica-composto">
@@ -167,8 +167,8 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     <legend className="botica-sr">Aparência</legend>
     <div className="botica-aparencia-topo"><span className="bot-frasco bot-frasco-grande"><PilulaIcone forma={r.forma} aparencia={r.aparencia} nome={r.nome} tamanho={84} rotulo="Prévia do ícone" /></span>
       {r.aparencia && <button type="button" className="ds-elo" onClick={() => aoMudar({ aparencia: null })}>Voltar ao padrão</button>}</div>
-    {r.forma === 'comprimido' && <><small>Formato</small><div role="radiogroup" aria-label="Formato do comprimido" className="botica-formatos">
-      {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} className="ds-elo" onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
+    {r.forma === 'comprimido' && <><small>Formato</small><div role="radiogroup" aria-label="Formato do comprimido" className="ds-fichas ds-fichas--linha">
+      {FORMATOS_COMPRIMIDO.map(f => <button key={f.id} type="button" role="radio" aria-checked={atual.formato === f.id} onClick={() => muda({ formato: f.id })}>{f.rotulo}</button>)}
     </div></>}
     <small>Cor</small>{cores('Cor principal', atual.cor, id => muda({ cor: id }))}
     <small>{r.forma === 'capsula' ? 'Outra metade' : 'Detalhe (tampa, miolo)'}</small>{cores('Segunda cor', atual.cor2, id => muda({ cor2: id }))}
@@ -274,7 +274,7 @@ export function AssistenteItem({ rascunho: r, editando, aoMudar, aoSalvar, aoCan
     {erro && <p className="botica-mensagem" role="alert" data-erro>{erro}</p>}
     <div className="botica-form-acoes">
       {rapido && ultima && <button type="button" className="ds-elo bot-personalizar" onClick={() => { setRapido(false); ir('aparencia'); }}><ArcaneIcon name="tintura" size={20} />Personalizar cor, frequência e estoque</button>}
-      {indice > 0 ? <button type="button" className="ds-elo" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
+      {indice > 0 ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={voltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Cancelar</button>}
       <button type="submit" className="ds-botao botica-avancar" data-tipo="primario">{ultima ? <><Check size={16} aria-hidden="true" />Salvar item</> : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
     </div>
   </form>;

@@ -24,14 +24,14 @@ export function ProjectChapters({ trail }: { trail: QuestTrail }) {
         </summary>
         <div className="quest-chapter-content ds-runa-conteudo">
           {chapter.progress != null && Number.isFinite(chapter.progress) && <p>Progresso registrado do capítulo: {chapter.progress}%</p>}
-          {next && !trail.archived && !trail.completed && <Link className="quest-primary" to={trailHref(trail.key, next.key)}>Continuar capítulo</Link>}
+          {next && !trail.archived && !trail.completed && <Link className="ds-botao" data-tipo="primario" to={trailHref(trail.key, next.key)}>Continuar capítulo</Link>}
           {steps.length ? <ul aria-label={`Atividades de ${chapter.title}`}>{steps.map(step => <li key={step.key}>
             {step.available ? <Link className="ds-linha" data-element={step.element} data-estado={step.completed ? 'selado' : undefined} to={trailHref(trail.key, step.key)}>
               {step.completed ? <ArcaneIcon name="concluir" size={28} /> : <QuestRune element={step.element} size={28} />}
               <span><strong>{step.title}</strong><small>{step.completed ? 'Concluído' : step.kind === 'habit' ? 'Ciclo, execução no calendário' : step.native ? 'Treino, execução no módulo' : step.hasChildren ? 'Encargo com subitens' : 'Encargo disponível'}</small></span><ArcaneIcon name="chevron" className="ds-linha-chevron" size={16} />
             </Link> : <div className="quest-chapter-unavailable ds-linha" data-estado="selado"><ArcaneIcon name="alerta" size={28} /><span><strong>{step.title}</strong><small>Referência indisponível</small></span></div>}
           </li>)}</ul> : <p>Este capítulo ainda não tem atividades. Na trilha, use Adicionar etapa e selecione este capítulo.</p>}
-          {!steps.length && !trail.archived && !trail.completed && <Link className="quest-secondary" to={trailHref(trail.key)}>Abrir trilha</Link>}
+          {!steps.length && !trail.archived && !trail.completed && <Link className="ds-botao" data-tipo="secundario" to={trailHref(trail.key)}>Abrir trilha</Link>}
         </div>
       </details>;
     })}

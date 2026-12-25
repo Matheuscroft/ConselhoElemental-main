@@ -19,6 +19,6 @@ export function SonoCurto({ aoDispensar }: { aoDispensar: () => void }) {
     <p>Deslize para ver os sete efeitos.</p>
     <dl tabIndex={0} aria-label="Efeitos do sono curto">{EFEITOS.map(([titulo, texto]) => <div key={titulo}><dt>{titulo}</dt><dd>{texto}</dd></div>)}</dl>
     <p className="repouso-fontes">Fontes: {[CONSENSO, NHLBI, CDC].map((fonte, i) => <span key={fonte.url}>{i > 0 && ' · '}<a href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}</a></span>)}. O consenso trata de adultos que dormem menos de 7 h com frequência.</p>
-    <button type="button" className="ds-elo" onClick={aoDispensar}>Fechar</button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoDispensar}>Fechar</button>
   </aside>;
 }

@@ -55,6 +55,8 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
   const principal = dia?.planejados[0]?.modalidade;
   const planejados = dia?.planejados ?? [];
   const feitos = dia?.feitos ?? [];
+  // Uma ação principal por folha: executar o próximo do dia; sem treino por fazer, planejar.
+  const aFazer = planejados.filter((p) => !p.cumprido);
   return <Dialog open={!!dia} onOpenChange={(aberto) => { if (!aberto) setPlanejando(false); onOpenChange(aberto); }}>
     <DialogContent ref={ligarLuz} data-luz="" data-element={principal ? elementoDaModalidade(principal) : 'fogo'} aria-labelledby={titleId} showCloseButton={false} overlayClassName="dialogo-veu" className="dialogo-treino dg-compacto ds-folha pl-folha">
       <DialogoCabeca icone={CalendarDays} sobretitulo="Plano da semana" fechar="Fechar plano do dia">
@@ -79,7 +81,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
                 </span>
                 {p.cumprido
                   ? <span className="pl-chip" data-tom="feito"><Check size={16} aria-hidden="true" />Feito</span>
-                  : template && <button type="button" className="pl-executar" disabled={(!!active) || template.exercises.length === 0} onClick={() => executar(template)}><Play size={16} aria-hidden="true" /><span>{emAndamento ? 'Sessão em andamento' : 'Executar agora'}</span></button>}
+                  : template && <button type="button" className="ds-botao pl-executar" data-tipo={p === aFazer[0] ? 'primario' : 'secundario'} data-curto="" disabled={(!!active) || template.exercises.length === 0} onClick={() => executar(template)}><Play size={16} aria-hidden="true" /><span>{emAndamento ? 'Sessão em andamento' : 'Executar agora'}</span></button>}
               </li>;
             })}
           </ul>
@@ -101,7 +103,7 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
           <div className="dg-secao-cab"><h3 className="dg-secao-titulo ds-titulo-ornado">Planejar</h3></div>
           <p className="dg-nota">Para repetir na semana, torne o treino um Ciclo. Para um dia só, marque a data no próprio treino.</p>
           {templates.length === 0
-            ? <div className="pl-vazio ds-pane"><p>Você ainda não tem treinos salvos. Crie um numa modalidade e volte aqui.</p><button type="button" className="dg-btn" data-tipo="secundario" onClick={() => { fechar(); onCriar(); }}>Explorar modalidades</button></div>
+            ? <div className="pl-vazio ds-pane"><p>Você ainda não tem treinos salvos. Crie um numa modalidade e volte aqui.</p><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); onCriar(); }}>Explorar modalidades</button></div>
             : <ul className="pl-lista">
               {templates.map((t) => {
                 const Icone = CATEGORY_ICONS[t.modality];
@@ -110,8 +112,8 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
                   <span className="pl-sigilo" aria-hidden="true"><Icone size={22} strokeWidth={1.55} /></span>
                   <span className="pl-linha-texto"><span className="pl-linha-nome">{t.name}</span><span className="pl-linha-meta">{ciclo ? 'Já é um Ciclo' : t.scheduledAt ? `Data marcada: ${new Date(t.scheduledAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : CATEGORY_LABELS[t.modality]}</span></span>
                   <span className="pl-linha-acoes">
-                    <button type="button" className="pl-mini" aria-label={`Marcar data de ${t.name}`} onClick={() => onAgendar(t)}><CalendarDays size={18} aria-hidden="true" /><span>Data</span></button>
-                    <button type="button" className="pl-mini" aria-label={ciclo ? `${t.name} já está em um Ciclo` : `Tornar ${t.name} um Ciclo`} disabled={ciclo} onClick={() => onCiclo(t)}>{ciclo ? <Check size={18} aria-hidden="true" /> : <Repeat2 size={18} aria-hidden="true" />}<span>{ciclo ? 'Em ciclo' : 'Ciclo'}</span></button>
+                    <button type="button" className="ds-botao pl-mini" data-tipo="secundario" data-curto="" aria-label={`Marcar data de ${t.name}`} onClick={() => onAgendar(t)}><CalendarDays size={18} aria-hidden="true" /><span>Data</span></button>
+                    <button type="button" className="ds-botao pl-mini" data-tipo="secundario" data-curto="" aria-label={ciclo ? `${t.name} já está em um Ciclo` : `Tornar ${t.name} um Ciclo`} disabled={ciclo} onClick={() => onCiclo(t)}>{ciclo ? <Check size={18} aria-hidden="true" /> : <Repeat2 size={18} aria-hidden="true" />}<span>{ciclo ? 'Em ciclo' : 'Ciclo'}</span></button>
                   </span>
                 </li>;
               })}
@@ -120,8 +122,8 @@ export function PlanoDia({ dia, templates, onOpenChange, onCiclo, onAgendar, onC
       </div>
       <footer className="dg-pe">
         <div className="dg-pe-acoes">
-          <button type="button" className="dg-btn" data-tipo="fantasma" onClick={() => { fechar(); navigate('/ciclos'); }}>Ver nos Ciclos</button>
-          <button type="button" className="dg-btn ds-botao" data-tipo="primario" aria-pressed={planejando} onClick={() => setPlanejando((v) => !v)}>{planejando ? 'Ocultar planejamento' : 'Planejar'}</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { fechar(); navigate('/ciclos'); }}>Ver nos Ciclos</button>
+          <button type="button" className="ds-botao" data-tipo={aFazer.length ? 'secundario' : 'primario'} aria-pressed={planejando} onClick={() => setPlanejando((v) => !v)}>{planejando ? 'Ocultar planejamento' : 'Planejar'}</button>
         </div>
       </footer>
     </DialogContent>

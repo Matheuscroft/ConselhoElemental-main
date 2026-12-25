@@ -81,7 +81,7 @@ export function Hoje({ hoje, caminhos, filtro, aoUsar, aoFazer, aoConsagrar, aoN
       <form className="liceu-form" noValidate onSubmit={evento => { evento.preventDefault(); anotar(); }}>
         <label className="ds-campo"><span>O que você pressente?</span><textarea rows={2} maxLength={LIMITES.texto} value={palpite} onChange={e => setPalpite(e.target.value)} placeholder="Um palpite, um sinal, um sonho" /></label>
         <p className="liceu-nota">Depois, no diário, você diz se fez sentido. Não há nota de acerto.</p>
-        <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="secundario" disabled={!palpite.trim()}>Guardar palpite</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="submit" className="ds-botao" data-tipo="secundario" disabled={!palpite.trim()}>Guardar palpite</button></div>
       </form>
     </section>
     {aberto && !folha && <FichaDoObjeto objeto={aberto} hoje={hoje} aoConsagrar={(ritual, objeto) => { setFicha(null); aoConsagrar(ritual, objeto); }} aoMudar={() => setFolha(aberto)} aoFechar={() => setFicha(null)} />}

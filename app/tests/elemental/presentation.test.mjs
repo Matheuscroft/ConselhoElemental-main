@@ -12,7 +12,7 @@ test('timer exposes the supplied time and offers pausing and completing once eac
   const props = { title: 'Ritual de teste', element: 'agua', time: '01:02:03', running: true, onToggle() {}, onComplete() {} };
   const html = renderToStaticMarkup(React.createElement(ElementalTimer, props));
   assert.match(html, /role="timer"/); assert.match(html, /01:02:03/); assert.match(html, /Pausar/);
-  assert.equal((html.match(/class="foco-pausar"/g) || []).length, 1); assert.equal((html.match(/class="foco-concluir"/g) || []).length, 1);
+  assert.equal((html.match(/class="ds-botao foco-pausar"/g) || []).length, 1); assert.equal((html.match(/class="ds-botao foco-concluir"/g) || []).length, 1);
   assert.doesNotMatch(html, /aria-live="assertive"/);
   const paused = renderToStaticMarkup(React.createElement(ElementalTimer, { ...props, running: false }));
   assert.match(paused, /Retomar/); assert.match(paused, /data-running="false"/);

@@ -104,10 +104,6 @@
 .cycles-workspace .cycle-task-checkbox { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
 .cycles-workspace .cycle-task-checkbox:active { scale: .82; transition-duration: var(--ds-duration-press); }
 
-/* Every pressable thing of this screen answers with the same spring. */
-.cycles-workspace :is(.cycle-execution-actions button, .cycle-primary, .cycle-date-arrow, .cycle-empty button) { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.cycles-workspace :is(.cycle-execution-actions button, .cycle-primary, .cycle-date-arrow, .cycle-empty button):active:not(:disabled) { scale: .955; transition-duration: var(--ds-duration-press); }
-
 /* Small targets still on this screen reach the 44px of a thumb. */
 .cycles-workspace .cycle-sequence-card-actions > button { min-width: 44px; min-height: 44px; }
 .cycles-workspace .cycle-sequence-card-actions { gap: 0; }
@@ -176,7 +172,6 @@
 .cycles-workspace[data-entrada='plena']::before { animation: ciclos-aparecer var(--ds-duration-conjure) var(--ds-ease) backwards; }
 .cycles-workspace[data-entrada='plena'] .cycles-emblem { animation: ciclos-surgir var(--ds-duration-settle) var(--ds-ease-conjure) var(--ds-stagger) backwards; }
 .cycles-workspace[data-entrada='plena'] .cycles-heading > div { animation: ciclos-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 2) backwards; }
-.cycles-workspace[data-entrada='plena'] .cycles-header .cycle-primary { animation: ciclos-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 4) backwards; }
 .cycles-workspace[data-entrada='plena'] .cycle-placar { animation: ciclos-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 5) backwards; }
 .cycles-workspace[data-entrada='plena'] .cycle-day-luz { animation: ciclos-aparecer var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
 .cycles-workspace[data-entrada='plena'] .cycle-day-panel { animation: ciclos-subir var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-reveal) backwards; }
@@ -218,18 +213,14 @@
 @media (max-width: 420px) {
   .cycles-workspace .cycle-date-selected strong { font-size: .9375rem; letter-spacing: 0; white-space: nowrap; }
 }
+/* Na tela mais estreita a data desce para duas linhas: numa só, ela passava por baixo da seta. */
+@media (max-width: 359px) {
+  .cycles-workspace .cycle-date-selected strong { white-space: normal; text-wrap: balance; }
+}
 
-/* The main button has a lip and a top highlight, and sinks when pressed (same depth as the rest of the app). */
-.cycles-workspace .cycle-primary { box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }
-.cycles-workspace .cycle-primary:active:not(:disabled) { translate: 0 4px; box-shadow: 0 0 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }
 
 /* ---------- Compact routine cards: the quiet "add counter" action and "Iniciar" share one row ---------- */
 .cycles-workspace .cycle-card-metadata > .cycle-meta-line { flex: 1 0 100%; }
-.cycles-workspace .cycle-daily-counter:has(> .cycle-counter-enable) { flex: 1 1 0; inline-size: auto; min-inline-size: 0; margin: 0; }
-.cycles-workspace .cycle-daily-counter:has(> .cycle-counter-enable) .cycle-counter-enable {
-  inline-size: auto; justify-content: flex-start; padding-inline: 0; border: 0; background: none;
-  color: rgb(var(--el-muted)); font-size: var(--ds-text-small); font-weight: 500;
-}
 .cycles-workspace .cycle-card-metadata > .cycle-execution-actions { inline-size: auto; flex: 0 0 auto; margin-inline-start: auto; }
 
 /* The row of seals is the day's progress: bigger, joined by a thread, and lit when its cycle is done. */
@@ -269,7 +260,7 @@
 .cycle-composer .cycle-composer-name input { min-block-size: 52px; border-radius: 16px; border-color: rgb(var(--el-gold) / .28); background: rgb(var(--el-canvas) / .7); box-shadow: inset 0 2px 6px rgb(0 0 0 / .28); transition: border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease); }
 .cycle-composer .cycle-composer-name input:focus-visible { outline: none; border-color: rgb(var(--el-gold) / .85); box-shadow: inset 0 2px 6px rgb(0 0 0 / .28), 0 0 0 3px rgb(var(--el-gold) / .22); }
 .cycle-composer-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: -8px; }
-.cycle-composer-sugestoes button { min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 50px; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); font-size: var(--ds-text-small); transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease); }
+.cycle-composer-sugestoes button { min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .24); border-radius: 50px; background: rgb(var(--el-canvas) / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .3); color: rgb(var(--el-text)); font-size: var(--ds-text-small); transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease); }
 .cycle-composer-sugestoes button:active { transform: scale(.95); background: rgb(var(--el-gold) / .18); }
 .cycle-weekdays > p strong { display: block; margin-block-end: 2px; color: rgb(var(--el-gold)); font-weight: 600; }
 .cycle-composer-ajuda { border-radius: 16px; border: 1px solid rgb(var(--el-muted) / .18); background: rgb(var(--el-canvas) / .4); }
@@ -304,16 +295,8 @@
 .cycle-composer-dialog[data-state="open"] .cycle-composer > :nth-child(4) { animation-delay: calc(var(--ds-stagger) * 3); }
 .cycle-composer-dialog[data-state="open"] .cycle-composer > :nth-child(n+5) { animation-delay: calc(var(--ds-stagger) * 4); }
 
-/* The live schedule in the preview, and a sheen that crosses the create button once, the moment it becomes ready. */
+/* The live schedule in the preview. */
 .cycle-composer .cycle-composer-preview p b { color: rgb(var(--el-gold)); font-weight: 600; }
-.cycle-composer footer button[type="submit"] { position: relative; overflow: hidden; }
-.cycle-composer footer button[type="submit"]:not(:disabled)::after {
-  content: ''; position: absolute; inset-block: 0; inset-inline-start: -60%; inline-size: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .38), transparent); transform: skewX(-18deg);
-  animation: cycle-composer-brilho calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease) both;
-}
-@keyframes cycle-composer-brilho { from { inset-inline-start: -60%; } to { inset-inline-start: 130%; } }
-@media (prefers-reduced-motion: reduce) { .cycle-composer footer button[type="submit"]::after { display: none; } }
 
 /* ==========================================================================
    Criar ciclo, repaginado: o formulário inteiro acompanha o que você escolhe.
@@ -364,15 +347,12 @@
 
 /* ritmos rápidos */
 .cycle-ritmo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-block-end: 14px; }
-.cycle-ritmo > button { min-block-size: 44px; padding-inline: 6px; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--cc-acento) 35%, transparent); border-radius: 50px; background: transparent; color: rgb(var(--el-text)); font-size: var(--ds-text-small); transition: transform var(--ds-duration-press) var(--ds-ease), background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
-.cycle-ritmo > button[aria-pressed="true"] { border-color: var(--cc-acento); background: color-mix(in srgb, var(--cc-acento) 22%, transparent); color: var(--cc-acento); font-weight: 600; }
-.cycle-ritmo > button:active { transform: scale(.95); }
+.cycle-ritmo > button { min-block-size: 44px; padding-inline: 6px; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--cc-acento) 35%, transparent); border-radius: var(--ds-raio-controle); background: transparent; color: rgb(var(--el-text)); font-size: var(--ds-text-small); transition: background var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.cycle-ritmo > button[aria-pressed="true"] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); box-shadow: 0 2px 14px -4px var(--botao-luz); outline: 1px solid rgb(240 220 168 / .34); outline-offset: -5px; font-weight: 600; }
 
 /* rodapé inteligente */
 .cycle-composer footer { grid-template-columns: 1fr 1.5fr; }
 .cycle-composer footer .cc-resumo { grid-column: 1 / -1; margin: 0; font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); overflow-wrap: anywhere; text-wrap: balance; }
-.cycle-composer footer button[type="submit"] { background: var(--cc-acento); color: rgb(var(--el-canvas)); font-weight: 600; transition: background var(--ds-duration-settle) var(--ds-ease), transform var(--ds-duration-press) var(--ds-ease); }
-.cycle-composer footer button[type="submit"]:not(:disabled):active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   .cycle-composer, .cycle-composer * { animation: none !important; transition: none !important; }
 }

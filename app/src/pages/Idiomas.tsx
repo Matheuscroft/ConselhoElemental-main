@@ -54,7 +54,7 @@ export function Idiomas() {
   return <AppLayout>
     <div className="elemental-system idiomas">
       <nav className="ds-trilha" aria-label="Navegação de Idiomas"><Link className="ds-elo" to={areaHref('ar', AREA_COMUNICACAO)}><ArrowLeft size={16} aria-hidden="true" />Comunicação</Link>
-        {idiomas.length > 0 && <button type="button" className="idi-engrenagem" aria-label="Ajustes de Idiomas" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>}</nav>
+        {idiomas.length > 0 && <button type="button" className="ds-elo" aria-label="Ajustes de Idiomas" onClick={() => setAjustes(true)}><Settings2 size={16} aria-hidden="true" />Ajustes</button>}</nav>
       <header className="ds-topo-guia idi-topo"><h1>Idiomas</h1><p>{aviso || 'Cada tópico é uma janela da torre.'}</p></header>
 
       {!doDia ? <section className="idi-dia" aria-labelledby={`${id}-vazio`}>

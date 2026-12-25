@@ -35,7 +35,7 @@ export function LerRotulo({ aoLer }: { aoLer: (rascunho: RascunhoDeAlimento) => 
     <ConsentimentoDaIA oQue="a foto do rótulo" marcado={concordo} aoMudar={setConcordo} />
     <div className="caldeirao-acoes">
       <button type="button" className="ds-botao" data-tipo="secundario" disabled={!concordo || lendo} onClick={() => arquivo.current?.click()}>Fotografar a tabela</button>
-      <button type="button" className="ds-elo" onClick={() => setAberto(false)}>Cancelar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setAberto(false)}>Cancelar</button>
     </div>
     <p className="caldeirao-dica" role="status">{aviso}</p>
     <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden onChange={event => { void ler(event.target.files?.[0]); event.target.value = ''; }} />

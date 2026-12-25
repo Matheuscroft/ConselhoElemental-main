@@ -7,6 +7,7 @@ import { Adicionar } from './Adicionar';
 import { Colar } from './BlocoDaDisciplina';
 import { dataCurta, tentar } from './comum';
 import { Seletor } from '@/components/ui/Seletor';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 /** Os tópicos da disciplina e em que pé está cada um. */
 export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
@@ -32,10 +33,10 @@ export function Conteudos({ disciplina }: { disciplina: Disciplina }) {
 /** As anotações da disciplina, com as das aulas, da mais nova para a mais antiga. */
 export function Anotacoes({ disciplina }: { disciplina: Disciplina }) {
   const itens = useAppStore(state => state.liceuItens);
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), [pedir, confirmacao] = useConfirmar();
   const lista = anotacoesDe(itens, disciplina.id);
   const loja = useAppStore.getState();
-  const apagar = (item: Anotacao) => { if (window.confirm('Apagar esta anotação?')) loja.updateAnotacao(item.id, ''); };
+  const apagar = (item: Anotacao) => pedir({ titulo: 'Apagar esta anotação?', texto: 'Não dá para desfazer.', acao: 'Apagar', aoConfirmar: () => { loja.updateAnotacao(item.id, ''); } });
   return <details>
     <summary>Anotações ({lista.length})</summary>
     <div className="liceu-form">
@@ -58,6 +59,7 @@ export function Anotacoes({ disciplina }: { disciplina: Disciplina }) {
         </div>
       </details>)}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      {confirmacao}
     </div>
   </details>;
 }
@@ -73,9 +75,9 @@ export function ParaRevisar({ disciplinas }: { disciplinas: readonly Disciplina[
     <h2 id="liceu-revisar" className="ds-titulo-ornado">Para revisar ({vencidos.length})</h2>
     <ul className="liceu-lista">{vencidos.slice(0, 5).map(item => <li key={item.id} className="liceu-aula">
       <span>{item.titulo}<small> · {porId.get(item.paiId)}</small></span>
-      <div className="liceu-marcas" role="group" aria-label={`Revisão de ${item.titulo}`}>
-        <button type="button" onClick={() => responder(item.id, true)}>Lembrei</button>
-        <button type="button" onClick={() => responder(item.id, false)}>Não lembrei</button>
+      <div className="liceu-par" data-curto="" role="group" aria-label={`Revisão de ${item.titulo}`}>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(item.id, false)}>Não lembrei</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(item.id, true)}>Lembrei</button>
       </div>
     </li>)}</ul>
   </section>;

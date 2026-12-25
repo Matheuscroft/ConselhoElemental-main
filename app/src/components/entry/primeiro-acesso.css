@@ -452,49 +452,8 @@
   gap: 8px;
 }
 
-.pesquisa-primaria {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-block-size: 56px;
-  padding-inline: 20px;
-  border: 0;
-  border-radius: var(--ds-raio-runa);
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  color: #1a1206;
-  font-size: var(--ds-text-lead);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow:
-    0 10px 30px color-mix(in srgb, var(--pesq-cor) 38%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 50%);
-  transition:
-    transform var(--ds-duration-settle) var(--ds-ease-conjure),
-    box-shadow var(--ds-duration-settle) var(--ds-ease),
-    opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-
-.pesquisa-primaria svg {
-  transition: translate var(--ds-duration-settle) var(--ds-ease-conjure);
-}
-
-.pesquisa-primaria:hover svg { translate: 4px 0; }
-.pesquisa-primaria:active:not(:disabled) { transform: scale(0.95); transition-duration: var(--ds-duration-press); }
-.pesquisa-primaria:disabled { opacity: 0.8; }
-
-/* One pass of light over the main action, after the scene has arrived. */
-.pesquisa-primaria::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 55%) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: pesq-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
+/* O horizonte do botão é a aura da pessoa: dourada sem data, da cor do signo depois. */
+.pesquisa-primaria { --botao-altura: 56px; --botao-letra: var(--ds-text-lead); --botao-luz: var(--pesq-cor); --botao-aurora: initial; }
 
 .pesquisa-extra {
   display: flex;
@@ -505,41 +464,14 @@
 
 .pesquisa-extra > :only-child { margin-inline: auto; }
 
-.pesquisa-secundaria {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-block-size: 48px;
-  min-inline-size: 48px;
-  padding-inline: 14px;
-  border: 0;
-  border-radius: var(--ds-raio-controle);
-  background: transparent;
-  color: rgb(244 236 224 / 68%);
-  font-size: var(--ds-text-body);
-  cursor: pointer;
-  transition:
-    color var(--ds-duration-feedback) var(--ds-ease),
-    background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-
-.pesquisa-secundaria:hover:not(:disabled) { color: #f4ece0; background: rgb(255 255 255 / 6%); }
-.pesquisa-secundaria:disabled { opacity: 0.5; }
-
-.pesquisa-passo input:focus-visible,
-.pesquisa-primaria:focus-visible,
-.pesquisa-secundaria:focus-visible {
+.pesquisa-passo input:focus-visible {
   outline: 2px solid #d6b66f;
   outline-offset: 2px;
 }
 
-/* iOS only. Safari paints its own chrome over a text field and a button
-   unless appearance is cleared, so the borders and radii above would not be
-   what renders, and a tap would flash a grey box over the pill. */
-.pesquisa-passo input,
-.pesquisa-primaria,
-.pesquisa-secundaria {
+/* iOS only. Safari paints its own chrome over a text field unless appearance
+   is cleared, so the borders and radii above would not be what renders. */
+.pesquisa-passo input {
   -webkit-appearance: none;
   appearance: none;
   touch-action: manipulation;
@@ -565,11 +497,6 @@
   to { rotate: 360deg; }
 }
 
-@keyframes pesq-lampejo {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(120%); }
-}
-
 /* ---------- Short screens ---------- */
 @media (max-height: 740px) {
   .pesquisa-orbe { inline-size: 88px; }
@@ -591,7 +518,5 @@
   .pesquisa-passo[data-estado] { translate: none; }
   .pesquisa-saudacao, .pesquisa-saudacao[data-tem-nome] { translate: none; }
   .pesquisa-orbe-onda { display: none; }
-  .pesquisa-primaria, .pesquisa-primaria svg,
   .pesquisa-painel::before, .pesquisa-painel::after { transition: none; }
-  .pesquisa-primaria::after { display: none; }
 }

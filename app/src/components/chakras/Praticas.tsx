@@ -16,7 +16,7 @@ import { Rosacea } from './Rosacea';
 function Escolha<T extends string | number>({ nome, legenda, opcoes, valor, aoTrocar }: { nome: string; legenda: string; opcoes: readonly { valor: T; rotulo: string }[]; valor: T; aoTrocar: (valor: T) => void }) {
   return <fieldset>
     <legend>{legenda}</legend>
-    <div className="chak-escolha">
+    <div className="ds-fichas ds-fichas--linha chak-escolha">
       {opcoes.map(opcao => <label key={opcao.valor}>
         <input type="radio" name={nome} checked={valor === opcao.valor} onChange={() => aoTrocar(opcao.valor)} />
         <span>{opcao.rotulo}</span>

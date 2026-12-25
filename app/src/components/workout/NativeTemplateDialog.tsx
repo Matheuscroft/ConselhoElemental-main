@@ -230,7 +230,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
             <span className="dg-vazio-sigilo" aria-hidden="true"><SeloElemental element={elemento} size="vazio" diametro={52} decorativo /></span>
             <p className="dg-vazio-titulo">Seu treino começa aqui</p>
             <p className="dg-vazio-texto">Escolha um exercício no catálogo ou crie um exercício próprio. Cada um entra como uma runa, na ordem em que você o adiciona.</p>
-            <button type="button" className="dg-btn" data-tipo="secundario" onClick={irAoCatalogo}><Plus size={16} aria-hidden="true" />Ver o catálogo</button>
+            <button type="button" className="ds-botao" data-tipo="secundario" onClick={irAoCatalogo}><Plus size={16} aria-hidden="true" />Ver o catálogo</button>
           </div>}
           <ol className="dg-lista" aria-label="Exercícios do treino">
             {plans.map((plan, index) => {
@@ -249,10 +249,10 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
               </div>
               <Colapso id={`exercise-series-${plan.id}`} aberto={aberto} onInvalidCapture={(event) => { if (aberto) return; event.preventDefault(); const input = event.target as HTMLInputElement; setCollapsedExercises((current) => { const next = new Set(current); next.delete(plan.id); return next; }); requestAnimationFrame(() => input.focus()); }}>
                 <div className="dg-exercicio-corpo">
-                  <div className="dg-acoes" role="group" aria-label={`Ações de ${plan.exerciseNameSnapshot}`}>
-                    <button type="button" disabled={index === 0} className="dg-acao" aria-label={`Mover ${plan.exerciseNameSnapshot} para cima`} onClick={() => mover(-1)}><ArrowUp size={16} aria-hidden="true" />Subir</button>
-                    <button type="button" disabled={index === plans.length - 1} className="dg-acao" aria-label={`Mover ${plan.exerciseNameSnapshot} para baixo`} onClick={() => mover(1)}><ArrowDown size={16} aria-hidden="true" />Descer</button>
-                    <button type="button" className="dg-acao" data-tipo="perigo" aria-label={`Remover ${plan.exerciseNameSnapshot}`} onClick={() => setPlans((current) => current.filter((item) => item.id !== plan.id))}><Trash2 size={16} aria-hidden="true" />Excluir</button>
+                  <div className="dg-acoes" data-curto="" role="group" aria-label={`Ações de ${plan.exerciseNameSnapshot}`}>
+                    <button type="button" disabled={index === 0} className="ds-botao" data-tipo="secundario" aria-label={`Mover ${plan.exerciseNameSnapshot} para cima`} onClick={() => mover(-1)}><ArrowUp size={16} aria-hidden="true" />Subir</button>
+                    <button type="button" disabled={index === plans.length - 1} className="ds-botao" data-tipo="secundario" aria-label={`Mover ${plan.exerciseNameSnapshot} para baixo`} onClick={() => mover(1)}><ArrowDown size={16} aria-hidden="true" />Descer</button>
+                    <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Remover ${plan.exerciseNameSnapshot}`} onClick={() => setPlans((current) => current.filter((item) => item.id !== plan.id))}><Trash2 size={16} aria-hidden="true" />Excluir</button>
                   </div>
                   <div className="dg-series">
                     {plan.sets.map((series) => {
@@ -273,7 +273,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
                         <div className="dg-campo" data-larga=""><span className="dg-rotulo">Fator de carga da série</span><Seletor rotulo="Fator de carga da série" forma="trilho" opcoes={FATORES_DE_CARGA} value={String(series.loadFactor ?? 1)} onChange={(valor) => updateSeries(plan.id, series.id, (set) => ({ ...set, loadFactor: Number(valor) as 0.8 | 1 | 1.5 }))} /></div>
                       </div></Colapso>
                     </div>; })}
-                    <button type="button" className="dg-btn" data-tipo="secundario" onClick={() => setPlans((current) => current.map((item) => item.id !== plan.id ? item : { ...item, sets: [...item.sets, { ...structuredClone(item.sets[item.sets.length - 1]), id: newId(), setNumber: item.sets.length + 1 }] }))}><Plus size={16} aria-hidden="true" />Adicionar série</button>
+                    <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPlans((current) => current.map((item) => item.id !== plan.id ? item : { ...item, sets: [...item.sets, { ...structuredClone(item.sets[item.sets.length - 1]), id: newId(), setNumber: item.sets.length + 1 }] }))}><Plus size={16} aria-hidden="true" />Adicionar série</button>
                   </div>
                   <MidiaDoExercicio key={plan.id} plan={plan} herdada={herdada} sigilo={<SigiloModalidade size={24} strokeWidth={1.55} />} figura={figuraDe(exercicioCatalogo ?? { name: plan.exerciseNameSnapshot, category: modality }, modality)}
                     onChange={(patch) => setPlans((current) => current.map((item) => item.id === plan.id ? { ...item, ...patch } : item))} />
@@ -291,7 +291,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
               <span className="dg-caixa"><input type="number" inputMode="numeric" min="0" step="1" value={estimatedMinutes} onChange={(event) => setManualMinutes(event.target.value === '' ? null : event.target.value)} className={field} /><span className="dg-unidade" aria-hidden="true">min</span></span>
               <span className="dg-nota">{manualMinutes === null ? 'Calculada pelas séries, descansos e transições.' : `Ajuste manual ativo. Estimativa automática: ${automaticMinutes} min.`} A recompensa final usa o tempo real.</span>
             </label>
-            {manualMinutes !== null && <button type="button" className="dg-btn" data-tipo="secundario" onClick={() => setManualMinutes(null)}>Usar estimativa automática</button>}
+            {manualMinutes !== null && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setManualMinutes(null)}>Usar estimativa automática</button>}
             <div className="dg-recompensa ds-pane">
               <span className="dg-recompensa-selo" aria-hidden="true"><ElementIcon element="terra" size={40} /></span>
               <div className="dg-recompensa-leitura">
@@ -316,7 +316,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
             <span className="dg-item-nome">{exercise.name}</span>
             <span className="dg-item-acao" aria-hidden="true">{added ? <Check size={16} /> : <Plus size={16} />}</span>
           </button>; })}{matches.length === 0 && <p className="dg-sem-resultado">Nenhum exercício encontrado nesta modalidade.</p>}</div>
-          {customOpen ? <CustomExerciseFields modality={modality} proposedName={search} onCancel={() => setCustomOpen(false)} onAdded={(exercise) => { addExercise(exercise); setSearch(''); setCustomOpen(false); }} /> : <button type="button" className="dg-btn" data-tipo="secundario" onClick={() => setCustomOpen(true)}><Plus size={16} aria-hidden="true" />Criar exercício</button>}
+          {customOpen ? <CustomExerciseFields modality={modality} proposedName={search} onCancel={() => setCustomOpen(false)} onAdded={(exercise) => { addExercise(exercise); setSearch(''); setCustomOpen(false); }} /> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCustomOpen(true)}><Plus size={16} aria-hidden="true" />Criar exercício</button>}
         </section>
       </form>
       <footer className="dg-pe">
@@ -324,7 +324,7 @@ export function NativeTemplateDialog({ catalog, modality, presetId, template, on
         <p className="dg-resumo"><span className="sr-only">{plans.length} {plans.length === 1 ? 'exercício' : 'exercícios'} · {safeMinutes} min planejados</span>
           <span aria-hidden="true"><Contagem valor={plans.length} formatar={(valor) => String(Math.round(valor))} className="dg-resumo-numero" /> {plans.length === 1 ? 'exercício' : 'exercícios'} · <Contagem valor={safeMinutes} formatar={(valor) => String(Math.round(valor))} className="dg-resumo-numero" /> min planejados</span></p>
         {dicaSalvar && <p id={`${formId}-dica`} className="dg-dica">{dicaSalvar}</p>}
-        <div className="dg-pe-acoes"><button type="button" className="dg-btn" data-tipo="fantasma" onClick={onClose}>Cancelar</button><button type="submit" form={formId} className="dg-btn ds-botao" data-tipo="primario" disabled={!plans.length || !name.trim()} aria-describedby={dicaSalvar ? `${formId}-dica` : undefined}>Salvar treino</button></div>
+        <div className="dg-pe-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={onClose}>Cancelar</button><button type="submit" form={formId} className="ds-botao" data-tipo="primario" disabled={!plans.length || !name.trim()} aria-describedby={dicaSalvar ? `${formId}-dica` : undefined}>Salvar treino</button></div>
       </footer>
     </DialogContent>
   </Dialog>;

@@ -230,7 +230,7 @@ function ForgeWorkspace() {
         {selectedDraft && dialog?.mode === 'edit' ? <form className="forge-edit" onSubmit={event => { event.preventDefault(); saveEdit(); }}>
           <label className="ds-campo" htmlFor="forge-edit-title"><span>Nome da ideia</span><input id="forge-edit-title" value={editTitle} onChange={event => setEditTitle(event.target.value)} autoFocus required /></label>
           <label className="ds-campo" htmlFor="forge-edit-notes"><span>Anotações</span><textarea id="forge-edit-notes" value={editNotes} onChange={event => setEditNotes(event.target.value)} rows={5} /></label>
-          <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setDialog(null)}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario" disabled={!editTitle.trim()}>Salvar alterações</button></div>
+          <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setDialog(null)}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario" disabled={!editTitle.trim()}>Salvar</button></div>
         </form> : selectedDraft && <>
           <div className="forge-selected-draft"><ArcaneIcon name="forja" size={24} /><strong>{selectedDraft.title}</strong></div>
           {dialog?.mode === 'classify' && <section className="forge-sugestao" aria-labelledby="forge-sugestao-titulo">
@@ -252,7 +252,7 @@ function ForgeWorkspace() {
             <dl>{oQueVaiVirar(classification, selectedDraft.title, proposta).map(linha => <div key={linha.rotulo}><dt>{linha.rotulo}</dt><dd>{linha.valor}</dd></div>)}</dl>
             <p className="ds-nota">{propostaAtiva ? `Pelo exemplo "${propostaAtiva.exemplo.titulo}". ` : ''}A ideia sai da Forja e vira este item; dá para ajustar depois, na lista dele.</p>
           </section>}
-          <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setDialog(null)}>Cancelar</button>
+          <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo={dialog?.mode === 'delete' ? 'secundario' : 'fantasma'} onClick={() => setDialog(null)}>{dialog?.mode === 'delete' ? 'Manter' : 'Cancelar'}</button>
             <button type="button" className="ds-botao" data-tipo={dialog?.mode === 'delete' ? 'perigo' : 'primario'} disabled={dialog?.mode === 'classify' && !classification} onClick={dialog?.mode === 'delete' ? removeDraft : classifyDraft}>
               {dialog?.mode === 'delete' ? 'Excluir rascunho' : selectedType ? `Criar ${selectedType.name}` : 'Escolha o formato'}
             </button></div>

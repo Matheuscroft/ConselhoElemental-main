@@ -66,8 +66,8 @@ export function EditorDeTiragem({ inicial, aoSalvar, aoApagar, aoFechar }: { ini
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
     <div className="orac-acoes">
       <button type="submit" className="ds-botao" data-tipo="primario">Guardar a tiragem</button>
-      <button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button>
-      {aoApagar && <button type="button" className="ds-elo" onClick={() => setConfirmar(true)}><Trash2 size={16} aria-hidden="true" />Apagar a tiragem</button>}
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Cancelar</button>
+      {aoApagar && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setConfirmar(true)}><Trash2 size={16} aria-hidden="true" />Apagar a tiragem</button>}
     </div>
 
     <AlertDialog open={confirmar} onOpenChange={setConfirmar}>
@@ -77,8 +77,8 @@ export function EditorDeTiragem({ inicial, aoSalvar, aoApagar, aoFechar }: { ini
           <AlertDialogDescription>Ela sai da lista. As leituras já feitas com ela continuam no diário, com as posições de quando foram feitas.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={aoApagar}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={aoApagar}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

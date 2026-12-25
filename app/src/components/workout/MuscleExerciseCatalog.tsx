@@ -132,14 +132,14 @@ export function MuscleExerciseCatalog({ exercises, onSelect, icon = FITNESS_ICON
             <div hidden={!open} id={`${panelId}-${group.id}`} role="region" aria-label={`Exercícios de ${group.label}`} className="mo-grupo-conteudo">{open && <>
               {group.exercises.slice(0,limit).map(exerciseRow)}
               <p className="mo-contagem-lista">Mostrando {Math.min(limit,group.exercises.length)} de {group.exercises.length}</p>
-              {limit < group.exercises.length && <button type="button" className="mo-mais" onClick={() => setLimit(value => value + 8)}>Ver mais {Math.min(8,group.exercises.length-limit)} exercícios de {group.label}</button>}
-              <button type="button" className="mo-recolher" onClick={() => { setExpandedGroup(null); document.getElementById(`${panelId}-${group.id}-toggle`)?.focus({preventScroll:true}); }}>Recolher {group.label}</button>
+              {limit < group.exercises.length && <button type="button" className="ds-botao mo-mais" data-tipo="secundario" data-curto="" onClick={() => setLimit(value => value + 8)}>Ver mais {Math.min(8,group.exercises.length-limit)} exercícios de {group.label}</button>}
+              <button type="button" className="ds-botao mo-recolher" data-tipo="fantasma" onClick={() => { setExpandedGroup(null); document.getElementById(`${panelId}-${group.id}-toggle`)?.focus({preventScroll:true}); }}>Recolher {group.label}</button>
             </>}</div>
           </section>;
         })}
       </div>
     </> : <div className="mo-lista">{visible.slice(0,limit).map(exerciseRow)}
-      {limit < visible.length && <button type="button" className="mo-mais" onClick={() => setLimit(value => value + 12)}>Ver mais {Math.min(12,visible.length-limit)} exercícios · {Math.min(limit,visible.length)} de {visible.length}</button>}
+      {limit < visible.length && <button type="button" className="ds-botao mo-mais" data-tipo="secundario" data-curto="" onClick={() => setLimit(value => value + 12)}>Ver mais {Math.min(12,visible.length-limit)} exercícios · {Math.min(limit,visible.length)} de {visible.length}</button>}
     </div>}
     {!visible.length && <VazioDoCatalogo message={exercises.length ? 'Nenhum exercício encontrado. Tente outro termo ou limpe os filtros.' : 'Esta modalidade ainda não tem exercícios no catálogo.'} />}
   </div>;

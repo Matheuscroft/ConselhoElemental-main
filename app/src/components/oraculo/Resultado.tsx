@@ -34,7 +34,7 @@ export function Atalhos({ textos, posicoes }: { textos: RefObject<HTMLDivElement
   const comportamento = parado ? 'auto' as const : 'smooth' as const;
   const nome = posicoes.find(posicao => posicao.id === proxima)?.nome;
   return createPortal(<div className="elemental-system orac orac-atalhos">
-    {nome && <button type="button" className="orac-atalho-proxima" onClick={() => textos.current?.querySelector(`[data-posicao="${CSS.escape(proxima!)}"]`)?.scrollIntoView({ behavior: comportamento, block: 'start' })}>{nome}</button>}
-    {desceu && <button type="button" className="orac-atalho-alto" aria-label="Voltar ao alto" onClick={() => window.scrollTo({ top: 0, behavior: comportamento })}><ArrowUp size={20} aria-hidden="true" /></button>}
+    {nome && <button type="button" className="ds-botao" data-tipo="primario" data-curto="" onClick={() => textos.current?.querySelector(`[data-posicao="${CSS.escape(proxima!)}"]`)?.scrollIntoView({ behavior: comportamento, block: 'start' })}>{nome}</button>}
+    {desceu && <button type="button" className="ds-botao orac-atalho-alto" data-tipo="secundario" data-icone="" aria-label="Voltar ao alto" onClick={() => window.scrollTo({ top: 0, behavior: comportamento })}><ArrowUp size={20} aria-hidden="true" /></button>}
   </div>, document.body);
 }

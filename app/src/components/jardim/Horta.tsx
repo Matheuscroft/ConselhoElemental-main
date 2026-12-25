@@ -16,12 +16,12 @@ const loja = useAppStore.getState;
 export function Horta() {
   const itens = useAppStore(state => state.jardimItens), [folha, setFolha] = useState<{ modo: ModoDoPlantio; planta: Planta | null } | null>(null), [colhendo, setColhendo] = useState<Planta | null>(null);
   const canteiros = plantasDe(itens).filter(planta => !planta.guardada && ehDaHorta(planta)).sort((a, b) => Number(!a.plantio) - Number(!b.plantio) || a.nome.localeCompare(b.nome, 'pt-BR'));
-  const novo = <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setFolha({ modo: 'novo', planta: null })}><Plus size={16} aria-hidden="true" />Novo canteiro</button>;
+  const novo = <button type="button" className="ds-botao" data-tipo={canteiros.length ? 'secundario' : 'primario'} onClick={() => setFolha({ modo: 'novo', planta: null })}><Plus size={16} aria-hidden="true" />Novo canteiro</button>;
   return <>
     {canteiros.length ? <section className="ds-moldura" aria-labelledby="jardim-canteiros">
       <h2 id="jardim-canteiros" className="ds-titulo-ornado">Canteiros</h2>
       <ul className="liceu-lista liceu-fios">{canteiros.map(planta => <li key={planta.id}><CartaoDoCanteiro planta={planta} aoPlantar={modo => setFolha({ modo, planta })} aoColher={() => setColhendo(planta)} /></li>)}</ul>
-      <div className="liceu-acoes">{novo}</div>
+      <div className="liceu-acoes liceu-acoes-centro">{novo}</div>
     </section> : <section className="ds-moldura"><div className="ds-convite">
       <span className="ds-convite-medalhao"><Sprout aria-hidden="true" /></span>
       <h2>Plante o primeiro canteiro</h2>
@@ -61,7 +61,7 @@ function CartaoDoCanteiro({ planta, aoPlantar, aoColher }: { planta: Planta; aoP
     <div className="jardim-respostas">
       <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Colher ${plantio.cultura}, ${planta.nome}`} onClick={aoColher}><ShoppingBasket size={16} aria-hidden="true" />Colher</button>
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Encerrar o plantio de ${planta.nome}`} onClick={() => pedir({
-        titulo: `Encerrar o plantio de ${plantio.cultura.toLocaleLowerCase('pt-BR')}?`, texto: 'O canteiro fica vazio e deixa de pedir água até você plantar de novo. As anotações e o que rendeu continuam.', acao: 'Encerrar', aoConfirmar: () => loja().encerrarPlantio(planta.id),
+        titulo: `Encerrar o plantio de ${plantio.cultura.toLocaleLowerCase('pt-BR')}?`, texto: 'O canteiro fica vazio e deixa de pedir água até você plantar de novo. As anotações e o que rendeu continuam.', acao: 'Encerrar', tipo: 'primario', aoConfirmar: () => loja().encerrarPlantio(planta.id),
       })}>Encerrar</button>
     </div>
     {confirmacao}

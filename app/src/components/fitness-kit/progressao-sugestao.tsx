@@ -56,6 +56,6 @@ export function ProgressaoSugestao({ chave, historico, sugestao, aplicada, onUsa
       {hoje && <span className="progressao-chip-hoje">{rotulo ?? <>Hoje: <strong>{animar ? <NumeroQueConta texto={hoje.valor} /> : hoje.valor}</strong> {hoje.unidade}</>}</span>}
       <span className="progressao-chip-motivo">{TOM[sugestao.motivo]}</span>
     </div>
-    {hoje && <button type="button" className="treino-acao progressao-usar" disabled={aplicada} onClick={onUsar}>{aplicada ? 'Em uso' : 'Usar'}</button>}
+    {hoje && <button type="button" className="ds-botao progressao-usar" data-tipo="secundario" data-curto="" disabled={aplicada} onClick={onUsar}>{aplicada ? 'Em uso' : 'Usar'}</button>}
   </div>;
 }

@@ -50,6 +50,8 @@ export function showProgressStartup(root: HTMLElement, reason?: StartupBlock): v
   if (reason) {
     const retry = doc.createElement('button');
     retry.type = 'button';
+    retry.className = 'ds-botao';
+    retry.setAttribute('data-tipo', 'primario');
     retry.textContent = 'Recarregar o app';
     retry.addEventListener('click', () => doc.defaultView?.location.reload());
     panel.append(retry);

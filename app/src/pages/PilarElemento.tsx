@@ -46,7 +46,7 @@ function NovaArea({ id, aberta, aoMudar, aoCriar }: { id: ElementId; aberta: boo
         <Input id="pilar-area-nome" placeholder="Ex.: Estudo profundo" value={nome} onChange={(evento) => { setNome(evento.target.value); if (erro) setErro(''); }} autoFocus aria-invalid={!!erro} aria-describedby={erro ? 'pilar-area-erro' : undefined} /></label>
         <div className="domain-form-preview" style={{ '--preview-cor': `var(--element-${id})` } as CSSProperties}><span className="domain-form-preview-rune"><ArcaneIcon name={id} size={28} /></span><div><small>Prévia da área</small><strong>{nome.trim() || 'Nome da sua área'}</strong><span>{ELEMENTS[id].name}</span></div></div>
         {erro ? <p id="pilar-area-erro" role="alert" className="domain-error">{erro}</p> : null}
-        <div className="domain-form-actions"><button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Criar área</button></div>
+        <div className="domain-form-actions"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={fechar}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Criar área</button></div>
       </form>
     </DialogContent>
   </Dialog>;

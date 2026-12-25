@@ -48,7 +48,7 @@ export function CartaoHidratacao({ tamanho }: { tamanho: TamanhoCartao }) {
     {erro && <p className="sp-erro" role="alert">{erro}</p>}
   </>;
   const botoes = <div className="sp-goles">{rapidos.map(recipiente =>
-    <button key={recipiente.id} type="button" className="ds-elo sp-marcar" aria-label={`Beber ${recipiente.nome}, ${numero(recipiente.volumeMl)} ml`} onClick={() => beber(recipiente)}>
+    <button key={recipiente.id} type="button" className="ds-botao sp-marcar" data-tipo="secundario" data-curto="" aria-label={`Beber ${recipiente.nome}, ${numero(recipiente.volumeMl)} ml`} onClick={() => beber(recipiente)}>
       <Plus size={16} aria-hidden="true" /><span><strong>{numero(recipiente.volumeMl)} ml</strong><small>{recipiente.nome}</small></span>
     </button>)}</div>;
   const aviso = excesso && <p className="sp-agua-alerta" role="alert">Mais de 1 L em uma hora: vá com calma.</p>;
@@ -61,7 +61,7 @@ export function CartaoHidratacao({ tamanho }: { tamanho: TamanhoCartao }) {
       <p className="sp-valor"><strong>{numero(total)}</strong>
         <small role="status">{desfazivel ? <><b>{desfazivel.texto}</b> · <button type="button" className="sp-desfazer" onClick={() => { undoWater(desfazivel.id); setFeito(null); }}>Desfazer</button></> : `de ${numero(alvo)} ml`}</small></p>
       {erro && <p className="sp-erro" role="alert">{erro}</p>}
-      {gole && <button type="button" className="sp-acao" aria-label={`Beber ${gole.nome}, ${numero(gole.volumeMl)} ml`} onClick={() => beber(gole)}><Plus size={22} aria-hidden="true" /></button>}
+      {gole && <button type="button" className="ds-botao sp-acao" data-tipo="secundario" data-icone="" aria-label={`Beber ${gole.nome}, ${numero(gole.volumeMl)} ml`} onClick={() => beber(gole)}><Plus size={22} aria-hidden="true" /></button>}
     </div>;
   }
 

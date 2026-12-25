@@ -19,15 +19,16 @@ export function Clientes() {
   const todos = clientesDe(registros).map(cliente => ({ cliente, nome: nomeDoCliente(cliente, lacos), quantos: trabalhos.filter(item => item.negocio.clienteId === cliente.id).length })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const procura = todos.length >= PEDE_BUSCA ? simples(busca.trim()) : '', achados = todos.filter(({ cliente, nome }) => !procura || simples([nome, cliente.negocio.falar, cliente.nota].join(' ')).includes(procura));
   const apagar = (cliente: Cliente) => pedir({ titulo: `Apagar ${nomeDoCliente(cliente, lacos)}?`, acao: 'Apagar', texto: `Sai dos clientes${cliente.negocio.pessoaId ? '; no Laços, continua' : ''}. Os trabalhos ficam, só com o nome. Não dá para desfazer.`, aoConfirmar: () => { useAppStore.getState().removerDoNegocio(cliente.id); setJanela(null); } });
+  const novo = <button type="button" className="ds-botao" data-tipo={todos.length ? 'secundario' : 'primario'} onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo cliente</button>;
   return <>
     {todos.length >= PEDE_BUSCA && <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} autoComplete="off" onChange={evento => setBusca(evento.target.value)} /></label>}
     <section className="ds-moldura" aria-label="Clientes">
-      {!todos.length ? <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Handshake size={28} /></i><h2>Para quem você trabalha</h2><p>Quem já comprou, quem pediu preço. Com o jeito de chamar e os trabalhos de cada um.</p></div>
+      {!todos.length ? <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Handshake size={28} /></i><h2>Para quem você trabalha</h2><p>Quem já comprou, quem pediu preço. Com o jeito de chamar e os trabalhos de cada um.</p>{novo}</div>
         : !achados.length ? <p className="liceu-nota">Ninguém com essa busca.</p>
           : <ul className="liceu-lista liceu-fios">{achados.map(({ cliente, nome, quantos }) => <li key={cliente.id}><button type="button" className="carr-linha" aria-haspopup="dialog" onClick={() => setJanela({ cliente })}><span><strong>{nome}</strong>
             {cliente.negocio.falar && <small>{cliente.negocio.falar}</small>}{cliente.nota && <small>{cliente.nota}</small>}{quantos > 0 && <small>{quantos} {quantos === 1 ? 'trabalho' : 'trabalhos'}</small>}</span><ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo cliente</button></div>
+    {todos.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{novo}</div>}
     {janela && <FolhaDoCliente cliente={janela.cliente} aoFechar={() => setJanela(null)} aoApagar={apagar} />}
     {confirmacao}
   </>;

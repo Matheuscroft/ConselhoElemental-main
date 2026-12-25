@@ -251,7 +251,7 @@ export function PalcoPilares({ itens }: { itens: readonly PilarPalco[] }) {
             </span>
             <span>{atual.areas} áreas · {atual.ativas} com registros</span>
           </p>
-          <LinkComTransicao className="palco-explorar" to={elementHref(atual.id)}>Explorar {atual.nome} <ArrowRight size={16} aria-hidden="true" /></LinkComTransicao>
+          <LinkComTransicao className="ds-botao palco-explorar" data-tipo="primario" to={elementHref(atual.id)}>Explorar {atual.nome} <ArrowRight size={16} aria-hidden="true" /></LinkComTransicao>
         </section>
       </div>
     </div>

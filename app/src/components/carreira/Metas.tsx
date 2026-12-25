@@ -15,13 +15,15 @@ export function Metas({ negocio = false }: { negocio?: boolean }) {
   const registros = useAppStore(state => state.listasItens), loja = useAppStore.getState, abertas = metasAbertas(registros, negocio), fechadas = metasFechadas(registros, negocio);
   const [janela, setJanela] = useState<{ meta?: Meta } | null>(null), [pedir, confirmacao] = useConfirmar();
   const apagar = (meta: Meta) => pedir({ titulo: `Apagar "${meta.nome}"?`, acao: 'Apagar', texto: 'Saem a meta e os passos. O que já está nos encargos continua lá. Não dá para desfazer.', aoConfirmar: () => { loja().removerDaCarreira(meta.id); setJanela(null); } });
+  const nova = <button type="button" className="ds-botao" data-tipo={abertas.length ? 'secundario' : 'primario'} onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Nova meta</button>;
   return <>
     {!abertas.length && <section className="ds-moldura" aria-label="Metas"><div className="ds-convite">
       <i className="ds-convite-medalhao" aria-hidden="true"><Flag size={26} /></i>
       <h2>{fechadas.length ? 'Nenhuma meta aberta' : 'Aonde quer chegar?'}</h2><p>{negocio ? 'Um lançamento, o primeiro cliente, uma loja aberta, um produto novo.' : 'Um cargo novo, uma mudança de área, um salário, um lugar para trabalhar.'} Depois, um passo de cada vez.</p>
+      {nova}
     </div></section>}
     {abertas.map(meta => <CartaoDaMeta key={meta.id} meta={meta} aoAjustar={() => setJanela({ meta })} />)}
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Nova meta</button></div>
+    {abertas.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{nova}</div>}
     {fechadas.length > 0 && <details className="ds-moldura carr-guardadas"><summary>Metas fechadas ({fechadas.length})</summary>
       <ul className="liceu-lista liceu-fios">{fechadas.map(meta => <li key={meta.id} className="carr-fechada"><span><strong>{meta.nome}</strong><small>{meta.carreira.fim!.como === 'cumpri' ? 'Cumprida' : 'Deixada'} em {dataCurta(meta.carreira.fim!.dia)}</small></span>
         <span className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => loja().reabrirMetaDeCarreira(meta.id)}>Reabrir</button><button type="button" className="ds-elo" aria-label={`Apagar ${meta.nome}`} onClick={() => apagar(meta)}>Apagar</button></span></li>)}</ul>

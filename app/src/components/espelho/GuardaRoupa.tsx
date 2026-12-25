@@ -81,7 +81,7 @@ export function GuardaRoupa() {
       <p className="liceu-nota ev-centro">Guarde uma peça. Depois, um toque em "Usei hoje" conta a história dela.</p>
       <ul className="ds-fichas ev-escolha" data-colunas="3">{CATEGORIAS_DE_PECA.map(item => <li key={item.id}><button type="button" onClick={() => abrir({ tipo: 'nova', categoria: item.id })}><RetratoDaRoupa tipo={roupaDaPeca({ nome: '', categoria: item.id })} />{item.nome}</button></li>)}</ul>
     </section> : <section className="ev-principal" aria-labelledby="roupa-na-frente">
-      <div className="ev-de-hoje gr-modos" role="group" aria-label="O que mostrar"><button type="button" aria-pressed={modo === 'pecas'} onClick={() => setModo('pecas')}>Peças</button><button type="button" aria-pressed={modo === 'looks'} onClick={() => setModo('looks')}>Looks</button></div>
+      <div className="ds-fichas ds-fichas--linha ev-de-hoje gr-modos" role="group" aria-label="O que mostrar"><button type="button" aria-pressed={modo === 'pecas'} onClick={() => setModo('pecas')}>Peças</button><button type="button" aria-pressed={modo === 'looks'} onClick={() => setModo('looks')}>Looks</button></div>
       {modo === 'pecas' && peca && estado ? <>
         <GuardaRoupaVivo key="pecas" pecas={cenaDasPecas} escolhido={qualPeca} rajadas={rajadas} aoEscolher={qual => setNaFrente(pecas[qual]?.id)} aoTocar={() => abrir({ tipo: 'ficha', id: peca.id })} />
         <div className="ev-legenda" aria-live="polite">
@@ -132,7 +132,7 @@ export function GuardaRoupa() {
     {paradas.length > 0 && <section className="ds-moldura" aria-labelledby="roupa-paradas">
       <h2 id="roupa-paradas" className="ds-titulo-ornado">Paradas há meio ano</h2>
       <p className="liceu-nota ev-centro">Doar, vender ou consertar? A decisão é sua.</p>
-      <ul className="ev-lista gr-paradas">{paradas.map(({ peca: outra, dias }) => <li key={outra.id}>
+      <ul className="ev-lista gr-paradas" data-curto="">{paradas.map(({ peca: outra, dias }) => <li key={outra.id}>
         <button type="button" className="ev-abrir" onClick={() => abrir({ tipo: 'ficha', id: outra.id })}><RetratoDaPeca peca={outra} /><span><strong>{outra.nome}</strong><small>Sem uso há {dias} dias</small></span></button>
         <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Decidir sobre ${outra.nome}`} onClick={() => abrir({ tipo: 'saida', id: outra.id })}>Decidir</button>
       </li>)}</ul>
@@ -140,13 +140,13 @@ export function GuardaRoupa() {
 
     {(pecas.length > 0 || saidas.length > 0) && <section className="ds-moldura" aria-labelledby="roupa-pecas">
       <h2 id="roupa-pecas" className="ds-titulo-ornado">Tudo no armário</h2>
-      {filtra && <div className="ev-de-hoje" role="group" aria-label="Mostrar">{[{ id: '', nome: `Todas (${pecas.length})` }, ...categorias].map(item => <button key={item.id} type="button" aria-pressed={filtro === item.id} onClick={() => setFiltro(item.id)}>{item.nome}</button>)}</div>}
+      {filtra && <div className="ds-fichas ds-fichas--linha ev-de-hoje" role="group" aria-label="Mostrar">{[{ id: '', nome: `Todas (${pecas.length})` }, ...categorias].map(item => <button key={item.id} type="button" aria-pressed={filtro === item.id} onClick={() => setFiltro(item.id)}>{item.nome}</button>)}</div>}
       <ul className="ds-fichas ev-escolha" data-colunas="3">{visiveis.map(outra => { const { texto, atencao } = comoEsta(outra); return <li key={outra.id}><button type="button" onClick={() => abrir({ tipo: 'ficha', id: outra.id })}><RetratoDaPeca peca={outra} /><strong>{outra.nome}</strong><small data-atencao={atencao || undefined}>{texto}</small></button></li>; })}</ul>
       <div className="liceu-acoes liceu-acoes-centro">
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'nova' })}><Plus size={16} aria-hidden="true" />Nova peça</button>
         {saidas.length > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" aria-expanded={verSaidas} onClick={() => setVerSaidas(!verSaidas)}>Que saíram ({saidas.length})</button>}
       </div>
-      {verSaidas && <ul className="ev-lista gr-paradas">{saidas.map(outra => <li key={outra.id}>
+      {verSaidas && <ul className="ev-lista gr-paradas" data-curto="">{saidas.map(outra => <li key={outra.id}>
         <div className="ev-abrir"><RetratoDaPeca peca={outra} /><span><strong>{outra.nome}</strong><small>{SAIU[outra.saida!]}</small></span></div>
         <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Trazer de volta: ${outra.nome}`} onClick={() => loja().darSaidaNaPeca(outra.id, null)}>Trazer</button>
       </li>)}</ul>}

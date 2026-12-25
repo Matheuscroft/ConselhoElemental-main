@@ -90,7 +90,7 @@
   transition: opacity var(--ds-duration-reveal) var(--ds-ease), transform var(--ds-duration-reveal) var(--ds-ease);
 }
 .mdd-rodape[data-visivel] { opacity: 1; transform: none; pointer-events: auto; }
-.mdd-rodape .ds-botao { inline-size: 100%; min-block-size: 54px; font-size: var(--ds-text-body); letter-spacing: .04em; }
+.mdd-rodape .ds-botao { inline-size: 100%; }
 
 /* Brass rule: — ◆ — */
 .mdd-filete { display: block; inline-size: 150px; block-size: 12px; fill: rgb(var(--el-gold)); filter: drop-shadow(0 1px 0 rgb(0 0 0 / .55)); flex: none; }

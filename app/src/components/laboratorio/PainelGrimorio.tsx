@@ -66,7 +66,7 @@ function BlocoTrilha() {
         : <Acao primaria aoClicar={() => { void tocar(); }}>{fase === 'carregando' ? 'Carregando…' : 'Tocar a trilha'}</Acao>}
       <div className="ds-campo lab-campo" role="group" aria-label="Hastes dos elementos">
         <span className="lab-rotulo">Hastes</span>
-        <div className="lab-segmentos">
+        <div className="ds-fichas ds-fichas--linha lab-segmentos">
           {HASTES.map((h) => (
             <button key={h.id} type="button" aria-pressed={ativas.has(h.id)} disabled={fase !== 'tocando'} onClick={() => alternar(h.id)}>{h.texto}</button>
           ))}

@@ -55,7 +55,7 @@ export function MakeCycleModal({ template, sequence, onClose }: ({ template: Wor
           : 'Selecione pelo menos um dia.'}</p>
       </div>
       <footer className="dg-pe">
-        <div className="dg-pe-acoes"><button type="button" className="dg-btn" data-tipo="fantasma" disabled={saving} onClick={onClose}>Cancelar</button><button type="button" className="dg-btn ds-botao" data-tipo="primario" disabled={!selected.length || saving} onClick={confirm}>{saving ? 'Criando…' : sequence ? 'Confirmar Sequência' : 'Confirmar Ciclo'}</button></div>
+        <div className="dg-pe-acoes"><button type="button" className="ds-botao" data-tipo="fantasma" disabled={saving} onClick={onClose}>Cancelar</button><button type="button" className="ds-botao" data-tipo="primario" disabled={!selected.length || saving} onClick={confirm}>{saving ? 'Criando…' : sequence ? 'Confirmar Sequência' : 'Confirmar Ciclo'}</button></div>
       </footer>
     </DialogContent>
   </Dialog>;

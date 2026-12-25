@@ -167,9 +167,9 @@ function RecipientesSecao({ recipientes, retorno, onAdd, onArquivar }: {
         <button key={item.valor} type="button" role="radio" aria-checked={tipo === item.valor} onClick={() => { setTipo(item.valor); setVolume(REFERENCIA[item.valor]); }}>
           {desenho(item.valor)}<span>{item.rotulo}</span></button>)}</div>
       <div className="hidra-passo">
-        <button type="button" aria-label="Menos 50 ml" disabled={volume <= VOLUME_MIN} onClick={() => mudar(volume - 50)}><Minus size={20} aria-hidden="true" /></button>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Menos 50 ml" disabled={volume <= VOLUME_MIN} onClick={() => mudar(volume - 50)}><Minus size={20} aria-hidden="true" /></button>
         <p aria-live="polite"><strong>{volume.toLocaleString('pt-BR')}</strong> <small>ml</small></p>
-        <button type="button" aria-label="Mais 50 ml" disabled={volume >= LIMITES.volumeMaxMl} onClick={() => mudar(volume + 50)}><Plus size={20} aria-hidden="true" /></button>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mais 50 ml" disabled={volume >= LIMITES.volumeMaxMl} onClick={() => mudar(volume + 50)}><Plus size={20} aria-hidden="true" /></button>
       </div>
       <input type="range" className="hidra-regua" aria-label="Volume em ml" min={VOLUME_MIN} max={LIMITES.volumeMaxMl} step={50} value={volume} onChange={event => mudar(Number(event.target.value))} />
       <label htmlFor={`${id}-nome`} className="ds-campo"><span>Nome (opcional)</span><input id={`${id}-nome`} maxLength={LIMITES.nomeMax} placeholder={sugerido} value={nome} onChange={event => setNome(event.target.value)} /></label>
@@ -198,20 +198,20 @@ function MetaSecao({ perfil, retorno, onSalvar }: { perfil: PerfilHidratacao; re
   return <section className="ds-moldura hidra-bloco" aria-labelledby={`${id}-titulo`}>
     <h2 id={`${id}-titulo`} className="sr-only">Sua meta</h2>
     <div className="hidra-passo">
-      <button type="button" aria-label="Diminuir 100 ml" disabled={atual.metaMl <= LIMITES.metaMinMl} onClick={() => definir(atual.metaMl - 100)}><Minus size={20} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Diminuir 100 ml" disabled={atual.metaMl <= LIMITES.metaMinMl} onClick={() => definir(atual.metaMl - 100)}><Minus size={20} aria-hidden="true" /></button>
       <p aria-live="polite"><strong>{atual.metaMl.toLocaleString('pt-BR')}</strong> <small>ml por dia{atual.manual ? '' : ' · calculada'}</small></p>
-      <button type="button" aria-label="Aumentar 100 ml" disabled={atual.metaMl >= LIMITES.metaMaxMl} onClick={() => definir(atual.metaMl + 100)}><Plus size={20} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Aumentar 100 ml" disabled={atual.metaMl >= LIMITES.metaMaxMl} onClick={() => definir(atual.metaMl + 100)}><Plus size={20} aria-hidden="true" /></button>
     </div>
-    <div className="hidra-metas" role="group" aria-label="Metas prontas">{METAS.map(valor =>
+    <div className="ds-fichas ds-fichas--linha hidra-metas" role="group" aria-label="Metas prontas">{METAS.map(valor =>
       <button key={valor} type="button" aria-pressed={perfil.metaManualMl === valor} onClick={() => definir(valor)}>{litros(valor)}</button>)}</div>
     {retorno}
     <details className="hidra-calculo">
       <summary>Calcular pelo meu peso e clima</summary>
       <form className="hidra-form" onSubmit={event => { event.preventDefault(); onSalvar(rascunho); }}>
         <label htmlFor={`${id}-peso`} className="ds-campo"><span>Peso (kg, opcional)</span><input id={`${id}-peso`} type="number" inputMode="decimal" min={LIMITES.pesoMinKg} max={LIMITES.pesoMaxKg} step={0.1} value={peso} onChange={event => setPeso(event.target.value)} /></label>
-        <fieldset><legend>Clima</legend><div className="hidra-opcoes">{CLIMAS.map(item => <label key={item.valor}>
+        <fieldset><legend>Clima</legend><div className="ds-fichas ds-fichas--linha">{CLIMAS.map(item => <label key={item.valor}>
           <input type="radio" name={`${id}-clima`} value={item.valor} checked={clima === item.valor} onChange={() => setClima(item.valor)} />{item.rotulo}</label>)}</div></fieldset>
-        <div className="hidra-opcoes">
+        <div className="ds-fichas ds-fichas--linha">
           <label><input type="checkbox" checked={gestante} onChange={event => setGestante(event.target.checked)} />Gestação</label>
           <label><input type="checkbox" checked={lactante} onChange={event => setLactante(event.target.checked)} />Amamentação</label>
         </div>

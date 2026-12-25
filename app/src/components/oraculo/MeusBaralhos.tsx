@@ -38,7 +38,7 @@ export function MeusBaralhos({ baralhos, leituras, aoSalvar, aoApagar }: { baral
     {erro && <p className="orac-erro" role="alert">{erro}</p>}
     <div className="orac-acoes">
       <button type="submit" className="ds-botao" data-tipo="primario">{editando === 'novo' ? 'Cadastrar' : 'Salvar'}</button>
-      <button type="button" className="ds-elo" onClick={() => setEditando(null)}>Cancelar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEditando(null)}>Cancelar</button>
     </div>
   </form>;
 
@@ -70,7 +70,7 @@ export function MeusBaralhos({ baralhos, leituras, aoSalvar, aoApagar }: { baral
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Manter</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { if (apagando) { aoApagar(apagando.id); setAviso(`${apagando.nome} foi apagado.`); } setApagando(null); }}>Apagar</AlertDialogAction>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { if (apagando) { aoApagar(apagando.id); setAviso(`${apagando.nome} foi apagado.`); } setApagando(null); }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
