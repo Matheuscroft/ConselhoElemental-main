@@ -37,6 +37,7 @@ const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao =
 /** Cada jeito de bruxaria abre a sua parte da casa. */
 const naCasa = (id: string): Ligacao => ({ rotulo: 'A casa da bruxa', para: `/altar?bruxaria=${id}` });
 const TAOISMO: Ligacao = { rotulo: 'O Taoismo por dentro', para: '/altar?taoismo=' }, ICHING: Ligacao = { rotulo: 'O I Ching por dentro', para: '/altar?iching=' };
+const GRECIA: Ligacao = { rotulo: 'A Grécia e Roma por dentro', para: '/altar?grecia=' };
 const EGITO: Ligacao = { rotulo: 'O Egito por dentro', para: '/altar?egito=' };
 /** A magia do caos por dentro, já na seta pedida. */
 const noCaos = (seta = ''): Ligacao => ({ rotulo: 'A magia do caos por dentro', para: `/altar?caos=${seta}` });
@@ -44,6 +45,7 @@ const TEOSOFIA: Ligacao = { rotulo: 'A Teosofia por dentro', para: '/altar?teoso
 const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, ALQUIMIA: Ligacao = { rotulo: 'A alquimia por dentro', para: '/altar?alquimia=' }, BUDISMO: Ligacao = { rotulo: 'O budismo por dentro', para: '/altar?budismo=' }, HINDUISMO: Ligacao = { rotulo: 'O hinduísmo por dentro', para: '/altar?hinduismo=' }, NORDICA: Ligacao = { rotulo: 'A tradição nórdica por dentro', para: '/altar?nordica=' };
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
+  helenismo: [GRECIA], 'paganismo-romano': [GRECIA], 'greco-romana': [GRECIA, OBJETOS], 'papiros-magicos-gregos': [GRECIA, EGITO], 'romana-etrusca-e-celta-antigas': [GRECIA],
   kemetismo: [EGITO], 'egipcia-heka': [EGITO, OBJETOS], taoismo: [TAOISMO, ICHING], 'alquimia-interna-neidan': [TAOISMO], 'talismas-taoistas-fulu': [TAOISMO],
   'alquimia-ocidental': [ALQUIMIA, OPUS], caibalion: [OPUS], paracelsismo: [{ ...ALQUIMIA, para: '/altar?alquimia=principios' }, OPUS], 'magia-planetaria': [QUADRADOS, MOMENTO], 'picatrix-e-magia-astral': [QUADRADOS, MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO, ANJOS], 'cabala-judaica': [ANJOS], 'cabala-crista': [ANJOS], 'cabala-pratica': [ANJOS], teurgia: [ANJOS], 'magia-enoquiana': [ANJOS], judaismo: [ANJOS], cristianismo: [ANJOS], isla: [ANJOS], zoroastrismo: [ANJOS], 'golden-dawn': [ORACULO, QUADRADOS], teosofia: [TEOSOFIA, CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72, ANJOS],
   wicca: [WICCA, RODA, OBJETOS], 'wicca-dianica-feri-e-reclaiming': [WICCA, RODA], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [NORDICA, AS_24, RUNAS], 'magia-runica': [AS_24, RUNAS, NORDICA], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
