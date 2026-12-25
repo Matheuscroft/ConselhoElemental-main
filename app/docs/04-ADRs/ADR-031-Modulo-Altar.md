@@ -599,6 +599,36 @@ Mora em `/altar?iching=<número>`. O Taoismo leva para lá, e o Oráculo também
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-brindes` e `a-raiz-e-a-copa`, valem como qualquer ritual. Testes em `tests/altar/nordica.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
 
+### 30. A Grécia e Roma por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?grecia=<lugar>`. As fichas da magia greco-romana, do Helenismo, do Paganismo romano, dos papiros mágicos e da magia romana, etrusca e celta levam para lá.
+
+- **O desenho é o índice:** uma paisagem com dez lugares, do fogo da casa ao Olimpo, passando pela encruzilhada, o mar, Dodona, Delfos, as Musas, o templo do sono, os trigais de Elêusis e o Hades. O mapa é inventado, e a página diz isso. Cada lugar tem cena, leitura para a vida real e três gestos que viram encargo.
+- **Os doze do Olimpo** pelos seus sinais, com um botão que troca Grécia por Roma: o nome e o que muda do outro lado.
+- **As máximas de Delfos:** as três da porta e 24 das 147 da lista antiga, uma por dia. A tradução é do app.
+- **O fio das Moiras** (fiar, medir, cortar) leva um gesto para o dia. Quem corta traz o cuidado com o CVV 188.
+- **O dia de hoje à romana,** contado até as calendas, as nonas ou os idos, inclusive no ano bissexto, e quinze festas do ano com a mais próxima à vista.
+- **Também:** as quatro raízes de Empédocles, que se juntam e se separam; os cinco rios; os valores; as contas; e as palavras que ficaram no português.
+- **Dois rituais** como modelo: "Libação" e "Luz da lareira". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** os grupos de hoje são reconstrução moderna; as tabuletas de maldição aparecem só como história; o oráculo de Delfos não é convite a respirar fumaça; o templo do sono não substitui atendimento.
+- **Sem SQL:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/grecia.ts`, `components/altar/PaginaDaGrecia.tsx`, `scripts/desenhos/cenas-da-grecia.mjs` (`desenhar-cenas.mjs --grecia`, 23 cenas), `tests/altar/grecia.test.mjs`. As leituras "na vida real", as traduções e os gestos são rascunho do app.
+
+### 32. A tradição celta por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?celta=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo celta, do druidismo moderno, dos druidas antigos e das religiões romana, etrusca e celta antigas.
+- **O bosque é o índice.** Cada parte do desenho abre uma sala, uma por vez: o carvalho (seis árvores do ogham), a colina (nove deuses e deusas), a fogueira (as cinco direções), os três caldeirões (três reinos, três caldeirões e três funções), a harpa (os quatro ramos do Mabinogi), o círculo de pedras (festas e história), o barco (os quatro tesouros), o toco com velas (cinco tríades) e a fonte (os cinco sentidos). Sem pedido, abre nas árvores.
+- **As contas, e o que elas não são:** cinco direções, quatro tesouros, três caldeirões, quatro ramos e cinco riachos saem dos textos. Os nove deuses e as cinco tríades são escolha nossa, e está escrito. Das vinte letras do ogham, no máximo oito são mesmo nomes de árvore: a página mostra seis e não repete a ideia de que todas são.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que falta hoje?" leva a uma direção, e "Seu nome na pedra" escreve um nome em ogham. Nada do que se escreve é guardado.
+- **Antigo e novo, separados:** os druidas não deixaram escrito, e o druidismo de hoje nasceu no século XVIII. O horóscopo das árvores é do século XX. Stonehenge e a espiral de Newgrange são mais antigos que os druidas.
+- **Não tem raça.** Celta é uma família de línguas e culturas. Nenhum desenho usa a cruz curta em círculo, adotada por grupos racistas, e a página explica a diferença para a cruz alta da Irlanda.
+- **Cuidado:** as cenas de dor trazem o 188; as de violência, 180 e 190; as de crise e cansaço, o CAPS. Plantas venenosas das histórias, como visco e teixo, têm aviso.
+- **Festas:** as datas ficam na Roda do Ano. Aqui há só o que é cada uma e o caminho até lá.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 13 peças em 3D (`scripts/desenhos/celta.mjs`) e 52 cenas (`cenas-da-celta.mjs`), com a opção `--celta`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-velas` e `cinco-riachos`, valem como qualquer ritual. Testes em `tests/altar/celta.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

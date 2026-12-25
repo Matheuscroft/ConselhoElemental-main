@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da tradição nórdica e os dois da celta. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica e os dois da celta. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -265,6 +265,22 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Diga em voz alta o nome dessa pessoa ou desse deus, e agradeça.'),
     p('silencio', 'Fique um instante em silêncio.', { minutos: 1 }),
     p('gesto', 'Coma o pão e beba a água, ou reparta com alguém.'),
+  ] },
+  { id: 'libacao', nome: 'Libação', resumo: 'Derramar um pouco, agradecer e beber o resto.', intencao: 'Gratidão', passos: [
+    p('gesto', 'Lave as mãos e encha um copo de água, leite ou suco.'),
+    p('gesto', 'Fique de pé, com o copo numa mão e a outra palma para cima.'),
+    p('palavra', 'Diga a quem você oferece e agradeça por uma coisa do dia.'),
+    p('oferenda', 'Derrame um pouco na terra, num vaso de planta ou numa tigela.'),
+    p('silencio', 'Fique um instante em silêncio.', { minutos: 1 }),
+    p('gesto', 'Beba o resto, ou reparta com alguém.'),
+  ] },
+  { id: 'luz-da-lareira', nome: 'Luz da lareira', resumo: 'Acender uma luz por quem mora com você.', intencao: 'Proteção', passos: [
+    p('gesto', 'Arrume um canto da casa, o que todos veem.'),
+    p('gesto', VELA),
+    p('palavra', 'Cumprimente a casa e diga o nome de quem mora nela, os bichos também.'),
+    p('visualizacao', 'Imagine essa luz chegando a cada cômodo.', { minutos: 2 }),
+    p('oferenda', 'Ofereça à casa a primeira porção do que você vai comer.'),
+    p('gesto', 'Apague a vela antes de sair de perto.'),
   ] },
   { id: 'despedida', nome: 'Despedida', resumo: 'Escrever, ler e deixar ir.', intencao: 'Despedida', passos: [
     p('escrita', 'Escreva o que ficou por dizer.'),
