@@ -40,7 +40,7 @@ const TAOISMO: Ligacao = { rotulo: 'O Taoismo por dentro', para: '/altar?taoismo
 /** A magia do caos por dentro, já na seta pedida. */
 const noCaos = (seta = ''): Ligacao => ({ rotulo: 'A magia do caos por dentro', para: `/altar?caos=${seta}` });
 const TEOSOFIA: Ligacao = { rotulo: 'A Teosofia por dentro', para: '/altar?teosofia=' };
-const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, ALQUIMIA: Ligacao = { rotulo: 'A alquimia por dentro', para: '/altar?alquimia=' }, BUDISMO: Ligacao = { rotulo: 'O budismo por dentro', para: '/altar?budismo=' };
+const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, ALQUIMIA: Ligacao = { rotulo: 'A alquimia por dentro', para: '/altar?alquimia=' }, BUDISMO: Ligacao = { rotulo: 'O budismo por dentro', para: '/altar?budismo=' }, HINDUISMO: Ligacao = { rotulo: 'O hinduísmo por dentro', para: '/altar?hinduismo=' };
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   taoismo: [TAOISMO], 'alquimia-interna-neidan': [TAOISMO], 'talismas-taoistas-fulu': [TAOISMO],
@@ -48,7 +48,7 @@ export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   wicca: [WICCA, RODA, OBJETOS], 'wicca-dianica-feri-e-reclaiming': [WICCA, RODA], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [AS_24, RUNAS], 'magia-runica': [AS_24, RUNAS], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
   'bruxaria-de-cristais': [naCasa('bruxaria-de-cristais'), OBJETOS], 'bruxaria-hedge-da-cerca': [naCasa('bruxaria-hedge-da-cerca'), REPOUSO], 'bruxaria-ecletica': [naCasa('bruxaria-ecletica')], 'bruxaria-tradicional': [naCasa('')],
   'magia-do-caos': [noCaos()], sigilos: [noCaos('sigilos'), QUADRADOS], servidores: [noCaos('servidores')], tulpa: [noCaos('servidores')], egregora: [noCaos('servidores')], discordianismo: [noCaos()], 'tecnomagia-e-tecnopaganismo': [OBJETOS], 'projecao-astral': [REPOUSO], conscienciologia: [REPOUSO], 'yoga-dos-sonhos': [REPOUSO], 'banho-de-ervas': [JARDIM], defumacao: [JARDIM],
-  'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS], budismo: [BUDISMO], 'budismo-zen-vipassana-metta': [{ ...BUDISMO, para: '/altar?budismo=meditar' }], vajrayana: [{ ...BUDISMO, para: '/altar?budismo=historia' }],
+  'mau-olhado-e-figa': [OBJETOS], sacramentais: [OBJETOS], pranayama: [CHAKRAS], kundalini: [CHAKRAS], mudra: [CHAKRAS], mantra: [CHAKRAS], hinduismo: [HINDUISMO, CHAKRAS], budismo: [BUDISMO], 'budismo-zen-vipassana-metta': [{ ...BUDISMO, para: '/altar?budismo=meditar' }], vajrayana: [{ ...BUDISMO, para: '/altar?budismo=historia' }],
 };
 
 export const LONGOS: Readonly<Record<string, TextoLongo>> = { ...BRUXARIA, ...HERMETICA, ...MODERNA, ...POPULAR, ...AFRO, ...INDIGENA, ...CRISTA, ...ASIATICA, ...ANTIGA };
