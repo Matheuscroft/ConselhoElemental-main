@@ -334,12 +334,17 @@ Pedido de Matheus: a tela dizer mais sobre cada profissão, com campos próprios
 | Transporte e entregas | Corridas ou entregas, quilômetros, tempo parado | Corridas e quilômetros por hora de turno, dia mais cheio |
 | Vendas e atendimento | Atendimentos, vendas fechadas, retornos combinados | De quantos atendimentos sai uma venda, dia mais cheio |
 | Beleza e bem-estar | Clientes atendidos, faltaram, serviço que mais saiu | Parte de quem faltou, dia mais cheio |
+| Obra e manutenção | Obra ou serviço, etapa, serviços feitos | Tempo de turno em cada obra |
+| Cozinha e salão | Turno, movimento da casa, função do dia | Casa cheia, dia mais cheio, noites seguidas |
+| Criação e comunicação | Projeto, peças entregues, tempo refazendo | Tempo em cada projeto, que parte foi refazer |
+| Segurança e portaria | Tipo de plantão, posto, ocorrências, troca | O mesmo da saúde em plantão, com as ocorrências só em número |
 
 - **Campos da pessoa:** até 12 por ofício, de quantidade, tempo, escolha, texto curto ou sim/não. Os da família se desligam. Tirar ou desligar esconde o campo e não apaga o que foi anotado.
 - **Onde mora.** As anotações ficam no turno do dia (`work_shifts`, campo `detalhes`), num turno só, para o dia não contar em dobro. Por isso só se anota depois de entrar no turno ou concluir o dia, e até 7 dias atrás. O turno do ponto leva as anotações do previsto. Desmarcar um dia que só tinha o previsto apaga as anotações junto com ele. A escolha dos campos fica no ofício (`work_jobs`, campo `campos`).
 - **Privacidade.** Em saúde e atendimento, só quantidades, nunca o nome de quem foi atendido; a tela avisa. A exportação só leva as anotações se a pessoa marcar.
 - **Dia mais cheio:** o dia da semana com a maior média. Só entra dia da semana com duas anotações no mês, e é preciso ter dois deles para comparar; empate não mostra nada. As contas por hora usam só os dias anotados.
-- **Próximas famílias:** obra e manutenção, cozinha e salão, criação e comunicação, segurança e portaria. Proposta e pagamento de cliente seguem no Negócio próprio, e dinheiro no Cofre.
+- **Nome do campo pela profissão:** na família Tecnologia e escritório, "Projeto" vira "Processo" para advocacia e magistratura e "Pesquisa" para quem pesquisa. O campo guardado é o mesmo.
+- **Sem família por enquanto:** campo, limpeza, estoque e produção, babá, viagem, e quem é dono ou freelancer. Usam os campos que a pessoa cria. Proposta e pagamento de cliente seguem no Negócio próprio, e dinheiro no Cofre.
 
 ## Em aberto (decisão de Matheus)
 
