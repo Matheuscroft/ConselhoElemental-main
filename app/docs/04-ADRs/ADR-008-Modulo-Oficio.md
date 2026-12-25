@@ -338,13 +338,18 @@ Pedido de Matheus: a tela dizer mais sobre cada profissão, com campos próprios
 | Cozinha e salão | Turno, movimento da casa, função do dia | Casa cheia, dia mais cheio, noites seguidas |
 | Criação e comunicação | Projeto, peças entregues, tempo refazendo | Tempo em cada projeto, que parte foi refazer |
 | Segurança e portaria | Tipo de plantão, posto, ocorrências, troca | O mesmo da saúde em plantão, com as ocorrências só em número |
+| Campo | Cultura ou criação, tarefa do dia, colheita | Tempo de turno em cada cultura |
+| Limpeza e casa | Locais atendidos, tipo de serviço, tempo entre um e outro | Tempo de turno em cada local; para babá, crianças por dia |
+| Produção e estoque | Peças ou volumes, setor, tempo parado | Peças por hora de turno, que parte ficou parada |
+| Viagem e turismo | Voos ou passeios, cidade, dormi fora de casa | Noites fora de casa, cidades |
 
 - **Campos da pessoa:** até 12 por ofício, de quantidade, tempo, escolha, texto curto ou sim/não. Os da família se desligam. Tirar ou desligar esconde o campo e não apaga o que foi anotado.
 - **Onde mora.** As anotações ficam no turno do dia (`work_shifts`, campo `detalhes`), num turno só, para o dia não contar em dobro. Por isso só se anota depois de entrar no turno ou concluir o dia, e até 7 dias atrás. O turno do ponto leva as anotações do previsto. Desmarcar um dia que só tinha o previsto apaga as anotações junto com ele. A escolha dos campos fica no ofício (`work_jobs`, campo `campos`).
 - **Privacidade.** Em saúde e atendimento, só quantidades, nunca o nome de quem foi atendido; a tela avisa. A exportação só leva as anotações se a pessoa marcar.
 - **Dia mais cheio:** o dia da semana com a maior média. Só entra dia da semana com duas anotações no mês, e é preciso ter dois deles para comparar; empate não mostra nada. As contas por hora usam só os dias anotados. Zero não fica guardado; por isso, dia anotado sem venda, refação ou ocorrência conta como zero nas contas delas.
 - **Nome do campo pela profissão:** na família Tecnologia e escritório, "Projeto" vira "Processo" para advocacia e magistratura e "Pesquisa" para quem pesquisa. O campo guardado é o mesmo.
-- **Sem família por enquanto:** campo, limpeza, estoque e produção, babá, viagem, e quem é dono ou freelancer. Usam os campos que a pessoa cria. Proposta e pagamento de cliente seguem no Negócio próprio, e dinheiro no Cofre.
+- **Sem família, de propósito:** quem é dono (tem o Negócio próprio), freelancer, líder religioso e atleta. Usam os campos que a pessoa cria.
+- **Profissões novas no catálogo (aprovadas por Matheus em 24/12/2026, com o esforço sugerido):** 2 para tarólogo ou astrólogo, bibliotecário, maquiador e DJ; 3 para ator, dançarino, tatuador, terapeuta holístico, instrutor de yoga, líder religioso, taxista, chaveiro, biólogo, químico, perito e banho e tosa; 4 para carteiro, feirante, motorista de ônibus, doula, delegado ou escrivão e atleta. O esforço continua sugestão: a pessoa troca no cadastro.
 
 ## Em aberto (decisão de Matheus)
 
