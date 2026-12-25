@@ -154,6 +154,11 @@ a.liceu-selo:hover { border-color: rgb(var(--el-gold) / .75); }
 .liceu-fios > details > summary { font-size: var(--ds-text-body); }
 .liceu-fios > details[open] { padding-block-end: 10px; }
 .liceu-fios > details[open] > summary { margin-block-end: 8px; }
+/* Outro período, recolhido: o nome e quantas disciplinas. */
+.liceu-fios > .liceu-periodo > summary { justify-content: space-between; color: inherit; min-block-size: 52px; }
+.liceu-periodo > summary > strong { flex: 1; min-inline-size: 0; font-family: var(--ds-font-heading); font-weight: 500; }
+.liceu-fim { padding-block-start: 14px; border-block-start: 1px solid var(--ds-fio); }
+.liceu.liceu-aberta { gap: 12px; padding-block-end: 0; }
 .liceu-lista.liceu-fios { gap: 0; }
 .liceu-lista.liceu-fios > li + li { border-block-start: 1px solid var(--ds-fio); }
 /* Disciplina: nome em versalete, a situação e a seta à direita. */

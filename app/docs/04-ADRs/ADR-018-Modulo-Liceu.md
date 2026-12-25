@@ -223,6 +223,17 @@ Pedido de Matheus: o início era só um botão, o curso não sabia a sua divisã
 - **Início.** Sem curso, os tipos para tocar. Com curso: aulas de hoje com o resumo do dia, **próximas avaliações** em cartões (atrasadas primeiro, "hoje", "amanhã", "em N dias"), revisão, sessão de estudo, os cursos em andamento com a **trilha dos períodos** ("5º de 9 semestres") e o título a caminho, os trancados e interrompidos dobrados, e "Sua formação".
 - **Próxima etapa, ainda não feita:** grade semanal pintável com os horários da instituição (aulas seguidas viram uma só), "Nova avaliação" de qualquer lugar e abas na página do curso.
 
+## A página do curso (24/12/2026)
+
+Pedido de Matheus: melhorar um módulo por vez, menos lista e mais visual. Sem ponto novo, sem dado novo e **sem migração**.
+
+- **Onde a pessoa está.** O alto diz "2º de 4 semestres" e quantos dias faltam. A página abre no período em que hoje cai; sem datas, no que tem disciplina em curso; nas férias, no próximo. Os outros ficam recolhidos embaixo, com o nome e quantas disciplinas.
+- **Sua semana.** A grade desenhada: uma coluna por dia, uma linha por hora de começo, hoje aceso, sábado e domingo só com aula. Em cima, a próxima aula, que respeita recesso, feriado e as datas do período. Tocar numa aula abre a disciplina.
+- **Uma casa por disciplina.** A média com a marca de passar, as faltas do limite e a próxima prova ou tarefa. O alerta vem escrito, não só na cor. Tocar abre uma folha com tudo da disciplina (`?disciplina=` no endereço; as próximas avaliações do início já levam para lá).
+- **Estudar agora.** O relógio de tinta do Ateliê, na cor do Ar, com a disciplina da prova mais perto já escolhida. O tempo fica no aparelho, segue ao fechar e aparece na barra de foco. Registrar usa a mesma sessão de estudo de sempre (`registrarEstudoDoLiceu`); digitar os minutos continua valendo. Só um relógio de sessão corre por vez entre o Liceu e o Ateliê, e o cronômetro do ciclo de estudo, se já estiver ligado, é retomado em Ciclos: o mesmo minuto não conta duas vezes.
+- **Ajustes à parte.** Nome, datas e apagar de cada período ficam em "Nome e datas"; editar, concluir e apagar o curso ficam no fim, em "Do curso".
+- As contas da página moram em `src/lib/liceu/pagina.ts`, com testes em `tests/liceu/pagina.test.mjs`.
+
 ## Respostas de Matheus (16/12/2026)
 
 Aprovada a sugestão (a primeira opção) de cada uma. Junto: a régua de tempo da sessão vale uma vez sobre o total do dia, repartido pelos minutos de cada disciplina; ponto facultativo também tira as aulas do dia.

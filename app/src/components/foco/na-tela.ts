@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Que relógios estão abertos na tela agora. A barra de foco não repete um tempo que já aparece com a própria pausa.
- * As chaves são as mesmas da barra: `foco`, `faxina`, `sessao:<arte>`, `blocos:<arte>`, `arcadia`.
+ * As chaves são as mesmas da barra: `foco`, `faxina`, `sessao:<arte>`, `blocos:<arte>`, `estudo:liceu`, `arcadia`.
  */
 let abertos: readonly string[] = [];
 const ouvintes = new Set<() => void>();
