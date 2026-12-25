@@ -16,9 +16,9 @@ export function GradeDeCartas({ aoEscolher, usadas, acao, comNota, versos }: { a
     ...NAIPES.map(naipe => ({ id: naipe.id, nome: naipe.nome, naipe: naipe.id, cartas: cartas.filter(carta => carta.tipo === 'menor' && carta.naipe === naipe.id) })),
   ].filter(grupo => grupo.cartas.length && (!versos || !!termo || grupo.id === filtro));
   return <div className="orac-grade" data-versos={versos ? '' : undefined}>
-    {versos && <div className="orac-filtros" role="group" aria-label="Grupo de cartas">
-      {[{ id: 'maiores', nome: 'Arcanos maiores' }, ...NAIPES].map(grupo => <span key={grupo.id} className="orac-moldura"><button type="button" aria-pressed={!termo && filtro === grupo.id}
-        onClick={() => { setTermo(''); setFiltro(grupo.id); }}>{grupo.nome}</button></span>)}
+    {versos && <div className="orac-filtros" role="group" data-curto="" aria-label="Grupo de cartas">
+      {[{ id: 'maiores', nome: 'Arcanos maiores' }, ...NAIPES].map(grupo => <button key={grupo.id} type="button" className="ds-botao" data-tipo="secundario" aria-pressed={!termo && filtro === grupo.id}
+        onClick={() => { setTermo(''); setFiltro(grupo.id); }}>{grupo.nome}</button>)}
     </div>}
     <label className="orac-campo ds-campo"><span>Procurar carta</span>
       <input type="search" value={termo} onChange={event => setTermo(event.target.value)} placeholder="Estrela, 3 de copas, rainha" /></label>

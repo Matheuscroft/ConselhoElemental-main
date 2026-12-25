@@ -144,9 +144,9 @@ export function LeitorDeCodigo({ aoLer, aoFechar, alvo: procurado = LIVRO }: { a
       <p className="biblioteca-nota">Aponte para o código de barras. Se ficar embaçado, afaste um pouco {procurado.objeto} ou tire uma foto do código.</p>
     </>}
     <p className="biblioteca-mensagem" role="status">{aviso}</p>
-    <div className="biblioteca-acoes">
-      <button type="button" className="ds-elo" onClick={() => arquivo.current?.click()}><Camera size={16} aria-hidden="true" />Tirar foto do código</button>
-      <button type="button" className="ds-elo" onClick={aoFechar}>Fechar câmera</button>
+    <div className="biblioteca-acoes" data-curto="">
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => arquivo.current?.click()}><Camera size={16} aria-hidden="true" />Tirar foto do código</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Fechar câmera</button>
     </div>
     <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden onChange={event => { void lerFoto(event.target.files?.[0]); event.target.value = ''; }} />
   </div>;

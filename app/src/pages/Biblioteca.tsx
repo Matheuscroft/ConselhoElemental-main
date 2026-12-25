@@ -282,8 +282,8 @@ export function Biblioteca() {
           </fieldset>
           {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
           <div className="biblioteca-acoes">
+            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={fechar}>Cancelar</button>
             <button type="submit" className="ds-botao" data-tipo="primario" disabled={salvando}>{salvando ? 'Salvando…' : edicao?.id ? 'Salvar' : 'Colocar na estante'}</button>
-            <button type="button" className="ds-elo" onClick={fechar}>Cancelar</button>
           </div>
         </form>}
       </DialogContent>
@@ -307,7 +307,7 @@ export function Biblioteca() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Manter</AlertDialogCancel>
-          <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (remocao) { removeBook(remocao.id); descartar(remocao.capa); setMensagem(`${remocao.titulo} saiu da estante.`); } }}>Remover</AlertDialogAction>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { if (remocao) { removeBook(remocao.id); descartar(remocao.capa); setMensagem(`${remocao.titulo} saiu da estante.`); } }}>Remover</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

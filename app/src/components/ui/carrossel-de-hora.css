@@ -15,7 +15,7 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
 .hora-fileira ul::-webkit-scrollbar { display: none; }
 .hora-fileira li { flex: 0 0 56px; block-size: 52px; display: grid; place-items: center; scroll-snap-align: center; cursor: pointer; user-select: none; border-radius: 12px; border: 1px solid transparent; font-size: var(--ds-text-lead); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
-.hora-fileira li[aria-selected='true'] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.hora-fileira li[aria-selected='true'] { font-weight: 700; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 /* Onde o navegador liga a animação à rolagem, os vizinhos viram para o centro, como num carrossel. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

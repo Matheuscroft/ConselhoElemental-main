@@ -313,7 +313,7 @@ export function HubMagico({ pathname, onNavegar, onFechar, conteudoRef, titleRef
               titulo={`Nenhuma página responde a "${textoBusca}"`}
               acao={(
                 <>
-                  <button type="button" onClick={limpar}>Limpar a busca</button>
+                  <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" onClick={limpar}>Limpar a busca</button>
                   <Link to={`/mapa?busca=${encodeURIComponent(textoBusca)}`} className="ds-elo" onClick={() => onNavegar?.('/mapa')}>
                     Procurar no Mapa de páginas
                   </Link>

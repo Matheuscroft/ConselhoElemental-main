@@ -37,8 +37,8 @@ export function ApagarTudo() {
       <p className="liceu-nota">Ficam os pontos já ganhos, o histórico nos Ciclos, os encargos já criados e os gastos lançados no Cofre.</p>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes">
-        <button type="button" className="ds-botao" data-tipo="fantasma" disabled={ocupado} onClick={() => { setConfirmando(false); setErro(''); }}>Manter</button>
-        <button type="button" className="ds-botao" data-tipo="secundario" disabled={ocupado} onClick={() => void apagar()}>{ocupado ? 'Apagando…' : 'Apagar de vez'}</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" disabled={ocupado} onClick={() => { setConfirmando(false); setErro(''); }}>Manter</button>
+        <button type="button" className="ds-botao" data-tipo="perigo" disabled={ocupado} onClick={() => void apagar()}>{ocupado ? 'Apagando…' : 'Apagar de vez'}</button>
       </div>
     </>}
   </div>;

@@ -20,7 +20,7 @@
 /* O dia e o começo das compras, logo abaixo da banca. */
 .li-dia { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: -8px; }
 .li-dia > :first-child { flex: 1 1 150px; min-inline-size: 0; }
-.li-dia > .ds-botao { flex: 1 1 140px; padding-inline: 12px; white-space: nowrap; }
+.li-dia > .ds-botao { flex: 1 1 140px; --botao-folga: 12px; white-space: nowrap; }
 .li-dia .data-ficha .data-longa { display: inline; }
 .li-dia .data-ficha .data-numerica, .li-dia .data-longa > i { display: none; }
 .li-dia > p { flex: 1 0 100%; text-align: center; }
@@ -59,10 +59,10 @@ button.li-quanto::before { content: ''; position: absolute; inset: 6px 0; border
 button.li-quanto:has(> svg) { opacity: .5; }
 button.li-quanto:has(> svg)::before { content: none; }
 .listas-linha[data-marcado] button.li-quanto { opacity: .55; }
-.li-filtro { min-block-size: 44px; padding: 0 14px; position: relative; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; }
-.li-filtro::before { content: ''; position: absolute; inset: 7px 0; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; }
-.li-filtro[aria-pressed='true'] { color: rgb(var(--el-gold)); }
-.li-filtro[aria-pressed='true']::before { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.li-filtro { min-block-size: 44px; padding: 0 14px; position: relative; isolation: isolate; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; }
+.li-filtro::before { content: ''; position: absolute; z-index: -1; inset: 7px 0; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 999px; }
+.li-filtro[aria-pressed='true'] { color: #fff; }
+.li-filtro[aria-pressed='true']::before { border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .li-basico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .li-basico[data-colunas='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .li-basico button { inline-size: 100%; min-block-size: 88px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; border: 1px solid rgb(var(--el-gold) / .25); border-radius: 12px; background: rgb(var(--el-gold) / .05); color: inherit; font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); }
@@ -111,9 +111,7 @@ button.li-quanto:has(> svg)::before { content: none; }
 /* Ajustar um item. */
 .li-ajuste { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .li-ajuste .li-retrato { --li: 84px; }
-.li-contador { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 4px; }
-.li-contador button { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); cursor: pointer; }
-.li-contador button:disabled { opacity: .4; }
+.li-contador { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
 .elemental-system.liceu .li-contador label > input { inline-size: 100%; padding: 0; border: 0; background: none; color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-display); font-weight: 300; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
 .elemental-system.liceu .li-contador label > input::placeholder { color: rgb(var(--el-muted) / .5); }
 .li-unidades { margin-block-end: 8px; }
@@ -142,7 +140,7 @@ button.li-quanto:has(> svg)::before { content: none; }
 .li-somar { display: grid; gap: 12px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 12px; background: rgb(var(--el-gold) / .05); }
 .li-somar form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px 10px; }
 .li-somar form > .li-retrato { --li: 44px; margin-block-end: 4px; }
-.li-somar form > .ds-botao { min-inline-size: 0; padding-inline: 16px; }
+.li-somar form > .ds-botao { min-inline-size: 0; --botao-folga: 16px; }
 .li-somar .liceu-erro { grid-column: 1 / -1; }
 .li-somado { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-text-small); }
 .li-somado > svg { flex: none; color: rgb(var(--el-gold)); }

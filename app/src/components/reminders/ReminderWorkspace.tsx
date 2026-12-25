@@ -39,7 +39,7 @@ export function ReminderWorkspacePanel({ review, busy, error, tabsClosed, confir
     <p>Confira a alteração antes de salvar. Suas atividades e recompensas permanecem preservadas.</p>
     <p role="status" aria-live="polite">{busy ? 'Conferindo seu progresso…' : review ? 'Conferência atualizada.' : 'Atualize a conferência para continuar.'}</p>
     {error && <p role="alert" className="restore-workspace-error">{error}</p>}
-    <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={onRefresh}>Atualizar conferência</button>
+    <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={onRefresh}>Atualizar conferência</button>
     {!REMINDER_WRITES_RELEASED && <p className="account-workspace-release">A gravação de avisos ainda está em validação. Você pode conferir ou descartar uma alteração pendente; salvar e retomar uma recuperação continuam indisponíveis.</p>}
     {review && !handoff && <section><h2>{review.orphanRecovery ? 'Há uma recuperação para conferir' : 'Nenhuma alteração de aviso pendente'}</h2>
       <p>{review.orphanRecovery ? 'A operação protegida pode ser conferida na recuperação do progresso.' : 'Nenhum aviso foi alterado nesta página.'}</p>
@@ -65,9 +65,9 @@ export function ReminderWorkspacePanel({ review, busy, error, tabsClosed, confir
       {action && <section aria-labelledby="reminder-workspace-confirmation"><h2 id="reminder-workspace-confirmation">{labels[action]}</h2>
         <label className="restore-workspace-consent"><input type="checkbox" disabled={busy} checked={tabsClosed} onChange={event => onTabs(event.target.checked)} />Fechei as outras abas e janelas deste app.</label>
         <label className="restore-workspace-consent"><input type="checkbox" disabled={busy} checked={confirmed} onChange={event => onConfirm(event.target.checked)} />{consent}</label>
-        <button type="button" disabled={!REMINDER_WRITES_RELEASED || busy || !tabsClosed || !confirmed} onClick={() => onAction(action)}>{labels[action]}</button>
+        <button type="button" className="ds-botao" data-tipo="primario" disabled={!REMINDER_WRITES_RELEASED || busy || !tabsClosed || !confirmed} onClick={() => onAction(action)}>{labels[action]}</button>
       </section>}
-      {canCancel && <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={() => onAction('cancel')}>Descartar alteração do aviso</button>}
+      {canCancel && <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => onAction('cancel')}>Descartar alteração do aviso</button>}
     </>}
     {error && <a className="restore-workspace-back" href="/?progresso=restaurar">Conferir recuperação do progresso</a>}
   </main>;

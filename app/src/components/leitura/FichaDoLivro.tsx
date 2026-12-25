@@ -29,7 +29,7 @@ export function FichaDoLivro({ livro, daVez, nomeDaAreaSecundaria, aoFechar, aoM
   const andamento = livro ? andamentoDoLivro(livro) : 0;
   const terminado = !!livro && livro.paginaAtual >= livro.paginas;
   return <Dialog open={!!livro} onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
-    <DialogContent className="elemental-system biblioteca biblioteca-janela biblioteca-ficha">
+    <DialogContent className="elemental-system biblioteca biblioteca-janela biblioteca-ficha ds-folha">
       {livro && <>
         <DialogHeader className="ficha-topo">
           <Capa capa={livro.capa} titulo={livro.titulo} autor={livro.autores[0]} />
@@ -47,7 +47,7 @@ export function FichaDoLivro({ livro, daVez, nomeDaAreaSecundaria, aoFechar, aoM
 
         <fieldset className="ficha-estados">
           <legend>Estado</legend>
-          <div role="group" aria-label={`Estado de ${livro.titulo}`}>
+          <div role="group" aria-label={`Estado de ${livro.titulo}`} className="ds-fichas ds-fichas--linha">
             {ESTADOS.map(estado => <button key={estado.id} type="button" aria-pressed={livro.estado === estado.id} onClick={() => aoMudarEstado(livro, estado.id)}>{estado.nome}</button>)}
           </div>
         </fieldset>

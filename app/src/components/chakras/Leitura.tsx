@@ -118,7 +118,7 @@ export function Questionario({ dono, aoConcluir, aoSair }: { dono: string; aoCon
 
     <p className="chak-erro" role="alert">{erro}</p>
     <div className="chak-passagem">
-      {indice > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => irPara(indice - 1)}>Voltar</button>}
+      {indice > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => irPara(indice - 1)}>Voltar</button>}
       {fim ? <button type="submit" className="ds-botao" data-tipo="primario">Concluir e acender</button>
         : respostas[frase.id] !== undefined && <button type="submit" className="ds-botao" data-tipo="secundario">Continuar</button>}
     </div>

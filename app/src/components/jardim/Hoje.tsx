@@ -33,7 +33,7 @@ export function Hoje() {
           <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ainda úmida: ${planta.nome}`} title={`Volta em ${DIAS_DO_UMIDA} dias`} onClick={() => fazer(() => loja().plantaUmida(planta.id))}>Ainda úmida</button>
         </div>
       </li>)}</ul> : <p className="liceu-nota jardim-quieto">{respondidas.length ? 'Todas as plantas de hoje já foram vistas.' : 'Nenhuma planta pede água hoje.'}</p>}
-      {faltam.length > 1 && <div className="liceu-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => fazer(() => loja().regarTodas())}>Reguei todas ({faltam.length})</button></div>}
+      {faltam.length > 1 && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => fazer(() => loja().regarTodas())}>Reguei todas ({faltam.length})</button></div>}
       {respondidas.length > 0 && <ul className="liceu-lista liceu-fios" aria-label="Já vistas hoje">{respondidas.map(({ planta, resposta }) => <li key={planta.id} className="jardim-linha" data-feita="">
         <div><strong>{planta.nome}</strong><small>{resposta!.resposta === 'regada' ? `Regada hoje${resposta!.antes ? ', antes do prazo: não soma pontos' : ''}` : `Ainda úmida · volta ${diaPorExtenso(resposta!.voltarEm!, hoje)}`}</small></div>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Desfazer: ${planta.nome}`} onClick={() => fazer(() => loja().desfazerRega(planta.id))}><Undo2 size={16} aria-hidden="true" />Desfazer</button>

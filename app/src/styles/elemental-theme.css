@@ -107,7 +107,6 @@ input:focus, textarea:focus { box-shadow: 0 0 0 2px rgb(var(--el-gold) / .4); }
 .elemental-timer-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); margin-bottom: 22px; }
 .elemental-timer-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .elemental-timer-controls button, .elemental-showcase-content button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; padding: 10px 14px; border: 1px solid rgb(var(--el-muted) / .25); font: 500 14px Inter, sans-serif; background: rgb(var(--el-raised)); }
-.elemental-timer-controls .elemental-timer-complete { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); border-color: transparent; }
 .elemental-timer-note { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); margin-top: 16px; }
 .elemental-timer :is(button):focus-visible, .elemental-showcase :is(summary,button):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
 @keyframes elemental-clock-orbit { to { transform: rotate(360deg); } }

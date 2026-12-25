@@ -67,8 +67,8 @@ export const OAno = memo(function OAno({ now }: { readonly now: Date }) {
       <h2 id={titulo} className="ds-titulo-ornado">O ano</h2>
       <ParaFechar metas={paraFechar(metas, hoje).filter(item => item.tipo === 'year')} />
       {anos.length > 1 ? (
-        <div className="mc-anos" role="group" aria-label="Escolha o ano">
-          {anos.map(item => <button key={item} type="button" className="mc-ano-botao elemental-press" aria-pressed={item === ano} onClick={() => setEscolhido(item)}>{item}</button>)}
+        <div className="ds-fichas ds-fichas--linha mc-anos" role="group" aria-label="Escolha o ano">
+          {anos.map(item => <button key={item} type="button" className="elemental-press" aria-pressed={item === ano} onClick={() => setEscolhido(item)}>{item}</button>)}
         </div>
       ) : null}
       {ano === now.getFullYear() ? <TemaDoAno now={now} /> : (

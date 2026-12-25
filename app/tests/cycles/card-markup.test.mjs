@@ -33,7 +33,7 @@ test('the card title is no longer struck through and the seal keeps the completi
   assert.match(habitCard, /onDesmarcar: \(\) => \(treino \? treino\.desmarcar\(\) : handleQuickUncompleteHabit\(habit\)\)/);
   assert.match(conta, /onConcluir=\{acoes\.onMarcar\} onDesfazer=\{acoes\.onDesmarcar\}/);
   // the accessible alternative to holding is instant and uses the same handler
-  assert.match(conta, /className="cyc-concluir-agora" onClick=\{acoes\.onMarcar\}/);
+  assert.match(conta, /className="ds-botao cyc-concluir-agora" data-tipo="secundario" data-curto="" onClick=\{acoes\.onMarcar\}/);
   assert.ok(source.includes('Ações de ${habit.title}'), 'the actions menu is kept');
   assert.ok(!source.includes('CycleDailyCounter'), 'ordinary cycles no longer offer a counter');
 });

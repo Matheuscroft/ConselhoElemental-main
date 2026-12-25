@@ -77,7 +77,7 @@ export function ProgressBackup() {
       <dl><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Rascunhos</dt><dd>{summary.drafts}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
       <p>Os números acima contam as atividades principais; subitens também estão no arquivo, com os Treinos.</p>
       <details><summary>Ver origem da cópia</summary><p>{summary.origin}</p></details>
-      <button type="button" onClick={() => { setSummary(null); setFileText(null); setMessage(''); }}>Fechar conferência</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { setSummary(null); setFileText(null); setMessage(''); }}>Fechar conferência</button>
     </div>}
     {fileText && <RestoreComparison fileText={fileText} />}
     <AccountPreparation />

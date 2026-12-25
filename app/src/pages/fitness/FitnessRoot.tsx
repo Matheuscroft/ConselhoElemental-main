@@ -198,7 +198,7 @@ export function FitnessRoot() {
         <p className="tr-subtitulo text-center" data-hud>Seu movimento, sua evolução</p>
       </>}
       {tab === 'workouts' && modality && <CapaDeAba capa="treinos_modalidade" variante="difusa" titulo={modality.label} subtitulo="Exercícios, treinos e sequências" acao={
-        <FitnessButton size="md" variant="secondary" onClick={() => { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); }}><ArrowLeft size={18} aria-hidden="true" />Modalidades</FitnessButton>
+        <FitnessButton size="md" variant="secondary" data-curto="" onClick={() => { const next = new URLSearchParams(params); next.delete('modalidade'); next.delete('source'); setParams(next); }}><ArrowLeft size={18} aria-hidden="true" />Modalidades</FitnessButton>
       } />}
       {tab !== 'workouts' && <CapaDeAba capa={CAPA_DA_ABA[tab]} variante="difusa" titulo={tituloHud} subtitulo={subtituloDaAba} />}
       <Tabs value={tab} onValueChange={selectTab} className="mt-6">
@@ -258,7 +258,7 @@ export function FitnessRoot() {
         </FitnessEmbeddedContext.Provider>
       </Tabs>
     </div>
-    {tab === 'workouts' && modality && !createVisible && !createOpen && <button type="button" aria-label="Criar treino" onClick={() => { setPresetId(undefined); setCreateOpen(true); }} className="tr-fab fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-40 grid h-14 w-14 place-items-center rounded-2xl border border-[rgb(var(--el-gold)/0.5)] bg-[rgb(var(--el-gold))] text-[rgb(var(--el-canvas))] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary md:right-8"><Plus className="h-7 w-7" aria-hidden="true" /></button>}
+    {tab === 'workouts' && modality && !createVisible && !createOpen && <button type="button" aria-label="Criar treino" onClick={() => { setPresetId(undefined); setCreateOpen(true); }} className="ds-botao tr-fab" data-tipo="primario" data-icone="" data-element={elementoDaModalidade(modality.id)}><Plus aria-hidden="true" /></button>}
     {createOpen && modality && <NativeTemplateDialog catalog={selectedCatalog} modality={modality.id} presetId={presetId} onClose={closeCreator} />}
     <ExerciseDetailSheet variant="fitness" exercise={adaptedDetail} open={!!detail} onOpenChange={(open) => { if (!open) setDetail(null); }} onAddToWorkout={(exercise) => { setPresetId(exercise.id); setDetail(null); setCreateOpen(true); }} />
   </FitnessPageShell>;

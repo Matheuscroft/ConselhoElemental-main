@@ -59,7 +59,7 @@ export const BodyMetricsCard: React.FC<BodyMetricsCardProps> = ({ metrics, measu
       </div>
 
       {onRecord && (
-        <button type="button" data-tipo="primario" className="saude-corpo-acao ds-botao" onClick={onRecord}>
+        <button type="button" data-tipo="primario" data-element="terra" className="saude-corpo-acao ds-botao" onClick={onRecord}>
           <Plus className="h-5 w-5" aria-hidden="true" />
           {metrics.length === 0 ? 'Registrar avaliação' : 'Registrar nova avaliação'}
         </button>

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { Janelas } from '@/components/lacos/Janelas';
@@ -69,7 +69,7 @@ function DaPessoa({ pessoa }: { pessoa: Pessoa }) {
     <NoAstrolabio pessoa={pessoa} aoMudar={astrolabioId => guardar({ astrolabioId })} />
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardada: !pessoa.guardada })}>{pessoa.guardada ? 'Tirar do guardado' : 'Guardar'}</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={apagar}>Apagar pessoa</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagar}><Trash2 size={16} aria-hidden="true" />Apagar pessoa</button>
     </div>
     {!pessoa.guardada && <p className="lacos-nota">Guardar tira das sugestões e dos avisos, sem apagar nada.{noBestiario && ' No Bestiário, a rotina e os cuidados ficam em pausa.'}</p>}
   </>;
@@ -110,7 +110,7 @@ function DoGrupo({ grupo }: { grupo: Grupo }) {
     <section className="ds-moldura lacos-secao"><h2 className="ds-titulo-ornado">Linha do tempo</h2><LinhaDoTempo momentos={lacos.momentos.filter(m => m.grupoId === grupo.id)} /></section>
     <div className="lacos-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => guardar({ guardado: !grupo.guardado })}>{grupo.guardado ? 'Tirar do guardado' : 'Guardar'}</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={apagar}>Apagar grupo</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagar}><Trash2 size={16} aria-hidden="true" />Apagar grupo</button>
     </div>
   </>;
 }
@@ -145,7 +145,7 @@ function DoMomento({ momento }: { momento: Momento }) {
       {pessoas.length ? <Fichas pessoas={pessoas} /> : <p className="lacos-nota">Ninguém marcado.</p>}
     </section>
     {momento.tipo === 'festa' && <Festa momento={momento} />}
-    <button type="button" className="ds-elo" onClick={apagar}>Apagar momento</button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagar}><Trash2 size={16} aria-hidden="true" />Apagar momento</button>
   </>;
 }
 

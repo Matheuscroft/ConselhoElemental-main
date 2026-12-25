@@ -26,7 +26,7 @@ export function AccountPasswordSection({ sync }: { sync: Pick<LiveAccountSync, '
     finally { setBusy(false); }
   }
   if (!open) return <>
-    <button type="button" className="account-delete-open account-password-open" onClick={() => { setDone(false); setOpen(true); }}><KeyRound size={16} aria-hidden="true" />Trocar senha</button>
+    <button type="button" className="ds-botao account-delete-open" data-tipo="fantasma" onClick={() => { setDone(false); setOpen(true); }}><KeyRound size={16} aria-hidden="true" />Trocar senha</button>
     {done && <p role="status" className="account-password-done">Senha trocada. Use a nova senha na próxima vez que entrar com e-mail.</p>}
   </>;
   return <form className="account-delete account-password" aria-labelledby="account-password-title" onSubmit={event => { event.preventDefault(); void save(); }}>
@@ -43,9 +43,9 @@ export function AccountPasswordSection({ sync }: { sync: Pick<LiveAccountSync, '
       <input id="account-password-code" type="text" inputMode="numeric" autoComplete="one-time-code" value={code} disabled={busy} onChange={event => setCode(event.target.value)} />
     </>}
     {error && <p role="alert" className="account-delete-error">{error}</p>}
-    <div className="account-delete-actions">
-      <button type="submit" className="account-password-confirm" disabled={!valid || busy}>{busy ? 'Salvando…' : codeSent ? 'Confirmar código' : 'Salvar nova senha'}</button>
-      <button type="button" className="account-delete-cancel" disabled={busy} onClick={close}>Cancelar</button>
+    <div className="account-delete-actions" data-curto="">
+      <button type="submit" className="ds-botao" data-tipo="primario" data-ocupado={busy || undefined} disabled={!valid || busy}>{busy ? 'Salvando…' : codeSent ? 'Confirmar código' : 'Salvar nova senha'}</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" disabled={busy} onClick={close}>Cancelar</button>
     </div>
   </form>;
 }

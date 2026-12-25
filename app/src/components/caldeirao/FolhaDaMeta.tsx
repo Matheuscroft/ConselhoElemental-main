@@ -62,7 +62,7 @@ export function FolhaDaMeta({ aoFechar }: { aoFechar: (mensagem?: string, salvou
         </>}
         {f.erro && <p className="caldeirao-erro" role="alert">{f.erro}</p>}
         <div className="caldeirao-folha-acoes">
-          {passo > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { f.setErro(''); setPasso(atual => atual - 1); }}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>}
+          {passo > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { f.setErro(''); setPasso(atual => atual - 1); }}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>}
           <button type="submit" className="ds-botao" data-tipo="primario">{ultimo ? 'Salvar' : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
         </div>
       </form>

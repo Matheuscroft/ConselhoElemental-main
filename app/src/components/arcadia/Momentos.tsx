@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, TreePalm } from 'lucide-react';
+import { ChevronRight, Trash2, TreePalm } from 'lucide-react';
 import { lugarDaSubarea } from '@/lib/arcadia/lugares';
 import { horas, porMaisNovo } from '@/lib/arcadia/regras';
 import { nomeDaSubarea, type MomentoDeLazer, type SubareaDoLazer } from '@/lib/arcadia/tipos';
@@ -31,10 +31,10 @@ export function FichaDoMomento({ momento, abrir }: { momento: MomentoDeLazer; ab
     <Postal key={momento.id} momento={momento} />
     <div className="arcadia-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'momento', momento })}>Editar</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
         tipo: 'confirmar', titulo: `Apagar “${nomeDo(momento)}”?`, rotulo: 'Apagar', texto: 'Se era o único momento da semana, o ciclo dela volta a ficar em aberto.',
         aoConfirmar: () => useAppStore.getState().apagarLazer(momento.id),
-      })}>Apagar</button>
+      })}><Trash2 size={16} aria-hidden="true" />Apagar</button>
     </div>
   </div>;
 }

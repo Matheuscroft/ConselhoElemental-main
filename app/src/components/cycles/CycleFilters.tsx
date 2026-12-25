@@ -17,9 +17,9 @@ export function CycleFilters({ filters, onChange, shown, total, showStatus = tru
       {(filters.element !== 'all' || (showStatus && filters.status !== 'all')) && <span className={children ? 'cycle-filter-indicator' : undefined}>{children ? <span className="sr-only">Filtros ativos</span> : 'Filtros ativos'}</span>}
     </summary>
     <div className="cycle-filter-row">
-      <div className="cycle-elements" role="group" aria-label="Filtrar por elemento">
+      <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Filtrar por elemento">
         <button type="button" aria-pressed={filters.element === 'all'} onClick={() => onChange({ ...filters, element: 'all' })}>Todos</button>
-        {(['terra', 'fogo', 'agua', 'ar'] as ElementId[]).map(element => <button type="button" key={element} aria-label={`Filtrar por ${element === 'agua' ? 'Água' : element}`} aria-pressed={filters.element === element} onClick={() => onChange({ ...filters, element })}><ElementIcon element={element} size={18} /><span>{element === 'agua' ? 'Água' : element[0].toUpperCase() + element.slice(1)}</span></button>)}
+        {(['terra', 'fogo', 'agua', 'ar'] as ElementId[]).map(element => <button type="button" key={element} data-element={element} aria-label={`Filtrar por ${element === 'agua' ? 'Água' : element}`} aria-pressed={filters.element === element} onClick={() => onChange({ ...filters, element })}><ElementIcon element={element} size={18} /><span>{element === 'agua' ? 'Água' : element[0].toUpperCase() + element.slice(1)}</span></button>)}
       </div>
       {showStatus && <label className="cycle-status-filter"><span>Mostrar</span><Seletor rotulo="Mostrar" opcoes={ESTADOS} value={filters.status} onChange={v => onChange({ ...filters, status: v as CycleStatusFilter })} /></label>}
       {children}

@@ -85,8 +85,8 @@ export function Historico({ leituras, aoApagar, aoApagarTodas, aoLer }: { leitur
             : aApagar ? `A leitura de ${dataPorExtenso(aApagar.dia)} sai deste aparelho e da conta. Não dá para desfazer.` : ''}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { if (aApagar === 'todas') aoApagarTodas(); else if (aApagar) aoApagar(aApagar.id); }}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { if (aApagar === 'todas') aoApagarTodas(); else if (aApagar) aoApagar(aApagar.id); }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -114,9 +114,9 @@ export function HistoricoDePraticas({ praticas, aoApagar, aoDesmarcar }: { prati
           <AlertDialogDescription>{paga ? 'Apagar tira do histórico e os pontos ficam. Se você não praticou, escolha "Não fiz": os pontos dela saem também.' : 'Ela sai do histórico.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          {paga && <AlertDialogAction onClick={() => concluir(aoDesmarcar)}>Não fiz</AlertDialogAction>}
-          <AlertDialogAction onClick={() => concluir(aoApagar)}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          {paga && <AlertDialogAction data-tipo="secundario" onClick={() => concluir(aoDesmarcar)}>Não fiz</AlertDialogAction>}
+          <AlertDialogAction data-tipo="perigo" onClick={() => concluir(aoApagar)}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

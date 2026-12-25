@@ -42,9 +42,9 @@ test('a conta conclui por segurar o selo da Carta de Ritual e ignora o clique da
   assert.match(tsx, /aria-expanded=\{aberta\}/);
 });
 
-test('"Novo ciclo" é a placa da família e o único dourado cheio do topo', () => {
+test('"Novo ciclo" é a Fita do Conselho e o único primário do topo', () => {
   const pagina = ler('src/pages/Ciclos.tsx');
-  assert.match(pagina, /className="cyc-novo"/);
+  assert.match(pagina, /className="ds-botao cyc-novo" data-tipo="primario" data-forma="fita"/);
   assert.ok(!/className="cycle-primary"[^>]*>[^<]*<Plus[^>]*\/>Novo ciclo/.test(pagina));
   assert.ok(!css.includes('.cyc-conta') || !/\.cyc-(conta|fita|cordao)[^{]*\{[^}]*background:\s*rgb\(var\(--el-gold\)\)\s*;/.test(css), 'conta e cordão não têm fundo dourado cheio');
   assert.match(pagina, /className="cyc-vazio-acao ds-botao" data-tipo="secundario"/, 'o botão do estado vazio é o secundário do sistema');

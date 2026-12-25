@@ -52,7 +52,7 @@ export function SanctuaryRituals({ elementoDoDia }: { elementoDoDia?: ElementId 
     else { setSelected(taskId); setMessage(''); }
   };
   return <div className="ep-pending alt-tabuleiro" style={{ '--alt-cor': `var(--element-${ativo})` } as CSSProperties}>
-    {timer.entityId && <div className="ds-medidor-afundado ep-active-session">
+    {timer.entityId && <div className="ds-medidor-afundado ep-active-session" data-curto="">
       <div><span>{timer.isRunning ? 'Em andamento' : 'Cronômetro pausado'}</span><strong>{activeTask?.title ?? 'Sua atividade atual'}</strong><span role="timer" aria-label="Tempo da atividade atual">{formatTime(timer.elapsedSeconds)}</span></div>
       {activeTask ? <button type="button" className="ds-botao" data-tipo="primario" onClick={() => begin(activeTask.id)}>Abrir cronômetro</button> : <Link className="ds-botao" data-tipo="secundario" to={timer.entityType === 'HABIT' ? '/ciclos' : ritualListHref}>Ver atividade</Link>}
     </div>}

@@ -225,33 +225,9 @@
 .palco-pontinhos > i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: rgb(var(--el-muted) / .3); }
 .palco-pontinhos > i[data-acesa='true'] { background: var(--pilar-acento); box-shadow: 0 0 8px var(--pilar-aura); }
 
-.palco-explorar {
-  position: relative; overflow: hidden;
-  margin-block-start: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-block-size: 48px; padding-inline: 22px; border-radius: var(--ds-raio-controle);
-  font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-text));
-  border: 1px solid color-mix(in srgb, var(--pilar-acento) 60%, transparent);
-  background: color-mix(in srgb, var(--pilar-tinta) 60%, transparent);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--pilar-aura) 22%, transparent), inset 0 1px 0 rgb(255 255 255 / 12%);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-feedback) var(--ds-ease);
-}
-.palco-explorar:active { transform: scale(.955); transition-duration: var(--ds-duration-press); }
-.palco-explorar > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
-.palco-explorar:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
-/* One pass of light over the action, once the card has landed. */
-.palco-explorar::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .35) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: palco-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
-@media (hover: hover) {
-  .palco-explorar:hover { border-color: var(--pilar-acento); }
-  .palco-explorar:hover > svg { transform: translateX(4px); }
-}
+.palco-explorar { margin-block-start: 8px; min-inline-size: 208px; }
 
 @keyframes palco-leitura-entra { from { opacity: 0; transform: translateY(22px) scale(.97); } }
-@keyframes palco-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 
 /*
  * The arrival, once per opening of the app: the light comes up, the four pills
@@ -262,7 +238,6 @@
 .palco-pilares[data-entrada='plena'] .palco-pilula { animation: palco-conjura var(--ds-duration-conjure) var(--ds-ease-conjure) calc(var(--ds-duration-reveal) + var(--ds-stagger) * 2 * var(--ordem, 0)) backwards; }
 /* Not on .palco-altar itself: a faded ancestor would cut the glass off from the stage it bends. */
 .palco-pilares[data-entrada='plena'] .palco-leitura { animation-delay: calc(var(--ds-duration-conjure) + var(--ds-stagger) * 4); }
-.palco-pilares[data-entrada='plena'] .palco-explorar::after { animation-delay: calc(var(--ds-duration-conjure) * 3 + var(--ds-stagger) * 4); }
 .palco-pilares[data-entrada='breve'] .palco-cena { animation: palco-aparece var(--ds-duration-reveal) var(--ds-ease) backwards; }
 
 @keyframes palco-aparece { from { opacity: 0; } }
@@ -271,12 +246,11 @@
 /* Someone who asked the system for less transparency gets a solid card. */
 
 @media (prefers-reduced-motion: reduce) {
-  .palco-pilula, .palco-pilula::before, .palco-eco::before, .palco-eco, .palco-camada, .palco-explorar, .palco-explorar > svg { transition: none; }
-  .palco-leitura, .palco-cena, .palco-camadas, .palco-pilula, .palco-explorar::after,
+  .palco-pilula, .palco-pilula::before, .palco-eco::before, .palco-eco, .palco-camada { transition: none; }
+  .palco-leitura, .palco-cena, .palco-camadas, .palco-pilula,
   .palco-aura, .palco-chao, .palco-pontos[data-vazio='true']::before,
   .palco-camada[data-ativo='true'] .palco-aura, .palco-camada[data-ativo='true'] .palco-chao { animation: none; }
   .palco-brasas { display: none; }
-  .palco-explorar::after { display: none; }
 }
 
 /* ---------- The element's light spills over the whole screen, translucent, behind everything ---------- */

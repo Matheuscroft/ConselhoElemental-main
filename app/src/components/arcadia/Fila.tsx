@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clapperboard, Gamepad2, ListPlus, MapPin, Palette, Plane, Plus, Tv, type LucideIcon } from 'lucide-react';
+import { Clapperboard, Gamepad2, ListPlus, MapPin, Palette, Plane, Plus, Trash2, Tv, type LucideIcon } from 'lucide-react';
 import { tentar } from '@/components/liceu/comum';
 import { LIMITES, TIPOS_DA_FILA, filaDe, tipoDaFila, type ItemDaFila, type TipoDaFila } from '@/lib/arcadia/tipos';
 import { enderecoDaViagem } from '@/lib/arcadia/viagens';
@@ -40,9 +40,9 @@ export function FichaDoItem({ item, abrir, fechar }: { item: ItemDaFila; abrir: 
     {item.tipo === 'viagem' && <Link className="ds-botao arcadia-principal" data-tipo="secundario" to={enderecoDaViagem(item.id)}><Plane size={18} aria-hidden="true" />{item.situacao === 'feito' ? 'Ver o roteiro' : 'Planejar a viagem'}</Link>}
     <div className="arcadia-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'fila', item })}>Editar</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
         tipo: 'confirmar', titulo: `Apagar “${item.titulo}”?`, texto: item.tipo === 'viagem' ? 'Sai da fila, com o roteiro. Os momentos já registrados, a mala e a meta continuam.' : 'Sai da fila. Os momentos já registrados continuam.', rotulo: 'Apagar', aoConfirmar: () => apagarDaFila(item.id),
-      })}>Apagar</button>
+      })}><Trash2 size={16} aria-hidden="true" />Apagar</button>
     </div>
   </div>;
 }

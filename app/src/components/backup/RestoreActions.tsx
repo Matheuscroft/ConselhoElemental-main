@@ -87,7 +87,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
     {preview?.baseline.snapshot && <>
       <h3>Confira a segurança deste aparelho</h3>
       <p>Use o arquivo “conselho-antes-da-restauracao-…json”, baixado nesta página, neste mesmo aparelho. Se você está no celular, a segurança precisa ser baixada no celular. O arquivo com o progresso que vai entrar continua selecionado acima.</p>
-      <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={() => input.current?.click()}>Conferir cópia anterior salva</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => input.current?.click()}>Conferir cópia anterior salva</button>
       <input ref={input} type="file" hidden accept="application/json,.json" aria-label="Arquivo da cópia anterior" onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void checkCopy(file); }} />
       {previousCopy !== null && <p className="restore-workspace-help">Segurança deste aparelho conferida. Sua cópia de progresso continua selecionada para importar.</p>}
     </>}
@@ -100,7 +100,7 @@ export function RestoreActions({ preview, recovery, onComplete }: Props) {
       <p>{missingSteps.length ? 'Para liberar este botão:' : 'Tudo conferido. Você já pode continuar.'}</p>
       {missingSteps.length > 0 && <ul>{missingSteps.map(step => <li key={step}>{step}</li>)}</ul>}
     </div>}
-    <button type="button" aria-describedby={busy ? undefined : 'restore-missing-steps'} disabled={!ready || busy || needsReload} onClick={() => void execute()}>{busy ? 'Aguarde…' : preview ? 'Restaurar esta cópia' : local ? 'Continuar somente local' : 'Recuperar progresso anterior'}</button>
-    {needsReload && <><p>Há uma operação para conferir. Preserve os dados deste navegador e revise a recuperação antes de tentar novamente.</p><button type="button" className="restore-workspace-secondary" onClick={() => window.location.reload()}>Revisar recuperação pendente</button></>}
+    <button type="button" className="ds-botao" data-tipo="primario" data-ocupado={busy || undefined} aria-describedby={busy ? undefined : 'restore-missing-steps'} disabled={!ready || busy || needsReload} onClick={() => void execute()}>{busy ? 'Aguarde…' : preview ? 'Restaurar esta cópia' : local ? 'Continuar somente local' : 'Recuperar progresso anterior'}</button>
+    {needsReload && <><p>Há uma operação para conferir. Preserve os dados deste navegador e revise a recuperação antes de tentar novamente.</p><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => window.location.reload()}>Revisar recuperação pendente</button></>}
   </section>;
 }

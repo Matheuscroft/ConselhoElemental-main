@@ -166,7 +166,7 @@ export function Repouso() {
     <div className="elemental-system repouso">
       <nav aria-label="Navegação do Repouso" className="ds-trilha repouso-trilha">
         <Link className="ds-elo" to={areaHref('terra', AREA_SONO)}><ArrowLeft size={16} aria-hidden="true" />Sono &amp; Recuperação</Link>
-        <button type="button" className="repouso-engrenagem" aria-label="Ajustes do Repouso" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
+        <button type="button" className="ds-elo" aria-label="Ajustes do Repouso" onClick={() => setAjustes(true)}><Settings2 size={16} aria-hidden="true" />Ajustes</button>
       </nav>
       <header className="ds-topo-guia">
         <h1>Repouso</h1>
@@ -186,7 +186,7 @@ export function Repouso() {
         </div>
       </aside>}
 
-      <section aria-labelledby={`${id}-dias`} className="repouso-dias">
+      <section aria-labelledby={`${id}-dias`}>
         <h2 id={`${id}-dias`} className="sr-only">Dias</h2>
         <div className="repouso-faixa">
           <button type="button" className="ds-elo" aria-label="Mostrar sete dias anteriores" onClick={() => mover(-7)}><ChevronLeft size={18} aria-hidden="true" /></button>
@@ -206,7 +206,7 @@ export function Repouso() {
         <p><Flame size={18} aria-hidden="true" className="repouso-chama" />Vela acesa desde {horaLocal(deitouEm.toISOString())}. {queimado >= 1 ? 'A meta já se completou.' : `A meta se completa às ${horaLocal(despertar.toISOString())}.`}</p>
         <span className="repouso-pavio" aria-hidden="true"><i style={{ inlineSize: `${queimado * 100}%` }} /></span>
         <div className="repouso-acoes">
-          <button type="button" className="ds-botao" data-tipo="secundario" onClick={acordei}><Sunrise size={16} aria-hidden="true" />Acordei</button>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={acordei}><Sunrise size={16} aria-hidden="true" />Acordei</button>
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { levantar(); setDeitouEm(null); }}>Apagar a vela</button>
         </div>
       </aside>}
@@ -245,7 +245,7 @@ export function Repouso() {
 
       {apoio && <aside className="repouso-aviso" aria-label="Um cuidado">
         <p><strong>Faz um tempo que as noites não têm sido boas.</strong> Se isso se repete ou atrapalha o seu dia, vale conversar com um profissional de saúde.</p>
-        <button type="button" className="ds-elo" onClick={() => { gravar(CHAVE_DO_APOIO, hoje); setApoioDispensadoEm(hoje); }}>Agora não</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { gravar(CHAVE_DO_APOIO, hoje); setApoioDispensadoEm(hoje); }}>Agora não</button>
       </aside>}
 
       {!ciclo && <button type="button" className="ds-elo repouso-sem-ciclo" onClick={() => setAjustes(true)}>Fora dos Ciclos: registrar não soma pontos</button>}
@@ -310,8 +310,8 @@ export function Repouso() {
             : 'O registro sai deste aparelho e da sua conta. Se a noite tinha batido a meta, os pontos dela saem junto. Não dá para desfazer.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => {
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => {
             if (apagar === 'todos') { removeAllSono(); setMensagem('Todos os registros foram apagados.'); }
             else if (apagar) { removeSono(apagar.id); setMensagem(apagar.tipo === 'sonho' ? 'Sonho apagado.' : 'Registro apagado.'); }
             setApagar(null);

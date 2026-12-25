@@ -74,7 +74,7 @@ export function Leque({ quantas, posicao, aoPegar, aoCortar }: {
         aria-label={`Leque de cartas fechadas, para ${posicao}`} aria-valuetext={`Carta ${indice + 1} de ${quantas}`} />
     </div>
     <div className="orac-entrada-botoes">
-      <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => pegar(indice)}>Pegar esta carta</button></span>
+      <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => pegar(indice)}>Pegar esta carta</button>
       {aoCortar && <button type="button" className="ds-elo" disabled={indice === 0} onClick={() => aoCortar(indice)}>Cortar o monte aqui</button>}
     </div>
   </div>;

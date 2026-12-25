@@ -181,18 +181,18 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
     if (!step.available) return painel('indisponivel', <>Este encargo não está mais disponível. Você pode revisar a composição em {trail.kind === 'project' ? 'Grandes Obras' : 'Jornadas'}.</>);
     if (step.completed) return painel('feita', <><ArcaneIcon name="concluir" size={16} />{['Concluída', xp, 'Resultado no histórico'].filter(Boolean).join(' · ')}</>, <button className="ds-botao" data-tipo="secundario" onClick={() => onManageTask(step.id)}>Ver encargo e resultado</button>);
     if (trail.archived || trail.completed) return painel('encerrada', <>Esta trilha está {trail.archived ? 'arquivada' : 'concluída'}. Revise seu estado na página de origem para continuar.</>);
-    if (step.native || step.kind === 'habit') return painel('ciclo', step.native ? 'Continue este treino no módulo de Treinos.' : 'Este ciclo se repete na sua rotina e tem seu próprio calendário.', <Link className="tr-iniciar" data-tipo="primario" to={step.native ? '/treinos' : '/ciclos'}><Placa icone="ciclo">{step.native ? 'Abrir treino' : 'Abrir ciclos'}</Placa></Link>);
-    if (step.hasChildren) return painel('subetapas', 'Este encargo tem subetapas. Abra seus detalhes para acompanhar cada uma.', <button className="tr-iniciar" data-tipo="primario" onClick={() => onManageTask(step.id)}><Placa icone="ritual">Abrir subetapas</Placa></button>);
+    if (step.native || step.kind === 'habit') return painel('ciclo', step.native ? 'Continue este treino no módulo de Treinos.' : 'Este ciclo se repete na sua rotina e tem seu próprio calendário.', <Link className="ds-botao tr-iniciar" data-tipo="primario" data-forma="fita" data-curta="" to={step.native ? '/treinos' : '/ciclos'}><ArcaneIcon name="ciclo" size={18} />{step.native ? 'Abrir treino' : 'Abrir ciclos'}</Link>);
+    if (step.hasChildren) return painel('subetapas', 'Este encargo tem subetapas. Abra seus detalhes para acompanhar cada uma.', <button className="ds-botao tr-iniciar" data-tipo="primario" data-forma="fita" data-curta="" onClick={() => onManageTask(step.id)}><ArcaneIcon name="ritual" size={18} />Abrir subetapas</button>);
     return painel('padrao', step.plannedMinutes !== null ? `${step.plannedMinutes} min planejados` : 'Conclua quando terminar', <>
-      <button className="tr-iniciar" data-tipo="primario" onClick={event => begin(step.id, event.currentTarget)}><Placa icone="iniciar">{emCurso ? 'Retomar etapa' : 'Iniciar etapa'}</Placa></button>
+      <button className="ds-botao tr-iniciar" data-tipo="primario" data-forma="fita" data-curta="" onClick={event => begin(step.id, event.currentTarget)}><ArcaneIcon name="iniciar" size={18} />{emCurso ? 'Retomar etapa' : 'Iniciar etapa'}</button>
       <button className="ds-elo" onClick={() => onManageTask(step.id)}>Detalhes e edição</button>
     </>);
   };
   return <section className="quest-hub" aria-labelledby="quest-hub-title">
     <header className="quest-section-heading"><div><h1 id="quest-hub-title" ref={hubTitle} tabIndex={-1}>Trilhas de conquistas</h1><p>Execute os encargos das suas Jornadas e Grandes Obras. Ciclos seguem seu próprio calendário.</p></div></header>
     <ActivityGuide />
-    {runningTask && <div className="quest-resume" role="status"><span><ArcaneIcon name="ritual" size={21} />{timer.isRunning ? 'Em andamento' : 'Pausado'}: {runningTask.title}</span><button className="quest-secondary" onClick={event => begin(runningTask.id, event.currentTarget)}>Retomar</button></div>}
-    {timer.entityType === 'HABIT' && <div className="quest-resume"><span>Há um ciclo {timer.isRunning ? 'em andamento' : 'pausado'}.</span><Link className="quest-secondary" to="/ciclos">Retomar ciclo</Link></div>}
+    {runningTask && <div className="quest-resume" role="status"><span><ArcaneIcon name="ritual" size={21} />{timer.isRunning ? 'Em andamento' : 'Pausado'}: {runningTask.title}</span><button className="ds-botao" data-tipo="secundario" data-curto="" onClick={event => begin(runningTask.id, event.currentTarget)}>Retomar</button></div>}
+    {timer.entityType === 'HABIT' && <div className="quest-resume"><span>Há um ciclo {timer.isRunning ? 'em andamento' : 'pausado'}.</span><Link className="ds-botao" data-tipo="secundario" data-curto="" to="/ciclos">Retomar ciclo</Link></div>}
     {message && <p className="quest-notice" role="status">{message}</p>}
     {params.has('trilha') && !trails.some(item => item.key === params.get('trilha')) && <p className="quest-notice" role="status">A trilha deste link não está disponível nesta conta. {trails.length ? 'Escolha uma das suas trilhas abaixo.' : 'Organize uma conquista em Jornadas ou Grandes Obras.'}</p>}
     {trail ? <>
@@ -229,11 +229,6 @@ export function QuestHub({ onManageTask }: { onManageTask: (id: string) => void 
       </DialogContent>
     </Dialog>
   </section>;
-}
-
-/** A placa dourada do botão principal do painel: o losango à esquerda guarda o glifo; o rótulo vai em Cinzel. */
-function Placa({ icone, children }: { icone: 'iniciar' | 'ciclo' | 'ritual'; children: ReactNode }) {
-  return <span className="tr-iniciar-placa"><span className="tr-iniciar-gema" aria-hidden="true"><ArcaneIcon name={icone} size={14} /></span>{children}</span>;
 }
 
 function AppendStep({ trail }: { trail: ReturnType<typeof buildQuestTrails>[number] }) {

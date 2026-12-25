@@ -56,7 +56,6 @@
   background: rgb(var(--el-surface) / 94%);
   box-shadow: none;
 }
-.mo-ficha .fitness-exercise-add { height: 50px; }
 
 @media (prefers-reduced-motion: reduce) {
   .mo-ficha .fitness-exercise-detail-body > *, .mo-ficha .mo-passos li[data-estado="feito"] .mo-passo-num { animation: none; }

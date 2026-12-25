@@ -23,13 +23,15 @@ export function Trajetoria() {
     pedir({ titulo: `Apagar "${cargo.nome}"?`, acao: 'Apagar', texto: `Sai da sua trajetória${feitos ? `, com ${feitos === 1 ? 'o feito anotado' : `os ${feitos} feitos anotados`} nele` : ''}. Não dá para desfazer.`, aoConfirmar: () => { loja().removerDaCarreira(cargo.id); fechar(); } });
   };
   const apagarFeito = (feito: Feito) => pedir({ titulo: 'Apagar este feito?', acao: 'Apagar', texto: 'Não dá para desfazer.', aoConfirmar: () => { loja().removerDaCarreira(feito.id); fechar(); } });
+  const anterior = <button type="button" className="ds-botao" data-tipo={etapas.length ? 'secundario' : 'primario'} onClick={() => setJanela({ tipo: 'cargo' })}><Plus size={18} aria-hidden="true" />Trabalho anterior</button>;
   return <>
     <section className="ds-moldura" aria-label="Trajetória">
       {!etapas.length ? <div className="ds-convite">
         <i className="ds-convite-medalhao" aria-hidden="true"><Milestone size={28} /></i>
         <h2>Conte de onde veio</h2>
         <p>Anote os trabalhos que já teve. O de hoje entra sozinho quando está no <Link to="/oficio">Ofício</Link>.</p>
-      </div> : <ol className="carr-tempo">{etapas.map(etapa => {
+      {anterior}
+    </div> : <ol className="carr-tempo">{etapas.map(etapa => {
         const feitos = feitosDa(registros, etapa.id);
         return <li key={etapa.id} data-atual={etapa.atual || undefined}>
           <h2>{etapa.cargo}</h2>
@@ -47,7 +49,7 @@ export function Trajetoria() {
         </li>;
       })}</ol>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({ tipo: 'cargo' })}><Plus size={18} aria-hidden="true" />Trabalho anterior</button></div>
+    {etapas.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{anterior}</div>}
     <section className="ds-moldura" aria-labelledby="carr-mostrar"><h2 id="carr-mostrar" className="ds-titulo-ornado">Para mostrar</h2>
       <ul className="liceu-lista liceu-fios">
         <li><Link className="carr-linha" to={ROTA_DO_CURRICULO}><span><strong>Currículo</strong><small>Pronto para imprimir, copiar ou mandar</small></span><ChevronRight size={18} aria-hidden="true" /></Link></li>

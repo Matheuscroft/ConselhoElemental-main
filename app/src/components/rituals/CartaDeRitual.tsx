@@ -890,11 +890,8 @@ export const CartaDeRitual: React.FC<CartaDeRitualProps> = ({
 
             <div className="rc-acoes">
               {!completed && onStart && (
-                <button type="button" className="rc-iniciar" data-tipo="secundario" onClick={onStart}>
-                  <span className="rc-iniciar-placa">
-                    <span className="rc-iniciar-gema" aria-hidden="true"><ArcaneIcon name="iniciar" size={14} /></span>
-                    {emAndamento ? 'Continuar' : 'Iniciar'}
-                  </span>
+                <button type="button" className="ds-botao rc-iniciar" data-tipo="secundario" data-curto="" onClick={onStart}>
+                  <ArcaneIcon name="iniciar" size={18} />{emAndamento ? 'Continuar' : 'Iniciar'}
                 </button>
               )}
               {selo}

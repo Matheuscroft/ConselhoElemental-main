@@ -35,7 +35,7 @@ export function CartaoLeitura({ tamanho }: { tamanho: TamanhoCartao }) {
   const selo = livro && <span className="sp-leitura-capa" aria-hidden="true"><Capa capa={livro.capa} titulo={livro.titulo} autor={livro.autores[0]} /></span>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{situacao && <small>{situacao}</small>}</div>;
   const progresso = livro && <progress className="sp-leitura-progresso" aria-label={`Progresso de ${livro.titulo}`} max={livro.paginas} value={livro.paginaAtual} />;
-  const botao = livro && hoje && !feito && <Link className="ds-elo sp-marcar sp-treino-botao" to="/ciclos"><BookOpen size={14} aria-hidden="true" />Ler</Link>;
+  const botao = livro && hoje && !feito && <Link className="ds-botao sp-marcar sp-treino-botao" data-tipo="secundario" data-curto="" to="/ciclos"><BookOpen size={14} aria-hidden="true" />Ler</Link>;
 
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <p className="sp-valor" data-texto><strong>{nome}</strong>{(situacao || onde) && <small>{feito ? situacao : onde || situacao}</small>}</p>{progresso}</div>;

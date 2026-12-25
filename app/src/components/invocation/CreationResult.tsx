@@ -41,7 +41,7 @@ export function CreationResult({ type, title, elemento }: { type: InvocationType
     </div>
     <div className="cr-selo-final-pe">
       <Link className="ds-botao" data-tipo="primario" to={destination.path}>{destination.label}</Link>
-      <Link className="ds-elo" to="/santuario">Voltar ao Santuário</Link>
+      <Link className="ds-botao" data-tipo="fantasma" to="/santuario">Voltar ao Santuário</Link>
     </div>
   </section>;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Trash2 } from 'lucide-react';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { tentar } from '@/components/liceu/comum';
 import { horas } from '@/lib/arcadia/regras';
@@ -48,7 +48,7 @@ export function FormDoLimite({ teto, aoSalvar, aoTirar }: { teto?: TetoDoDia; ao
     <p className="arcadia-nota">{por === 'minutos' ? 'Conta só os momentos com duração anotada.' : 'Cada momento registrado no dia conta um: um episódio, um registro.'}</p>
     {erro && <p className="arcadia-erro" role="alert">{erro}</p>}
     <button type="submit" className="ds-botao arcadia-principal" data-tipo="primario">{teto ? 'Salvar' : 'Criar limite'}</button>
-    {teto && <button type="button" className="ds-elo arcadia-descartar" onClick={() => aoTirar(teto)}>Tirar este limite</button>}
+    {teto && <button type="button" className="ds-botao arcadia-descartar" data-tipo="fantasma" onClick={() => aoTirar(teto)}><Trash2 size={16} aria-hidden="true" />Tirar este limite</button>}
   </form>;
 }
 

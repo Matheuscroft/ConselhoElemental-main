@@ -46,7 +46,7 @@ export function CartaoTreino({ tamanho }: { tamanho: TamanhoCartao }) {
     try { navigate(`/fitness/ativo/${comecar(habit!.id).id}`); }
     catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível iniciar o treino.'); }
   };
-  const botao = (continuar || (situacao === 'pendente' && template)) && <button type="button" className="ds-elo sp-marcar sp-treino-botao"
+  const botao = (continuar || (situacao === 'pendente' && template)) && <button type="button" className="ds-botao sp-marcar sp-treino-botao" data-tipo="secundario" data-curto=""
     aria-label={`${continuar ? 'Continuar' : 'Executar'} ${nome}`} onClick={() => continuar ? navigate(continuar) : executar()}>
     <Play size={14} aria-hidden="true" />{continuar ? 'Continuar' : 'Executar'}</button>;
 

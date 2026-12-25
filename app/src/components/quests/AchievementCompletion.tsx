@@ -68,13 +68,13 @@ function CompletionPanel({ kind, id }: { kind: AchievementKind; id: string }) {
     {plan.trail.archived ? <p>Esta obra está arquivada.</p> : !completed && !plan.canComplete ? <p>
       {plan.pending.length ? <>{plan.pending.length} encargos ainda precisam de conclusão ou revisão. <Link to={trailHref(plan.trail.key)}>Ver etapas</Link></> : 'O valor do bônus precisa de revisão antes da conclusão.'}
     </p> : <>
-      {!reviewing ? <button type="button" className="quest-secondary" data-altar-conclusao="" onClick={() => { busy.current = false; setReview(plan.signature); setResult(null); setError(''); }}>
+      {!reviewing ? <button type="button" className="ds-botao" data-tipo="secundario" data-altar-conclusao="" onClick={() => { busy.current = false; setReview(plan.signature); setResult(null); setError(''); }}>
         <ArcaneIcon name={completed ? 'desfazer' : 'concluir'} size={18} />{completed ? `Reabrir ${label}` : `Concluir ${label}`}
       </button> : <div className="achievement-review">
         <p>{completed ? `Reabrir retira somente o bônus registrado de ${number(plan.amount)} XP. Os encargos e seus ganhos ficam preservados.`
           : `Confirme que você alcançou esta conquista. ${plan.trail.total ? 'Os encargos vinculados estão concluídos.' : 'Esta conquista não tem encargos pontuais vinculados.'} Ciclos continuam na rotina; suas atividades não recebem XP novamente.`}</p>
-        <div className="achievement-actions"><button type="button" className="quest-secondary" onClick={() => setReview(null)}>Cancelar</button>
-          <button type="button" className="quest-primary" onClick={confirm}>{completed ? 'Confirmar reabertura' : 'Confirmar conclusão'}</button></div>
+        <div className="achievement-actions"><button type="button" className="ds-botao" data-tipo="primario" data-forma={completed ? undefined : 'fita'} data-curta="" onClick={confirm}>{completed ? 'Confirmar reabertura' : 'Confirmar conclusão'}</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setReview(null)}>Cancelar</button></div>
       </div>}
     </>}
     {error && <p className="quest-error" role="alert">{error}</p>}

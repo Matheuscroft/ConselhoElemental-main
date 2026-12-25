@@ -38,8 +38,8 @@
 .fitness-exercise-detail ul { list-style: disc; padding-left: 20px; }
 .fitness-exercise-detail ul li + li { margin-top: 8px; }
 .fitness-exercise-detail .fitness-exercise-cautions > summary, .fitness-exercise-detail .fitness-exercise-cautions > summary::after { color: #f5c689; }
+.fitness-exercise-add { inline-size: 100%; }
 .fitness-exercise-detail-footer { flex-shrink: 0; padding: 14px 18px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(var(--el-gold) / .18); background: rgb(var(--el-canvas) / .6); }
-.fitness-exercise-add { width: 100%; min-height: 48px; }
 .fitness-exercise-detail :is(button, summary, a):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -3px; border-radius: 12px; }
 @media (max-width: 380px) { .fitness-exercise-detail-header { gap: 10px; padding-left: 14px; } .fitness-exercise-title { font-size: var(--ds-text-lead); } .fitness-exercise-detail-body { padding: 16px 14px; } }
 @media (prefers-reduced-motion: reduce) { .fitness-exercise-detail { animation: none; transition: none; } }
@@ -82,12 +82,9 @@
 .fitness-exercise-detail.mo-ficha .fu-perfil { padding-top: 18px; }
 .fitness-exercise-detail.mo-ficha h3 { font-variant-caps: small-caps; letter-spacing: .02em; }
 
-/* Rodape: latao com sombra direcional, sem halo. */
+/* Rodape: so um fio separa a acao do texto. */
 .fitness-exercise-detail.mo-ficha .fitness-exercise-detail-footer { background: rgb(var(--el-surface)); box-shadow: none; border-top: 1px solid rgb(255 255 255 / .09); }
-.fitness-exercise-detail.mo-ficha .fitness-exercise-add { box-shadow: 0 4px 0 var(--ds-labio-ouro, #6b5322), inset 0 1px 0 rgb(255 255 255 / .35); }
-.fitness-exercise-detail.mo-ficha .fitness-exercise-add:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ds-labio-ouro, #6b5322); }
 .fitness-exercise-detail.mo-ficha > button:last-child { border-radius: 50%; }
-@media (prefers-reduced-motion: reduce) { .fitness-exercise-detail.mo-ficha .fitness-exercise-add:active { transform: none; } }
 
 /* Títulos das seções no estilo do guia: ornado, centrado, sem versalete. */
 .fitness-exercise-detail.mo-ficha h3.ds-titulo-ornado { justify-content: center; margin: 0 0 14px; font-size: var(--ds-text-small); font-weight: 600; font-variant-caps: normal; letter-spacing: .14em; color: rgb(var(--el-gold)); }

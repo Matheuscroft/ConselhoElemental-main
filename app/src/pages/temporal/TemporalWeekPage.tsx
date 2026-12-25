@@ -13,6 +13,7 @@ import { Contagem } from '@/components/motion/Contagem';
 import { dateToInput } from '@/lib/temporal/recurrence';
 import { ListaDoPeriodo } from '@/components/temporal/ListaDoPeriodo';
 import { SemanaInteira } from '@/components/temporal/SemanaInteira';
+import { VoltaAoAgora } from '@/components/temporal/VoltaAoAgora';
 import { periodOf } from '@/lib/temporal/periodo';
 
 const formatDate = (date: Date) => date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
@@ -34,6 +35,7 @@ export const TemporalWeekPage = () => {
   const interval = useMemo(() => getWeekMetrics(events, weekCommitments, anchorDate, weekStartsOn), [anchorDate, events, weekCommitments, weekStartsOn]);
   const selected = interval.days.find(day => day.dayStamp === selectedDayStamp) ?? interval.days.find(day => day.dayStamp === toDayStamp(anchorDate)) ?? interval.days[0];
   const today = toDayStamp(new Date());
+  const anoDaSemana = interval.start.getFullYear() === interval.end.getFullYear() ? String(interval.start.getFullYear()) : `${interval.start.getFullYear()} / ${interval.end.getFullYear()}`;
   const elementos = useElementosDosDias();
   const direcao = useDirecao(dateToInput(interval.start));
   const dayEvents = events.filter(event => event.dayStamp === selected?.dayStamp);
@@ -44,12 +46,11 @@ export const TemporalWeekPage = () => {
   return <TemporalLayout className="temporal-week-view" title="Temporal - Semana" subtitle="Escolha um dia e encontre seu próximo passo.">
     <section className="temporal-semana-fios ds-moldura" aria-label="A semana">
     <div className="temporal-period-controls" aria-label="Escolher semana">
-      <button type="button" aria-label="Semana anterior" onClick={() => setAnchorDate(addDays(anchorDate, -7))}><ChevronLeft size={20} aria-hidden="true" /></button>
-      <div><strong>{formatDate(interval.start)} a {formatDate(interval.end)}</strong><span>{interval.start.getFullYear() === interval.end.getFullYear() ? interval.start.getFullYear() : `${interval.start.getFullYear()} / ${interval.end.getFullYear()}`}</span></div>
-      <button type="button" aria-label="Próxima semana" onClick={() => setAnchorDate(addDays(anchorDate, 7))}><ChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Semana anterior" onClick={() => setAnchorDate(addDays(anchorDate, -7))}><ChevronLeft size={20} aria-hidden="true" /></button>
+      <div><strong>{formatDate(interval.start)} a {formatDate(interval.end)}</strong><VoltaAoAgora agora={selected?.dayStamp === today} texto="Esta semana" antes={interval.days.some(day => day.dayStamp === today) ? 'Esta semana' : anoDaSemana} aoVoltar={() => setSelectedDayStamp(Date.now())} /></div>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Próxima semana" onClick={() => setAnchorDate(addDays(anchorDate, 7))}><ChevronRight size={20} aria-hidden="true" /></button>
     </div>
     <div className="temporal-week-options">
-      <button type="button" className="ds-botao" onClick={() => setSelectedDayStamp(Date.now())}>Ir para hoje</button>
       <div className="temporal-filtro"><span id="temporal-inicio-semana">Semana começa em</span><Abas rotulo="Semana começa em" base="temporal-inicio-semana" abas={[{ id: '0', rotulo: 'Domingo' }, { id: '1', rotulo: 'Segunda' }]} ativa={String(weekStartsOn)} aoMudar={v => setWeekStartsOn(Number(v) as 0 | 1)} /></div>
     </div>
     <div className="temporal-week-days" key={dateToInput(interval.start)} data-direcao={direcao} data-tear role="group" aria-label="Dias da semana">

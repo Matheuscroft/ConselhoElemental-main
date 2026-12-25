@@ -16,9 +16,8 @@
 .destiny-wheel-center span { font-size: var(--ds-text-micro); }
 .destiny-pointer { position: absolute; z-index: 3; top: 0; left: 50%; width: 16px; height: 24px; transform: translateX(-50%); background: #e0c88c; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .destiny-count { font-size: var(--ds-text-small); color: rgb(var(--el-text)); margin-bottom: 14px; }
-.destiny-spin { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: var(--ds-text-small); }
-.destiny-spin:disabled { opacity: .45; cursor: not-allowed; }
-.destiny-spin svg { flex-shrink: 0; }
+.destiny-spin { width: 100%; }
+.destiny-spin + .ds-botao { margin-block-start: 8px; }
 .destiny-note { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); line-height: 1.7; margin: 12px 0 0; }
 .destiny-settings { margin-top: 12px; }
 .destiny-types { margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -41,7 +40,7 @@
 .destiny-result h2 { font: 500 20px/1.4 var(--ds-font-heading); overflow-wrap: anywhere; }
 .destiny-result-cover span, .destiny-result > small { display: block; color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); line-height: 1.6; margin-top: 8px; }
 .destiny-result-description { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.65; margin-top: 16px; overflow-wrap: anywhere; }
-.destiny-open { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; min-height: 48px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 12px; color: rgb(var(--el-gold)); margin-top: 18px; font-size: var(--ds-text-small); }
+.destiny-open { width: 100%; margin-top: 18px; }
 .destiny-options { margin-top: 20px; }
 .destiny-options summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0; cursor: pointer; list-style: none; font-size: var(--ds-text-small); }
 .destiny-options summary::-webkit-details-marker { display: none; }
@@ -62,6 +61,3 @@
 .destiny-workspace :is(a,summary,select,[tabindex="-1"]):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
 @container (min-width: 560px) { .destiny-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .destiny-workspace * { scroll-behavior: auto; transition: none !important; } }
-
-.destiny-skip { min-height: 48px; padding: 10px 16px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: 12px; color: rgb(var(--el-gold)); margin-top: 12px; }
-.destiny-skip:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }

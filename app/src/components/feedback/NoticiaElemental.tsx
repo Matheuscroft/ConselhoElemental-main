@@ -131,7 +131,7 @@ export function NoticiaElemental({ noticia, onFechar, onVer, semTemporizador = f
         </span>
       )}
       {mostrarBotao && (
-        <button type="button" className="noticia__ver" onClick={() => { onVer?.(); fechar(); }}>Ver na borda</button>
+        <button type="button" className="ds-botao noticia__ver" data-tipo="secundario" data-curto="" onClick={() => { onVer?.(); fechar(); }}>Ver na borda</button>
       )}
       <button type="button" className="noticia__fechar" aria-label={`Dispensar: ${titulo}`} onClick={fechar}>
         <span aria-hidden="true">×</span>

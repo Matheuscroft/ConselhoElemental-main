@@ -64,7 +64,7 @@ export function ListaDeCompras({ lista }: { lista: Lista }) {
     </Acrescentar>
     {/* Sem nada para comprar, o dia só atrapalharia. */}
     {(itens.length > 0 || temDia) && <DiaDaCompra lista={lista}>
-      {itens.length > 0 && <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setComprando(true)}><ShoppingBasket size={18} aria-hidden="true" />Ir às compras</button>}
+      {itens.length > 0 && <button type="button" className="ds-botao" data-tipo={trouxe > 0 ? 'secundario' : 'primario'} onClick={() => setComprando(true)}><ShoppingBasket size={18} aria-hidden="true" />Ir às compras</button>}
     </DiaDaCompra>}
     <section className="ds-moldura" aria-labelledby="listas-compras">
       <h2 id="listas-compras" className="ds-titulo-ornado">{lista.titulo}</h2>
@@ -116,9 +116,9 @@ function FolhaDoItem({ item, fontes, comCorredor, aoFechar }: { item: ItemDeList
     <form className="liceu-form" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
       <div className="li-ajuste"><Retrato qual={retratoDoItem({ nome, corredor, origem: item.origem })} />
         <div className="li-contador" role="group" aria-label="Quantidade">
-          <button type="button" aria-label="Menos" disabled={!quanto} onClick={() => andar(-1)}><Minus size={18} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Menos" disabled={!quanto} onClick={() => andar(-1)}><Minus size={18} aria-hidden="true" /></button>
           <label><span className="sr-only">Quantidade</span><input value={quantidade} inputMode="decimal" placeholder="1" onChange={evento => setQuantidade(evento.target.value)} /></label>
-          <button type="button" aria-label="Mais" onClick={() => andar(1)}><Plus size={18} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mais" onClick={() => andar(1)}><Plus size={18} aria-hidden="true" /></button>
         </div></div>
       {!deLa && <label className="ds-campo"><span>Nome</span><input value={nome} maxLength={LIMITES.nome} onChange={evento => setNome(evento.target.value)} /></label>}
       <div className="ds-campo"><span>Unidade (opcional)</span>

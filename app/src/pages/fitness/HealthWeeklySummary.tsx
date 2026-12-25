@@ -47,9 +47,9 @@ const HealthWeek: React.FC = () => {
       />
 
       <div className="saude-semana-nav saude-entra" style={{ '--ordem': 1 } as CSSProperties} role="group" aria-label="Escolher semana">
-        <button type="button" aria-label="Semana anterior" className="saude-semana-passo" onClick={() => setOffset(value => value - 1)}><ChevronLeft aria-hidden="true" /></button>
-        <button type="button" className="saude-semana-atual" data-fora={offset !== 0 || undefined} onClick={() => setOffset(0)}>Esta semana</button>
-        <button type="button" aria-label="Próxima semana" disabled={offset === 0} className="saude-semana-passo" onClick={() => setOffset(value => Math.min(0, value + 1))}><ChevronRight aria-hidden="true" /></button>
+        <button type="button" aria-label="Semana anterior" className="ds-botao" data-tipo="secundario" data-icone="" onClick={() => setOffset(value => value - 1)}><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" data-curto="" onClick={() => setOffset(0)}>Esta semana</button>
+        <button type="button" aria-label="Próxima semana" disabled={offset === 0} className="ds-botao" data-tipo="secundario" data-icone="" onClick={() => setOffset(value => Math.min(0, value + 1))}><ChevronRight aria-hidden="true" /></button>
       </div>
       <p className="saude-nota saude-entra" style={{ '--ordem': 1 } as CSSProperties}>Tempo ativo registrado; séries por repetição usam tempo estimado. Registros antigos sem essa informação usam a duração da sessão.</p>
 

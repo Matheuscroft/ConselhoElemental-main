@@ -64,7 +64,7 @@ export function TreinoDescanso({ sessao, descanso, aSeguir, onAcabar, onEsticar,
       <span className="treino-descanso-rotulo">{aSeguir ?? 'Descansando'}</span>
     </div>
     <span className="sr-only" role="status">{pronto ? 'Descanso terminado. Pronto para a próxima série.' : ''}</span>
-    {!pronto && <button type="button" className="treino-acao treino-descanso-pular" aria-label="Mais 30 segundos de descanso" onClick={() => onEsticar(30)}>+30 s</button>}
-    <button type="button" className="treino-acao treino-descanso-pular" onClick={onDispensar} aria-label={pronto ? 'Fechar o descanso' : 'Pular descanso'}>{pronto ? 'Fechar' : 'Pular'}</button>
+    {!pronto && <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" aria-label="Mais 30 segundos de descanso" onClick={() => onEsticar(30)}>+30 s</button>}
+    <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" onClick={onDispensar} aria-label={pronto ? 'Fechar o descanso' : 'Pular descanso'}>{pronto ? 'Fechar' : 'Pular'}</button>
   </div>;
 }

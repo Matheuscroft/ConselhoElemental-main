@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTemporalView } from '@/components/temporal/useTemporalView';
 import { useDirecao } from '@/components/temporal/useDirecao';
 import { TituloDoPeriodo } from '@/components/temporal/TituloDoPeriodo';
+import { VoltaAoAgora } from '@/components/temporal/VoltaAoAgora';
 import { useElementosDosDias } from '@/components/temporal/useElementosDosDias';
 import { Contagem } from '@/components/motion/Contagem';
 import { dateToInput } from '@/lib/temporal/recurrence';
@@ -94,11 +95,11 @@ export const TemporalMonthPage = () => {
       subtitle={`Visão operacional mensal (semana inicia em ${weekStartsOn === 0 ? 'domingo' : 'segunda'})`}
     >
       <div className="temporal-period-controls" aria-label="Escolher mês">
-        <button type="button" aria-label="Mês anterior" onClick={() => setAnchorDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth() - 1, 1))}>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mês anterior" onClick={() => setAnchorDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth() - 1, 1))}>
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
-        <div><TituloDoPeriodo chave={chaveDoMes}>{formatMonthLabel(anchorDate)}</TituloDoPeriodo></div>
-        <button type="button" aria-label="Próximo mês" onClick={() => setAnchorDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1))}>
+        <div><TituloDoPeriodo chave={chaveDoMes}>{formatMonthLabel(anchorDate)}</TituloDoPeriodo><VoltaAoAgora agora={chaveDoMes === dateToInput(new Date()).slice(0, 7)} texto="Este mês" aoVoltar={() => setAnchorDate(new Date())} /></div>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Próximo mês" onClick={() => setAnchorDate(new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1))}>
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>

@@ -12,7 +12,7 @@
 .rolo-hora-trilho:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; border-radius: 12px; }
 .rolo-hora-cartao { display: grid; place-items: center; block-size: 44px; box-sizing: border-box; margin-inline: 4px; scroll-snap-align: center; scroll-snap-stop: always; user-select: none; cursor: pointer; border-radius: 12px; border: 1px solid transparent;
   font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
-.rolo-hora-cartao[data-atual] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; box-shadow: 0 4px 12px -6px #000c; }
+.rolo-hora-cartao[data-atual] { font-weight: 700; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); box-shadow: 0 4px 12px -6px #000c; }
 /* Onde o navegador liga a animação à rolagem, os cartões giram como num tambor. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

@@ -127,10 +127,10 @@ const HealthToday: React.FC = () => {
       </section>
 
       <nav aria-label="Explorar saúde e tempo" className="saude-atalhos saude-entra" style={ordem(5)}>
-        <button type="button" className="saude-atalho ds-botao" onClick={() => navigate('/treinos/corpo')}>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => navigate('/treinos/corpo')}>
           <UserRound aria-hidden="true" />Meu corpo
         </button>
-        <button type="button" className="saude-atalho ds-botao" onClick={() => navigate('/treinos/semana')}>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => navigate('/treinos/semana')}>
           <CalendarDays aria-hidden="true" />Esta semana
         </button>
       </nav>

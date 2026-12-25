@@ -14,13 +14,8 @@
 .restore-workspace > p, .restore-workspace section > p, .restore-workspace small { color: #adb8c8; }
 .restore-workspace section { margin-top: 1.5rem; padding: 1.25rem; background: #101721; border: 1px solid #303b49; border-radius: 1.2rem; }
 .restore-workspace-actions { display: grid; gap: .75rem; }
-.restore-workspace button {
-  display: inline-flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 48px;
-  padding: .75rem 1rem; border: 1px solid #d5b66f; border-radius: .8rem; background: #d5b66f; color: #10141b; font: inherit; font-weight: 600; cursor: pointer; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation;
-}
-.restore-workspace button svg { flex-shrink: 0; }
-.restore-workspace .restore-workspace-secondary { margin-top: .75rem; color: #eceae3; background: transparent; border-color: #596779; }
-.restore-workspace button:disabled { opacity: .55; cursor: default; }
+.restore-workspace .ds-botao { inline-size: 100%; }
+.restore-workspace :is(p, a, dl, ul, details, summary, label, .ds-botao, .restore-workspace-help) + .ds-botao { margin-block-start: .75rem; }
 .restore-workspace :is(button, a, summary, input):focus-visible { outline: 2px solid #eceae3; outline-offset: 4px; }
 .restore-workspace .restore-workspace-error { color: #ffb5ac; border-left: 2px solid currentColor; padding-left: .8rem; }
 .restore-workspace-profile { border-top: 1px solid #303b49; padding: .8rem 0; }
@@ -33,7 +28,6 @@
 .restore-workspace dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .restore-workspace dl > div { flex-wrap: wrap; align-items: baseline; }
 .restore-workspace dt { min-width: 0; }
-.restore-workspace section > button + button { margin-top: .75rem; }
 .restore-workspace details > summary { min-height: 48px; padding-block: .65rem; cursor: pointer; }
 .restore-workspace ol { padding-left: 1.25rem; }
 @media (min-width: 640px) { .restore-workspace-actions { grid-template-columns: 1fr 1fr; } .restore-workspace { padding-top: 2rem; } }
@@ -62,5 +56,5 @@
 .restore-workspace-steps li { display:flex; flex-direction:column; gap:8px; align-items:flex-start; color:#aab4c4; font-size: var(--ds-text-micro); line-height:1.4; }
 .restore-workspace-steps li>span { display:grid; place-items:center; width:30px; height:30px; border:1px solid #667085; border-radius:50%; font-size: var(--ds-text-small); }
 .restore-workspace-steps li[aria-current=step] { color:#dfc17b; }
-.restore-workspace-steps li[aria-current=step]>span { background:#dfc17b; color:#10141d; border-color:#dfc17b; }
+.restore-workspace-steps li[aria-current=step]>span { background: radial-gradient(90% 60% at 50% 110%, #5f9af7, transparent), #14265a; color:#fff; border-color:#dfc17b; }
 .restore-workspace-help { border-inline-start:3px solid #dfc17b; padding:12px; }

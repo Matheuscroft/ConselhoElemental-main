@@ -33,7 +33,7 @@
 .ev-legenda h2 button { min-block-size: 44px; padding: 4px 12px; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); font-weight: 500; line-height: 1.25; text-decoration: underline; text-decoration-color: rgb(var(--el-gold) / .45); text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .ev-legenda p { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text) / .82); text-wrap: balance; }
 .ev-acoes { display: flex; justify-content: center; align-items: center; gap: 12px; min-block-size: 52px; }
-.ev-acoes .ds-botao[data-tipo='primario'] { min-inline-size: min(100%, 240px); min-block-size: 52px; }
+.ev-acoes .ds-botao[data-tipo='primario'] { min-inline-size: min(100%, 240px); }
 .ev-feito { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: rgb(var(--el-gold)); }
 
 /* ---------- O retrato da ferramenta ---------- */
@@ -58,7 +58,7 @@
 .ev-marcar[data-feito] { border-color: #f3dc97; background: linear-gradient(180deg, #ffe9b0, #d6a64c); color: #1b1508; cursor: default; }
 
 /* ---------- Escolhas com retrato ---------- */
-.ds-fichas.ev-escolha.ev-escolha :is(li > button, button) { align-content: start; gap: 6px; padding: 10px 0; letter-spacing: -.015em; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; hyphens: none; }
+.ds-fichas.ev-escolha.ev-escolha :is(li > button, button) { align-content: start; gap: 6px; padding: 10px 5px; letter-spacing: -.015em; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; hyphens: none; }
 .ev-escolha .ev-retrato { inline-size: 60px; block-size: 60px; }
 .ds-fichas.ev-escolha[data-colunas='4'] { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .ev-interruptores button > span:not(.ev-retrato) { font-weight: 600; }
@@ -67,8 +67,8 @@
 .ev-escolhido strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); }
 .ev-meio { justify-content: center; }
 .ev-pessoas { display: grid; gap: 8px; }
-.ev-pessoas > button { display: flex; align-items: center; gap: 12px; min-block-size: 64px; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / .24); border-radius: 0; background: rgb(var(--el-canvas) / .45); color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.ev-pessoas > button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); }
+.ev-pessoas > button { display: flex; align-items: center; gap: 12px; min-block-size: 64px; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / .24); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .45); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ev-pessoas > button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .ev-pessoas .ev-retrato { inline-size: 48px; block-size: 48px; }
 .ev-pessoas > button > span:last-child { display: grid; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
 .ev-pessoas strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); }
@@ -88,10 +88,8 @@
 .ev-oferta { margin: 0; text-align: center; font-size: var(--ds-text-small); line-height: 1.5; }
 .ev-ficha .espelho-lua { text-align: center; }
 .ev-ficha-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ev-ficha-acoes .ds-botao { min-block-size: 48px; }
 .ev-ficha-acoes .ds-botao:first-child:nth-last-child(3) { grid-column: 1 / -1; }
 .ev-outro-dia { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.ev-outro-dia .ds-botao { min-block-size: 48px; }
 .ds-folha :is(.ev-visitas, .ev-vezes) > h3 { font-size: var(--ds-text-lead); }
 .ev-visitas, .ev-vezes { display: grid; gap: 10px; padding-block-start: 16px; border-block-start: 1px solid var(--ds-fio); }
 :is(.ev-visitas, .ev-vezes) > .ds-elo { justify-self: start; min-block-size: 44px; }
@@ -146,7 +144,7 @@
 .ev-armario-simples img { block-size: 74%; inline-size: auto; translate: 0 2%; }
 :is(.ev-legenda p, .ev-estado)[data-atencao] { font-weight: 600; color: rgb(var(--el-gold)); }
 .liceu .ev-legenda small { font-weight: 400; font-size: var(--ds-text-small); color: rgb(var(--el-text) / .82); }
-.ev-principal:has(.ev-armario) .ev-acoes .ds-botao { flex: 1; min-inline-size: 0; max-inline-size: 220px; min-block-size: 52px; }
+.ev-principal:has(.ev-armario) .ev-acoes .ds-botao { flex: 1; min-inline-size: 0; max-inline-size: 220px; }
 .ev-retrato[data-produto] { background: radial-gradient(circle at 50% 40%, rgb(74 100 168 / .75), rgb(14 26 62 / .95) 78%); }
 .ev-retrato[data-produto] > img { inline-size: 80%; block-size: 80%; }
 .ev-lista-produtos > li { grid-template-columns: minmax(0, 1fr); }
@@ -192,11 +190,9 @@
 /* ---------- A rotina no espelho ---------- */
 .ev-principal:has(.ev-de-hoje) .ev-palco.tp-palco[data-embutido] { block-size: clamp(166px, min(39dvh, 100dvh - 545px), 380px); }
 .ev-principal:has(.ev-caminho) .ev-legenda h2 button { font-size: var(--ds-text-lead); }
-.ev-de-hoje { display: flex; gap: 8px; margin-inline: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.ds-fichas.ev-de-hoje { flex-wrap: nowrap; margin-inline: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
 .ev-de-hoje::-webkit-scrollbar { display: none; }
-.ev-de-hoje > button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; padding: 6px 14px; border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; background: rgb(var(--el-canvas) / .5); color: rgb(var(--el-text) / .85); font: inherit; font-size: var(--ds-text-small); white-space: nowrap; cursor: pointer; }
-.ev-de-hoje > button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); color: rgb(var(--el-text)); font-weight: 600; }
-.ev-de-hoje svg { color: rgb(var(--el-gold)); }
+.ev-de-hoje > button { flex: 1 0 auto; white-space: nowrap; }
 /* O caminho dos passos: retratos presos num fio, que doura conforme eles são feitos. */
 .ev-caminho { position: relative; display: flex; gap: 18px; margin: 4px calc(var(--ds-margem, 16px) * -1) 0; padding: 8px 16px 14px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .ev-caminho::-webkit-scrollbar { display: none; }
@@ -236,12 +232,11 @@
 .ev-minutos { grid-column: 2; grid-row: 2; display: flex; align-items: center; gap: 4px; }
 .ev-minutos > span { min-inline-size: 78px; text-align: center; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 .ev-ordenar { grid-column: 2 / -1; grid-row: 2; justify-self: end; margin-inline-end: -2px; display: flex; }
-:is(.ev-minutos, .ev-ordenar) button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-gold)); cursor: pointer; }
-.ev-minutos button { inline-size: 40px; background: radial-gradient(circle, rgb(var(--el-gold) / .1) 0 17px, transparent 17.5px); }
-:is(.ev-minutos, .ev-ordenar) button:disabled { opacity: .3; cursor: default; }
+.ev-ordenar button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-gold)); cursor: pointer; }
+.ev-ordenar button:disabled { opacity: .3; cursor: default; }
 .ev-soma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .ev-soma p { margin: 0; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
 .ev-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .ev-dias > button { min-block-size: 48px; padding: 0; border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; background: rgb(var(--el-canvas) / .45); color: inherit; font: inherit; font-size: var(--ds-text-micro); cursor: pointer; }
-.ev-dias > button[aria-pressed='true'] { border-color: #f3dc97; background: linear-gradient(180deg, #ffe9b0, #d6a64c); color: #1b1508; font-weight: 600; }
-:is(.ev-de-hoje > button, .ev-caminho button, .ev-linhas > li > input, .ev-minutos button, .ev-ordenar button, .ev-dias > button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.ev-dias > button[aria-pressed='true'] { font-weight: 600; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
+:is(.ev-caminho button, .ev-linhas > li > input, .ev-ordenar button, .ev-dias > button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }

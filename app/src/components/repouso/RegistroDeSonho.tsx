@@ -71,7 +71,7 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
     </fieldset>
 
     <fieldset className="repouso-selos"><legend>Selos <span>(opcional)</span></legend>
-      <div>
+      <div className="ds-fichas ds-fichas--linha">
         <button type="button" aria-pressed={lucido} onClick={() => setLucido(!lucido)}><Sparkles size={16} aria-hidden="true" />Lúcido</button>
         <button type="button" aria-pressed={recorrente} onClick={() => setRecorrente(!recorrente)}>Recorrente</button>
         <button type="button" aria-pressed={projecao} onClick={() => setProjecao(!projecao)}>Projeção</button>
@@ -84,6 +84,6 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
     </fieldset>
 
     {erro && <p className="repouso-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
+    <div className="ds-pe-fixo"><button type="submit" className="ds-botao" data-tipo="primario">Salvar</button></div>
   </form>;
 }

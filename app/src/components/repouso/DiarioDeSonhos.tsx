@@ -76,7 +76,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
           <p className="repouso-dica">{todos.length} {todos.length === 1 ? 'sonho' : 'sonhos'}{tentativas ? ` · ${tentativas} ${tentativas === 1 ? 'dia' : 'dias'} sem lembrar` : ''}</p>
           <label className="repouso-busca"><Search size={16} aria-hidden="true" /><span className="sr-only">Buscar nos sonhos</span>
             <input type="search" value={busca} placeholder="Buscar no texto ou nas etiquetas" onChange={evento => setBusca(evento.target.value)} /></label>
-          <div className="repouso-filtros" role="group" aria-label="Filtrar os sonhos">
+          <div className="repouso-filtros ds-fichas ds-fichas--linha" role="group" aria-label="Filtrar os sonhos">
             {TONS.map(([chave, nome]) => <button key={chave} type="button" aria-pressed={tom === chave} onClick={() => setTom(tom === chave ? null : chave)}>{nome}</button>)}
             <button type="button" aria-pressed={lucido} onClick={() => setLucido(!lucido)}><Sparkles size={14} aria-hidden="true" />Lúcido</button>
             <button type="button" aria-pressed={recorrente} onClick={() => setRecorrente(!recorrente)}>Recorrente</button>

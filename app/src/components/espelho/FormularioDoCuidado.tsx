@@ -97,7 +97,7 @@ function Formulario({ cuidado, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar 
           <small>Pode deixar sem ninguém por enquanto.</small></div>}
         {cuidado && <div className="ev-fim">
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarManutencao(cuidado.id, true); aoTirar?.(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>
-          <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Tirar "${cuidado.titulo}"?`, texto: 'O cuidado sai com as visitas e as fotos, e não dá para desfazer. Os pontos já pagos ficam.', acao: 'Tirar o cuidado', aoConfirmar: () => { descartar(useAppStore.getState().removerManutencao(cuidado.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${cuidado.titulo}"?`, texto: 'O cuidado sai com as visitas e as fotos, e não dá para desfazer. Os pontos já pagos ficam.', acao: 'Tirar o cuidado', aoConfirmar: () => { descartar(useAppStore.getState().removerManutencao(cuidado.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
         </div>}
       </>}
 

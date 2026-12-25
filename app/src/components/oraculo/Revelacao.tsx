@@ -59,7 +59,7 @@ export function Revelacao({ leitura, aoVirar, aoFim }: { leitura: Leitura; aoVir
       {!ultima && <span className="orac-espera" aria-hidden="true"><VersoDaCarta /></span>}
     </div>
     <p className="orac-nome-da-carta">{item.virada ? `${carta.nome}${item.invertida ? ', invertida' : ''}` : 'Toque na carta para virar'}</p>
-    {item.virada && <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario"
-      onClick={() => ultima ? setPreparando(true) : setIndice(indice + 1)}>{ultima ? 'Ver a leitura' : 'Próxima carta'}</button></span>}
+    {item.virada && <button type="button" className="ds-botao orac-cta" data-tipo="primario"
+      onClick={() => ultima ? setPreparando(true) : setIndice(indice + 1)}>{ultima ? 'Ver a leitura' : 'Próxima carta'}</button>}
   </section>;
 }

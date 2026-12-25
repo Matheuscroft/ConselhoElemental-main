@@ -17,13 +17,13 @@ export function AutoavaliacaoDaHabilidade({ idioma, habilidade, aoUsar }: { idio
 
   if (pronto) return <div className="idi-guia"><div className="idi-sugestao" role="status"><small>Sugestão para {nome}</small><strong>{sugerido ? rotulo(sugerido) : `Antes do ${rotulo(niveis[0])}`}</strong>
     <p>{sugerido ? 'Você reconheceu ao menos duas das três frases em cada nível até aqui.' : 'Você está no começo. Volte aqui quando reconhecer mais frases.'}</p></div>
-    <div className="idi-par"><button type="button" className="ds-botao" data-tipo="secundario" onClick={voltar}>Voltar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(sugerido ?? '')}>{sugerido ? `Usar ${rotulo(sugerido)}` : 'Entendi'}</button></div></div>;
+    <div className="idi-par"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={voltar}>Voltar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(sugerido ?? '')}>{sugerido ? `Usar ${rotulo(sugerido)}` : 'Entendi'}</button></div></div>;
 
   return <div className="idi-guia">
     <div className="idi-degraus" aria-hidden="true">{niveis.map((item, i) => <i key={item} data-feito={i <= passo ? '' : undefined} />)}</div>
     <fieldset className="idi-frases" key={nivel}><legend>{rotulo(nivel)}</legend>{frases[habilidade][passo].map((frase, posicao) => { const codigo = idDaFrase(habilidade, nivel, posicao);
       return <label key={codigo}><input type="checkbox" checked={marcadas.has(codigo)} onChange={() => alterna(codigo)} /><span>{frase}</span></label>; })}</fieldset>
-    <div className="idi-par">{passo > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={voltar}>Voltar</button>}
+    <div className="idi-par">{passo > 0 && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={voltar}>Voltar</button>}
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { if (passou && passo < niveis.length - 1) setPasso(passo + 1); else setPronto(true); }}>Continuar</button></div>
     <p className="idi-revisao"><b>Rascunho</b>As frases são nossas, {idioma.escala === 'cefr' ? 'na ideia dos níveis do CEFR' : 'uma proposta para os níveis da prova, e não a descrição oficial dela'}, e ainda não foram revisadas por quem ensina idiomas.
       {idioma.escala === 'jlpt' && ' O JLPT só mede leitura e escuta: nas outras habilidades os degraus são do app.'}

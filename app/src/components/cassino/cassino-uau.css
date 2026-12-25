@@ -141,29 +141,9 @@
 
 /* ---------- Count, actions ---------- */
 .cas-cena .destiny-count { text-shadow: var(--sombra-1); }
-.cas-cena .destiny-spin {
-  position: relative;
-  overflow: hidden;
-  min-height: 56px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--semana-aura) 28%, transparent), inset 0 1px 0 rgb(255 255 255 / .5);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), box-shadow var(--ds-duration-settle) var(--ds-ease);
-}
-.cas-cena .destiny-spin:active:not(:disabled) { transform: scale(.94); transition-duration: var(--ds-duration-press); }
-/* One pass of light over the main action, after the scene has arrived. */
-.cas-cena[data-entrada="plena"] .destiny-spin::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .5) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: cas-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
-@keyframes cas-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+.cas-cena .destiny-spin { --botao-altura: 56px; --botao-letra: var(--ds-text-small); --botao-folga: 12px; --botao-luz: var(--semana-aura); --botao-aurora: initial; }
 .cas-cena .destiny-spin > svg { transition: rotate var(--ds-duration-settle) var(--ds-ease-conjure); }
 .cas-cena .destiny-spin:not(:disabled):active > svg { rotate: 120deg; }
-.cas-cena .destiny-skip { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.cas-cena .destiny-skip:active { transform: scale(.95); transition-duration: var(--ds-duration-press); }
 
 /* ---------- The result: it arrives on a spring, in the element's light ---------- */
 .cas-cena .destiny-result {
@@ -177,29 +157,8 @@
 }
 .cas-cena .destiny-result h2 { font-size: var(--ds-fluid-title); text-shadow: var(--sombra-1); }
 .cas-cena .destiny-result-cover img { filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--destiny-accent) 55%, transparent)); animation: cas-flutuar calc(var(--ds-duration-conjure) * 5) ease-in-out infinite alternate; }
-.cas-cena .destiny-open {
-  position: relative;
-  overflow: hidden;
-  border-color: color-mix(in srgb, var(--destiny-accent) 70%, transparent);
-  background: color-mix(in srgb, var(--destiny-accent) 14%, transparent);
-  color: var(--destiny-accent);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.cas-cena .destiny-open:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
 .cas-cena .destiny-open > svg { transition: translate var(--ds-duration-settle) var(--ds-ease-conjure); }
-.cas-cena .destiny-open::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .28) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: cas-lampejo var(--ds-duration-conjure) var(--ds-ease) var(--ds-duration-settle) both;
-}
-@media (hover: hover) {
-  .cas-cena .destiny-open:hover { background: color-mix(in srgb, var(--destiny-accent) 22%, transparent); }
-  .cas-cena .destiny-open:hover > svg { translate: 3px -3px; }
-}
+@media (hover: hover) { .cas-cena .destiny-open:hover > svg { translate: 3px -3px; } }
 @keyframes cas-folha { from { opacity: 0; scale: .88; translate: 0 30px; } }
 @keyframes cas-flutuar { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 @keyframes cas-aparecer { from { opacity: 0; } }
@@ -255,7 +214,6 @@
   .cas-faiscas { display: none; }
   .cas-palco-luz, .destiny-slice,
   .cas-cena .destiny-wheel-stage::before, .cas-cena .destiny-wheel-stage::after,
-  .cas-cena .destiny-spin, .cas-cena .destiny-spin > svg, .cas-cena .destiny-skip,
-  .cas-cena .destiny-open, .cas-cena .destiny-open > svg, .cas-cena .destiny-types span,
+  .cas-cena .destiny-spin > svg, .cas-cena .destiny-open > svg, .cas-cena .destiny-types span,
   .cas-cena .destiny-options summary > svg { transition: none; }
 }

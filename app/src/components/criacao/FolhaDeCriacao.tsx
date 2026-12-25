@@ -109,10 +109,11 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
     setSelando(true);
     selo.current = window.setTimeout(onConcluir, DURATION.settle);
   };
+  const rotulo = ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar';
   const rodape = typeof etapa.rodape === 'function' ? etapa.rodape({ ir }) : etapa.rodape;
 
   return (
-    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-passo={passo} data-heroi={(passo === 0 && !madura) || undefined} data-madura={madura || undefined} style={estilo}
+    <form className="cr-folha" data-tipo={tipo} data-modo={modo} data-elemento={elemento ?? undefined} data-element={elemento ?? undefined} data-passo={passo} data-heroi={(passo === 0 && !madura) || undefined} data-madura={madura || undefined} style={estilo}
       onSubmit={(evento) => { evento.preventDefault(); if (!etapa.pronta) return; if (ultimo) concluir(); else avancar(); }}>
       <span className="cr-wash" aria-hidden="true" />
       <span className="cr-borda" aria-hidden="true" />
@@ -171,15 +172,16 @@ export function FolhaDeCriacao({ tipo, modo = 'folha', etapas, elemento: element
       <footer className="cr-pe">
         {erro ? <div className="cr-erro">{erro}</div> : null}
         <div className="cr-resumo" aria-live="polite">{rodape ?? (ultimo ? resumo : '')}</div>
-        <div className="cr-botoes">
-          <button type="button" className="ds-botao" data-tipo="secundario" onClick={passo === 0 ? onCancelar : () => ir(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</button>
+        {/* "Continuar com Encargo" não cabe ao lado do Cancelar na letra cheia: o par inteiro diminui, para continuar igual. */}
+        <div className="cr-botoes" data-longo={rotulo.length > 18 ? '' : undefined}>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={passo === 0 ? onCancelar : () => ir(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</button>
           {madura ? (
             <span className="cr-primario">
-              <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta || selado}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+              <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta || selado}>{rotulo}</button>
               {ultimo && etapa.pronta ? <span className="cr-anel" aria-hidden="true" /> : null}
             </span>
           ) : (
-            <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta}>{ultimo ? acaoFinal : rotuloContinuar?.(passo) ?? 'Continuar'}</button>
+            <button type="submit" className="ds-botao" data-tipo="primario" disabled={!etapa.pronta}>{rotulo}</button>
           )}
         </div>
       </footer>

@@ -33,9 +33,9 @@ export function EscreverAprendizado({ livro, aprendizado, aoTerminar }: { livro:
   }}>
     <label>{aprendizado ? 'O que aprendi' : 'O que você aprendeu ou pensou'}<textarea rows={4} maxLength={APRENDIZADO_MAX} value={texto} onChange={event => { setTexto(event.target.value); setGuardado(false); }} /></label>
     <label>{percentual ? 'Em que ponto, em % (opcional)' : 'Página (opcional)'}<input type="number" inputMode="numeric" min={percentual ? 0 : 1} max={percentual ? 100 : livro.paginas} value={ponto} onChange={event => setPonto(event.target.value)} /></label>
-    <div className="biblioteca-acoes">
-      <button type="submit" className="ds-elo" disabled={!texto.trim()}>{aprendizado ? 'Salvar' : 'Guardar aprendizado'}</button>
-      {aprendizado && <button type="button" className="ds-elo" onClick={aoTerminar}>Cancelar</button>}
+    <div className="biblioteca-acoes" data-curto="">
+      <button type="submit" className="ds-botao" data-tipo="secundario" disabled={!texto.trim()}>{aprendizado ? 'Salvar' : 'Guardar aprendizado'}</button>
+      {aprendizado && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoTerminar}>Cancelar</button>}
     </div>
     <p className="biblioteca-guardado" role="status">{guardado ? 'Guardado no livro.' : ''}</p>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
@@ -51,10 +51,10 @@ function Item({ livro, aprendizado }: { livro: Livro; aprendizado: Aprendizado }
     <p className="biblioteca-aprendizado">{aprendizado.texto}</p>
     <span>{ponto}{dataBr(aprendizado.dia)}</span>
     {modo === 'apagar'
-      ? <div className="biblioteca-acoes" role="group" aria-label="Apagar este aprendizado?">
+      ? <div className="biblioteca-acoes" data-curto="" role="group" aria-label="Apagar este aprendizado?">
         <span>Apagar? Não dá para desfazer.</span>
-        <button type="button" className="ds-elo" onClick={() => guardar(livro, (livro.aprendizados ?? []).filter(item => item.id !== aprendizado.id))}>Apagar</button>
-        <button type="button" className="ds-elo" autoFocus onClick={() => setModo('ler')}>Manter</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" autoFocus onClick={() => setModo('ler')}>Manter</button>
+        <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => guardar(livro, (livro.aprendizados ?? []).filter(item => item.id !== aprendizado.id))}>Apagar</button>
       </div>
       : <div className="biblioteca-acoes">
         <button type="button" className="ds-elo" aria-label={`Editar o aprendizado: ${comeco}`} onClick={() => setModo('editar')}><PencilLine size={16} aria-hidden="true" />Editar</button>

@@ -104,21 +104,10 @@
 /* ---- Os controles ---- */
 .foco-comandos { display: flex; align-items: center; justify-content: center; gap: 12px; inline-size: min(100%, 420px); margin: clamp(14px, 2.6dvh, 26px) auto 0; animation: foco-subir var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-stagger) * 4) both; }
 .foco-comandos > * { flex: none; }
-.foco-pausar {
-  display: grid; place-items: center; inline-size: 64px; block-size: 64px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  color: rgb(var(--el-canvas)); background: rgb(var(--el-text)); box-shadow: var(--sombra-2);
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-settle) var(--ds-ease);
-}
-.foco-pausar[data-pausado="true"] { background: var(--foco-cor); }
-.foco-pausar:active { scale: .92; transition-duration: var(--ds-duration-press); }
+.foco-comandos { --botao-altura: 64px; --botao-lado: 64px; --botao-luz: var(--foco-aura); }
 .foco-pausar-icone { display: grid; place-items: center; animation: foco-icone var(--ds-duration-settle) var(--ds-ease-conjure) both; }
-.foco-comandos .foco-etapa-feita { flex: 1; min-block-size: 64px; border-radius: 999px; }
-.foco-concluir {
-  position: relative; flex: 1; display: grid; place-items: center; min-block-size: 64px; padding: 8px 20px; overflow: hidden; border: 1px solid rgb(var(--el-text) / 16%); border-radius: 999px;
-  background: rgb(var(--el-text) / 8%); color: rgb(var(--el-text)); cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.foco-concluir[data-segurando="true"] { scale: .97; border-color: var(--foco-cor); transition-duration: var(--ds-duration-press); }
+.foco-comandos > :is(.foco-etapa-feita, .foco-concluir) { flex: 1; }
+.foco-concluir { -webkit-touch-callout: none; }
 .foco-concluir-fio { position: absolute; inset: 0; pointer-events: none; transform-origin: left center; transform: scaleX(var(--seg, 0)); background: linear-gradient(90deg, color-mix(in srgb, var(--foco-aura) 62%, rgb(var(--el-canvas))), color-mix(in srgb, var(--foco-aura) 40%, rgb(var(--el-canvas)))); transition: transform var(--ds-duration-settle) var(--ds-ease); }
 .foco-concluir[data-segurando="true"] .foco-concluir-fio { transition: none; }
 .foco-concluir-texto { position: relative; display: grid; gap: 1px; }
@@ -138,8 +127,7 @@
 /* ---- Telas baixas e deitadas ---- */
 @media (max-height: 640px) and (orientation: portrait) {
   .foco-nota { display: none; }
-  .foco-pausar { inline-size: 56px; block-size: 56px; }
-  .foco-concluir, .foco-comandos .foco-etapa-feita { min-block-size: 56px; }
+  .foco-comandos { --botao-altura: 56px; --botao-lado: 56px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .foco { --ds-foco-numeral: clamp(2.75rem, 18dvh, 4.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto 1fr auto auto; column-gap: 12px; }

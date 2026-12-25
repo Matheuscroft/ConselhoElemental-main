@@ -11,6 +11,7 @@
 .astro-aviso { font-size: var(--ds-text-small); padding: 12px 14px; border-left: 2px solid var(--latao); background: rgb(var(--el-gold) / .07); border-radius: 0 10px 10px 0; }
 .astro-resumo { text-align: center; font-size: var(--ds-text-small); }
 .astro a { color: var(--latao); text-decoration: underline; text-underline-offset: 3px; }
+.astro a.ds-elo { text-decoration: none; }
 .astro-rodape { margin-top: 32px !important; padding-top: 16px; border-top: 1px solid var(--fio); }
 .astro-glifo { flex-shrink: 0; vertical-align: -0.18em; }
 .astro button:focus-visible, .astro a:focus-visible { outline: 2px solid var(--latao); outline-offset: 2px; }
@@ -156,10 +157,11 @@
 .astro-escolhida button { min-height: 40px; padding: 0 8px; color: var(--latao); }
 .astro-manual { display: grid; gap: 8px; border: 1px solid var(--fio); border-radius: 12px; padding: 12px; min-width: 0; }
 .astro-manual legend { padding: 0 6px; font-size: var(--ds-text-small); }
-.astro-link { min-height: 44px; justify-self: start; text-align: left; color: var(--latao); font-size: var(--ds-text-small); text-decoration: underline; text-underline-offset: 3px; }
+.astro-link { min-height: 44px; justify-self: start; text-align: left; color: var(--latao); font-size: var(--ds-text-small); }
 .astro-perigo { color: var(--element-fogo); }
 .astro-erro { color: var(--element-fogo); font-size: var(--ds-text-small); }
 .astro-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.astro-acoes:has(> .ds-botao) { justify-content: center; }
 /* Sem mapa ou sem pessoas: um convite no centro, com o medalhão e o botão em latão. */
 /* A hora da certidão: rótulo em cima, a ficha embaixo, como a data. */
 .astro-hora { display: grid; justify-items: start; gap: 8px; margin-top: 8px; font-size: var(--ds-text-small); }
@@ -213,6 +215,7 @@
 
 /* Diário do céu */
 .astro-diario { display: grid; gap: 8px; }
+.astro-diario + .astro-nota { margin-block-start: 12px; }
 .astro-diario label { display: grid; gap: 2px; }
 .astro-diario textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid rgb(var(--el-muted) / .3); border-radius: 10px; background: transparent; color: inherit; font: inherit; resize: vertical; }
 .astro-resumo-do-dia { display: flex; align-items: center; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-weight: 400; }

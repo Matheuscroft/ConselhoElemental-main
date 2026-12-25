@@ -33,7 +33,8 @@
   background: linear-gradient(45deg, transparent 35%, var(--cp-fio) 35% 65%, transparent 65%) 100% 50% / 7px 7px no-repeat, linear-gradient(var(--cp-fio), var(--cp-fio)) 0 50% / calc(100% - 6px) 1px no-repeat; }
 
 .cp-medalhoes { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--cp-fio) 55%, transparent); }
-.cp-seta { inline-size: 44px; block-size: 36px; display: grid; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--cp-fio) 60%, transparent); border-radius: 8px; background: var(--cp-medalhao); color: var(--cp-ouro); cursor: pointer; }
+.cp-seta { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--cp-fio) 60%, transparent); border-radius: 8px; background: var(--cp-medalhao); color: var(--cp-ouro); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.cp-seta:active:not(:disabled) { border-color: var(--cp-ouro-claro); color: var(--cp-ouro-claro); }
 .cp-seta:disabled { opacity: .3; cursor: default; }
 .cp-medalhao { position: relative; inline-size: 48px; block-size: 48px; display: grid; place-items: center; padding: 0; border: 2px solid var(--cp-anel); border-radius: 50%; background: var(--cp-medalhao); box-shadow: inset 0 0 0 3px var(--cp-medalhao), inset 0 0 0 4px color-mix(in srgb, var(--cp-anel) 60%, transparent); color: var(--cp-texto-2); cursor: pointer; }
 .cp-medalhao svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -67,14 +68,29 @@
 .cp-aviso { margin: 8px 0 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-micro); letter-spacing: .04em; text-transform: uppercase; color: #ff7a66; }
 .cp-resumo { margin: 0; text-align: center; font-size: var(--ds-text-small); line-height: 1.5; color: var(--cp-texto-2); }
 
-.cp-proximo { min-block-size: 46px; border: 1px solid var(--cp-fio); border-radius: 5px; background: linear-gradient(180deg, #1b2b36, #101a21); box-shadow: inset 0 0 0 3px #101a21, inset 0 0 0 4px color-mix(in srgb, var(--cp-fio) 40%, transparent); color: var(--cp-texto); font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.cp-proximo { min-block-size: 46px; border: 1px solid var(--cp-fio); border-radius: 5px; background: linear-gradient(180deg, #1b2b36, #101a21); box-shadow: inset 0 0 0 3px #101a21, inset 0 0 0 4px color-mix(in srgb, var(--cp-fio) 40%, transparent); color: var(--cp-texto); font-family: var(--ds-font-heading); font-size: var(--ds-text-small); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: translate var(--ds-duration-press) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.cp-proximo:active { translate: 0 1.5px; border-color: var(--cp-ouro-claro); color: var(--cp-ouro-claro); }
 
-/* the red ribbon with its forked tails and a shield on top */
-.cp-fita { position: relative; isolation: isolate; justify-self: stretch; min-block-size: 54px; padding: 8px 30px 4px; border: 0; background: none; color: #f6dfa4; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); letter-spacing: .06em; cursor: pointer; text-shadow: 0 1px 2px #000; }
-.cp-fita::before, .cp-fita::after { content: ''; position: absolute; z-index: -1; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); }
-.cp-fita::before { inset: 0; background: linear-gradient(180deg, var(--cp-ouro-claro), var(--cp-ouro-escuro)); }
-.cp-fita::after { inset: 2px 3px; background: linear-gradient(180deg, #8f2a22, #5d1712); }
+/* A fita vermelha fecha a criação. Fica como sempre foi (Fábio, 25/12/2026: é o botão que mais lembra o nosso tema): o mesmo
+   recorte, o mesmo vermelho e a mesma letra. O polimento: fio de ouro igual em toda a volta, um segundo fio por dentro, como
+   as outras molduras desta tela, um brilho que passa uma vez quando ela chega, e a resposta ao toque. */
+.cp-fita {
+  --cp-pano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='56' viewBox='0 0 160 56'%3E%3Cdefs%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239b2f26'/%3E%3Cstop offset='0.5' stop-color='%237c221b'/%3E%3Cstop offset='1' stop-color='%23581510'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' gradientUnits='userSpaceOnUse' x1='0' x2='160'%3E%3Cstop offset='0.03' stop-color='%23000' stop-opacity='0.36'/%3E%3Cstop offset='0.13' stop-color='%23000' stop-opacity='0.17'/%3E%3Cstop offset='0.2' stop-color='%23000' stop-opacity='0.05'/%3E%3Cstop offset='0.28' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='0.72' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='0.8' stop-color='%23000' stop-opacity='0.05'/%3E%3Cstop offset='0.88' stop-color='%23000' stop-opacity='0.17'/%3E%3Cstop offset='0.97' stop-color='%23000' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.4' stop-color='%23d9bc80'/%3E%3Cstop offset='1' stop-color='%238f6d34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2.2H157L141.5 28L157 53.8H3L18.5 28Z' fill='url(%23p)'/%3E%3Cpath d='M3 2.2H157L141.5 28L157 53.8H3L18.5 28Z' fill='url(%23d)' stroke='url(%23f)' stroke-width='1.9'/%3E%3Cpath d='M10.78 6.6H149.22L136.37 28L149.22 49.4H10.78L23.63 28Z' fill='none' stroke='%23f0dca8' stroke-opacity='0.42' stroke-width='.8'/%3E%3Cpath d='M32 25.4l2.6 2.6-2.6 2.6-2.6-2.6ZM128 25.4l2.6 2.6-2.6 2.6-2.6-2.6Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  --cp-pano-aceso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='56' viewBox='0 0 160 56'%3E%3Cdefs%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c24438'/%3E%3Cstop offset='0.5' stop-color='%239c2d24'/%3E%3Cstop offset='1' stop-color='%23701d16'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' gradientUnits='userSpaceOnUse' x1='0' x2='160'%3E%3Cstop offset='0.03' stop-color='%23000' stop-opacity='0.36'/%3E%3Cstop offset='0.13' stop-color='%23000' stop-opacity='0.17'/%3E%3Cstop offset='0.2' stop-color='%23000' stop-opacity='0.05'/%3E%3Cstop offset='0.28' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='0.72' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='0.8' stop-color='%23000' stop-opacity='0.05'/%3E%3Cstop offset='0.88' stop-color='%23000' stop-opacity='0.17'/%3E%3Cstop offset='0.97' stop-color='%23000' stop-opacity='0.36'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.4' stop-color='%23d9bc80'/%3E%3Cstop offset='1' stop-color='%238f6d34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2.2H157L141.5 28L157 53.8H3L18.5 28Z' fill='url(%23p)'/%3E%3Cpath d='M3 2.2H157L141.5 28L157 53.8H3L18.5 28Z' fill='url(%23d)' stroke='url(%23f)' stroke-width='1.9'/%3E%3Cpath d='M10.78 6.6H149.22L136.37 28L149.22 49.4H10.78L23.63 28Z' fill='none' stroke='%23f0dca8' stroke-opacity='0.8' stroke-width='.8'/%3E%3Cpath d='M32 25.4l2.6 2.6-2.6 2.6-2.6-2.6ZM128 25.4l2.6 2.6-2.6 2.6-2.6-2.6Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  position: relative; isolation: isolate; justify-self: stretch; min-block-size: 56px; padding: 8px 38px 5px; border: 0; color: #f6dfa4;
+  background: linear-gradient(#9b2f26 0%, #7c221b 50%, #581510 100%) 50% / calc(100% - 80px) calc(100% - 5px) no-repeat;
+  font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-body); letter-spacing: .06em; text-shadow: 0 1px 2px #000; text-wrap: balance;
+  filter: drop-shadow(0 6px 9px rgb(0 0 0 / .42)); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: translate var(--ds-duration-press) var(--ds-ease), filter var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
+}
+.cp-fita::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-inline-width: 44px; border-image: var(--cp-pano) 0 44 fill / 0 44px stretch; }
+.cp-fita::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: polygon(11px 6px, calc(100% - 11px) 6px, calc(100% - 24px) 50%, calc(100% - 11px) calc(100% - 6px), 11px calc(100% - 6px), 24px 50%);
+  background: linear-gradient(105deg, transparent 45%, rgb(255 232 184 / .4) 50%, transparent 55%) 0 0 / 300% 100% no-repeat, radial-gradient(56% 78% at 50% 0, rgb(255 168 138 / .15), transparent);
+  animation: cp-lustro calc(var(--ds-duration-conjure) * 2) ease-in-out var(--ds-duration-conjure) backwards; }
+@keyframes cp-lustro { from { background-position: 100% 0, 0 0; } }
+.cp-fita:active:not(:disabled) { translate: 0 1.5px; color: #fff3d0; filter: drop-shadow(0 0 13px rgb(255 122 84 / .5)); }
+.cp-fita:active:not(:disabled)::before { border-image-source: var(--cp-pano-aceso); }
 .cp-fita:disabled { filter: saturate(.4) brightness(.7); cursor: default; }
+.cp-fita:disabled::after { animation: none; }
 .cp-fita:focus-visible, .cp-proximo:focus-visible, .cp-medalhao:focus-visible, .cp-seta:focus-visible, .cp-sair:focus-visible { outline: 2px solid #f2d24b; outline-offset: 2px; }
 
 /* ---------- the letter, only before the first mage ---------- */
@@ -86,4 +102,4 @@
 .cp-carta .cp-fita { justify-self: stretch; }
 
 @keyframes cp-surge { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .cp-poeira, .cp-veu, .cp-dica, .cp-conteudo, .cp-medalhao[aria-current]::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cp-poeira, .cp-veu, .cp-dica, .cp-conteudo, .cp-medalhao[aria-current]::before, .cp-fita::after { animation: none; } .cp-fita, .cp-proximo { transition: none; } .cp-fita:active:not(:disabled), .cp-proximo:active { translate: none; } }
