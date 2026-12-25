@@ -248,6 +248,27 @@ export function createAtelieSlice(set: StoreSet, get: StoreGet) {
       guardar(nova);
       return nova;
     },
+    /** Corrige o texto, prende no alto ou liga a uma obra da mesma arte (sem obra, volta para a arte). O dia da ideia não muda. */
+    updateIdeia: (id: string, mudancas: { texto?: string; fixada?: boolean; obraId?: string }) => {
+      const atual = item<Ideia>(id, 'ideia', 'Ideia não encontrada.'), valor = mudancas.texto === undefined ? atual.texto : texto(mudancas.texto, 2000);
+      if (!valor) throw new Error('Escreva a ideia.');
+      const obraAtual = get().atelieItens.find((outro): outro is Obra => outro.id === atual.paiId && outro.kind === 'obra'), arteId = obraAtual?.paiId ?? atual.paiId;
+      let paiId = atual.paiId;
+      if (mudancas.obraId === '') paiId = arteId;
+      else if (mudancas.obraId) {
+        if (item<Obra>(mudancas.obraId, 'obra', 'Obra não encontrada.').paiId !== arteId) throw new Error('Essa obra é de outra arte.');
+        paiId = mudancas.obraId;
+      }
+      trocar(limpo<Ideia>({ ...atual, texto: valor, paiId, fixada: (mudancas.fixada ?? atual.fixada) || undefined }));
+    },
+    /** A ideia vira uma obra que a pessoa quer fazer e continua guardada, ligada a ela. Não paga. */
+    ideiaViraObra: (id: string, titulo: string): Obra => {
+      const ideia = item<Ideia>(id, 'ideia', 'Ideia não encontrada.');
+      if (get().atelieItens.some(outro => outro.id === ideia.paiId && outro.kind === 'obra')) throw new Error('Essa ideia já está ligada a uma obra.');
+      const nova = get().addObra(ideia.paiId, { titulo });
+      trocar({ ...ideia, paiId: nova.id });
+      return nova;
+    },
     removerIdeia: (id: string) => {
       item<Ideia>(id, 'ideia', 'Ideia não encontrada.');
       set(state => ({ atelieItens: state.atelieItens.filter(outro => outro.id !== id) }));

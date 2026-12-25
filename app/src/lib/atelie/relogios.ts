@@ -7,7 +7,7 @@ import { POSES_DO_CROQUI, type Bloco, type PoseDoCroqui } from './ferramentas';
 export interface Relogio {
   /** Segundos já contados antes da última vez em que foi ligado. */ antes: number;
   /** Quando foi ligado; nulo quer dizer parado. */ desde: number | null;
-  atividade?: string; blocos?: Bloco[]; pose?: PoseDoCroqui; quantidade?: number;
+  atividade?: string; /** A obra da sessão, se a pessoa escolheu uma. */ obra?: string; blocos?: Bloco[]; pose?: PoseDoCroqui; quantidade?: number;
 }
 export type Relogios = Readonly<Record<string, Relogio>>;
 export type TipoDeRelogio = 'sessao' | 'blocos' | 'croqui';
@@ -47,7 +47,7 @@ export function lerRelogios(texto: string | null): Relogios {
     if (!/^(sessao|blocos|croqui|estudo):./.test(chave) || !valor || !numero(valor.antes) || !(valor.desde === null || numero(valor.desde))) continue;
     const blocos = Array.isArray(valor.blocos) ? valor.blocos.filter(bloco => typeof bloco?.nome === 'string' && numero(bloco?.minutos)).slice(0, 10) : [];
     lidos[chave] = {
-      antes: valor.antes, desde: valor.desde, ...(typeof valor.atividade === 'string' ? { atividade: valor.atividade } : {}), ...(blocos.length ? { blocos } : {}),
+      antes: valor.antes, desde: valor.desde, ...(typeof valor.atividade === 'string' ? { atividade: valor.atividade } : {}), ...(typeof valor.obra === 'string' && valor.obra ? { obra: valor.obra } : {}), ...(blocos.length ? { blocos } : {}),
       ...(POSES_DO_CROQUI.some(pose => pose === valor.pose) ? { pose: valor.pose } : {}), ...(numero(valor.quantidade) ? { quantidade: valor.quantidade } : {}),
     };
   }
