@@ -242,6 +242,8 @@ Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigred
 - **Saúde:** as fases não servem para achar nem tratar doença, e isso está escrito na página.
 - **Portas:** a tradição com vertentes mostra no alto um cartão para cada tela detalhada (`convite` na sequência). No Hermetismo, "As sete leis" e "As sete esferas". A aba Caminhos ganhou "Para explorar", com as quatro páginas por dentro.
 
+**O Compêndio vivo (aprovado por Matheus em 24/12/2026):** cada pedra e erva tem dois botões. **"Tenho esta"** guarda nos materiais da pessoa (seção 15), marca "você tem" na vitrine e liga o filtro "Tenho". **"Usar num ritual"** abre ali mesmo um ritual novo, já com ela nos materiais. As de `SO_NO_COMPENDIO`, venenosas ou perigosas de manusear, continuam só na leitura. Nada muda pontos, sem SQL. Testes em `tests/altar/compendio-vivo.test.mjs`.
+
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
 - **Os quatro continuam sendo os que valem ponto.** Cada tradição mostra o próprio sistema (cinco fases, pancha bhuta, godai) sem converter.
