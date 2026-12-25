@@ -432,6 +432,18 @@ A ordem:
 - **Os traços** moram em `src/lib/altar/runas-tracos.ts` e servem à pedra (`scripts/desenhos/runas.mjs`), à escrita e à runa composta. Testes em `tests/altar/runas.test.mjs`.
 - **Rascunho:** os textos e as correspondências de som são de Astro Boy, à espera de Matheus e de quem estuda runas.
 
+### 19. A Wicca por dentro (escolha de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?wicca=<peça>`, pela aba Caminhos ("Para explorar"), pela página da Bruxaria e pelas fichas da Wicca.
+- **O altar é o índice.** Oito peças que se tocam: as duas velas, Livro das Sombras, pentáculo, varinha, cálice, athame, caldeirão e vassoura. Cada uma traz cena, o que é, no rito, sem ter a peça, na vida real, uma pergunta, de onde vem e cuidado.
+- **A Deusa e o Deus:** cinco faces (Donzela, Mãe, Anciã, Rei do Carvalho e Rei do Azevinho), mostradas na paisagem, sem rosto, para não impor uma imagem. Valem para qualquer pessoa, em qualquer idade.
+- **O círculo:** visto do alto, com os quatro lados. No Sul, o Fogo vai para o Norte e o giro é anti-horário, como faz muita gente daqui; a troca de hemisfério só vale na página. Os sete passos têm o equivalente do dia a dia e viram o ritual `circulo-da-wicca`.
+- **A Rede** é uma ferramenta de decisão: três perguntas, três casos e o ritual `antes-de-decidir`. O retorno triplo aparece como ideia de parte dos wiccanos.
+- **Começar sem pressa, as linhas** (com o Brasil) **e a história, sem mito.** Há aviso sobre grupos: ninguém é obrigado a tirar a roupa, beber ou ser tocado.
+- **Fica de fora:** os ritos de iniciação dos covens e o Grande Rito.
+- **Desenhos próprios:** seis peças em 3D (em `scripts/desenhos/bruxaria.mjs`) e quinze cenas (`cenas-da-wicca.mjs`).
+- **Pontos:** nada muda. Os dois rituais novos valem como qualquer ritual.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
