@@ -1,10 +1,10 @@
 /** A Alquimia (ADR-031, seção 20): o laboratório é o desenho e o índice, e cada parte dele abre uma sala, uma por vez. Mora em `/altar?alquimia=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
-import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { ELEMENTOS_DA_ALQUIMIA, PERGUNTAS_DA_FASE, SALAS, SITUACOES_DA_ALQUIMIA, TEXTOS_DA_ALQUIMIA, TROCA_DOS_ELEMENTOS, VASOS, emQueFase, metalDoDia, salaDe, type CenaDaAlquimia, type Sala, type SalaId } from '@/lib/altar/guias/alquimia';
+import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
 
 const cena = (id: string) => `/compendio/alquimia/cenas/${id}.webp`;
@@ -49,37 +49,16 @@ export default function PaginaDaAlquimia({ aberta }: { aberta: string }) {
 
 /** Uma sala de cenas que passam de lado. Sem cena pedida, a dos metais começa no metal do dia. */
 function Cenas({ sala, aberta, aoAbrir, aoUsar }: { sala: Sala; aberta: string; aoAbrir: (id: string) => void; aoUsar: (cena: CenaDaAlquimia) => void }) {
-  const ids = sala.cenas.map(item => item.id), [doDia] = useState(() => metalDoDia(new Date())), topo = useRef<HTMLElement>(null);
-  const { trilho, atual, rolou, irPara } = useTrilhoDeCenas(ids, sala.id === 'metais' && !ids.includes(aberta) ? doDia.id : aberta, aoAbrir);
-  const mostrar = (id: string) => { irPara(ids.indexOf(id)); topo.current?.scrollIntoView({ block: 'start' }); };
-  return <>
-    <section className="ds-moldura" aria-labelledby="alquimia-sala">
-      <h2 id="alquimia-sala" className="ds-titulo-ornado">{sala.nome}</h2>
-      <p>{sala.abertura}</p>
-      {sala.id === 'operacoes' && <div className="ds-campo"><span>{TEXTOS_DA_ALQUIMIA.precisa}</span><div className="cenas-gestos" role="group" aria-label={TEXTOS_DA_ALQUIMIA.precisa}>{SITUACOES_DA_ALQUIMIA.map(item => <button key={item.cena} type="button" onClick={() => mostrar(item.cena)}>{item.frase}</button>)}</div></div>}
-      {sala.id === 'metais' && <p className="altar-frase">Hoje é dia de {doDia.nome.toLowerCase()}.</p>}
-    </section>
-    <section ref={topo} className="cenas" aria-label={sala.nome}>
-      <div ref={trilho} className="cenas-trilho" onScroll={rolou}>{sala.cenas.map((item, i) => <article key={item.id} inert={i !== atual} data-atual={i === atual || undefined}>
-        <img className="bruxaria-cena" src={cena(item.id)} alt="" width={960} height={720} loading="lazy" decoding="async" />
-        <header><small>{i + 1} de {ids.length}{sala.id === 'metais' && item.id === doDia.id ? ', o de hoje' : ''}</small><h3>{item.nome}</h3><p>{item.tema}</p></header>
-        <dl>
-          {item.linhas.map(([nome, texto]) => <div key={nome}><dt>{nome}</dt><dd>{texto}</dd></div>)}
-          <div><dt>Observe em você</dt><dd>{item.observe}</dd></div>
-          {item.cuidado && <div><dt>Cuidado</dt><dd>{item.cuidado}</dd></div>}
-        </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(item)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
-        {item.atalho && <nav className="compendio-ligacoes" aria-label={`Mais sobre ${item.nome}`}><Link className="ds-elo" to={item.atalho.para}>{item.atalho.rotulo}</Link></nav>}
-      </article>)}</div>
-      <nav className="bruxaria-indice alquimia-indice" style={{ '--n': ids.length } as CSSProperties} aria-label={`Passar de ${sala.uma}`}>{sala.cenas.map((item, i) => <button key={item.id} type="button" aria-current={i === atual || undefined} aria-label={item.nome} onClick={() => mostrar(item.id)}><img src={cena(item.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>
-      <p className="liceu-nota">{sala.deOnde}</p>
-    </section>
-    {sala.id === 'fases' && <EmQueFase aoAbrir={mostrar} />}
-    {sala.id === 'operacoes' && <section className="ds-moldura" aria-labelledby="alquimia-vasos">
-      <h2 id="alquimia-vasos" className="ds-titulo-ornado">{TEXTOS_DA_ALQUIMIA.vasos}</h2>
-      <ul className="bruxaria-usa">{VASOS.map(vaso => <li key={vaso.nome}><img src={`/compendio/alquimia/${vaso.desenho}.webp`} alt="" width={96} height={96} loading="lazy" decoding="async" /><strong>{vaso.nome}</strong><small>{vaso.texto}</small></li>)}</ul>
-    </section>}
-  </>;
+  const [doDia] = useState(() => metalDoDia(new Date())), metais = sala.id === 'metais';
+  return <CenasDaSala sala={sala} aberta={metais && !sala.cenas.some(item => item.id === aberta) ? doDia.id : aberta} desenho={cena} rotulo="alquimia-sala" aoAbrir={aoAbrir} aoUsar={aoUsar} deHoje={metais ? doDia.id : undefined}
+    frases={sala.id === 'operacoes' ? { titulo: TEXTOS_DA_ALQUIMIA.precisa, itens: SITUACOES_DA_ALQUIMIA } : undefined} nota={metais ? `Hoje é dia de ${doDia.nome.toLowerCase()}.` : undefined} Depois={sala.id === 'fases' ? EmQueFase : sala.id === 'operacoes' ? Vasos : undefined} />;
+}
+
+function Vasos() {
+  return <section className="ds-moldura" aria-labelledby="alquimia-vasos">
+    <h2 id="alquimia-vasos" className="ds-titulo-ornado">{TEXTOS_DA_ALQUIMIA.vasos}</h2>
+    <ul className="bruxaria-usa">{VASOS.map(vaso => <li key={vaso.nome}><img src={`/compendio/alquimia/${vaso.desenho}.webp`} alt="" width={96} height={96} loading="lazy" decoding="async" /><strong>{vaso.nome}</strong><small>{vaso.texto}</small></li>)}</ul>
+  </section>;
 }
 
 /** Nada é guardado: fechou a página, acabou. Quem quiser acompanhar de verdade abre uma Magnum Opus. */

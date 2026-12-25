@@ -28,6 +28,7 @@ const EXPLORAR = [
   { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
+  { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
   { nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=' },
   { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },
   { nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo' },

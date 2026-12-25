@@ -1,26 +1,28 @@
-/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia` ou `--caos`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria` e `--alquimia`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--caos] [ids…] [--prova pasta] */
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo` ou `--caos`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--caos] [ids…] [--prova pasta] */
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { CENAS as DA_BRUXARIA } from './cenas-da-bruxaria.mjs';
+import { CENAS_DO_BUDISMO } from './cenas-do-budismo.mjs';
 import { CENAS_DA_ALQUIMIA } from './cenas-da-alquimia.mjs';
 import { CENAS_DA_TEOSOFIA } from './cenas-da-teosofia.mjs';
 import { CENAS_DA_WICCA } from './cenas-da-wicca.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), caos = args.includes('--caos'), CENAS = caos ? null : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${caos ? 'caos' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), budismo = args.includes('--budismo'), caos = args.includes('--caos'), CENAS = caos ? null : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${caos ? 'caos' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
 await mkdir(pasta, { recursive: true });
 // Sem a margem vazia, a sombra encosta no pé de cada peça.
 const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
-for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria', ...(alquimia ? ['public/compendio/alquimia'] : [])]) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
+for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria', ...(alquimia ? ['public/compendio/alquimia'] : []), ...(budismo ? ['public/compendio/budismo', 'public/compendio/alquimia'] : [])]) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
 const navegador = await puppeteer.launch({ headless: true, args: ['--disable-gpu'] });
 try {
   const pagina = await navegador.newPage(); pagina.on('pageerror', erro => console.log('ERRO', erro.message));
   await pagina.addScriptTag({ content: `{${(await ler('./ervas.mjs')).replace(/^export /gm, '')}\nwindow.criarPincel = criarPincel;}` });
   await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-bruxaria.mjs')).replace(/^export /gm, '')}\nObject.assign(window, { criarCenario, CENAS, fogueira, lenha });}` });
   if (wicca) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-wicca.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_WICCA;}` });
-  if (alquimia) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-alquimia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_ALQUIMIA;}` });
+  if (alquimia || budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-alquimia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_ALQUIMIA; Object.assign(window, { sol, raios, pedra, chao, solto, pena, ave, parede });}` });
+  if (budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-budismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_BUDISMO;}` });
   if (teosofia) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-teosofia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_TEOSOFIA;}` });
   // O caos usa a figura e as luzes da Teosofia, e por isso os dois arquivos entram no mesmo bloco.
   if (caos) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-da-teosofia.mjs')}\n${await ler('./cenas-do-caos.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_CAOS;}` });

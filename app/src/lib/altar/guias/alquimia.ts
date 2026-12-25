@@ -3,15 +3,12 @@
  * fim do arquivo; os exemplos, as perguntas, os gestos e "Em que fase estou?" são do app, em rascunho. Nenhuma receita de laboratório é dada
  * aqui: mercúrio, chumbo e ácidos ferem de verdade. Puro.
  */
-import type { Atalho, Cena } from './tipos';
+import { acharSala, type CenaDeSala, type SalaDeCenas } from './salas';
+import type { Atalho } from './tipos';
 
 export type SalaId = 'fases' | 'operacoes' | 'principios' | 'metais' | 'elementos' | 'simbolos' | 'historia';
-/** Uma cena de uma sala: as linhas são o que ela conta, na ordem da tela. */
-export interface CenaDaAlquimia extends Pick<Cena, 'id' | 'nome' | 'tema' | 'observe' | 'gestos' | 'cuidado' | 'atalho' | 'modelo'> { linhas: readonly (readonly [nome: string, texto: string])[] }
-export interface Sala {
-  id: SalaId; nome: string; /** O nome curto, no desenho. */ curto: string; /** O que se toca no laboratório. */ lugar: string; /** Onde, em cem partes do desenho. */ x: number; y: number;
-  tema: string; abertura: string; /** O nome de uma cena: "fase", "metal". */ uma?: string; cenas: readonly CenaDaAlquimia[]; deOnde?: string;
-}
+export type CenaDaAlquimia = CenaDeSala;
+export type Sala = SalaDeCenas<SalaId>;
 
 const OPUS: Atalho = { rotulo: 'Abrir a minha Magnum Opus', para: '/altar?aba=diario' };
 
@@ -146,7 +143,7 @@ export const SALAS: readonly Sala[] = [
 ];
 export const salaPorId = (id: string) => SALAS.find(sala => sala.id === id);
 /** Uma cena também abre a sala dela: `?alquimia=ouro`. */
-export const salaDe = (id: string) => salaPorId(id) ?? SALAS.find(sala => sala.cenas.some(cena => cena.id === id));
+export const salaDe = (id: string) => acharSala(SALAS, id);
 
 /** O metal de cada dia, de domingo a sábado. */
 const METAL_DO_DIA = ['ouro', 'prata', 'ferro', 'mercurio', 'estanho', 'cobre', 'chumbo'] as const;
