@@ -1,4 +1,4 @@
-/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo`, `--hinduismo`, `--taoismo`, `--egito` ou `--caos`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--hinduismo|--taoismo|--egito|--caos] [ids…] [--prova pasta] */
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo`, `--hinduismo`, `--taoismo`, `--egito`, `--caos` ou `--iching`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--hinduismo|--taoismo|--egito|--caos|--iching] [ids…] [--prova pasta] */
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
@@ -13,7 +13,7 @@ import { CENAS_DO_TAOISMO } from './cenas-do-taoismo.mjs';
 import { CENAS_DA_WICCA } from './cenas-da-wicca.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), hinduismo = args.includes('--hinduismo'), budismo = hinduismo || args.includes('--budismo'), taoismo = args.includes('--taoismo'), egito = args.includes('--egito'), caos = args.includes('--caos'), CENAS = caos ? null : egito ? CENAS_DO_EGITO : taoismo ? CENAS_DO_TAOISMO : hinduismo ? CENAS_DO_HINDUISMO : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${caos ? 'caos' : egito ? 'egito' : taoismo ? 'taoismo' : hinduismo ? 'hinduismo' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), hinduismo = args.includes('--hinduismo'), budismo = hinduismo || args.includes('--budismo'), taoismo = args.includes('--taoismo'), egito = args.includes('--egito'), caos = args.includes('--caos'), iching = args.includes('--iching'), CENAS = caos || iching ? null : egito ? CENAS_DO_EGITO : taoismo ? CENAS_DO_TAOISMO : hinduismo ? CENAS_DO_HINDUISMO : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${iching ? 'iching' : caos ? 'caos' : egito ? 'egito' : taoismo ? 'taoismo' : hinduismo ? 'hinduismo' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
 await mkdir(pasta, { recursive: true });
 // Sem a margem vazia, a sombra encosta no pé de cada peça.
 const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
@@ -32,6 +32,8 @@ try {
   if (taoismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-taoismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_TAOISMO;}` });
   // O caos usa a figura e as luzes da Teosofia, e por isso os dois arquivos entram no mesmo bloco.
   if (caos) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-da-teosofia.mjs')}\n${await ler('./cenas-do-caos.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_CAOS;}` });
+  // O I Ching usa os picos, os pinheiros e as nuvens do Taoismo.
+  if (iching) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-do-taoismo.mjs')}\n${await ler('./cenas-do-iching.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_ICHING;}` });
   await pagina.evaluate(async fotos => { window.FOTOS = {}; await Promise.all(Object.entries(fotos).map(async ([nome, url]) => { const foto = new Image(); foto.src = url; await foto.decode(); window.FOTOS[nome] = foto; })); }, fotos);
   for (const id of ids.length ? ids : await pagina.evaluate(() => Object.keys(window.CENAS))) {
     const inicio = Date.now(), dados = await pagina.evaluate(id => {
@@ -40,5 +42,12 @@ try {
     }, id);
     const pronta = await sharp(Buffer.from(dados, 'base64')).resize({ width: /^(forma|olhar|imortal|deus)-/.test(id) ? 600 : 960 }).webp({ quality: 78, effort: 6 }).toBuffer();
     await writeFile(join(pasta, `${id}.webp`), pronta); console.log(id, `${Date.now() - inicio} ms`, `${(pronta.length / 1024).toFixed(1)} KB`);
+  }
+  // As miniaturas do quadro dos 64: em cima, os trigramas do alto; embaixo, os de baixo, na ordem de `TRIGRAMAS` em `lib/altar/guias/taoismo.ts`.
+  if (iching && !prova) {
+    const ordem = ['ceu', 'lago', 'fogo', 'trovao', 'vento', 'agua', 'montanha', 'terra'], metade = (lado, id) => sharp(join(pasta, `${lado}-${id}.webp`)).resize(120, 74, { fit: 'cover' }).toBuffer();
+    const cima = await Promise.all(ordem.map(id => metade('cima', id))), baixo = await Promise.all(ordem.map(id => metade('baixo', id)));
+    const casas = ordem.flatMap((_, x) => [{ input: cima[x], left: x * 120, top: 0 }, { input: baixo[x], left: x * 120, top: 74 }]);
+    await sharp({ create: { width: 960, height: 148, channels: 3, background: '#0b1226' } }).composite(casas).webp({ quality: 80, effort: 6 }).toFile(join(pasta, 'quadro.webp'));
   }
 } finally { await navegador.close(); }
