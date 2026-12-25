@@ -469,7 +469,7 @@ Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista 
 2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
 3. [x] **Fase 3, ligações** (23/12/2026) — Listas, colheita no Caldeirão e o aviso de planta que faz mal aos bichos (`e8e949a`, testes em `tests/jardim/toxicas.test.mjs`).
 4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia e samambaia (a mamona entrou em 23/12/2026).
-5. [ ] **Horta** (Matheus, 24/12/2026, `HORTA_SHA`) — aba Horta com canteiros, plantio, fases, colheita com quantidade e a soma do ano (ADR-029, fase 4), sem pontos novos e sem SQL. **Falta:** o ok de Matheus para publicar, o olhar de Fábio e um celular de verdade. Para depois: calendário de plantio por região, com fonte confiável.
+5. [ ] **Horta** (Matheus, 24/12/2026, `9312a2c`) — aba Horta com canteiros, plantio, fases, colheita com quantidade e a soma do ano (ADR-029, fase 4), sem pontos novos e sem SQL. **Falta:** o ok de Matheus para publicar, o olhar de Fábio e um celular de verdade. Para depois: calendário de plantio por região, com fonte confiável.
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 
