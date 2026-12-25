@@ -1,18 +1,19 @@
-import { Drama, Feather, Hammer, Laugh, MicVocal, Music, ScrollText, Footprints, type LucideIcon } from 'lucide-react';
+import { Music } from 'lucide-react';
 import { MUSAS, musaDe, type Arte } from '@/lib/atelie/tipos';
 import '@/pages/atelie.css';
 
 /**
- * O emblema de cada musa (ADR-022, fase 5). É um medalhão de latão com um símbolo: a ilustração própria de cada musa ainda
- * vai passar por Fábio, e quando vier entra aqui sem mudar quem usa.
+ * O camafeu de cada musa (ADR-022): o rosto dela num medalhão de latão. Os desenhos são nossos e saem de
+ * `scripts/desenhos/desenhar-musas.mjs`. Arte sem musa fica com uma nota musical.
  */
-const EMBLEMAS: Record<string, LucideIcon> = {
-  euterpe: Music, polimnia: MicVocal, terpsicore: Footprints, melpomene: Drama, talia: Laugh, caliope: ScrollText, erato: Feather, 'atena-ergane': Hammer,
-};
-
 export function MedalhaoDaMusa({ musa, tamanho = 'medio', apagada = false }: { musa: string | undefined; tamanho?: 'pequeno' | 'medio' | 'grande'; apagada?: boolean }) {
-  const Emblema = (musa && EMBLEMAS[musa]) || Music;
-  return <span className="atelie-medalhao" data-tamanho={tamanho} data-apagada={apagada || undefined} aria-hidden="true"><Emblema /></span>;
+  return <span className="atelie-medalhao" data-tamanho={tamanho} data-apagada={apagada || undefined} aria-hidden="true">
+    {musaDe(musa) ? <img src={`/atelie/musas/${musa}.svg`} alt="" width={200} height={200} decoding="async" draggable={false} /> : <Music />}</span>;
+}
+
+/** A musa de corpo inteiro, como figura de vaso grego. Arte sem musa não mostra nada. */
+export function MusaInteira({ musa }: { musa: string | undefined }) {
+  return musaDe(musa) ? <img className="atelie-musa-inteira" src={`/atelie/musas/${musa}-inteira.svg`} alt="" width={200} height={250} decoding="async" draggable={false} /> : null;
 }
 
 /**

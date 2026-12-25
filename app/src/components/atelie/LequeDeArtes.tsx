@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMotionPreference } from '@/components/motion/useMotionPreference';
 import { musaDe, type Arte, type RegistroDoAtelie } from '@/lib/atelie/tipos';
-import { MedalhaoDaMusa } from './Musas';
+import { MedalhaoDaMusa, MusaInteira } from './Musas';
 import '@/pages/atelie.css';
 
 /** Quanto o dedo precisa andar para virar uma carta, e quanto antes disso já conta como arrasto (e não como toque). */
@@ -98,8 +98,9 @@ export function LequeDeArtes({ artes, registros, sequenciaDe, musaEmFoco, aoNova
           aria-label={frente ? `${arte.nome}, aberta: tocar para abrir` : `${arte.nome}: escolher`} aria-current={frente ? 'true' : undefined}
           style={{ '--d': d, '--c1': c1, '--c2': c2, zIndex: 10 - Math.abs(d) } as CSSProperties}
           onClick={() => { if (arrasto.current?.moveu) return; if (frente) navegar(`/atelie/${arte.id}`); else setAtual(i); }}>
+          <MusaInteira musa={arte.musa} />
           <span className="atelie-leque-brilho" aria-hidden="true" />
-          <MedalhaoDaMusa musa={arte.musa} tamanho="pequeno" />
+          {!musa && <MedalhaoDaMusa musa={undefined} tamanho="pequeno" />}
           <span className="atelie-leque-nome">{arte.nome}</span>
           {musa && <span className="atelie-leque-musa">{musa.nome}</span>}
           {faixa && <span className="atelie-leque-faixa">{faixa}</span>}
