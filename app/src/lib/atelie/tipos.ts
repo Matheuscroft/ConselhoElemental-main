@@ -96,7 +96,7 @@ export interface Arte {
 }
 export interface Obra { id: string; kind: 'obra'; paiId: string; titulo: string; situacao: SituacaoDaObra; notas?: string; links?: string[] }
 /** Uma ideia rápida, ligada à arte ou à obra. Não paga. */
-export interface Ideia { id: string; kind: 'ideia'; paiId: string; texto: string; dia: string }
+export interface Ideia { id: string; kind: 'ideia'; paiId: string; texto: string; dia: string; /** Presa no alto do caderno. */ fixada?: boolean }
 export type NivelDoTopico = 'base' | 'intermediario' | 'avancado';
 export const NIVEIS: readonly { id: NivelDoTopico; nome: string }[] = [
   { id: 'base', nome: 'Base' }, { id: 'intermediario', nome: 'Intermediário' }, { id: 'avancado', nome: 'Avançado' },
