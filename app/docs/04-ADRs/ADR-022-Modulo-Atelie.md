@@ -179,6 +179,17 @@ Matheus achou a tela inicial simples (só o botão de cadastrar) e a tela da art
 - **Nivelamento guiado:** `NivelamentoGuiado.tsx`, uma folha com um tópico por vez (sei → domino, mais ou menos → estudando, ainda não → fica). Abre sozinho ao carregar o primeiro mapa e pelo botão do plano; a marcação em caixas continua como "Marcar vários de uma vez". O próximo tópico (`proximoTopico`: em estudo, depois revisar, depois o primeiro não visto, do nível mais básico) aparece em destaque em Hoje e no Plano.
 - **Musas (24/12/2026, pedido de Matheus):** desenhos próprios das oito, em dois estilos que ele escolheu entre três: o **camafeu**, com o rosto de perfil, nos medalhões (friso, Hoje, sessão); e a **figura de vaso grego**, de corpo inteiro, nas cartas do leque e no alto da página da arte. Quem ainda não tem arte aparece em cinza. Cada musa tem perfil, tom de pele, penteado, coroa e atributo próprios: Euterpe e a flauta dupla, Polímnia e o véu, Terpsícore e a fita, Melpômene e a máscara trágica, Tália e a máscara que ri, Calíope e a tabuinha, Érato e as rosas, Atena Ergane, o fuso e a coruja. A mesma cabeça serve aos dois estilos. Saem de `scripts/desenhos/desenhar-musas.mjs` para `public/atelie/musas/`; o teste `tests/atelie/musas.test.mjs` acusa desenho desatualizado. Sem licença de terceiros. O olhar de Fábio continua valendo.
 
+### Parede de quadros, caderno e palavras de cada arte (Matheus, 25/12/2026)
+
+Quatro mudanças na página da arte, sem regra nova de pontos e sem SQL:
+
+- **Hoje mais curta:** ficam as sessões do dia, o ritmo, o próximo passo do plano, o que há para revisar e as ferramentas. As sessões anteriores (agora com "Ver todas") e "Sobre a arte" passam para Evolução, e as ideias, para o Caderno.
+- **Obras como quadros** (`Galeria.tsx`, `lib/atelie/galeria.ts`): cada obra tem moldura, com a foto mais nova do trabalho ou, sem foto, uma capa desenhada pelo próprio app (pauta, palco, paisagem, diafragma ou página escrita, conforme o grupo da arte). A capa sai do id da obra: é a mesma em todo aparelho e não ocupa espaço. As em andamento vêm primeiro, e um filtro mostra uma situação por vez. Tocar no quadro abre a página da obra, com título, situação, notas, tempo dedicado, ideias ligadas, "Começar sessão" já com ela escolhida e "Fotos e links".
+- **Caderno de ideias** (`Caderno.tsx`): aba própria. A ideia pode ser corrigida, presa no alto, ligada a uma obra ou **virar obra**: entra como algo que a pessoa quer fazer e continua no caderno, ligada. Guardar, editar e transformar não pagam. O campo novo da ideia, `fixada`, é opcional.
+- **Palavras de cada arte** (`lib/atelie/palavras.ts`): as abas e as situações falam a língua da arte. Quem pinta vê Quadros e Mostras; quem escreve, Poemas, Rascunhos e Publicações ("Escrevendo", "Publiquei", "Na gaveta"). Só muda o que a tela diz: os valores guardados são os mesmos.
+
+O relógio da sessão passa a guardar também a obra escolhida, para fechar a janela não perder a escolha. **Falta:** o olhar de Fábio e um celular de verdade.
+
 ## Como entra no motor
 
 - **Um ciclo por arte** (Matheus, 18/12/2026), `sourceModule: 'modulo_atelie'`, `sourceRefId` com o id da arte, porque cada arte tem dias e minutos próprios.
