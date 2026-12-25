@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca e o da Alquimia. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia e os dois do Budismo. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -124,6 +124,21 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Separe em dois: o que ainda serve, e o que já pode ir.'),
     p('silencio', 'Fique com o que serve. Que forma nova isso pede?', { minutos: 3 }),
     p('palavra', 'Diga em voz alta um passo pequeno, com dia e hora.', { elemento: 'terra' }),
+  ] },
+  { id: 'sentar-e-voltar', nome: 'Sentar e voltar', resumo: 'Sentir o ar, notar que a mente fugiu, e voltar.', passos: [
+    p('gesto', 'Sente-se firme, no chão ou na cadeira. Solte os ombros.'),
+    p('respiracao', 'Sinta o ar entrar e sair, sem mudar o ritmo.', { minutos: 2 }),
+    p('silencio', 'A mente vai fugir. Note para onde foi, sem briga, e volte ao ar.', { minutos: 5 }),
+    p('silencio', 'Abra a atenção: os sons, o corpo, a luz.', { minutos: 1 }),
+    p('movimento', 'Mexa as mãos e os pés. Levante devagar.'),
+  ] },
+  { id: 'desejar-o-bem', nome: 'Desejar o bem', resumo: 'Uma frase boa que começa em você e chega a todos.', passos: [
+    p('respiracao', 'Sente-se e respire devagar. Ponha a mão no peito, se quiser.', { minutos: 1 }),
+    p('palavra', 'Diga por dentro: que eu esteja bem, que eu esteja em paz.', { minutos: 1 }),
+    p('palavra', 'Pense em alguém que você ama e deseje o mesmo.', { minutos: 1 }),
+    p('palavra', 'Pense em alguém que você mal conhece e deseje o mesmo.', { minutos: 1 }),
+    p('palavra', 'Se der, pense em alguém difícil. Se travar, volte a você.', { minutos: 1 }),
+    p('silencio', 'Deixe o desejo ir a todos os seres, perto e longe.', { minutos: 1 }),
   ] },
   { id: 'antes-de-decidir', nome: 'Antes de decidir', resumo: 'Três perguntas para agir sem ferir ninguém.', passos: [
     p('escrita', 'Escreva em uma frase o que você quer fazer.'),
