@@ -10,13 +10,14 @@ import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { preservadosDe } from '@/lib/domain/preservados';
-import { MARCOS, NOTA_DO_DIARIO_MAX } from '@/lib/jardim/diario';
+import { NOTA_DO_DIARIO_MAX, marcoExiste } from '@/lib/jardim/diario';
+import { faseAtual, type FaseMarcada } from '@/lib/jardim/horta';
 import { passarPlantas } from '@/lib/jardim/da-morada';
 import { diaDoJardim, REGRA_DO_JARDIM } from '@/lib/jardim/pontos';
 import { proximoDoJardim, regaDoDia, registrarCuidado, registrarRega, registrarUmida } from '@/lib/jardim/rega';
 import {
   AREA_DO_JARDIM, CICLO_DO_JARDIM, CUIDADOS, MODULO_DO_JARDIM, NIVEIS, SUBAREA_JARDINAGEM, TIPOS_DE_PLANTA, idDaRega,
-  type CuidadoDaPlanta, type ItemDoJardim, type Luz, type MarcoDaPlanta, type Nivel, type Planta, type RegistroDeDiario, type RegistroDoJardim, type RitmoDaRega, type TipoDeCuidado, type TipoDePlanta,
+  type CuidadoDaPlanta, type ItemDoJardim, type Luz, type MarcoDaPlanta, type Nivel, type Planta, type Plantio, type RegistroDeDiario, type RegistroDoJardim, type RitmoDaRega, type TipoDeCuidado, type TipoDePlanta,
 } from '@/lib/jardim/tipos';
 import { idDoCicloDoCuidado } from '@/lib/morada/tipos';
 import { diasEntre, somarDias } from '@/lib/temporal/ultima-vez';
@@ -24,7 +25,10 @@ import type { Habit, HabitCompletion } from '@/types';
 import { getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
-export interface EntradaDePlanta { nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[]; rega: RitmoDaRega; ultimaRega?: string; especie?: string }
+export interface EntradaDePlanta { nome: string; tipo?: TipoDePlanta; lugar?: string; luz?: Luz; lembrar?: string[]; rega: RitmoDaRega; ultimaRega?: string; especie?: string; plantio?: EntradaDePlantio }
+/** O que vai no canteiro (Horta). A previsão de colheita é da pessoa. */
+export interface EntradaDePlantio { cultura: string; pes?: number; plantadoEm: string; colherEm?: string }
+export interface EntradaDaColheita { dia: string; quantidade?: number; unidade?: string; nota?: string }
 /** `titulo` e `nivel` só valem no cuidado próprio; os do catálogo têm os seus. */
 export interface EntradaDeCuidadoDaPlanta { tipo: TipoDeCuidado; titulo?: string; nivel?: Nivel; cadaDias: number; ultimaVez?: string }
 
@@ -119,6 +123,16 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
   const pontosDoDia = (dia: string) => diaDoJardim(get().jardimRegistros, dia).reduce((soma, item) => soma + item.pontos, 0);
   const conferirDia = (dia: string) => { if (!chaveValida(dia) || dia > hoje()) throw new Error('Escolha um dia que já chegou.'); };
 
+  const validarPlantio = (entrada: EntradaDePlantio, id: string): Plantio => {
+    const cultura = texto(entrada.cultura, 60);
+    if (!cultura) throw new Error('Diga o que está plantado.');
+    if (entrada.pes !== undefined && !intervalo(entrada.pes, 100000)) throw new Error('Os pés vão de 1 a 100 mil.');
+    if (!chaveValida(entrada.plantadoEm) || entrada.plantadoEm > hoje()) throw new Error('O plantio não pode ser no futuro.');
+    if (entrada.colherEm && (!chaveValida(entrada.colherEm) || entrada.colherEm <= entrada.plantadoEm)) throw new Error('A colheita vem depois do plantio.');
+    return limpo<Plantio>({ id, cultura, pes: entrada.pes, plantadoEm: entrada.plantadoEm, colherEm: entrada.colherEm || undefined });
+  };
+  /** Os plantios que já acabaram, com o de agora no fim, se houver. */
+  const encerrados = (atual: Planta): Plantio[] | undefined => atual.plantio ? [...(atual.plantiosAntigos ?? []), { ...atual.plantio, ate: hoje() }].slice(-60) : atual.plantiosAntigos;
   const validarPlanta = (entrada: EntradaDePlanta) => {
     const nome = texto(entrada.nome);
     if (!nome) throw new Error('Dê um nome à planta.');
@@ -154,7 +168,7 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
   const trocarAnotacao = (nova: RegistroDeDiario) => set(state => ({ jardimRegistros: state.jardimRegistros.map(item => item.id === nova.id ? nova : item) }));
   const validarDiario = (entrada: Omit<EntradaDoDiario, 'foto'>, foto?: string) => {
     conferirDia(entrada.dia);
-    if (entrada.marco && !MARCOS.some(item => item.id === entrada.marco)) throw new Error('Escolha o marco.');
+    if (entrada.marco && !marcoExiste(entrada.marco)) throw new Error('Escolha o marco.');
     const nota = texto(entrada.nota, NOTA_DO_DIARIO_MAX);
     if (!entrada.marco && !nota && !foto) throw new Error('Escolha um marco ou escreva uma nota.');
     return { dia: entrada.dia, marco: entrada.marco, nota };
@@ -165,11 +179,12 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
     jardimRegistros: [] as RegistroDoJardim[],
 
     addPlanta: (entrada: EntradaDePlanta): Planta => {
-      const nova = limpo<Planta>({ id: crypto.randomUUID(), kind: 'planta', ...validarPlanta(entrada), cadastro: hoje() });
+      const nova = limpo<Planta>({ id: crypto.randomUUID(), kind: 'planta', ...validarPlanta(entrada), plantio: entrada.plantio && validarPlantio(entrada.plantio, crypto.randomUUID()), cadastro: hoje() });
       set(state => ({ jardimItens: [...state.jardimItens, nova] }));
       acertarAgenda();
       return nova;
     },
+    /** O plantio não muda por aqui: quem cuida dele é a Horta. */
     updatePlanta: (id: string, entrada: EntradaDePlanta) => { trocar(limpo<Planta>({ ...planta(id), ...validarPlanta(entrada) })); acertarAgenda(); },
     /** Morreu, foi doada: o histórico fica e a planta sai da rega. `false` traz de volta. */
     guardarPlanta: (id: string, guardada: boolean) => { trocar(limpo<Planta>({ ...planta(id), guardada: guardada || undefined })); acertarAgenda(); },
@@ -179,6 +194,48 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
       set(state => ({ jardimItens: state.jardimItens.filter(item => item.id !== id && !(item.kind === 'cuidado' && item.paiId === id)), jardimRegistros: state.jardimRegistros.filter(item => !(item.kind === 'diario' && item.paiId === id)) }));
       acertarAgenda(false);
       return arquivos;
+    },
+
+    // A Horta (24/12/2026): o plantio, as fases e a colheita. Nada disto paga pontos nem mexe no relógio da rega.
+    /** Planta no canteiro. Com um plantio em andamento, ele acaba hoje e fica no histórico. */
+    plantarNoCanteiro: (id: string, entrada: EntradaDePlantio) => {
+      const atual = planta(id), plantio = validarPlantio(entrada, crypto.randomUUID());
+      trocar(limpo<Planta>({ ...atual, tipo: atual.tipo ?? 'horta', plantio, plantiosAntigos: encerrados(atual) }));
+      acertarAgenda();
+    },
+    /** Corrige o plantio de agora. As colheitas dele acompanham o nome certo da cultura. */
+    ajustarPlantio: (id: string, entrada: EntradaDePlantio) => {
+      const atual = planta(id);
+      if (!atual.plantio) throw new Error('Este canteiro está vazio.');
+      const plantio = validarPlantio(entrada, atual.plantio.id);
+      trocar({ ...atual, plantio });
+      if (plantio.cultura !== atual.plantio.cultura) set(state => ({ jardimRegistros: state.jardimRegistros.map(item => item.kind === 'diario' && item.colheu && item.plantioId === plantio.id ? { ...item, colheu: { ...item.colheu, cultura: plantio.cultura } } : item) }));
+    },
+    /** O plantio acabou: o canteiro fica vazio e descansa, sem pedir água, até o próximo. */
+    encerrarPlantio: (id: string) => {
+      const atual = planta(id);
+      if (!atual.plantio) return;
+      trocar(limpo<Planta>({ ...atual, plantio: undefined, plantiosAntigos: encerrados(atual) }));
+      acertarAgenda(false);
+    },
+    /** Marca a fase de hoje. Trocar de ideia no mesmo dia corrige a marcação, em vez de guardar duas. */
+    marcarFase: (id: string, fase: FaseMarcada) => {
+      const atual = planta(id), { registro } = faseAtual(atual, get().jardimRegistros);
+      if (!atual.plantio) throw new Error('Este canteiro está vazio.');
+      if (registro?.marco === fase) return;
+      if (registro?.dia === hoje() && !registro.colheu && !registro.foto && !registro.nota && registro.marco !== 'colheita') { trocarAnotacao({ ...registro, marco: fase }); return; }
+      get().anotarNoDiario(id, { dia: hoje(), marco: fase });
+    },
+    /** Uma colheita, com quanto rendeu se a pessoa souber. Entra no diário; ir para o Caldeirão é outro passo. */
+    colher: (id: string, entrada: EntradaDaColheita): RegistroDeDiario => {
+      const { plantio } = planta(id);
+      if (!plantio) throw new Error('Este canteiro está vazio.');
+      if (entrada.dia < plantio.plantadoEm) throw new Error('A colheita não pode ser antes do plantio.');
+      if (entrada.quantidade !== undefined && !(entrada.quantidade > 0 && entrada.quantidade <= 1000000)) throw new Error('Informe uma quantidade válida.');
+      const registro = get().anotarNoDiario(id, { dia: entrada.dia, marco: 'colheita', nota: entrada.nota });
+      const completo: RegistroDeDiario = { ...registro, colheu: limpo({ cultura: plantio.cultura, quantidade: entrada.quantidade, unidade: entrada.quantidade ? texto(entrada.unidade, 20) : undefined }) };
+      trocarAnotacao(completo);
+      return completo;
     },
 
     /** "Reguei". Sem dia, é hoje. Devolve os pontos que o dia ganhou. */
@@ -225,13 +282,13 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
 
     /** O diário (fase 2): marco, nota ou foto de um dia. Não paga e não mexe no relógio. */
     anotarNoDiario: (plantaId: string, entrada: EntradaDoDiario): RegistroDeDiario => {
-      planta(plantaId);
-      const novo = limpo<RegistroDeDiario>({ id: crypto.randomUUID(), kind: 'diario', paiId: plantaId, ...validarDiario(entrada, entrada.foto), foto: entrada.foto, criadoEm: new Date().toISOString() });
+      const { plantio } = planta(plantaId), plantioId = plantio && entrada.dia >= plantio.plantadoEm ? plantio.id : undefined;
+      const novo = limpo<RegistroDeDiario>({ id: crypto.randomUUID(), kind: 'diario', paiId: plantaId, ...validarDiario(entrada, entrada.foto), foto: entrada.foto, plantioId, criadoEm: new Date().toISOString() });
       set(state => ({ jardimRegistros: [...state.jardimRegistros, novo] }));
       return novo;
     },
     /** A foto não muda: para trocar, apaga-se a anotação. */
-    updateDiario: (id: string, entrada: Omit<EntradaDoDiario, 'foto'>) => { const atual = anotacao(id); trocarAnotacao(limpo<RegistroDeDiario>({ ...atual, ...validarDiario(entrada, atual.foto) })); },
+    updateDiario: (id: string, entrada: Omit<EntradaDoDiario, 'foto'>) => { const atual = anotacao(id); trocarAnotacao(limpo<RegistroDeDiario>({ ...atual, ...validarDiario(entrada, atual.foto), colheu: entrada.marco === 'colheita' ? atual.colheu : undefined })); },
     /** Devolve o arquivo da foto, para quem chama apagar do servidor. */
     removerDoDiario: (id: string): string[] => {
       const { foto } = anotacao(id);

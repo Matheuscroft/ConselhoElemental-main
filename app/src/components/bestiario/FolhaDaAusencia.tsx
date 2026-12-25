@@ -4,7 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { erroDoPeriodo, folhaDaAusencia } from '@/lib/bestiario/papel';
 import { bichosDe } from '@/lib/bestiario/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { plantasDe } from '@/lib/jardim/tipos';
+import { pedeCuidado, plantasDe } from '@/lib/jardim/tipos';
 import { somarDias } from '@/lib/temporal/ultima-vez';
 import { useAppStore } from '@/stores/appStore';
 import { PapelParaMandar } from './PapelParaMandar';
@@ -13,7 +13,7 @@ import '@/pages/bestiario.css';
 /** A folha para quem fica com os bichos e as plantas enquanto a pessoa está fora. Montada na hora; nada fica guardado. */
 export function FolhaDaAusencia({ soPlantas, aoFechar }: { /** Aberta pelo Jardim: começa sem os bichos. */ soPlantas?: boolean; aoFechar: () => void }) {
   const lacos = useAppStore(state => state.lacosItens), itens = useAppStore(state => state.bestiarioItens), registros = useAppStore(state => state.bestiarioRegistros), habits = useAppStore(state => state.habits), jardim = useAppStore(state => state.jardimItens), regas = useAppStore(state => state.jardimRegistros);
-  const hoje = dailyDateKey(new Date()), presentes = bichosDe(lacos, itens).filter(bicho => !bicho.guardado), temPlantas = plantasDe(jardim).some(planta => !planta.guardada);
+  const hoje = dailyDateKey(new Date()), presentes = bichosDe(lacos, itens).filter(bicho => !bicho.guardado), temPlantas = plantasDe(jardim).some(pedeCuidado);
   const [de, setDe] = useState(() => somarDias(hoje, 1)), [ate, setAte] = useState(() => somarDias(hoje, 7)), [fora, setFora] = useState<readonly string[]>(() => soPlantas ? presentes.map(bicho => bicho.id) : []);
   const [plantas, setPlantas] = useState(temPlantas), [veterinario, setVeterinario] = useState(true), [recado, setRecado] = useState('');
   const bichos = presentes.filter(bicho => !fora.includes(bicho.id)), comVeterinario = bichos.some(bicho => bicho.ficha?.veterinario), erro = erroDoPeriodo(de, ate, hoje);
