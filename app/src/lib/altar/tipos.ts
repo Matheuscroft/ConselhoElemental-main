@@ -44,7 +44,9 @@ export interface Consagrado {
 /** Uma frase oferecida num encargo, ciclo ou treino ("encargo:<id>"). O id é fixo: um alvo tem uma intenção só. */
 export interface Intencao { id: string; kind: 'intencao'; alvo: string; /** O nome do alvo, copiado: o diário continua legível se ele sumir. */ nome: string; frase: string; cadastro: string }
 /** Um símbolo desenhado na tela. Cada traço é uma lista de x, y de 0 a 1000. */
-export interface Sigilo { id: string; kind: 'sigilo'; nome: string; frase?: string; tracos: number[][]; cadastro: string }
+export interface Sigilo { id: string; kind: 'sigilo'; nome: string; frase?: string; tracos: number[][]; /** O que a pessoa respondeu quando voltou a ele. */ resultado?: ResultadoDoSigilo; cadastro: string }
+export type EstadoDoSigilo = 'veio' | 'parte' | 'nao';
+export interface ResultadoDoSigilo { estado: EstadoDoSigilo; nota?: string; dia: string }
 /** Um lembrete com nome, função e prazo para se encerrar. */
 export interface Servidor { id: string; kind: 'servidor'; nome: string; funcao: string; ate: string; sigiloId?: string; encerrado?: string; cadastro: string }
 export type TipoDePresenca = 'divindade' | 'santo' | 'orixa' | 'guia' | 'anjo' | 'antepassado' | 'outro';

@@ -619,6 +619,7 @@ export interface AppState {
   pararDeRenovar: (id: string) => void;
   porIntencao: (alvo: string, nome: string, frase: string) => void;
   guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
+  anotarSigilo: (id: string, estado?: import('@/lib/altar/tipos').EstadoDoSigilo, nota?: string) => void;
   addServidor: (entrada: import('./altar').EntradaDeServidor) => import('@/lib/altar/tipos').Servidor;
   updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
   encerrarServidor: (id: string) => void;
