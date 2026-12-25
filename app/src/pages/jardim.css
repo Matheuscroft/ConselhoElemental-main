@@ -34,3 +34,25 @@
 .jardim-aviso details > p + p { margin-block-start: 6px; color: rgb(var(--el-muted)); }
 .jardim-aviso a { color: inherit; text-decoration: underline; }
 .jardim-folha .jardim-cientifico { display: block; font-size: var(--ds-text-micro); font-style: italic; }
+/* A Horta: o canteiro desenhado, o caminho até a colheita e quanto rendeu. A fase e a previsão também estão escritas. */
+.horta-canteiro { display: block; inline-size: 100%; max-inline-size: 26rem; block-size: auto; margin-inline: auto; }
+.horta-terra { fill: #5b4030; }
+.horta-sulco { fill: none; stroke: #3f2b20; stroke-width: 2; stroke-linecap: round; }
+.horta-tabua { fill: #8a6544; }
+.horta-monte { fill: #7a573f; }
+.horta-semente { fill: #e6d3a8; }
+.horta-caule { fill: none; stroke: #5f8f4e; stroke-width: 1.8; stroke-linecap: round; }
+.horta-verde { fill: #6fa65c; stroke: #3f6a37; stroke-width: .6; }
+.horta-cultura { fill: #a3ce9b; stroke: rgb(0 0 0 / .35); stroke-width: .6; }
+.horta-canteiro[data-cor="vermelho"] .horta-cultura { fill: #d9574a; }
+.horta-canteiro[data-cor="laranja"] .horta-cultura { fill: #e8923f; }
+.horta-canteiro[data-cor="amarelo"] .horta-cultura { fill: #e9c65a; }
+.horta-canteiro[data-cor="roxo"] .horta-cultura { fill: #94588f; }
+.horta-petala { fill: #f6ecd2; }
+.horta-miolo { fill: #e0b341; }
+.horta-caminho { display: block; block-size: 6px; border-radius: 999px; background: rgb(var(--el-gold) / .18); overflow: hidden; }
+.horta-caminho > span { display: block; block-size: 100%; border-radius: inherit; background: var(--element-terra); }
+.horta-rendeu { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; }
+.horta-rendeu strong, .horta-total { color: rgb(var(--el-gold)); }
+.horta-total { overflow-wrap: anywhere; }
+.horta-fases { margin-block: 4px; }

@@ -165,6 +165,13 @@ Duas listas no app (`jardimItens` e `jardimRegistros`), sincronizadas por regist
      - Só aparece para quem tem bicho presente no [Bestiário](ADR-030-Modulo-Bestiario.md), que mostra o atalho na aba Bichos. Não mexe em pontos.
      - **Fora da lista por falta de fonte aberta:** zamioculca (só um caso em gato, sem descrição), hortênsia e samambaia. A mamona entrou depois, com Domina e outros (2024) e Pohanka (2026). As cítricas são citadas só por alergia de contato e ficaram de fora para não banalizar o aviso.
      - **Falta:** um veterinário ler a lista.
+4. **Horta** (pedida por Matheus em 24/12/2026): a aba Horta, com os canteiros, a fase de cada um e quanto rendeu no ano.
+   - **O canteiro é uma planta** com `plantio` (cultura, pés, plantado em, colher em). Conta como uma planta só na rega, tenha 3 ou 200 pés: **nada muda nos pontos**, e plantar, marcar fase e colher não pagam.
+   - **As fases são da pessoa:** Brotou, Floriu e No ponto são marcos do diário (`broto`, `flor`, `ponto`), e nenhuma é obrigatória. Trocar no mesmo dia corrige a marcação.
+   - **A previsão de colheita também é da pessoa.** O app não diz quando plantar nem quanto demora. O calendário de plantio por região espera uma fonte confiável.
+   - **Colheita:** quantidade e unidade ficam na anotação do diário, com a cultura do dia. A soma do ano separa as unidades: maço não vira quilo. Com um prazo, a mesma colheita já vai para "Em casa", no Caldeirão.
+   - **Encerrar ou plantar de novo** guarda o plantio em `plantiosAntigos`. O canteiro vazio descansa: não pede água nem cuidado.
+   - **Dados:** campos opcionais nos registros que já existem, sem SQL. Contas em `src/lib/jardim/horta.ts`, testes em `tests/jardim/horta*.test.mjs`.
 
 ## Fora do escopo
 
