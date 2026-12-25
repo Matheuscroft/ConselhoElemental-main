@@ -8,11 +8,11 @@ import { chaveDoDia, dataDaChave, diasEntre, minutosDoDia, previstoDoDia, somarD
 
 export type TipoDeCampo = 'numero' | 'minutos' | 'escolha' | 'texto' | 'sim-nao';
 export const TIPOS_DE_CAMPO: ReadonlyArray<readonly [TipoDeCampo, string]> = [['numero', 'Quantidade'], ['minutos', 'Tempo'], ['escolha', 'Escolha'], ['texto', 'Texto curto'], ['sim-nao', 'Sim ou não']];
-export interface Campo { id: string; nome: string; tipo: TipoDeCampo; opcoes?: string[] }
+export interface Campo { id: string; nome: string; tipo: TipoDeCampo; opcoes?: string[]; /** De quanto em quanto o mais e o menos andam numa quantidade; sem isto, 1. */ passo?: number }
 export type ValorDoCampo = number | string | boolean;
 export type Detalhes = Record<string, ValorDoCampo>;
 
-export type IdDaFamilia = 'saude' | 'consulta' | 'educacao' | 'escritorio';
+export type IdDaFamilia = 'saude' | 'consulta' | 'educacao' | 'escritorio' | 'transporte' | 'vendas' | 'beleza';
 /** O que a pessoa escolheu para um ofício. Sem isto, valem os campos da família da profissão. */
 export interface CamposDoOficio { familia?: IdDaFamilia | 'nenhuma'; desligados?: string[]; proprios?: Campo[] }
 export interface Familia { id: IdDaFamilia; nome: string; exemplo: string; dica?: string; profissoes: readonly string[]; campos: readonly Campo[] }
@@ -50,6 +50,27 @@ export const FAMILIAS: readonly Familia[] = [
       { id: 'projeto', nome: 'Projeto', tipo: 'texto' },
       { id: 'foco', nome: 'Tempo em foco', tipo: 'minutos' },
       { id: 'reunioes', nome: 'Reuniões', tipo: 'minutos' },
+    ] },
+  { id: 'transporte', nome: 'Transporte e entregas', exemplo: 'motorista, motoboy, caminhão',
+    profissoes: ['motorista', 'entregador', 'motorista-caminhao', 'motoboy'],
+    campos: [
+      { id: 'corridas', nome: 'Corridas ou entregas', tipo: 'numero' },
+      { id: 'km', nome: 'Quilômetros', tipo: 'numero', passo: 10 },
+      { id: 'parado', nome: 'Tempo parado', tipo: 'minutos' },
+    ] },
+  { id: 'vendas', nome: 'Vendas e atendimento', exemplo: 'loja, caixa, recepção, corretagem', dica: SO_QUANTIDADE,
+    profissoes: ['vendedor', 'corretor', 'atendente', 'atendente-sac', 'operador-caixa', 'recepcionista', 'bancario', 'atendente-hotel', 'agente-viagens'],
+    campos: [
+      { id: 'atendimentos', nome: 'Atendimentos', tipo: 'numero' },
+      { id: 'vendas', nome: 'Vendas fechadas', tipo: 'numero' },
+      { id: 'retornos', nome: 'Retornos combinados', tipo: 'numero' },
+    ] },
+  { id: 'beleza', nome: 'Beleza e bem-estar', exemplo: 'cabelo, unhas, estética, personal', dica: SO_QUANTIDADE,
+    profissoes: ['barbeiro-cabeleireiro', 'esteticista', 'personal-trainer'],
+    campos: [
+      { id: 'atendimentos', nome: 'Clientes atendidos', tipo: 'numero' },
+      { id: 'faltaram', nome: 'Faltaram ou desmarcaram', tipo: 'numero' },
+      { id: 'servico', nome: 'Serviço que mais saiu', tipo: 'texto' },
     ] },
 ];
 
@@ -119,6 +140,15 @@ function foiNoite(turno: TurnoRegistrado, detalhes: Detalhes): boolean {
   const entrada = new Date(turno.entrada);
   return entrada.getHours() >= 18 || (!!turno.saida && chaveDoDia(new Date(turno.saida)) > turno.dia && entrada.getHours() >= 12);
 }
+const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+/** O dia da semana com a maior média num campo. Só entra dia da semana com duas anotações ou mais, e precisa de dois para comparar: uma sexta boa não é costume. */
+export function diaMaisCheio(anotados: ReadonlyArray<{ dia: string; valor: number }>): { nome: string; media: number } | null {
+  const medias = SEMANA.flatMap((nome, i) => {
+    const valores = anotados.filter(item => dataDaChave(item.dia).getDay() === i).map(item => item.valor);
+    return valores.length >= 2 ? [{ nome, media: valores.reduce((s, v) => s + v, 0) / valores.length }] : [];
+  }).sort((a, b) => b.media - a.media);
+  return medias.length >= 2 && medias[0].media > medias[1].media ? medias[0] : null;
+}
 /** A maior fila de dias seguidos numa lista de chaves. */
 export function maiorSequencia(chaves: readonly string[]): number {
   const lista = [...new Set(chaves)].sort();
@@ -152,7 +182,7 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
     por({ id: 'plantoes', rotulo: 'Plantões', valor: String(chaves.length), detalhe: noites.length ? `${noites.length} à noite` : undefined }, 'plantao');
     if (maiorSequencia(noites) > 1) por({ id: 'noites', rotulo: 'Noites seguidas', valor: String(maiorSequencia(noites)), detalhe: 'a maior sequência' });
   }
-  if (familia === 'consulta' && tem('atendimentos') && tem('faltaram') && soma('faltaram') > 0) {
+  if ((familia === 'consulta' || familia === 'beleza') && tem('atendimentos') && tem('faltaram') && soma('faltaram') > 0) {
     const marcados = soma('atendimentos') + soma('faltaram'), parte = Math.round(soma('faltaram') / marcados * 100);
     por({ id: 'faltaram', rotulo: 'Faltaram', valor: `${parte}%`, detalhe: `${soma('faltaram')} de ${marcados} marcados`, parte }, 'faltaram');
   }
@@ -166,6 +196,29 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
     if (!tem(id) || !total) continue;
     const parte = Math.min(100, Math.round(soma(id) / total * 100));
     por({ id, rotulo, valor: `${parte}%`, detalhe: `${emHoras(soma(id))} em ${dias(comEle.length)}`, parte }, id);
+  }
+  if (familia === 'transporte') for (const [id, rotulo] of [['corridas', 'Corridas ou entregas'], ['km', 'Quilômetros']] as const) {
+    // Por hora de turno, só nos dias em que a pessoa anotou.
+    const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0), horas = comEle.reduce((s, item) => s + item.minutos, 0) / 60;
+    if (!tem(id) || !horas) continue;
+    const porHora = comEle.reduce((s, item) => s + (item.detalhes[id] as number), 0) / horas;
+    por({ id, rotulo, valor: soma(id).toLocaleString('pt-BR'), detalhe: `${media(porHora)}${id === 'km' ? ' km' : ''} por hora de turno` }, id);
+  }
+  if (familia === 'vendas' && tem('atendimentos') && tem('vendas')) {
+    // Só os dias com atendimentos anotados: venda sem o total de atendimentos não diz de quantos ela saiu.
+    const comEle = anotados.filter(item => typeof item.detalhes.atendimentos === 'number');
+    const de = (id: string) => comEle.reduce((s, item) => s + (typeof item.detalhes[id] === 'number' ? item.detalhes[id] as number : 0), 0);
+    const atendimentos = de('atendimentos'), vendas = de('vendas');
+    if (vendas > 0 && vendas <= atendimentos) {
+      const parte = Math.round(vendas / atendimentos * 100);
+      por({ id: 'viraram-venda', rotulo: 'Viraram venda', valor: `${parte}%`, detalhe: `1 a cada ${media(atendimentos / vendas)} atendimentos`, parte });
+    }
+  }
+  for (const id of familia === 'transporte' ? ['corridas'] : familia === 'vendas' ? ['vendas', 'atendimentos'] : familia === 'beleza' ? ['atendimentos'] : []) {
+    const cheio = tem(id) ? diaMaisCheio(anotados.flatMap(item => typeof item.detalhes[id] === 'number' ? [{ dia: item.dia, valor: item.detalhes[id] as number }] : [])) : null;
+    if (!cheio) continue;
+    por({ id: 'dia-mais-cheio', rotulo: 'Dia mais cheio', valor: cheio.nome, detalhe: `média de ${media(cheio.media)} ${ativos.find(campo => campo.id === id)!.nome.toLocaleLowerCase('pt-BR')}` });
+    break;
   }
 
   for (const campo of ativos) {

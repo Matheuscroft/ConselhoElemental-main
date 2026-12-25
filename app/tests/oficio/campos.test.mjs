@@ -60,6 +60,27 @@ test('consulta, educação e escritório: a conta que quase ninguém faz', () =>
     { reunioes: ['25%', '4h em 2 dias'], projeto: ['App', '2 dias; Site, 1'] }, 'a parte é só dos dias anotados');
 });
 
+test('transporte: quanto por hora de turno, e o dia mais cheio só quando há costume', () => {
+  const dia = (d, corridas, km) => turno(d, '08:00', 8, { corridas, ...(km ? { km } : {}) });
+  assert.deepEqual(quadros(oficio('motoboy'), [dia('2026-03-02', 16, 80), turno('2026-03-03', '08:00', 8, { parado: 45 })]), { corridas: ['16', '2 por hora de turno'], km: ['80', '10 km por hora de turno'], parado: ['45 min', 'em 1 dia'] });
+  const segundas = [dia('2026-03-02', 10), dia('2026-03-09', 12)], sextas = [dia('2026-03-06', 20), dia('2026-03-13', 22)];
+  assert.deepEqual(quadros(oficio('motoboy'), [...segundas, ...sextas])['dia-mais-cheio'], ['Sexta', 'média de 21 corridas ou entregas']);
+  assert.equal(quadros(oficio('motoboy'), [...segundas, sextas[0]])['dia-mais-cheio'], undefined, 'uma sexta só não basta');
+});
+
+test('vendas: de quantos atendimentos sai uma venda, sem contar venda de dia sem atendimentos', () => {
+  const v = (dia, detalhes) => turno(dia, '09:00', 8, detalhes);
+  assert.deepEqual(quadros(oficio('vendedor'), [v('2026-03-02', { atendimentos: 20, vendas: 4 }), v('2026-03-03', { atendimentos: 10 }), v('2026-03-04', { vendas: 3, retornos: 2 })]),
+    { 'viraram-venda': ['13%', '1 a cada 7,5 atendimentos'], atendimentos: ['30', 'média de 15 por dia'], vendas: ['7', 'média de 3,5 por dia'], retornos: ['2', 'média de 2 por dia'] });
+  assert.equal(quadros(oficio('vendedor'), [v('2026-03-02', { atendimentos: 2, vendas: 5 })])['viraram-venda'], undefined, 'mais vendas do que atendimentos não vira porcentagem');
+  assert.equal(quadros(oficio('recepcionista', { desligados: ['vendas'] }), [v('2026-03-02', { atendimentos: 9, vendas: 1 })])['viraram-venda'], undefined);
+});
+
+test('beleza: quem faltou e o serviço que mais saiu', () => {
+  assert.deepEqual(quadros(oficio('esteticista'), [turno('2026-03-02', '09:00', 8, { atendimentos: 9, faltaram: 1, servico: 'Unhas em gel' })]),
+    { faltaram: ['10%', '1 de 10 marcados'], atendimentos: ['9', 'média de 9 por dia'], servico: ['Unhas em gel', '1 dia'] });
+});
+
 test('um campo desligado some do mês, e um mês sem turno não mostra nada', () => {
   const dia = [turno('2026-03-02', '07:00', 5, { aulas: 4, planejamento: 60, correcao: 30 })];
   assert.deepEqual(quadros(oficio('professor', { desligados: ['correcao', 'aulas'] }), dia), { 'fora-da-sala': ['1h', 'planejamento e correções'] });
