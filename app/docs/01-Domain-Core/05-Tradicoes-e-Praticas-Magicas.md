@@ -644,7 +644,7 @@ Fontes: [Wheel of the Year](https://en.wikipedia.org/wiki/Wheel_of_the_Year) e [
 
 ## 20. Por conferir
 
-1. Intuição e contemplar a água como práticas: sem fonte lida. As bruxarias modernas têm só um guia popular como fonte, não um estudo.
+1. Intuição e contemplar a água como práticas: sem fonte lida. Os nomes das bruxarias modernas têm só guias populares como fonte, e eles não concordam entre si. A história em volta deles já tem fonte melhor, lida em 24/12/2026: a venda de vento em nós ([Museum of Witchcraft and Magic](https://museumofwitchcraftandmagic.co.uk/news/selling-the-wind/)), o sentido da palavra bruxa ([Doyle White, Cambridge, 2024](https://www.cambridge.org/core/elements/new-witches-of-the-west/45D3E534B9335FDBF333F8BDDABCD9D0)) e a origem discutida de hægtesse ([OUP](https://blog.oup.com/2025/03/the-hags-revenge-and-vindication/)).
 2. Origem da garrafada e o peso das tradições indígenas e africanas nela.
 3. O texto da Resolução RE nº 8/2004 da Anvisa, sobre o kambô, e a regra do rapé.
 4. Capítulo XV do Caibalion, sobre transmutação mental; o III, o IX e o X foram lidos em parte.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
-// O momento sugere (ADR-031, seção 16): poucas ideias, com motivo, que respeitam o caminho e somem quando a pessoa já fez.
+// O momento sugere (ADR-031, seção 17): poucas ideias, com motivo, que respeitam o caminho e somem quando a pessoa já fez.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/para-agora'; export { CAMINHOS } from './src/lib/altar/caminhos'; export { modeloPorId } from './src/lib/altar/modelos'; export { praticaPorId } from './src/lib/altar/praticas';
   export { SABAS, diaDoSaba, festasEntre } from './src/lib/altar/roda';`, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': `${process.cwd()}/src` }, logLevel: 'silent' });
