@@ -1,4 +1,4 @@
-/** O momento sugere (ADR-031, seção 16): uma ideia por vez, com o motivo. */
+/** O momento sugere (ADR-031, seção 17): uma ideia por vez, com o motivo. */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { modeloPorId, type Modelo } from '@/lib/altar/modelos';

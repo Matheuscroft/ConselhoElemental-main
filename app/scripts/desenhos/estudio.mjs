@@ -5,7 +5,17 @@
 export const VERTICE = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 
-export const fragmento = ({ mapa, material, giro = 'p', passos = 96, saltos = 7 }) => `#version 300 es
+/** A luz do estúdio, de dia. Uma peça pode trazer a sua em `ceu`, como a casa à noite. */
+const DIA = `
+  vec3 c = mix(vec3(.13, .11, .16), vec3(.42, .46, .58), d.y*.5 + .5);
+  c += caixaDeLuz(d, vec3(-.6, .8, .55), .8, .88)*vec3(9., 8.5, 7.6);
+  c += caixaDeLuz(d, vec3(.95, .15, -.15), .86, .93)*vec3(3.2, 3.9, 5.4);
+  c += caixaDeLuz(d, vec3(.25, -.9, .5), .75, .95)*vec3(1.3, .9, .5);
+  c += caixaDeLuz(d, vec3(.45, .55, .9), .955, .975)*vec3(4.);
+  return c + caixaDeLuz(d, vec3(-.9, -.1, -.5), .9, .95)*vec3(2.4, 2.2, 2.6);
+`;
+
+export const fragmento = ({ mapa, material, giro = 'p', passos = 96, saltos = 7, ceu = DIA }) => `#version 300 es
 precision highp float; precision highp int;
 uniform int quadro; uniform float lado; /* centro e meia-medida do enquadramento */ uniform vec3 moldura; out vec4 saida;
 const float PI = 3.14159265;
@@ -62,14 +72,7 @@ float map(vec3 p){ return forma(ob(p)); }
 void materia(vec3 p, vec3 n, inout M m){ ${material} }
 vec3 normal(vec3 p){ const vec2 e = vec2(1., -1.)*.0009; return normalize(e.xyy*map(p + e.xyy) + e.yyx*map(p + e.yyx) + e.yxy*map(p + e.yxy) + e.xxx*map(p + e.xxx)); }
 float caixaDeLuz(vec3 d, vec3 c, float a, float b){ return smoothstep(a, b, dot(d, normalize(c))); }
-vec3 ambiente(vec3 d){
-  vec3 c = mix(vec3(.13, .11, .16), vec3(.42, .46, .58), d.y*.5 + .5);
-  c += caixaDeLuz(d, vec3(-.6, .8, .55), .8, .88)*vec3(9., 8.5, 7.6);
-  c += caixaDeLuz(d, vec3(.95, .15, -.15), .86, .93)*vec3(3.2, 3.9, 5.4);
-  c += caixaDeLuz(d, vec3(.25, -.9, .5), .75, .95)*vec3(1.3, .9, .5);
-  c += caixaDeLuz(d, vec3(.45, .55, .9), .955, .975)*vec3(4.);
-  return c + caixaDeLuz(d, vec3(-.9, -.1, -.5), .9, .95)*vec3(2.4, 2.2, 2.6);
-}
+vec3 ambiente(vec3 d){${ceu}}
 vec3 naEsfera(){ float z = rnd()*2. - 1., a = rnd()*2.*PI, r = sqrt(1. - z*z); return vec3(r*cos(a), r*sin(a), z); }
 float marcha(vec3 o, vec3 d, float s, float longe){ float t = 0.; for (int i = 0; i < ${passos}; i++) { float q = s*map(o + d*t); if (q < .0006) return t; t += q; if (t > longe) return -1.; } return t; }
 void main(){

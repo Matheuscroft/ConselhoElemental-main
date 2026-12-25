@@ -1,5 +1,5 @@
 /**
- * O momento sugere (ADR-031, seção 16): poucas ideias para agora, cada uma com o motivo. Vem primeiro o que tem data (festa observada, Lua,
+ * O momento sugere (ADR-031, seção 17): poucas ideias para agora, cada uma com o motivo. Vem primeiro o que tem data (festa observada, Lua,
  * dia da semana da tradição, objeto a renovar) e, por último, uma prática do caminho ou da hora. É convite: não paga, não cobra e não
  * guarda nada. Quem já praticou hoje só recebe o que tem data. Os dias da semana e as horas são rascunho. Puro.
  */
