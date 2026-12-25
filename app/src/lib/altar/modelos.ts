@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases e o dos quatro verbos. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos e os dois da Wicca. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -107,6 +107,22 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Querer: eu quero mesmo, ou acho que deveria querer?'),
     p('palavra', 'Ousar: diga em voz alta o passo que dá um pouco de medo, e quando vai dar.'),
     p('silencio', 'Calar: o que guardo comigo até ficar firme?', { minutos: 2 }),
+  ] },
+  { id: 'circulo-da-wicca', nome: 'Abrir e fechar o círculo', resumo: 'O círculo da Wicca, do começo ao fim, para praticar só.', fora: ['crista'], passos: [
+    p('gesto', 'Limpe o lugar, lave as mãos e silencie o celular.'),
+    p('movimento', 'Dê uma volta devagar, marcando com a mão o limite do círculo.'),
+    p('palavra', 'Vire-se para cada lado e saúde o Ar, o Fogo, a Água e a Terra.'),
+    p('palavra', 'Convide a Deusa e o Deus com palavras suas, ou só agradeça por estar aqui.'),
+    p('silencio', 'Faça o que veio fazer. Uma coisa só, por inteiro.', { minutos: 5 }),
+    p('oferenda', 'Agradeça pela comida e pela bebida, e prove um pouco.'),
+    p('movimento', 'Despeça-se de cada um e desfaça a volta, girando ao contrário.'),
+  ] },
+  { id: 'antes-de-decidir', nome: 'Antes de decidir', resumo: 'Três perguntas para agir sem ferir ninguém.', passos: [
+    p('escrita', 'Escreva em uma frase o que você quer fazer.'),
+    p('escrita', 'Quem isso pode ferir, contando comigo?'),
+    p('escrita', 'Estou respeitando a escolha dos outros, ou tentando mandar nela?'),
+    p('silencio', 'Eu quero isso mesmo, ou é só a raiva ou a pressa de hoje?', { minutos: 2 }),
+    p('palavra', 'Diga em voz alta o que decidiu, ou que vai esperar até amanhã.'),
   ] },
   { id: 'integrar-sombra', nome: 'Integrar uma sombra', resumo: 'Acolher uma parte sua que ficou de fora.', passos: [
     p('gesto', 'Sente-se com os pés no chão. Você pode parar quando quiser.', { minutos: 1 }),
