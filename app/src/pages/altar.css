@@ -731,3 +731,9 @@
 .egito-ano .egito-mes { font-size: var(--ds-text-lead); fill: rgb(var(--el-gold)); }
 .egito-hoje { text-align: center; }
 @media (prefers-reduced-motion: reduce) { .egito-pende, .egito-ano path[data-estacao] { transition: none; } }
+/* A tradição celta: o nome na aresta da pedra. */
+.celta-pedra { display: block; inline-size: 132px; block-size: auto; margin: 18px auto; }
+.celta-rocha { fill: rgb(92 104 112); stroke: rgb(150 164 168); stroke-width: 2; }
+.celta-aresta { stroke: rgb(176 190 190); stroke-width: 2.5; }
+.celta-riscos { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 3.6; stroke-linecap: round; }
+.celta-letras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
