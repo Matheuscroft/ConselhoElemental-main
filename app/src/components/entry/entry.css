@@ -36,7 +36,7 @@
 .entry-password { position: relative; display: block; }
 .entry-shell .entry-main .entry-password input { padding-right: 52px; }
 .entry-shell .entry-main .entry-password button { position: absolute; top: 4px; right: 4px; width: 44px; min-height: 44px; margin: 0; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: #c0cad7; }
-.entry-shell .entry-main form > button[type=submit] { margin-top: 2px; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 9px; font-weight: 600; border-radius: 11px; }
+.entry-shell .entry-main form > button[type=submit] { margin-top: 2px; }
 .entry-shell .entry-main form > small { font-size: var(--ds-text-micro); line-height: 1.55; }
 .entry-shell :is(button,a,input,summary):focus-visible { outline: 2px solid var(--entry-gold); outline-offset: 4px; }
 .entry-shell :is(button,a,summary) { touch-action: manipulation; }
@@ -44,13 +44,8 @@
 .entry-shell button:disabled { cursor: not-allowed; }
 .entry-shell a { transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .entry-shell a:hover { color: #f1dba7; }
-.entry-shell .entry-main button:not(:disabled):hover { filter: brightness(1.08); }
 .entry-skip { position: fixed; top: -100px; left: 16px; z-index: 100; background: #d5b66f; color: #080b12; padding: 12px 16px; border-radius: 8px; }
 .entry-skip:focus { top: 16px; }
-.entry-primary, .entry-secondary { min-height: 52px; padding: 14px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 12px; font-size: var(--ds-text-body); font-weight: 600; text-decoration: none; }
-.entry-primary { background: var(--entry-gold); color: #10141d; border: 1px solid transparent; }
-.entry-shell .entry-primary:hover { color: #10141d; background: #e5c984; }
-.entry-secondary { border: 1px solid #69768a; color: var(--entry-text); background: #141b2780; }
 @keyframes entry-spin { to { transform: rotate(360deg); } }
 @media(max-width:767px) {
   .entry-shell { padding-left: max(16px,env(safe-area-inset-left)); padding-right: max(16px,env(safe-area-inset-right)); }
@@ -85,4 +80,5 @@
 /* Presented, not chosen (01/12/2026): every area belongs to everyone. */
 .entry-area-groups .entry-area-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0 0 16px; list-style: none; }
 .entry-area-list li { min-height: 44px; display: flex; align-items: center; color: #d7dee7; font: 13px/1.5 Inter,system-ui,sans-serif; padding: 10px 11px; border: 1px solid #53607180; border-radius: 12px; }
-.entry-onboarding-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.entry-onboarding-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-block-start: 20px; }
+.restore-workspace .entry-onboarding-actions > .ds-botao.ds-botao { margin-block-start: 0; }

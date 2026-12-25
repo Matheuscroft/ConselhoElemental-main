@@ -37,6 +37,7 @@ import {
   TemporalCalendarPage,
 } from '@/pages';
 import './App.css';
+import { HorizonteDoModulo } from '@/components/layout/HorizonteDoModulo';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { FimDaTransicao } from '@/components/motion/TransicaoDePagina';
 import { ProvedorDeProgresso } from '@/components/feedback/ProvedorDeProgresso';
@@ -131,6 +132,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <HorizonteDoModulo />
       <FimDaTransicao />
       <ProvedorDeProgresso />
       <AplicarFocoInicial />

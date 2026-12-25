@@ -93,7 +93,7 @@ function Formulario({ produto, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar 
         <label className="ds-campo"><span>Nota</span><textarea value={nota} onChange={e => setNota(e.target.value)} maxLength={300} rows={3} placeholder="Deixou o cabelo leve" /></label>
         <div className="ev-fim">
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarProduto(produto.id, true); aoTirar?.(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>
-          <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Tirar "${produto.nome}"?`, texto: 'O produto sai com todos os potes dele, e não dá para desfazer. O que já foi lançado no Cofre fica lá.', acao: 'Tirar o produto', aoConfirmar: () => { useAppStore.getState().removerProduto(produto.id); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${produto.nome}"?`, texto: 'O produto sai com todos os potes dele, e não dá para desfazer. O que já foi lançado no Cofre fica lá.', acao: 'Tirar o produto', aoConfirmar: () => { useAppStore.getState().removerProduto(produto.id); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
         </div>
       </>}
 

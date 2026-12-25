@@ -42,7 +42,7 @@ export function DiarioDoCeu({ hoje }: { hoje: Date }) {
       <div className="astro-acoes">
         <button type="button" data-tipo="secundario" className="ds-botao" disabled={!sujo || !texto.trim()} onClick={salvar}>Guardar nota</button>
         {guardada && <button type="button" className="astro-link" onClick={() => setApagando(true)}>Apagar</button>}
-        {dia !== diaDeHoje && <button type="button" className="astro-link" onClick={() => abrir(diaDeHoje)}>Voltar para hoje</button>}
+        {dia !== diaDeHoje && <button type="button" className="astro-link" onClick={() => abrir(diaDeHoje)}>Ir para hoje</button>}
       </div>
     </div>
 
@@ -65,8 +65,8 @@ export function DiarioDoCeu({ hoje }: { hoje: Date }) {
           <AlertDialogDescription>A nota sai deste aparelho e da sua conta. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { useAppStore.getState().apagarNotaDoCeu(dia); setTexto(''); }}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { useAppStore.getState().apagarNotaDoCeu(dia); setTexto(''); }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

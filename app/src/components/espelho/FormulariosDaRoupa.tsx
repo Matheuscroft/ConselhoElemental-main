@@ -68,7 +68,7 @@ export function FormularioDaPeca({ peca, comecarPor, aoFechar, aoSalvar, aoTirar
         <label className="ds-campo"><span>Onde comprou, se quiser</span><input value={onde} onChange={e => setOnde(e.target.value)} maxLength={80} autoComplete="off" /></label>
         <Campo nome="quando" falha={falha}>{marca => <label className="ds-campo" {...marca}><span>Quando comprou, se quiser</span><CampoDeData rotulo="Quando comprou" value={compradaEm} max={hoje} vazio="Escolher o dia" onChange={valor => { setCompradaEm(valor); setFalha(null); }} /></label>}</Campo>
         {foto.campo}
-        {peca && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Apagar "${peca.nome}"?`, texto: 'Ela sai também dos looks e do diário, e não dá para desfazer. Se ela só deixou o armário, use "Saiu do armário" na ficha: o histórico fica.', acao: 'Apagar a peça', aoConfirmar: () => { foto.fechar(false, loja().removerPeca(peca.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Apagar a peça</button></div>}
+        {peca && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${peca.nome}"?`, texto: 'Ela sai também dos looks e do diário, e não dá para desfazer. Se ela só deixou o armário, use "Saiu do armário" na ficha: o histórico fica.', acao: 'Apagar a peça', aoConfirmar: () => { foto.fechar(false, loja().removerPeca(peca.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Apagar a peça</button></div>}
       </>}
 
       {(categoria || peca) && <div className="ds-folha-pe liceu-pe">
@@ -87,7 +87,7 @@ function EscolhaDePecas({ escolhidas, aoMudar }: { escolhidas: readonly string[]
   const todas = useMemo(() => arrumarNoVarao(itens.filter((item): item is Peca => item.kind === 'peca')), [itens]), disponiveis = todas.filter(peca => !peca.saida || escolhidas.includes(peca.id));
   const categorias = CATEGORIAS_DE_PECA.filter(item => disponiveis.some(peca => peca.categoria === item.id)), filtra = disponiveis.length > 9 && categorias.length > 1;
   return <>
-    {filtra && <div className="ev-de-hoje" role="group" aria-label="Mostrar">{[{ id: '', nome: 'Todas' }, ...categorias].map(item => <button key={item.id} type="button" aria-pressed={categoria === item.id} onClick={() => setCategoria(item.id)}>{item.nome}</button>)}</div>}
+    {filtra && <div className="ds-fichas ds-fichas--linha ev-de-hoje" role="group" aria-label="Mostrar">{[{ id: '', nome: 'Todas' }, ...categorias].map(item => <button key={item.id} type="button" aria-pressed={categoria === item.id} onClick={() => setCategoria(item.id)}>{item.nome}</button>)}</div>}
     <ul className="ds-fichas ev-escolha" data-colunas="3" aria-label="Peças">{disponiveis.filter(peca => !filtra || !categoria || peca.categoria === categoria).map(peca => { const dentro = escolhidas.includes(peca.id); return <li key={peca.id}><button type="button" aria-pressed={dentro} onClick={() => aoMudar(dentro ? escolhidas.filter(id => id !== peca.id) : [...escolhidas, peca.id])}><RetratoDaPeca peca={peca} />{peca.nome}</button></li>; })}</ul>
   </>;
 }
@@ -116,7 +116,7 @@ export function FormularioDoLook({ look, aoFechar, aoSalvar, aoTirar }: { look: 
         <div className="gr-prova"><FilaDeRetratos pecas={pecas} /></div>
         <Campo nome="nome" falha={falha}>{marca => <label className="ds-campo"><span>Nome</span><input value={nome} onChange={e => { setNome(e.target.value); setFalha(null); }} maxLength={80} autoComplete="off" placeholder="Reunião de segunda" {...marca} /></label>}</Campo>
         {foto.campo}
-        {look && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Apagar "${look.nome}"?`, texto: 'As peças continuam no armário e o diário não muda. O look sai, e não dá para desfazer.', acao: 'Apagar o look', aoConfirmar: () => { foto.fechar(false, loja().removerLook(look.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Apagar o look</button></div>}
+        {look && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar "${look.nome}"?`, texto: 'As peças continuam no armário e o diário não muda. O look sai, e não dá para desfazer.', acao: 'Apagar o look', aoConfirmar: () => { foto.fechar(false, loja().removerLook(look.id)); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Apagar o look</button></div>}
       </>}
       <div className="ds-folha-pe liceu-pe">
         {falha && !falha.campo && <p className="liceu-erro" role="alert">{falha.mensagem}</p>}
@@ -145,9 +145,9 @@ export function FormularioDoDia({ dia: fixo, aoFechar, aoSalvar }: { dia?: strin
       <h3 ref={pergunta} tabIndex={-1} className="ds-passo-titulo">{passo === 0 ? 'O que você vestiu?' : 'Como foi o dia?'}</h3>
       {passo === 0 && <>
         {!fixo && <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" value={dia} max={hoje} required onChange={trocarDia} /></label>}
-        {looks.length > 0 && <div className="ds-campo"><span>Partir de um look</span><div className="ev-de-hoje" role="group" aria-label="Partir de um look">{looks.map(look => <button key={look.id} type="button" aria-pressed={look.pecaIds.length === pecaIds.length && look.pecaIds.every(id => pecaIds.includes(id))} onClick={() => { setPecaIds([...look.pecaIds]); setFalha(null); }}>{look.nome}</button>)}</div></div>}
+        {looks.length > 0 && <div className="ds-campo"><span>Partir de um look</span><div className="ds-fichas ds-fichas--linha ev-de-hoje" role="group" aria-label="Partir de um look">{looks.map(look => <button key={look.id} type="button" aria-pressed={look.pecaIds.length === pecaIds.length && look.pecaIds.every(id => pecaIds.includes(id))} onClick={() => { setPecaIds([...look.pecaIds]); setFalha(null); }}>{look.nome}</button>)}</div></div>}
         <Campo nome="pecas" falha={falha}>{() => <EscolhaDePecas escolhidas={pecaIds} aoMudar={ids => { setPecaIds(ids); setFalha(null); }} />}</Campo>
-        {anotado && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => gravar([])}><Trash2 size={16} aria-hidden="true" />Tirar este dia do diário</button></div>}
+        {anotado && <div className="ev-fim"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => gravar([])}><Trash2 size={16} aria-hidden="true" />Tirar este dia do diário</button></div>}
       </>}
       {passo === 1 && <>
         <div className="gr-prova"><FilaDeRetratos pecas={pecas} /></div>

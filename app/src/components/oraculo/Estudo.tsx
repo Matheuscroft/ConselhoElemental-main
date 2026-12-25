@@ -36,11 +36,11 @@ export function Estudo({ estudo, hoje, grupoInicial, aoResponder, aoFechar }: {
       <h1 id="orac-estudo-titulo">Estudar as cartas</h1>
       <p>Olhe a imagem, lembre o nome e do que a carta fala, e só então vire. A carta que você não lembrou volta amanhã; a que você lembrou volta cada vez mais espaçada.</p>
     </header>
-    <div className="orac-filtros" role="group" aria-label="Cartas para estudar">
-      {GRUPOS_DO_ESTUDO.map(item => <span key={item.id} className="orac-moldura"><button type="button" aria-pressed={grupo === item.id} onClick={() => setGrupo(item.id)}>{item.nome}</button></span>)}
+    <div className="orac-filtros" role="group" data-curto="" aria-label="Cartas para estudar">
+      {GRUPOS_DO_ESTUDO.map(item => <button key={item.id} type="button" className="ds-botao" data-tipo="secundario" aria-pressed={grupo === item.id} onClick={() => setGrupo(item.id)}>{item.nome}</button>)}
     </div>
     <p role="status">{textoDoResumo(resumo, hoje)}</p>
-    {resumo.paraRevisar + resumo.novas > 0 && <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={comecar}>Começar uma rodada</button></span>}
+    {resumo.paraRevisar + resumo.novas > 0 && <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={comecar}>Começar uma rodada</button>}
     <p className="orac-nota">Nos arcanos maiores e nas figuras, a imagem de 1909 traz o nome em inglês: aí, o exercício é lembrar do que a carta fala. Estudar não dá pontos.</p>
   </section>;
 
@@ -53,7 +53,7 @@ export function Estudo({ estudo, hoje, grupoInicial, aoResponder, aoFechar }: {
     <p role="status">{textoDoResumo(resumo, hoje)}</p>
     <div className="orac-acoes">
       {resumo.paraRevisar + resumo.novas > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={comecar}>Outra rodada</button>}
-      <button type="button" className="ds-elo" onClick={aoFechar}>Voltar às cartas</button>
+      <button type="button" className="ds-botao" data-tipo={resumo.paraRevisar + resumo.novas > 0 ? 'fantasma' : 'secundario'} onClick={aoFechar}>Voltar às cartas</button>
     </div>
   </section>;
 
@@ -69,7 +69,7 @@ export function Estudo({ estudo, hoje, grupoInicial, aoResponder, aoFechar }: {
     <div className="orac-estudo-carta"><FrenteDaCarta carta={carta} grande /></div>
     {!mostrando ? <>
       <p className="orac-estudo-pergunta">Que carta é esta, e do que ela costuma falar?</p>
-      <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => setMostrando(true)}>Mostrar</button></span>
+      <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => setMostrando(true)}>Mostrar</button>
     </> : <>
       <div className="orac-estudo-resposta" role="status">
         <h2>{carta.nome}</h2>

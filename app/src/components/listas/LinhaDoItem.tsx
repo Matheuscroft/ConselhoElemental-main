@@ -63,7 +63,7 @@ function Trouxe({ item }: { item: ItemDeLista }) {
 export function PeDaCesta({ trouxe, total, erro, aoTerminar }: { trouxe: number; total: number; erro: string; aoTerminar: () => void }) {
   return <div className="li-pe" data-cheia={trouxe > 0 && trouxe === total ? '' : undefined}>
     <p role="status"><strong>{trouxe} de {total}</strong> na cesta</p>
-    <button type="button" className="ds-botao" data-tipo="primario" disabled={!trouxe} onClick={aoTerminar}>Terminei as compras</button>
+    <button type="button" className="ds-botao" data-tipo="primario" data-longo="" disabled={!trouxe} onClick={aoTerminar}>Terminei as compras</button>
     <i aria-hidden="true" style={{ inlineSize: `${total ? trouxe / total * 100 : 0}%` }} />
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </div>;

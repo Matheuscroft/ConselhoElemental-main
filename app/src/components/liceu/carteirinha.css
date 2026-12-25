@@ -79,10 +79,10 @@
 /* Os dias da aula: marca quantos quiser. */
 .liceu-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .liceu-dias button { min-block-size: 44px; padding: 0; cursor: pointer; font: inherit; font-size: var(--ds-text-micro); font-weight: 600; color: rgb(var(--el-muted)); background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; }
-.liceu-dias button[aria-pressed='true'] { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.liceu-dias button[aria-pressed='true'] { color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .liceu-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .liceu-horas .hora-ficha { inline-size: 100%; justify-content: space-between; }
 .liceu-adicionar { justify-self: start; }
 .liceu-novo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 0; background: rgb(var(--el-canvas) / .4); }
 .liceu-novo:focus { outline: none; }
-.liceu-novo .ds-elo { justify-self: start; }
+.liceu-novo > [data-tipo='fantasma']:last-child { justify-self: center; }

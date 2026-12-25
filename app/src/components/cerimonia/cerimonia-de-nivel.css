@@ -18,9 +18,6 @@
   --cn-claro: #c9dcf5;          /* the cool light of the burst: never pure white */
   --cn-ouro: #ffd45a;
   --cn-ouro-claro: #fff1c2;
-  --cn-ouro-fundo: #9a5f0c;     /* the lip under gold things */
-  --cn-tinta: #14233f;          /* the navy of outlines and text on gold */
-  --cn-borda: #fff3cf;
   --c: var(--ds-duration-conjure);
   --cn-mola: var(--ds-ease-conjure);
   --cn-corte: cubic-bezier(.16, 1, .3, 1);
@@ -799,23 +796,13 @@
 }
 
 /* ---------- The button ---------- */
-.ds-botao.cn-continuar {
+.cn-continuar {
   position: absolute;
   z-index: 4;
   inset-inline: 0;
-  inset-block-end: max(24px, env(safe-area-inset-bottom));
+  inset-block-end: max(28px, calc(env(safe-area-inset-bottom) + 8px));
   inline-size: min(calc(100% - 40px), 320px);
-  min-block-size: 48px;
   margin-inline: auto;
-  border: 2px solid var(--cn-borda);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #f6e3a4, var(--cn-ouro) 55%, #e0a626);
-  color: var(--cn-tinta);
-  font-family: var(--ds-font-heading);
-  font-size: var(--ds-text-body);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  box-shadow: 0 5px 0 var(--cn-ouro-fundo), 0 12px 18px rgb(0 0 0 / 0.35);
 }
 
 .cn-continuar[data-pronto='false'] {

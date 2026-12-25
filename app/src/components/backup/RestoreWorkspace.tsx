@@ -127,25 +127,25 @@ export function RestoreWorkspace() {
     }, recovery);
   }
   return <main className="restore-workspace" aria-labelledby="restore-workspace-heading">
-    {pendingRestore ? <button type="button" className="restore-workspace-secondary" onClick={() => window.location.reload()}>Recarregar conferência</button> : <a className="restore-workspace-back" href="/grimorio#grimoire-backup" aria-disabled={importing} onClick={event => { if (importing) event.preventDefault(); }}><ArrowLeft size={20} aria-hidden="true" />Voltar ao Grimório</a>}
+    {pendingRestore ? <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => window.location.reload()}>Recarregar conferência</button> : <a className="restore-workspace-back" href="/grimorio#grimoire-backup" aria-disabled={importing} onClick={event => { if (importing) event.preventDefault(); }}><ArrowLeft size={20} aria-hidden="true" />Voltar ao Grimório</a>}
     <ol className="restore-workspace-steps" aria-label="Etapas da importação">{['Escolher arquivo', 'Conferir progresso', 'Usar neste aparelho'].map((label,index) => <li key={label} aria-current={(pendingRestore ? 2 : preview ? 1 : 0) === index ? 'step' : undefined}><span aria-hidden="true">{index+1}</span>{label}</li>)}</ol>
     <header><ShieldCheck size={32} aria-hidden="true" /><div><p>Conselho Elemental</p><h1 id="restore-workspace-heading" ref={heading} tabIndex={-1}>{pendingRestore ? 'Finalize a importação' : 'Importe seu progresso'}</h1></div></header>
     <p>Escolha o JSON com seu progresso, confira os totais e toque em importar. A importação é neste aparelho; sua conta pode ser criada depois.</p>
     <section aria-labelledby="restore-workspace-files"><h2 id="restore-workspace-files">Seu arquivo de progresso</h2>
       <div className="restore-workspace-actions">
-        <button type="button" disabled={busy || importing || pendingRestore} onClick={() => file.current?.click()}><FileCheck2 size={20} aria-hidden="true" />Escolher arquivo para conferir</button>
-        <details><summary>Cópia extra do aparelho (opcional)</summary><p>Se quiser guardar também um arquivo separado dos dados atuais, você pode baixá-lo. Não é necessário para importar.</p><button type="button" disabled={busy || importing || pendingRestore} onClick={safetyCopy}><Download size={20} aria-hidden="true" />Baixar cópia do estado atual</button></details>
+        <button type="button" className="ds-botao" data-tipo="primario" disabled={busy || importing || pendingRestore} onClick={() => file.current?.click()}><FileCheck2 size={20} aria-hidden="true" />Escolher arquivo para conferir</button>
+        <details><summary>Cópia extra do aparelho (opcional)</summary><p>Se quiser guardar também um arquivo separado dos dados atuais, você pode baixá-lo. Não é necessário para importar.</p><button type="button" className="ds-botao" data-tipo="secundario" disabled={busy || importing || pendingRestore} onClick={safetyCopy}><Download size={20} aria-hidden="true" />Baixar cópia do estado atual</button></details>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Cópia para restauração" onChange={event => { const selected = event.target.files?.[0]; event.target.value = ''; if (selected) select(selected); }} />
       </div>
-      {busy && <button type="button" className="restore-workspace-secondary" onClick={cancel}>Cancelar conferência</button>}
+      {busy && <button type="button" className="ds-botao" data-tipo="secundario" onClick={cancel}>Cancelar conferência</button>}
       <p role="status" aria-live="polite">{message}</p>
       {error && <p role="alert" className="restore-workspace-error">{error}</p>}
     </section>
     {pendingRestore && <section aria-labelledby="restore-workspace-recovery"><h2 id="restore-workspace-recovery">Conclua sua importação</h2>
       <p id="restore-resume-consent">A tentativa anterior está guardada neste aparelho. Feche outras abas do app. Ao concluir, você confirma importar a cópia já escolhida e usá-la aqui, sem criar uma conta online.</p>
-      <button type="button" aria-describedby="restore-resume-consent" disabled={busy || recovery?.outcome === 'conflict'} onClick={finishPendingImport}>{busy ? 'Concluindo…' : 'Concluir importação'}</button>
+      <button type="button" className="ds-botao" data-tipo="primario" data-ocupado={busy || undefined} aria-describedby="restore-resume-consent" disabled={busy || recovery?.outcome === 'conflict'} onClick={finishPendingImport}>{busy ? 'Concluindo…' : 'Concluir importação'}</button>
       <details><summary>Ver versões e opções de recuperação</summary>
-      <button type="button" disabled={busy} onClick={reviewRecovery}><ShieldCheck size={20} aria-hidden="true" />Conferir recuperação pendente</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={reviewRecovery}><ShieldCheck size={20} aria-hidden="true" />Conferir recuperação pendente</button>
       {recovery && <>
         <h3>{recovery.phase === 'prepared' ? 'Substituição não confirmada' : 'Substituição já confirmada'}</h3>
         <p>{recovery.outcome === 'conflict'
@@ -156,7 +156,7 @@ export function RestoreWorkspace() {
         <p>Você pode guardar as duas versões antes de continuar a revisão.</p>
         {([['Antes da substituição', recovery.before, 'before'], ['Cópia de destino', recovery.target, 'target']] as const).map(([label, summary, side]) => <details key={label} className="restore-workspace-profile"><summary>{label}</summary>
           {summary ? <><dl aria-label={label}><div><dt>Encargos principais</dt><dd>{summary.tasks}</dd></div><div><dt>Ciclos principais</dt><dd>{summary.habits}</dd></div><div><dt>Jornadas e obras</dt><dd>{summary.quests + summary.projects}</dd></div><div><dt>Sessões de treino salvas</dt><dd>{summary.sessions}</dd></div></dl>
-            <button type="button" className="restore-workspace-secondary" disabled={busy} onClick={() => recoveryCopy(side)}><Download size={20} aria-hidden="true" />{side === 'before' ? 'Baixar versão anterior' : 'Baixar versão de destino'}</button></>
+            <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => recoveryCopy(side)}><Download size={20} aria-hidden="true" />{side === 'before' ? 'Baixar versão anterior' : 'Baixar versão de destino'}</button></>
             : <p>Não havia progresso salvo nesta origem antes da operação.</p>}
         </details>)}
         <p id="restore-workspace-recovery-release">{recovery.outcome === 'keep-target'
@@ -177,7 +177,7 @@ export function RestoreWorkspace() {
         <ul>{preview.comparison.rows.filter(row => row.before || row.after).map(row => <li key={row.label}><strong>{row.label}</strong><span>{row.before} agora → {row.after} na cópia</span><small>{row.added} novos · {row.changed} alterados · {row.removed} removidos</small></li>)}</ul>
         <h3>XP registrado</h3><dl>{preview.comparison.xp.map(xp => <div key={xp.label}><dt>{xp.label}</dt><dd>{xp.before ?? 'Não disponível'} → {xp.after ?? 'Não disponível'}</dd></div>)}</dl>
       </details>}
-      <button type="button" className="restore-workspace-secondary" disabled={importing} onClick={cancel}>Fechar comparação</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={importing} onClick={cancel}>Fechar comparação</button>
     </section>}
     {!busy && preview && <SimpleImportActions preview={preview} onBusyChange={setImporting} onComplete={() => window.location.assign('/santuario')} />}
     {!busy && !preview && <details hidden={!recovery}><summary>Outras opções para a versão anterior</summary><RestoreActions preview={null} recovery={recovery} onComplete={result => {

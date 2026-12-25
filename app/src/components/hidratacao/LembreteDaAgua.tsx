@@ -21,7 +21,7 @@ export function LembreteDaAgua() {
       <button type="button" role="switch" className="ajuste-chave" aria-checked={!!lembrete} aria-labelledby="hidra-lembrete" onClick={() => mudar(lembrete ? null : LEMBRETE_SUGERIDO)}><span /></button>
     </div>
     {lembrete && <>
-      <div className="hidra-metas" role="group" aria-label="De quanto em quanto tempo">{INTERVALOS.map(cada =>
+      <div className="ds-fichas ds-fichas--linha hidra-metas" role="group" aria-label="De quanto em quanto tempo">{INTERVALOS.map(cada =>
         <button key={cada} type="button" aria-pressed={lembrete.cada === cada} onClick={() => mudar({ ...lembrete, cada })}>{emHoras(cada)}</button>)}</div>
       <div className="hidra-lembrete-horas">
         <span>Das</span><CampoHora rotulo="Começo dos lembretes" value={lembrete.de} onChange={de => { if (de) mudar({ ...lembrete, de }); }} />

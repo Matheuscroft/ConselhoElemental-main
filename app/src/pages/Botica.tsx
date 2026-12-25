@@ -103,10 +103,10 @@ export function Botica() {
   /** "Comprei" soma ao estoque; "Ajustar" recebe o que há de verdade e lança só a diferença (o histórico não é reescrito). */
   const acoesEstoque = (item: ItemBotica, estoque: number | null) => {
     const unidade = formaDe(item.forma).plural;
-    if (compra?.itemId === item.id) return <form className="botica-inline" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.'))); setCompra(null); }, 'Compra registrada.'); }}>
+    if (compra?.itemId === item.id) return <form className="botica-inline" data-curto="" onSubmit={event => { event.preventDefault(); agir(() => { store.addBoticaPurchase(item.id, Number(compra.valor.replace(',', '.'))); setCompra(null); }, 'Compra registrada.'); }}>
       <label className="ds-campo"><span>Quantidade comprada ({unidade})</span><input inputMode="decimal" required value={compra.valor} onChange={event => setCompra({ ...compra, valor: event.target.value })} /></label>
-      <button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button><button type="button" className="ds-elo" onClick={() => setCompra(null)}>Cancelar</button></form>;
-    if (ajuste?.itemId === item.id) return <form className="botica-inline" onSubmit={event => {
+      <button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setCompra(null)}>Cancelar</button></form>;
+    if (ajuste?.itemId === item.id) return <form className="botica-inline" data-curto="" onSubmit={event => {
       event.preventDefault();
       const real = Number(ajuste.valor.replace(',', '.'));
       if (!Number.isFinite(real) || real < 0) { setAviso({ texto: 'Informe quanto há de verdade, zero ou mais.', erro: true }); return; }
@@ -115,7 +115,7 @@ export function Botica() {
       agir(() => { store.adjustBoticaStock(item.id, diferenca); setAjuste(null); }, `Estoque ajustado para ${num(real)} ${unidadeDe(item.forma, real)}.`);
     }}>
       <label className="ds-campo"><span>Quanto há de verdade ({unidade})</span><input inputMode="decimal" required value={ajuste.valor} onChange={event => setAjuste({ ...ajuste, valor: event.target.value })} /></label>
-      <button type="submit" className="ds-botao" data-tipo="secundario">Ajustar</button><button type="button" className="ds-elo" onClick={() => setAjuste(null)}>Cancelar</button></form>;
+      <button type="submit" className="ds-botao" data-tipo="secundario">Ajustar</button><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setAjuste(null)}>Cancelar</button></form>;
     return <span className="botica-acoes">
       <button type="button" className="ds-elo" onClick={() => setCompra({ itemId: item.id, valor: '' })}><Plus size={16} aria-hidden="true" />Comprei</button>
       <button type="button" className="ds-elo" onClick={() => setAjuste({ itemId: item.id, valor: estoque !== null ? String(Math.max(0, estoque)) : '' })}><PencilLine size={16} aria-hidden="true" />Ajustar estoque</button>
@@ -188,12 +188,12 @@ export function Botica() {
             <span className="botica-acoes">
               {marcada ? <button type="button" className="ds-elo" aria-label={`Desfazer ${item.nome} das ${horario.hora}`} onClick={() => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" />Desfazer</button>
                 : agivel ? <>
-                  <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); toast(`${item.nome} marcado.`, { action: { label: 'Desfazer', onClick: () => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.') } }); }, `${item.nome} marcado.`); setRecem(`${item.id}:${horario.id}`); }}><Check size={16} aria-hidden="true" />{verboDe(item.forma).eu}</button>
+                  <button type="button" className="ds-botao" data-tipo={dia.ehHoje && proxima?.item.id === item.id && proxima.horario.id === horario.id ? 'primario' : 'secundario'} onClick={() => { agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, dia.ehHoje ? undefined : quandoDe(horario.hora)); toast(`${item.nome} marcado.`, { action: { label: 'Desfazer', onClick: () => agir(() => store.undoBoticaDose(item.id, horario.id, dia.data), 'Registro desfeito.') } }); }, `${item.nome} marcado.`); setRecem(`${item.id}:${horario.id}`); }}><Check size={16} aria-hidden="true" />{verboDe(item.forma).eu}</button>
                   <button type="button" className="ds-elo" aria-expanded={outroHorario?.doseId === horario.id} onClick={() => setOutroHorario(atual => atual?.doseId === horario.id ? null : { itemId: item.id, doseId: horario.id, hora: horario.hora })}><Clock size={16} aria-hidden="true" />Outro horário</button>
                   <button type="button" className="ds-elo" onClick={() => agir(() => store.skipBoticaDose(item.id, horario.id, dia.data), 'Dose pulada. Não conta como tomada.')}><SkipForward size={16} aria-hidden="true" />Pular</button>
                 </> : <small>{item.arquivado ? 'Item arquivado' : 'Item pausado'}</small>}
             </span>
-            {outroHorario?.doseId === horario.id && <form className="botica-inline" onSubmit={event => {
+            {outroHorario?.doseId === horario.id && <form className="botica-inline" data-curto="" onSubmit={event => {
               event.preventDefault();
               agir(() => { store.takeBoticaDose(item.id, horario.id, dia.data, quandoDe(outroHorario.hora)); setOutroHorario(null); }, `${item.nome} marcado às ${outroHorario.hora}.`);
             }}><div className="bot-tomei-as"><span>{verboDe(item.forma).eu} às</span><RoloDeHora rotulo={`Hora da dose de ${item.nome}`} value={outroHorario.hora} onChange={hora => setOutroHorario({ ...outroHorario, hora })} /></div><button type="submit" className="ds-botao" data-tipo="secundario">Registrar</button></form>}
@@ -256,7 +256,7 @@ export function Botica() {
                 return <p className="botica-validade" data-aviso={val.avisar || undefined} role={val.avisar ? 'status' : undefined}>
                   {val.vencida ? `Embalagem vencida em ${quando}. Confira antes de usar.` : val.dias === 0 ? `A embalagem vence hoje (${quando}).` : val.avisar ? `A embalagem vence em ${val.dias} ${val.dias === 1 ? 'dia' : 'dias'} (${quando}).` : `Validade: ${quando}.`}</p>;
               })()}
-              {item.necessario && !item.arquivado && <div className="botica-inline">
+              {item.necessario && !item.arquivado && <div className="botica-inline" data-curto="">
                 <button type="button" className="ds-elo" onClick={() => agir(() => { store.useBoticaAsNeeded(item.id, 1, hoje); }, `Uso de ${item.nome} registrado.`)}><Plus size={16} aria-hidden="true" />Usei agora (1 {unidadeDe(item.forma, 1)})</button>
                 {usos.length > 0 && <small>{usos.length} {usos.length === 1 ? 'uso' : 'usos'} hoje · <button type="button" className="ds-elo" onClick={() => agir(() => store.undoBoticaUse(usos[usos.length - 1].id), 'Último uso desfeito.')}>Desfazer o último</button></small>}
               </div>}
@@ -292,7 +292,7 @@ export function Botica() {
                 <div className="bot-rolo-acoes">
                   <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Editar ${item.nome}`} onClick={() => abrirEdicao(item)}><PencilLine size={16} aria-hidden="true" />Editar</button>
                   <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild><button type="button" className="bot-mais" aria-label={`Mais ações de ${item.nome}`}><MoreHorizontal size={20} aria-hidden="true" /></button></DropdownMenuTrigger>
+                    <DropdownMenuTrigger asChild><button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Mais ações de ${item.nome}`}><MoreHorizontal size={20} aria-hidden="true" /></button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="elemental-system ds-menu">
                       {!item.necessario && !item.arquivado && <DropdownMenuItem onSelect={() => agir(() => store.setBoticaItemPaused(item.id, !pausadoAgora(item)), pausadoAgora(item) ? 'Tratamento retomado.' : 'Tratamento pausado. As doses saem da rotina até você retomar.')}>
                         {pausadoAgora(item) ? <Play size={16} aria-hidden="true" /> : <PauseCircle size={16} aria-hidden="true" />}{pausadoAgora(item) ? 'Retomar' : 'Pausar'}</DropdownMenuItem>}

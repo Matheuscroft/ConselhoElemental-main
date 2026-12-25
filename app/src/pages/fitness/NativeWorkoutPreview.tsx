@@ -7,6 +7,7 @@ import { PerfilDoExercicio } from '@/components/fitness-kit/perfil-do-exercicio'
 import { MidiaDoExercicio } from '@/components/fitness-kit/midia-exercicio';
 import { TreinoBarraAcao } from '@/components/fitness-kit/treino-barra';
 import { TreinoCena } from '@/components/fitness-kit/treino-cena';
+import { elementoDaModalidade } from '@/components/fitness-kit/treinos-elementos';
 import { NumeroQueConta } from '@/components/fitness-kit/treino-numero';
 import '@/components/fitness-kit/treino-uau.css';
 import { LembreteNoTreino } from '@/components/enfermaria/LembreteNoTreino';
@@ -75,7 +76,7 @@ export function NativeWorkoutPreview({ template }: { template: WorkoutTemplate }
       {active && !sameSession && <FitnessButton variant="secondary" className="mt-5 w-full" onClick={() => navigate(`/fitness/ativo/${active.id}`)}>Retomar treino em andamento</FitnessButton>}
     </div>
     </TreinoCena>
-    <TreinoBarraAcao onHeightChange={setActionHeight}><button type="button" className="treino-acao treino-acao--principal w-full" disabled={!rows.length || (!!active && !sameSession)} onClick={() => {
+    <TreinoBarraAcao onHeightChange={setActionHeight}><button type="button" className="ds-botao w-full" data-tipo="primario" data-alto="" data-element={elementoDaModalidade(template.modality ?? 'mixed')} disabled={!rows.length || (!!active && !sameSession)} onClick={() => {
       if (active && sameSession) { navigate(`/fitness/ativo/${active.id}`); return; }
       const session = start(template.id);
       if (session) navigate(`/fitness/ativo/${session.id}`); else toast.error('Não foi possível iniciar. Confira a sessão em andamento.');

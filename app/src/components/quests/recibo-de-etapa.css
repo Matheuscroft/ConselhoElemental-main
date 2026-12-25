@@ -10,7 +10,7 @@
 .tr-recibo-veu.tr-recibo-veu { background: rgb(var(--el-canvas) / .55); }
 .tr-recibo.tr-recibo[data-slot='dialog-content'] {
   display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden;
-  inset: auto 0 0 0; translate: none; transform: none;
+  inset: auto 0 0 0; margin-inline: auto; translate: none; transform: none;
   inline-size: 100%; max-inline-size: none; max-block-size: 88dvh;
   border: 1px solid color-mix(in srgb, var(--mat-latao) 70%, var(--elem-acento, rgb(var(--el-gold))) 30%);
   border-block-end: 0; border-radius: 16px 16px 0 0;
@@ -94,11 +94,9 @@
 /* ---------- A linha de registro ---------- */
 .tr-recibo-registro { margin: 2px 0 0; font-size: var(--ds-text-micro); line-height: 1.5; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
 
-/* ---------- O pé fixo: uma ação dourada e a saída discreta ---------- */
+/* ---------- O pé fixo: uma ação e a saída discreta ---------- */
 .tr-recibo-pe { flex: none; position: relative; display: grid; justify-items: center; gap: 2px; padding: 10px 20px calc(8px + env(safe-area-inset-bottom)); border-block-start: 1px solid color-mix(in srgb, var(--mat-latao) 30%, transparent); animation: tr-recibo-chega var(--ds-duration-reveal) var(--ds-ease) calc(var(--ds-stagger) * 16) both; }
-.tr-recibo-pe .ds-botao { inline-size: 100%; min-block-size: 54px; }
-.tr-recibo-pe .ds-elo { justify-content: center; min-block-size: 44px; padding-inline: 12px; color: rgb(var(--el-muted)); text-decoration: underline; text-underline-offset: 4px; }
-.tr-recibo-pe .ds-elo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
+.tr-recibo-pe > [data-tipo="primario"] { inline-size: 100%; }
 
 @keyframes tr-recibo-sobe { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes tr-recibo-desce { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }

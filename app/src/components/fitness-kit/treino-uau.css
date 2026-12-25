@@ -45,42 +45,10 @@
 @keyframes treino-surgir { from { opacity: 0; transform: scale(.94); } }
 
 /* ---------- Shared controls (the finger comes first) ---------- */
-.treino-acao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 0 18px;
-  border: 1px solid rgb(var(--el-muted) / .3);
-  border-radius: var(--ds-raio-runa);
-  background: rgb(var(--el-canvas) / .55);
-  color: rgb(var(--el-text));
-  font-size: var(--ds-text-body);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  white-space: normal;
-  cursor: pointer;
-  transition: transform var(--ds-duration-feedback) var(--ds-ease-conjure), filter var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-.treino-acao:active:not(:disabled) { transform: scale(.97); transition-duration: var(--ds-duration-press); }
-.treino-acao:disabled { opacity: .45; cursor: not-allowed; }
-.treino-acao:focus-visible, .treino-campo:focus-visible, .treino-runa:focus-visible, .treino-runa > summary:focus-visible, .treino-mais > summary:focus-visible, .treino-compartilhar:focus-visible, .treino-voltar:focus-visible, .treino-video-play:focus-visible {
+.treino-campo:focus-visible, .treino-runa:focus-visible, .treino-runa > summary:focus-visible, .treino-mais > summary:focus-visible, .treino-compartilhar:focus-visible, .treino-voltar:focus-visible, .treino-video-play:focus-visible {
   outline: 2px solid rgb(var(--el-gold));
   outline-offset: 3px;
 }
-.treino-acao--principal {
-  min-height: 60px;
-  border-color: color-mix(in srgb, rgb(var(--el-gold)) 70%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 100%, #fff 14%), rgb(var(--el-gold)));
-  color: rgb(var(--el-canvas));
-  font-size: var(--ds-text-lead);
-  box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
-}
-.treino-acao--principal:hover:not(:disabled) { filter: brightness(1.06); }
-.treino-acao--principal:disabled { box-shadow: none; }
-.treino-acao--alerta { border-color: rgb(var(--el-gold) / .4); color: rgb(var(--el-text)); }
 
 /* ---------- The one pane of glass: the action bar ---------- */
 /* .ds-glass-float brings the blur, the rim and the lift; here only the place and the shape. */
@@ -95,9 +63,9 @@
   border-radius: var(--ds-raio-runa);
   animation: treino-subir var(--ds-duration-reveal) var(--ds-ease) backwards;
 }
-.treino-barra-botoes { display: flex; gap: 10px; }
-.treino-barra-botoes > .treino-acao { flex: 1 1 0; min-width: 0; }
-.treino-barra-botoes > .treino-acao--pular { flex: 0 0 auto; }
+.treino-barra-botoes { display: flex; align-items: center; gap: 10px; }
+/* "Finish" leads and "cancel" is a quiet word at its side: never two equal giants together. */
+.treino-barra-botoes > .ds-botao[data-tipo="fantasma"] { flex: 0 1 auto; max-inline-size: 104px; }
 @media (min-width: 1024px) {
   .treino-barra { left: calc(18rem + 12px); bottom: calc(env(safe-area-inset-bottom) + 16px); }
 }
@@ -264,7 +232,6 @@ details.treino-runa > .treino-runa-detalhe { display: grid; gap: 16px; padding: 
 .treino-descanso[data-pronto="true"] { border-color: var(--semana-acento); box-shadow: var(--sombra-2); }
 .treino-descanso[data-pronto="true"] .treino-descanso-tempo { color: var(--semana-acento); font-size: var(--ds-text-lead); }
 .treino-descanso .treino-anel-arco { transition: none; }
-.treino-descanso-pular { min-height: 48px; padding: 0 14px; font-size: var(--ds-text-small); }
 
 /* ---------- Exercise card: the current one leads ---------- */
 .treino-exercicio { margin-top: 0; }
@@ -345,15 +312,6 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 .treino-ajuda { margin: 0; font-size: var(--ds-text-small); line-height: 1.45; color: rgb(var(--el-muted)); }
 .treino-erro { margin: 0; padding: 10px 12px; border: 1px solid rgb(var(--el-gold) / .5); border-radius: var(--ds-raio-controle); font-size: var(--ds-text-small); line-height: 1.45; color: rgb(var(--el-text)); }
 .treino-serie-acoes { display: flex; gap: 10px; }
-.treino-serie-acoes > .treino-acao--concluir { flex: 1 1 0; min-width: 0; min-height: 60px; font-size: var(--ds-text-lead); }
-.treino-serie-acoes > .treino-acao--pular { flex: 0 0 auto; min-height: 60px; padding: 0 20px; }
-.treino-acao--concluir {
-  border-color: color-mix(in srgb, rgb(var(--el-gold)) 70%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 100%, #fff 14%), rgb(var(--el-gold)));
-  color: rgb(var(--el-canvas));
-  box-shadow: 0 3px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
-}
-.treino-acao--concluir:disabled { box-shadow: none; }
 
 /* ---------- A recorded set: the seal settles ---------- */
 .treino-recibo.fitness-set-receipt {
@@ -403,8 +361,7 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 }
 .treino-video-play:active { transform: scale(.92); transition-duration: var(--ds-duration-press); }
 @media (hover: hover) { .treino-video-play:hover { transform: scale(1.06); } }
-.treino-video-erro { padding: 16px; border-radius: var(--ds-raio-runa); background: rgb(var(--el-surface) / .8); font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
-.treino-video-erro button { display: block; min-height: 48px; margin-top: 4px; color: rgb(var(--el-gold)); font-weight: 600; }
+.treino-video-erro { display: grid; justify-items: start; gap: 12px; padding: 16px; border-radius: var(--ds-raio-runa); background: rgb(var(--el-surface) / .8); font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
 
 /* ---------- Summary: the celebration, then the numbers ---------- */
 .treino-celebra.ds-pane {
@@ -471,7 +428,6 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
   .treino-barra { inset-inline: 8px; padding: 8px; }
   .treino-hero { padding-inline: 16px; }
   .treino-corpo { padding-inline: 16px; }
-  .treino-acao { padding: 0 12px; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .treino-luz, .treino-hero-luz { opacity: .55; }
@@ -480,31 +436,22 @@ textarea.treino-campo { min-height: 88px; padding: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .treino-entra, .treino-barra, .treino-descanso, .treino-celebra, .treino-celebra[data-fresca="true"] .treino-celebra-selo { animation: none; }
   .treino-celebra-anel, .treino-celebra-selo i { display: none; }
-  .treino-acao, .treino-voltar, .treino-compartilhar, .treino-runa, .treino-runa-seta, .treino-anel-arco, .treino-exercicio-selo, .treino-exercicio-seta, .treino-campo, .treino-video-play { transition: none; }
-  .treino-acao:active:not(:disabled), .treino-voltar:active, .treino-compartilhar:active, button.treino-runa:active, .treino-video-play:active, .treino-video-play:hover { transform: none; }
+  .treino-voltar, .treino-compartilhar, .treino-runa, .treino-runa-seta, .treino-anel-arco, .treino-exercicio-selo, .treino-exercicio-seta, .treino-campo, .treino-video-play { transition: none; }
+  .treino-voltar:active, .treino-compartilhar:active, button.treino-runa:active, .treino-video-play:active, .treino-video-play:hover { transform: none; }
 }
 @media (forced-colors: active) {
   .treino-exercicio[data-state="active"] { outline: 2px solid Highlight; }
-  .treino-acao--principal, .treino-acao--concluir { border-color: ButtonText; }
 }
 
-/* ---------- Depth: every action has a lip and sinks when pressed; the destructive one steps back ---------- */
-.treino-acao { box-shadow: 0 3px 0 rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .08); transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease), filter var(--ds-duration-feedback) var(--ds-ease), opacity var(--ds-duration-feedback) var(--ds-ease); }
-.treino-acao:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .08); }
-.treino-acao--principal { box-shadow: 0 5px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }
-.treino-acao--principal:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 transparent, inset 0 1px 0 rgb(255 255 255 / .38); }
-.treino-acao:disabled { box-shadow: none; }
-/* In the action bar, "finish" leads and "cancel" is a quiet, narrow button: never two equal giants side by side. */
-.treino-barra-botoes > .treino-acao:not(.treino-acao--principal):not(.treino-acao--pular) {
-  flex: 0 0 auto; min-height: 60px; padding-inline: 14px; background: transparent; color: rgb(var(--el-muted));
-  font-size: var(--ds-text-small); font-weight: 500; box-shadow: none;
-}
-.treino-barra-botoes > .treino-acao:not(.treino-acao--principal):not(.treino-acao--pular):active:not(:disabled) { transform: scale(.97); }
-@media (prefers-reduced-motion: reduce) { .treino-acao { transition: none; } }
 
-/* A set not yet done asks to be done: an outlined ring. A set done is the filled seal, so the two never look alike. */
-.treino-acao--concluir[aria-pressed="false"] {
-  border-width: 2px; border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1);
-  color: rgb(var(--el-gold)); box-shadow: 0 3px 0 color-mix(in srgb, rgb(var(--el-gold)) 38%, #000);
+/* A set not yet done asks to be done: an open ring. A set done is the filled seal, so the two never look alike. */
+.treino-marcar {
+  display: grid; place-items: center; flex: none; inline-size: 56px; block-size: 56px; padding: 0; cursor: pointer;
+  border: 2px solid rgb(var(--el-gold)); border-radius: 50%; color: rgb(var(--el-gold));
+  background: radial-gradient(90% 60% at 50% 108%, color-mix(in srgb, var(--botao-luz) 60%, transparent), transparent), #101a36;
+  transition: translate var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease);
 }
-.treino-acao--concluir[aria-pressed="false"]:active:not(:disabled) { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.treino-marcar:active { translate: 0 1.5px; }
+.treino-marcar[aria-pressed="true"] { border-color: transparent; background: var(--semana-acento); color: rgb(var(--el-canvas)); }
+.treino-marcar:focus-visible { outline: 2px solid var(--botao-foco); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .treino-marcar { transition: none; } .treino-marcar:active { translate: none; } }

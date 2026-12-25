@@ -43,7 +43,7 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
     <h3><Link className="sp-esticado" to="/botica" aria-label={falado}>{NOME_DA_BOTICA}</Link></h3>
     {tamanho === '2x2' && <ArrowUpRight size={16} aria-hidden="true" className="sp-seta" />}
   </header>;
-  const botao = (dose: DoseDoDia) => <button type="button" className="ds-elo sp-marcar" aria-label={`${verboDe(dose.item.forma).eu}: ${dose.item.nome} das ${dose.horario.hora}`} onClick={() => marcar(dose)}>
+  const botao = (dose: DoseDoDia) => <button type="button" className="ds-botao sp-marcar" data-tipo="secundario" data-curto="" aria-label={`${verboDe(dose.item.forma).eu}: ${dose.item.nome} das ${dose.horario.hora}`} onClick={() => marcar(dose)}>
     <Check size={16} aria-hidden="true" />{verboDe(dose.item.forma).eu}</button>;
   /** O ícone do próprio item, com a inicial do nome: o mesmo da tela de Elixires. */
   const frasco = (dose: DoseDoDia) => <span className="sp-frasco"><PilulaIcone forma={dose.item.forma} aparencia={dose.item.aparencia} nome={dose.item.nome} tamanho={30} /></span>;
@@ -57,7 +57,7 @@ export function CartaoBotica({ tamanho }: { tamanho: TamanhoCartao }) {
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho}>{cabeca}
     <p className="sp-valor"><strong>{doses.length ? `${tomadas}/${doses.length}` : '–'}</strong>
       <small>{proxima ? <><time>{proxima.horario.hora}</time> {proxima.item.nome}</> : situacao}</small></p>{aviso}
-    {proxima && <button type="button" className="sp-acao" aria-label={`${verboDe(proxima.item.forma).eu}: ${proxima.item.nome} das ${proxima.horario.hora}`} onClick={() => marcar(proxima)}><Check size={22} aria-hidden="true" /></button>}</div>;
+    {proxima && <button type="button" className="ds-botao sp-acao" data-tipo="primario" data-icone="" aria-label={`${verboDe(proxima.item.forma).eu}: ${proxima.item.nome} das ${proxima.horario.hora}`} onClick={() => marcar(proxima)}><Check size={22} aria-hidden="true" /></button>}</div>;
 
   // O anel do dia fica no canto do título; a linha de baixo é toda do texto e do botão.
   if (tamanho === '2x1') return <div className="sp-corpo" data-tamanho={tamanho}>

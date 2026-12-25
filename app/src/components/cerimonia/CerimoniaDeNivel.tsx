@@ -592,6 +592,8 @@ export function CerimoniaDeNivel({ de, para, titulo, fracao, fracaoAntes, faltam
       <button
         type="button"
         className="ds-botao cn-continuar"
+        data-tipo="primario"
+        data-forma="fita"
         ref={botaoRef}
         data-pronto={pronto}
         onClick={encerrar}

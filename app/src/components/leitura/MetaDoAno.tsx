@@ -10,14 +10,15 @@ export function MetaDoAno() {
   const [valor, setValor] = useState('');
   const ano = new Date().getFullYear(), feitas = leiturasNoAno(books, ano);
 
-  if (editando) return <form className="biblioteca-citacao" onSubmit={event => {
+  if (editando) return <form className="biblioteca-citacao biblioteca-meta-form" onSubmit={event => {
     event.preventDefault();
     const quantos = Number(valor);
     useAppStore.getState().updateUser({ metaDeLivros: Number.isInteger(quantos) && quantos > 0 ? quantos : undefined });
     setEditando(false);
   }}>
     <label>Livros em {ano} (vazio tira a meta)<input type="number" inputMode="numeric" min={1} max={1000} value={valor} onChange={event => setValor(event.target.value)} /></label>
-    <button type="submit" className="ds-elo">Salvar meta</button>
+    <div className="biblioteca-acoes" data-curto=""><button type="submit" className="ds-botao" data-tipo="secundario">Salvar meta</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEditando(false)}>Cancelar</button></div>
   </form>;
 
   return <div className="biblioteca-meta">

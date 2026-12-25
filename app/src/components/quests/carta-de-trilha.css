@@ -85,7 +85,7 @@
 .tr-carta-losangos > i[data-marco="resta"] { opacity: .75; }
 
 .tr-carta-acoes { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.tr-carta-acoes > .ds-botao { min-block-size: 44px; padding-inline: 14px; gap: 8px; font-size: var(--ds-text-small); }
+.tr-carta-acoes > .ds-botao { --botao-folga: 14px; }
 .tr-carta-acoes > .ds-botao > svg { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
 .tr-carta-acoes > .ds-elo { min-inline-size: 44px; justify-content: center; padding-inline: 8px; color: rgb(var(--el-muted)); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (hover: hover) {

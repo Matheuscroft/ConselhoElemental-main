@@ -64,7 +64,7 @@ export function CartaDeTrilha({ tipo, title, element, done, total, proxima, capi
       {marcos > 0 && <div className="tr-carta-losangos" role="img" aria-label={`${done} de ${total} etapas concluídas`}>
         {Array.from({ length: marcos }, (_, n) => <i key={n} data-marco={n < feitos ? 'feito' : n === feitos && !selada && !arquivada ? 'atual' : 'resta'} style={{ '--n': n } as CSSProperties} />)}
       </div>}
-      <div className="tr-carta-acoes">
+      <div className="tr-carta-acoes" data-curto="">
         <Link className="ds-botao" data-tipo="secundario" to={href} aria-label={`${selada || arquivada ? 'Consultar' : 'Abrir'} trilha de ${title}`}>
           {selada || arquivada ? 'Consultar trilha' : 'Abrir trilha'}<ArcaneIcon name="seta" size={16} />
         </Link>

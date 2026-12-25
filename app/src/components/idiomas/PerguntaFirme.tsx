@@ -25,7 +25,7 @@ export function PerguntaFirme({ idioma }: { idioma: Idioma }) {
         <small>{rotuloDoNivel(idioma.escala, atual.nivel)} · {TRILHAS.find(item => item.id === atual.trilha)?.nome} · há {semanasDesde(idioma.marcas[atual.id].desde, hoje)} semanas</small>{atual.exemplo && <p className="idi-exemplo" lang={idioma.codigo ?? undefined}>{atual.exemplo}</p>}</div>
         <div className="idi-par"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => marcarTopicos(idioma.id, [atual.id], 'revisar')}>Quero revisar</button>
           <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { tocarPonto('ar', 5); confirmarFirmeza(idioma.id, atual.id); }}>Firme</button></div>
-        <button type="button" className="ds-elo idi-centro" onClick={() => setDepois(antes => [...antes, atual.id])}>Perguntar depois</button></>
+        <button type="button" className="ds-botao idi-centro" data-tipo="fantasma" onClick={() => setDepois(antes => [...antes, atual.id])}>Perguntar depois</button></>
         : <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>Fechar</button>}
     </Folha>
   </>;

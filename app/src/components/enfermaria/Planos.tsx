@@ -2,7 +2,7 @@
  * Aparelho e planos na Boca (ADR-027, fase 2): o que a pessoa usa, o que pretende fazer e em que etapa está. Só registro: quem
  * paga é o "Fui" da ida, e o dente só muda quando a pessoa confirma.
  */
-import { BellRing, CalendarPlus, Pencil, Plus, X } from 'lucide-react';
+import { BellRing, CalendarPlus, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { CampoDeMes } from '@/components/ui/CampoDeMes';
 import {
@@ -89,10 +89,10 @@ export function FormDoAparelho({ id, aoSalvar }: { id?: string; aoSalvar: () => 
     <p className="enf-nota" data-pontos>Fica só de registro: não vale pontos.</p>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antigo && <button type="button" className="ds-elo" onClick={() => abrir({
+    {antigo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
       tipo: 'confirmar', titulo: `Apagar ${nomeDoAparelho(antigo).toLowerCase()}?`, rotulo: 'Apagar', texto: 'Ele sai do mapa e do histórico, e os lembretes dele param. Se só terminou, escolha “Já terminei”.',
       aoConfirmar: () => loja().apagarAparelho(antigo.id),
-    })}>Apagar aparelho</button>}
+    })}><Trash2 size={16} aria-hidden="true" />Apagar aparelho</button>}
   </form>;
 }
 
@@ -149,9 +149,9 @@ export function FolhaDoPlano({ id }: { id: string }) {
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => mudar('desisti')}>Desisti</button>
       </div>
     </> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => mudar('andamento')}>Retomar o plano</button>}
-    <button type="button" className="ds-elo" onClick={() => abrir({
+    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
       tipo: 'confirmar', titulo: `Apagar o plano “${nomeDoPlano(plano)}”?`, rotulo: 'Apagar', texto: 'As etapas saem junto. As idas marcadas e o que já está anotado nos dentes ficam.', aoConfirmar: () => loja().apagarPlano(id),
-    })}>Apagar plano</button>
+    })}><Trash2 size={16} aria-hidden="true" />Apagar plano</button>
   </div>;
 }
 const planoAbertoNaLista = (s: { id: SituacaoDoPlano }) => planoAberto({ situacao: s.id });

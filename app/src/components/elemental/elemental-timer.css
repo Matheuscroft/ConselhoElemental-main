@@ -32,16 +32,10 @@ body:has(.cr-folha) .foco-pilha { display: none; }
 .foco-mini-ponto { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--el-muted)); }
 .foco-mini[data-running="true"] .foco-mini-ponto { background: var(--foco-cor); box-shadow: 0 0 8px var(--foco-cor); animation: foco-mini-ponto calc(var(--ds-duration-conjure) * 2) ease-in-out infinite; }
 .foco-mini-expandir { flex: none; margin-left: auto; color: rgb(var(--el-text) / 70%); }
-.foco-mini-pausar {
-  flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; color: rgb(var(--el-text)); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  border: 1.5px solid color-mix(in srgb, var(--foco-cor) 75%, transparent); background: color-mix(in srgb, var(--foco-cor) 20%, transparent);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
-}
+.foco-mini-pausar { --botao-lado: 48px; --botao-icone: 22px; --botao-luz: var(--foco-cor); --botao-aurora: initial; }
 /* A paused session can leave the bar; its time stays saved in the module. */
 .foco-mini-tirar { flex: none; display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: none; color: rgb(var(--el-text) / 70%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .foco-mini-tirar:active { background: rgb(var(--el-text) / 10%); }
-.foco-mini-pausar:active { transform: scale(.9); transition-duration: var(--ds-duration-press); transition-timing-function: var(--ds-ease); }
-.foco-mini[data-running="false"] .foco-mini-pausar { background: var(--foco-cor); color: rgb(var(--el-canvas)); }
 .foco-mini-pausar svg { animation: foco-mini-icone var(--ds-duration-settle) var(--ds-ease-conjure) both; }
 .foco-mini small { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / 38%); border-radius: 12px; background: rgb(var(--el-surface)); font-size: var(--ds-text-micro); line-height: 1.4; }
 .foco-mini :is(a, button):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }

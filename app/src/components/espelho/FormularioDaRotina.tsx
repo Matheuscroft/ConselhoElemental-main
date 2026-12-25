@@ -96,9 +96,9 @@ function Formulario({ rotina, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar }
           <input value={linha.titulo} aria-label={`Passo ${i + 1}`} onChange={e => mudar(linha.chave, { titulo: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (i === linhas.length - 1 && linha.titulo.trim() && linhas.length < MAIS) por(); } }} maxLength={120} autoComplete="off" enterKeyHint="next" placeholder="O que você faz" />
           <button type="button" className="ev-apagar" aria-label={`Tirar ${nome}`} onClick={() => { setLinhas(linhas.filter(outra => outra !== linha)); setFalha(null); }}><X size={18} aria-hidden="true" /></button>
           <div className="ev-minutos" role="group" aria-label={`Minutos de ${nome}`}>
-            <button type="button" aria-label="Menos tempo" disabled={linha.minutos <= 0} onClick={() => mudar(linha.chave, { minutos: mudarMinutos(linha.minutos, -1) })}><Minus size={16} aria-hidden="true" /></button>
+            <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Menos tempo" disabled={linha.minutos <= 0} onClick={() => mudar(linha.chave, { minutos: mudarMinutos(linha.minutos, -1) })}><Minus size={16} aria-hidden="true" /></button>
             <span aria-live="polite">{linha.minutos ? tempo(linha.minutos) : 'Sem tempo'}</span>
-            <button type="button" aria-label="Mais tempo" disabled={linha.minutos >= 240} onClick={() => mudar(linha.chave, { minutos: mudarMinutos(linha.minutos, 1) })}><Plus size={16} aria-hidden="true" /></button>
+            <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mais tempo" disabled={linha.minutos >= 240} onClick={() => mudar(linha.chave, { minutos: mudarMinutos(linha.minutos, 1) })}><Plus size={16} aria-hidden="true" /></button>
           </div>
           {remedios.length > 0 && <div className="ev-remedio"><Seletor rotulo={`Remédio da Botica em ${nome}`} value={linha.remedio ?? ''} onChange={valor => mudar(linha.chave, { remedio: valor || undefined })}
             opcoes={[{ valor: '', rotulo: 'Sem remédio da Botica' }, ...remedios.map(item => ({ valor: item.id, rotulo: item.nome }))]} />{linha.remedio && <small>Aqui este passo não pontua: a dose paga na Botica.</small>}</div>}
@@ -121,7 +121,7 @@ function Formulario({ rotina, comecarPor, ajustes, aoFechar, aoSalvar, aoTirar }
         <div className="ds-campo"><span>Parte do dia</span><div className="ds-fichas" data-colunas="3" role="radiogroup" aria-label="Parte do dia">{PARTES.map(({ id, rotulo, Icone }) => <button key={rotulo} type="button" role="radio" aria-checked={periodo === id} onClick={() => setPeriodo(id)}><Icone size={22} aria-hidden="true" />{rotulo}</button>)}</div></div>
         {rotina && <div className="ev-fim">
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarRotina(rotina.id, true); aoTirar?.(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>
-          <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Tirar "${rotina.titulo}"?`, texto: 'A rotina sai do Espelho e dos Ciclos, e não dá para desfazer. Os pontos já pagos ficam.', acao: 'Tirar a rotina', aoConfirmar: () => { useAppStore.getState().removerRotina(rotina.id); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar "${rotina.titulo}"?`, texto: 'A rotina sai do Espelho e dos Ciclos, e não dá para desfazer. Os pontos já pagos ficam.', acao: 'Tirar a rotina', aoConfirmar: () => { useAppStore.getState().removerRotina(rotina.id); aoTirar?.(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
         </div>}
       </>}
 

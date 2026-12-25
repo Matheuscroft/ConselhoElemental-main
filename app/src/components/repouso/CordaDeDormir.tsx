@@ -7,8 +7,8 @@ const ms = (nome: 'press' | 'conjure') => Math.round(beat(nome).duration * 1000)
 const SEGURAR = () => ms('conjure') + ms('press');
 
 /**
- * O "Vou dormir" como dar corda: segurar gira a coroa e enche o anel em volta do botão; ao fechar o anel, chama `aoCompletar`.
- * Soltar antes cancela e o anel volta. Teclado e movimento reduzido: o toque simples basta.
+ * O "Vou dormir" como dar corda: segurar gira a coroa e a noite enche a janela do botão; quando ela fecha, chama `aoCompletar`.
+ * Soltar antes cancela e a noite volta. Teclado e movimento reduzido: o toque simples basta.
  */
 export function CordaDeDormir({ aoCompletar }: { aoCompletar: () => void }) {
   const reduzido = useMotionPreference();
@@ -29,12 +29,9 @@ export function CordaDeDormir({ aoCompletar }: { aoCompletar: () => void }) {
 
   const coroa = Array.from({ length: 8 }, (_, i) => <line key={i} x1={5 + i * 3.1} y1="3.4" x2={5 + i * 3.1} y2="8.6" />);
   return <div className="repouso-corda">
-    <button type="button" className="repouso-corda-botao" data-segura={segura || undefined} style={{ '--segurar': `${SEGURAR()}ms` } as CSSProperties}
+    <button type="button" className="ds-botao repouso-corda-botao" data-tipo="primario" data-segura={segura || undefined} style={{ '--segurar': `${SEGURAR()}ms`, touchAction: 'none' } as CSSProperties}
       onPointerDown={apertar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar} onContextMenu={evento => evento.preventDefault()} onClick={clicar}>
-      <svg className="repouso-corda-anel" viewBox="0 0 176 56" aria-hidden="true" focusable="false">
-        <rect x="3" y="3" width="170" height="50" rx="25" className="repouso-corda-trilho" />
-        <rect x="3" y="3" width="170" height="50" rx="25" pathLength="1" className="repouso-corda-fio" />
-      </svg>
+      <span className="ds-botao-brasa" aria-hidden="true"><span className="repouso-corda-noite" /></span>
       <svg className="repouso-corda-coroa" viewBox="0 0 22 12" aria-hidden="true" focusable="false">
         <rect x="3" y="1" width="16" height="10" rx="3" className="repouso-corda-latao" />
         <g>{coroa}</g>

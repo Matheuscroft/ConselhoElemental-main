@@ -48,7 +48,7 @@ export function AnnualEntryForm({ initialDate, onSave, onCancel }: { initialDate
     <label className="ds-campo" htmlFor={`${id}-notes`}><span>Notas (opcional)</span><textarea id={`${id}-notes`} name="notes" rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="O que você quer lembrar nesta data?" /></label>
     <p>{category === 'birthday' ? 'Cria um lembrete na agenda, sem conclusão ou XP automático.' : 'Cria um Ciclo anual. A conclusão e as recompensas seguem o fluxo normal em Ciclos.'}</p>
     {error && <p role="alert" className="temporal-entry-error">{error}</p>}
-    <div className="temporal-entry-actions ds-folha-pe"><button type="button" className="ds-botao" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Criar entrada anual</button></div>
+    <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button></div>
   </form>;
 }
 
@@ -74,6 +74,6 @@ export function CommitmentForm({ initial, initialDate, onSave, onCancel }: { ini
     {recurrence !== 'ONCE' && <label className="ds-campo" htmlFor={`${id}-until`}><span>Repetir até (opcional)</span><CampoDeData id={`${id}-until`} rotulo="Repetir até" name="until" min={date || undefined} value={until} onChange={setUntil} /></label>}
     <p>Este compromisso aparece na agenda. Ele não conclui atividades nem gera XP automaticamente.</p>
     {error && <p role="alert" className="temporal-entry-error">{error}</p>}
-    <div className="temporal-entry-actions ds-folha-pe"><button type="button" className="ds-botao" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">{initial ? 'Salvar alterações' : 'Adicionar compromisso'}</button></div>
+    <div className="ds-folha-pe"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario">{initial ? 'Salvar' : 'Adicionar'}</button></div>
   </form>;
 }

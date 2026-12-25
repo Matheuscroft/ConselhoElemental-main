@@ -113,11 +113,11 @@ test('painel da etapa: o detalhe padrão tem exatamente um primário e mantém D
   assert.doesNotMatch(hub, /quest-botao3d|quest-balao/);
 });
 
-test('botão do painel: placa própria (.tr-iniciar), sem ds-botao no primário, afunda no toque e respeita movimento reduzido', () => {
-  assert.match(semComentarios, /\.tr-iniciar:active \.tr-iniciar-placa \{ transform: translateY/);
-  assert.match(semComentarios, /prefers-reduced-motion: reduce\)[\s\S]*\.tr-iniciar-placa \{ transition: none; \}/);
-  assert.doesNotMatch(hub, /className="ds-botao" data-tipo="primario"/);
-  assert.equal((hub.match(/className="tr-iniciar"/g) ?? []).length, 3);
+test('botão do painel: a Fita do Conselho, igual nos três painéis e sem desenho próprio', () => {
+  assert.equal((hub.match(/className="ds-botao tr-iniciar" data-tipo="primario" data-forma="fita" data-curta=""/g) ?? []).length, 3);
+  for (const [, corpo] of semComentarios.matchAll(/\.tr-iniciar[^{}]*\{([^{}]*)\}/g)) {
+    assert.doesNotMatch(corpo, /(^|[;\s])(background|border|border-radius|box-shadow|clip-path|color|font-size|animation)\s*:/);
+  }
 });
 
 test('interação do painel: tocar de novo recolhe, a rolagem é salva e restaurada e Esc fecha', () => {

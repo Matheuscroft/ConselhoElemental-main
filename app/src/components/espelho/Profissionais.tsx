@@ -65,7 +65,7 @@ export function FolhaDoProfissional({ profissional, aoFechar, aoSalvar }: { prof
         <Campo nome="preco" falha={falha}>{marca => <label className="ds-campo"><span>Quanto costuma custar (opcional)</span><input value={preco} onChange={e => { setPreco(e.target.value); setFalha(null); }} inputMode="decimal" autoComplete="off" placeholder="35,00" {...marca} /></label>}</Campo>
         {profissional && <div className="ev-fim">
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { useAppStore.getState().arquivarProfissional(profissional.id, true); aoFechar(); }}><Archive size={16} aria-hidden="true" />Arquivar</button>
-          <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => pedir({ titulo: `Tirar ${profissional.nome}?`, texto: 'As visitas ficam guardadas, só sem o nome. Não dá para desfazer.', acao: 'Tirar', aoConfirmar: () => { useAppStore.getState().removerProfissional(profissional.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Tirar ${profissional.nome}?`, texto: 'As visitas ficam guardadas, só sem o nome. Não dá para desfazer.', acao: 'Tirar', aoConfirmar: () => { useAppStore.getState().removerProfissional(profissional.id); aoFechar(); } })}><Trash2 size={16} aria-hidden="true" />Tirar</button>
         </div>}
         <div className="ds-folha-pe liceu-pe">
           {falha && !falha.campo && <p className="liceu-erro" role="alert">{falha.mensagem}</p>}

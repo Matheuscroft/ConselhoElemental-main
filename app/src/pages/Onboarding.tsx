@@ -38,7 +38,7 @@ export function Onboarding() {
               <ElementIcon element={id} size={30} /><div><h2>{ELEMENTS[id].name}</h2><p>{examples[id]}</p></div>
             </article>)}
           </div>
-          <button className="entry-primary entry-next" type="button" onClick={() => setOnboardingStep(1)}>Conhecer as áreas <ArrowRight size={18} aria-hidden="true" /></button>
+          <button className="ds-botao entry-next" data-tipo="primario" type="button" onClick={() => setOnboardingStep(1)}>Conhecer as áreas <ArrowRight size={18} aria-hidden="true" /></button>
         </> : <>
           <div className="entry-area-groups">
             {ELEMENT_ORDER.map((id, index) => {
@@ -49,7 +49,7 @@ export function Onboarding() {
               </details>;
             })}
           </div>
-          <div className="entry-onboarding-actions"><button className="entry-secondary" type="button" onClick={() => setOnboardingStep(0)}><ArrowLeft size={17} aria-hidden="true" />Voltar</button><button className="entry-primary" type="button" onClick={concluir}>{temPersonagem ? 'Abrir meu Santuário' : 'Criar meu mago'} <ArrowRight size={17} aria-hidden="true" /></button></div>
+          <div className="entry-onboarding-actions"><button className="ds-botao" data-tipo="fantasma" type="button" onClick={() => setOnboardingStep(0)}><ArrowLeft size={17} aria-hidden="true" />Voltar</button><button className="ds-botao" data-tipo="primario" type="button" onClick={concluir}>{temPersonagem ? 'Abrir meu Santuário' : 'Criar meu mago'} <ArrowRight size={17} aria-hidden="true" /></button></div>
         </>}
       </main>
     </div>

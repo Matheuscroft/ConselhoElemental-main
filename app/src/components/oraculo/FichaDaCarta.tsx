@@ -59,7 +59,7 @@ function Conteudo({ carta, livro }: { carta: Carta; livro?: Livro }) {
   const naipe = carta.tipo === 'menor' ? naipePorId(carta.naipe) : null;
   const simbolos = textoDaCarta(carta.id)?.simbolos ?? [];
   return <>
-    <span className="orac-moldura orac-ficha-voltar"><DialogClose className="orac-pilula"><ArrowLeft size={16} aria-hidden="true" />{naipe ? naipe.nome : 'Arcanos maiores'}</DialogClose></span>
+    <DialogClose className="ds-botao" data-tipo="secundario" data-curto=""><ArrowLeft size={16} aria-hidden="true" />{naipe ? naipe.nome : 'Arcanos maiores'}</DialogClose>
     <DialogHeader className="orac-titulo">
       <DialogTitle className="orac-ficha-titulo">{carta.nome}</DialogTitle>
       <DialogDescription>{carta.palavras.join(', ')}</DialogDescription>

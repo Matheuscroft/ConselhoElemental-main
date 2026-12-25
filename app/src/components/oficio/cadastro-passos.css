@@ -1,8 +1,8 @@
 /* Cadastro em passos */
 .oficio-form { --passos-cor: var(--oficio); }
-.oficio-passo-acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
-.oficio-passo-acoes > .ds-elo { margin-inline-end: auto; }
-.oficio-passo-acoes .ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+/* A saída à esquerda, a ação à direita; o "Cancelar" desce para o meio quando já há "Voltar". */
+.oficio-passo-acoes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.oficio-passo-acoes > :nth-child(3) { grid-column: 1 / -1; justify-self: center; }
 .oficio-resumo { list-style: none; margin: 0; padding: 0; display: grid; }
 .oficio-resumo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 6px 0; border-block-end: 1px solid rgb(var(--el-muted) / .16); }
 .oficio-resumo-rotulo { grid-column: 1; font-size: var(--ds-text-micro); text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--el-muted)); }

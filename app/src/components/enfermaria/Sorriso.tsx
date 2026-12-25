@@ -90,7 +90,7 @@ export function JanelaDoSorriso() {
     {fotos.length > 2 && <section aria-labelledby="sorriso-todas"><h3 id="sorriso-todas">Todas deste ângulo</h3>
       <Carretel key={angulo} quadros={quadros} escolhido={noMeio} aoEscolher={setNaFila} />
       <p className="ft-legenda" aria-live="polite"><strong>{nome(doMeio)}</strong></p>
-      <div className="ft-lados" role="group" aria-label="Comparar esta foto na cortina">
+      <div className="ds-fichas ds-fichas--linha ft-lados" role="group" aria-label="Comparar esta foto na cortina">
         <button type="button" aria-pressed={doMeio === primeira} disabled={noMeio === fotos.length - 1} onClick={() => comparar('antes')}>Usar como antes</button>
         <button type="button" aria-pressed={doMeio === segunda} disabled={noMeio === 0} onClick={() => comparar('depois')}>Usar como depois</button></div>
     </section>}

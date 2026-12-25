@@ -42,11 +42,11 @@ export function SegurarParaEncerrar({ children, disabled, aoCompletar }: Props) 
   const clicar = (evento: React.MouseEvent) => { if (reduzido || evento.detail === 0) aoCompletar(); };
 
   return <div className="trr-fogueira-caixa">
-    <button type="button" disabled={disabled} className="treino-acao treino-acao--principal trr-fogueira" data-segura={(segura && !disabled) || undefined} data-puf={puf || undefined}
-      style={{ '--segurar': `${SEGURAR()}ms` } as CSSProperties}
+    <button type="button" disabled={disabled} className="ds-botao trr-fogueira" data-tipo="primario" data-alto="" data-element="fogo" data-segura={(segura && !disabled) || undefined} data-puf={puf || undefined}
+      style={{ '--segurar': `${SEGURAR()}ms`, touchAction: 'none' } as CSSProperties}
       onPointerDown={apertar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
       onContextMenu={evento => evento.preventDefault()} onClick={clicar}>
-      <span className="trr-brasa-clip" aria-hidden="true"><span className="trr-brasa" /></span>
+      <span className="ds-botao-brasa" aria-hidden="true"><span className="trr-brasa" /></span>
       <svg className="trr-chama" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
         <g className="trr-lenha">
           <rect x="3" y="31" width="34" height="5.500" rx="2.700" transform="rotate(-14 20 34)" />

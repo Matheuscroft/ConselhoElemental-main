@@ -108,7 +108,7 @@ function GrimorioContent() {
           <h3 id="grimoire-character-name">{user.name}</h3>
           <div className="grimoire-streak ds-meta" data-element="fogo"><span><ArcaneIcon name="ofensiva" size={17} />{user.streak} {user.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span><span>Recorde: {user.longestStreak} {user.longestStreak === 1 ? 'dia' : 'dias'}</span></div>
         </div>
-        <div className="grimoire-profile-actions"><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}>Editar nome</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem">{mago ? 'Camarim · editar mago' : 'Criar meu mago'}</Link></div>
+        <div className="grimoire-profile-actions" data-curto=""><button ref={nameTrigger} className="ds-botao" data-tipo="secundario" type="button" onClick={() => { setNewName(user.name); setEditName(true); }}>Editar nome</button><Link className="ds-botao" data-tipo="secundario" to="/criar-personagem">{mago ? 'Camarim · editar mago' : 'Criar meu mago'}</Link></div>
         <div className="grimoire-resources">
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />
@@ -151,7 +151,7 @@ function GrimorioContent() {
       <DialogContent className="grimoire-dialog ds-folha" showCloseButton={false} aria-labelledby="grimoire-name-title" aria-describedby="grimoire-name-description" onCloseAutoFocus={event => { event.preventDefault(); nameTrigger.current?.focus(); }}>
         <DialogHeader><DialogTitle id="grimoire-name-title">Nome do personagem</DialogTitle><DialogDescription id="grimoire-name-description">Como você quer aparecer em sua jornada?</DialogDescription></DialogHeader>
         <DialogClose className="grimoire-dialog-close" aria-label="Fechar edição de nome"><ArcaneIcon name="fechar" size={20} /></DialogClose>
-        <form onSubmit={event => { event.preventDefault(); handleNameSave(); }}><label className="ds-campo" htmlFor="grimoire-name-input"><span>Seu nome</span><input id="grimoire-name-input" value={newName} onChange={event => setNewName(event.target.value)} autoComplete="nickname" autoFocus required /></label><div className="ds-folha-pe"><button className="ds-botao" data-tipo="secundario" type="button" onClick={() => setEditName(false)}>Cancelar</button><button className="ds-botao" data-tipo="primario" type="submit" disabled={!newName.trim()}>Salvar nome</button></div></form>
+        <form onSubmit={event => { event.preventDefault(); handleNameSave(); }}><label className="ds-campo" htmlFor="grimoire-name-input"><span>Seu nome</span><input id="grimoire-name-input" value={newName} onChange={event => setNewName(event.target.value)} autoComplete="nickname" autoFocus required /></label><div className="ds-folha-pe"><button className="ds-botao" data-tipo="fantasma" type="button" onClick={() => setEditName(false)}>Cancelar</button><button className="ds-botao" data-tipo="primario" type="submit" disabled={!newName.trim()}>Salvar nome</button></div></form>
       </DialogContent>
     </Dialog>
   </AppLayout>;

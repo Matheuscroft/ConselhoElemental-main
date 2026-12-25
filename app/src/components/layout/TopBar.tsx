@@ -200,18 +200,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           <details className="acc-secao"><summary><span className="acc-sigilo" aria-hidden="true"><ArcaneIcon name="astrolabio" size={22} /></span><span className="acc-rotulo">Preferências e integrações</span><ChevronDown className="acc-seta" size={18} aria-hidden="true" /></summary><div className="acc-secao-corpo">
           <div className="space-y-3 rounded-lg border border-white/15 p-3">
             <p className="text-sm font-medium text-white">Início da semana</p>
-            <div className="inline-flex rounded-lg border border-white/20 bg-white/5 p-1 text-xs">
+            <div className="flex gap-2" role="group" aria-label="Início da semana" data-curto="">
               <button
                 type="button"
                 onClick={() => setWeekStartsOn(0)}
-                className={`rounded-md px-2 py-1 ${weekStartsOn === 0 ? 'bg-mystic-gold/20 text-mystic-gold' : 'text-white/70'}`}
+                className="ds-botao flex-1" data-tipo="secundario" aria-pressed={weekStartsOn === 0}
               >
                 Domingo
               </button>
               <button
                 type="button"
                 onClick={() => setWeekStartsOn(1)}
-                className={`rounded-md px-2 py-1 ${weekStartsOn === 1 ? 'bg-mystic-gold/20 text-mystic-gold' : 'text-white/70'}`}
+                className="ds-botao flex-1" data-tipo="secundario" aria-pressed={weekStartsOn === 1}
               >
                 Segunda
               </button>
@@ -222,7 +222,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <p className="text-sm font-medium text-white">De onde você olha o céu</p>
             <p className="text-xs text-white/70">O sol, a lua, as estações e as horas do app seguem este lugar.</p>
             <EscolhaDoLugar />
-            <a href="/despertar" className="inline-flex min-h-[44px] items-center text-xs text-white/70 underline underline-offset-4">
+            <a href="/despertar" className="ds-elo">
               Rever a introdução
             </a>
           </div>
@@ -270,6 +270,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <Button
                 type="button"
                 variant="outline"
+                className="flex-auto"
                 disabled
               >
                 Conectar Google
@@ -277,6 +278,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <Button
                 type="button"
                 variant="secondary"
+                className="flex-auto"
                 disabled
               >
                 Sincronizar agora

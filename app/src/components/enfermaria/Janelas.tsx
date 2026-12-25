@@ -73,7 +73,7 @@ function Corpo({ pedido, fechar }: { pedido: PedidoDeJanela; fechar: () => void 
     case 'tratamento': return <FormDeTratamento problemaId={pedido.problemaId} aoSalvar={fechar} />;
     case 'confirmar': return <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={fechar}>{pedido.cancelar ?? 'Manter'}</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
+      <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => { fechar(); pedido.aoConfirmar(); }}>{pedido.rotulo}</button>
     </div>;
   }
 }

@@ -38,16 +38,16 @@ export function AccountConnectionCard({ sync, profileName }: { sync: LiveAccount
         <div role="status" aria-live="polite" className="account-connection-state" data-saved={saved}>{view.status === 'offline' || paused ? <CloudOff size={18} aria-hidden="true" /> : <CloudCheck size={18} aria-hidden="true" />}<span>{view.message}</span></div>
         {date && <small>Última versão salva: {date}</small>}
         <p>Atividades, XP, conquistas e treinos são salvos juntos. Tudo é sincronizado sozinho entre seus aparelhos, inclusive o que você fizer sem internet.</p>
-        {paused && <a className="account-connection-primary" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Entrar de novo</a>}
+        {paused && <a className="ds-botao" data-tipo="primario" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Entrar de novo</a>}
         {following ? <small>Para sair, trocar a senha ou excluir a conta, use a outra aba aberta do app, ou feche-a e volte aqui.</small> : <>
-          <button type="button" className="account-connection-link" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" disabled={leaving} onClick={() => void disconnect()}>{leaving ? 'Salvando e saindo…' : 'Sair da conta'}</button>
           {!paused && <AccountPasswordSection sync={sync} />}
           {!paused && <AccountDeleteSection sync={sync} />}
         </>}
       </> : <>
         <p>Guarde sua jornada e continue em qualquer aparelho.</p>
-        <a className="account-connection-primary" href="/?progresso=conta&modo=cadastro"><UserRoundPlus size={20} aria-hidden="true" />Criar minha conta</a>
-        <a className="account-connection-link" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Já tenho conta</a>
+        <a className="ds-botao" data-tipo="primario" href="/?progresso=conta&modo=cadastro"><UserRoundPlus size={20} aria-hidden="true" />Criar minha conta</a>
+        <a className="ds-botao" data-tipo="secundario" href="/?progresso=conta"><LogIn size={18} aria-hidden="true" />Já tenho conta</a>
         <small>O cadastro preserva seu progresso. Se a conta já tiver progresso, os dois são juntados.</small>
       </>}
     </div>

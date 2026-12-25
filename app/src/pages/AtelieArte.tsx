@@ -24,6 +24,7 @@ import { nivelAtual } from '@/lib/atelie/plano';
 import { NIVEIS, SITUACOES_DA_ARTE, SITUACOES_DA_OBRA, ideiasDe, midiasDe, obrasDe, proximoEvento, tipoDe, topicosDe, type SituacaoDaObra } from '@/lib/atelie/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import './liceu.css';
 import './atelie.css';
 
@@ -45,6 +46,7 @@ export function AtelieArte() {
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
   const [editar, setEditar] = useState(false), [aba, setAba] = useState<Aba>('hoje');
   const [titulo, setTitulo] = useState(''), [ideia, setIdeia] = useState(''), [erro, setErro] = useState('');
+  const [pedir, confirmacao] = useConfirmar();
   const navigate = useNavigate(), aberto = useRelogios()[chaveDoRelogio('sessao', arteId)], emAberto = !!aberto && (aberto.desde !== null || aberto.antes > 0);
   // Vindo da barra de foco: abre a sessão (se ela ainda existe) ou leva até as ferramentas. Cada toque tem a sua chave.
   const [params, setParams] = useSearchParams(), { key } = useLocation(), pedido = params.get('andamento'), aAbrir = pedido ? key : null;
@@ -135,13 +137,15 @@ export function AtelieArte() {
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
 
       <div className="atelie-rodape">
-        <button type="button" className="ds-elo" onClick={() => {
-          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); esquecerRelogios(arte.id); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
-        }}>Tirar do Ateliê</button>
+        <button type="button" className="ds-elo" onClick={() => pedir({
+          titulo: `Tirar "${arte.nome}"?`, texto: 'As obras, as fotos e o plano dela saem junto. As sessões já feitas continuam valendo.', acao: 'Tirar do Ateliê',
+          aoConfirmar: () => { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); esquecerRelogios(arte.id); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); },
+        })}>Tirar do Ateliê</button>
       </div>
     </div>
     <JanelaDaArte aberta={editar} arte={arte} aoFechar={() => setEditar(false)} aoSalvar={() => setEditar(false)} />
     {sessao && <FolhaDaSessao arte={arte} aberta rodarAoAbrir={!emAberto} aoFechar={fecharSessao} />}
+    {confirmacao}
   </AppLayout>;
 }
 

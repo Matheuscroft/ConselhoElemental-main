@@ -7,6 +7,7 @@ import type { Documento } from '@/lib/liceu/formacao';
 import type { Curso } from '@/lib/liceu/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { dataCurta, tentar } from './comum';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 /** Apaga do servidor fotos que deixaram de ser usadas. Sem internet, o arquivo só sobra. */
 export function useDescartarFotos() {
@@ -22,7 +23,7 @@ export function useDescartarFotos() {
 export function Documentos({ curso }: { curso: Curso }) {
   const conta = useContext(AccountConnectionContext);
   const descartar = useDescartarFotos();
-  const [erro, setErro] = useState(''), [remontar, setRemontar] = useState(0), [ocupado, setOcupado] = useState('');
+  const [erro, setErro] = useState(''), [remontar, setRemontar] = useState(0), [ocupado, setOcupado] = useState(''), [pedir, confirmacao] = useConfirmar();
   const [aberta, setAberta] = useState<{ id: string; url: string } | null>(null);
   const loja = useAppStore.getState();
   const documentos = curso.documentos ?? [];
@@ -58,10 +59,10 @@ export function Documentos({ curso }: { curso: Curso }) {
       {documentos.map(item => <div key={item.id} className="liceu-form">
         <div className="liceu-linha">
           <span>{item.nome}{item.data ? ` · ${dataCurta(item.data)}` : ''}</span>
-          <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => {
-            if (!window.confirm(`Apagar ${item.nome}${item.foto ? ' e a foto' : ''}?`)) return;
-            setErro(tentar(() => loja.removerDaFormacao(curso.id, 'documentos', item.id))); descartar([item]);
-          }}>Apagar</button>
+          <button type="button" className="ds-elo" aria-label={`Apagar ${item.nome}`} onClick={() => pedir({
+            titulo: `Apagar ${item.nome}${item.foto ? ' e a foto' : ''}?`, texto: 'Não dá para desfazer.', acao: 'Apagar',
+            aoConfirmar: () => { setErro(tentar(() => loja.removerDaFormacao(curso.id, 'documentos', item.id))); descartar([item]); },
+          })}>Apagar</button>
         </div>
         {conta && <div className="liceu-acoes">
           <label className="ds-elo liceu-arquivo">{ocupado === item.id ? 'Enviando…' : item.foto ? 'Trocar foto' : 'Juntar foto'}
@@ -84,6 +85,7 @@ export function Documentos({ curso }: { curso: Curso }) {
         <button type="submit" className="ds-botao" data-tipo="secundario">Guardar</button>
       </form>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+      {confirmacao}
     </div>
   </details>;
 }

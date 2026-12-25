@@ -54,24 +54,24 @@ export function AguaDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
     <p className="agua-leitura" role="status">
       <strong>{numero(total)}</strong><span>de {numero(meta)} ml</span><em>{situacao}</em>
     </p>
-    <div className="agua-goles">
+    <div className="agua-goles" data-curto="">
       {rapidos.map(recipiente => {
         const Icone = ICONE[recipiente.tipo] ?? GlassWater;
-        return <button key={recipiente.id} type="button" className="agua-gole" title={recipiente.nome} aria-label={`Somar ${recipiente.nome}, ${numero(recipiente.volumeMl)} ml`}
+        return <button key={recipiente.id} type="button" className="ds-botao" data-tipo="secundario" title={recipiente.nome} aria-label={`Somar ${recipiente.nome}, ${numero(recipiente.volumeMl)} ml`}
           onClick={() => agir(() => { drinkWater(recipiente.id, date); })}>
           <Icone size={16} strokeWidth={1.7} aria-hidden="true" />
-          <strong>+{numero(recipiente.volumeMl)}</strong>
+          +{numero(recipiente.volumeMl)}
         </button>;
       })}
-      <button type="button" className="agua-gole" aria-expanded={outro} aria-label="Somar outra quantidade" onClick={() => setOutro(!outro)}>
-        <Plus size={16} strokeWidth={1.7} aria-hidden="true" /><strong>Outro</strong>
+      <button type="button" className="ds-botao" data-tipo="secundario" aria-expanded={outro} aria-label="Somar outra quantidade" onClick={() => setOutro(!outro)}>
+        <Plus size={16} strokeWidth={1.7} aria-hidden="true" />Outro
       </button>
     </div>
     {outro && <form className="agua-outro" onSubmit={somarOutro}>
       <label><span className="sr-only">Quantidade em ml</span>
         <input type="number" inputMode="numeric" min={LIMITES.volumeMinMl} max={LIMITES.volumeMaxMl} step={1} required autoFocus
           placeholder="ml" value={valor} onChange={event => setValor(event.target.value)} /></label>
-      <button type="submit">Somar</button>
+      <button type="submit" className="ds-botao" data-tipo="secundario" data-curto="">Somar</button>
     </form>}
     {excesso && <p className="agua-alerta" role="alert">Mais de 1 L em uma hora: vá com calma.</p>}
     {erro && <p className="agua-alerta" role="alert">{erro}</p>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, HeartPulse } from 'lucide-react';
+import { CalendarPlus, HeartPulse, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { CampoDeMes } from '@/components/ui/CampoDeMes';
@@ -91,7 +91,7 @@ export function DaParte({ local }: { local: Local }) {
     <CorpoNaParte local={local} />
     {vizinhasDe(local).length > 0 && <nav aria-label={local.parte === 'cabeca' ? 'Uma parte do rosto' : 'Não era aqui?'} className="enf-vizinhas">
       <small>{local.parte === 'cabeca' ? 'Uma parte do rosto, ou em volta:' : 'Não era aqui?'}</small>
-      <div className="enf-fichas">{vizinhasDe(local).map(v => <button key={chaveDoLocal(v)} type="button" className="enf-ficha" onClick={() => abrir({ tipo: 'parte', local: v })}>{nomeDoLocal(v)}</button>)}</div>
+      <div className="ds-fichas ds-fichas--linha">{vizinhasDe(local).map(v => <button key={chaveDoLocal(v)} type="button" onClick={() => abrir({ tipo: 'parte', local: v })}>{nomeDoLocal(v)}</button>)}</div>
     </nav>}
     <p className="enf-nota">Em emergência, ligue 192 (SAMU).</p>
   </div>;
@@ -124,7 +124,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
     <label className="ds-campo"><span>Nome, do jeito que você chama</span><input value={nome} maxLength={80} placeholder="Ex.: dor no ombro, hérnia de disco" onChange={e => { setNome(e.target.value); setErro(''); }} /></label>
     {!antigo && !nome.trim() && comuns.length > 0 && <div className="enf-comuns">
       <small>Nomes comuns {local ? `em ${nomeDoLocal({ parte: local.parte }).toLowerCase()}` : ''}, só para poupar digitação:</small>
-      <div className="enf-fichas">{comuns.map(c => <button key={c} type="button" className="enf-ficha" onClick={() => { setNome(c); setErro(''); }}>{c}</button>)}</div>
+      <div className="ds-fichas ds-fichas--linha">{comuns.map(c => <button key={c} type="button" onClick={() => { setNome(c); setErro(''); }}>{c}</button>)}</div>
     </div>}
     <EscolherLocal rotulo="Onde fica" valor={local} aoMudar={setLocal} vazio={local ? undefined : 'Escolha uma parte'} />
     {naBoca && <EscolherDentes dentes={dentes} aoMudar={setDentes} />}
@@ -133,7 +133,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
     <details open={afeta.length > 0 || Boolean(antigo?.desde || antigo?.especialidade || antigo?.estrutura)}><summary>Mais detalhes</summary><div className="enf-form">
       <Escolha legenda="Onde exatamente" marcadas={estrutura ? [estrutura] : []} opcoes={ESTRUTURAS.map(e => ({ id: e.id, nome: e.nome }))} aoAlternar={id => setEstrutura(id as EstruturaId)} />
       <fieldset className="enf-escolha"><legend>Também afeta</legend>
-        {afeta.length > 0 && <div>{afeta.map(a => <button key={chaveDoLocal(a)} type="button" className="enf-ficha" aria-label={`Tirar ${nomeDoLocal(a)}`} onClick={() => setAfeta(afeta.filter(x => !mesmoLocal(x, a)))}>{nomeDoLocal(a)} ✕</button>)}</div>}
+        {afeta.length > 0 && <div className="ds-fichas ds-fichas--linha">{afeta.map(a => <button key={chaveDoLocal(a)} type="button" aria-label={`Tirar ${nomeDoLocal(a)}`} onClick={() => setAfeta(afeta.filter(x => !mesmoLocal(x, a)))}>{nomeDoLocal(a)} ✕</button>)}</div>}
         <EscolherLocal rotulo="Somar uma parte" valor={undefined} vazio="Escolha para somar" aoMudar={a => { if (a && !afeta.some(x => mesmoLocal(x, a))) setAfeta([...afeta, a]); }} />
         <small>Na hérnia de disco, por exemplo: a coluna lombar é onde fica, e a perna é afetada.</small>
       </fieldset>
@@ -143,7 +143,7 @@ export function FormDeProblema({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJ
     </div></details>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antigo && <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'apagar-problema', id: antigo.id })}>Apagar problema</button>}
+    {antigo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({ tipo: 'apagar-problema', id: antigo.id })}><Trash2 size={16} aria-hidden="true" />Apagar problema</button>}
   </form>;
 }
 
@@ -156,11 +156,11 @@ export function ApagarProblema({ id, aoSair }: { id: string; aoSair: () => void 
   return <div className="enf-form">
     <p className="enf-nota">{notas ? `As ${notas === 1 ? 'anotação' : `${notas} anotações`} dele também saem. ` : ''}Não dá para desfazer.</p>
     {soDele > 0 ? <>
-      <p>{soDele === 1 ? 'Um atendimento ou receita está ligado só a ele.' : `${soDele} atendimentos e receitas estão ligados só a ele.`} Um atendimento apagado leva as anotações das sessões. Os pontos já ganhos ficam.</p>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar e manter os outros registros</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(true)}>Apagar com eles, e as fotos e PDF</button>
-    </> : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => apagar(false)}>Apagar problema</button>}
-    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Manter</button>
+      <p>{soDele === 1 ? 'Um atendimento ou receita está ligado só a ele.' : `${soDele} atendimentos e receitas estão ligados só a ele.`} Um atendimento apagado leva as anotações das sessões, as fotos e os PDFs. Os pontos já ganhos ficam.</p>
+      <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => apagar(false)}>Apagar só o problema</button>
+      <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => apagar(true)}>Apagar com os atendimentos</button>
+    </> : <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => apagar(false)}>Apagar problema</button>}
+    <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoSair}>Manter</button>
   </div>;
 }
 
@@ -297,7 +297,7 @@ export function FormDeAtendimento({ pedido, aoSalvar }: { pedido: Extract<Pedido
     </>}
     <Erro texto={erro} />
     {antigo && (temCaderno(antigo) || temAnotacoes) && <Link className="ds-elo" to={enderecoDoCaderno(antigo.id)}>Abrir o caderno das sessões</Link>}
-    {antigo && <button type="button" className="ds-elo" onClick={apagar}>Apagar atendimento</button>}
+    {antigo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagar}><Trash2 size={16} aria-hidden="true" />Apagar atendimento</button>}
     <div className="ds-folha-pe">
       <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => antigo || passo === 0 ? aoSalvar() : ir(passo - 1)}>{antigo || passo === 0 ? 'Cancelar' : 'Voltar'}</button>
       <button type="submit" className="ds-botao" data-tipo="primario">{antigo || passo === 2 ? 'Guardar' : 'Continuar'}</button>
@@ -341,10 +341,10 @@ export function FormDeProfissional({ id, aoSalvar }: { id?: string; aoSalvar: ()
     <label className="ds-campo"><span>Telefone</span><input type="tel" value={telefone} maxLength={30} onChange={e => setTelefone(e.target.value)} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antigo && <button type="button" className="ds-elo" onClick={() => abrir({
+    {antigo && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
       tipo: 'confirmar', titulo: `Apagar ${antigo.nome}?`, rotulo: 'Apagar', texto: 'Os problemas e atendimentos ligados ficam, só sem o nome.',
       aoConfirmar: () => loja().apagarProfissionalDaEnfermaria(antigo.id),
-    })}>Apagar profissional</button>}
+    })}><Trash2 size={16} aria-hidden="true" />Apagar profissional</button>}
   </form>;
 }
 
@@ -363,7 +363,7 @@ export function FormDeNota({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJanel
     <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antiga && <button type="button" className="ds-elo" onClick={() => { loja().apagarNotaDaEnfermaria(antiga.id); aoSalvar(); }}>Apagar anotação</button>}
+    {antiga && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja().apagarNotaDaEnfermaria(antiga.id); aoSalvar(); }}><Trash2 size={16} aria-hidden="true" />Apagar anotação</button>}
   </form>;
 }
 
@@ -385,11 +385,11 @@ export function Privacidade({ aoSair }: { aoSair: () => void }) {
     <InterruptorDoTemporal />
     {temAlgo && <>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={exportarEnfermaria}>Exportar em JSON</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
         tipo: 'confirmar', titulo: 'Apagar tudo da Enfermaria?', rotulo: 'Apagar tudo',
         texto: 'Problemas, atendimentos, receitas, profissionais, anotações, fotos e PDF saem de todos os seus aparelhos. Os pontos já ganhos ficam. Não dá para desfazer.',
         aoConfirmar: () => descartar(loja().apagarTudoDaEnfermaria()),
-      })}>Apagar tudo da Enfermaria</button>
+      })}><Trash2 size={16} aria-hidden="true" />Apagar tudo da Enfermaria</button>
     </>}
     <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({
       tipo: 'confirmar', titulo: 'Retirar o consentimento?', rotulo: temAlgo ? 'Apagar tudo e retirar' : 'Retirar',

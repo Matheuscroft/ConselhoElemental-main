@@ -38,8 +38,8 @@ export function CampoDaMesa({ valor, aoMudar }: { valor: Rascunho['mesa']; aoMud
           ...alimentos.map(item => ({ valor: `alimento:${item.id}`, rotulo: item.nome, detalhe: 'Alimentos e receitas' })),
           ...salvas.map(item => ({ valor: `salva:${item.id}`, rotulo: item.nome, detalhe: 'Refeições salvas' }))]} /></label>}
     <div className="botica-formatos">
-      <button type="button" className="ds-elo" onClick={() => setCriando('alimento')}><Plus size={16} aria-hidden="true" />Criar alimento</button>
-      <button type="button" className="ds-elo" onClick={() => setCriando('receita')}><Plus size={16} aria-hidden="true" />Criar receita</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" onClick={() => setCriando('alimento')}><Plus size={16} aria-hidden="true" />Criar alimento</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" onClick={() => setCriando('receita')}><Plus size={16} aria-hidden="true" />Criar receita</button>
     </div>
     {valor?.alvo.startsWith('alimento:') && <label className="ds-campo"><span>Quanto de cada vez (g ou ml)</span>
       <input inputMode="decimal" value={valor.gramas} onChange={event => aoMudar({ ...valor, gramas: event.target.value })} /></label>}

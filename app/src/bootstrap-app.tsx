@@ -9,6 +9,7 @@ import './styles/elemental-rewards.css'
 import './styles/elemental-profundidade.css'
 import './styles/elemental-vidro.css'
 import './styles/elemental-calendario.css'
+import './styles/botao-fita.css'
 import { ElementalMotion } from './components/motion/ElementalMotion'
 import AuroraBackground from './components/ui/aurora-background'
 

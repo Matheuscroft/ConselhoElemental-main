@@ -85,7 +85,7 @@
 .lz-cartao-barra { display: block; block-size: 6px; border-radius: 6px; background: rgb(var(--el-muted) / .22); overflow: hidden; }
 .lz-cartao-barra i { display: block; block-size: 100%; background: linear-gradient(90deg, #b9372e, #e0574a); }
 .lz-cartao-pct { font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
-.lz-cartao .ds-botao { justify-self: start; margin-block-start: 4px; min-block-size: 44px; }
+.lz-cartao .ds-botao { justify-self: start; margin-block-start: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .lz-cartao { animation: lz-sai var(--ds-duration-settle) var(--ds-ease) both; }
 }

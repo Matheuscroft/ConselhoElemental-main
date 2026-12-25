@@ -40,8 +40,8 @@ test('a folha tem cabeçalho com título, indicador de etapas e rodapé com UMA 
   });
   assert.match(folha({ etapaInicial: 2 }), /data-tipo="primario"[^>]*>Conjurar ciclo</);
   assert.match(folha({ etapaInicial: 0, rotuloContinuar: () => 'Continuar com Água' }), /data-tipo="primario"[^>]*>Continuar com Água</);
-  assert.match(folha({ etapaInicial: 0 }), /data-tipo="secundario"[^>]*>Cancelar</);
-  assert.match(folha({ etapaInicial: 1 }), /data-tipo="secundario"[^>]*>Voltar</);
+  assert.match(folha({ etapaInicial: 0 }), /data-tipo="fantasma"[^>]*>Cancelar</);
+  assert.match(folha({ etapaInicial: 1 }), /data-tipo="fantasma"[^>]*>Voltar</);
 });
 
 test('o wash do elemento entra em todas as etapas; sem elemento a raiz marca o anel das quatro cores', () => {

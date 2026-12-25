@@ -11,7 +11,7 @@ export function Escolha<T extends string | number | null>({ rotulo, valor, opcoe
   return (
     <div className="ds-campo lab-campo" role="radiogroup" aria-label={rotulo}>
       <span className="lab-rotulo">{rotulo}</span>
-      <div className="lab-segmentos">
+      <div className="ds-fichas ds-fichas--linha">
         {opcoes.map((opcao) => (
           <button key={String(opcao.valor)} type="button" role="radio" aria-checked={opcao.valor === valor} onClick={() => aoMudar(opcao.valor)}>
             {opcao.texto}
@@ -45,7 +45,8 @@ export function Texto({ rotulo, valor, aoMudar }: { rotulo: string; valor: strin
 
 /** `fixa`: the main button of a long block stays in view at the foot of the screen while you tune its sliders. */
 export function Acao({ children, aoClicar, primaria = false, fixa = false }: { children: ReactNode; aoClicar: () => void; primaria?: boolean; fixa?: boolean }) {
-  return <button type="button" className="ds-botao lab-acao" data-tipo={primaria ? 'primario' : undefined} data-primaria={primaria || undefined} data-fixa={fixa || undefined} onClick={aoClicar}>{children}</button>;
+  const botao = <button type="button" className="ds-botao lab-acao" data-tipo={primaria ? 'primario' : undefined} data-primaria={primaria || undefined} onClick={aoClicar}>{children}</button>;
+  return fixa ? <div className="ds-pe-fixo">{botao}</div> : botao;
 }
 
 export function Bloco({ titulo, nota, children }: { titulo: string; nota?: string; children: ReactNode }) {

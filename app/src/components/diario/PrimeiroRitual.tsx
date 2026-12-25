@@ -121,12 +121,12 @@ export function PrimeiroRitualCartao({ estado }: { estado: PrimeiroRitualEstado 
       <p className="pr-detalhe">{rotuloDoRitual(estado)}</p>
       <div className="pr-acoes">
         <button type="button" className="ds-botao" data-tipo="primario" onClick={estado.aceitar}>Aceitar este encargo</button>
-        <button type="button" className="ds-botao" data-tipo="secundario" onClick={abrirFolha}>Escolher outro</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-longo="" onClick={abrirFolha}>Escolher outro</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={estado.agoraNao}>Agora não</button>
       </div>
-      <button type="button" className="ds-elo pr-agora-nao" onClick={estado.agoraNao}>Agora não</button>
     </> : <>
       <p className="pr-texto">Faça agora e volte para concluir. O Conselho está olhando.</p>
-      <div className="pr-acoes" data-um>
+      <div className="pr-acoes">
         <button type="button" className="ds-botao" data-tipo="primario" onClick={estado.concluir}>Concluir</button>
       </div>
     </>}
@@ -158,8 +158,8 @@ export function ProximoCapitulo({ estado }: { estado: PrimeiroRitualEstado }) {
     </header>
     <p className="pr-texto">Um encargo se faz uma vez. Um ciclo se repete e cria constância.</p>
     <div className="pr-acoes">
-      <Link className="ds-botao" data-tipo="secundario" to="/ciclos" onClick={estado.dispensarProximo}>Criar meu primeiro ciclo</Link>
-      <button type="button" className="ds-elo" onClick={estado.dispensarProximo}>Depois</button>
+      <Link className="ds-botao" data-tipo="secundario" data-longo="" to="/ciclos" onClick={estado.dispensarProximo}>Criar meu primeiro ciclo</Link>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={estado.dispensarProximo}>Depois</button>
     </div>
   </article>;
 }

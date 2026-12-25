@@ -71,7 +71,7 @@ function NovaExcecao({ oficioId, aoFechar }: { oficioId: string; aoFechar: () =>
       <small className="oficio-dica">Só a categoria fica guardada, nunca diagnóstico. Ela não vai para a IA nem para exportações sem você marcar.</small></label>}
     <p className="oficio-dica" id={`${id}-nota`}>Exceção nunca conta como falha: o ciclo não fica pendente e nada quebra. Também não pontua, porque não houve trabalho.</p>
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
-    <div className="oficio-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button><button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button></div>
+    <div className="oficio-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button><button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Cancelar</button></div>
   </form>;
 }
 
@@ -105,8 +105,8 @@ function DiaDoOficio({ oficio }: { oficio: Oficio }) {
     {feita?.oficio && <div className="oficio-avaliacao" role="group" aria-labelledby={`${id}-aval`}>
       <h3 id={`${id}-aval`}>Como foi o dia?</h3>
       <p className="oficio-dica">Isso não muda a pontuação. Serve só para você ver padrões.</p>
-      <fieldset><legend>Foco</legend>{NIVEIS_FOCO.map((rotulo, i) => <button key={rotulo} type="button" className="ds-elo" aria-pressed={feita.oficio?.foco === i + 1} onClick={() => avaliar({ foco: i + 1 })}>{rotulo}</button>)}</fieldset>
-      <fieldset><legend>Desgaste</legend>{NIVEIS_DESGASTE.map((rotulo, i) => <button key={rotulo} type="button" className="ds-elo" aria-pressed={feita.oficio?.desgaste === i + 1} onClick={() => avaliar({ desgaste: i + 1 })}>{rotulo}</button>)}</fieldset>
+      <fieldset><legend>Foco</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_FOCO.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.foco === i + 1} onClick={() => avaliar({ foco: i + 1 })}>{rotulo}</button>)}</div></fieldset>
+      <fieldset><legend>Desgaste</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_DESGASTE.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.desgaste === i + 1} onClick={() => avaliar({ desgaste: i + 1 })}>{rotulo}</button>)}</div></fieldset>
       <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={2} maxLength={500} value={nota} onChange={evento => setNota(evento.target.value)} onBlur={() => nota !== (feita.oficio?.nota ?? '') && avaliar({ nota })} /></label>
       {erro && <p className="oficio-erro" role="alert">{erro}</p>}
     </div>}
@@ -225,8 +225,8 @@ export function PaginaOficio() {
       <AlertDialog open={apagar} onOpenChange={setApagar}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Apagar este ofício?</AlertDialogTitle>
           <AlertDialogDescription>Os turnos e as exceções dele são apagados e o ciclo sai dos Ciclos. Os pontos que já entraram ficam.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (escolhido) store().removeOficio(escolhido.id); setApagar(false); setMensagem('Ofício apagado.'); }}>Apagar</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+          <AlertDialogFooter><AlertDialogCancel>Manter</AlertDialogCancel>
+            <AlertDialogAction data-tipo="perigo" onClick={() => { if (escolhido) store().removeOficio(escolhido.id); setApagar(false); setMensagem('Ofício apagado.'); }}>Apagar</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
       </AlertDialog>
     </div>
   </AppLayout>;

@@ -13,13 +13,14 @@ import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, p
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 /** A página de um curso: períodos, disciplinas, recessos e a conclusão. Níveis sem uso não aparecem. */
 export function LiceuCurso() {
   const { cursoId } = useParams();
   const itens = useAppStore(state => state.liceuItens);
   const curso = itens.find((item): item is Curso => item.kind === 'curso' && item.id === cursoId);
-  const [editando, setEditando] = useState(false), [mensagem, setMensagem] = useState('');
+  const [editando, setEditando] = useState(false), [mensagem, setMensagem] = useState(''), [pedir, confirmacao] = useConfirmar();
   const navigate = useNavigate();
   const descartarFotos = useDescartarFotos();
   const loja = useAppStore.getState();
@@ -52,11 +53,10 @@ export function LiceuCurso() {
         <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}>Editar</button>
         {curso.situacao === 'concluido'
           ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja.reabrirCurso(curso.id); setMensagem('Curso reaberto.'); }}>Reabrir</button>
-          : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
-            if (!window.confirm(`Concluir ${curso.nome}?`)) return;
-            const pontos = loja.concluirCurso(curso.id);
-            setMensagem(pontos ? `Curso concluído: +${pontos.toLocaleString('pt-BR')} em Terra.` : 'Curso concluído.');
-          }}>Concluir curso</button>}
+          : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({
+            titulo: `Concluir ${curso.nome}?`, texto: 'Dá para reabrir depois, mas isso tira o bônus de Terra, e ele não entra de novo.', acao: 'Concluir curso', tipo: 'primario',
+            aoConfirmar: () => { const pontos = loja.concluirCurso(curso.id); setMensagem(pontos ? `Curso concluído: +${pontos.toLocaleString('pt-BR')} em Terra.` : 'Curso concluído.'); },
+          })}>Concluir curso</button>}
       </div>
       <p className="liceu-nota" role="status">{mensagem}</p>
       <ParaRevisar disciplinas={disciplinas} />
@@ -89,18 +89,19 @@ export function LiceuCurso() {
         <Formacao curso={curso} />
       </section>
 
-      <button type="button" className="ds-elo" onClick={() => {
-        if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;
-        loja.removerCurso(curso.id); descartarFotos(curso.documentos ?? []); navigate('/liceu');
-      }}>Apagar o curso</button>
+      <button type="button" className="ds-elo" onClick={() => pedir({
+        titulo: `Apagar ${curso.nome}?`, texto: 'As disciplinas e a grade saem junto. Os pontos já ganhos ficam e os encargos continuam na lista.', acao: 'Apagar o curso',
+        aoConfirmar: () => { loja.removerCurso(curso.id); descartarFotos(curso.documentos ?? []); navigate('/liceu'); },
+      })}>Apagar o curso</button>
     </div>
     <JanelaDoCurso aberta={editando} curso={curso} aoFechar={() => setEditando(false)} aoSalvar={() => setEditando(false)} />
+    {confirmacao}
   </AppLayout>;
 }
 
 /** O nome do período, com renomear e apagar. */
 function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
-  const [editando, setEditando] = useState(false), [erro, setErro] = useState('');
+  const [editando, setEditando] = useState(false), [erro, setErro] = useState(''), [pedir, confirmacao] = useConfirmar();
   const loja = useAppStore.getState();
   if (editando) return <><h2 id={`liceu-periodo-${periodo.id}`} className="ds-titulo-ornado">{periodo.nome}</h2><form className="liceu-duas" onSubmit={evento => {
     evento.preventDefault();
@@ -109,14 +110,15 @@ function TituloDoPeriodo({ periodo }: { periodo: Periodo }) {
   }}>
     <label className="liceu-form ds-campo"><span>Nome do período</span><input name="nome" defaultValue={periodo.nome} required maxLength={120} /></label>
     <button type="submit" className="ds-botao" data-tipo="secundario">Salvar nome</button>
-    <button type="button" className="ds-elo" onClick={() => setEditando(false)}>Cancelar</button>
+    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEditando(false)}>Cancelar</button>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
   </form></>;
   const datas = (inicio: string, fim: string) => setErro(tentar(() => loja.datasDoPeriodo(periodo.id, inicio, fim)));
   return <><h2 id={`liceu-periodo-${periodo.id}`} className="ds-titulo-ornado">{periodo.nome}</h2>
   <div className="liceu-acoes liceu-acoes-centro">
     <button type="button" className="ds-elo" onClick={() => setEditando(true)}>Renomear</button>
-    <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar período</button>
+    <button type="button" className="ds-elo" onClick={() => pedir({ titulo: `Apagar ${periodo.nome}?`, texto: 'As disciplinas ficam no curso.', acao: 'Apagar período', aoConfirmar: () => loja.removerPeriodo(periodo.id) })}>Apagar período</button>
+    {confirmacao}
   </div>
   <details>
     <summary>{periodo.inicio || periodo.fim ? `De ${periodo.inicio ? dataCurta(periodo.inicio) : '…'} a ${periodo.fim ? dataCurta(periodo.fim) : '…'}` : 'Datas do período'}</summary>

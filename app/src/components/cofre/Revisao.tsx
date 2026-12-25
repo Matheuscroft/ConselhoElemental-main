@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { emReais, lerCentavos, paraCampo } from '@/lib/cofre/dinheiro';
 import { inicioDoMes } from '@/lib/cofre/datas';
@@ -11,6 +11,11 @@ import { useEscolha } from './privacidade';
 import { mensagemDe } from './avisos';
 
 const curto = (chave: string) => `${chave.slice(8, 10)}/${chave.slice(5, 7)}`;
+
+/** O pé de cada passo: a saída à esquerda e a ação à direita, como nas outras folhas. */
+const Pe = ({ sair, aoSair, children }: { sair: string; aoSair: () => void; children: ReactNode }) => <div className="ds-folha-pe cofre-pe">
+  <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>{sair}</button>{children}
+</div>;
 
 /** A Revisão do Cofre em três passos: conferir o mês, acertar o saldo e olhar os próximos 7 dias. */
 export function Revisao({ aoFechar }: { aoFechar: () => void }) {
@@ -48,20 +53,20 @@ export function Revisao({ aoFechar }: { aoFechar: () => void }) {
         {doMes.length ? <ul className="cofre-linhas">{doMes.map(m => <li key={m.id}><span><strong>{m.descricao}</strong><small>{curto(m.dia)}{m.automatico ? ', sozinho' : ''}</small></span>
           <b data-sentido={m.kind}>{m.kind === 'in' ? '+' : '−'} {emReais(m.valor, oculto)}</b></li>)}</ul> : <p className="cofre-nota">Nada anotado neste mês.</p>}
         <p className="cofre-nota">Faltou algo ou veio diferente? Corrija na tela do Cofre, ou só acerte o saldo no próximo passo.</p>
-        <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setPasso(2)}>Continuar</button></div>
+        <Pe sair="Agora não" aoSair={aoFechar}><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setPasso(2)}>Continuar</button></Pe>
       </>}
       {passo === 2 && <>
         <h3>Quanto você tem hoje</h3>
         <p className="cofre-nota">{saldo === null ? 'O Cofre ainda não sabe o seu saldo.' : `O Cofre tem ${emReais(saldo, oculto)}.`}</p>
         <CampoDeValor destaque rotulo="Saldo de verdade" valor={valor} aoMudar={setValor} />
         {erro && <p className="cofre-erro" role="alert">{erro}</p>}
-        <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={acertar}>Continuar</button></div>
+        <Pe sair="Voltar" aoSair={() => { setErro(''); setPasso(1); }}><button type="button" className="ds-botao" data-tipo="primario" onClick={acertar}>Continuar</button></Pe>
       </>}
       {passo === 3 && <>
         <h3>Os próximos 7 dias</h3>
         {vindo.length ? <ul className="cofre-linhas">{vindo.map(p => <li key={p.id}><span><strong>{p.nome}</strong><small>{p.atrasado ? 'atrasada, de ' : ''}{curto(p.dia)}</small></span><b>{emReais(p.valor, oculto)}</b></li>)}</ul>
           : <p className="cofre-nota">Nada vence até lá.</p>}
-        <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>{ciclo ? 'Concluir a revisão' : 'Fechar'}</button></div>
+        <Pe sair="Voltar" aoSair={() => setPasso(2)}><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>{ciclo ? 'Concluir' : 'Fechar'}</button></Pe>
       </>}
     </div>
   </Janela>;

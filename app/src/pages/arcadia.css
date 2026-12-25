@@ -18,6 +18,7 @@
 .arcadia-erro { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .arcadia-texto { white-space: pre-wrap; }
 .arcadia-principal { justify-self: center; min-inline-size: min(100%, 220px); }
+.arcadia-janela .arcadia-principal { justify-self: stretch; }
 .arcadia-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }
 .arcadia-rodape { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
 .arcadia summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); }

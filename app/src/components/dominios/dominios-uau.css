@@ -157,7 +157,6 @@
 .dom-vazio h3 { text-wrap: balance; }
 
 /* ---------- Dialogs keep the system's radius ---------- */
-.domain-dialog { border-radius: var(--ds-raio-runa); }
 .domain-form-preview { border-radius: var(--ds-raio-controle); }
 
 /* ---------- Arrival of the scene, once per opening of the app ---------- */

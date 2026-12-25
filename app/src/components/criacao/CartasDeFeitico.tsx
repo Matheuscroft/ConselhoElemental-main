@@ -17,7 +17,7 @@ export function ListaDeCartas<T>({ cartas, ativa, aberta, onEscolher }: { cartas
   return (
     <div className="cr-cartas" data-aberto={aberta || undefined}>
       {cartas.map((carta, i) => (
-        <button key={carta.chave} type="button" className="cr-carta" data-ativa={ativa === carta.chave || undefined}
+        <button key={carta.chave} type="button" className="cr-carta" data-ativa={ativa === carta.chave || undefined} data-element={carta.elemento ?? undefined}
           style={{ '--i': i, ...(carta.elemento ? { '--carta-cor': ACENTO[carta.elemento] } : {}) } as CSSProperties} onClick={() => onEscolher(carta.valor)}>
           {carta.areaId ? <GlifoArea areaId={carta.areaId} size={16} /> : null}{carta.texto}
         </button>

@@ -32,7 +32,7 @@
 .ft-legenda strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
 .ft-legenda small, .liceu .ft-legenda small { font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-text) / .82); text-wrap: balance; }
 .ft-acoes:has(> :nth-child(2)) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ft-acoes:has(> :nth-child(2)) > .ds-botao { inline-size: 100%; min-inline-size: 0; padding-inline: 10px; white-space: nowrap; }
+.ft-acoes:has(> :nth-child(2)) > .ds-botao { inline-size: 100%; min-inline-size: 0; --botao-folga: 10px; white-space: nowrap; }
 /* O carretel: rolagem nativa, com as vizinhas viradas. `--l` é a distância até o meio e `--a`, sem o sinal. */
 .ft-carretel { position: relative; margin-inline: -12px; --ft-carta: min(46vw, 190px); }
 .ft-carretel ul { display: flex; margin: 0; padding: 10px calc(50% - var(--ft-carta) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
@@ -45,11 +45,8 @@
 .ft-carretel em { position: absolute; inset-block-end: 10px; inset-inline-start: 50%; translate: -50% 0; padding: 3px 12px; border: 1px solid rgb(var(--el-gold) / .7); border-radius: 12px; background: rgb(7 13 32 / .84); color: rgb(var(--el-gold)); font-size: var(--ds-text-micro); font-style: normal; }
 .ft-carretel li > button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
 .ft-carretel .ev-seta { z-index: 24; }
-.ft-lados { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ft-lados button { min-block-size: 44px; padding: 8px 6px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 12px; background: rgb(7 13 32 / .4); color: rgb(var(--el-text)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; transition: border-color var(--ds-duration-feedback), background-color var(--ds-duration-feedback); }
-.ft-lados button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); color: rgb(var(--el-gold)); }
-.ft-lados button:disabled:not([aria-pressed='true']) { opacity: .45; cursor: default; }
-.ft-lados button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.ft-lados > button { flex: 1 1 0; }
+.ft-lados > button:disabled:not([aria-pressed='true']) { opacity: .45; cursor: default; }
 /* O tempo passando: cada foto nasce sobre a anterior, na mesma moldura. */
 .ft-passagem { position: relative; display: grid; inline-size: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ft-passagem > .espelho-quadro { grid-area: 1 / 1; opacity: 0; transition: opacity calc(var(--ds-duration-conjure) * 1.4) var(--ds-ease); }

@@ -54,8 +54,8 @@ export const FitnessCreateWorkoutFab: React.FC = () => {
   const navigate = useNavigate();
   return (
     <button type="button" onClick={() => navigate(NEW_WORKOUT_PATH)} aria-label="Criar treino"
-      className="tr-fab fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-40 grid h-14 w-14 place-items-center rounded-2xl border border-[rgb(var(--el-gold)/0.5)] bg-[rgb(var(--el-gold))] text-[rgb(var(--el-canvas))] shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-fitness-primary focus-visible:ring-offset-2 focus-visible:ring-offset-fitness-canvas md:right-8">
-      <Plus className="h-7 w-7" aria-hidden="true" />
+      className="ds-botao tr-fab" data-tipo="primario" data-icone="">
+      <Plus aria-hidden="true" />
     </button>
   );
 };

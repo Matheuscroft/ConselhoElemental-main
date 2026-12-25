@@ -1,5 +1,5 @@
 /** Vacinas, nos Papéis da Enfermaria (ADR-020): as doses tomadas e a próxima que a pessoa anotar. Não paga e não recomenda. */
-import { Syringe } from 'lucide-react';
+import { Syringe, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { caderneta, proximaFalada, vacinasDe } from '@/lib/enfermaria/vacinas';
@@ -42,8 +42,8 @@ export function FormDaVacina({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
     {antiga && <div className="enf-duas">
-      <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'vacina', nome: antiga.vacina })}>Tomei outra dose</button>
-      <button type="button" className="ds-elo" onClick={() => abrir({ tipo: 'confirmar', titulo: 'Apagar esta dose?', rotulo: 'Apagar', texto: 'Ela sai da sua lista de vacinas. Não dá para desfazer.', aoConfirmar: () => loja().apagarNotaDaEnfermaria(antiga.id) })}>Apagar dose</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => abrir({ tipo: 'vacina', nome: antiga.vacina })}>Tomei outra dose</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({ tipo: 'confirmar', titulo: 'Apagar esta dose?', rotulo: 'Apagar', texto: 'Ela sai da sua lista de vacinas. Não dá para desfazer.', aoConfirmar: () => loja().apagarNotaDaEnfermaria(antiga.id) })}><Trash2 size={16} aria-hidden="true" />Apagar dose</button>
     </div>}
   </form>;
 }

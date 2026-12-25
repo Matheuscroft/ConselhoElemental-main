@@ -30,7 +30,6 @@
 .forge-draft details[open] summary > svg { transform: rotate(180deg); }
 .forge-draft-notes { padding: 0 0 12px 40px; color: rgb(var(--el-text) / 0.85); font-size: var(--ds-text-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .forge-draft-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 8px; }
-.forge-draft-actions .ds-botao[data-tipo="fantasma"]:not([data-icone]) { color: rgb(var(--el-gold)); }
 .forge-menu { min-width: 200px; }
 .forge-menu [role="menuitem"] { min-height: 44px; gap: 12px; cursor: pointer; }
 .forge-delete-option { color: var(--ds-perigo); }
@@ -81,7 +80,6 @@
 .forge-sugestao, .forge-vai-virar { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--ds-raio-controle); background: var(--ds-surface-sunken); border: 1px solid rgb(var(--el-muted) / .22); }
 .forge-sugestao-texto { margin: 0 0 8px; font-size: var(--ds-text-small); line-height: 1.5; }
 .forge-sugestao-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.forge-sugestao-acoes .ds-botao[aria-pressed='true'] { border-color: rgb(var(--el-gold)); color: rgb(var(--el-gold)); }
 .forge-vai-virar dl { display: grid; gap: 4px; margin: 0 0 8px; }
 .forge-vai-virar dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; font-size: var(--ds-text-small); }
 .forge-vai-virar dt { color: rgb(var(--el-muted)); }

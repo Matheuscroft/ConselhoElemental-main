@@ -38,15 +38,11 @@
 .saude-cena .saude-metrica { padding: 0 0 0 14px; border-radius: 0; border: 0; border-inline-start: 1px solid var(--ds-fio); background: none; box-shadow: none; }
 .saude-cena .saude-metrica:first-child { padding-inline-start: 0; border-inline-start: 0; }
 .saude-cena .saude-metrica:last-child { padding-inline-end: 0; }
-.saude-cena .saude-atalhos { gap: 12px; margin-block-start: 0; }
-.saude-cena .saude-atalho.ds-botao { min-block-size: 52px; border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); }
-@media (hover: hover) { .saude-cena .saude-atalho.ds-botao:hover { border-color: rgb(var(--el-gold) / .6); } }
+.saude-cena .saude-atalhos { gap: 12px; margin-block-start: 14px; }
 .saude-cena .saude-acao-final { margin-block-start: 8px; }
 .saude-cena .saude-acao-final .ds-botao { inline-size: 100%; }
 
-/* ---------- Semana: seta, "Esta semana" e os dias ---------- */
-.saude-cena .saude-semana-passo { border: 1px solid rgb(var(--el-gold) / .35); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas) / .4); }
-.saude-cena .saude-semana-atual[data-fora] { border-radius: var(--ds-raio-controle); }
+/* ---------- Semana: os dias ---------- */
 .saude-cena .saude-dia { min-block-size: 64px; padding: 10px 0; border: 0; border-block-end: 1px solid var(--ds-fio); border-radius: 0; background: none; box-shadow: none; }
 .saude-cena .saude-dia:last-child { border-block-end: 0; }
 .saude-cena .saude-dia[data-hoje] { box-shadow: none; border-block-end-color: var(--ds-fio); }

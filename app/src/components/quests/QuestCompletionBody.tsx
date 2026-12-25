@@ -70,7 +70,7 @@ export function QuestCompletionBody({ receipt, nextTitle, kind = 'quest', onCont
     </div>
     <footer className="tr-recibo-pe">
       <button className="ds-botao" data-tipo="primario" onClick={onContinue}>{nextTitle ? 'Ver próxima etapa' : 'Voltar à trilha'}</button>
-      <button className="ds-elo" onClick={onDismiss}>Fechar resultado</button>
+      <button className="ds-botao" data-tipo="fantasma" onClick={onDismiss}>Fechar resultado</button>
     </footer>
   </>;
 }

@@ -17,8 +17,8 @@ export function RitualDeAbertura({ perguntaInicial, rotuloFinal, aoTerminar, aoC
     <p>{etapaDoRitual('respirar').texto}</p>
     <div className="orac-acoes">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setEtapa('pergunta')}>Seguir</button>
-      <button type="button" className="ds-elo" onClick={() => setEtapa('pergunta')}>Pular este passo</button>
-      <button type="button" className="ds-elo" onClick={aoCancelar}>Voltar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEtapa('pergunta')}>Pular este passo</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Voltar</button>
     </div>
   </section>;
   return <section className="orac-ritual" aria-label="Ritual de leitura">
@@ -32,8 +32,8 @@ export function RitualDeAbertura({ perguntaInicial, rotuloFinal, aoTerminar, aoC
     <p className="orac-nota">{SOBRE_A_PERGUNTA}</p>
     <div className="orac-acoes">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoTerminar(pergunta)}>{rotuloFinal}</button>
-      <button type="button" className="ds-elo" onClick={() => aoTerminar('')}>Seguir sem pergunta</button>
-      <button type="button" className="ds-elo" onClick={() => setEtapa('respirar')}>Voltar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => aoTerminar('')}>Seguir sem pergunta</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setEtapa('respirar')}>Voltar</button>
     </div>
   </section>;
 }

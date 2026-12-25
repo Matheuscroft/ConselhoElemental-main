@@ -20,7 +20,7 @@ export function SalvarRefeicao({ nome, ids, aoSalvar }: { nome: string; ids: str
     {erro && <p className="caldeirao-erro" role="alert">{erro}</p>}
     <div className="caldeirao-acoes">
       <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
-      <button type="button" className="ds-elo" onClick={() => setAberto(false)}>Cancelar</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setAberto(false)}>Cancelar</button>
     </div>
   </form>;
 }

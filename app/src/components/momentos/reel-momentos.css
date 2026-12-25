@@ -209,27 +209,7 @@
   gap: 8px;
 }
 
-.reel-acao {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: var(--ds-edge);
-  border-radius: 999px;
-  background: var(--ds-surface-raised);
-  color: rgb(var(--el-text));
-  font-size: var(--ds-text-micro);
-  cursor: pointer;
-}
-
-.reel-acao input { display: none; }
-
-.reel-acao:focus-within,
-.reel-acao:focus-visible {
-  outline: 2px solid rgb(var(--el-gold));
-  outline-offset: 2px;
-}
+.reel-acoes input { display: none; }
 
 .reel-privado {
   margin: 8px 0 0;

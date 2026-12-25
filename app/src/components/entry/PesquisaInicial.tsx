@@ -243,7 +243,7 @@ export function PesquisaInicial({
             </div>
 
             <div className="pesquisa-acoes">
-              <button type="submit" className="pesquisa-primaria" disabled={selando}>
+              <button type="submit" className="ds-botao pesquisa-primaria" data-tipo="primario" data-ocupado={selando || undefined} disabled={selando}>
                 <span>Continuar</span>
                 <ArrowRight size={20} aria-hidden="true" />
               </button>
@@ -251,7 +251,7 @@ export function PesquisaInicial({
                 {passo > 0 ? (
                   <button
                     type="button"
-                    className="pesquisa-secundaria"
+                    className="ds-botao" data-tipo="fantasma"
                     disabled={selando}
                     onClick={() => setPasso(passo - 1)}
                   >
@@ -259,7 +259,7 @@ export function PesquisaInicial({
                     Voltar
                   </button>
                 ) : null}
-                <button type="button" className="pesquisa-secundaria" disabled={selando} onClick={onPular}>
+                <button type="button" className="ds-botao" data-tipo="fantasma" disabled={selando} onClick={onPular}>
                   Responder depois
                 </button>
               </div>

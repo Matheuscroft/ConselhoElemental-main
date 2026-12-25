@@ -34,7 +34,7 @@ export function DemonstracaoCompacta({ titulo, exercicio, aberta, onAlternar, ch
       </span>
       <div className="progressao-demo-lado">
         {children}
-        <button type="button" className="treino-acao progressao-ver" aria-expanded={aberta} aria-controls={painel} onClick={onAlternar}>
+        <button type="button" className="ds-botao progressao-ver" data-tipo="secundario" data-curto="" aria-expanded={aberta} aria-controls={painel} onClick={onAlternar}>
           {aberta ? 'Ocultar demonstração' : 'Ver demonstração'}<ChevronDown size={18} aria-hidden="true" data-aberto={aberta} />
         </button>
       </div>
@@ -67,10 +67,10 @@ export function CampoNumerico({ rotulo, ariaLabel, valor, passo, minimo, decimal
   return <div className="progressao-campo">
     <span className="treino-campo-rotulo">{rotulo}</span>
     <div className="progressao-campo-corpo">
-      <button type="button" className="progressao-passo" aria-label={`Diminuir ${ariaLabel}`} disabled={base <= minimo} onClick={() => mover(-passo)}><Minus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Diminuir ${ariaLabel}`} disabled={base <= minimo} onClick={() => mover(-passo)}><Minus size={18} aria-hidden="true" /></button>
       <input className="treino-campo progressao-campo-valor" inputMode={decimal ? 'decimal' : 'numeric'} aria-label={ariaLabel} value={valor}
         onChange={(e) => { if (padrao.test(e.target.value)) onMudar(e.target.value); }} onBlur={onSair} />
-      <button type="button" className="progressao-passo" aria-label={`Aumentar ${ariaLabel}`} onClick={() => mover(passo)}><Plus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Aumentar ${ariaLabel}`} onClick={() => mover(passo)}><Plus size={18} aria-hidden="true" /></button>
     </div>
   </div>;
 }
@@ -83,7 +83,7 @@ export function EsforcoChips({ valor, rotuloAcessivel, onMudar }: { valor: strin
   const [painel] = useState(() => `rpe-${Math.random().toString(36).slice(2, 8)}`);
   const atual = Number(valor);
   return <div className="progressao-esforco">
-    <button type="button" className="treino-acao progressao-esforco-botao" aria-expanded={aberto} aria-controls={painel} onClick={() => setAberto(!aberto)}>
+    <button type="button" className="ds-botao progressao-esforco-botao" data-tipo="secundario" data-curto="" aria-expanded={aberto} aria-controls={painel} onClick={() => setAberto(!aberto)}>
       <span>Esforço {atual}/10 · {NIVEL(atual)}</span><ChevronDown size={18} aria-hidden="true" data-aberto={aberto} />
     </button>
     <div className="progressao-demo-painel" data-aberto={aberto} id={painel}>

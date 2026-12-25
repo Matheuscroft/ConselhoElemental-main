@@ -58,7 +58,7 @@ export function CycleCreationForm({ kind, name, onNameChange, days, onToggleDay,
     <details className="cycle-composer-ajuda"><summary>Como funciona?</summary><p className="cycle-composer-help">{sequence ? 'Alterna um ciclo por data programada. Concluir hoje deixa o próximo para o próximo dia da agenda. Para atividades que você quer fazer no mesmo dia, crie ciclos separados.' : 'Cada data programada tem sua própria conclusão. Use subitens para etapas fixas e o contador do cartão para somar repetições ou qualquer medida que você escolher.'}</p></details>
     <footer>
       <p className="cc-resumo" aria-live="polite">{resumo || (sequence ? 'Dê um nome para criar a sequência' : 'Dê um nome para conjurar o ciclo')}</p>
-      <button type="button" onClick={onCancel}>Cancelar</button><button type="submit" disabled={!name.trim()}>{sequence ? 'Criar sequência' : 'Conjurar ciclo'}</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={onCancel}>Cancelar</button><button type="submit" className="ds-botao" data-tipo="primario" disabled={!name.trim()}>{sequence ? 'Criar sequência' : 'Conjurar ciclo'}</button>
     </footer>
   </form>;
 }

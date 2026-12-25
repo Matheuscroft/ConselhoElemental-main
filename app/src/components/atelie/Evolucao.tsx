@@ -8,6 +8,7 @@ import { midiasDe, obrasDe, type Arte, type Midia } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -29,7 +30,7 @@ export function Evolucao({ arte }: { arte: Arte }) {
   const obras = obrasDe(itens, arte.id);
   const [alvo, setAlvo] = useState(arte.id), [tipo, setTipo] = useState<'foto' | 'link'>('link');
   const [dia, setDia] = useState(dailyDateKey(new Date())), [titulo, setTitulo] = useState(''), [endereco, setEndereco] = useState('');
-  const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), [pedir, confirmacao] = useConfirmar();
   const [escolhidas, setEscolhidas] = useState<readonly string[]>([]), [lado, setLado] = useState<Record<string, string>>({});
   const loja = useAppStore.getState();
   const dono = obras.find(obra => obra.id === alvo) ? alvo : arte.id;
@@ -72,10 +73,10 @@ export function Evolucao({ arte }: { arte: Arte }) {
       <label>{midias.filter(m => m.tipo === 'foto').length > 1 && item.tipo === 'foto' && <input type="checkbox" checked={escolhidas.includes(item.id)} onChange={() => void alternar(item)} aria-label="Comparar" />}
         {' '}{dataCurta(item.dia)} · {item.titulo || (item.tipo === 'foto' ? 'Foto' : 'Link')}{' '}
         {item.tipo === 'link' && <a className="ds-elo" href={item.ref} target="_blank" rel="noopener noreferrer">Abrir</a>}</label>
-      <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo || item.tipo}`} onClick={() => {
-        if (!window.confirm('Apagar este item?')) return;
-        setErro(tentar(() => loja.removerMidia(item.id))); descartar([item]); setEscolhidas(antes => antes.filter(id => id !== item.id));
-      }}>Apagar</button>
+      <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo || item.tipo}`} onClick={() => pedir({
+        titulo: item.tipo === 'foto' ? 'Apagar esta foto?' : 'Apagar este link?', texto: 'Não dá para desfazer.', acao: 'Apagar',
+        aoConfirmar: () => { setErro(tentar(() => loja.removerMidia(item.id))); descartar([item]); setEscolhidas(antes => antes.filter(id => id !== item.id)); },
+      })}>Apagar</button>
     </li>)}</ul>
 
     {comparadas.length > 0 && <div className="atelie-comparar" aria-label="Comparação">{comparadas.map(item => <figure key={item.id}>
@@ -100,5 +101,6 @@ export function Evolucao({ arte }: { arte: Arte }) {
           : <p className="liceu-nota">Para juntar fotos, entre na sua conta. Links funcionam sem conta.</p>}
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    {confirmacao}
   </div>;
 }

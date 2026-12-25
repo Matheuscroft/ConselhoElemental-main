@@ -110,8 +110,8 @@ function LinhaDaCasa({ item, hoje, aoTirar, aoAbrir }: { item: AlimentoEmCasa; h
   const curtos = [passou ? prazoNaEtiqueta(venceEm(item), hoje) : maiuscula(ditos[0]), ...ditos.slice(1)];
   return <li data-passou={passou ? '' : undefined}>
     <button type="button" className="cald-comida" aria-label={`${item.nome}, ${ditos.join(', ')}. Ver opções`} onClick={aoAbrir}><FiguraDaComida nome={item.nome} /><span><strong>{item.nome}</strong><small>{curtos.map(dito => <span key={dito}>{dito}</span>)}</small></span></button>
-    {passou && <button type="button" className="casa-fora" aria-label={`Joguei fora: ${[item.nome, quantoTem(item)].filter(Boolean).join(', ')}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, false); }}><Trash2 size={18} aria-hidden="true" /></button>}
-    <button type="button" className="casa-usei" aria-label={`${partes ? 'Usei 1' : 'Usei'}: ${item.nome}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, true, partes ? 1 : undefined); }}><Check size={16} aria-hidden="true" />{partes ? 'Usei 1' : 'Usei'}</button>
+    {passou && <button type="button" className="ds-botao casa-fora" data-tipo="secundario" data-icone="" aria-label={`Joguei fora: ${[item.nome, quantoTem(item)].filter(Boolean).join(', ')}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, false); }}><Trash2 size={18} aria-hidden="true" /></button>}
+    <button type="button" className="ds-botao casa-usei" data-tipo="secundario" data-curto="" aria-label={`${partes ? 'Usei 1' : 'Usei'}: ${item.nome}`} onClick={evento => { seguirNaLista(evento); aoTirar(item, true, partes ? 1 : undefined); }}><Check size={16} aria-hidden="true" />{partes ? 'Usei 1' : 'Usei'}</button>
   </li>;
 }
 
@@ -136,9 +136,9 @@ function FolhaDoAlimento({ item, hoje, aoFazer, aoTirar, aoFechar }: { item: Ali
     <div className="casa-ficha">
       <span className="casa-retrato"><FiguraDaComida nome={item.nome} /></span>
       {partes ? <div className="casa-quantas" role="group" aria-label="Quantas">
-        <button type="button" aria-label="Menos uma" disabled={quantas <= 1} onClick={() => setQuantas(quantas - 1)}><Minus size={18} aria-hidden="true" /></button>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Menos uma" disabled={quantas <= 1} onClick={() => setQuantas(quantas - 1)}><Minus size={18} aria-hidden="true" /></button>
         <output aria-live="polite"><strong>{quantas}</strong><small>de {quantoTem(item)}</small></output>
-        <button type="button" aria-label="Mais uma" disabled={quantas >= total} onClick={() => setQuantas(quantas + 1)}><Plus size={18} aria-hidden="true" /></button>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mais uma" disabled={quantas >= total} onClick={() => setQuantas(quantas + 1)}><Plus size={18} aria-hidden="true" /></button>
       </div> : quantoTem(item) && <p className="casa-tem">{quantoTem(item)}</p>}
       {receitas.length > 0 && <p className="casa-tem">Vai nas suas receitas: {receitas.join(', ')}</p>}
     </div>
@@ -185,7 +185,7 @@ function FolhaEmCasa({ item, dia = '', aoFechar }: { item: AlimentoEmCasa | null
       </div> : <button type="button" className="ds-elo casa-quanto" onClick={() => { setComQuanto(true); requestAnimationFrame(() => quanto.current?.focus()); }}><Plus size={16} aria-hidden="true" />Quantidade</button>}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <button type="submit" className="ds-botao casa-inteiro" data-tipo="primario">Salvar</button>
-      {!item && <button type="button" className="ds-elo casa-outro" onClick={() => salvar(true)}>Salvar e anotar outro</button>}
+      {!item && <button type="button" className="ds-botao casa-outro" data-tipo="fantasma" onClick={() => salvar(true)}>Salvar e anotar outro</button>}
     </form>
   </Folha>;
 }

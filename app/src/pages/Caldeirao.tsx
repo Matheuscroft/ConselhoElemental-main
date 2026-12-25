@@ -141,7 +141,7 @@ export function Caldeirao() {
         return <section key={refeicao.id || 'outros'} className="caldeirao-bloco" aria-label={refeicao.nome}>
           <header className="caldeirao-refeicao">
             <h3>{refeicao.nome}</h3>
-            {podeRegistrar && refeicao.id && <button type="button" className="caldeirao-mais" aria-label={`Adicionar em ${refeicao.nome}`} onClick={() => setAdicionando(refeicao)}><Plus size={20} aria-hidden="true" /></button>}
+            {podeRegistrar && refeicao.id && <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Adicionar em ${refeicao.nome}`} onClick={() => setAdicionando(refeicao)}><Plus size={20} aria-hidden="true" /></button>}
           </header>
           {comidas.length > 0 && <p className="caldeirao-resumo-refeicao">{n(soma.kcal)} kcal · P {n(soma.proteina)} g · C {n(soma.carbo)} g · G {n(soma.gordura)} g</p>}
           {pulou && <p className="caldeirao-resumo-refeicao">Não comi
@@ -219,8 +219,8 @@ export function Caldeirao() {
           <AlertDialogDescription>Lançamentos, despensa, o que está em casa e o perfil de meta saem deste aparelho e da sua conta, e os pontos dos dias registrados saem junto. As medidas do corpo ficam no Treino. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { useAppStore.getState().removeAllFood(); setMensagem('Tudo apagado.'); }}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { useAppStore.getState().removeAllFood(); setMensagem('Tudo apagado.'); }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

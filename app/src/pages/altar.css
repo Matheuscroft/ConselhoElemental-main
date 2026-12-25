@@ -5,6 +5,8 @@
 .altar-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
 .altar-linha > div:first-child, .altar-linha > .altar-marca + div, .altar-servidor > .altar-sigilo + div { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .altar-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ds-folha .altar-botoes:has(> [data-tipo='primario']) { justify-content: center; }
+.ds-folha .altar-botoes > [data-tipo='primario'] { flex: 1 1 100%; }
 .altar-selos { display: inline-flex; gap: 4px; }
 .altar-selos > i { display: inline-flex; color: var(--elem-acento); }
 .altar-anotado { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
@@ -61,7 +63,6 @@
 /* Fase 2: pontos do dia e repetição nos Ciclos. */
 .modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
 .modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
-.modulo-altar .altar-repetir > .ds-botao { justify-self: start; }
 
 /* Fase 3: objetos consagrados. */
 @media (max-width: 30rem) { .modulo-altar > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; } }
@@ -72,7 +73,8 @@
 .modulo-altar .altar-poderes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
 .modulo-altar .altar-poder { display: grid; align-content: start; gap: 2px; min-block-size: 44px; padding: 10px 12px; text-align: start; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; overflow-wrap: anywhere; }
 .modulo-altar .altar-poder small { color: rgb(var(--el-muted)); }
-.modulo-altar .altar-poder[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.modulo-altar :is(.altar-poder, .altar-marcas button, .altar-pistas button)[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.modulo-altar :is(.altar-poder, .altar-pistas button)[aria-pressed='true'] small { color: rgb(255 255 255 / .84); }
 .modulo-altar .altar-poder:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-foto { display: block; max-inline-size: 100%; max-block-size: 40dvh; margin-inline: auto; border-radius: 12px; object-fit: contain; }
 
@@ -87,9 +89,8 @@
 .modulo-altar .altar-com-marca { display: flex; align-items: center; gap: 12px; }
 .modulo-altar .altar-com-marca > .altar-pratica { flex: 1; min-inline-size: 0; }
 .modulo-altar .altar-marcas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 8px; }
-.modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: 10px; background: none; }
+.modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: none; }
 .modulo-altar .altar-marcas button .altar-sigilo { stroke-width: 28; }
-.modulo-altar .altar-marcas button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
 .modulo-altar .altar-marcas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-sigilo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .modulo-altar .altar-letras { letter-spacing: .2em; overflow-wrap: anywhere; }
@@ -112,7 +113,6 @@
 .modulo-altar .altar-sombra[data-integrada] { border-inline-start-color: var(--elem-acento, rgb(var(--el-gold))); }
 .modulo-altar .altar-pistas { display: grid; gap: 8px; max-block-size: 20rem; margin: 0; padding: 2px; overflow-y: auto; list-style: none; }
 .modulo-altar .altar-pistas button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
-.modulo-altar .altar-pistas button[aria-pressed='true'] { border-color: var(--elem-acento, rgb(var(--el-gold))); background: color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 14%, transparent); }
 .modulo-altar .altar-pistas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-pistas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 

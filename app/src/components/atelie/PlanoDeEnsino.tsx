@@ -7,6 +7,7 @@ import { NivelamentoGuiado } from './NivelamentoGuiado';
 import { NIVEIS, topicosDe, type Arte, type EstadoDoTopico, type NivelDoTopico, type Topico } from '@/lib/atelie/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -33,6 +34,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
   const [erro, setErro] = useState(''), [aviso, setAviso] = useState(''), [nivelando, setNivelando] = useState(false), [guiado, setGuiado] = useState(false);
   const [marcados, setMarcados] = useState<ReadonlySet<string>>(new Set()), [escondidos, setEscondidos] = useState(false);
   const [titulo, setTitulo] = useState(''), [nivel, setNivel] = useState<NivelDoTopico>('base');
+  const [pedir, confirmacao] = useConfirmar();
   const loja = useAppStore.getState();
   const todos = topicosDe(itens, arte.id), visiveis = todos.filter(item => !item.oculto), ocultos = todos.filter(item => item.oculto);
   const mapas = mapasDoTipo(arte.tipo), mapa = mapaDe(arte.mapaId);
@@ -44,7 +46,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
   return <div className="liceu atelie liceu-form">
     {mapa?.situacao === 'rascunho' && <p className="liceu-nota">O mapa de {mapa.nome} é um rascunho, em revisão: ainda pede a conferência de alguém da área.</p>}
     {mapas.length > 0 && <div className="liceu-acoes atelie-mapas">
-      {mapas.map(item => <button key={item.id} type="button" className="ds-botao" data-tipo="secundario"
+      {mapas.map(item => <button key={item.id} type="button" className="ds-botao" data-tipo="secundario" data-longo=""
         onClick={() => {
           const primeiraVez = todos.length === 0;
           if (falhou(() => setAviso(`${loja.carregarMapaDaArte(arte.id, item.id)} tópicos novos de ${item.nome}.`))) { setErro(''); if (primeiraVez) setGuiado(true); }
@@ -57,7 +59,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
     {progresso.length > 0 && <ul className="liceu-lista" style={{ gap: 0 }}>{progresso.map(linha => <li key={linha.nivel} className="liceu-linha">
       <span>{NIVEIS.find(item => item.id === linha.nivel)!.nome}: domino {linha.domino} de {linha.total}</span>
       <button type="button" className="ds-elo" aria-label={`Marcar todo o nível ${linha.nivel} como domino`}
-        onClick={() => { if (window.confirm('Marcar todos os tópicos desse nível como "domino"? Você corrige as exceções depois.')) falhou(() => loja.estadoDoNivelDaArte(arte.id, linha.nivel, 'domino')); }}>Domino todo o nível</button>
+        onClick={() => pedir({ titulo: 'Marcar o nível inteiro como "domino"?', texto: 'Todos os tópicos dele mudam de uma vez. Você corrige as exceções depois.', acao: 'Marcar tudo', tipo: 'primario', aoConfirmar: () => { falhou(() => loja.estadoDoNivelDaArte(arte.id, linha.nivel, 'domino')); } })}>Domino todo o nível</button>
     </li>)}</ul>}
 
     <ProximoDoPlano arte={arte} />
@@ -91,6 +93,7 @@ export function PlanoDeEnsino({ arte }: { arte: Arte }) {
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
     <NivelamentoGuiado arte={arte} aberta={guiado} aoFechar={() => setGuiado(false)} />
+    {confirmacao}
   </div>;
 }
 
@@ -124,9 +127,9 @@ export function ParaRevisarNoAtelie({ artes }: { artes: readonly Arte[] }) {
     <h2 id="atelie-revisar" className="ds-titulo-ornado">Para revisar ({vencidos.length})</h2>
     <ul className="liceu-lista">{vencidos.slice(0, 5).map(item => <li key={item.id} className="liceu-aula">
       <span>{item.titulo}<small> · {nomes.get(item.paiId)}</small></span>
-      <div className="liceu-marcas" role="group" aria-label={`Revisão de ${item.titulo}`}>
-        <button type="button" onClick={() => responder(item.id, true)}>Lembrei</button>
-        <button type="button" onClick={() => responder(item.id, false)}>Não lembrei</button>
+      <div className="liceu-par" data-curto="" role="group" aria-label={`Revisão de ${item.titulo}`}>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(item.id, false)}>Não lembrei</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(item.id, true)}>Lembrei</button>
       </div>
     </li>)}</ul>
   </section>;

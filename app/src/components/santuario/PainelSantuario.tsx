@@ -30,9 +30,12 @@ import { CartaoMetas } from './CartaoMetas';
 import { CartaoRepouso } from './CartaoRepouso';
 import { CartaoOficio } from './CartaoOficio';
 import { CartaoTreino } from './CartaoTreino';
+import { horizonteDoModulo } from '@/lib/horizonte';
 import './painel-santuario.css';
 
 const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu, lacos: CartaoLacos, enfermaria: CartaoEnfermaria, atelie: CartaoAtelie, morada: CartaoMorada, espelho: CartaoEspelho, arcadia: CartaoArcadia, listas: CartaoListas, jardim: CartaoJardim, bestiario: CartaoBestiario, altar: CartaoAltar };
+/** O cartão acende os botões na cor do seu módulo; estes três têm no painel um nome diferente do endereço. */
+const MODULO: Partial<Record<CartaoId, string>> = { alimentacao: 'caldeirao', leitura: 'biblioteca', treino: 'treinos' };
 /** A arte de fundo de cada cartão: um recorte pequeno (384 px) da capa do próprio módulo. Os outros desenham a sua. */
 const ARTE: Partial<Record<CartaoId, string>> = { treino: 'treino', leitura: 'leitura', oficio: 'oficio', metas: 'metas', astrolabio: 'astrolabio', cofre: 'cofre', liceu: 'liceu' };
 const SEGURAR_MS = 450, TOLERANCIA_PX = 8, LIMIAR = 0.4;
@@ -209,7 +212,7 @@ export function PainelSantuario() {
         const aceitaLargura = info.tamanhos.some(t => tamanhoDe(t).colunas !== medida.colunas && tamanhoDe(t).linhas === medida.linhas);
         const aceitaAltura = info.tamanhos.some(t => tamanhoDe(t).linhas !== medida.linhas && tamanhoDe(t).colunas === medida.colunas);
         const ladoX = medida.colunas === 1 && cartao.col === 1 ? 'esquerda' : 'direita';
-        return <li key={cartao.id} className="sp-cartao ds-pane ep-painel material-pedra" data-cartao={cartao.id} data-tamanho={cartao.tamanho} data-luz
+        return <li key={cartao.id} className="sp-cartao ds-pane ep-painel material-pedra" data-cartao={cartao.id} data-horizonte={horizonteDoModulo(MODULO[cartao.id] ?? cartao.id)} data-tamanho={cartao.tamanho} data-luz
           data-arrastando={movendo ? '' : undefined}
           style={{ gridColumn: `${cartao.col + 1} / span ${medida.colunas}`, gridRow: `${cartao.linha + 1} / span ${medida.linhas}`,
             ...(movendo ? { transform: `translate(${gesto.deslocX}px, ${gesto.deslocY}px) scale(1.03)` } : {}) }}
@@ -235,6 +238,6 @@ export function PainelSantuario() {
       <span>{ausentes.map(info => <button key={info.id} type="button" className="sp-novo" onClick={() => mudar(adicionarCartao(atual, info.id), `${info.titulo} voltou ao painel.`)}><Plus size={16} aria-hidden="true" />{info.titulo}</button>)}</span></div>}
     <p className="ds-nota sp-dica">{editando ? 'Arraste um cartão para outra célula e puxe as bordas para mudar o tamanho. Os cartões vão de 1×1 a 2×2.' : 'Segure um cartão para reorganizar.'}</p>
     {/* Organizando, Cancelar e Concluir acompanham a rolagem, logo acima da barra de baixo. */}
-    {editando && <div className="sp-barra"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={cancelar}>Cancelar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>Concluir</button></div>}
+    {editando && <div className="sp-barra" data-curto=""><button type="button" className="ds-botao" data-tipo="fantasma" onClick={cancelar}>Cancelar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={concluir}>Concluir</button></div>}
   </section>;
 }

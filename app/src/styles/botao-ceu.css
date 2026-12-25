@@ -1,73 +1,157 @@
 /*
- * Janela do céu: o botão do app, decidido por Fábio em 24/12/2026. Uma janela de cantos recortados, como as molduras do
- * guia, com a noite por dentro e uma luz no horizonte; ao apertar, o sol nasce. Vale dentro de `data-botao="ceu"`:
- * primeiro na entrada, depois no app inteiro. A cor da luz é `--botao-luz`, e a página pode dar a do elemento dela.
- * Um primário por tela. As molduras são imagens de nove fatias: servem a qualquer largura, e nada aqui usa filtro.
+ * Janela do céu: o botão do app inteiro, decidido por Fábio em 24/12/2026. Uma janela de cantos recortados, como as
+ * molduras do guia: a principal abre para a noite, com uma luz no horizonte; ao apertar, o sol nasce. As outras são a
+ * mesma janela em pedra, e nelas o fio acende. Não existe outra receita de botão: quem quiser um botão usa `ds-botao`
+ * com `data-tipo` (primario, secundario, perigo ou fantasma; sem tipo, é secundário) e nunca pinta por cima.
  *
- * O `#ceu` dentro do `:is()` não existe na página: só empresta o peso de um id, para a peça vencer a receita de latão
- * do tema sem `!important`.
+ * O que a página pode ajustar, sempre por variável, no botão ou em volta dele:
+ *   --botao-luz     a cor do horizonte. Já vem certa: a do elemento (`data-element`) ou a do módulo aberto, que
+ *                   `lib/horizonte.ts` diz e `data-horizonte` leva à raiz da página; nas telas gerais, o azul da casa
+ *   --botao-aurora  a segunda cor do céu, entre a luz e a noite (rosa no Fogo, azul-petróleo na Terra). Vem junto com a
+ *                   luz do elemento; quem troca só a luz escreve `--botao-aurora: initial` e ela sai da própria luz
+ *   --botao-altura  50px; as linhas, os cartões e quem tem `data-curto` (o botão ou a caixa em volta) usam 44px
+ *   --botao-letra   o tamanho da palavra (`data-longo`, no botão ou em volta, usa a letra pequena)
+ *   --botao-folga   o respiro dos lados
+ *   --botao-icone   o tamanho do desenho ao lado da palavra
+ *   --botao-lado    o lado, quando há só o desenho: o quadrado (`data-icone`) ou o redondo (`data-forma="roda"`), 44px
+ *   --botao-veu e --botao-fundo  o chão do botão que acompanha a rolagem de uma folha (elemental-blocos.css, em .ds-folha)
+ *
+ * As molduras são imagens de nove fatias: servem a qualquer largura, e nada aqui usa filtro. O `#ceu` dentro do `:is()`
+ * não existe na página: só empresta o peso de um id, para a receita vencer qualquer regra de módulo sem `!important`.
+ * A posição tem peso zero de propósito: um botão fixo ou solto na cena continua onde a página o pôs.
+ *
+ * O que se escolhe sem ser botão (fichas, dias, horas, segmentos) acende com o mesmo céu: o módulo desenha a forma e usa
+ * `background: var(--ds-escolha); border-color: var(--ds-escolha-fio); color: #fff`. Ouro cheio fica só para o selo de feito.
  */
-[data-botao="ceu"] {
-  --botao-luz: #5f9af7;
+:root {
+  --botao-luz: #5f9af7; --botao-aurora: #5a66f2; --botao-altura: 50px; --botao-letra: var(--ds-text-body); --botao-folga: 20px; --botao-icone: 20px; --botao-foco: #f6e7bd; --botao-veu: 0 0 #0000; --botao-fundo: #0000;
   --ceu-noite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.35' stop-color='%23d9bc80'/%3E%3Cstop offset='0.7' stop-color='%23a5854a'/%3E%3Cstop offset='1' stop-color='%237a5d2e'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070d24'/%3E%3Cstop offset='0.4' stop-color='%23102155'/%3E%3Cstop offset='1' stop-color='%231e3f9e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.5'/%3E%3Cpath d='M13.6 4.6H82.4A9 9 0 0 0 91.4 13.6V42.4A9 9 0 0 0 82.4 51.4H13.6A9 9 0 0 0 4.6 42.4V13.6A9 9 0 0 0 13.6 4.6Z' fill='none' stroke='%23f0dca8' stroke-opacity='.42' stroke-width='.7'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23e3c98f'/%3E%3C/svg%3E");
-  --ceu-pedra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23978d6f'/%3E%3Cstop offset='1' stop-color='%235a5340'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2318223c' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%230c1428' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23857b60'/%3E%3C/svg%3E");
-  --ceu-brasa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d77f77'/%3E%3Cstop offset='1' stop-color='%237d3733'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2333151d' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%231d0b12' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23c06a62'/%3E%3C/svg%3E");
-  --ceu-apagada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23978d6f'/%3E%3Cstop offset='1' stop-color='%235a5340'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23121c36' stop-opacity='0.86'/%3E%3Cstop offset='1' stop-color='%230b1328' stop-opacity='0.86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%236d6550'/%3E%3C/svg%3E");
-  --ceu-estrelas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='34' viewBox='0 0 150 34'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='9' cy='9' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='24' cy='16' r='0.9' fill-opacity='0.85'/%3E%3Ccircle cx='37' cy='8' r='0.55' fill-opacity='0.68'/%3E%3Ccircle cx='52' cy='13' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='66' cy='9.5' r='1.1' fill-opacity='0.95'/%3E%3Ccircle cx='79' cy='18' r='0.55' fill-opacity='0.68'/%3E%3Ccircle cx='93' cy='9' r='0.8' fill-opacity='0.80'/%3E%3Ccircle cx='108' cy='15' r='0.6' fill-opacity='0.70'/%3E%3Ccircle cx='121' cy='7.5' r='0.7' fill-opacity='0.75'/%3E%3Ccircle cx='134' cy='13' r='0.95' fill-opacity='0.88'/%3E%3Ccircle cx='146' cy='20' r='0.5' fill-opacity='0.65'/%3E%3Ccircle cx='16' cy='24' r='0.45' fill-opacity='0.63'/%3E%3Ccircle cx='59' cy='23' r='0.45' fill-opacity='0.63'/%3E%3Ccircle cx='101' cy='25' r='0.5' fill-opacity='0.65'/%3E%3C/g%3E%3Cpath d='M66 5.6V13.4M62.1 9.5H69.9M134 9.8V16.2M130.8 13H137.2' stroke='%23fff' stroke-width='.5' stroke-opacity='.8'/%3E%3C/svg%3E");
+  --ceu-pedra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bfb088'/%3E%3Cstop offset='1' stop-color='%236c6146'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231a2543'/%3E%3Cstop offset='1' stop-color='%230d152b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.15'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23a5976f'/%3E%3C/svg%3E");
+  --ceu-acesa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.35' stop-color='%23d9bc80'/%3E%3Cstop offset='0.7' stop-color='%23a5854a'/%3E%3Cstop offset='1' stop-color='%237a5d2e'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230e1a3c'/%3E%3Cstop offset='1' stop-color='%231a3478'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.4'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  --ceu-brasa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d77f77'/%3E%3Cstop offset='1' stop-color='%237d3733'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2333151d'/%3E%3Cstop offset='1' stop-color='%231d0b12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.15'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23c06a62'/%3E%3C/svg%3E");
+  --ceu-apagada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23474e62'/%3E%3Cstop offset='1' stop-color='%2330364a'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23131b30' stop-opacity='0.6'/%3E%3Cstop offset='1' stop-color='%230c1324' stop-opacity='0.6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3C/svg%3E");
+  --ceu-estrelas-e: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 64 14'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='18.5' cy='7.3' r='1.05' fill-opacity='0.96'/%3E%3Ccircle cx='27.5' cy='4.6' r='0.5' fill-opacity='0.70'/%3E%3Ccircle cx='32' cy='10' r='0.42' fill-opacity='0.65'/%3E%3Ccircle cx='48' cy='6' r='0.7' fill-opacity='0.80'/%3E%3Ccircle cx='60' cy='9.6' r='0.4' fill-opacity='0.64'/%3E%3C/g%3E%3Cpath d='M18.5 3.9V10.7M15.1 7.3H21.9' stroke='%23fff' stroke-width='.5' stroke-opacity='.8'/%3E%3C/svg%3E"); --ceu-estrelas-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='14' viewBox='0 0 132 14'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='7' cy='5.4' r='0.5' fill-opacity='0.70'/%3E%3Ccircle cx='21' cy='9.6' r='0.42' fill-opacity='0.65'/%3E%3Ccircle cx='38' cy='6.4' r='0.75' fill-opacity='0.83'/%3E%3Ccircle cx='45' cy='10' r='0.4' fill-opacity='0.64'/%3E%3Ccircle cx='63' cy='4.8' r='0.45' fill-opacity='0.67'/%3E%3Ccircle cx='79' cy='8.8' r='0.5' fill-opacity='0.70'/%3E%3Ccircle cx='97' cy='6.6' r='0.85' fill-opacity='0.89'/%3E%3Ccircle cx='104' cy='10' r='0.42' fill-opacity='0.65'/%3E%3Ccircle cx='124' cy='5.8' r='0.5' fill-opacity='0.70'/%3E%3C/g%3E%3Cpath d='M97 4V9.2M94.4 6.6H99.6' stroke='%23fff' stroke-width='.5' stroke-opacity='.8'/%3E%3C/svg%3E"); --ceu-estrelas-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 64 14'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='4' cy='5.6' r='0.42' fill-opacity='0.65'/%3E%3Ccircle cx='17' cy='9.6' r='0.55' fill-opacity='0.72'/%3E%3Ccircle cx='30' cy='4.8' r='0.62' fill-opacity='0.76'/%3E%3Ccircle cx='37.5' cy='10.2' r='0.4' fill-opacity='0.64'/%3E%3Ccircle cx='45.5' cy='7' r='0.9' fill-opacity='0.92'/%3E%3Ccircle cx='50.5' cy='4.4' r='0.4' fill-opacity='0.64'/%3E%3C/g%3E%3Cpath d='M45.5 4.1V9.9M42.6 7H48.4' stroke='%23fff' stroke-width='.5' stroke-opacity='.8'/%3E%3C/svg%3E");
+  --ceu-recorte: radial-gradient(circle 10px at -1.5px -.8px, #0000 94%, #000) 0 0 / 51% 51% no-repeat, radial-gradient(circle 10px at calc(100% + 1.5px) -.8px, #0000 94%, #000) 100% 0 / 51% 51% no-repeat, radial-gradient(circle 10px at -1.5px calc(100% + .8px), #0000 94%, #000) 0 100% / 51% 51% no-repeat, radial-gradient(circle 10px at calc(100% + 1.5px) calc(100% + .8px), #0000 94%, #000) 100% 100% / 51% 51% no-repeat;
+  --ceu-noite-base: #070d24, #102155 40%, #1e3f9e; --ceu-pedra-base: #1a2543, #0d152b; --ceu-acesa-base: #0e1a3c, #1a3478; --ceu-brasa-base: #33151d, #1d0b12;
+  --escolha-noite: linear-gradient(#0e1a3c, #1a3478); --ds-escolha-fio: #d9bc80;
 }
-:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])) {
-  position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px;
-  min-block-size: 50px; padding: 10px var(--botao-folga, 24px); border: 0; border-radius: 12px; background: none; box-shadow: none; filter: none; opacity: 1; transform: none;
-  color: rgb(232 230 222 / .94); font-family: var(--ds-font-body); font-size: var(--ds-text-body); font-weight: 600; line-height: 1.25; letter-spacing: .01em;
-  text-align: center; text-decoration: none; text-transform: none; text-shadow: 0 1px 2px rgb(0 0 0 / .55);
+:root, :where([data-element], [data-horizonte]) { --ds-escolha: radial-gradient(84% 78% at 50% 118%, var(--botao-luz) 0, color-mix(in srgb, color-mix(in srgb, var(--botao-luz) 50%, var(--botao-aurora)) 56%, transparent) 46%, transparent 100%), var(--escolha-noite); }
+:where([data-element="terra"]), [data-horizonte="terra"] { --botao-luz: var(--aura-terra); --botao-aurora: #25b59c; }
+:where([data-element="fogo"]), [data-horizonte="fogo"] { --botao-luz: var(--aura-fogo); --botao-aurora: #d94a86; }
+:where([data-element="agua"]), [data-horizonte="agua"] { --botao-luz: var(--aura-agua); --botao-aurora: #3a74f0; }
+:where([data-element="ar"]), [data-horizonte="ar"] { --botao-luz: var(--aura-ar); --botao-aurora: #7f62f2; }
+/* Em linha, em pé de cartão e no topo da página, o botão é o curto. */
+:where(.ds-linha, .ds-runa-pe, .ds-topo-acoes, [data-curto]) { --botao-altura: 44px; --botao-letra: var(--ds-text-small); --botao-folga: 14px; --botao-icone: 18px; }
+/* No meio de um treino, o alvo é o alto: o dedo está cansado e o olho, longe. */
+:where([data-alto]) { --botao-altura: 60px; --botao-letra: var(--ds-text-lead); --botao-icone: 22px; }
+/* Palavra comprida num par lado a lado: a letra diminui antes de quebrar em duas linhas. */
+:where([data-longo]) { --botao-letra: var(--ds-text-small); --botao-folga: 12px; }
+:where([data-forma="roda"]) { --botao-icone: 26px; }
+
+:where(.ds-botao) { position: relative; }
+:is(.ds-botao, #ceu) {
+  isolation: isolate; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-block-size: var(--botao-altura); padding: 6px var(--botao-folga); border: 0; border-radius: 12px; box-shadow: var(--botao-veu);
+  /* a mesma cor por baixo da moldura: em largura quebrada (112,4px), as nove fatias deixam uma emenda fina entre elas */
+  --ceu-base: var(--ceu-pedra-base); background: linear-gradient(var(--ceu-base)) 50% / calc(100% - 22px) calc(100% - 3px) no-repeat, linear-gradient(var(--ceu-base)) 50% / calc(100% - 3px) calc(100% - 22px) no-repeat var(--botao-fundo);
+  color: #eeece4; font-family: var(--ds-font-body); font-size: var(--botao-letra); font-weight: 600; line-height: 1.25; letter-spacing: .01em;
+  text-align: center; text-decoration: none; text-transform: none; text-shadow: 0 1px 2px rgb(0 0 0 / .55); text-wrap: balance;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
   transition: translate var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
 }
-:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"]))::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; border: 18px solid transparent; border-image: var(--ceu-pedra) 18 fill / 18px stretch; }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="perigo"] { color: #ffc4bd; }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="perigo"]::before { border-image-source: var(--ceu-brasa); }
+:is(.ds-botao, #ceu)[hidden] { display: none; }
+:is(.ds-botao, #ceu) > svg:not([class*="size-"]) { flex: none; inline-size: var(--botao-icone); block-size: var(--botao-icone); }
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"]))::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; border: 18px solid transparent; border-image: var(--ceu-pedra) 18 fill / 18px stretch; }
+:is(.ds-botao, #ceu)[data-tipo="perigo"] { --ceu-base: var(--ceu-brasa-base); color: #ffc4bd; }
+:is(.ds-botao, #ceu)[data-tipo="perigo"]::before { border-image-source: var(--ceu-brasa); }
 
 /* O primário: a janela aberta para a noite, com a luz no horizonte. */
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"] { color: #fff; box-shadow: 0 4px 22px -4px color-mix(in srgb, var(--botao-luz) 62%, transparent); }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::before { border-image-source: var(--ceu-noite); }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::after {
+:is(.ds-botao, #ceu)[data-tipo="primario"] { --ceu-base: var(--ceu-noite-base); color: #fff; box-shadow: 0 4px 22px -4px color-mix(in srgb, var(--botao-luz) 62%, transparent), var(--botao-veu); }
+:is(.ds-botao, #ceu)[data-tipo="primario"]::before { border-image-source: var(--ceu-noite); }
+:is(.ds-botao, #ceu)[data-tipo="primario"]::after {
   content: ""; position: absolute; inset: 2px 3px 1.6px; z-index: -1; pointer-events: none;
-  background: var(--ceu-estrelas) 0 0 / 150px 34px round no-repeat, radial-gradient(58% 100% at 50% 118%, #fff 0, color-mix(in srgb, var(--botao-luz) 32%, white) 12%, var(--botao-luz) 29%, color-mix(in srgb, var(--botao-luz) 50%, transparent) 56%, transparent 100%) 50% 100% / 100% 100% no-repeat;
-  transition: background-size var(--ds-duration-reveal) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease);
+  --ceu-aurora: var(--botao-aurora, color-mix(in oklab, var(--botao-luz) 55%, #4a3df0));
+  --ceu-horizonte: radial-gradient(60% 100% at 50% calc(100% + 8.5px), #fff 0, color-mix(in srgb, var(--botao-luz) 32%, white) 11%, var(--botao-luz) 27%, color-mix(in srgb, color-mix(in srgb, var(--botao-luz) 45%, var(--ceu-aurora)) 74%, transparent) 46%, color-mix(in srgb, var(--ceu-aurora) 42%, transparent) 66%, transparent 100%);
+  --ceu-sol: radial-gradient(50% 100% at 50% 100%, #fff 12%, #fff0d0 28%, #ffcf8c 45%, rgb(255 172 94 / .5) 62%, transparent 100%);
+  /* de cima para baixo: as estrelas das pontas e as do meio (só em botão largo), a sombra atrás da palavra (o contraste da
+     letra vem dela), o sol, que descansa abaixo do horizonte, e a luz. As alturas ficam no tamanho da camada: o Chrome
+     recusa conta com porcentagem dentro do gradiente e apagaria o fundo inteiro. */
+  background: var(--ceu-estrelas-e) no-repeat, var(--ceu-estrelas-m) no-repeat, var(--ceu-estrelas-d) no-repeat, radial-gradient(44% 50% at 50% 56%, rgb(5 11 34 / .26) 20%, transparent 100%) no-repeat, var(--ceu-sol) no-repeat, var(--ceu-horizonte) no-repeat;
+  background-position: 0 0, 50% 0, 100% 0, 0 0, 50% calc(100% + 30px), 50% 100%;
+  background-size: 64px 14px, clamp(0px, calc((100% - 196px) * 999), 132px) 14px, clamp(0px, calc((100% - 134px) * 999), 64px) 14px, 100% 100%, min(56%, 124px) 28px, 100% min(100%, 48px);
+  transition: background-size calc(var(--ds-duration-settle) * 1.25) var(--ds-ease), background-position calc(var(--ds-duration-settle) * 1.25) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease);
 }
+/* Quando a tela abre, ou quando a pessoa termina de preencher, a luz sobe uma vez no horizonte. */
+:is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not([data-forma]))::after { animation: ds-ceu-acende var(--ds-duration-conjure) var(--ds-ease) backwards; }
+@keyframes ds-ceu-acende { from { opacity: 0; background-size: 64px 14px, clamp(0px, calc((100% - 196px) * 999), 132px) 14px, clamp(0px, calc((100% - 134px) * 999), 64px) 14px, 100% 100%, min(56%, 124px) 28px, 62% 8px; } }
 
-/* Apertar: o botão cede um fio e o sol aparece. */
-:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):active { translate: 0 1.5px; }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):active { box-shadow: 0 0 26px 0 color-mix(in srgb, var(--botao-luz) 45%, #ffd9a0); }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:is(:active, [data-ocupado])::after {
-  background-image: var(--ceu-estrelas), radial-gradient(var(--ceu-sol, 64%) 100% at 50% 116%, #fff 0, #ffeccb 10%, #ffc987 19%, var(--botao-luz) 36%, color-mix(in srgb, var(--botao-luz) 52%, transparent) 60%, transparent 100%);
-  background-size: 150px 34px, 100% 122%;
+/* A luz nunca passa dos cantos recortados, nem com o sol perto da ponta. */
+:is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not([data-forma]))::after, :is(.ds-botao, #ceu):where([data-tipo="secundario"], :not([data-tipo])):is([aria-pressed="true"], [aria-checked="true"])::after { -webkit-mask: var(--ceu-recorte); mask: var(--ceu-recorte); }
+
+/* Fica apertado (marcar, ligar): o fio acende e um brilho sobe do pé, sem virar o botão principal. */
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])):is([aria-pressed="true"], [aria-checked="true"]) { --ceu-base: var(--ceu-acesa-base); color: #fff; }
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])):is([aria-pressed="true"], [aria-checked="true"])::before { border-image-source: var(--ceu-acesa); }
+:is(.ds-botao, #ceu):where([data-tipo="secundario"], :not([data-tipo])):is([aria-pressed="true"], [aria-checked="true"])::after { content: ""; position: absolute; inset: 2px 3px 1.6px; z-index: -1; pointer-events: none; background: radial-gradient(58% 80% at 50% 116%, var(--botao-luz) 0, color-mix(in srgb, color-mix(in srgb, var(--botao-luz) 50%, var(--botao-aurora, color-mix(in oklab, var(--botao-luz) 55%, #4a3df0))) 56%, transparent) 46%, transparent 100%); }
+
+/* Apertar: o botão cede um fio e o sol nasce depressa; ao soltar, ele se põe devagar, e até o toque curto se vê.
+   Na pedra, o fio acende. */
+:is(.ds-botao, #ceu):where(:not(:disabled, [aria-disabled="true"])):active { translate: 0 1.5px; }
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):where(:not([data-tipo="perigo"], [data-tipo="primario"])):active { --ceu-base: var(--ceu-acesa-base); color: #fff; }
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):where(:not([data-tipo="perigo"], [data-tipo="primario"])):active::before { border-image-source: var(--ceu-acesa); }
+:is(.ds-botao, #ceu)[data-tipo="perigo"]:where(:not(:disabled, [aria-disabled="true"])):active { color: #fff; box-shadow: 0 0 20px -4px rgb(255 110 96 / .6), var(--botao-veu); }
+:is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):active { box-shadow: 0 2px 28px -1px color-mix(in srgb, var(--botao-luz) 86%, transparent), var(--botao-veu); }
+:is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):active::after {
+  background-position: 0 0, 50% 0, 100% 0, 0 0, 50% 100%, 50% 100%;
+  background-size: 64px 14px, clamp(0px, calc((100% - 196px) * 999), 132px) 14px, clamp(0px, calc((100% - 134px) * 999), 64px) 14px, 100% 100%, min(56%, 124px) 28px, 112% min(122%, 60px);
+  transition-duration: calc(var(--ds-duration-press) * .75);
 }
 @media (hover: hover) {
-  :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):hover:not(:active)::after { background-size: 150px 34px, 108% 114%; }
-  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):hover { color: #fff; }
+  :is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not(:disabled, [aria-disabled="true"])):where(:not([data-forma])):hover:not(:active)::after { background-size: 64px 14px, clamp(0px, calc((100% - 196px) * 999), 132px) 14px, clamp(0px, calc((100% - 134px) * 999), 64px) 14px, 100% 100%, min(56%, 124px) 28px, 108% min(114%, 48px); }
+  :is(.ds-botao, #ceu):where(:not(:disabled, [aria-disabled="true"])):hover { color: #fff; }
 }
 
-/* Desligado: a janela sem luz. */
-:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):is(:disabled, [aria-disabled="true"]):not([data-ocupado]) { color: rgb(255 255 255 / .5); box-shadow: none; cursor: not-allowed; }
-:is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):is(:disabled, [aria-disabled="true"]):not([data-ocupado])::before { border-image-source: var(--ceu-apagada); }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]:is(:disabled, [aria-disabled="true"]):not([data-ocupado])::after { opacity: 0; }
+/* Desligado: a janela sem luz, com a palavra ainda legível. */
+:is(.ds-botao, #ceu):is(:disabled, [aria-disabled="true"]):not([data-ocupado]) { --ceu-base: #0000, #0000; color: rgb(206 214 236 / .58); box-shadow: var(--botao-veu); cursor: not-allowed; opacity: 1; }
+:is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])):is(:disabled, [aria-disabled="true"]):not([data-ocupado])::before { border-image-source: var(--ceu-apagada); }
+:is(.ds-botao, #ceu)[data-tipo="primario"]:is(:disabled, [aria-disabled="true"]):not([data-ocupado])::after { opacity: 0; background-size: 64px 14px, clamp(0px, calc((100% - 196px) * 999), 132px) 14px, clamp(0px, calc((100% - 134px) * 999), 64px) 14px, 100% 100%, min(56%, 124px) 28px, 62% 8px; }
 
 /* Trabalhando (data-ocupado): o sol atravessa o horizonte até terminar. */
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado] { cursor: progress; }
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado]::after { --ceu-sol: 50%; background-size: 150px 34px, 80% 122%; animation: ds-sol-atravessa calc(var(--ds-duration-conjure) * 2.4) ease-in-out infinite alternate; }
-@keyframes ds-sol-atravessa { from { background-position: 0 0, -150% 100%; } to { background-position: 0 0, 250% 100%; } }
+:is(.ds-botao, #ceu)[data-tipo="primario"][data-ocupado] { cursor: progress; opacity: 1; }
+:is(.ds-botao, #ceu)[data-tipo="primario"]:where(:not([data-forma]))[data-ocupado]::after { animation: ds-ceu-acende var(--ds-duration-conjure) var(--ds-ease) backwards, ds-sol-atravessa calc(var(--ds-duration-conjure) * 2.4) ease-in-out infinite alternate; }
+@keyframes ds-sol-atravessa { from { background-position: 0 0, 50% 0, 100% 0, 0 0, -20px 100%, 50% 100%; } to { background-position: 0 0, 50% 0, 100% 0, 0 0, calc(100% + 20px) 100%, 50% 100%; } }
 
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo]:focus-visible { outline: 2px solid var(--botao-foco, #f6e7bd); outline-offset: 3px; }
+:is(.ds-botao, #ceu):focus-visible { outline: 2px solid var(--botao-foco); outline-offset: 3px; }
 
-/* O fantasma continua sem moldura: só a palavra, com o fio dourado embaixo. */
-:is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="fantasma"] {
-  min-block-size: 44px; padding: 8px 12px; border: 0; background: none; box-shadow: none; color: rgb(232 230 222 / .88); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; letter-spacing: 0; text-transform: none;
+/* O fantasma não tem moldura: só a palavra, com o fio dourado embaixo. */
+:is(.ds-botao, #ceu)[data-tipo="fantasma"] {
+  min-block-size: 44px; padding: 6px 12px; background: none; color: rgb(232 230 222 / .9); font-size: var(--ds-text-small); letter-spacing: 0;
   text-decoration: underline; text-decoration-color: rgb(213 182 111 / .55); text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+:is(.ds-botao, #ceu)[data-tipo="fantasma"]:is([aria-pressed="true"], [aria-checked="true"]) { color: var(--botao-foco); }
+:is(.ds-botao, #ceu)[data-tipo="fantasma"]:where(:not(:disabled, [aria-disabled="true"])):active { color: #fff; text-decoration-color: var(--botao-foco); }
+:is(.ds-botao, #ceu)[data-tipo="fantasma"]:is(:disabled, [aria-disabled="true"]):not([data-ocupado]) { color: rgb(232 230 222 / .45); text-decoration-color: transparent; }
+/* Só o ícone: o alvo de 44px, com moldura apenas quando não é fantasma. */
+:is(.ds-botao, #ceu):is([data-icone], [data-forma="roda"]) { --ceu-estrelas-e: none; --ceu-estrelas-d: none; --botao-l: var(--botao-lado, 44px); inline-size: var(--botao-l); block-size: var(--botao-l); min-inline-size: var(--botao-l); min-block-size: var(--botao-l); padding: 0; }
+/* O redondo (data-forma="roda"): a pausa dos cronômetros. A mesma noite, dentro de um aro dourado; em pedra, enquanto o tempo corre. */
+:is(.ds-botao, #ceu)[data-forma="roda"] { border-radius: 50%; background: none; }
+:is(.ds-botao, #ceu)[data-forma="roda"]::before {
+  border: 1.5px solid transparent; border-image: none; border-radius: 50%;
+  background: linear-gradient(#18223c, #0c1428) padding-box, linear-gradient(#b9ab80, #6b6048) border-box; box-shadow: inset 0 0 0 3px rgb(8 13 30 / .5), inset 0 0 0 3.7px rgb(240 220 168 / .2);
+}
+:is(.ds-botao, #ceu)[data-forma="roda"][data-tipo="primario"]::before { background: linear-gradient(#070d24, #102155 40%, #1e3f9e) padding-box, linear-gradient(#f6e8c0, #d9bc80 35%, #a5854a 70%, #7a5d2e) border-box; box-shadow: inset 0 0 0 3px rgb(8 13 40 / .4), inset 0 0 0 3.7px rgb(240 220 168 / .42); }
+:is(.ds-botao, #ceu)[data-forma="roda"][data-tipo="primario"]::after { inset: 2px; border-radius: 50%; }
+/* O que enche um botão de segurar: acompanha os cantos recortados da janela, para o botão ficar sem corte. */
+.ds-botao-brasa {
+  position: absolute; inset: 2px; z-index: -1; pointer-events: none;
+  -webkit-mask: var(--ceu-recorte); mask: var(--ceu-recorte);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])), :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"]::after { transition: none; }
-  :is([data-botao="ceu"], #ceu) .ds-botao:where([data-tipo]:not([data-tipo="fantasma"])):where(:not(:disabled, [aria-disabled="true"])):active { translate: none; }
-  :is([data-botao="ceu"], #ceu) .ds-botao[data-tipo="primario"][data-ocupado]::after { animation: none; }
+  :is(.ds-botao, #ceu), :is(.ds-botao, #ceu)[data-tipo="primario"]::after { transition: none; }
+  :is(.ds-botao, #ceu):where(:not(:disabled, [aria-disabled="true"])):active { translate: none; }
+  :is(.ds-botao, #ceu)[data-tipo="primario"]::after, :is(.ds-botao, #ceu)[data-tipo="primario"][data-ocupado]::after { animation: none; }
+}
+@media (forced-colors: active) {
+  :is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"])) { border: 1px solid ButtonText; }
+  :is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"]))::before, :is(.ds-botao, #ceu):where(:not([data-tipo="fantasma"]))::after { content: none; }
 }

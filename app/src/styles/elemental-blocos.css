@@ -291,10 +291,10 @@
 .ds-vazio-losango > .ds-medalhao { transform: rotate(-45deg); }
 .ds-vazio[data-compacto] { padding: 20px 16px; gap: 8px; }
 .ds-vazio[data-compacto] .ds-vazio-losango { grid-template-columns: repeat(2, 14px); grid-template-rows: repeat(2, 14px); gap: 2px; margin: 2.5px 0; }
-.ds-vazio > button { min-height: 44px; padding: 10px 16px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-gold)); font-size: var(--ds-text-small); font-weight: 600; cursor: pointer; }
 
 /* ---------- Campo ---------- */
-.ds-campo { position: relative; display: grid; gap: 6px; min-width: 0; }
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: rgb(var(--el-gold)); }
+.ds-campo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .ds-campo > span { font-size: var(--ds-text-micro); line-height: 1.4; color: rgb(var(--el-muted)); }
 .ds-campo :is(input, textarea, select), .ds-campo-controle { width: 100%; min-height: 48px; padding: 10px 14px; box-sizing: border-box; border: 1px solid rgb(var(--el-muted) / .18); border-radius: var(--ds-raio-controle); background-color: var(--ds-surface-sunken); color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-body); line-height: 1.4; }
 .ds-campo :is(input, textarea)::placeholder { color: rgb(var(--el-muted) / .85); }
@@ -306,47 +306,47 @@
 .ds-campo[data-tipo="busca"] > svg { position: absolute; left: 14px; bottom: 15px; width: 18px; height: 18px; color: rgb(var(--el-muted)); fill: none; stroke: currentColor; pointer-events: none; }
 .ds-campo[data-tipo="busca"] input { padding-left: 42px; }
 
-/* ---------- Botao ---------- */
-.ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 16px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--ds-raio-controle); background: none; color: rgb(var(--el-text)); font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.2; box-shadow: none; cursor: pointer; transition: transform var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.ds-botao:active:not(:disabled) { transform: scale(.98); }
-.ds-botao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.ds-botao[data-tipo="primario"] { background: var(--mat-latao-grad), rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
-.ds-botao[data-tipo="secundario"] { border-color: color-mix(in srgb, var(--elem-acento) 60%, transparent); color: var(--elem-acento); }
-.ds-botao[data-tipo="fantasma"] { color: rgb(var(--el-muted)); }
-.ds-botao[data-tipo="perigo"] { border-color: var(--ds-perigo); color: var(--ds-perigo); }
-.ds-botao[data-icone] { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; }
-.ds-runa-pe .ds-botao, .ds-linha .ds-botao { min-height: 44px; }
-.ds-botao:disabled, .ds-botao[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-@media (hover: hover) {
-  .ds-botao[data-tipo="secundario"]:hover:not(:disabled) { border-color: var(--elem-acento); background: color-mix(in srgb, var(--elem-acento) 10%, transparent); }
-  .ds-botao[data-tipo="fantasma"]:hover:not(:disabled) { color: rgb(var(--el-text)); background: rgb(var(--el-muted) / .06); }
-  .ds-botao[data-tipo="perigo"]:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-perigo) 10%, transparent); }
-}
+/* O botão mora em botao-ceu.css: uma receita só para o app inteiro. */
 
 /* ---------- Menu, folha ---------- */
 .ds-menu { padding: 6px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: var(--ds-raio-controle); background: var(--ds-surface-float); box-shadow: var(--ds-lift-near); color: rgb(var(--el-text)); }
 .ds-menu :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"], button) { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: var(--ds-raio-controle); font-size: var(--ds-text-small); cursor: pointer; }
 .ds-menu :is([data-highlighted], [aria-selected="true"], [data-state="checked"]) { background: rgb(var(--el-gold) / .1); color: rgb(var(--el-gold)); }
 
-.ds-folha { box-sizing: border-box; width: calc(100% - 24px); max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 20px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
+.ds-folha { box-sizing: border-box; width: calc(100% - 24px); max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 20px; border: 1px solid rgb(var(--el-gold) / .18); border-radius: var(--ds-raio-controle); background: rgb(var(--el-canvas)); color: rgb(var(--el-text)); }
 @media (min-width: 480px) {
-  .ds-folha { padding: 24px; }
+  .ds-folha { --folha-pe: 24px; padding: 24px; }
 }
-/* A folha que sobe do pé da tela fica no meio, com a mesma folga dos dois lados. */
-.ds-folha[data-slot="sheet-content"].inset-x-0 { margin-inline: auto; }
-/* Presa ao pé da tela (components/ui/Folha): os cantos de baixo retos e a área do gesto do iPhone livre. */
-.ds-folha.ds-folha--baixo { inline-size: 100%; margin-inline: auto; gap: 14px; border-end-start-radius: 0; border-end-end-radius: 0; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
+/* A folha que sobe do pé da tela fica no meio, com a mesma folga dos dois lados e os 4px da moldura à vista. */
+.ds-folha[data-slot="sheet-content"].inset-x-0 { --folha-pe: max(20px, env(safe-area-inset-bottom)); inline-size: calc(min(100%, var(--app-largura, 560px)) - 8px); margin: 0 auto 4px; padding-inline: 16px; padding-block-end: var(--folha-pe); }
+/* Presa ao pé da tela (components/ui/Folha): a área do gesto do iPhone fica livre. */
+.ds-folha.ds-folha--baixo { inline-size: 100%; margin-inline: auto; gap: 14px; padding-block-end: max(20px, env(safe-area-inset-bottom)); }
 .ds-folha--baixo > div:first-child { padding: 0 36px 0 0; }
 .ds-folha--baixo [data-slot='sheet-description'] { text-wrap: pretty; }
 .ds-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
-/* Com o teclado aberto sobra pouca altura: a explicação cede o lugar para o campo e o botão de salvar. */
+/* Com o teclado aberto sobra pouca altura: a explicação cede o lugar para o campo e o botão de salvar, e a moldura para acima dele. */
 .ds-folha--baixo[data-teclado] { gap: 10px; }
+.ds-folha[data-slot="sheet-content"][data-teclado] { margin-block-start: -4px; }
 .ds-folha--baixo[data-teclado] [data-slot='sheet-description'] { display: none; }
 .ds-folha :is(h2, h3, [data-slot="dialog-title"]) { margin: 0; text-align: left; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; }
 .ds-folha-pe { position: sticky; bottom: -20px; z-index: 1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 16px 0 max(16px, env(safe-area-inset-bottom)); background: rgb(var(--el-canvas)); border-top: 1px solid rgb(var(--el-muted) / .15); }
 @media (min-width: 480px) {
   .ds-folha-pe { bottom: -24px; }
 }
+/* No iPhone, a folha presa ao pé guarda a área do gesto: a cor do pé desce até a borda, e nada aparece por baixo dele. */
+.ds-folha[data-slot="sheet-content"] .ds-folha-pe { box-shadow: 0 20px rgb(var(--el-canvas)); }
+/* Formulário comprido não esconde o botão que o fecha: na folha, ele acompanha a rolagem, com o erro logo acima. O que vem
+   depois dele (Apagar, Guardar) aparece no fim da rolagem, no lugar de sempre. O que passa por baixo some num véu, sem corte seco. */
+.ds-folha form > .ds-botao[data-tipo="primario"]:not([data-forma]) { position: sticky; inset-block-end: 0; z-index: 2; --botao-fundo: rgb(var(--el-canvas)); --botao-veu: 0 0 0 4px rgb(var(--el-canvas)), 0 -8px 12px 2px rgb(var(--el-canvas)), 0 30px 0 6px rgb(var(--el-canvas)); }
+.ds-folha form > .ds-botao[data-tipo="primario"] ~ * { position: relative; z-index: 3; }
+.ds-folha form > :is(.liceu-acoes, .biblioteca-acoes):has(> .ds-botao[data-tipo="primario"]) { position: sticky; inset-block-end: calc(-1 * var(--folha-pe, 20px)); z-index: 2; margin-block: -6px calc(-1 * var(--folha-pe, 20px)); padding-block: 10px var(--folha-pe, 20px); background: var(--folha-fundo, rgb(var(--el-canvas))); box-shadow: 0 -6px 10px var(--folha-fundo, rgb(var(--el-canvas))); }
+.ds-folha form > .liceu-acoes:has(> .ds-botao[data-tipo="primario"] ~ .ds-botao) { inset-block-end: calc(-52px - var(--folha-pe, 20px)); }
+.ds-folha form > [role="alert"]:has(+ .ds-botao[data-tipo="primario"], + :is(.liceu-acoes, .biblioteca-acoes)) { position: sticky; inset-block-end: 56px; z-index: 3; padding-block: 6px; background: var(--folha-fundo, rgb(var(--el-canvas))); box-shadow: 0 -6px 10px var(--folha-fundo, rgb(var(--el-canvas))); }
+.ds-folha:has(.ds-folha-pe, form > :is(.ds-botao[data-tipo="primario"], .liceu-acoes, .biblioteca-acoes)) { scroll-padding-block-end: 92px; }
+/* O botão que acompanha a rolagem da página, logo acima da barra de navegação: o que passa por baixo some num véu antes de chegar nele. */
+.ds-pe-fixo { position: sticky; inset-block-end: calc(48px + env(safe-area-inset-bottom) * .4); z-index: 2; display: grid; padding-block: 22px 26px; pointer-events: none; }
+.ds-pe-fixo::before { content: ""; position: absolute; inset: 0 -14px; z-index: -1; background: rgb(var(--el-canvas) / .9); -webkit-mask-image: linear-gradient(#0000, #000 26px, #000 calc(100% - 12px), #0000), linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); mask-image: linear-gradient(#0000, #000 26px, #000 calc(100% - 12px), #0000), linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ds-pe-fixo > * { pointer-events: auto; }
 
 /* ---------- Grupo recolhivel ---------- */
 .ds-grupo { margin-top: var(--ds-ritmo-secao); border-top: 1px solid var(--ds-fio); }
@@ -416,8 +416,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-runa-conteudo { animation: none; }
   .ds-runa[data-selando] .ds-selo, .ds-runa[data-selando] .ds-selo::before, .ds-runa[data-selando] .ds-selo::after { animation: none; }
-  .ds-selo::before, .ds-botao, .ds-runa-chevron, .ds-grupo > summary > svg, .ds-medidor[data-forma="fio"]::after, .ds-medidor[data-forma="anel"] .ds-medidor-arco { transition: none; }
-  .ds-botao:active:not(:disabled) { transform: none; }
+  .ds-selo::before, .ds-runa-chevron, .ds-grupo > summary > svg, .ds-medidor[data-forma="fio"]::after, .ds-medidor[data-forma="anel"] .ds-medidor-arco { transition: none; }
   .ds-medalhao::before, .ds-medalhao::after, .ds-medalhao-feixe, .ds-medalhao > svg { transition: none; }
 }
 
@@ -463,7 +462,6 @@
 /* As ações do topo: uma linha centrada, logo abaixo do subtítulo, sempre em botão secundário. */
 .ds-topo-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin: -6px 0 0; }
 .ds-topo-guia .ds-topo-acoes { margin-block-start: 12px; }
-.ds-topo-acoes .ds-botao { min-block-size: 44px; }
 /* Abas de guia: os nomes em Cinzel entre losangos, a ativa em ouro sobre um fio de latão, como o índice do guia de campo.
    O tema pinta toda aba ativa com !important, por isso o fundo e a sombra aqui também levam. */
 .ds-abas-guia { display: flex; align-items: stretch; inline-size: 100%; block-size: auto; padding: 0; border: 0; border-block: 1px solid rgb(var(--el-gold) / .35); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(var(--el-canvas) / .75)); }
@@ -494,8 +492,9 @@
 .ds-campo > span, .ds-campo > label, .ds-campo legend { font-family: var(--ds-font-heading); font-weight: 700; font-size: var(--ds-text-micro); letter-spacing: .06em; color: rgb(var(--el-gold) / .85); }
 .ds-campo :is(input, textarea, select), .ds-campo-controle { border-color: rgb(var(--el-gold) / .24); background-color: rgb(8 12 22 / .55); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
 .ds-campo :is(input, textarea, select):focus, .ds-campo-controle:focus { outline: 0; border-color: rgb(var(--el-gold) / .75); box-shadow: inset 0 2px 6px rgb(0 0 0 / .35), 0 0 0 3px rgb(var(--el-gold) / .18), 0 0 16px rgb(var(--el-gold) / .2); }
-/* Janelas: filete duplo de latão, como os painéis do guia. */
-.ds-folha { border-color: rgb(var(--el-gold) / .45); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .18), 0 18px 40px rgb(0 0 0 / .45); }
+/* Janelas e perguntas: filete duplo de latão, como os painéis do guia. O fio de dentro é a borda e o de fora é sombra: o que rola na folha, e o botão que
+   acompanha a rolagem, param no fio e nunca passam por cima da moldura. */
+.ds-folha, [data-slot="alert-dialog-content"] { border-color: rgb(var(--el-gold) / .18); border-radius: var(--ds-raio-controle); box-shadow: 0 0 0 3px rgb(var(--el-canvas)), 0 0 0 4px rgb(var(--el-gold) / .45), 0 18px 40px rgb(0 0 0 / .45); }
 /* Convite: o estado vazio de qualquer lista. Medalhão de latão com o ícone, a frase e a ação, sem caixa em volta. */
 .ds-convite { display: grid; justify-items: center; gap: 14px; padding: 28px 16px 24px; text-align: center; background: radial-gradient(60% 55% at 50% 22%, rgb(var(--el-gold) / .1), transparent 72%); }
 .ds-convite h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; }
@@ -506,7 +505,7 @@
 /* Trilha: o caminho de volta à esquerda e, se houver, o botão de ajustes ou de privacidade à direita. */
 .ds-trilha { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-inline-size: 0; }
 /* Fichas de escolha: o contêiner em grade (2 colunas; 3 com data-colunas="3") e, dentro, botões quadrados com ícone opcional em cima e rótulo curto.
-   O escolhido leva linha dupla dourada. Serve a qualquer grupo de aria-pressed, aria-checked ou aria-selected; cada ficha pode vir solta ou dentro de um li. */
+   O escolhido acende com o céu do botão, no fio duplo de latão. Serve a qualquer grupo de aria-pressed, aria-checked ou aria-selected; cada ficha pode vir solta ou dentro de um li. */
 .ds-fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; min-inline-size: 0; }
 .ds-fichas[data-colunas="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ds-fichas > li { display: grid; min-inline-size: 0; }
@@ -514,7 +513,7 @@
 .ds-fichas :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label) > svg { color: rgb(var(--el-gold)); }
 /* Ficha em label: o input nativo fica por cima, invisível, e segue como controle (teclado, leitor de tela). O escolhido vem de :checked. */
 .ds-fichas label > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.ds-fichas :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(> input:checked)) { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .16), rgb(var(--el-gold) / .04)); box-shadow: inset 0 0 0 3px rgb(var(--el-canvas)), inset 0 0 0 4px rgb(var(--el-gold) / .45), 0 0 14px rgb(var(--el-gold) / .18); }
+.ds-fichas :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(> input:checked)) { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); box-shadow: 0 2px 14px -4px var(--botao-luz); outline: 1px solid rgb(240 220 168 / .34); outline-offset: -5px; }
 .ds-fichas :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label):is(:focus-visible, :has(> input:focus-visible)) { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 2px; }
 @media (hover: hover) { .ds-fichas :is(.ds-fichas > button, .ds-fichas > label, .ds-fichas > li > button, .ds-fichas > li > label):hover { border-color: rgb(var(--el-gold) / .55); } }
 /* Fichas em linha (.ds-fichas--linha): rótulos curtos e muitos (dias, naturezas, opções). Casas retas de 44 px, ícone ao lado do texto, quebram de linha. */

@@ -39,7 +39,7 @@ function NovoTurno({ nome, aoEscolher }: { nome: string; aoEscolher: (turno: Tur
   const [aberto, setAberto] = useState(false);
   const opcoes = [...ATALHOS, { nome: 'Outro horário', turno: { inicio: '09:00', fim: '18:00' } }];
   return <>
-    <button type="button" className="oficio-novo-turno" aria-haspopup="dialog" aria-label={`Adicionar turno em ${nome}`} onClick={() => setAberto(true)}><Plus size={16} aria-hidden="true" />Turno</button>
+    <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" aria-haspopup="dialog" aria-label={`Adicionar turno em ${nome}`} onClick={() => setAberto(true)}><Plus size={16} aria-hidden="true" />Turno</button>
     <Sheet open={aberto} onOpenChange={setAberto}>
       <SheetContent side="bottom" className="elemental-system seletor-folha">
         <SheetHeader><SheetTitle>Turno de {nome}</SheetTitle><SheetDescription>Escolha um horário comum. Depois é só tocar na hora para ajustar.</SheetDescription></SheetHeader>
@@ -183,6 +183,9 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
   };
 
   const nada = <span className="oficio-resumo-vazio">Não informado</span>;
+  // Para onde a seta leva. Sem ela (primeiro passo e edição), a saída da esquerda é o "Cancelar".
+  const volta = editando || passo === 0 ? null : deVolta && passo !== RESUMO ? RESUMO : passo - 1;
+  const cancelar = <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Cancelar</button>;
   const jornadaResumo = regime === 'semanal' ? `Semanal · ${String(Math.round(horasDe(semana) * 10) / 10).replace('.', ',')} h por semana`
     : regime === 'escala' ? `Escala de ${ciclo.length} dias, começa em ${dataCurta(ancora)}`
     : regime === 'revezamento' ? `Revezamento de ${semanas.length} semanas, começa em ${dataCurta(ancora)}`
@@ -309,12 +312,10 @@ export function CadastroDoOficio({ editando, aoSalvar, aoCancelar }: { editando?
 
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
     <div className="oficio-passo-acoes">
-      <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>
-      {passo > 0 && !editando && !deVolta && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => irPara(passo - 1)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>}
-      {passo > 0 && !editando && deVolta && passo !== RESUMO && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => irPara(RESUMO)}><ArrowLeft size={16} aria-hidden="true" />Ao resumo</button>}
-      {passo === RESUMO && !editando && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => irPara(passo - 1)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>}
+      {volta === null ? cancelar : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => irPara(volta)}><ArrowLeft size={16} aria-hidden="true" />{volta === RESUMO ? 'Ao resumo' : 'Voltar'}</button>}
       <button type="submit" className="ds-botao" data-tipo="primario" disabled={ocupado}>
         {passo === RESUMO ? (editando ? 'Salvar mudanças' : 'Salvar') : deVolta ? 'Ver o resumo' : <>Continuar<ArrowRight size={16} aria-hidden="true" /></>}</button>
+      {volta !== null && cancelar}
     </div>
   </form>;
 }

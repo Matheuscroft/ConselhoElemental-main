@@ -4,9 +4,10 @@ import { useTemporalView } from '@/components/temporal/useTemporalView';
 import { CommitmentForm, type CommitmentFormInput } from '@/components/temporal/TemporalEntryForms';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { CalendarioDosDias } from '@/components/temporal/CalendarioDosDias';
 import { TituloDoPeriodo } from '@/components/temporal/TituloDoPeriodo';
+import { VoltaAoAgora } from '@/components/temporal/VoltaAoAgora';
 import { useAppStore } from '@/stores/appStore';
 import {
   addDays,
@@ -243,11 +244,11 @@ export const TemporalCalendarPage: React.FC = () => {
       subtitle="Escolha um dia para ver sua rotina, seus compromissos e seus registros."
     >
       <div className="temporal-period-controls" aria-label="Escolher mês">
-        <button type="button" aria-label="Mês anterior" onClick={() => setAnchorDate((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Mês anterior" onClick={() => setAnchorDate((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}>
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
-        <div><TituloDoPeriodo chave={chaveDoMes}>{anchorDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</TituloDoPeriodo></div>
-        <button type="button" aria-label="Próximo mês" onClick={() => setAnchorDate((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}>
+        <div><TituloDoPeriodo chave={chaveDoMes}>{anchorDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</TituloDoPeriodo><VoltaAoAgora agora={toDayStamp(startOfMonth(new Date())) === toDayStamp(startOfMonth(anchorDate))} texto="Este mês" aoVoltar={() => setAnchorDate(new Date())} /></div>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Próximo mês" onClick={() => setAnchorDate((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}>
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
@@ -338,15 +339,15 @@ export const TemporalCalendarPage: React.FC = () => {
                       </p>
                     </div>
                     {source ? (
-                      <div className="temporal-commitment-actions">
+                      <div className="temporal-commitment-actions" data-curto="">
                         <button type="button" onClick={() => startEditingCommitment(source)} className="ds-botao">Editar</button>
-                        <button type="button" onClick={() => setPendingDeleteId(source.id)} className="ds-botao" data-tipo="perigo">Excluir</button>
+                        <button type="button" onClick={() => setPendingDeleteId(source.id)} className="ds-botao" data-tipo="fantasma"><Trash2 size={16} aria-hidden="true" />Excluir</button>
                       </div>
                     ) : null}
                   </div>
                   {source && pendingDeleteId === source.id && <div className="temporal-delete-confirm" role="group" aria-label={`Excluir ${source.title}`}>
                     <p>Excluir “{source.title}”{source.recurrence === 'ONCE' ? '?' : ' e suas repetições na agenda?'} Esta ação não pode ser desfeita.</p>
-                    <div className="temporal-entry-actions"><button type="button" className="ds-botao" onClick={() => setPendingDeleteId(null)}>Manter compromisso</button><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => confirmDelete(source.id)}>Confirmar exclusão</button></div>
+                    <div className="temporal-entry-actions"><button type="button" className="ds-botao" onClick={() => setPendingDeleteId(null)}>Manter</button><button type="button" className="ds-botao" data-tipo="perigo" onClick={() => confirmDelete(source.id)}>Excluir</button></div>
                   </div>}
                 </article>
               );

@@ -75,8 +75,8 @@ export function Importar({ oculto, aoFechar }: { oculto: boolean; aoFechar: () =
             </li>)}</ul>
           </>}
         <div className="cofre-acoes">
-          <button type="button" className="ds-botao" data-tipo="primario" disabled={!usarSaldo && !marcadas.size} onClick={salvar}>{marcadas.size ? `Anotar ${marcadas.size}` : 'Confirmar'}</button>
           <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Fechar</button>
+          <button type="button" className="ds-botao" data-tipo="primario" disabled={!usarSaldo && !marcadas.size} onClick={salvar}>{marcadas.size ? `Anotar ${marcadas.size}` : 'Confirmar'}</button>
         </div>
       </>}
     </div>

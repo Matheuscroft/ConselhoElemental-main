@@ -27,7 +27,7 @@ import './idiomas.css';
 
 type Aba = 'torre' | 'palavras' | 'nivel';
 
-/** A página de um idioma: a torre, as palavras e o nível; um andar aberto toma o lugar da página. Os ajustes ficam na engrenagem. */
+/** A página de um idioma: a torre, as palavras e o nível; um andar aberto toma o lugar da página. Os ajustes ficam na trilha do topo. */
 export function IdiomaDetalhe() {
   const { idiomaId } = useParams<{ idiomaId: string }>(), idioma = useAppStore(state => state.idiomas.find(item => item.id === idiomaId)), mapaPronto = useMapas([idioma?.codigo ?? null]);
   // Preenchido junto com a remoção: o redirecionamento leva o aviso para a lista.
@@ -53,7 +53,7 @@ function Pagina({ idioma, aoRemover }: { idioma: Idioma; aoRemover: (aviso: stri
     <div className="elemental-system idiomas">
       {nivel ? <AndarAberto key={nivel} idioma={idioma} nivel={nivel} aoIr={irAoAndar} aoEstudar={comecar} /> : <>
         <nav className="ds-trilha" aria-label="Navegação de Idiomas"><Link className="ds-elo" to="/idiomas"><ArrowLeft size={16} aria-hidden="true" />Idiomas</Link>
-          <button type="button" className="idi-engrenagem" aria-label={`Ajustes de ${idioma.nome}`} onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button></nav>
+          <button type="button" className="ds-elo" aria-label={`Ajustes de ${idioma.nome}`} onClick={() => setAjustes(true)}><Settings2 size={16} aria-hidden="true" />Ajustes</button></nav>
         <header className="ds-topo-guia idi-topo"><h1>{idioma.nome}</h1>{saudacao ? <p lang={idioma.codigo ?? undefined}>{saudacao.ola}</p> : idioma.motivo && <p>{idioma.motivo}</p>}</header>
         <Abas base={base} rotulo={`Seções de ${idioma.nome}`} abas={abas} ativa={aba} aoMudar={qual => setBusca(qual === 'torre' ? {} : { aba: qual }, { replace: true })} />
         <div role="tabpanel" aria-labelledby={`${base}-aba-${aba}`} className="idi-painel" key={aba}>
@@ -75,7 +75,7 @@ function Pagina({ idioma, aoRemover }: { idioma: Idioma; aoRemover: (aviso: stri
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Manter</AlertDialogCancel>
-          <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => { aoRemover(`${idioma.nome} saiu da lista.`); useAppStore.getState().removeIdioma(idioma.id); }}>Remover</AlertDialogAction>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { aoRemover(`${idioma.nome} saiu da lista.`); useAppStore.getState().removeIdioma(idioma.id); }}>Remover</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

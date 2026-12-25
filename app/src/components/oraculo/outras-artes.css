@@ -8,7 +8,8 @@
 .orac-ja-tirei[open] { display: grid; gap: 12px; }
 .orac-runas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 8px; }
 .orac-runas-grade button { display: grid; justify-items: center; gap: 2px; min-block-size: 60px; padding: 6px 2px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; }
-.orac-runas-grade button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.orac-runas-grade button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.orac-runas-grade button[aria-pressed='true'] small { color: inherit; }
 .orac-runas-grade button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .orac-runas-grade b { font-size: var(--ds-text-title); font-weight: 400; line-height: 1.2; }
 .orac-runas-grade small, .orac-artes li small, .orac-iching small, .orac-iching span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

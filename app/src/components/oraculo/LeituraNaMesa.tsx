@@ -150,7 +150,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
 
     {embaralhando ? <section className="orac-embaralhar" aria-label="Embaralhar">
       <LequeFechado />
-      <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={misturar}>Embaralhar</button></span>
+      <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={misturar}>Embaralhar</button>
       <label className="orac-marcar"><input type="checkbox" checked={invertidas} onChange={event => setInvertidas(event.target.checked)} />Deixar sair cartas invertidas</label>
     </section> : revelando ? <Revelacao leitura={leitura} aoFim={() => { setSegurando(false); window.scrollTo({ top: 0 }); }} aoVirar={posicao => { setSegurando(true); tocar(posicao); }} />
     : escolhendo ? <>
@@ -216,7 +216,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
     </aside>}
 
     <footer className="orac-acoes">
-      {podeConcluir(leitura) && <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => { aoMudar(concluir); aoFechar(); }}>Guardar no diário</button></span>}
+      {podeConcluir(leitura) && <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => { aoMudar(concluir); aoFechar(); }}>Guardar no diário</button>}
       {aberta && !podeConcluir(leitura) && <button type="button" className="ds-elo" onClick={() => setConfirmar('encerrar')}>Encerrar sem terminar</button>}
       <button type="button" className="ds-elo" onClick={() => setConfirmar('apagar')}><Trash2 size={16} aria-hidden="true" />Apagar a leitura</button>
     </footer>
@@ -242,7 +242,7 @@ export function LeituraNaMesa({ leitura, hoje, aoMudar, aoApagar, aoFechar, nota
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Continuar com ela</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { if (confirmar === 'apagar') aoApagar(); else aoMudar(abandonar); aoFechar(); }}>{confirmar === 'apagar' ? 'Apagar' : 'Encerrar'}</AlertDialogAction>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { if (confirmar === 'apagar') aoApagar(); else aoMudar(abandonar); aoFechar(); }}>{confirmar === 'apagar' ? 'Apagar' : 'Encerrar'}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -42,7 +42,7 @@ export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
 
   return <>
     <section className="ev-principal" aria-labelledby="progresso-titulo">
-      {assuntos.length > 1 && <div className="ev-de-hoje" role="group" aria-label="O que acompanhar">{assuntos.map(item => <button key={item.id} type="button" aria-pressed={item.id === assunto.id} onClick={() => { setEscolhido(item.id); setDe(''); setAte(''); setNaFila(null); setPassando(false); }}>{item.nome}</button>)}</div>}
+      {assuntos.length > 1 && <div className="ds-fichas ds-fichas--linha ev-de-hoje" role="group" aria-label="O que acompanhar">{assuntos.map(item => <button key={item.id} type="button" aria-pressed={item.id === assunto.id} onClick={() => { setEscolhido(item.id); setDe(''); setAte(''); setNaFila(null); setPassando(false); }}>{item.nome}</button>)}</div>}
       <div className="ft-moldura">{passando ? <Passagem quadros={quadros} aoFim={parar} /> : fotos.length >= 2 ? <Cortina key={`${primeira.id}${segunda.id}`} antes={figura(primeira)} depois={figura(segunda)} rotulos={[nomeDoDia(primeira), nomeDoDia(segunda)]} />
         : fotos[0] ? <div className="espelho-quadro ft-vazia">{figura(fotos[0])}</div> : <RetratoVivo assunto={assunto} />}</div>
       <p className="ft-legenda"><strong id="progresso-titulo">{assunto.nome}</strong><small>{passando ? 'O tempo passando, do primeiro dia até hoje.' : fotos.length >= 2 ? 'Arraste a cortina para comparar.' : fotos.length ? `Ponto de partida: ${dataCurta(fotos[0].dia)}. Com a próxima, dá para comparar.` : assunto.dica}</small></p>
@@ -54,7 +54,7 @@ export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
       <h2 id="progresso-todas" className="ds-titulo-ornado">Todas as fotos</h2>
       {fotos.length ? <><Carretel key={assunto.id} quadros={quadros} escolhido={qual} aoEscolher={setNaFila} aoAbrir={setVendo} />
         <p className="ft-legenda" aria-live="polite"><strong>{nomeDoDia(doMeio)}</strong></p>
-        {fotos.length > 2 && <div className="ft-lados" role="group" aria-label="Comparar esta foto na cortina">
+        {fotos.length > 2 && <div className="ds-fichas ds-fichas--linha ft-lados" role="group" aria-label="Comparar esta foto na cortina">
           <button type="button" aria-pressed={doMeio === primeira} disabled={qual === fotos.length - 1} onClick={() => comparar('antes')}>Usar como antes</button>
           <button type="button" aria-pressed={doMeio === segunda} disabled={qual === 0} onClick={() => comparar('depois')}>Usar como depois</button></div>}</> : <p className="liceu-nota ev-centro">Nenhuma foto de {assunto.nome.toLowerCase()} ainda.</p>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagarTodas}><Trash2 size={16} aria-hidden="true" />Apagar todas as fotos</button></div>
@@ -63,7 +63,7 @@ export function Progresso({ ajustes }: { ajustes: AjustesDoEspelho }) {
       <DialogHeader className="ev-ficha-topo"><DialogTitle>{assunto.nome}</DialogTitle><DialogDescription>{nomeDoDia(aberta)}</DialogDescription></DialogHeader>
       <div className="ft-moldura"><div className="espelho-quadro">{figura(aberta)}</div></div>
       <div className="liceu-acoes liceu-acoes-centro">
-        <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => apagar(aberta)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => apagar(aberta)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
       </div>
     </Janela>}
     {tirando && <FolhaDaCamera assunto={assunto} anterior={fotos[fotos.length - 1]} aoFechar={() => setTirando(false)} />}

@@ -61,7 +61,7 @@ export function SavedWorkoutLibrary({ templates, catalog, onOpen, onExplore }: {
       <span className="ds-convite-medalhao" aria-hidden="true"><FITNESS_ICONS.strength /></span>
       <h3>Seu primeiro treino começa aqui</h3>
       <p>Seus treinos salvos aparecerão aqui, e cada série que você fizer fica selada só para você. Escolha uma modalidade abaixo para montar o primeiro.</p>
-      <button type="button" className="ds-botao" data-tipo="primario" onClick={onExplore}><Plus size={18} aria-hidden="true" />Novo treino</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" onClick={onExplore}><Plus size={18} aria-hidden="true" />Novo treino</button>
     </div>}
   </section>;
 }
