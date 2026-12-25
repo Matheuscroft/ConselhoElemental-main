@@ -18,8 +18,8 @@ import { fazer } from './fazer';
 import { FolhaDoRitual } from './FolhaDoRitual';
 import { GuiaDaTradicao } from './GuiaDaTradicao';
 
-const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos'));
-const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos };
+const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas'));
+const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas };
 const para = (id: string) => `/altar?compendio=${id}`;
 
 export function Compendio({ aberto: pedido }: { aberto: string }) {
@@ -37,7 +37,7 @@ function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) 
   return <>
     <header className="ds-topo-guia"><h1>Compêndio</h1><p>De onde vem cada tradição e no que ela acredita.</p></header>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => aoBuscar(evento.target.value)} placeholder="Candomblé, runas, lua" /></label>
-    {!buscando && <nav className="liceu-acoes liceu-acoes-centro" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}<Link className="ds-botao" data-tipo="secundario" to={para('runas')}>Runas</Link><Link className="ds-botao" data-tipo="secundario" to={para('espiritos')}>Espíritos e selos</Link><Link className="ds-botao" data-tipo="secundario" to={para('anjos')}>Anjos</Link></nav>}
+    {!buscando && <nav className="liceu-acoes liceu-acoes-centro" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}<Link className="ds-botao" data-tipo="secundario" to={para('runas')}>Runas</Link><Link className="ds-botao" data-tipo="secundario" to={para('espiritos')}>Espíritos e selos</Link><Link className="ds-botao" data-tipo="secundario" to={para('anjos')}>Anjos</Link><Link className="ds-botao" data-tipo="secundario" to={para('planetas')}>Planetas</Link></nav>}
     {naturais.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-naturais"><h2 id="compendio-naturais" className="ds-titulo-ornado">Pedras e ervas</h2>
       <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica compendio-achado" to={`${para(acervo.id)}&item=${item.id}`}><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
     {espiritos.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-espiritos"><h2 id="compendio-espiritos" className="ds-titulo-ornado">Espíritos e selos</h2>
