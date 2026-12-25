@@ -1,0 +1,62 @@
+/* O I Ching (ADR-031, seção 28): a página no Altar e a ficha que o Oráculo abre numa folha. */
+.iching-linhas { display: block; inline-size: 60px; block-size: auto; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 6; }
+
+/* Duas pinturas de 960 por 400 num quadro de 960 por 720: a de baixo se desfaz sobre a de cima. */
+.iching-paisagem { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; }
+.iching-paisagem img { position: absolute; inset-inline: 0; inset-block-start: 0; inline-size: 100%; block-size: auto; }
+.iching-paisagem img + img { inset-block: auto 0; mask-image: linear-gradient(transparent, #000 24%); }
+
+.iching-texto { display: grid; gap: 16px; margin: 0; overflow-wrap: anywhere; }
+.iching-texto dt { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.iching-texto dd { margin: 2px 0 0; line-height: 1.6; }
+.iching-folha { display: grid; gap: 18px; padding-block-end: 12px; }
+
+.iching-quadro { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; inline-size: min(100%, 30rem); margin: 12px auto; }
+.modulo-altar .iching-quadro button { position: relative; display: grid; place-items: center; aspect-ratio: 36 / 46; min-block-size: 44px; min-inline-size: 0; padding: 0; overflow: hidden; border: 0; border-radius: 5px; background: none; cursor: pointer; }
+/* As 16 miniaturas moram numa imagem só, de oito por duas. */
+.iching-quadro button::before, .iching-quadro button::after { content: ''; position: absolute; inset-inline: 0; block-size: 50%; background: url('/compendio/iching/cenas/quadro.webp') calc(var(--cima) / 7 * 100%) 0 / 800% 200%; filter: brightness(.62); transition: filter var(--ds-duration-reveal) var(--ds-ease); }
+.iching-quadro button::before { inset-block-start: 0; }
+.iching-quadro button::after { inset-block-end: 0; background-position: calc(var(--baixo) / 7 * 100%) 100%; }
+.iching-quadro .iching-linhas { position: relative; z-index: 1; inline-size: 62%; stroke: #fff8e4; stroke-width: 5; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); }
+.modulo-altar .iching-quadro [aria-current] { z-index: 1; outline: 3px solid rgb(var(--el-gold)); }
+.iching-quadro :is([aria-current], button:hover)::before, .iching-quadro :is([aria-current], button:hover)::after { filter: brightness(.95); }
+.modulo-altar .iching-quadro button:focus-visible { z-index: 2; outline: 3px solid rgb(var(--el-text)); }
+
+.iching-montar { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 11rem); grid-template-rows: repeat(2, 1fr); justify-content: center; gap: 0 20px; }
+.iching-montar > div { grid-row: 1 / -1; }
+.iching-montar > p { display: grid; align-content: center; gap: 2px; }
+.iching-montar > p + p { border-block-start: 1px solid var(--ds-fio); }
+.iching-montar p small, .iching-montar p span { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+.iching-montar p strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); }
+.modulo-altar :is(.iching-montar, .iching-mudar) button, .iching-destino span { position: relative; display: grid; align-items: center; inline-size: 100%; block-size: 44px; min-block-size: 44px; padding: 0; border: 0; background: none; color: inherit; }
+:is(.iching-montar, .iching-mudar) i { display: block; block-size: 14px; border-radius: 3px; background: linear-gradient(90deg, rgb(var(--el-gold)) 42%, transparent 42% 58%, rgb(var(--el-gold)) 58%); }
+:is(.iching-montar, .iching-mudar) [data-inteira] i { background: rgb(var(--el-gold)); }
+.modulo-altar :is(.iching-montar, .iching-mudar, .iching-parentes) button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: 6px; }
+
+.iching-mudar { display: grid; grid-template-columns: minmax(0, 8.5rem) auto minmax(0, 8.5rem); align-items: center; justify-content: center; gap: 12px; }
+.iching-mudar [aria-pressed='true'] i { box-shadow: 0 0 12px rgb(var(--el-gold) / .7); }
+.iching-mudar button b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: var(--ds-text-lead); line-height: 1; color: rgb(var(--el-canvas)); }
+/* Na partida, a marca fica no vão. */
+.iching-mudar button:not([data-inteira]) b { color: rgb(var(--el-text)); }
+.iching-destino span:not([data-mudou]) i { opacity: .5; }
+
+.modulo-altar :is(.iching-parentes, .iching-trocas, .iching-chances) { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.modulo-altar .iching-parentes button { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 16px; inline-size: 100%; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; text-align: start; cursor: pointer; }
+.modulo-altar .iching-parentes button:disabled { opacity: 1; cursor: default; }
+.iching-parentes .iching-linhas { inline-size: 100%; }
+.iching-parentes button > span, .iching-trocas li, .iching-chances li > div { display: grid; gap: 3px; min-width: 0; line-height: 1.45; }
+.iching-parentes small, .iching-parentes button > span > span, .iching-trocas :is(s, small), .iching-chances small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.iching-parentes strong, .iching-trocas strong, .iching-chances strong { font-weight: 500; }
+.iching-parentes strong { color: rgb(var(--el-gold)); }
+.iching-trocas li { padding-inline-start: 14px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); }
+
+.iching-chances li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 12px; }
+.iching-chances b { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.1; color: rgb(var(--el-gold)); text-align: center; }
+.iching-chances span { display: flex; flex-wrap: wrap; gap: 5px; padding-block: 2px; }
+.iching-chances i { inline-size: 14px; block-size: 14px; border: 2px solid rgb(var(--el-gold)); border-radius: 50%; }
+.iching-chances [data-muda] i { background: rgb(var(--el-gold)); }
+
+.iching-vizinhos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.iching-vizinhos button { min-block-size: 44px; text-align: start; }
+.iching-vizinhos button:last-child { margin-inline-start: auto; text-align: end; }
+@media (prefers-reduced-motion: reduce) { .iching-quadro button::before, .iching-quadro button::after { transition: none; } }

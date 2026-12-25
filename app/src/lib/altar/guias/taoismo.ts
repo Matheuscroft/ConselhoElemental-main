@@ -127,7 +127,7 @@ export const CONTAS: readonly { numero: string; nome: string; texto: string; ata
   { numero: '3', nome: 'Os Três Puros', texto: 'As divindades mais altas: Pureza de Jade, Pureza Superior e Grande Pureza. A última é ligada a Laozi.' },
   { numero: '3', nome: 'Campos do elixir', texto: 'Ventre, coração e testa. São os dantian, lugares de atenção.', atalho: { rotulo: 'Chakras, para comparar', para: '/chakras' } },
   { numero: '5', nome: 'Fases', texto: 'Madeira, fogo, terra, metal e água.', atalho: { rotulo: 'Cinco elementos', para: '/altar?compendio=yin-yang-e-cinco-fases-wuxing' } },
-  { numero: '64', nome: 'Hexagramas', texto: 'Dois trigramas, um sobre o outro: oito vezes oito.', atalho: { rotulo: 'Consultar no Oráculo', para: '/oraculo' } },
+  { numero: '64', nome: 'Hexagramas', texto: 'Dois trigramas, um sobre o outro: oito vezes oito.', atalho: { rotulo: 'Ver os 64, no I Ching', para: '/altar?iching=' } },
   { numero: '81', nome: 'Capítulos', texto: 'O tamanho do Tao Te Ching. Nove vezes nove, o número mais yang.' },
   { numero: '180', nome: 'Preceitos', texto: 'Uma das listas antigas dos Mestres Celestiais.' },
 ];
