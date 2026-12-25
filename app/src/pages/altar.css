@@ -546,6 +546,15 @@
 .wicca-passos p { margin: 0; }
 .wicca-passos small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 
+/* A Alquimia: o laboratório usa `.casa-bruxa`, e a roda dos elementos, `.wicca-circulo`; aqui, o que é só dela. */
+.alquimia-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; scroll-margin-block-start: 76px; }
+.alquimia-sala > section.ds-moldura { display: grid; gap: 12px; }
+.alquimia-indice { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.alquimia-indice img { block-size: 56px; }
+.alquimia-elemento { min-block-size: 9.5em; }
+.alquimia-elemento strong, .alquimia-elemento small { display: block; }
+.alquimia-elemento small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
 /* Espíritos e selos (ADR-031, seção 21): o selo em ouro, como no livro, e a gravura de 1863 no papel. */
 .espiritos-filtro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 11rem); gap: 12px; align-items: end; }
 @media (min-width: 480px) { .compendio-ficha > div.compendio-vitrine.espiritos-vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
