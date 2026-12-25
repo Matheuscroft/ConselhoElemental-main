@@ -78,3 +78,14 @@ test('a colheita vai para o Caldeirão uma vez, e a cópia devolve a horta intei
   assert.deepEqual(plain(volta.jardimItens), plain(core.jardimItens));
   assert.deepEqual(plain(volta.jardimRegistros), plain(core.jardimRegistros));
 });
+
+test('com o relógio parado, a última anotação do dia continua sendo a última', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  for (let i = 0; i < 12; i++) {
+    const s = horta(), { id } = canteiro(s);
+    s().marcarFase(id, 'ponto'); s().colher(id, { dia: HOJE }); s().marcarFase(id, 'flor');
+    assert.equal(lib.faseAtual(dela(s, id), s().jardimRegistros).fase, 'flor');
+    s().colher(id, { dia: HOJE });
+    assert.equal(lib.faseAtual(dela(s, id), s().jardimRegistros).fase, 'colheita');
+  }
+});

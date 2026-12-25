@@ -10,7 +10,7 @@ import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { fireSparkOf } from '@/lib/domain/ledger';
 import { preservadosDe } from '@/lib/domain/preservados';
-import { NOTA_DO_DIARIO_MAX, marcoExiste } from '@/lib/jardim/diario';
+import { diarioDe, NOTA_DO_DIARIO_MAX, marcoExiste } from '@/lib/jardim/diario';
 import { faseAtual, type FaseMarcada } from '@/lib/jardim/horta';
 import { passarPlantas } from '@/lib/jardim/da-morada';
 import { diaDoJardim, REGRA_DO_JARDIM } from '@/lib/jardim/pontos';
@@ -283,7 +283,9 @@ export function createJardimSlice(set: StoreSet, get: StoreGet) {
     /** O diário (fase 2): marco, nota ou foto de um dia. Não paga e não mexe no relógio. */
     anotarNoDiario: (plantaId: string, entrada: EntradaDoDiario): RegistroDeDiario => {
       const { plantio } = planta(plantaId), plantioId = plantio && entrada.dia >= plantio.plantadoEm ? plantio.id : undefined;
-      const novo = limpo<RegistroDeDiario>({ id: crypto.randomUUID(), kind: 'diario', paiId: plantaId, ...validarDiario(entrada, entrada.foto), foto: entrada.foto, plantioId, criadoEm: new Date().toISOString() });
+      // Sempre depois da última anotação do dia: duas no mesmo instante não podem deixar em dúvida qual é a fase atual.
+      const doDia = diarioDe(get().jardimRegistros, plantaId).find(item => item.dia === entrada.dia), criadoEm = new Date(Math.max(Date.now(), doDia ? Date.parse(doDia.criadoEm) + 1 : 0)).toISOString();
+      const novo = limpo<RegistroDeDiario>({ id: crypto.randomUUID(), kind: 'diario', paiId: plantaId, ...validarDiario(entrada, entrada.foto), foto: entrada.foto, plantioId, criadoEm });
       set(state => ({ jardimRegistros: [...state.jardimRegistros, novo] }));
       return novo;
     },
