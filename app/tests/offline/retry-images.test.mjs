@@ -45,4 +45,4 @@ test('não mexe no que saiu da tela, trocou de imagem, veio de fora ou não é i
   t.falha(t.surface); assert.equal(t.fila.length, 0);
 });
 
-test('o app liga isso ao abrir', () => { assert.match(readFileSync('src/main.tsx', 'utf8'), /^retryImages\(\);/m); });
+test('o app liga isso ao montar, e a abertura continua sem ele', () => { assert.match(readFileSync('src/App.tsx', 'utf8'), /^retryImages\(\);/m); assert.doesNotMatch(readFileSync('src/main.tsx', 'utf8'), /retryImages/); });
