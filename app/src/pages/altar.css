@@ -576,7 +576,7 @@
 .teosofia-emblema [aria-pressed='true'] i { background: rgb(var(--el-gold) / .16); }
 .teosofia-emblema [data-simbolo='lema'] { inline-size: 66%; }
 .teosofia-emblema [data-simbolo='lema'] i { inline-size: 100%; block-size: 24px; border-radius: 10px; }
-.wicca-lado small { display: block; margin-block-start: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.teosofia-lado small { display: block; margin-block-start: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .teosofia-planos { display: grid; justify-items: center; gap: 4px; margin-block-start: 12px; }
 .modulo-altar .teosofia-planos button { inline-size: calc(52% + var(--degrau) * 8%); min-block-size: 44px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent); border-radius: 12px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cor) 26%, transparent), transparent); color: rgb(var(--el-text)); cursor: pointer; }
 .modulo-altar .teosofia-planos [aria-pressed='true'] { border-color: var(--cor); background: color-mix(in srgb, var(--cor) 34%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 40%, transparent); }

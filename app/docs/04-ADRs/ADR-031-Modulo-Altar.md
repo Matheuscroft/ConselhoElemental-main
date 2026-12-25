@@ -471,6 +471,20 @@ A ordem:
 - **Próximas partes:** os selos dos anjos, dos espíritos olímpicos (Arbatel) e dos planetas (Agrippa), que poderão servir de símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
+### 22. A Teosofia por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?teosofia=<corpo>`, pela aba Caminhos ("Para explorar"), pela ficha da Teosofia e pela página Corpos, no sistema de sete.
+- **Os sete corpos são o desenho e o índice:** uma pessoa sentada, com uma camada de luz dentro da outra. Tocar numa camada abre a cena dela: o que é, como os livros a descrevem, um exemplo do dia a dia, uma pergunta, o nome antigo, o plano, três gestos e um atalho do app. Os nomes são os mesmos do [ADR-032](ADR-032-Corpos.md).
+- **Sentimento e forma:** dez formas-pensamento do livro de 1901 de Besant e Leadbeater, com o motivo da cor e do desenho. São desenhos novos, feitos a partir do texto, e não cópias das pranchas.
+- **Sete planos,** como degraus, e **sete raios,** num leque, com "Qual frase parece mais com você?". Nada fica guardado, e a página diz que não é teste.
+- **Carma e volta:** sete passos da viagem da alma. Um limite escrito: carma não é castigo e não serve para culpar quem sofre.
+- **O emblema se toca.** O nosso desenho deixa a suástica de fora e explica o sentido antigo dela na Índia e o roubo pelo nazismo.
+- **Sem mito:** acusações de fraude contra Blavatsky, a saída de Leadbeater em 1906, Krishnamurti desfazendo a ordem criada para ele e as "raças-raiz", contadas só na história, como ideia sem base na ciência e com passagens racistas.
+- **Cuidado:** corpos, cores e planos aparecem como crença. Tristeza longa traz o CVV (188); raiva e ciúme trazem o 180; cansaço e medo que se repetem levam ao serviço de saúde.
+- **Desenhos próprios:** 21 cenas (`scripts/desenhos/cenas-da-teosofia.mjs`; `desenhar-cenas.mjs --teosofia`).
+- **Pontos e dados:** nada muda. O ritual novo, `sete-corpos`, vale como qualquer ritual. Testes em `tests/altar/teosofia.test.mjs`.
+- **Rascunho:** exemplos, perguntas, gestos, frases dos raios e a revisão do dia são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

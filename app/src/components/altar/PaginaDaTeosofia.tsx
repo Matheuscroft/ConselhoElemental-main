@@ -117,7 +117,7 @@ function Planos() {
     <h2 id="teosofia-planos" className="ds-titulo-ornado">Os sete planos</h2>
     <p>{TEXTOS_DA_TEOSOFIA.planos}</p>
     <div className="teosofia-planos" role="group" aria-label="Escolher o plano">{PLANOS.map((item, i) => <button key={item.id} type="button" aria-pressed={item.id === id} style={{ '--cor': item.cor, '--degrau': i } as CSSProperties} onClick={() => setId(item.id)}>{item.nome}</button>)}</div>
-    <div className="wicca-lado" role="status"><strong>{plano.nome}</strong><p>{plano.texto}</p><small>{plano.corpos}. {plano.antigo}.</small></div>
+    <div className="wicca-lado teosofia-lado" role="status"><strong>{plano.nome}</strong><p>{plano.texto}</p><small>{plano.corpos}. {plano.antigo}.</small></div>
   </section>;
 }
 
@@ -133,7 +133,7 @@ function Raios() {
       {/* As luzes ficam num arco de raio 500 em torno de (600, 760), num desenho de 1200 por 900. */}
       {RAIOS.map((item, i) => { const angulo = Math.PI * (1 + (i + .5) / 7); return <button key={item.numero} type="button" aria-pressed={item.numero === numero} aria-label={`${item.numero}º raio, ${item.nome}`} style={no((600 + Math.cos(angulo) * 500) / 12, (760 + Math.sin(angulo) * 500) / 9)} onClick={() => setNumero(item.numero)}><i aria-hidden="true">{item.numero}</i></button>; })}
     </div>
-    <div ref={cartao} className="wicca-lado teosofia-raio" role="status"><strong>{raio.numero}º raio: {raio.nome}</strong><p>{raio.texto}</p>
+    <div ref={cartao} className="wicca-lado teosofia-lado" role="status"><strong>{raio.numero}º raio: {raio.nome}</strong><p>{raio.texto}</p>
       <small>Busca: {raio.ideal.toLowerCase()}. Onde aparece: {raio.campo}.<br />Quando passa da conta: {raio.passa[0].toLowerCase() + raio.passa.slice(1)}</small></div>
     <h3 className="wicca-sub">{TEXTO_DOS_RAIOS.pergunta}</h3>
     <div className="cenas-gestos" role="group" aria-label={TEXTO_DOS_RAIOS.pergunta}>{RAIOS.map(item => <button key={item.numero} type="button" aria-pressed={item.numero === numero} onClick={() => abrir(item.numero)}>{item.frase}</button>)}</div>
@@ -149,7 +149,7 @@ function Emblema() {
       <img src={cena('emblema')} alt="" width={960} height={960} loading="lazy" decoding="async" />
       {EMBLEMA.map(item => <button key={item.id} type="button" data-simbolo={item.id} aria-pressed={item.id === id} aria-label={item.nome} style={no(item.x, item.y)} onClick={() => setId(item.id)}><i aria-hidden="true" /></button>)}
     </div>
-    <div className="wicca-lado" role="status"><strong>{simbolo.nome}</strong><p>{simbolo.texto}</p></div>
+    <div className="wicca-lado teosofia-lado" role="status"><strong>{simbolo.nome}</strong><p>{simbolo.texto}</p></div>
     <p className="liceu-nota">{SUASTICA}</p>
   </section>;
 }
