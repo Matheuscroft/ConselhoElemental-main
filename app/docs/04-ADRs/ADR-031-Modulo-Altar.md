@@ -512,6 +512,49 @@ A ordem:
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sentar-e-voltar` e `desejar-o-bem`, valem como qualquer ritual. Testes em `tests/altar/budismo.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem pratica.
 
+### 24. O Taoismo por dentro (escolha de Matheus em 25/12/2026)
+
+Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá para contar. Mora em `/altar?taoismo=`, e a ficha do Taoismo, a da alquimia interna e a dos talismãs levam para lá.
+
+- **O desenho é o índice:** uma montanha em forma de gente, com oito lugares que se tocam. Segue o que o Neijing Tu descreve, em desenho novo, e não uma cópia. Cada lugar tem cena, leitura para a vida real e três gestos que viram encargo.
+- **O que se mexe:** do vazio às dez mil coisas, em cinco passos; o yin e o yang do dia, com a hora; os oito trigramas, nas ordens de Fuxi e do rei Wen, com um para montar linha a linha.
+- **O que se conta:** três tesouros, dez preceitos, oito imortais (pelos objetos de cada um), três puros, três campos, cinco fases, 64 hexagramas, 81 capítulos. Os hexagramas ficam no Oráculo e as cinco fases na página delas, sem repetir.
+- **Dois rituais** como modelo: "Sentar e esquecer" e "O yin e o yang do dia". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** talismãs e ritos de templo são de sacerdotes ordenados, então a página só conta que existem. O mapa do corpo é símbolo, e não anatomia. A história diz que o elixir com mercúrio matava.
+- **Sem SQL:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/taoismo.ts`, `components/altar/PaginaDoTaoismo.tsx`, `scripts/desenhos/cenas-do-taoismo.mjs`, `tests/altar/taoismo.test.mjs`. As leituras "na vida real" são rascunho do app.
+
+### 25. A Magia do Caos por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?caos=<seta>`, pela aba Caminhos ("Para explorar"), pelo atalho em Objetos e pelas fichas de magia do caos, sigilos, servidores, tulpa, egrégora e discordianismo.
+- **A estrela de oito setas é o desenho e o índice.** Cada seta abre uma parte por vez: sigilos, crença como ferramenta, gnose, servidores, oito cores, magia pop, acaso e resultados. Todas trazem a ideia, como se faz, a vida real, uma pergunta, três gestos e um atalho do app.
+- **Os sigilos e os servidores da pessoa moram aqui.** Em Objetos fica um atalho com a conta e os últimos desenhos; a aba Hoje segue mostrando os servidores que valem. Nada do que já estava guardado muda.
+- **Oficina de sigilos,** em quatro passos: escrever, desenhar, carregar e soltar. O app risca as letras repetidas e junta as que ficam de três jeitos (`lib/altar/letras-do-sigilo.ts`), e a pessoa pode desenhar por cima ou do zero. Só guarda no fim, e quem quiser esquece a frase: fica só o desenho.
+- **Resultados, a conta honesta:** cada sigilo pode ganhar "veio", "em parte" ou "não veio" e uma nota. A página conta os três e explica a apofenia. É um campo opcional a mais no item `sigilo` (`resultado`), sem SQL.
+- **O dado sorteia um jeito de olhar, e não uma religião.** Carroll sorteava crenças; aqui são seis olhares (tudo vivo, tudo plano, medir, vazio, jogo, ligado), para não vestir a fé dos outros por um dia.
+- **Gnose, só o que é seguro:** olhar parado, respiração lenta e corpo solto, ou dança, palmas e riso. Jejum, falta de sono, dor, drogas e prender o ar são citados como limite, e o app não ensina.
+- **Limites escritos:** nada sobre a vontade de outra pessoa; remédio e tratamento ficam fora do jogo; o preto traz o CVV (188), o vermelho o 180, o azul diz que nenhum sigilo garante dinheiro; voz que manda ou assusta leva ao serviço de saúde.
+- **A cartola:** recorte de texto (Tzara, 1920; Gysin e Burroughs, anos 1950). Nada fica guardado.
+- **Sem mito:** a estrela nasceu na ficção de Michael Moorcock; não há prova de que sigilo funcione; as ideias racistas e o uso da estrela pela extrema direita aparecem na história.
+- **Desenhos próprios:** 15 cenas (`scripts/desenhos/cenas-do-caos.mjs`; `desenhar-cenas.mjs --caos`).
+- **Pontos e dados:** nada muda. Ler, fazer sigilo, criar servidor e anotar resultado não pagam. Testes em `tests/altar/caos.test.mjs` e `camada.test.mjs`.
+- **Rascunho:** os seis olhares, a ordem das cores na roda, perguntas, gestos e servidores prontos são de Astro Boy, à espera de Matheus.
+
+### 26. O hinduísmo por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?hinduismo=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pela ficha do hinduísmo.
+- **A margem de um rio é o índice.** Cada parte do desenho abre uma sala, uma por vez: a figueira (as quatro fases da vida), o templo (sete deuses e deusas), o carro de Arjuna (os quatro caminhos), as quatro lamparinas (os quatro objetivos), o livro de folhas (festas, correntes, Vedas e história), a escadaria (as dez regras do yoga), os três fios (os gunas) e o rio (os dez avatares). Sem pedido, abre nos objetivos.
+- **As contas são da tradição:** 4 objetivos, 4 fases, 4 caminhos, 5 yamas e 5 niyamas, 3 gunas, 10 avatares, 4 correntes e 4 Vedas, dos textos citados na página. Onde a conta varia, a página diz: outros textos trazem dez yamas e dez niyamas, e a lista de avatares muda conforme a região. Os sete deuses são uma escolha nossa, entre os mais conhecidos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que combina com você?" leva a um caminho, e "Como está o seu dia?" traz três perguntas sobre os gunas. Nada do que se responde é guardado, e não é diagnóstico.
+- **Os deuses aparecem pelos símbolos,** e não em figura. A suástica fica de fora dos desenhos, e a página conta por quê.
+- **Religião viva:** a página apresenta, e não ensina rito nem inicia. Mantra de iniciação, tantra e respiração forte ficam para um professor.
+- **Sem mito:** o nome "hinduísmo" é do século XIX, o yoga só de posturas é recente, e as castas entram com a exclusão dos dalits e a proibição da intocabilidade na Constituição da Índia.
+- **Cuidado:** não ferir traz 190 e 180; renúncia e Shiva trazem o 188; tamas lembra que peso que dura pode ser depressão; devoção e Kalki avisam sobre guias que pedem obediência.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 25 peças em 3D (`scripts/desenhos/hinduismo.mjs`) e 46 cenas (`cenas-do-hinduismo.mjs`).
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-e-soltar` e `uma-luz-e-um-obrigado`, valem como qualquer ritual. Testes em `tests/altar/hinduismo.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

@@ -71,7 +71,7 @@ function Tracar({ planeta, palavra, aoMudar, pronta }: { planeta: PlanetaDeAgrip
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="submit" className="ds-botao" data-tipo="primario">Guardar nos sigilos</button></div>
     </>}
-    {guardado && <p className="runas-guardada" role="status"><Check size={16} aria-hidden="true" /><span>Guardado. Ao criar um ritual ou um objeto, ele aparece em "Símbolo". <Link className="ds-elo" to="/altar?aba=objetos">Ver os sigilos</Link></span></p>}
+    {guardado && <p className="runas-guardada" role="status"><Check size={16} aria-hidden="true" /><span>Guardado. Ao criar um ritual ou um objeto, ele aparece em "Símbolo". <Link className="ds-elo" to="/altar?caos=sigilos">Ver os sigilos</Link></span></p>}
   </form>;
 }
 

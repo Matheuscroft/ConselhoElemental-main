@@ -54,6 +54,11 @@ test('sigilo: guarda traços limpos, recusa vazio e longo demais, e o arquivo é
   assert.equal(lib.letrasDoSigilo('Eu não páro'), 'E U N A O P R');
   assert.equal(s().guardarSigilo({ nome: 'Foco 2', tracos: [[1, 1]] }, sigilo.id).id, sigilo.id);
   assert.equal(itens(s, 'sigilo').length, 1);
+  // O que aconteceu fica junto dele, sobrevive a uma mudança no desenho, não paga e pode voltar atrás.
+  const antes = s().user.totalScore, resultado = () => plain(itens(s, 'sigilo')[0].resultado ?? null);
+  s().anotarSigilo(sigilo.id, 'nao', ' Não me mexi '); assert.deepEqual(resultado(), { estado: 'nao', nota: 'Não me mexi', dia: HOJE });
+  s().guardarSigilo({ nome: 'Foco 3', tracos: [[2, 2]] }, sigilo.id); assert.equal(resultado().estado, 'nao'); assert.equal(s().user.totalScore, antes);
+  assert.throws(() => s().anotarSigilo(sigilo.id, 'talvez'), /Escolha/); s().anotarSigilo(sigilo.id); assert.equal(resultado(), null);
 });
 
 test('servidor: tem prazo, pede para encerrar no dia e perde o sigilo apagado', () => {

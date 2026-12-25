@@ -6,7 +6,7 @@
  * são ciclos `modulo_altar`: `altar-dia`, um só e sempre fora da rotina, para o que é avulso; e um por ritual ou prática que a pessoa
  * manda repetir. Marcar esse ciclo nos Ciclos anota no diário. Ponto só sai ao desmarcar.
  */
-import { LIMITES_DO_SIGILO, TIPOS_DE_ALVO, TIPOS_DE_PREPARO, TIPOS_DE_PRESENCA, idDaIntencao, limparTracos } from '@/lib/altar/camada';
+import { ESTADOS_DO_SIGILO, LIMITES_DO_SIGILO, TIPOS_DE_ALVO, TIPOS_DE_PREPARO, TIPOS_DE_PRESENCA, idDaIntencao, limparTracos } from '@/lib/altar/camada';
 import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
 import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
@@ -28,8 +28,7 @@ import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type LugarNaMesa, type Material, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
-  type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
-} from '@/lib/altar/tipos';
+  type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca, type EstadoDoSigilo, type ResultadoDoSigilo } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
@@ -346,9 +345,15 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     guardarSigilo: (entrada: EntradaDeSigilo, id?: string): Sigilo => {
       const atual = id ? achar<Sigilo>(id, 'sigilo', 'Sigilo não encontrado.') : undefined;
-      const novo = limpo<Sigilo>({ id: atual?.id ?? crypto.randomUUID(), kind: 'sigilo', ...validarSigilo(entrada), cadastro: atual?.cadastro ?? hoje() });
+      const novo = limpo<Sigilo>({ id: atual?.id ?? crypto.randomUUID(), kind: 'sigilo', ...validarSigilo(entrada), resultado: atual?.resultado, cadastro: atual?.cadastro ?? hoje() });
       gravarItem(novo);
       return novo;
+    },
+    /** O que aconteceu com ele. Sem estado, volta a ficar em aberto. Não paga. */
+    anotarSigilo: (id: string, estado?: EstadoDoSigilo, nota?: string) => {
+      const atual = achar<Sigilo>(id, 'sigilo', 'Sigilo não encontrado.');
+      if (estado && !ESTADOS_DO_SIGILO.some(item => item.id === estado)) throw new Error('Escolha o que aconteceu.');
+      gravarItem(limpo<Sigilo>({ ...atual, resultado: estado && limpo<ResultadoDoSigilo>({ estado, nota: texto(nota, LIMITES.texto), dia: hoje() }) }));
     },
     addServidor: (entrada: EntradaDeServidor): Servidor => {
       const novo = limpo<Servidor>({ id: crypto.randomUUID(), kind: 'servidor', ...validarServidor(entrada), cadastro: hoje() });

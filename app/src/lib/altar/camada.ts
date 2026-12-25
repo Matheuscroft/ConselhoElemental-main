@@ -6,7 +6,7 @@
 import type { Habit, Task } from '@/types';
 import type { NativeWorkoutSession } from '@/types/workout';
 import type { ItemBotica } from '../botica/itens';
-import type { Intencao, ItemDoAltar, Preparo, Presenca, Servidor, Sigilo, TipoDePreparo, TipoDePresenca } from './tipos';
+import type { EstadoDoSigilo, Intencao, ItemDoAltar, Preparo, Presenca, Servidor, Sigilo, TipoDePreparo, TipoDePresenca } from './tipos';
 
 const doTipo = <T extends ItemDoAltar>(kind: T['kind']) => (itens: readonly ItemDoAltar[]) => itens.filter((item): item is T => item.kind === kind);
 export const intencoesDe = doTipo<Intencao>('intencao'), sigilosDe = doTipo<Sigilo>('sigilo'), servidoresDe = doTipo<Servidor>('servidor'), presencasDe = doTipo<Presenca>('presenca'), preparosDe = doTipo<Preparo>('preparo');
@@ -49,6 +49,10 @@ export const svgDoSigilo = (tracos: readonly (readonly number[])[], cor = '#c9a2
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LADO_DO_SIGILO} ${LADO_DO_SIGILO}" width="${LADO_DO_SIGILO}" height="${LADO_DO_SIGILO}"><rect width="100%" height="100%" fill="${fundo}"/><g fill="none" stroke="${cor}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">${tracos.map(traco => `<path d="${caminhoDoTraco(traco)}"/>`).join('')}</g></svg>`;
 /** O jeito de Spare: tirar as letras repetidas da frase. As que sobram viram o desenho. */
 export const letrasDoSigilo = (frase: string) => [...new Set(frase.normalize('NFD').replace(/[^a-zA-Z]/g, '').toUpperCase())].join(' ');
+
+export const ESTADOS_DO_SIGILO: readonly { id: EstadoDoSigilo; nome: string; /** Na conta: "3 vieram". */ um: string; varios: string }[] = [{ id: 'veio', nome: 'Veio', um: 'veio', varios: 'vieram' }, { id: 'parte', nome: 'Em parte', um: 'veio em parte', varios: 'vieram em parte' }, { id: 'nao', nome: 'Não veio', um: 'não veio', varios: 'não vieram' }];
+/** A conta honesta: o que não veio entra igual. Vazia enquanto nada foi respondido. */
+export const contaDosSigilos = (sigilos: readonly Sigilo[]) => ESTADOS_DO_SIGILO.flatMap(({ id, um, varios }) => { const n = sigilos.filter(item => item.resultado?.estado === id).length; return n ? [`${n} ${n === 1 ? um : varios}`] : []; });
 
 // ---------- servidor ----------
 
