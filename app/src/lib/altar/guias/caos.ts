@@ -80,6 +80,7 @@ export const OUTROS_SIGILOS: readonly { nome: string; texto: string; atalho?: At
   { nome: 'Com a voz', texto: 'A frase é misturada até virar um som sem sentido, que se repete como um canto.' },
   { nome: 'Alfabeto do desejo', texto: 'Austin Osman Spare inventou sinais próprios para o que sentia. Você pode criar os seus aos poucos, um para cada vontade.' },
   { nome: 'Runas juntas', texto: 'Duas ou três runas no mesmo tronco. O app monta para você.', atalho: { rotulo: 'Juntar runas', para: '/altar?compendio=runas' } },
+  { nome: 'No quadrado de um planeta', texto: 'Cada letra vira um número, e uma linha passa por eles no quadrado mágico.', atalho: { rotulo: 'Traçar uma palavra', para: '/altar?compendio=planetas' } },
   { nome: 'O selo antigo', texto: 'Na magia medieval era outra coisa: a assinatura de um espírito. Os 72 selos da Goécia são os mais famosos.', atalho: { rotulo: 'Ver os 72', para: '/altar?compendio=espiritos' } },
 ];
 
