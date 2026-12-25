@@ -75,6 +75,8 @@ test('vendas: de quantos atendimentos sai uma venda, sem contar venda de dia sem
   assert.deepEqual(quadros(oficio('vendedor'), [v('2026-03-02', { atendimentos: 20, vendas: 4 }), v('2026-03-03', { atendimentos: 10 }), v('2026-03-04', { vendas: 3, retornos: 2 })]),
     { 'viraram-venda': ['13%', '1 a cada 7,5 atendimentos'], atendimentos: ['30', 'média de 15 por dia'], vendas: ['7', 'média de 3,5 por dia'], retornos: ['2', 'média de 2 por dia'] });
   assert.equal(quadros(oficio('vendedor'), [v('2026-03-02', { atendimentos: 2, vendas: 5 })])['viraram-venda'], undefined, 'mais vendas do que atendimentos não vira porcentagem');
+  const cheio = quadros(oficio('vendedor'), [v('2026-03-02', { atendimentos: 9, vendas: 6 }), v('2026-03-09', { atendimentos: 9 }), v('2026-03-16', { atendimentos: 9 }), v('2026-03-03', { atendimentos: 9, vendas: 3 }), v('2026-03-10', { atendimentos: 9, vendas: 3 })]);
+  assert.deepEqual(cheio['dia-mais-cheio'], ['Terça', 'média de 3 vendas fechadas'], 'dia sem venda conta como zero');
   assert.equal(quadros(oficio('recepcionista', { desligados: ['vendas'] }), [v('2026-03-02', { atendimentos: 9, vendas: 1 })])['viraram-venda'], undefined);
 });
 
@@ -86,8 +88,8 @@ test('beleza: quem faltou e o serviço que mais saiu', () => {
 test('obra e criação: o tempo em cada obra e o que foi refazer', () => {
   assert.deepEqual(quadros(oficio('pedreiro'), [turno('2026-03-02', '08:00', 8, { obra: 'Muro' }), turno('2026-03-03', '08:00', 3, { obra: 'Casa' }), turno('2026-03-04', '08:00', 3, { obra: 'Casa', etapa: 'Reboco', servicos: 2 })]),
     { obra: ['Muro', '8h; Casa, 6h'], etapa: ['Reboco', '1 dia'], servicos: ['2', 'média de 2 por dia'] }, 'vale o tempo, e não o número de dias');
-  assert.deepEqual(quadros(oficio('designer'), [turno('2026-03-02', '09:00', 8, { projeto: 'Marca', pecas: 3, refazendo: 120 }), turno('2026-03-03', '09:00', 8)]),
-    { projeto: ['Marca', '8h'], refazendo: ['25%', '2h em 1 dia'], pecas: ['3', 'média de 3 por dia'] });
+  assert.deepEqual(quadros(oficio('designer'), [turno('2026-03-02', '09:00', 8, { projeto: 'Marca', pecas: 3, refazendo: 120 }), turno('2026-03-03', '09:00', 8), turno('2026-03-04', '09:00', 8, { projeto: 'Site' })]),
+    { projeto: ['Marca', '8h; Site, 8h'], refazendo: ['13%', '2h em 1 dia'], pecas: ['3', 'média de 3 por dia'] }, 'o dia anotado sem refação entra na conta; o dia sem anotação, não');
 });
 
 test('cozinha: casa cheia, o dia mais cheio e as noites seguidas', () => {
@@ -99,7 +101,7 @@ test('cozinha: casa cheia, o dia mais cheio e as noites seguidas', () => {
 
 test('segurança: plantões e noites como na saúde, com as ocorrências em número', () => {
   assert.deepEqual(quadros(oficio('vigilante'), [turno('2026-03-02', '19:00', 12, { posto: 'Portão', ocorrencias: 1 }), turno('2026-03-03', '19:00', 12)]),
-    { plantoes: ['2', '2 à noite'], noites: ['2', 'a maior sequência'], posto: ['Portão', '1 dia'], ocorrencias: ['1', 'média de 1 por dia'] });
+    { plantoes: ['2', '2 à noite'], noites: ['2', 'a maior sequência'], posto: ['Portão', '1 dia'], ocorrencias: ['1', 'em 1 de 2 plantões'] });
 });
 
 test('um campo desligado some do mês, e um mês sem turno não mostra nada', () => {

@@ -225,6 +225,7 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
     const fora = (tem('planejamento') ? soma('planejamento') : 0) + (tem('correcao') ? soma('correcao') : 0), aulas = tem('aulas') ? soma('aulas') : 0;
     if (fora > 0) por({ id: 'fora-da-sala', rotulo: 'Fora da sala', valor: emHoras(fora), detalhe: aulas ? `${emHoras(fora / aulas)} por aula dada` : 'planejamento e correções' }, 'planejamento', 'correcao');
   }
+  if (familia === 'seguranca' && tem('ocorrencias') && soma('ocorrencias') > 0) por({ id: 'ocorrencias', rotulo: 'Ocorrências', valor: soma('ocorrencias').toLocaleString('pt-BR'), detalhe: `em ${anotados.filter(item => typeof item.detalhes.ocorrencias === 'number').length} de ${chaves.length} ${chaves.length === 1 ? 'plantão' : 'plantões'}` }, 'ocorrencias');
   if (familia === 'cozinha' && tem('movimento')) {
     const comEle = anotados.filter(item => typeof item.detalhes.movimento === 'string'), cheios = comEle.filter(item => item.detalhes.movimento === 'Cheio').length;
     if (comEle.length) { const parte = Math.round(cheios / comEle.length * 100); por({ id: 'casa-cheia', rotulo: 'Casa cheia', valor: `${parte}%`, detalhe: `${cheios} de ${dias(comEle.length)}`, parte }, 'movimento'); }
@@ -241,8 +242,10 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
   const partes = familia === 'escritorio' ? [['foco', 'Em foco'], ['reunioes', 'Em reunião']] : familia === 'criacao' ? [['refazendo', 'Refazendo']] : [];
   for (const [id, rotulo] of partes) {
     // A parte é do tempo trabalhado nos dias em que a pessoa anotou, e não do mês todo.
-    const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0), total = comEle.reduce((s, item) => s + item.minutos, 0);
-    if (!tem(id) || !total) continue;
+    const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0);
+    // Zero não fica guardado: um dia anotado sem refação conta como dia em que nada foi refeito.
+    const base = id === 'refazendo' ? anotados.filter(item => Object.keys(item.detalhes).length > 0) : comEle, total = base.reduce((s, item) => s + item.minutos, 0);
+    if (!tem(id) || !comEle.length || !total) continue;
     const parte = Math.min(100, Math.round(soma(id) / total * 100));
     por({ id, rotulo, valor: `${parte}%`, detalhe: `${emHoras(soma(id))} em ${dias(comEle.length)}`, parte }, id);
   }
@@ -264,7 +267,8 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
     }
   }
   for (const id of familia === 'transporte' ? ['corridas'] : familia === 'vendas' ? ['vendas', 'atendimentos'] : familia === 'beleza' ? ['atendimentos'] : []) {
-    const cheio = tem(id) ? diaMaisCheio(anotados.flatMap(item => typeof item.detalhes[id] === 'number' ? [{ dia: item.dia, valor: item.detalhes[id] as number }] : [])) : null;
+    // Dia com atendimentos e nenhuma venda conta como zero venda.
+    const cheio = tem(id) ? diaMaisCheio(anotados.flatMap(item => typeof item.detalhes[id] === 'number' ? [{ dia: item.dia, valor: item.detalhes[id] as number }] : id === 'vendas' && typeof item.detalhes.atendimentos === 'number' ? [{ dia: item.dia, valor: 0 }] : [])) : null;
     if (!cheio) continue;
     por({ id: 'dia-mais-cheio', rotulo: 'Dia mais cheio', valor: cheio.nome, detalhe: `média de ${media(cheio.media)} ${ativos.find(campo => campo.id === id)!.nome.toLocaleLowerCase('pt-BR')}` });
     break;
