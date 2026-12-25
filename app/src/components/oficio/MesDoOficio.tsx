@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { camposDo, familiaDo, proximoTurno, resumoDoMes } from '@/lib/oficio/campos';
+import { EM_PLANTAO, camposDo, familiaDo, proximoTurno, resumoDoMes } from '@/lib/oficio/campos';
 import { chaveDoDia, type Oficio } from '@/lib/oficio/jornada';
 import { useAppStore } from '@/stores/appStore';
 import './campos.css';
@@ -14,7 +14,7 @@ export function MesDoOficio({ oficio }: { oficio: Oficio }) {
   const agora = new Date(), anterior = new Date(agora.getFullYear(), agora.getMonth() - 1, 1, 12), [passado, setPassado] = useState(false), mes = mesDe(passado ? anterior : agora);
   const quadros = resumoDoMes(oficio, turnos, mes);
   const temAnterior = turnos.some(item => item.oficioId === oficio.id && item.dia.startsWith(mesDe(anterior)));
-  const proximo = familiaDo(oficio)?.id === 'saude' && !passado && !oficio.encerramento ? proximoTurno(oficio, excecoes, agora) : null;
+  const familia = familiaDo(oficio), proximo = familia && EM_PLANTAO.has(familia.id) && !passado && !oficio.encerramento ? proximoTurno(oficio, excecoes, agora) : null;
   if (!camposDo(oficio).length || (!quadros.length && !proximo && !temAnterior)) return null;
   return <section className="ds-moldura" aria-labelledby={`${id}-mes`}>
     <h2 id={`${id}-mes`} className="ds-titulo-ornado">Seu mês</h2>
