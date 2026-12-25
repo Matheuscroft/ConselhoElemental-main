@@ -30,6 +30,7 @@ const EXPLORAR = [
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
   { nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos, as regras e os deuses, à beira de um rio', para: '/altar?hinduismo=' },
+  { nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=' },
   { nome: 'Taoismo', texto: 'O corpo como paisagem, os oito trigramas e os oito imortais', para: '/altar?taoismo=' },
   { nome: 'Egito', texto: 'As doze horas da noite, a balança do coração e doze deuses', para: '/altar?egito=' },
   { nome: 'I Ching', texto: 'Os 64 hexagramas, as linhas que mudam e como perguntar', para: '/altar?iching=' },

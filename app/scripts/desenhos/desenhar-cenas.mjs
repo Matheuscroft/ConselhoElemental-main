@@ -1,4 +1,4 @@
-/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo`, `--hinduismo`, `--taoismo`, `--egito`, `--caos` ou `--iching`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--hinduismo|--taoismo|--egito|--caos|--iching] [ids…] [--prova pasta] */
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo`, `--hinduismo`, `--nordica`, `--taoismo`, `--egito`, `--caos` ou `--iching`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--hinduismo|--nordica|--taoismo|--egito|--caos|--iching] [ids…] [--prova pasta] */
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { CENAS as DA_BRUXARIA } from './cenas-da-bruxaria.mjs';
 import { CENAS_DO_BUDISMO } from './cenas-do-budismo.mjs';
 import { CENAS_DO_HINDUISMO } from './cenas-do-hinduismo.mjs';
+import { CENAS_DA_NORDICA } from './cenas-da-nordica.mjs';
 import { CENAS_DA_ALQUIMIA } from './cenas-da-alquimia.mjs';
 import { CENAS_DA_TEOSOFIA } from './cenas-da-teosofia.mjs';
 import { CENAS_DO_EGITO } from './cenas-do-egito.mjs';
@@ -13,11 +14,11 @@ import { CENAS_DO_TAOISMO } from './cenas-do-taoismo.mjs';
 import { CENAS_DA_WICCA } from './cenas-da-wicca.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), hinduismo = args.includes('--hinduismo'), budismo = hinduismo || args.includes('--budismo'), taoismo = args.includes('--taoismo'), egito = args.includes('--egito'), caos = args.includes('--caos'), iching = args.includes('--iching'), CENAS = caos || iching ? null : egito ? CENAS_DO_EGITO : taoismo ? CENAS_DO_TAOISMO : hinduismo ? CENAS_DO_HINDUISMO : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${iching ? 'iching' : caos ? 'caos' : egito ? 'egito' : taoismo ? 'taoismo' : hinduismo ? 'hinduismo' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), nordica = args.includes('--nordica'), hinduismo = nordica || args.includes('--hinduismo'), budismo = hinduismo || args.includes('--budismo'), taoismo = args.includes('--taoismo'), egito = args.includes('--egito'), caos = args.includes('--caos'), iching = args.includes('--iching'), CENAS = caos || iching ? null : egito ? CENAS_DO_EGITO : taoismo ? CENAS_DO_TAOISMO : nordica ? CENAS_DA_NORDICA : hinduismo ? CENAS_DO_HINDUISMO : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${iching ? 'iching' : caos ? 'caos' : egito ? 'egito' : taoismo ? 'taoismo' : nordica ? 'nordica' : hinduismo ? 'hinduismo' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
 await mkdir(pasta, { recursive: true });
 // Sem a margem vazia, a sombra encosta no pé de cada peça.
 const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
-for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria', ...(alquimia ? ['public/compendio/alquimia'] : []), ...(budismo ? ['public/compendio/budismo', 'public/compendio/alquimia'] : []), ...(hinduismo ? ['public/compendio/hinduismo'] : [])]) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
+for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria', ...(alquimia ? ['public/compendio/alquimia'] : []), ...(budismo ? ['public/compendio/budismo', 'public/compendio/alquimia'] : []), ...(hinduismo ? ['public/compendio/hinduismo'] : []), ...(nordica ? ['public/compendio/nordica'] : [])]) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
 const navegador = await puppeteer.launch({ headless: true, args: ['--disable-gpu'] });
 try {
   const pagina = await navegador.newPage(); pagina.on('pageerror', erro => console.log('ERRO', erro.message));
@@ -26,7 +27,8 @@ try {
   if (wicca) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-wicca.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_WICCA;}` });
   if (alquimia || budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-alquimia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_ALQUIMIA; Object.assign(window, { sol, raios, pedra, chao, solto, pena, ave, parede });}` });
   if (budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-budismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_BUDISMO; Object.assign(window, { cerejeira, figueira, serras, folhaDagua, aneis, bambuzal, varanda, chuva, degraus, reflexo });}` });
-  if (hinduismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-hinduismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_HINDUISMO;}` });
+  if (hinduismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-hinduismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_HINDUISMO; Object.assign(window, { neve });}` });
+  if (nordica) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-nordica.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_NORDICA;}` });
   if (teosofia) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-teosofia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_TEOSOFIA;}` });
   if (egito) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-egito.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_EGITO;}` });
   if (taoismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-taoismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_TAOISMO;}` });
