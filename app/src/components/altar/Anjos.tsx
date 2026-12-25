@@ -19,7 +19,7 @@ export function Anjos() {
       {aba === 'arcanjos' ? <Arcanjos /> : aba === 'ordens' ? <Ordens /> : aba === 'setenta' ? <OsSetentaEDois /> : <Selos />}
       <nav className="compendio-fontes" aria-label="Fontes">{FONTES_DOS_ANJOS[aba].map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer noopener">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (abre em outra aba)</span></a>)}</nav>
     </div>
-    <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/altar?compendio=espiritos">Espíritos e selos</Link><Link className="ds-elo" to="/altar?compendio=tema-anjos">Anjos e espíritos com selo</Link></nav>
+    <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/altar?compendio=espiritos">Espíritos e selos</Link><Link className="ds-elo" to="/altar?compendio=planetas">Planetas</Link><Link className="ds-elo" to="/altar?compendio=tema-anjos">Anjos e espíritos com selo</Link></nav>
   </article>;
 }
 
