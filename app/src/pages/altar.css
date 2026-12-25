@@ -661,3 +661,40 @@
 .taoismo-contas b { margin-inline-end: 8px; font-size: var(--ds-text-title); font-weight: 500; }
 .taoismo-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .taoismo-gira { transition: none; } }
+
+/* A Magia do Caos (ADR-031, seção 25): a estrela usa `.casa-bruxa`, e a roda das cores, `.wicca-circulo`. */
+.caos-frase { margin: 0; text-align: center; }
+.caos-frase > span:first-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.2; }
+.caos-frase b { font-weight: 500; color: rgb(var(--el-gold)); }
+.caos-frase s { color: rgb(var(--el-muted)); text-decoration-thickness: 2px; opacity: .7; }
+.caos-frase i { display: inline-flex; gap: 5px; font-style: normal; }
+.modulo-altar .caos-passos { display: grid; gap: 16px; margin: 16px 0; padding: 0; list-style: none; }
+.caos-passos li { display: grid; gap: 8px; justify-items: center; }
+.caos-passos small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.caos-aceso { inline-size: min(70%, 14rem); margin-inline: auto; padding: 14px; border-radius: 50%; background: radial-gradient(circle, rgb(var(--el-gold) / .2), transparent 68%); }
+.caos-aceso .altar-sigilo { filter: drop-shadow(0 0 7px rgb(var(--el-gold) / .7)); }
+.caos-escolha { justify-content: center; }
+.modulo-altar .caos-mini { display: flex; justify-content: center; margin-block-end: 10px; }
+.caos-mini li { inline-size: 56px; }
+.altar-folha-corpo .seletor-trilho button { padding-inline: 2px; }
+.modulo-altar .cenas-gestos button > small { display: block; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.modulo-altar .cenas-gestos button > strong { font-weight: 500; }
+.caos-seis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.caos-seis img { block-size: 48px; }
+.caos-dado { scroll-margin-block-start: 76px; }
+.caos-dado [role='status'] > article { display: grid; gap: 16px; min-width: 0; }
+.caos-dado [role='status'] .bruxaria-cena { inline-size: min(100%, 18rem); margin-inline: auto; }
+.caos-saiu > img { animation: caos-saiu .7s var(--ds-ease) both; }
+@keyframes caos-saiu { from { opacity: 0; rotate: -14deg; scale: .7; } }
+.caos-cores button { translate: -50% -50%; place-items: center; }
+.caos-cores i { inline-size: 44px; block-size: 44px; border-color: transparent; background: none; box-shadow: none; }
+.modulo-altar .caos-tiras { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; margin: 16px 0 8px; padding: 0; list-style: none; }
+.modulo-altar .caos-tiras button { min-block-size: 44px; padding: 6px 14px; border: 0; border-radius: 2px; background: linear-gradient(135deg, #fbf3dd, #dcc9a2); color: #3a2630; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); box-shadow: 0 5px 12px rgb(0 0 0 / .45); rotate: -1.6deg; animation: caos-cai .45s var(--ds-ease) both; animation-delay: calc(var(--i) * 35ms); }
+.modulo-altar .caos-tiras li:nth-child(3n + 2) button { rotate: 2.2deg; }
+.modulo-altar .caos-tiras li:nth-child(4n) button { rotate: .6deg; }
+@keyframes caos-cai { from { opacity: 0; translate: 0 -24px; } }
+.caos-tiras button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.caos-resultados .altar-pratica { display: flex; align-items: center; gap: 12px; }
+.caos-resultados .altar-pratica > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.modulo-altar .caos-resultados .altar-sigilo { flex: none; inline-size: 52px; stroke-width: 28; }
+@media (prefers-reduced-motion: reduce) { .caos-saiu > img, .modulo-altar .caos-tiras button { animation: none; } }
