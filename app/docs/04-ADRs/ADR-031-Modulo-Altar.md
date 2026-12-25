@@ -468,7 +468,14 @@ A ordem:
 - **O que a página explica:** Salomão não escreveu o livro; os pares com anjos são de Thomas Rudd, no século XVII; e daimon, para os gregos, não era demônio.
 - **Religiões vivas:** vevês do vodu e pontos riscados da umbanda e da quimbanda não entram em catálogo. Muitos pertencem a uma casa.
 - **Dados:** nada novo no banco. **Pontos:** nada muda.
-- **Próximas partes:** os selos dos anjos, dos espíritos olímpicos (Arbatel) e dos planetas (Agrippa), que poderão servir de símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Segunda parte, os anjos (25/12/2026):** `/altar?compendio=anjos`, com quatro abas. Chega-se pelo Compêndio, pela busca do nome e pelas fichas da teurgia, das cabalas, da magia enoquiana, da magia salomônica, do judaísmo, do cristianismo, do islã e do zoroastrismo.
+  - **Arcanjos:** de que tradição vem cada parte, dez nomes com o que as fontes contam, sete listas diferentes dos "sete", os anjos do islã e os Amesha Spenta.
+  - **Ordens:** os nove coros, as dez ordens de Maimônides e o anjo da guarda.
+  - **Os 72:** o nome, as três letras, o coro (Reuchlin) e o versículo (Rudd). Um teste refaz as letras a partir do Êxodo 14:19 a 21, e as 72 batem.
+  - **O nome de uma data:** costume moderno, com cinco graus do Sol para cada nome. A conta usa a posição do Sol, porque as tabelas prontas divergem. A data não é guardada.
+  - **Selos:** os sete anjos dos dias (Heptameron) e os sete espíritos olímpicos (Arbatel), copiados da edição de 1655, em domínio público, por `scripts/desenhos/selos-dos-anjos.mjs`.
+  - Continua só leitura, sem pontos e sem ensinar evocação.
+- **Próximas partes:** os selos dos planetas (Agrippa); usar um selo de anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ## Cobertura das listas
