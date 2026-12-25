@@ -496,6 +496,22 @@ A ordem:
 - **Pontos e dados:** nada muda. O ritual novo, `sete-corpos`, vale como qualquer ritual. Testes em `tests/altar/teosofia.test.mjs`.
 - **Rascunho:** exemplos, perguntas, gestos, frases dos raios e a revisão do dia são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
 
+### 23. O budismo por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?budismo=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do budismo, do zen, vipassana e metta, e do Vajrayana.
+- **O jardim é o índice.** Cada parte do desenho abre uma sala, uma por vez: a figueira (as três joias), o templo (escolas e história), a roda de pedra (o caminho de oito partes), as cinco lanternas (os preceitos), a almofada e o sino (meditar), o lago de lótus (as quatro verdades), as tigelas (os cinco obstáculos) e as flores (as quatro qualidades do coração). Sem pedido, abre nas quatro verdades.
+- **As contas são da tradição:** 4 verdades, 8 partes, 5 preceitos, 4 qualidades, 5 obstáculos e 3 joias, dos textos antigos citados na página. O oposto e a imitação de cada qualidade vêm do Visuddhimagga, do século V.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que está travando você?" leva a um obstáculo, e "Antes de falar" traz as cinco marcas da fala bem dita em perguntas. Nada do que se responde é guardado.
+- **O Buda não é desenhado.** Fica o assento vazio debaixo da árvore, a roda e as pegadas, como na arte mais antiga. Estudiosos discutem o porquê, e a página só diz que ele quase não aparecia.
+- **Religião viva:** a página apresenta e não ensina rito de escola. As práticas do Vajrayana continuam pedindo mestre e iniciação.
+- **Sem mito:** o príncipe que larga o palácio é narrativa posterior, Budai não é o Buda, e o recorte só de meditação e bem-estar é moderno.
+- **Cuidado:** meditar pode fazer mal a algumas pessoas e não substitui tratamento; a dor traz 190, 180 e 188; o preceito da mente clara traz o CAPS; a Sanga avisa sobre abuso em grupos.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Em comum com a Alquimia:** as salas e as cenas passaram a morar em `guias/salas.ts` e `CenasDaSala.tsx`, usados pelas duas páginas.
+- **Desenhos próprios:** 28 peças em 3D (`scripts/desenhos/budismo.mjs`) e 36 cenas (`cenas-do-budismo.mjs`).
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sentar-e-voltar` e `desejar-o-bem`, valem como qualquer ritual. Testes em `tests/altar/budismo.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem pratica.
+
 ### 24. O Taoismo por dentro (escolha de Matheus em 25/12/2026)
 
 Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá para contar. Mora em `/altar?taoismo=`, e a ficha do Taoismo, a da alquimia interna e a dos talismãs levam para lá.
