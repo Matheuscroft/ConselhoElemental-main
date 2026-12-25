@@ -14,7 +14,7 @@ import { UsarNaVida } from './UsarNaVida';
 const IDS = PECAS_DO_ALTAR.map(peca => peca.id);
 const HEMISFERIOS = [['south', 'Sul'], ['north', 'Norte']] as const;
 /** Onde fica cada lado no desenho do círculo, visto do alto e com o Norte para cima. */
-const NO_CIRCULO = { norte: [50, 14.2], leste: [85.8, 50], sul: [50, 85.8], oeste: [14.2, 50] } as const;
+const NO_CIRCULO = { norte: [50, 14.2], leste: [85.8, 50], sul: [50, 83], oeste: [14.2, 50] } as const;
 const cena = (id: string) => `/compendio/wicca/cenas/${id}.webp`;
 const curto = (nome: string) => nome.replace(/^As duas velas$/, 'Velas').replace(/ das Sombras$/, '');
 const doRitual = (modelo: string) => `/altar?aba=rituais&modelo=${modelo}`;
