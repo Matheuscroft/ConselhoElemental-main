@@ -1,0 +1,28 @@
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`. Uso: node scripts/desenhos/desenhar-cenas.mjs [ids…] [--prova pasta] */
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import puppeteer from 'puppeteer';
+import sharp from 'sharp';
+import { CENAS } from './cenas-da-bruxaria.mjs';
+
+const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), pasta = prova ?? 'public/compendio/bruxaria/cenas';
+await mkdir(pasta, { recursive: true });
+// Sem a margem vazia, a sombra encosta no pé de cada peça.
+const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
+for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria']) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
+const navegador = await puppeteer.launch({ headless: true, args: ['--disable-gpu'] });
+try {
+  const pagina = await navegador.newPage(); pagina.on('pageerror', erro => console.log('ERRO', erro.message));
+  await pagina.addScriptTag({ content: `{${(await ler('./ervas.mjs')).replace(/^export /gm, '')}\nwindow.criarPincel = criarPincel;}` });
+  await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-bruxaria.mjs')).replace(/^export /gm, '')}\nwindow.criarCenario = criarCenario; window.CENAS = CENAS;}` });
+  await pagina.evaluate(async fotos => { window.FOTOS = {}; await Promise.all(Object.entries(fotos).map(async ([nome, url]) => { const foto = new Image(); foto.src = url; await foto.decode(); window.FOTOS[nome] = foto; })); }, fotos);
+  for (const id of ids.length ? ids : Object.keys(CENAS)) {
+    const inicio = Date.now(), dados = await pagina.evaluate(id => {
+      const { w, h, pintar } = window.CENAS[id], tela = document.createElement('canvas'); tela.width = w; tela.height = h; const g = tela.getContext('2d'), pincel = window.criarPincel(g);
+      pincel.semear([...id].reduce((soma, letra) => soma * 31 + letra.charCodeAt(0) | 0, 7) >>> 1 || 1); pintar(window.criarCenario(g, w, h, window.FOTOS, pincel)); return tela.toDataURL('image/png').split(',')[1];
+    }, id);
+    const pronta = await sharp(Buffer.from(dados, 'base64')).resize({ width: 960 }).webp({ quality: 78, effort: 6 }).toBuffer();
+    await writeFile(join(pasta, `${id}.webp`), pronta); console.log(id, `${Date.now() - inicio} ms`, `${(pronta.length / 1024).toFixed(1)} KB`);
+  }
+} finally { await navegador.close(); }
