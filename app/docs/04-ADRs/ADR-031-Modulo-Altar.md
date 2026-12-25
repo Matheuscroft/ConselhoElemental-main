@@ -444,6 +444,20 @@ A ordem:
 - **Desenhos próprios:** seis peças em 3D (em `scripts/desenhos/bruxaria.mjs`) e quinze cenas (`cenas-da-wicca.mjs`).
 - **Pontos:** nada muda. Os dois rituais novos valem como qualquer ritual.
 
+### 20. A alquimia por dentro (escolha de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?alquimia=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas da alquimia ocidental e do paracelsismo e pelo tema da alquimia no Compêndio.
+- **O laboratório é o índice.** Cada parte do desenho abre uma sala, uma por vez: o vitral (fases), a prateleira (metais), o forno (operações), os três potes (princípios), o mapa na mesa (elementos), o medalhão (símbolos) e o livro (história).
+- **Fases:** nigredo, albedo, citrinitas e rubedo, com a ave e a cor de cada uma, e "Em que fase estou?": três perguntas, nada guardado, com elo para a Magnum Opus, que não mudou.
+- **Metais:** sete, com o planeta e o dia da semana; a sala abre no metal do dia. **Operações:** sete verbos, escolhidos por situação ("Tenho coisas demais"), e os quatro vasos. **Princípios:** enxofre, mercúrio e sal na mesma fogueira: a chama, a fumaça e a cinza.
+- **Elementos:** os quatro e a quinta-essência, com as qualidades antigas. O app tem quatro pilares; o quinto não ganhou pilar.
+- **Símbolos:** ouroboros, leão verde, o Rei e a Rainha (sem ligar a homem e mulher), o ovo e a pedra.
+- **Sem mito:** a página diz que não há lista única de operações, que ninguém provou ter feito ouro e que a maioria dos alquimistas trabalhava com matéria de verdade. A leitura interior é moderna.
+- **Cuidado:** nenhuma receita. Mercúrio, chumbo e ácidos levam aviso; nenhum elixir cura; a nigredo traz o CVV, 188.
+- **Desenhos próprios:** 23 peças em 3D (`scripts/desenhos/alquimia.mjs`) e 28 cenas (`cenas-da-alquimia.mjs`).
+- **Pontos e dados:** nada muda. O ritual novo, `dissolver-e-juntar`, vale como qualquer ritual. Testes em `tests/altar/alquimia.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
+
 ### 21. Espíritos e selos (aprovado por Matheus em 24/12/2026)
 
 - **Onde:** `/altar?compendio=espiritos`, pelo Compêndio (botão e busca pelo nome), pelas fichas da Goétia e da magia salomônica e pelo tema dos anjos.

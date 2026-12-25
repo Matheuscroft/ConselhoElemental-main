@@ -36,10 +36,10 @@ const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligaca
 const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao = { rotulo: 'Jardim', para: '/jardim' }, ASTROLABIO: Ligacao = { rotulo: 'Astrolábio', para: '/astrolabio' }, MOMENTO: Ligacao = { rotulo: 'O momento, no Altar', para: '/altar' };
 /** Cada jeito de bruxaria abre a sua parte da casa. */
 const naCasa = (id: string): Ligacao => ({ rotulo: 'A casa da bruxa', para: `/altar?bruxaria=${id}` });
-const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' };
+const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, ALQUIMIA: Ligacao = { rotulo: 'A alquimia por dentro', para: '/altar?alquimia=' };
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
-  'alquimia-ocidental': [OPUS], caibalion: [OPUS], paracelsismo: [OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72],
+  'alquimia-ocidental': [ALQUIMIA, OPUS], caibalion: [OPUS], paracelsismo: [{ ...ALQUIMIA, para: '/altar?alquimia=principios' }, OPUS], 'magia-planetaria': [MOMENTO], 'picatrix-e-magia-astral': [MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO], 'golden-dawn': [ORACULO], teosofia: [CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72],
   wicca: [WICCA, RODA, OBJETOS], 'wicca-dianica-feri-e-reclaiming': [WICCA, RODA], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [AS_24, RUNAS], 'magia-runica': [AS_24, RUNAS], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
   'bruxaria-de-cristais': [naCasa('bruxaria-de-cristais'), OBJETOS], 'bruxaria-hedge-da-cerca': [naCasa('bruxaria-hedge-da-cerca'), REPOUSO], 'bruxaria-ecletica': [naCasa('bruxaria-ecletica')], 'bruxaria-tradicional': [naCasa('')],
   'magia-do-caos': [OBJETOS], sigilos: [OBJETOS], servidores: [OBJETOS], 'tecnomagia-e-tecnopaganismo': [OBJETOS], 'projecao-astral': [REPOUSO], conscienciologia: [REPOUSO], 'yoga-dos-sonhos': [REPOUSO], 'banho-de-ervas': [JARDIM], defumacao: [JARDIM],
@@ -59,7 +59,7 @@ const l = dados.listas as Readonly<Record<keyof typeof dados.listas, readonly It
 /** Os textos de abertura resumem o levantamento, seções 5 a 19. Em rascunho, até Matheus revisar. */
 export const TEMAS: readonly Tema[] = [
   { id: 'alquimia', nome: 'Alquimia: a obra e a pedra', abertura: 'A obra é o processo e a pedra é o resultado. O Graal é outra lenda. As fases são nigredo, albedo, citrinitas e rubedo; depois do século XV, muitos autores juntaram as duas últimas.', itens: [...l.obra,
-    { nome: 'Sal, enxofre e mercúrio', texto: 'Os três princípios: o fixo, o corpo; o que queima, a alma; o volátil, o espírito', fontes: [{ nome: 'Oxford, Cabinet', url: 'https://www.cabinet.ox.ac.uk/node/3388' }] }], ligacoes: [OPUS] },
+    { nome: 'Sal, enxofre e mercúrio', texto: 'Os três princípios: o fixo, o corpo; o que queima, a alma; o volátil, o espírito', fontes: [{ nome: 'Oxford, Cabinet', url: 'https://www.cabinet.ox.ac.uk/node/3388' }] }], ligacoes: [ALQUIMIA, OPUS] },
   { id: 'preparos', nome: 'Poções, garrafadas e banhos', abertura: 'Nomes parecidos para coisas diferentes.', aviso: 'O app não ensina nada para ingerir. Planta também faz mal e pode mexer com remédio.', itens: l.preparos, ligacoes: [OBJETOS, JARDIM] },
   { id: 'cabalas', nome: 'As três cabalas', abertura: 'Três tradições com o mesmo nome de raiz e propósitos diferentes.', itens: [
     { nome: 'Judaica', texto: 'A de origem: a mística do judaísmo, estudada em geral com mestre', fontes: [wiki('Kabbalah', 'Kabbalah')] },
