@@ -12,7 +12,7 @@ export interface Campo { id: string; nome: string; tipo: TipoDeCampo; opcoes?: s
 export type ValorDoCampo = number | string | boolean;
 export type Detalhes = Record<string, ValorDoCampo>;
 
-export type IdDaFamilia = 'saude' | 'consulta' | 'educacao' | 'escritorio' | 'transporte' | 'vendas' | 'beleza' | 'obra' | 'cozinha' | 'criacao' | 'seguranca';
+export type IdDaFamilia = 'saude' | 'consulta' | 'educacao' | 'escritorio' | 'transporte' | 'vendas' | 'beleza' | 'obra' | 'cozinha' | 'criacao' | 'seguranca' | 'campo' | 'limpeza' | 'producao' | 'viagem';
 /** O que a pessoa escolheu para um ofício. Sem isto, valem os campos da família da profissão. */
 export interface CamposDoOficio { familia?: IdDaFamilia | 'nenhuma'; desligados?: string[]; proprios?: Campo[] }
 export interface Familia { id: IdDaFamilia; nome: string; exemplo: string; dica?: string; profissoes: readonly string[]; campos: readonly Campo[]; /** O nome de um campo em algumas profissões: `{ advogado: { projeto: 'Processo' } }`. */ nomes?: Record<string, Record<string, string>> }
@@ -29,7 +29,7 @@ export const FAMILIAS: readonly Familia[] = [
       { id: 'troca', nome: 'Foi troca de plantão', tipo: 'sim-nao' },
     ] },
   { id: 'consulta', nome: 'Consultas e visitas', exemplo: 'psicologia, fisioterapia, odontologia', dica: SO_QUANTIDADE,
-    profissoes: ['psicologo', 'fisioterapeuta', 'dentista', 'nutricionista', 'fonoaudiologo', 'terapeuta-ocupacional', 'veterinario', 'assistente-social', 'agente-saude', 'massoterapeuta'],
+    profissoes: ['psicologo', 'fisioterapeuta', 'dentista', 'nutricionista', 'fonoaudiologo', 'terapeuta-ocupacional', 'veterinario', 'assistente-social', 'agente-saude', 'massoterapeuta', 'terapeuta-holistico', 'tarologo-astrologo', 'doula'],
     campos: [
       { id: 'atendimentos', nome: 'Atendimentos', tipo: 'numero' },
       { id: 'faltaram', nome: 'Faltaram ou desmarcaram', tipo: 'numero' },
@@ -47,36 +47,36 @@ export const FAMILIAS: readonly Familia[] = [
     profissoes: ['programador', 'analista-sistemas', 'contador', 'analista-administrativo', 'assistente-administrativo', 'secretario', 'gerente', 'analista-dados', 'cientista-dados', 'engenheiro-dados', 'analista-bi',
       'desenvolvedor', 'devops', 'analista-suporte', 'qa', 'product-manager', 'scrum-master', 'seguranca-informacao', 'ux-designer', 'tecnico-ti', 'administrador-redes', 'analista-financeiro', 'analista-rh',
       'auxiliar-administrativo', 'analista-marketing', 'analista-fiscal', 'auditor', 'consultor', 'economista', 'administrador', 'analista-logistica', 'comprador', 'analista-juridico', 'servidor-administrativo', 'auxiliar-contabil', 'estagiario',
-      'advogado', 'juiz-promotor', 'engenheiro', 'arquiteto', 'pesquisador'],
-    nomes: { advogado: { projeto: 'Processo' }, 'juiz-promotor': { projeto: 'Processo' }, pesquisador: { projeto: 'Pesquisa' } },
+      'advogado', 'juiz-promotor', 'engenheiro', 'arquiteto', 'pesquisador', 'despachante', 'tecnico-seguranca', 'bibliotecario', 'biologo', 'quimico', 'perito'],
+    nomes: { advogado: { projeto: 'Processo' }, 'juiz-promotor': { projeto: 'Processo' }, despachante: { projeto: 'Processo' }, perito: { projeto: 'Processo' }, pesquisador: { projeto: 'Pesquisa' } },
     campos: [
       { id: 'projeto', nome: 'Projeto', tipo: 'texto' },
       { id: 'foco', nome: 'Tempo em foco', tipo: 'minutos' },
       { id: 'reunioes', nome: 'Reuniões', tipo: 'minutos' },
     ] },
   { id: 'transporte', nome: 'Transporte e entregas', exemplo: 'motorista, motoboy, caminhão',
-    profissoes: ['motorista', 'entregador', 'motorista-caminhao', 'motoboy'],
+    profissoes: ['motorista', 'entregador', 'motorista-caminhao', 'motoboy', 'taxista', 'motorista-onibus', 'carteiro'],
     campos: [
       { id: 'corridas', nome: 'Corridas ou entregas', tipo: 'numero' },
       { id: 'km', nome: 'Quilômetros', tipo: 'numero', passo: 10 },
       { id: 'parado', nome: 'Tempo parado', tipo: 'minutos' },
     ] },
   { id: 'vendas', nome: 'Vendas e atendimento', exemplo: 'loja, caixa, recepção, corretagem', dica: SO_QUANTIDADE,
-    profissoes: ['vendedor', 'corretor', 'atendente', 'atendente-sac', 'operador-caixa', 'recepcionista', 'bancario', 'atendente-hotel', 'agente-viagens'],
+    profissoes: ['vendedor', 'corretor', 'atendente', 'atendente-sac', 'operador-caixa', 'recepcionista', 'bancario', 'atendente-hotel', 'agente-viagens', 'feirante'],
     campos: [
       { id: 'atendimentos', nome: 'Atendimentos', tipo: 'numero' },
       { id: 'vendas', nome: 'Vendas fechadas', tipo: 'numero' },
       { id: 'retornos', nome: 'Retornos combinados', tipo: 'numero' },
     ] },
   { id: 'beleza', nome: 'Beleza e bem-estar', exemplo: 'cabelo, unhas, estética, personal', dica: SO_QUANTIDADE,
-    profissoes: ['barbeiro-cabeleireiro', 'esteticista', 'personal-trainer'],
+    profissoes: ['barbeiro-cabeleireiro', 'esteticista', 'personal-trainer', 'maquiador', 'tatuador', 'instrutor-yoga', 'banho-tosa'],
     campos: [
       { id: 'atendimentos', nome: 'Clientes atendidos', tipo: 'numero' },
       { id: 'faltaram', nome: 'Faltaram ou desmarcaram', tipo: 'numero' },
       { id: 'servico', nome: 'Serviço que mais saiu', tipo: 'texto' },
     ] },
   { id: 'obra', nome: 'Obra e manutenção', exemplo: 'pedreiro, elétrica, mecânica, marcenaria',
-    profissoes: ['pedreiro', 'eletricista', 'encanador', 'pintor', 'mecanico', 'marceneiro', 'soldador', 'tecnico-manutencao', 'jardineiro'],
+    profissoes: ['pedreiro', 'eletricista', 'encanador', 'pintor', 'mecanico', 'marceneiro', 'soldador', 'tecnico-manutencao', 'jardineiro', 'chaveiro'],
     campos: [
       { id: 'obra', nome: 'Obra ou serviço', tipo: 'texto' },
       { id: 'etapa', nome: 'Etapa', tipo: 'texto' },
@@ -90,19 +90,47 @@ export const FAMILIAS: readonly Familia[] = [
       { id: 'funcao', nome: 'Função do dia', tipo: 'texto' },
     ] },
   { id: 'criacao', nome: 'Criação e comunicação', exemplo: 'design, foto, vídeo, texto, redes',
-    profissoes: ['designer', 'fotografo', 'editor-video', 'redator', 'social-media', 'publicitario', 'jornalista', 'tradutor', 'produtor-conteudo', 'artista', 'musico'],
+    profissoes: ['designer', 'fotografo', 'editor-video', 'redator', 'social-media', 'publicitario', 'jornalista', 'tradutor', 'produtor-conteudo', 'artista', 'musico', 'dj', 'ator', 'dancarino'],
     campos: [
       { id: 'projeto', nome: 'Projeto', tipo: 'texto' },
       { id: 'pecas', nome: 'Peças entregues', tipo: 'numero' },
       { id: 'refazendo', nome: 'Tempo refazendo', tipo: 'minutos' },
     ] },
   { id: 'seguranca', nome: 'Segurança e portaria', exemplo: 'vigilância, polícia, bombeiros, portaria', dica: 'Anote só quantas ocorrências, sem nomes nem detalhes.',
-    profissoes: ['vigilante', 'policial', 'bombeiro', 'porteiro', 'militar', 'guarda-municipal'],
+    profissoes: ['vigilante', 'policial', 'bombeiro', 'porteiro', 'militar', 'guarda-municipal', 'delegado-escrivao'],
     campos: [
       PLANTAO,
       { id: 'posto', nome: 'Posto', tipo: 'texto' },
       { id: 'ocorrencias', nome: 'Ocorrências', tipo: 'numero' },
       { id: 'troca', nome: 'Foi troca de plantão', tipo: 'sim-nao' },
+    ] },
+  { id: 'campo', nome: 'Campo', exemplo: 'lavoura, criação, sítio',
+    profissoes: ['agricultor', 'produtor-rural'],
+    campos: [
+      { id: 'cultura', nome: 'Cultura ou criação', tipo: 'texto' },
+      { id: 'tarefa', nome: 'Tarefa do dia', tipo: 'texto' },
+      { id: 'colheita', nome: 'Colheita, na sua medida', tipo: 'numero' },
+    ] },
+  { id: 'limpeza', nome: 'Limpeza e casa', exemplo: 'faxina, zeladoria, babá',
+    profissoes: ['faxineiro', 'zelador', 'baba'], nomes: { baba: { locais: 'Crianças', servico: 'Atividade do dia' } },
+    campos: [
+      { id: 'locais', nome: 'Locais atendidos', tipo: 'numero' },
+      { id: 'servico', nome: 'Tipo de serviço', tipo: 'texto' },
+      { id: 'deslocamento', nome: 'Tempo entre um e outro', tipo: 'minutos' },
+    ] },
+  { id: 'producao', nome: 'Produção e estoque', exemplo: 'fábrica, máquinas, estoque, costura',
+    profissoes: ['operador-producao', 'operador-maquinas', 'estoquista', 'repositor', 'costureiro', 'acougueiro'],
+    campos: [
+      { id: 'pecas', nome: 'Peças ou volumes', tipo: 'numero', passo: 10 },
+      { id: 'setor', nome: 'Setor', tipo: 'texto' },
+      { id: 'parado', nome: 'Tempo parado', tipo: 'minutos' },
+    ] },
+  { id: 'viagem', nome: 'Viagem e turismo', exemplo: 'aviação, guia',
+    profissoes: ['piloto-comissario', 'guia-turismo'],
+    campos: [
+      { id: 'voos', nome: 'Voos ou passeios', tipo: 'numero' },
+      { id: 'cidade', nome: 'Cidade', tipo: 'texto' },
+      { id: 'fora', nome: 'Dormi fora de casa', tipo: 'sim-nao' },
     ] },
 ];
 /** As famílias que trabalham em plantão: contam noites e mostram o próximo. */
@@ -226,30 +254,41 @@ export function resumoDoMes(oficio: Oficio, turnos: readonly TurnoRegistrado[], 
     if (fora > 0) por({ id: 'fora-da-sala', rotulo: 'Fora da sala', valor: emHoras(fora), detalhe: aulas ? `${emHoras(fora / aulas)} por aula dada` : 'planejamento e correções' }, 'planejamento', 'correcao');
   }
   if (familia === 'seguranca' && tem('ocorrencias') && soma('ocorrencias') > 0) por({ id: 'ocorrencias', rotulo: 'Ocorrências', valor: soma('ocorrencias').toLocaleString('pt-BR'), detalhe: `em ${anotados.filter(item => typeof item.detalhes.ocorrencias === 'number').length} de ${chaves.length} ${chaves.length === 1 ? 'plantão' : 'plantões'}` }, 'ocorrencias');
+  // Para babá o mesmo campo conta crianças, e tempo por criança não diz nada.
+  if (familia === 'limpeza' && tem('locais') && oficio.profissao.catalogoId !== 'baba') {
+    const comEle = anotados.filter(item => typeof item.detalhes.locais === 'number' && item.minutos > 0), locais = comEle.reduce((s, item) => s + (item.detalhes.locais as number), 0);
+    if (locais) por({ id: 'locais', rotulo: 'Locais atendidos', valor: soma('locais').toLocaleString('pt-BR'), detalhe: `${emHoras(comEle.reduce((s, item) => s + item.minutos, 0) / locais)} de turno em cada um` }, 'locais');
+  }
+  if (familia === 'viagem') {
+    const fora = anotados.filter(item => item.detalhes.fora === true).length, cidades = [...new Set(anotados.flatMap(item => typeof item.detalhes.cidade === 'string' ? [item.detalhes.cidade] : []))];
+    if (tem('fora') && fora) por({ id: 'fora', rotulo: 'Noites fora de casa', valor: String(fora), detalhe: `em ${dias(chaves.length)} de trabalho` }, 'fora');
+    if (tem('cidade') && cidades.length > 1) por({ id: 'cidade', rotulo: 'Cidades', valor: String(cidades.length), detalhe: cidades.slice(-3).reverse().join(', ') }, 'cidade');
+  }
   if (familia === 'cozinha' && tem('movimento')) {
     const comEle = anotados.filter(item => typeof item.detalhes.movimento === 'string'), cheios = comEle.filter(item => item.detalhes.movimento === 'Cheio').length;
     if (comEle.length) { const parte = Math.round(cheios / comEle.length * 100); por({ id: 'casa-cheia', rotulo: 'Casa cheia', valor: `${parte}%`, detalhe: `${cheios} de ${dias(comEle.length)}`, parte }, 'movimento'); }
     const cheio = diaMaisCheio(comEle.map(item => ({ dia: item.dia, valor: item.detalhes.movimento === 'Cheio' ? 1 : 0 })));
     if (cheio) por({ id: 'dia-mais-cheio', rotulo: 'Dia mais cheio', valor: cheio.nome, detalhe: `casa cheia em ${Math.round(cheio.media * 100)}% das vezes` });
   }
-  if (familia === 'obra' || familia === 'criacao') {
-    // Quanto tempo de turno foi para cada obra ou projeto. Sem hora trabalhada, sobra a conta comum, em dias.
-    const id = familia === 'obra' ? 'obra' : 'projeto', tempos = new Map<string, number>();
+  const doTempo = familia === 'obra' ? ['obra', 'Obra com mais tempo'] : familia === 'criacao' ? ['projeto', 'Projeto com mais tempo'] : familia === 'campo' ? ['cultura', 'Onde foi mais tempo'] : null;
+  if (doTempo) {
+    // Quanto tempo de turno foi para cada obra, projeto ou cultura. Sem hora trabalhada, sobra a conta comum, em dias.
+    const [id, rotulo] = doTempo, tempos = new Map<string, number>();
     if (tem(id)) for (const item of anotados) { const nome = item.detalhes[id]; if (typeof nome === 'string' && item.minutos > 0) tempos.set(nome, (tempos.get(nome) ?? 0) + item.minutos); }
     const ordem = [...tempos].sort((a, b) => b[1] - a[1]);
-    if (ordem.length) por({ id, rotulo: familia === 'obra' ? 'Obra com mais tempo' : 'Projeto com mais tempo', valor: ordem[0][0], detalhe: [emHoras(ordem[0][1]), ...ordem.slice(1, 3).map(([nome, minutos]) => `${nome}, ${emHoras(minutos)}`)].join('; ') }, id);
+    if (ordem.length) por({ id, rotulo, valor: ordem[0][0], detalhe: [emHoras(ordem[0][1]), ...ordem.slice(1, 3).map(([nome, minutos]) => `${nome}, ${emHoras(minutos)}`)].join('; ') }, id);
   }
-  const partes = familia === 'escritorio' ? [['foco', 'Em foco'], ['reunioes', 'Em reunião']] : familia === 'criacao' ? [['refazendo', 'Refazendo']] : [];
+  const partes = familia === 'escritorio' ? [['foco', 'Em foco'], ['reunioes', 'Em reunião']] : familia === 'criacao' ? [['refazendo', 'Refazendo']] : familia === 'producao' ? [['parado', 'Parado']] : [];
   for (const [id, rotulo] of partes) {
     // A parte é do tempo trabalhado nos dias em que a pessoa anotou, e não do mês todo.
     const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0);
-    // Zero não fica guardado: um dia anotado sem refação conta como dia em que nada foi refeito.
-    const base = id === 'refazendo' ? anotados.filter(item => Object.keys(item.detalhes).length > 0) : comEle, total = base.reduce((s, item) => s + item.minutos, 0);
+    // Zero não fica guardado: um dia anotado sem refação ou sem parada conta como zero.
+    const base = id === 'refazendo' || id === 'parado' ? anotados.filter(item => Object.keys(item.detalhes).length > 0) : comEle, total = base.reduce((s, item) => s + item.minutos, 0);
     if (!tem(id) || !comEle.length || !total) continue;
     const parte = Math.min(100, Math.round(soma(id) / total * 100));
     por({ id, rotulo, valor: `${parte}%`, detalhe: `${emHoras(soma(id))} em ${dias(comEle.length)}`, parte }, id);
   }
-  if (familia === 'transporte') for (const [id, rotulo] of [['corridas', 'Corridas ou entregas'], ['km', 'Quilômetros']] as const) {
+  for (const [id, rotulo] of familia === 'transporte' ? [['corridas', 'Corridas ou entregas'], ['km', 'Quilômetros']] : familia === 'producao' ? [['pecas', 'Peças ou volumes']] : []) {
     // Por hora de turno, só nos dias em que a pessoa anotou.
     const comEle = anotados.filter(item => typeof item.detalhes[id] === 'number' && item.minutos > 0), horas = comEle.reduce((s, item) => s + item.minutos, 0) / 60;
     if (!tem(id) || !horas) continue;

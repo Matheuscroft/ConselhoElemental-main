@@ -104,6 +104,18 @@ test('segurança: plantões e noites como na saúde, com as ocorrências em núm
     { plantoes: ['2', '2 à noite'], noites: ['2', 'a maior sequência'], posto: ['Portão', '1 dia'], ocorrencias: ['1', 'em 1 de 2 plantões'] });
 });
 
+test('campo, limpeza, produção e viagem', () => {
+  assert.deepEqual(quadros(oficio('agricultor'), [turno('2026-03-02', '06:00', 8, { cultura: 'Milho', colheita: 12 }), turno('2026-03-03', '06:00', 5, { cultura: 'Horta', tarefa: 'Rega' })]),
+    { cultura: ['Milho', '8h; Horta, 5h'], tarefa: ['Rega', '1 dia'], colheita: ['12', 'média de 12 por dia'] });
+  assert.deepEqual(quadros(oficio('faxineiro'), [turno('2026-03-02', '08:00', 8, { locais: 3 }), turno('2026-03-03', '08:00', 4, { locais: 1 })]).locais, ['4', '3h de turno em cada um']);
+  assert.deepEqual(quadros(oficio('baba'), [turno('2026-03-02', '08:00', 8, { locais: 2 })]).locais, ['2', 'média de 2 por dia']);
+  assert.deepEqual(C.camposDo(oficio('baba')).map(campo => campo.nome).slice(0, 2), ['Crianças', 'Atividade do dia']);
+  assert.deepEqual(quadros(oficio('operador-producao'), [turno('2026-03-02', '08:00', 8, { pecas: 160, parado: 96 }), turno('2026-03-03', '08:00', 8, { pecas: 240 })]),
+    { parado: ['10%', '1h36 em 1 dia'], pecas: ['400', '25 por hora de turno'] });
+  assert.deepEqual(quadros(oficio('piloto-comissario'), [turno('2026-03-02', '08:00', 8, { voos: 3, cidade: 'Recife', fora: true }), turno('2026-03-03', '08:00', 8, { voos: 2, cidade: 'Natal' })]),
+    { fora: ['1', 'em 2 dias de trabalho'], cidade: ['2', 'Natal, Recife'], voos: ['5', 'média de 2,5 por dia'] });
+});
+
 test('um campo desligado some do mês, e um mês sem turno não mostra nada', () => {
   const dia = [turno('2026-03-02', '07:00', 5, { aulas: 4, planejamento: 60, correcao: 30 })];
   assert.deepEqual(quadros(oficio('professor', { desligados: ['correcao', 'aulas'] }), dia), { 'fora-da-sala': ['1h', 'planejamento e correções'] });
