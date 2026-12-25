@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos e os dois da Wicca. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca e o da Alquimia. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -116,6 +116,14 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Faça o que veio fazer. Uma coisa só, por inteiro.', { minutos: 5 }),
     p('oferenda', 'Agradeça pela comida e pela bebida, e prove um pouco.'),
     p('movimento', 'Despeça-se de cada um e desfaça a volta, girando ao contrário.'),
+  ] },
+  { id: 'dissolver-e-juntar', nome: 'Dissolver e juntar', resumo: 'Desfazer o que endureceu e dar forma ao que ficou.', materiais: ['agua'], passos: [
+    p('escrita', 'Escreva em uma frase o que está duro ou parado na sua vida.'),
+    p('respiracao', 'Respire devagar. A cada saída do ar, afrouxe um pouco.', { minutos: 2 }),
+    p('gesto', 'Molhe as mãos e deixe a água correr entre os dedos.', { elemento: 'agua', minutos: 1 }),
+    p('escrita', 'Separe em dois: o que ainda serve, e o que já pode ir.'),
+    p('silencio', 'Fique com o que serve. Que forma nova isso pede?', { minutos: 3 }),
+    p('palavra', 'Diga em voz alta um passo pequeno, com dia e hora.', { elemento: 'terra' }),
   ] },
   { id: 'antes-de-decidir', nome: 'Antes de decidir', resumo: 'Três perguntas para agir sem ferir ninguém.', passos: [
     p('escrita', 'Escreva em uma frase o que você quer fazer.'),
