@@ -36,10 +36,12 @@ const ORACULO: Ligacao = { rotulo: 'Oráculo', para: '/oraculo' }, RUNAS: Ligaca
 const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao = { rotulo: 'Jardim', para: '/jardim' }, ASTROLABIO: Ligacao = { rotulo: 'Astrolábio', para: '/astrolabio' }, MOMENTO: Ligacao = { rotulo: 'O momento, no Altar', para: '/altar' };
 /** Cada jeito de bruxaria abre a sua parte da casa. */
 const naCasa = (id: string): Ligacao => ({ rotulo: 'A casa da bruxa', para: `/altar?bruxaria=${id}` });
+const TAOISMO: Ligacao = { rotulo: 'O Taoismo por dentro', para: '/altar?taoismo=' };
 const TEOSOFIA: Ligacao = { rotulo: 'A Teosofia por dentro', para: '/altar?teosofia=' };
 const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, ALQUIMIA: Ligacao = { rotulo: 'A alquimia por dentro', para: '/altar?alquimia=' };
 /** Pelo id do caminho. */
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
+  taoismo: [TAOISMO], 'alquimia-interna-neidan': [TAOISMO], 'talismas-taoistas-fulu': [TAOISMO],
   'alquimia-ocidental': [ALQUIMIA, OPUS], caibalion: [OPUS], paracelsismo: [{ ...ALQUIMIA, para: '/altar?alquimia=principios' }, OPUS], 'magia-planetaria': [QUADRADOS, MOMENTO], 'picatrix-e-magia-astral': [QUADRADOS, MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO, ANJOS], 'cabala-judaica': [ANJOS], 'cabala-crista': [ANJOS], 'cabala-pratica': [ANJOS], teurgia: [ANJOS], 'magia-enoquiana': [ANJOS], judaismo: [ANJOS], cristianismo: [ANJOS], isla: [ANJOS], zoroastrismo: [ANJOS], 'golden-dawn': [ORACULO, QUADRADOS], teosofia: [TEOSOFIA, CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72, ANJOS],
   wicca: [WICCA, RODA, OBJETOS], 'wicca-dianica-feri-e-reclaiming': [WICCA, RODA], paganismo: [RODA], 'paganismo-celta': [RODA], 'druidismo-moderno': [RODA], 'paganismo-nordico-heathenry-asatru': [AS_24, RUNAS], 'magia-runica': [AS_24, RUNAS], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
   'bruxaria-de-cristais': [naCasa('bruxaria-de-cristais'), OBJETOS], 'bruxaria-hedge-da-cerca': [naCasa('bruxaria-hedge-da-cerca'), REPOUSO], 'bruxaria-ecletica': [naCasa('bruxaria-ecletica')], 'bruxaria-tradicional': [naCasa('')],

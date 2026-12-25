@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia e o da Teosofia. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia e os dois do Taoismo. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -124,6 +124,21 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Separe em dois: o que ainda serve, e o que já pode ir.'),
     p('silencio', 'Fique com o que serve. Que forma nova isso pede?', { minutos: 3 }),
     p('palavra', 'Diga em voz alta um passo pequeno, com dia e hora.', { elemento: 'terra' }),
+  ] },
+  { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
+    p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),
+    p('respiracao', 'Deixe o ar entrar e sair no ritmo dele. Sinta a barriga mexer.', { minutos: 2 }),
+    p('silencio', 'Solte os barulhos de fora. Eles continuam, e você não vai atrás.', { minutos: 1 }),
+    p('silencio', 'Solte a lista do dia. Ela espera.', { minutos: 1 }),
+    p('silencio', 'Solte quem você precisa ser. Fique.', { minutos: 3 }),
+    p('gesto', 'Volte devagar: mexa os dedos e olhe em volta.'),
+  ] },
+  { id: 'yin-e-yang-do-dia', nome: 'O yin e o yang do dia', resumo: 'O que hoje pede ação, e o que pede descanso.', materiais: ['papel'], passos: [
+    p('gesto', 'De pé, balance o peso de um lado para o outro, até achar o meio.', { minutos: 1 }),
+    p('escrita', 'Escreva de um lado do papel o que pede ação hoje.'),
+    p('escrita', 'Escreva do outro lado o que pede descanso, escuta ou espera.'),
+    p('silencio', 'Olhe os dois lados. Qual está vazio?', { minutos: 1 }),
+    p('palavra', 'Diga uma coisa que você vai fazer e uma que vai deixar quieta.'),
   ] },
   { id: 'sete-corpos', nome: 'Subir pelos sete corpos', resumo: 'Do corpo que se toca ao silêncio, uma pergunta em cada degrau.', passos: [
     p('gesto', 'Físico: sente-se bem. Sinta os pés, as costas e o peso do corpo.', { elemento: 'terra', minutos: 1 }),
