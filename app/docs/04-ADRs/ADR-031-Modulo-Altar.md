@@ -420,7 +420,19 @@ A ordem:
 - **Pontos:** nada muda. A sugestão não paga; o que a pessoa fizer paga como sempre.
 - **Rascunho:** os dias da semana e as práticas de cada hora são escolhas de Astro Boy, à espera de quem vive cada tradição. Regra em `src/lib/altar/para-agora.ts`; testes em `tests/altar/para-agora.test.mjs`.
 
-### 18. A Wicca por dentro (escolha de Matheus em 24/12/2026)
+### 18. As runas (aprovado por Matheus em 24/12/2026)
+
+- **Onde:** `/altar?compendio=runas`, pelo Compêndio, pela aba Caminhos, pela ficha da magia rúnica e pelo Oráculo ("Outras artes").
+- **As 24:** o futhark antigo em três grupos de oito, cada runa gravada num seixo com ouro no sulco. A ficha separa o **som**, os **poemas antigos** (inglês, norueguês e islandês), a **leitura de hoje** e o que é **incerto**.
+- **Sem mito:** as runas são um alfabeto. O uso em amuletos é antigo; o jeito de tirar a sorte com elas e a runa em branco são modernos, e a página diz isso.
+- **Cuidado:** Algiz, Sowilo, Tiwaz e Othala levam um aviso, porque o nazismo as usou e grupos de ódio ainda usam.
+- **Escrever:** um nome ou uma palavra pelo som do português, com a runa mais próxima. O "h" mudo não entra e letra dobrada vira uma só. O texto não é guardado.
+- **Juntar:** duas ou três runas num símbolo só, no mesmo tronco ou em pilha. O resultado é um sigilo comum e serve de símbolo num ritual ou num objeto.
+- **Dados:** nada novo no banco. **Pontos:** nada muda.
+- **Os traços** moram em `src/lib/altar/runas-tracos.ts` e servem à pedra (`scripts/desenhos/runas.mjs`), à escrita e à runa composta. Testes em `tests/altar/runas.test.mjs`.
+- **Rascunho:** os textos e as correspondências de som são de Astro Boy, à espera de Matheus e de quem estuda runas.
+
+### 19. A Wicca por dentro (escolha de Matheus em 24/12/2026)
 
 - **Onde:** `/altar?wicca=<peça>`, pela aba Caminhos ("Para explorar"), pela página da Bruxaria e pelas fichas da Wicca.
 - **O altar é o índice.** Oito peças que se tocam: as duas velas, Livro das Sombras, pentáculo, varinha, cálice, athame, caldeirão e vassoura. Cada uma traz cena, o que é, no rito, sem ter a peça, na vida real, uma pergunta, de onde vem e cuidado.

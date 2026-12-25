@@ -59,7 +59,7 @@ export function Caminhos() {
 
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
       <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>
-      <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?compendio"><BookOpen size={16} aria-hidden="true" />Ler no Compêndio</Link><Link className="ds-elo" to="/altar?compendio=pedras">Lista de pedras</Link><Link className="ds-elo" to="/altar?compendio=ervas">Lista de ervas</Link></p>
+      <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?compendio"><BookOpen size={16} aria-hidden="true" />Ler no Compêndio</Link><Link className="ds-elo" to="/altar?compendio=pedras">Lista de pedras</Link><Link className="ds-elo" to="/altar?compendio=ervas">Lista de ervas</Link><Link className="ds-elo" to="/altar?compendio=runas">Runas</Link></p>
       <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
       <p className="liceu-nota">Toque num nome para ler a ficha e pôr nos seus caminhos. Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
       {GRUPOS_DE_CAMINHO.map(grupo => {
