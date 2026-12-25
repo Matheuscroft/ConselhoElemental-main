@@ -2,6 +2,7 @@
 
 Uma linha por publicação na `main`, a mais nova no topo: data, commit e o que mudou para quem usa ou mantém o app. Detalhes ficam no commit e no item de [PENDENCIAS.md](PENDENCIAS.md). O histórico anterior a 02/12/2026 está em [archive/](archive/).
 
+- 24/12/2026 · `6d2020d` · Altar (ADR-031), a Wicca por dentro: um altar que se toca, com oito peças, a Deusa e o Deus em cinco cenas, o círculo no Sul e no Norte, a Rede como ajuda para decidir, as linhas e a história sem mito. Dois rituais novos, seis peças em 3D e quinze cenas desenhadas para o app. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `2e03b7e` · Altar (ADR-031), a casa da bruxa: uma casa que se toca leva a sete jeitos de bruxaria, cada um com cena própria, o que se usa, um dia de exemplo, gestos, feitiços e ritual. Traz também "Qual combina comigo?", os quatro verbos e a história sem mito. Onze peças em 3D e oito cenas desenhadas para o app. Sem regra nova de pontos e sem SQL.
 - 24/12/2026 · `a0e2180` · Ateliê (Z.6, ADR-022), desenhos das musas: as oito ganham rosto em camafeu, na fila das musas, em Hoje e na sessão, e corpo inteiro como vaso grego, nas cartas e na página de cada arte. Quem ainda não tem arte aparece em cinza. Em tela estreita, os nomes das artes não quebram mais no meio. Nada muda pontos e não há SQL.
 - 24/12/2026 · `24c58d5` · Liceu (ADR-018), a página do curso: abre no período atual, com a semana desenhada e a próxima aula, uma casa por disciplina com média, faltas e próxima prova, e "Estudar agora" com o relógio de tinta. Sem pontos novos e sem SQL.
