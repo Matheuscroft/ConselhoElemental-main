@@ -512,6 +512,18 @@ A ordem:
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sentar-e-voltar` e `desejar-o-bem`, valem como qualquer ritual. Testes em `tests/altar/budismo.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem pratica.
 
+### 24. O Taoismo por dentro (escolha de Matheus em 25/12/2026)
+
+Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá para contar. Mora em `/altar?taoismo=`, e a ficha do Taoismo, a da alquimia interna e a dos talismãs levam para lá.
+
+- **O desenho é o índice:** uma montanha em forma de gente, com oito lugares que se tocam. Segue o que o Neijing Tu descreve, em desenho novo, e não uma cópia. Cada lugar tem cena, leitura para a vida real e três gestos que viram encargo.
+- **O que se mexe:** do vazio às dez mil coisas, em cinco passos; o yin e o yang do dia, com a hora; os oito trigramas, nas ordens de Fuxi e do rei Wen, com um para montar linha a linha.
+- **O que se conta:** três tesouros, dez preceitos, oito imortais (pelos objetos de cada um), três puros, três campos, cinco fases, 64 hexagramas, 81 capítulos. Os hexagramas ficam no Oráculo e as cinco fases na página delas, sem repetir.
+- **Dois rituais** como modelo: "Sentar e esquecer" e "O yin e o yang do dia". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** talismãs e ritos de templo são de sacerdotes ordenados, então a página só conta que existem. O mapa do corpo é símbolo, e não anatomia. A história diz que o elixir com mercúrio matava.
+- **Sem SQL:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/taoismo.ts`, `components/altar/PaginaDoTaoismo.tsx`, `scripts/desenhos/cenas-do-taoismo.mjs`, `tests/altar/taoismo.test.mjs`. As leituras "na vida real" são rascunho do app.
+
 ### 25. A Magia do Caos por dentro (escolha de Matheus em 25/12/2026)
 
 - **Onde:** `/altar?caos=<seta>`, pela aba Caminhos ("Para explorar"), pelo atalho em Objetos e pelas fichas de magia do caos, sigilos, servidores, tulpa, egrégora e discordianismo.

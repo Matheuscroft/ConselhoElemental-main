@@ -33,6 +33,7 @@ const PaginaDoBudismo = lazy(() => import('@/components/altar/PaginaDoBudismo'))
 const PaginaDaBruxaria = lazy(() => import('@/components/altar/PaginaDaBruxaria'));
 const PaginaDaRoda = lazy(() => import('@/components/altar/PaginaDaRoda'));
 const PaginaDaTeosofia = lazy(() => import('@/components/altar/PaginaDaTeosofia'));
+const PaginaDoTaoismo = lazy(() => import('@/components/altar/PaginaDoTaoismo'));
 const PaginaDoCaos = lazy(() => import('@/components/altar/PaginaDoCaos'));
 const PaginaDaWicca = lazy(() => import('@/components/altar/PaginaDaWicca'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
@@ -40,7 +41,7 @@ type Aba = typeof ABAS[number]['id'];
 
 /** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
-  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo'), livro = params.get('livro'), roda = params.get('roda'), bruxaria = params.get('bruxaria'), wicca = params.get('wicca'), alquimia = params.get('alquimia'), budismo = params.get('budismo'), teosofia = params.get('teosofia'), caos = params.get('caos');
+  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo'), livro = params.get('livro'), roda = params.get('roda'), bruxaria = params.get('bruxaria'), wicca = params.get('wicca'), alquimia = params.get('alquimia'), budismo = params.get('budismo'), teosofia = params.get('teosofia'), taoismo = params.get('taoismo'), caos = params.get('caos');
   if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
   if (grupo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo os círculos…</p>}><Circulos aberto={grupo} convite={params.get('convite') ?? undefined} /></Suspense></div></AppLayout>;
   if (livro !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o livro…</p>}><Livro aberto={livro} /></Suspense></div></AppLayout>;
@@ -50,6 +51,7 @@ export function Altar() {
   if (alquimia !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o laboratório…</p>}><PaginaDaAlquimia aberta={alquimia} /></Suspense></div></AppLayout>;
   if (budismo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o jardim…</p>}><PaginaDoBudismo aberta={budismo} /></Suspense></div></AppLayout>;
   if (teosofia !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Teosofia…</p>}><PaginaDaTeosofia aberta={teosofia} /></Suspense></div></AppLayout>;
+  if (taoismo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Taoismo…</p>}><PaginaDoTaoismo aberta={taoismo} /></Suspense></div></AppLayout>;
   if (caos !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Magia do Caos…</p>}><PaginaDoCaos aberta={caos} /></Suspense></div></AppLayout>;
   return <AsAbas />;
 }
