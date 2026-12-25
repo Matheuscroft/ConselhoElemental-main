@@ -459,3 +459,6 @@
 
 /* O momento sugere (seção 16). */
 .altar-agora > div:first-of-type { display: grid; gap: 4px; justify-items: center; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* O Compêndio vivo (seção 8): a marca de quem tem a pedra ou a erva em casa. */
+.compendio-vitrine .compendio-tenho { display: inline-flex; align-items: center; gap: 4px; color: rgb(var(--el-gold)); }
