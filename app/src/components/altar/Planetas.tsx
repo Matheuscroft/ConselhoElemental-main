@@ -1,5 +1,5 @@
 /** Os planetas (ADR-031, seção 21): quadrados mágicos e selos de Agrippa, e a palavra que vira sigilo. Mora em `/altar?compendio=planetas`. Não dá pontos. */
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, ExternalLink } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -45,7 +45,7 @@ function UmPlaneta({ planeta }: { planeta: PlanetaDeAgrippa }) {
       </dl></section>
     <section className="ds-moldura" aria-labelledby="planeta-quadrado"><h2 id="planeta-quadrado" className="ds-titulo-ornado">O quadrado {de}</h2>
       <p>São {lado * lado} números. Toda linha, coluna e diagonal soma {somaDaLinha(lado)}.</p>
-      <div className="planetas-quadrado" style={{ '--lado': lado } as CSSProperties}>
+      <div className="planetas-quadrado" data-casas={lado > 7 ? 'miudas' : lado > 5 ? 'medias' : undefined}>
         <table><caption className="sr-only">Quadrado mágico {de}</caption><tbody>{quadrado.map((linha, i) => <tr key={i}>{linha.map(numero => <td key={numero} data-usada={usadas.has(numero) || undefined}>{numero}</td>)}</tr>)}</tbody></table>
         {tracos.length > 0 && <DesenhoDoSigilo tracos={tracos} nome={daPalavra.length ? `A palavra ${palavra.trim()} traçada no quadrado` : 'O caminho dos números, do primeiro ao último'} />}
       </div>

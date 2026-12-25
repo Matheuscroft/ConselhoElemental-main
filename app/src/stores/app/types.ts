@@ -757,6 +757,8 @@ export interface AppState {
   updateObra: (id: string, entrada: import('./atelie').EntradaDeObra) => void;
   removerObra: (id: string) => void;
   addIdeia: (paiId: string, texto: string) => import('@/lib/atelie/tipos').Ideia;
+  updateIdeia: (id: string, mudancas: { texto?: string; fixada?: boolean; obraId?: string }) => void;
+  ideiaViraObra: (id: string, titulo: string) => import('@/lib/atelie/tipos').Obra;
   removerIdeia: (id: string) => void;
   registrarSessao: (arteId: string, entrada: import('./atelie').EntradaDeSessao) => import('@/lib/atelie/tipos').RegistroDeSessao;
   removerSessao: (id: string) => void;

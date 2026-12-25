@@ -588,6 +588,22 @@
 .compendio-ficha .anjos-selos p { font-size: var(--ds-text-small); }
 @media (min-width: 480px) { .anjos .anjos-72, .anjos .anjos-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* A Teosofia (ADR-031, seção 22): os corpos usam `.casa-bruxa`, e o leque e o emblema, `.wicca-circulo`. */
+.wicca-circulo.teosofia-mapa > img { border-radius: 18px; }
+.teosofia-mapa i { border-color: rgb(var(--el-gold)); background: radial-gradient(circle, rgb(var(--el-gold) / .9) 0 14%, rgb(var(--el-gold) / .16) 18% 100%); box-shadow: 0 0 14px rgb(var(--el-gold) / .6); }
+.teosofia-raios i { display: grid; place-items: center; background: rgb(var(--el-canvas) / .7); box-shadow: none; color: rgb(var(--el-text)); font-style: normal; font-size: var(--ds-text-body); }
+.teosofia-raios [aria-pressed='true'] i { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+/* No emblema, o anel fica em volta do símbolo, sem cobrir; o do lema acompanha a faixa. */
+.teosofia-emblema button { translate: -50% -50%; place-items: center; }
+.teosofia-emblema i { inline-size: 44px; block-size: 44px; border: 1px solid rgb(var(--el-gold) / .55); background: none; box-shadow: none; }
+.teosofia-emblema [aria-pressed='true'] i { background: rgb(var(--el-gold) / .16); }
+.teosofia-emblema [data-simbolo='lema'] { inline-size: 66%; }
+.teosofia-emblema [data-simbolo='lema'] i { inline-size: 100%; block-size: 24px; border-radius: 10px; }
+.teosofia-lado small { display: block; margin-block-start: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.teosofia-planos { display: grid; justify-items: center; gap: 4px; margin-block-start: 12px; }
+.modulo-altar .teosofia-planos button { inline-size: calc(52% + var(--degrau) * 8%); min-block-size: 44px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent); border-radius: 12px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cor) 26%, transparent), transparent); color: rgb(var(--el-text)); cursor: pointer; }
+.modulo-altar .teosofia-planos [aria-pressed='true'] { border-color: var(--cor); background: color-mix(in srgb, var(--cor) 34%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 40%, transparent); }
+.teosofia-planos button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 /* Planetas (ADR-031, seção 21): o traço passa por trás dos números. */
 .planetas-escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: 8px; }
 .planetas-escolha button { display: grid; justify-items: center; gap: 6px; min-block-size: 76px; padding: 10px 2px 8px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; font-size: var(--ds-text-small); }
@@ -600,7 +616,9 @@
 .planetas-selos figcaption { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-align: center; }
 .planetas-quadrado { position: relative; inline-size: min(100%, 24rem); aspect-ratio: 1; margin-inline: auto; }
 .planetas-quadrado table { position: relative; z-index: 1; inline-size: 100%; block-size: 100%; table-layout: fixed; border-collapse: collapse; }
-.planetas-quadrado td { padding: 0; border: 1px solid rgb(var(--el-gold) / .28); text-align: center; vertical-align: middle; font-family: var(--ds-font-body); font-size: clamp(.7rem, calc(5.4rem / var(--lado)), 1.35rem); font-variant-numeric: tabular-nums; line-height: 1; color: rgb(var(--el-text)); text-shadow: 0 0 3px rgb(6 10 22), 0 0 3px rgb(6 10 22), 0 0 6px rgb(6 10 22); }
+.planetas-quadrado td { padding: 0; border: 1px solid rgb(var(--el-gold) / .28); text-align: center; vertical-align: middle; font-family: var(--ds-font-body); font-size: var(--ds-text-title); font-variant-numeric: tabular-nums; line-height: 1; color: rgb(var(--el-text)); text-shadow: 0 0 3px rgb(6 10 22), 0 0 3px rgb(6 10 22), 0 0 6px rgb(6 10 22); }
+.planetas-quadrado[data-casas='medias'] td { font-size: var(--ds-text-small); }
+.planetas-quadrado[data-casas='miudas'] td { font-size: var(--ds-text-micro); }
 .planetas-quadrado td[data-usada] { background: rgb(var(--el-gold) / .18); }
 .modulo-altar .planetas-quadrado .altar-sigilo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; stroke-width: 9; opacity: .8; }
 .planetas > section.ds-moldura > .ds-botao { justify-self: center; }

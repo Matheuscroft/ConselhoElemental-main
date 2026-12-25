@@ -53,7 +53,7 @@ export function Corpos() {
       </div>
       <section className="ds-moldura" aria-labelledby="corpos-lista">
         <h2 id="corpos-lista" className="ds-titulo-ornado">{sistema.nome === 'Quatro' ? 'Quatro corpos' : `${sistema.nome} corpos`}</h2>
-        <p className="liceu-nota corpos-origem">{sistema.origem}</p>
+        <p className="liceu-nota corpos-origem">{sistema.origem}{sistema.id === 'sete' && <><br /><Link className="ds-elo" to="/altar?teosofia=">Conhecer a Teosofia</Link></>}</p>
         <ul className="liceu-lista liceu-fios">{sistema.camadas.map((camada, i) => {
           const luz = luzDaCamada(camada, leituras), dias = camada.le.map(id => leituras.find(item => item.corpo === id)!), agora = aberta === i;
           return <li key={camada.nome}><button type="button" className="corpos-camada" data-element={camada.le.length ? corpoPorId(camada.le[0]).elemento : undefined} data-luz={luz ?? 'nada'} aria-expanded={agora} onClick={() => setAberta(agora ? null : i)}>
