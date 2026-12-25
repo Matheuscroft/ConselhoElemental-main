@@ -45,7 +45,7 @@ export function ProximasAvaliacoes() {
     <h2 id="liceu-avaliacoes" className="ds-titulo-ornado">Próximas avaliações</h2>
     <ul className="liceu-avaliacoes">{abertas.map(({ task, dia, disciplina, curso }) => {
       const faltam = diasEntre(hoje, dia);
-      return <li key={task.id}><Link to={curso ? `/liceu/${curso.id}` : '/liceu'} data-urgencia={faltam < 0 ? 'atrasada' : faltam <= 3 ? 'perto' : 'longe'}>
+      return <li key={task.id}><Link to={curso ? `/liceu/${curso.id}${disciplina.oculta ? '' : `?disciplina=${encodeURIComponent(disciplina.id)}`}` : '/liceu'} data-urgencia={faltam < 0 ? 'atrasada' : faltam <= 3 ? 'perto' : 'longe'}>
         <small className="liceu-quando">{quando(dia)}</small>
         <strong>{semDisciplina(task.title, disciplina)}</strong>
         <small>{[TIPOS_DE_ENCARGO[task.liceu?.tipo ?? ''], nomeDaDisciplina(disciplina, curso), task.liceu?.peso ? `peso ${task.liceu.peso}` : null].filter(Boolean).join(', ')}</small>

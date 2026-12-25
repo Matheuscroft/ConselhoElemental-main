@@ -8,7 +8,7 @@ import { Evolucao, useDescartarFotosDoAtelie } from '@/components/atelie/Evoluca
 import { Ferramentas } from '@/components/atelie/Ferramentas';
 import { useNaTela } from '@/components/foco/na-tela';
 import { FolhaDaSessao } from '@/components/atelie/FolhaDaSessao';
-import { MedalhaoDaMusa, fraseDaMusa } from '@/components/atelie/Musas';
+import { MedalhaoDaMusa, MusaInteira, fraseDaMusa } from '@/components/atelie/Musas';
 import { PalcoDaArte } from '@/components/atelie/PalcoDaArte';
 import { PlanoDeEnsino, ParaRevisarNoAtelie, ProximoDoPlano } from '@/components/atelie/PlanoDeEnsino';
 import { Ritmo } from '@/components/atelie/Ritmo';
@@ -64,7 +64,7 @@ export function AtelieArte() {
     <div className="elemental-system liceu atelie">
       <nav className="ds-trilha" aria-label="Navegação do Ateliê"><Link className="ds-elo" to="/atelie"><ArrowLeft size={16} aria-hidden="true" />Ateliê</Link></nav>
       <header className="atelie-cabeca">
-        <MedalhaoDaMusa musa={arte.musa} tamanho="grande" />
+        {arte.musa ? <MusaInteira musa={arte.musa} /> : <MedalhaoDaMusa musa={undefined} tamanho="grande" />}
         <div>
           <h1>{arte.nome}</h1>
           <p>{[info.nome, SITUACOES_DA_ARTE.find(item => item.id === arte.situacao)?.nome, arte.grupo].filter(Boolean).join(', ')}</p>
