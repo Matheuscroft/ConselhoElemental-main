@@ -451,6 +451,11 @@
 .altar-veste > svg { inline-size: min(100%, 20rem); -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
 .altar-veste-luz { animation: altar-luz 4.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .altar-veste-luz { animation: none; } .altar-mesa-objeto[data-chegou]::before { animation-duration: .01s; } .altar-na-luz::before, .altar-na-luz > :is(img, span) { transition: none; } }
+
+/* O caminho muda o Altar (seção 1): o filtro e as duas peças de enfeite, na madeira, ao lado da toalha. */
+.altar-filtro { justify-content: center; }
+.altar-mesa-enfeite { position: absolute; inline-size: 15%; inset-block-start: 57%; inset-inline-start: .5%; filter: brightness(.98) drop-shadow(0 5px 5px rgb(0 0 0 / .55)); pointer-events: none; }
+.altar-mesa-enfeite[data-lado='direita'] { inset-inline: auto .5%; }
 /* A casa da bruxa: o desenho é o índice, e cada parte acende onde se toca. */
 .casa-bruxa { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; }
 .casa-bruxa > img { display: block; inline-size: 100%; block-size: auto; border-radius: 20px; }

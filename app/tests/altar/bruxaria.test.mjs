@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A página da Bruxaria (ADR-031, seção 17; Matheus, 24/12/2026): a casa que se toca, sete jeitos, o que combina, os quatro verbos e a história.
+// A página da Bruxaria (ADR-031, seção 16; Matheus, 24/12/2026): a casa que se toca, sete jeitos, o que combina, os quatro verbos e a história.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/bruxaria'; export { modeloPorId } from './src/lib/altar/modelos'; export { FEITICOS } from './src/lib/altar/feiticos'; export { FICHAS } from './src/lib/altar/compendio'; export { LIMITES } from './src/lib/altar/tipos';`, resolveDir: '.', loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': './src' }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

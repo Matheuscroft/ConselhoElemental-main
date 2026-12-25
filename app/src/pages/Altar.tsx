@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Plus } from 'lucide-react';
 import { Caminhos } from '@/components/altar/Caminhos';
 import { Diario } from '@/components/altar/Diario';
+import { FiltroDosCaminhos } from '@/components/altar/DosCaminhos';
 import { FazerRitual } from '@/components/altar/FazerRitual';
 import { FolhaDoRitual, type Rascunho } from '@/components/altar/FolhaDoRitual';
 import { Hoje } from '@/components/altar/Hoje';
@@ -18,7 +19,7 @@ import { Abas } from '@/components/ui/Abas';
 import { ID_DA_CERIMONIA, cerimoniaDe } from '@/lib/altar/cerimonia';
 import { consagradosDe } from '@/lib/altar/consagrados';
 import { modeloPorId } from '@/lib/altar/modelos';
-import { AREA_DO_ALTAR, rituaisDe } from '@/lib/altar/tipos';
+import { AREA_DO_ALTAR, caminhosDe, rituaisDe } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
@@ -46,8 +47,10 @@ export function Altar() {
 /** À parte do Compêndio e dos círculos: quem sai dele para um modelo de ritual (`?modelo=`) encontra a folha aberta. */
 function AsAbas() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
-  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null), [novo, setNovo] = useState(false), [chegou, setChegou] = useState<string>();
+  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null), [novo, setNovo] = useState(false), [visto, setVisto] = useState<string>(), [chegou, setChegou] = useState<string>();
   useCalendarioLocal();
+  // O filtro vale enquanto a página está aberta: a fé da pessoa não vai para o endereço nem fica à parte no aparelho.
+  const meus = caminhosDe(itens), escolhido = meus.find(caminho => caminho.id === visto), caminhos = escolhido ? [escolhido] : meus;
   const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
   const ritual = fazendo?.ritual === ID_DA_CERIMONIA ? objeto && cerimoniaDe('renovar', objeto) : rituaisDe(itens).find(item => item.id === fazendo?.ritual);
   const fazer = (id: string) => setFazendo({ ritual: id });
@@ -64,7 +67,7 @@ function AsAbas() {
       </header>
       <Abas abas={ABAS} ativa={aba} aoMudar={ir} rotulo="Seções do Altar" base="altar" />
       <div role="tabpanel" id="altar-painel" className="altar-painel" aria-labelledby={`altar-aba-${aba}`}>
-        {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} chegou={chegou} aoIr={ir} />
+        {aba === 'hoje' ? <Hoje hoje={hoje} caminhos={caminhos} filtro={<FiltroDosCaminhos caminhos={meus} visto={escolhido?.id} aoVer={setVisto} />} aoUsar={modelo => setRascunho({ modelo })} aoFazer={fazer} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} chegou={chegou} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
             : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
             : aba === 'diario' ? <><Diario hoje={hoje} aoFazer={fazer} /><p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/corpos">Ver os seus corpos</Link></p></> : <Caminhos />}
@@ -72,7 +75,7 @@ function AsAbas() {
     </div>
     {rascunho && <FolhaDoRitual rascunho={rascunho} aoFechar={() => setRascunho(null)} />}
     {ritual && <FazerRitual key={ritual.id} ritual={ritual} objeto={objeto} aoConcluir={objeto && (dia => useAppStore.getState().renovarConsagrado(objeto.id, dia))} aoFechar={() => setFazendo(null)} />}
-    {novo && <NovoObjeto aoChegar={aoChegar} aoFechar={() => setNovo(false)} />}
+    {novo && <NovoObjeto caminhoInicial={escolhido?.id} aoChegar={aoChegar} aoFechar={() => setNovo(false)} />}
   </AppLayout>;
 }
 

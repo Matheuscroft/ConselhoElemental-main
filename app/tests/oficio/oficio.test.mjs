@@ -534,3 +534,36 @@ test('turno esquecido: 2 h depois do fim previsto ou 16 h sem previsto; 24 h nã
   assert.throws(() => lib.saidaDoEsquecido('2026-03-03T10:00', as('09:00'), as('12:00', '2026-03-05')), /24 horas/);
   assert.equal(hm(lib.saidaDoEsquecido('2026-03-02T17:30', as('09:00'), as('12:00', '2026-03-05'))), '17:30');
 });
+
+test('os campos do dia ficam no turno, passam do previsto ao ponto e nunca mudam pontos', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada({ semana: toda([dia('08:00', '12:00'), dia('13:00', '17:00')]), profissao: { catalogoId: 'professor', texto: 'Professor' } }));
+  assert.throws(() => s().anotarNoDia(o.id, HOJE, 'aulas', 3), /Entre no turno/);
+  const habit = () => s().habits.find(item => item.sourceModule === 'modulo_oficio'), anotado = () => s().workShifts.filter(item => item.detalhes).map(item => item.detalhes);
+  s().completeHabit(habit().id, undefined, new Date());
+  const pontos = habit().completions[0].xpAwarded;
+  s().anotarNoDia(o.id, HOJE, 'aulas', 3); s().anotarNoDia(o.id, HOJE, 'turmas', ' 7º A '); s().anotarNoDia(o.id, HOJE, 'correcao', 45);
+  assert.deepEqual(plain(anotado()), [{ aulas: 3, turmas: '7º A', correcao: 45 }], 'num turno só, para o dia não contar em dobro');
+  s().anotarNoDia(o.id, HOJE, 'correcao', 0);
+  assert.throws(() => s().anotarNoDia(o.id, HOJE, 'plantao', 'Noturno'), /Campo não encontrado/);
+  assert.equal(habit().completions[0].xpAwarded, pontos, 'anotar não mexe nos pontos');
+  s().registrarTurnoAvulso(o.id, HOJE, '08:00', 60);
+  assert.deepEqual(plain(anotado()), [{ aulas: 3, turmas: '7º A' }], 'o turno do ponto leva as anotações do previsto');
+  assert.equal(s().workShifts.length, 1);
+  s().registrarTurnoAvulso(o.id, HOJE, '14:00', 60);
+  s().removeTurnoRegistrado(s().workShifts.find(item => item.detalhes).id);
+  assert.deepEqual(plain(anotado()), [{ aulas: 3, turmas: '7º A' }], 'apagar um turno não apaga as anotações do dia');
+});
+
+test('a pessoa escolhe a família, desliga campos e cria os dela; editar o ofício não perde a escolha', () => {
+  const f = fixture(), s = () => f.core.getState();
+  const o = s().addOficio(entrada({ profissao: { texto: 'Mestre de obras' } })), campos = () => plain(s().workJobs[0].campos ?? {});
+  s().criarCampoDoOficio(o.id, { nome: 'Obra', tipo: 'texto' });
+  assert.throws(() => s().criarCampoDoOficio(o.id, { nome: 'obra', tipo: 'numero' }), /Já existe/);
+  s().escolherFamiliaDoOficio(o.id, 'escritorio'); s().ligarCampoDoOficio(o.id, 'foco', false); s().ligarCampoDoOficio(o.id, 'foco', false);
+  assert.deepEqual([campos().familia, campos().desligados, campos().proprios.map(item => item.nome)], ['escritorio', ['foco'], ['Obra']]);
+  s().updateOficio(o.id, entrada({ profissao: { texto: 'Mestre de obras' }, empresa: 'Nova' }));
+  assert.equal(campos().familia, 'escritorio');
+  s().ligarCampoDoOficio(o.id, 'foco', true); s().escolherFamiliaDoOficio(o.id, null); s().tirarCampoDoOficio(o.id, campos().proprios[0].id);
+  assert.deepEqual(campos(), {});
+});

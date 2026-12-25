@@ -1,4 +1,4 @@
-/** A Bruxaria (ADR-031, seção 17): a casa da bruxa é o desenho e o índice, cada parte dela é um jeito, e cada jeito é uma cena que passa de lado. Mora em `/altar?bruxaria=…`. Ler não dá pontos. */
+/** A Bruxaria (ADR-031, seção 16): a casa da bruxa é o desenho e o índice, cada parte dela é um jeito, e cada jeito é uma cena que passa de lado. Mora em `/altar?bruxaria=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

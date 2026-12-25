@@ -26,7 +26,7 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
   const id = useId();
   const habits = useAppStore(state => state.habits), mares = useAppStore(state => state.mares), sonos = useAppStore(state => state.sleepEntries);
   const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions);
-  const [nota, setNota] = useState(false), [categoria, setCategoria] = useState(false);
+  const [nota, setNota] = useState(false), [categoria, setCategoria] = useState(false), [campos, setCampos] = useState(false);
   const habit = habits.find(item => item.sourceModule === 'modulo_oficio' && item.sourceRefId === oficio.id);
   const dias = diasConcluidos(habit?.completions ?? []);
   const padroes = padroesDaAutoavaliacao(dias), humor = humorNosDiasDeJornada(mares, dias);
@@ -34,7 +34,7 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
   const depoisDoSono = ([['foco', sono.foco], ['desgaste', sono.desgaste]] as const).flatMap(([nome, item]) => item ? [{ nome, item }] : []);
   const confra = proximaConfra(oficio.confra, new Date());
   const exportar = (formato: 'csv' | 'json') => {
-    const opcoes = { incluirNota: nota, incluirCategoria: categoria }, nome = `oficio-${chaveDoDia(new Date())}`;
+    const opcoes = { incluirNota: nota, incluirCategoria: categoria, incluirCampos: campos }, nome = `oficio-${chaveDoDia(new Date())}`;
     if (formato === 'csv') baixar(`${nome}.csv`, paraCsv(oficio, turnos, dias, excecoes, opcoes), 'text/csv');
     else baixar(`${nome}.json`, paraJson(oficio, turnos, dias, excecoes, opcoes), 'application/json');
   };
@@ -52,6 +52,7 @@ export function PadroesDoOficio({ oficio }: { oficio: Oficio }) {
     <div role="group" aria-label="Exportar" className="oficio-exportar">
       <label className="oficio-marca"><input type="checkbox" checked={nota} onChange={evento => setNota(evento.target.checked)} />Incluir as notas do dia</label>
       <label className="oficio-marca"><input type="checkbox" checked={categoria} onChange={evento => setCategoria(evento.target.checked)} />Incluir a categoria dos afastamentos</label>
+      <label className="oficio-marca"><input type="checkbox" checked={campos} onChange={evento => setCampos(evento.target.checked)} />Incluir as anotações do trabalho</label>
       <div className="oficio-acoes"><button type="button" className="ds-elo" onClick={() => exportar('csv')}>Baixar CSV</button><button type="button" className="ds-elo" onClick={() => exportar('json')}>Baixar JSON</button></div>
     </div>
   </section>;

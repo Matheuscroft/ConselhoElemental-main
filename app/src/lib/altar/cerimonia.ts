@@ -48,9 +48,9 @@ const MATERIAIS = { elementos: ['sal', 'agua', 'incenso', 'vela'], bencao: undef
 export const ID_DA_CERIMONIA = 'cerimonia:consagracao';
 export const ehCerimonia = (ritual: Pick<Ritual, 'id'>) => ritual.id === ID_DA_CERIMONIA;
 /** No formato que a tela cheia do ritual abre. */
-export function cerimoniaDe(jeito: 'elementos' | 'bencao' | 'renovar', objeto: ParaConsagrar): Ritual {
+export function cerimoniaDe(jeito: 'elementos' | 'bencao' | 'renovar', objeto: ParaConsagrar, /** Como se diz no caminho do objeto. */ verbo = 'Consagrar'): Ritual {
   const materiais = MATERIAIS[jeito];
-  return { id: ID_DA_CERIMONIA, kind: 'ritual', nome: `${jeito === 'renovar' ? 'Renovar' : 'Consagrar'}: ${objeto.nome}`.slice(0, LIMITES.nome), intencao: objeto.paraQue, passos: PASSOS[jeito](objeto).map((passo, i) => ({ ...passo, id: `${jeito}-${i}` })), materiais: materiais && [...materiais], cadastro: '' };
+  return { id: ID_DA_CERIMONIA, kind: 'ritual', nome: `${jeito === 'renovar' ? 'Renovar' : verbo}: ${objeto.nome}`.slice(0, LIMITES.nome), intencao: objeto.paraQue, passos: PASSOS[jeito](objeto).map((passo, i) => ({ ...passo, id: `${jeito}-${i}` })), materiais: materiais && [...materiais], cadastro: '' };
 }
 export const CUIDADO = 'Vela e incenso longe de tecido, criança e bicho. Sal e água estragam alguns metais, couros e pedras: na dúvida, só aproxime.';
 

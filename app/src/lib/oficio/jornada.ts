@@ -3,6 +3,7 @@
  * Fase 1: regime semanal fixo, com turnos livres por dia. Puro: sem store, armazenamento ou rede.
  * Turno que passa da meia-noite conta no dia em que começou. Só a categoria do afastamento é guardada, nunca detalhe de saúde.
  */
+import type { CamposDoOficio, Detalhes } from './campos';
 import { esforcoValido } from './pontos';
 import { feriadoDoDia } from './feriados';
 import { feriadoLocalDoDia } from './feriados-locais';
@@ -68,6 +69,8 @@ export interface Oficio {
   cadastro: string;
   encerramento: string | null;
   versoes: VersaoDaJornada[];
+  /** Os campos do dia que a pessoa escolheu para este ofício; sem isto, valem os da família da profissão. Nunca mudam pontos. */
+  campos?: CamposDoOficio;
   criadoEm: string;
 }
 export interface EntradaOficio {
@@ -110,6 +113,8 @@ export interface TurnoRegistrado {
   origem: 'ponto' | 'previsto';
   /** "Ainda estou trabalhando": até quando o turno aberto não é tratado como esquecido. */
   confirmadoAte?: string;
+  /** Os campos do dia (atendimentos, aulas, projeto…), num turno só por dia. Só para acompanhar: nunca mudam pontos. */
+  detalhes?: Detalhes;
 }
 /** O que a conclusão do dia guarda (ADR-008): minutos e versão usados, de onde vieram, e a autoavaliação, que nunca muda pontos. */
 export interface ConclusaoDoOficio {

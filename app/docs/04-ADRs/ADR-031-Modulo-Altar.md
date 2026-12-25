@@ -62,6 +62,17 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - Pode **criar o seu**, com nome, palavras e correspondências próprias (para ela, a Água pode ser proteção).
 - O caminho define: o verbo da consagração, os modelos sugeridos e o que **não** se sugere. No católico, por exemplo, o app não oferece Oráculo, horas planetárias nem "poder" de objeto, porque o Catecismo rejeita amuletos e adivinhação.
 
+**O caminho muda o Altar (aprovado por Matheus em 24/12/2026):**
+
+- **Os caminhos se somam** e nenhum manda no outro. Quem segue mais de um tem, no alto da aba Hoje, o filtro "Todos" e um botão por caminho. A escolha vale enquanto a página está aberta e não vai para o endereço, porque crença é dado sensível.
+- **Aba Hoje:** "Do seu caminho" traz cinco práticas e dois rituais, um de cada caminho por vez. Os rituais da pessoa ligados ao caminho sobem. Para a bruxaria e o paganismo, a Lua e a Roda do Ano vêm antes. O catálogo inteiro continua mais abaixo.
+- **A palavra:** o botão e a cerimônia falam como o caminho: abençoar, benzer, consagrar ou o verbo que a pessoa escreveu. Com caminhos que dizem de jeitos diferentes, o botão é "Novo objeto", e ela diz de qual caminho o objeto é (`caminhoId` na ficha, sem SQL). Quem abençoa ou benze começa pela bênção; os quatro elementos continuam na escolha.
+- **A mesa:** toalha branca, crua, verde, vinho ou a roxa de sempre, a do primeiro caminho à vista, e duas peças de enfeite, uma de cada caminho. As toalhas branca, crua e vinho não levam a estrela. Provisório, até o olhar de Fábio.
+- **Sem planetas:** dia e hora planetária somem para quem tem só caminhos cristãos; a Lua fica. Com outro caminho junto, voltam, e o filtro segue a mesma regra. Espiritismo, judaísmo, islã e as outras do mesmo grupo continuam com eles.
+- **Caminho criado pela pessoa** não ganha sugestão: o app não adivinha.
+- **Pontos:** nada muda. É só ordem, palavra e aparência.
+- **Rascunho:** as práticas, os rituais e as peças de cada grupo são escolhas de Astro Boy a partir das fichas, à espera de quem vive cada tradição. Regra em `src/lib/altar/meus-caminhos.ts`; testes em `tests/altar/meus-caminhos.test.mjs`.
+
 ### 2. Criador de rituais (fase 1)
 
 | Peça | O que é |
@@ -376,6 +387,18 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **Regras dos prontos:** textos do app, de costumes comuns, sem falar por tradição nenhuma. Nada para comer ou beber, nada que queime além de vela e incenso, nada sobre a vontade de outra pessoa, nenhuma promessa de resultado, e sempre um gesto na vida real. Um teste confere parte disto.
 - **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
 - **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
+
+### 16. A casa da bruxa (pedido de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?bruxaria=<jeito>`, pela aba Caminhos ("Para explorar") e pelas sete fichas do Compêndio.
+- **A casa é o índice.** Sete partes, sete jeitos: horta (verde), fogão (de cozinha), Lua (lunar), mar (do mar), pedras na janela (de cristais), portão (da cerca) e mesa do quintal (eclética). Um teste garante que os toques não se encostam em 320 px.
+- **Cada jeito traz** uma cena, o que é, para quem, um dia de exemplo, o que se usa (quatro desenhos), como praticar, uma pergunta, de onde vem, cuidados, "Usar na minha vida", dois feitiços do livro e um ritual.
+- **"Qual combina comigo?":** quatro perguntas do dia a dia sugerem um ou dois jeitos. Nada é guardado nem muda os caminhos da pessoa.
+- **Os quatro verbos** (saber, querer, ousar, calar), de Éliphas Lévi, viram o ritual `quatro-verbos`.
+- **A história, sem mito:** os sete nomes são modernos, e a tese da religião pagã secreta é rejeitada pelos historiadores.
+- **Separados de propósito:** Wicca, druidismo e paganismo nórdico são religiões próprias, e ritos afro-brasileiros e indígenas não entram como receita.
+- **Desenhos próprios:** onze peças em 3D (`scripts/desenhos/bruxaria.mjs`, no estúdio das pedras) e oito cenas pintadas (`cenas-da-bruxaria.mjs`), que usam as peças, as ervas e as pedras do app.
+- **Pontos:** nada muda. Ler e responder às perguntas não paga; feitiços e rituais seguem a regra que já existe.
 
 ## Cobertura das listas
 
