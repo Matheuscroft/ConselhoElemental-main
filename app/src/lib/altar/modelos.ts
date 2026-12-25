@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica e os dois da celta. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica, os dois da celta e os dois da magia elemental. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -172,6 +172,22 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Escreva uma coisa que rói você por baixo. Só dar nome já ajuda.'),
     p('silencio', 'Erga a cabeça. Olhe o seu mês como se estivesse no alto de uma árvore.', { minutos: 1 }),
     p('gesto', 'Regue hoje o que está seco: beba água, ligue para alguém ou vá dormir mais cedo.'),
+  ] },
+  { id: 'o-que-falta-hoje', nome: 'Chamar o que falta', resumo: 'Achar o elemento que anda em falta e dar um lugar a ele no dia.', passos: [
+    p('silencio', 'Sente-se e pergunte ao corpo: estou agitado, parado, frio ou espalhado?', { minutos: 1 }),
+    p('escrita', 'Escolha um só. Fogo para começar, água para sentir, ar para clarear, terra para firmar.'),
+    p('gesto', 'Chame o que falta com algo simples: uma vela em prato firme, um copo de água, a janela aberta ou os pés no chão.', { minutos: 3 }),
+    p('palavra', 'Diga em voz alta o que você quer dele hoje, em uma frase.'),
+    p('escrita', 'Escolha um gesto pequeno para as próximas horas, do mesmo elemento.'),
+    p('silencio', 'Agradeça e desfaça: vela apagada, água na planta, janela como estava.'),
+  ] },
+  { id: 'espelho-dos-quatro', nome: 'O espelho dos quatro', resumo: 'Separar qualidades e defeitos pelos elementos, para ver onde trabalhar.', materiais: ['papel'], passos: [
+    p('gesto', 'Divida duas folhas em quatro partes: fogo, água, ar e terra. Uma é das qualidades, a outra, dos defeitos.'),
+    p('escrita', 'Na primeira, escreva o que você faz bem. Raiva que vira coragem é fogo; escutar é água; explicar é ar; terminar é terra.', { minutos: 5 }),
+    p('escrita', 'Na segunda, o que atrapalha, sem se xingar. O que não couber em nenhum fica de fora.', { minutos: 5 }),
+    p('silencio', 'Olhe as duas de longe. Que parte está cheia? Que parte está vazia?', { minutos: 2 }),
+    p('escrita', 'Escolha um ponto só para cuidar neste mês, e o primeiro passo.'),
+    p('gesto', 'Guarde as folhas num lugar seu. Volte a elas daqui a um mês.'),
   ] },
   { id: 'tres-velas', nome: 'Três velas', resumo: 'A verdade, a natureza e o saber, para quando está tudo escuro.', passos: [
     p('gesto', 'Escolha uma dúvida. Ponha três velas num lugar firme, longe de pano. Sem vela, use três pedras.'),

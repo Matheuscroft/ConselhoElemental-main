@@ -73,6 +73,7 @@ Em muitas culturas, "bruxaria" significa fazer mal por meios mágicos; o sentido
 | Bruxaria de cristais | Pedras como foco da intenção e da proteção. Rótulo moderno | Cristais (seção 9) | M | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
 | Bruxaria hedge (da cerca) | A cerca é o limiar entre este mundo e o outro. Rótulo moderno | Transe, meditação, antepassados | F | [Pagan Grimoire](https://www.pagangrimoire.com/types-of-witches/) |
 | Bruxaria eclética | Junta práticas de várias religiões e filosofias, sem regra fixa | O que a pessoa escolher | M | [Eclectic paganism](https://en.wikipedia.org/wiki/Eclectic_paganism) |
+| Magia elemental | Prática com fogo, água, ar e terra, e às vezes um quinto, o espírito. Rótulo moderno, sobre ideias antigas | Vela, banho, incenso, ervas, pedras | M | [Classical element](https://en.wikipedia.org/wiki/Classical_element), [Earth, Air, Fire & Water](https://www.librarything.com/work/2530007) |
 | Stregheria | Ítalo-americana, próxima da Wicca; Deusa da Lua e Deus Cornífero | Lua, altar da casa | M | [Stregheria](https://en.wikipedia.org/wiki/Stregheria) |
 | Druidismo moderno | Relação honrosa com a natureza, as plantas, os bichos e os povos | Árvores, estações, poesia | M | [Druidry](https://en.wikipedia.org/wiki/Druidry_(modern)) |
 | Paganismo nórdico (Heathenry, Ásatrú) | Reconstrução moderna das religiões germânicas | Oferenda (blót), brinde, runas | M | [Heathenry](https://en.wikipedia.org/wiki/Heathenry_(new_religious_movement)) |
