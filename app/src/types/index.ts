@@ -87,6 +87,13 @@ export interface RecurrenceConfig {
   everyDays?: number;
   /** `INTERVAL` only: reference day YYYY-MM-DD that starts the count; editing the start date does not shift it. */
   anchor?: string;
+  /**
+   * `DAILY` e `WEEKLY`: dias seguidos com e dias seguidos sem (Botica: 21 com, 7 sem), sempre os dois juntos, contados de
+   * `restAnchor` (YYYY-MM-DD, o primeiro dia de uma leva; sem ela, o início). Dia de pausa não é dia do ciclo.
+   */
+  onDays?: number;
+  restDays?: number;
+  restAnchor?: string;
   /** Inclusive local date, YYYY-MM-DD; absent means no end date. */
   until?: string;
   /** Optional time of day, local HH:MM (24 h). Only orders and groups the routine; it never changes when a cycle is due. */
@@ -125,7 +132,7 @@ export interface Action extends BaseItem {
   /** Clareza do Planejamento (ADR-009): when the encargo first got a future day or a period, and the Ar it paid (0 past the weekly cap). */
   planningBonus?: { amount: number; at: string; ruleset: 'air-planning-v1' };
   /** Native module that owns the item; `modulo_hidratacao` items follow the ordinary cycle rules. */
-  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_sonhos' | 'modulo_alimentacao' | 'modulo_idiomas' | 'modulo_atelie' | 'modulo_cofre' | 'modulo_liceu' | 'modulo_lacos' | 'modulo_enfermaria' | 'modulo_morada' | 'modulo_espelho' | 'modulo_arcadia' | 'modulo_listas' | 'modulo_jardim' | 'modulo_bestiario' | 'modulo_altar' | 'modulo_comunidade' | 'modulo_carreira';
+  sourceModule?: 'modulo_treino' | 'modulo_hidratacao' | 'modulo_botica' | 'modulo_leitura' | 'modulo_mare' | 'modulo_oficio' | 'modulo_sono' | 'modulo_sonhos' | 'modulo_alimentacao' | 'modulo_idiomas' | 'modulo_atelie' | 'modulo_cofre' | 'modulo_liceu' | 'modulo_lacos' | 'modulo_enfermaria' | 'modulo_morada' | 'modulo_espelho' | 'modulo_arcadia' | 'modulo_listas' | 'modulo_jardim' | 'modulo_bestiario' | 'modulo_altar' | 'modulo_comunidade' | 'modulo_carreira' | 'modulo_negocio';
   /** Liceu encargos (ADR-018): the kind and the subject's theme at the time, for the 70/30 split. */
   liceu?: import('@/lib/liceu/registros').EncargoDoLiceu;
   sourceRefId?: string;

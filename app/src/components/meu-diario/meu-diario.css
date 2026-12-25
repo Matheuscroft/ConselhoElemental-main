@@ -1,0 +1,12 @@
+/* Meu diário (ADR-036): a folha de escrever e os trechos reunidos. O resto vem do guia e da Carreira (carreira.css). */
+.liceu.meu-diario { --liceu: var(--element-agua, rgb(var(--el-gold))); }
+.liceu .md-previa { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.md-folha .ds-campo > .md-titulo { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); }
+.md-folha .ds-campo > .md-texto { min-block-size: 45svh; overflow: hidden; resize: none; font-size: var(--ds-text-body); line-height: 1.7; }
+.md-convite { justify-self: center; min-block-size: 44px; }
+.ds-fichas.md-origens { border: 0; }
+.md-origens legend { margin-block-end: 8px; padding: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.md-trecho { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 12px; }
+.md-trecho > small { color: rgb(var(--el-gold)); }
+.md-trecho > strong { font-weight: 500; overflow-wrap: anywhere; }
+.md-trecho > .ds-elo { justify-self: start; min-block-size: 44px; }

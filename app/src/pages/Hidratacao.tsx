@@ -1,10 +1,11 @@
 import { ultimoValor } from '@/lib/alimentacao/corpo';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Coffee, Eye, EyeOff, GlassWater, Minus, Plus, Undo2, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Minus, Plus, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Brim, type Gole } from '@/components/hidratacao/Brim';
+import { HistoricoDaAgua } from '@/components/hidratacao/HistoricoDaAgua';
 import { LembreteDaAgua } from '@/components/hidratacao/LembreteDaAgua';
 import { miniaturas } from '@/components/hidratacao/palco-agua';
 import { Recipiente3D } from '@/components/hidratacao/Recipiente3D';
@@ -31,11 +32,10 @@ const VOLUME_MIN = 50;
 const CLIMAS: { valor: ClimaHidratacao; rotulo: string }[] = [
   { valor: 'ameno', rotulo: 'Ameno' }, { valor: 'quente', rotulo: 'Quente' }, { valor: 'muito_quente', rotulo: 'Muito quente' },
 ];
-type Secao = 'beber' | 'recipientes' | 'meta';
+type Secao = 'beber' | 'recipientes' | 'meta' | 'historico';
 const erroDe = (error: unknown) => error instanceof Error ? error.message : 'Não foi possível salvar.';
 
 export function Hidratacao() {
-  const id = useId();
   const user = useAppStore(state => state.user);
   const habits = useAppStore(state => state.habits);
   const { drinkBeverage, undoWater, addHydrationVessel, setHydrationVesselArchived, saveHydrationProfile } = useAppStore();
@@ -97,32 +97,16 @@ export function Hidratacao() {
     <Dialog open={!!ajustes} onOpenChange={aberto => { if (!aberto) setAjustes(false); }}>
       <DialogContent className="hidra-folha ds-folha elemental-system hidratacao" onOpenAutoFocus={event => event.preventDefault()}>
         <DialogTitle className="hidra-folha-titulo ds-titulo-ornado">{ajustes === 'meta' ? 'Quanto beber por dia' : 'Sua água'}</DialogTitle>
-        <DialogDescription className="sr-only">Meta diária, registros de hoje e recipientes.</DialogDescription>
+        <DialogDescription className="sr-only">Meta diária, histórico dos últimos dias e recipientes.</DialogDescription>
         <MetaSecao perfil={settings.perfil} retorno={retornoEm('meta')} onSalvar={perfil => agir('meta', () => {
           saveHydrationProfile(perfil);
           // O peso mora nas medidas do Treino: o que for digitado aqui vira uma medida de lá.
           const treino = useWorkoutStore.getState();
           if (perfil.pesoKg !== undefined && perfil.pesoKg !== ultimoValor(treino.bodyMeasurements, 'weightKg')) treino.addBodyMeasurement({ weightKg: perfil.pesoKg });
         }, `Meta de ${ml(calcularMetaDiaria(perfil).metaMl)} salva.`)} />
-        {ajustes === 'meta' ? <button type="button" className="ds-botao hidra-mais" data-tipo="secundario" onClick={() => setAjustes('tudo')}>Ver registros e recipientes</button> : <>
-        <section className="ds-moldura hidra-bloco" aria-labelledby={`${id}-hoje`}>
-          <h2 id={`${id}-hoje`} className="ds-titulo-ornado">Hoje</h2>
-          <p className="hidra-contagem">{items.length === 1 ? '1 registro' : `${items.length} registros`}</p>
-          {items.length === 0 ? <div className="ds-convite">
-            <i className="ds-convite-medalhao" aria-hidden="true"><GlassWater size={26} /></i>
-            <p>Nenhum registro hoje. Comece pelo que estiver à mão.</p>
-            <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setAjustes(false)}>Registrar água</button>
-          </div>
-          : <ol className="hidra-registros">{[...items].reverse().map(entry => <li key={entry.id}>
-            <span className="hidra-selo" aria-hidden="true">{entry.drinkId ? <Coffee size={18} /> : <GlassWater size={18} />}</span>
-            <span className="hidra-quem"><strong>{nomeDe(entry)}</strong><small>{hora(entry.recordedAt)}{entry.drinkVolumeMl && entry.drinkVolumeMl !== entry.quantity ? ` · ${ml(entry.drinkVolumeMl)} no copo` : ''}</small>
-              {alcance?.registro.id === entry.id && <small className="hidra-marco">Meta alcançada</small>}</span>
-            <b>{ml(entry.quantity)}</b>
-            <button type="button" className="hidra-icone" aria-label={`Desfazer ${nomeDe(entry)} das ${hora(entry.recordedAt)}`}
-              onClick={() => agir('beber', () => undoWater(entry.id), 'Registro desfeito.')}><Undo2 size={16} aria-hidden="true" /></button>
-          </li>)}</ol>}
-          <div className="ds-topo-acoes"><Link className="ds-elo" to="/ciclos">Ver em Ciclos</Link></div>
-        </section>
+        {ajustes === 'meta' ? <button type="button" className="ds-botao hidra-mais" data-tipo="secundario" onClick={() => setAjustes('tudo')}>Ver histórico e recipientes</button> : <>
+        <HistoricoDaAgua habit={habit} alvo={alvo} nomeDe={nomeDe} retorno={retornoEm('historico')}
+          onDesfazer={entrada => agir('historico', () => undoWater(entrada), 'Registro desfeito.')} onRegistrar={() => setAjustes(false)} />
         <LembreteDaAgua />
         <RecipientesSecao recipientes={deAgua} retorno={retornoEm('recipientes')}
           onAdd={(nome, volume, tipo) => agir('recipientes', () => { addHydrationVessel(nome, volume, tipo); }, `${nome} adicionado aos recipientes.`)}

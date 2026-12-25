@@ -31,6 +31,7 @@ import type { AlimentacaoSettings, Lancamento, Quantidade, Refeicao } from '@/li
 import type { EntradaDeReceita } from '@/lib/alimentacao/receitas';
 import type { Meta } from '@/lib/alimentacao/metas';
 import type { Destino } from './alimentacao';
+import type { IdDaFamilia, TipoDeCampo } from '@/lib/oficio/campos';
 import type { ConclusaoDoOficio, EntradaExcecao, EntradaOficio, Excecao, Oficio, TurnoRegistrado } from '@/lib/oficio/jornada';
 import type { BoticaSettings, EntradaItem, ItemBotica } from '@/lib/botica/itens';
 import type { HydrationSettings, PerfilHidratacao, Recipiente, TipoRecipiente } from '@/lib/hidratacao/meta';
@@ -70,7 +71,7 @@ export interface AppState {
   skipBoticaDose: (itemId: string, doseId: string, date?: Date) => void;
   useBoticaAsNeeded: (itemId: string, dose: number, date?: Date) => string;
   undoBoticaUse: (usoId: string) => void;
-  addBoticaPurchase: (itemId: string, quantidade: number, date?: Date) => void;
+  addBoticaPurchase: (itemId: string, quantidade: number, date?: Date, validade?: string) => void;
   adjustBoticaStock: (itemId: string, diferenca: number, date?: Date) => void;
   boticaDateFromKey: (key: string) => Date;
   // ========== CONTAS ==========
@@ -363,6 +364,12 @@ export interface AppState {
   apagarProblemaDaEnfermaria: (id: string, levarAtendimentos: boolean) => string[];
   apagarProfissionalDaEnfermaria: (id: string) => void;
   apagarTudoDaEnfermaria: () => string[];
+  // Ciclo menstrual (ADR-037).
+  ligarCicloMenstrual: (entrada?: { costume?: number; ultima?: string }) => void;
+  mudarAjustesDoCiclo: (entrada: { costume?: number; semPrevisao: boolean }) => void;
+  desligarCicloMenstrual: () => void;
+  guardarDiaMenstrual: (dia: string, entrada: import('@/lib/enfermaria/ciclo-menstrual').EntradaDoDia) => void;
+  apagarCicloMenstrual: () => void;
   // A boca na Enfermaria (ADR-027).
   ligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, meta: number) => void;
   desligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId) => void;
@@ -584,6 +591,7 @@ export interface AppState {
   guardarRitual: (id: string, guardado: boolean) => void;
   removerRitual: (id: string) => void;
   registrarRitual: (id: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
+  registrarRitualDoCirculo: (ritual: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   registrarPratica: (praticaId: string, detalhe?: import('./altar').DetalheDoFeito) => import('@/lib/altar/tipos').Feito;
   updateFeito: (id: string, detalhe: Omit<import('./altar').DetalheDoFeito, 'dia'> & { retorno?: string }) => void;
   addPalpite: (frase: string) => import('@/lib/altar/tipos').Palpite;
@@ -597,15 +605,21 @@ export interface AppState {
   acertarAltar: () => void;
   concluirCicloDoAltar: (habit: Habit, date: Date, minutos: number) => number;
   desfazerCicloDoAltar: (habit: Habit, date: Date) => void;
+  conferirConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => void;
   addConsagrado: (entrada: import('./altar').EntradaDeConsagrado) => import('@/lib/altar/tipos').Consagrado;
   updateConsagrado: (id: string, entrada: import('./altar').EntradaDeConsagrado) => string[];
   guardarConsagrado: (id: string, guardado: boolean) => void;
   removerConsagrado: (id: string) => string[];
   marcarComigo: (id: string, comigo: boolean, dia?: string) => void;
   renovarConsagrado: (id: string, dia?: string) => void;
+  porNaMesa: (id: string, lugar?: import('@/lib/altar/tipos').LugarNaMesa) => void;
+  terMaterial: (material: string, tem: boolean) => void;
+  materialNaMesa: (material: string) => void;
+  registrarPronto: (pronto: import('@/lib/altar/tipos').Ritual, detalhe?: Omit<import('./altar').DetalheDoFeito, 'ciclos'>) => import('@/lib/altar/tipos').Feito;
   pararDeRenovar: (id: string) => void;
   porIntencao: (alvo: string, nome: string, frase: string) => void;
   guardarSigilo: (entrada: import('./altar').EntradaDeSigilo, id?: string) => import('@/lib/altar/tipos').Sigilo;
+  anotarSigilo: (id: string, estado?: import('@/lib/altar/tipos').EstadoDoSigilo, nota?: string) => void;
   addServidor: (entrada: import('./altar').EntradaDeServidor) => import('@/lib/altar/tipos').Servidor;
   updateServidor: (id: string, entrada: import('./altar').EntradaDeServidor) => void;
   encerrarServidor: (id: string) => void;
@@ -626,6 +640,11 @@ export interface AppState {
   updatePlanta: (id: string, entrada: import('./jardim').EntradaDePlanta) => void;
   guardarPlanta: (id: string, guardada: boolean) => void;
   removerPlanta: (id: string) => string[];
+  plantarNoCanteiro: (id: string, entrada: import('./jardim').EntradaDePlantio) => void;
+  ajustarPlantio: (id: string, entrada: import('./jardim').EntradaDePlantio) => void;
+  encerrarPlantio: (id: string) => void;
+  marcarFase: (id: string, fase: 'broto' | 'flor' | 'ponto') => void;
+  colher: (id: string, entrada: import('./jardim').EntradaDaColheita) => import('@/lib/jardim/tipos').RegistroDeDiario;
   regarPlantas: (ids: readonly string[], dia?: string) => number;
   regarTodas: () => number;
   plantaUmida: (id: string, dias?: number) => void;
@@ -701,6 +720,22 @@ export interface AppState {
   alternarNoCurriculo: (id: string) => void;
   guardarTrabalho: (entrada: import('@/lib/carreira/curriculo').EntradaDeTrabalho, opcoes?: { id?: string; de?: import('@/lib/listas/tipos').TrabalhoDoPortfolio['de'] }) => import('@/lib/carreira/curriculo').Trabalho;
   removerDaCarreira: (id: string) => void;
+  // Negócio próprio (ADR-035).
+  guardarDadosDoNegocio: (entrada: import('@/lib/negocio/regras').EntradaDosDados) => import('@/lib/negocio/regras').Dados;
+  guardarServico: (entrada: import('@/lib/negocio/regras').EntradaDeServico, id?: string) => import('@/lib/negocio/regras').Servico;
+  pararServico: (id: string, parado: boolean) => void;
+  guardarCliente: (entrada: import('@/lib/negocio/regras').EntradaDeCliente, id?: string) => import('@/lib/negocio/regras').Cliente;
+  guardarTrabalhoDoNegocio: (entrada: import('@/lib/negocio/regras').EntradaDeTrabalhoDoNegocio, id?: string) => import('@/lib/negocio/regras').TrabalhoFeito;
+  mudarEtapaDoTrabalho: (id: string, etapa: import('@/lib/listas/tipos').EtapaDoTrabalho) => void;
+  guardarLinhaDoTrabalho: (id: string, entrada: import('@/lib/negocio/regras').EntradaDeLinha, linhaId?: string) => void;
+  tirarLinhaDoTrabalho: (id: string, linhaId: string) => void;
+  receberDoTrabalho: (id: string, entrada: { valor?: number | null; dia: string; noCofre: boolean }) => void;
+  tirarRecebido: (id: string, recebidoId: string) => void;
+  entregaNosEncargos: (id: string) => Task;
+  removerDoNegocio: (id: string) => void;
+  // Meu diário (ADR-036).
+  guardarPagina: (id: string, entrada: import('@/lib/meu-diario/regras').EntradaDePagina) => import('@/lib/meu-diario/regras').Pagina;
+  apagarPagina: (id: string) => void;
   // Documentos (ADR-033).
   guardarDocumento: (entrada: import('@/lib/documentos/regras').EntradaDeDocumento, id?: string) => import('@/lib/documentos/regras').Documento;
   renovarDocumento: (id: string, entrada: import('@/lib/documentos/regras').EntradaDeRenovacao) => void;
@@ -723,6 +758,8 @@ export interface AppState {
   updateObra: (id: string, entrada: import('./atelie').EntradaDeObra) => void;
   removerObra: (id: string) => void;
   addIdeia: (paiId: string, texto: string) => import('@/lib/atelie/tipos').Ideia;
+  updateIdeia: (id: string, mudancas: { texto?: string; fixada?: boolean; obraId?: string }) => void;
+  ideiaViraObra: (id: string, titulo: string) => import('@/lib/atelie/tipos').Obra;
   removerIdeia: (id: string) => void;
   registrarSessao: (arteId: string, entrada: import('./atelie').EntradaDeSessao) => import('@/lib/atelie/tipos').RegistroDeSessao;
   removerSessao: (id: string) => void;
@@ -797,6 +834,12 @@ export interface AppState {
   removeTurnoRegistrado: (id: string) => void;
   prepararConclusaoDoOficio: (habit: Habit, date: Date) => { conclusao: ConclusaoDoOficio; previstoMinutos: number } | null;
   soltarPrevistosDoOficio: (habit: Habit, date: Date) => void;
+  // Os campos do dia por profissão: só para acompanhar, nunca mudam pontos.
+  anotarNoDia: (oficioId: string, dia: string, campoId: string, valor: unknown) => void;
+  escolherFamiliaDoOficio: (oficioId: string, familia: IdDaFamilia | 'nenhuma' | null) => void;
+  ligarCampoDoOficio: (oficioId: string, campoId: string, ligado: boolean) => void;
+  criarCampoDoOficio: (oficioId: string, entrada: { nome: string; tipo: TipoDeCampo; opcoes?: readonly string[] }) => void;
+  tirarCampoDoOficio: (oficioId: string, campoId: string) => void;
   registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => void;
 
   // ========== ALIMENTAÇÃO (src/stores/app/alimentacao.ts) ==========

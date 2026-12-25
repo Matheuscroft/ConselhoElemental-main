@@ -1,8 +1,11 @@
-import { ChevronDown, CloudMoon, Minus, Moon, Orbit, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, CloudMoon, Download, Minus, Moon, Orbit, Plus, Trash2 } from 'lucide-react';
 import { AvisosDePush } from '@/components/botica/AvisosDePush';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { PASSO_DA_META, duracao } from '@/lib/repouso/noites';
+import { baixar } from '@/lib/mare/exportar';
+import { paraCsv, paraJson } from '@/lib/repouso/exportar';
+import { PASSO_DA_META, duracao, type RegistroDeSono } from '@/lib/repouso/noites';
 
 const FONTES = [
   ['AASM/SRS 2015, adultos', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/'],
@@ -11,13 +14,19 @@ const FONTES = [
 ] as const;
 
 /** Os ajustes do sono numa folha: a meta, o lembrete, os Ciclos e os dados, um cartão para cada assunto. */
-export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, aoAvisar, noCiclo, aoMudarCiclo, noCicloSonhos, aoMudarCicloSonhos, temRegistros, aoApagarTudo }: {
+export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMeta, lembrete, aoMudarLembrete, sugestao, aoAvisar, noCiclo, aoMudarCiclo, noCicloSonhos, aoMudarCicloSonhos, registros, hoje, aoApagarTudo }: {
   aberta: boolean; aoFechar: () => void;
   meta: number; faixa: { minimo: number; maximo: number; rotulo: string }; idade: number | null; aoMudarMeta: (minutos: number) => void;
   lembrete: string; aoMudarLembrete: (hora: string) => void; sugestao: string; aoAvisar: (texto: string) => void;
-  noCiclo: boolean; aoMudarCiclo: () => void; noCicloSonhos: boolean; aoMudarCicloSonhos: () => void; temRegistros: boolean; aoApagarTudo: () => void;
+  noCiclo: boolean; aoMudarCiclo: () => void; noCicloSonhos: boolean; aoMudarCicloSonhos: () => void; registros: readonly RegistroDeSono[]; hoje: string; aoApagarTudo: () => void;
 }) {
   const parte = (meta - faixa.minimo) / Math.max(1, faixa.maximo - faixa.minimo) * 100;
+  const [incluirNotas, setIncluirNotas] = useState(false), [incluirSonhos, setIncluirSonhos] = useState(false), [aviso, setAviso] = useState('');
+  const exportar = (formato: 'csv' | 'json') => {
+    const opcoes = { incluirNotas, incluirSonhos }, nome = `repouso-${hoje}.${formato}`;
+    if (formato === 'csv') baixar(nome, paraCsv(registros, opcoes), 'text/csv'); else baixar(nome, paraJson(registros, opcoes), 'application/json');
+    setAviso(`Arquivo ${formato.toUpperCase()} baixado no seu aparelho. Guarde-o com cuidado.`);
+  };
   return <Sheet open={aberta} onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
     <SheetContent side="bottom" className="elemental-system repouso repouso-folha">
       <SheetHeader><SheetTitle>Ajustes do sono</SheetTitle><SheetDescription className="sr-only">Meta, lembrete de dormir, Ciclos e seus dados.</SheetDescription></SheetHeader>
@@ -68,7 +77,18 @@ export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMet
         </div>
       </section>
 
-      {temRegistros && <footer className="ajuste-dados">
+      {registros.length > 0 && <section className="ajuste" aria-labelledby="ajuste-exportar">
+        <div className="ajuste-linha"><Download size={20} aria-hidden="true" /><div><h3 id="ajuste-exportar">Levar meus registros</h3><p>Nada sai do aparelho sem você pedir</p></div></div>
+        <div className="ajuste-linha"><span /><p id="ajuste-notas">Incluir as notas</p>
+          <button type="button" role="switch" className="ajuste-chave" aria-checked={incluirNotas} aria-labelledby="ajuste-notas" onClick={() => setIncluirNotas(!incluirNotas)}><span /></button></div>
+        <div className="ajuste-linha"><span /><p id="ajuste-sonhos">Incluir os sonhos</p>
+          <button type="button" role="switch" className="ajuste-chave" aria-checked={incluirSonhos} aria-labelledby="ajuste-sonhos" onClick={() => setIncluirSonhos(!incluirSonhos)}><span /></button></div>
+        <div className="repouso-par"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => exportar('csv')}>Planilha (CSV)</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => exportar('json')}>JSON</button></div>
+        {aviso && <p className="ajuste-nota" role="status">{aviso}</p>}
+      </section>}
+
+      {registros.length > 0 && <footer className="ajuste-dados">
         <p>Os registros são seus, e as notas e os sonhos nunca aparecem em aviso.</p>
         <button type="button" className="ds-elo" onClick={aoApagarTudo}><Trash2 size={16} aria-hidden="true" />Apagar todos os registros</button>
       </footer>}

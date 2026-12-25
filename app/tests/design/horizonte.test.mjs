@@ -29,6 +29,13 @@ test('todo módulo com luz é um endereço de verdade', () => {
   assert.deepEqual([...comLuz].sort(), [...escritos].sort());
 });
 
+// Telas gerais e as que têm luz própria (Oráculo e Cassino). Módulo novo entra em lib/horizonte.ts, não aqui.
+const GERAIS = ['cassino', 'ciclos', 'estacoes', 'forja', 'grandes-obras', 'grimorio', 'invocar', 'jornadas', 'laboratorio', 'lua', 'mapa', 'oraculo', 'panorama', 'pilares', 'rituais', 'santuario'];
+test('módulo novo não entra sem a luz dele', () => {
+  const semLuz = ELEMENTOS_DA_ROSA.flatMap((elemento) => ROTAS_POR_ELEMENTO[elemento]).filter((rota) => !/^(temporal|treinos-)/.test(rota) && !horizonteDoModulo(rota));
+  assert.deepEqual(semLuz.sort(), GERAIS);
+});
+
 test('dentro do módulo a luz continua, em Pilares é a do elemento aberto e nas telas gerais é a da casa', () => {
   assert.equal(horizonteDoCaminho('/enfermaria/boca'), 'terra');
   assert.equal(horizonteDoCaminho('/liceu/abc'), 'ar');

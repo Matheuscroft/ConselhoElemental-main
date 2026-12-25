@@ -16,7 +16,7 @@ import '@/pages/altar.css';
 const TODO_DIA: RecurrenceEditorValue = { type: 'DAILY', config: { daysOfWeek: [0, 1, 2, 3, 4, 5, 6] } };
 
 /** Vive dentro de outros formulários: nenhum botão daqui os envia. */
-export function RepetirNosCiclos({ chave, nomeSugerido, minutosSugeridos }: { chave: string; nomeSugerido: string; minutosSugeridos?: number }) {
+export function RepetirNosCiclos({ chave, nomeSugerido, minutosSugeridos, semTempo }: { chave: string; nomeSugerido: string; minutosSugeridos?: number; semTempo?: boolean }) {
   const ciclo = useAppStore(state => state.habits.find(habit => habit.id === idDoCicloDoAltar(chave) && naRotina(habit.recurrenceConfig, dailyDateKey(new Date()))));
   const [aberto, setAberto] = useState(false), [nome, setNome] = useState(''), [agenda, setAgenda] = useState(TODO_DIA), [minutos, setMinutos] = useState(''), [erro, setErro] = useState('');
   const abrir = () => {
@@ -35,7 +35,7 @@ export function RepetirNosCiclos({ chave, nomeSugerido, minutosSugeridos }: { ch
       <label className="ds-campo"><span>Nome nos Ciclos</span><input value={nome} maxLength={LIMITES.nome} onChange={e => setNome(e.target.value)} />
         <small>Este nome aparece nos Ciclos e nos avisos do aparelho. Se preferir, use um mais discreto.</small></label>
       <RecurrenceEditor value={agenda} onChange={setAgenda} />
-      <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />
+      {!semTempo && <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />}
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="altar-botoes">
         <button type="button" className="ds-botao" data-tipo="primario" onClick={salvar}>{ciclo ? 'Salvar repetição' : 'Pôr nos Ciclos'}</button>

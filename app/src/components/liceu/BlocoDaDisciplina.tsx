@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { SITUACOES_DA_DISCIPLINA, horariosDe, periodosDe, type Curso, type Disciplina, type Esforco, type Horario, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
@@ -116,7 +117,7 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
       </div>
     </details>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-    {!disciplina.oculta && <button type="button" className="ds-elo" onClick={() => pedir({ titulo: `Apagar ${disciplina.nome}?`, texto: 'As aulas já marcadas continuam valendo.', acao: 'Apagar a disciplina', aoConfirmar: () => loja.removerDisciplina(disciplina.id) })}>Apagar a disciplina</button>}
+    {!disciplina.oculta && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar ${disciplina.nome}?`, texto: 'As aulas já marcadas continuam valendo.', acao: 'Apagar a disciplina', aoConfirmar: () => loja.removerDisciplina(disciplina.id) })}><Trash2 size={16} aria-hidden="true" />Apagar a disciplina</button>}
     {confirmacao}
   </div>;
 }

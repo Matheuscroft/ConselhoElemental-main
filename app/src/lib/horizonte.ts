@@ -8,8 +8,8 @@ import type { ElementId } from '@/types';
  */
 const MODULOS: Readonly<Record<ElementId, readonly string[]>> = {
   terra: ['botica', 'caldeirao', 'cofre', 'documentos', 'enfermaria', 'espelho', 'jardim', 'listas', 'morada', 'repouso'],
-  fogo: ['atelie', 'carreira', 'dominios', 'fitness', 'oficio', 'treinos'],
-  agua: ['altar', 'arcadia', 'astrolabio', 'bestiario', 'chakras', 'corpos', 'hidratacao', 'lacos', 'mare'],
+  fogo: ['atelie', 'carreira', 'dominios', 'fitness', 'negocio', 'oficio', 'treinos'],
+  agua: ['altar', 'arcadia', 'astrolabio', 'bestiario', 'chakras', 'corpos', 'diario', 'hidratacao', 'lacos', 'mare'],
   ar: ['biblioteca', 'idiomas', 'liceu'],
 };
 

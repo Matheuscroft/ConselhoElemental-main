@@ -1,37 +1,86 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, BookOpen, Plus } from 'lucide-react';
 import { Caminhos } from '@/components/altar/Caminhos';
 import { Diario } from '@/components/altar/Diario';
+import { FiltroDosCaminhos } from '@/components/altar/DosCaminhos';
 import { FazerRitual } from '@/components/altar/FazerRitual';
 import { FolhaDoRitual, type Rascunho } from '@/components/altar/FolhaDoRitual';
 import { Hoje } from '@/components/altar/Hoje';
+import { NovoObjeto } from '@/components/altar/NovoObjeto';
 import { Objetos } from '@/components/altar/Objetos';
 import { Preparos } from '@/components/altar/Preparos';
 import { Rituais } from '@/components/altar/Rituais';
-import { Servidores, Sigilos } from '@/components/altar/Sigilos';
+import { AtalhoDoCaos } from '@/components/altar/Sigilos';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { Abas } from '@/components/ui/Abas';
+import { ID_DA_CERIMONIA, cerimoniaDe } from '@/lib/altar/cerimonia';
 import { consagradosDe } from '@/lib/altar/consagrados';
-import { MODELOS } from '@/lib/altar/modelos';
-import { AREA_DO_ALTAR, rituaisDe } from '@/lib/altar/tipos';
+import { modeloPorId } from '@/lib/altar/modelos';
+import { AREA_DO_ALTAR, caminhosDe, rituaisDe } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import './altar.css';
 
+const Circulos = lazy(() => import('@/components/altar/Circulos'));
+const Livro = lazy(() => import('@/components/altar/Livro'));
+const Compendio = lazy(() => import('@/components/altar/Compendio'));
+const PaginaDaAlquimia = lazy(() => import('@/components/altar/PaginaDaAlquimia'));
+const PaginaDoBudismo = lazy(() => import('@/components/altar/PaginaDoBudismo'));
+const PaginaDoHinduismo = lazy(() => import('@/components/altar/PaginaDoHinduismo'));
+const PaginaNordica = lazy(() => import('@/components/altar/PaginaNordica'));
+const PaginaCelta = lazy(() => import('@/components/altar/PaginaCelta'));
+const PaginaDaBruxaria = lazy(() => import('@/components/altar/PaginaDaBruxaria'));
+const PaginaDaRoda = lazy(() => import('@/components/altar/PaginaDaRoda'));
+const PaginaDaTeosofia = lazy(() => import('@/components/altar/PaginaDaTeosofia'));
+const PaginaDaGrecia = lazy(() => import('@/components/altar/PaginaDaGrecia'));
+const PaginaDoEgito = lazy(() => import('@/components/altar/PaginaDoEgito'));
+const PaginaDoTaoismo = lazy(() => import('@/components/altar/PaginaDoTaoismo'));
+const PaginaCerimonial = lazy(() => import('@/components/altar/PaginaCerimonial'));
+const PaginaDoIChing = lazy(() => import('@/components/altar/PaginaDoIChing'));
+const PaginaDoCaos = lazy(() => import('@/components/altar/PaginaDoCaos'));
+const PaginaDaWicca = lazy(() => import('@/components/altar/PaginaDaWicca'));
 const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'rituais', rotulo: 'Rituais' }, { id: 'objetos', rotulo: 'Objetos' }, { id: 'diario', rotulo: 'Diário' }, { id: 'caminhos', rotulo: 'Caminhos' }] as const;
 type Aba = typeof ABAS[number]['id'];
 
 /** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
+  const [params] = useSearchParams(), compendio = params.get('compendio'), grupo = params.get('grupo'), livro = params.get('livro'), roda = params.get('roda'), bruxaria = params.get('bruxaria'), wicca = params.get('wicca'), alquimia = params.get('alquimia'), budismo = params.get('budismo'), hinduismo = params.get('hinduismo'), nordica = params.get('nordica'), celta = params.get('celta'), teosofia = params.get('teosofia'), taoismo = params.get('taoismo'), caos = params.get('caos'), iching = params.get('iching'), cerimonial = params.get('cerimonial'), egito = params.get('egito'), grecia = params.get('grecia');
+  if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
+  if (grupo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo os círculos…</p>}><Circulos aberto={grupo} convite={params.get('convite') ?? undefined} /></Suspense></div></AppLayout>;
+  if (livro !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o livro…</p>}><Livro aberto={livro} /></Suspense></div></AppLayout>;
+  if (roda !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Roda do Ano…</p>}><PaginaDaRoda aberta={roda} /></Suspense></div></AppLayout>;
+  if (bruxaria !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a casa…</p>}><PaginaDaBruxaria aberta={bruxaria} /></Suspense></div></AppLayout>;
+  if (wicca !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Wicca…</p>}><PaginaDaWicca aberta={wicca} /></Suspense></div></AppLayout>;
+  if (alquimia !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o laboratório…</p>}><PaginaDaAlquimia aberta={alquimia} /></Suspense></div></AppLayout>;
+  if (budismo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o jardim…</p>}><PaginaDoBudismo aberta={budismo} /></Suspense></div></AppLayout>;
+  if (hinduismo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a margem do rio…</p>}><PaginaDoHinduismo aberta={hinduismo} /></Suspense></div></AppLayout>;
+  if (celta !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o bosque…</p>}><PaginaCelta aberta={celta} /></Suspense></div></AppLayout>;
+  if (nordica !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a árvore dos mundos…</p>}><PaginaNordica aberta={nordica} /></Suspense></div></AppLayout>;
+  if (teosofia !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Teosofia…</p>}><PaginaDaTeosofia aberta={teosofia} /></Suspense></div></AppLayout>;
+  if (taoismo !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Taoismo…</p>}><PaginaDoTaoismo aberta={taoismo} /></Suspense></div></AppLayout>;
+  if (caos !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Magia do Caos…</p>}><PaginaDoCaos aberta={caos} /></Suspense></div></AppLayout>;
+  if (grecia !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a Grécia e Roma…</p>}><PaginaDaGrecia aberta={grecia} /></Suspense></div></AppLayout>;
+  if (egito !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Egito…</p>}><PaginaDoEgito aberta={egito} /></Suspense></div></AppLayout>;
+  if (cerimonial !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o templo…</p>}><PaginaCerimonial aberta={cerimonial} /></Suspense></div></AppLayout>;
+  if (iching !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o I Ching…</p>}><PaginaDoIChing aberta={iching} /></Suspense></div></AppLayout>;
+  return <AsAbas />;
+}
+
+/** À parte do Compêndio e dos círculos: quem sai dele para um modelo de ritual (`?modelo=`) encontra a folha aberta. */
+function AsAbas() {
   const [params, setParams] = useSearchParams(), itens = useAppStore(state => state.altarItens);
-  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = MODELOS.find(item => item.id === params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null);
+  const [rascunho, setRascunho] = useState<Rascunho | null>(() => { const modelo = modeloPorId(params.get('modelo')); return modelo ? { modelo } : null; }), [fazendo, setFazendo] = useState<{ ritual: string; objeto?: string } | null>(null), [novo, setNovo] = useState(false), [visto, setVisto] = useState<string>(), [chegou, setChegou] = useState<string>();
   useCalendarioLocal();
-  const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', ritual = rituaisDe(itens).find(item => item.id === fazendo?.ritual), objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
+  // O filtro vale enquanto a página está aberta: a fé da pessoa não vai para o endereço nem fica à parte no aparelho.
+  const meus = caminhosDe(itens), escolhido = meus.find(caminho => caminho.id === visto), caminhos = escolhido ? [escolhido] : meus;
+  const hoje = dailyDateKey(new Date()), aba: Aba = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', objeto = consagradosDe(itens).find(item => item.id === fazendo?.objeto);
+  const ritual = fazendo?.ritual === ID_DA_CERIMONIA ? objeto && cerimoniaDe('renovar', objeto) : rituaisDe(itens).find(item => item.id === fazendo?.ritual);
   const fazer = (id: string) => setFazendo({ ritual: id });
+  const aoNovo = () => setNovo(true), aoChegar = (id: string) => { setChegou(id); ir('hoje'); window.scrollTo({ top: 0 }); };
   const ir = (proxima: Aba) => setParams(proxima === 'hoje' ? {} : { aba: proxima }, { replace: true });
 
   return <AppLayout>
@@ -40,18 +89,19 @@ export function Altar() {
       <header className="ds-topo-guia">
         <h1>Altar</h1>
         <p>Rituais, orações e práticas do seu jeito.</p>
-        <div className="ds-topo-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setRascunho({})}><Plus size={16} aria-hidden="true" />Novo ritual</button></div>
+        <div className="ds-topo-acoes"><Link className="ds-botao" data-tipo="secundario" to="/altar?livro="><BookOpen size={16} aria-hidden="true" />Livro de feitiços</Link><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setRascunho({})}><Plus size={16} aria-hidden="true" />Novo ritual</button></div>
       </header>
       <Abas abas={ABAS} ativa={aba} aoMudar={ir} rotulo="Seções do Altar" base="altar" />
       <div role="tabpanel" id="altar-painel" className="altar-painel" aria-labelledby={`altar-aba-${aba}`}>
-        {aba === 'hoje' ? <Hoje hoje={hoje} aoFazer={fazer} aoIr={ir} />
+        {aba === 'hoje' ? <Hoje hoje={hoje} caminhos={caminhos} filtro={<FiltroDosCaminhos caminhos={meus} visto={escolhido?.id} aoVer={setVisto} />} aoUsar={modelo => setRascunho({ modelo })} aoFazer={fazer} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} chegou={chegou} aoIr={ir} />
           : aba === 'rituais' ? <Rituais aoFazer={fazer} aoEditar={setRascunho} />
-            : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} /><Preparos hoje={hoje} /><Sigilos /><Servidores hoje={hoje} /></>
+            : aba === 'objetos' ? <><Objetos hoje={hoje} aoConsagrar={(id, objetoId) => setFazendo({ ritual: id, objeto: objetoId })} aoNovo={aoNovo} /><Preparos hoje={hoje} /><AtalhoDoCaos hoje={hoje} /></>
             : aba === 'diario' ? <><Diario hoje={hoje} aoFazer={fazer} /><p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/corpos">Ver os seus corpos</Link></p></> : <Caminhos />}
       </div>
     </div>
     {rascunho && <FolhaDoRitual rascunho={rascunho} aoFechar={() => setRascunho(null)} />}
-    {ritual && <FazerRitual key={ritual.id} ritual={ritual} objeto={objeto} aoFechar={() => setFazendo(null)} />}
+    {ritual && <FazerRitual key={ritual.id} ritual={ritual} objeto={objeto} aoConcluir={objeto && (dia => useAppStore.getState().renovarConsagrado(objeto.id, dia))} aoFechar={() => setFazendo(null)} />}
+    {novo && <NovoObjeto caminhoInicial={escolhido?.id} aoChegar={aoChegar} aoFechar={() => setNovo(false)} />}
   </AppLayout>;
 }
 

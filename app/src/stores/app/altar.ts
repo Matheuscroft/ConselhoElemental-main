@@ -6,11 +6,17 @@
  * são ciclos `modulo_altar`: `altar-dia`, um só e sempre fora da rotina, para o que é avulso; e um por ritual ou prática que a pessoa
  * manda repetir. Marcar esse ciclo nos Ciclos anota no diário. Ponto só sai ao desmarcar.
  */
-import { LIMITES_DO_SIGILO, TIPOS_DE_ALVO, TIPOS_DE_PREPARO, TIPOS_DE_PRESENCA, idDaIntencao, limparTracos } from '@/lib/altar/camada';
+import { ESTADOS_DO_SIGILO, LIMITES_DO_SIGILO, TIPOS_DE_ALVO, TIPOS_DE_PREPARO, TIPOS_DE_PRESENCA, idDaIntencao, limparTracos } from '@/lib/altar/camada';
 import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
+import { ciclosDoRitual, podeLigar } from '@/lib/altar/ciclos';
 import { PODERES, PRAZOS_DE_RENOVAR, TIPOS_DE_OBJETO, consagradosDe, idDoComigo } from '@/lib/altar/consagrados';
 import { ehFotoDoObjeto } from '@/lib/altar/foto';
-import { MODELOS } from '@/lib/altar/modelos';
+import { ehCerimonia } from '@/lib/altar/cerimonia';
+import { ehCerimonial } from '@/lib/altar/cerimonial-id';
+import { feiticoPorId } from '@/lib/altar/feiticos';
+import { idDoMaterial, lerMaterial, limparMateriais } from '@/lib/altar/materiais';
+import { lugarLivre, lugarValido } from '@/lib/altar/mesa';
+import { modeloPorId } from '@/lib/altar/modelos';
 import {
   BASE_DA_PRATICA, CICLO_DO_DIA, MODULO_DO_ALTAR, NOME_NEUTRO, REF_DO_DIA, REGRA_DO_ALTAR, chaveDaPratica, chaveDoFeito, chaveDoRitual, diaDoAltar, esvaziarFeito, idDoCicloDoAltar,
   naRotina, parteDoCiclo, praticasDosChakrasPagas,
@@ -22,9 +28,8 @@ import { desenhoDaMarca } from '@/lib/altar/simbolos';
 import { PORTAS } from '@/lib/altar/sombras';
 import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
-  type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
-  type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca,
-} from '@/lib/altar/tipos';
+  type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type LugarNaMesa, type Material, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
+  type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca, type EstadoDoSigilo, type ResultadoDoSigilo } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
@@ -35,8 +40,9 @@ import { calculateHabitExecutedScore, getScheduledStreak } from './helpers';
 import type { StoreGet, StoreSet } from './types';
 
 export interface EntradaDeCaminho { nome: string; verbo?: string; elementos?: Partial<Record<ElementId, string>> }
-export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; caminhoId?: string; modelo?: string; marca?: string }
+export interface EntradaDeRitual { nome: string; intencao?: string; passos: readonly (Omit<Passo, 'id'> & { id?: string })[]; associacoes?: readonly string[]; plantaIds?: readonly string[]; materiais?: readonly string[]; feitico?: boolean; caminhoId?: string; modelo?: string; marca?: string }
 export interface EntradaDeConsagrado {
+  caminhoId?: string;
   nome: string; tipo: TipoDeObjeto; paraQue?: string; quem?: string; como?: string; dia?: string; poder?: PoderId; frase?: string; hora?: string; alvoId?: string;
   ritualId?: string; renovaEmMeses?: number; pecaId?: string; baralhoId?: string; foto?: string; marca?: string;
 }
@@ -48,7 +54,7 @@ export interface EntradaDeSombra { nome: string; porta: PortaDaSombra; pista?: s
 export interface EntradaDePreparo { nome: string; tipo: TipoDePreparo; paraQue?: string; ingredientes?: string; plantaIds?: readonly string[]; feito?: string; guardarAte?: string; beber?: boolean; achou?: string }
 /** Um ritual ou prática posto nos Ciclos. */
 export interface EntradaDeRepeticao { nome: string; agenda: { type: RecurrenceType; config: RecurrenceConfig }; minutos?: number }
-export interface DetalheDoFeito { dia?: string; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
+export interface DetalheDoFeito { dia?: string; /** Só no ritual: os ciclos ligados aos passos que a pessoa quis marcar. */ ciclos?: readonly string[]; minutos?: number; intencao?: string; nota?: string; sentir?: Sentir }
 
 const ELEMENTOS: readonly ElementId[] = ['agua', 'fogo', 'ar', 'terra'];
 const hoje = () => dailyDateKey(new Date());
@@ -81,7 +87,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
   const marcaValida = (marca?: string) => desenhoDaMarca(marca, get().altarItens) ? marca : undefined;
   const validarRitual = (entrada: EntradaDeRitual) => {
     const nome = texto(entrada.nome, LIMITES.nome);
-    if (!nome) throw new Error('Dê um nome ao ritual.');
+    if (!nome) throw new Error(`Dê um nome ao ${entrada.feitico ? 'feitiço' : 'ritual'}.`);
     const passos = entrada.passos.flatMap((passo): Passo[] => {
       const linha = texto(passo.texto, LIMITES.texto);
       if (!linha) return [];
@@ -89,16 +95,16 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (passo.elemento && !ELEMENTOS.includes(passo.elemento)) throw new Error('Escolha o elemento do passo.');
       if (passo.minutos !== undefined && !(Number.isInteger(passo.minutos) && passo.minutos >= 1 && passo.minutos <= LIMITES.minutos)) throw new Error(`O tempo de um passo vai de 1 a ${LIMITES.minutos} minutos.`);
       if (passo.vezes !== undefined && !(Number.isInteger(passo.vezes) && passo.vezes >= 2 && passo.vezes <= LIMITES.vezes)) throw new Error(`Um passo se repete de 2 a ${LIMITES.vezes} vezes.`);
-      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes })];
+      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes, cicloId: get().habits.some(habit => habit.id === passo.cicloId && podeLigar(habit, hoje())) ? passo.cicloId : undefined })];
     });
     if (!passos.length) throw new Error('Escreva ao menos um passo.');
-    if (passos.length > LIMITES.passos) throw new Error(`Um ritual tem até ${LIMITES.passos} passos.`);
+    if (passos.length > LIMITES.passos) throw new Error(`Um ${entrada.feitico ? 'feitiço' : 'ritual'} tem até ${LIMITES.passos} passos.`);
     const associacoes = [...new Set((entrada.associacoes ?? []).flatMap(item => texto(item, LIMITES.associacao) ?? []))].slice(0, LIMITES.associacoes);
     const caminhoId = get().altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined;
-    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), caminhoId, modelo: MODELOS.some(modelo => modelo.id === entrada.modelo) ? entrada.modelo : undefined, marca: marcaValida(entrada.marca) };
+    return { nome, intencao: texto(entrada.intencao, LIMITES.nome), passos, associacoes: associacoes.length ? associacoes : undefined, plantaIds: plantasValidas(entrada.plantaIds), materiais: limparMateriais(entrada.materiais), feitico: entrada.feitico ? true as const : undefined, caminhoId, modelo: (modeloPorId(entrada.modelo) ?? feiticoPorId(entrada.modelo))?.id, marca: marcaValida(entrada.marca) };
   };
   /** Ligação para algo que não existe mais (peça, baralho, pessoa, meta) sai em silêncio. */
-  const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado'> => {
+  const validarConsagrado = (entrada: EntradaDeConsagrado): Omit<Consagrado, 'id' | 'kind' | 'cadastro' | 'renovado' | 'guardado' | 'lugar'> => {
     const nome = texto(entrada.nome, LIMITES.nome), estado = get();
     if (!nome) throw new Error('Dê um nome ao objeto.');
     if (!TIPOS_DE_OBJETO.some(tipo => tipo.id === entrada.tipo)) throw new Error('Escolha o tipo do objeto.');
@@ -111,7 +117,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (poder?.pede === 'hora' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? '')) throw new Error('Escolha a hora de desligar.');
     const alvos = poder?.pede === 'pessoa' ? estado.lacosItens.filter(item => item.kind === 'pessoa') : poder?.pede === 'meta' ? estado.cofreItens.filter(item => item.kind === 'goal') : poder?.pede === 'lembranca' ? estado.lacosMomentos : [];
     return {
-      nome, tipo: entrada.tipo, paraQue: texto(entrada.paraQue, LIMITES.nome), quem: texto(entrada.quem, LIMITES.nome), como: texto(entrada.como, LIMITES.texto), dia: doDia(entrada.dia), poder: poder?.id, frase, hora,
+      nome, tipo: entrada.tipo, paraQue: texto(entrada.paraQue, LIMITES.nome), quem: texto(entrada.quem, LIMITES.nome), como: texto(entrada.como, LIMITES.texto), caminhoId: estado.altarItens.some(item => item.kind === 'caminho' && item.id === entrada.caminhoId) ? entrada.caminhoId : undefined, dia: doDia(entrada.dia), poder: poder?.id, frase, hora,
       alvoId: alvos.some(item => item.id === entrada.alvoId) ? entrada.alvoId : undefined,
       ritualId: estado.altarItens.some(item => item.kind === 'ritual' && item.id === entrada.ritualId) ? entrada.ritualId : undefined, renovaEmMeses: entrada.renovaEmMeses,
       pecaId: estado.espelhoItens.some(item => item.kind === 'peca' && item.id === entrada.pecaId) ? entrada.pecaId : undefined,
@@ -153,7 +159,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     if (minutos !== undefined && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= LIMITES.minutosDoFeito)) throw new Error(`O tempo vai de 1 a ${LIMITES.minutosDoFeito} minutos.`);
     return minutos;
   };
-  const validarDetalhe = ({ intencao, nota, sentir }: Omit<DetalheDoFeito, 'dia' | 'minutos'>) => {
+  const validarDetalhe = ({ intencao, nota, sentir }: Omit<DetalheDoFeito, 'dia' | 'minutos' | 'ciclos'>) => {
     if (sentir && !SENTIRES.some(item => item.id === sentir)) throw new Error('Escolha como se sentiu.');
     return { intencao: texto(intencao, LIMITES.nome), nota: texto(nota, LIMITES.nota), sentir };
   };
@@ -242,7 +248,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     removerCaminho: (id: string) => {
       achar<Caminho>(id, 'caminho', 'Caminho não encontrado.');
-      set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id).map(item => item.kind === 'ritual' && item.caminhoId === id ? limpo<Ritual>({ ...item, caminhoId: undefined }) : item) }));
+      set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id).map(item => (item.kind === 'ritual' || item.kind === 'consagrado') && item.caminhoId === id ? limpo<typeof item>({ ...item, caminhoId: undefined }) : item) }));
     },
 
     /** Sabás e esbás, para quem quiser. Sem nada marcado, a Roda some; o que foi anotado fica no diário. */
@@ -267,8 +273,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       return novo;
     },
     updateRitual: (id: string, entrada: EntradaDeRitual) => {
-      const { cadastro, guardado, modelo } = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.');
-      gravarItem(limpo<Ritual>({ id, kind: 'ritual', ...validarRitual({ ...entrada, modelo }), guardado, cadastro }));
+      const { cadastro, guardado, modelo, feitico } = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.');
+      gravarItem(limpo<Ritual>({ id, kind: 'ritual', ...validarRitual({ ...entrada, modelo, feitico }), guardado, cadastro }));
     },
     /** Guardado ou apagado, o ritual para de se repetir; o que já foi feito continua pago. */
     guardarRitual: (id: string, guardado: boolean) => { gravarItem(limpo<Ritual>({ ...achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), guardado: guardado || undefined })); if (guardado) pararDeRepetir(chaveDoRitual(id)); },
@@ -276,6 +282,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
 
     // ---------- consagrados (fase 3): nada aqui paga ----------
 
+    /** As regras do cadastro, sem gravar: a cerimônia só começa se o objeto puder ser guardado no fim. */
+    conferirConsagrado: (entrada: EntradaDeConsagrado) => { validarConsagrado(entrada); },
     addConsagrado: (entrada: EntradaDeConsagrado): Consagrado => {
       const novo = limpo<Consagrado>({ id: crypto.randomUUID(), kind: 'consagrado', ...validarConsagrado(entrada), cadastro: hoje() });
       gravarItem(novo);
@@ -283,8 +291,8 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     /** Devolve as fotos que deixaram de ser usadas, para a tela apagar do espaço privado. */
     updateConsagrado: (id: string, entrada: EntradaDeConsagrado): string[] => {
-      const { cadastro, guardado, renovado, foto } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
-      const novo = limpo<Consagrado>({ id, kind: 'consagrado', ...validarConsagrado(entrada), renovado, guardado, cadastro });
+      const { cadastro, guardado, renovado, foto, lugar } = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.');
+      const novo = limpo<Consagrado>({ id, kind: 'consagrado', ...validarConsagrado(entrada), renovado, lugar, guardado, cadastro });
       gravarItem(novo);
       return foto && foto !== novo.foto ? [foto] : [];
     },
@@ -305,8 +313,27 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const atual = achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), quando = doDia(dia);
       if (quando !== atual.dia && !atual.renovado?.includes(quando)) gravarItem({ ...atual, renovado: [...(atual.renovado ?? []), quando].sort() });
     },
+    /** Arrumar o altar. Sem lugar, o app volta a escolher o do objeto, e o material sai da mesa. */
+    porNaMesa: (id: string, lugar?: LugarNaMesa) => {
+      const item = get().altarItens.find((outro): outro is Consagrado | Material => outro.id === id && (outro.kind === 'consagrado' || outro.kind === 'material'));
+      if (!item) throw new Error('Objeto não encontrado.');
+      gravarItem(limpo<Consagrado | Material>({ ...item, lugar: lugar && lugarValido(lugar) }));
+    },
+    materialNaMesa: (material: string) => {
+      const lugar = lugarLivre(get().altarItens);
+      if (!lugar) throw new Error('A mesa está cheia. Tire algo dela antes.');
+      get().porNaMesa(idDoMaterial(material), lugar);
+    },
     /** "Não precisa mais": o app deixa de perguntar. */
     pararDeRenovar: (id: string) => gravarItem(limpo<Consagrado>({ ...achar<Consagrado>(id, 'consagrado', 'Objeto não encontrado.'), renovaEmMeses: undefined })),
+
+    /** O que a pessoa tem em casa. Serve para feitiço, ritual, cerimônia e para a mesa. */
+    terMaterial: (material: string, tem: boolean) => {
+      const certo = limparMateriais([lerMaterial(material)])?.[0], id = certo && idDoMaterial(certo);
+      if (!id) throw new Error('Escreva o nome do material.');
+      if (!tem) set(state => ({ altarItens: state.altarItens.filter(item => item.id !== id) }));
+      else if (!get().altarItens.some(item => item.id === id)) gravarItem({ id, kind: 'material', material: certo, cadastro: hoje() });
+    },
 
     // ---------- camada (fase 4): nada aqui paga ----------
 
@@ -319,9 +346,15 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
     },
     guardarSigilo: (entrada: EntradaDeSigilo, id?: string): Sigilo => {
       const atual = id ? achar<Sigilo>(id, 'sigilo', 'Sigilo não encontrado.') : undefined;
-      const novo = limpo<Sigilo>({ id: atual?.id ?? crypto.randomUUID(), kind: 'sigilo', ...validarSigilo(entrada), cadastro: atual?.cadastro ?? hoje() });
+      const novo = limpo<Sigilo>({ id: atual?.id ?? crypto.randomUUID(), kind: 'sigilo', ...validarSigilo(entrada), resultado: atual?.resultado, cadastro: atual?.cadastro ?? hoje() });
       gravarItem(novo);
       return novo;
+    },
+    /** O que aconteceu com ele. Sem estado, volta a ficar em aberto. Não paga. */
+    anotarSigilo: (id: string, estado?: EstadoDoSigilo, nota?: string) => {
+      const atual = achar<Sigilo>(id, 'sigilo', 'Sigilo não encontrado.');
+      if (estado && !ESTADOS_DO_SIGILO.some(item => item.id === estado)) throw new Error('Escolha o que aconteceu.');
+      gravarItem(limpo<Sigilo>({ ...atual, resultado: estado && limpo<ResultadoDoSigilo>({ estado, nota: texto(nota, LIMITES.texto), dia: hoje() }) }));
     },
     addServidor: (entrada: EntradaDeServidor): Servidor => {
       const novo = limpo<Servidor>({ id: crypto.randomUUID(), kind: 'servidor', ...validarServidor(entrada), cadastro: hoje() });
@@ -401,18 +434,35 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
 
     /** Anota que o ritual foi feito, no todo ou em parte: passo pulado não é cobrado. */
     registrarRitual: (id: string, detalhe: DetalheDoFeito = {}): Feito => {
-      const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.'), dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
+      const ritual = achar<Ritual>(id, 'ritual', 'Ritual não encontrado.');
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
       const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(id)), ...dados });
-      return gravarFeito(novo);
+      const feito = gravarFeito(novo);
+      // Cada ciclo ligado se conclui como se fosse marcado nos Ciclos, com o tempo previsto dele.
+      for (const ciclo of ciclosDoRitual(ritual.passos, get().habits, novo.dia)) if (!ciclo.feito && detalhe.ciclos?.includes(ciclo.id)) {
+        get().completeHabit(ciclo.id, get().habits.find(habit => habit.id === ciclo.id)?.plannedTimeMinutes ?? 0, novo.dia === hoje() ? new Date() : new Date(`${novo.dia}T12:00:00`));
+      }
+      return feito;
+    },
+    /** Um feitiço pronto, a cerimônia de consagração ou um ritual cerimonial guiado, que não estão na lista da pessoa. Pagam como ritual (Matheus, 24/12/2026); os dela passam por `registrarRitual`. */
+    registrarPronto: (pronto: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
+      if (!pronto.feitico && !ehCerimonia(pronto) && !ehCerimonial(pronto)) throw new Error('Ritual não encontrado.');
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? pronto.intencao });
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pronto.nome, paiId: pronto.id, elementos: elementosDosPassos(pronto.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(pronto.id)), ...dados }));
+    },
+    /** O ritual de um encontro do círculo (ADR-038). Não entra na lista de rituais; no diário e nos pontos vale como qualquer ritual, com a mesma identidade para todos. */
+    registrarRitualDoCirculo: (ritual: Ritual, detalhe: Omit<DetalheDoFeito, 'ciclos'> = {}): Feito => {
+      const dados = validarDetalhe({ ...detalhe, intencao: detalhe.intencao ?? ritual.intencao });
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: ritual.nome, paiId: ritual.id, elementos: elementosDosPassos(ritual.passos), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDoRitual(ritual.id)), ...dados }));
     },
     registrarPratica: (praticaId: string, detalhe: DetalheDoFeito = {}): Feito => {
       const pratica = praticaPorId(praticaId);
       if (!pratica) throw new Error('Prática não encontrada.');
-      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
+      const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: pratica.semTempo ? undefined : minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
       return gravarFeito(novo);
     },
     /** Muda a nota, o que sentiu e o retorno ("o que aconteceu depois"). O dia e o nome ficam. */
-    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos'> & { retorno?: string }) => {
+    updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos' | 'ciclos'> & { retorno?: string }) => {
       const atual = registro<Feito>(id, 'feito'), depois = texto(detalhe.retorno, LIMITES.nota);
       gravarRegistro(limpo<Feito>({ ...atual, ...validarDetalhe(detalhe), retorno: depois ? { dia: atual.retorno?.texto === depois ? atual.retorno.dia : hoje(), texto: depois } : undefined }));
     },
@@ -449,7 +499,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       const nome = texto(entrada.nome, LIMITES.nome), { type, config } = entrada.agenda;
       if (!nome) throw new Error('Dê um nome ao ciclo.');
       if (type === 'WEEKLY' && !config.daysOfWeek?.length) throw new Error('Escolha ao menos um dia da semana.');
-      const agenda = { recurrenceType: type, recurrenceConfig: { ...config, until: config.until && config.until >= hoje() ? config.until : undefined }, plannedTimeMinutes: minutosDe(entrada.minutos) ?? 0 }, ciclo = cicloDe(idDoCicloDoAltar(chave));
+      const agenda = { recurrenceType: type, recurrenceConfig: { ...config, until: config.until && config.until >= hoje() ? config.until : undefined }, plannedTimeMinutes: pratica?.semTempo ? 0 : minutosDe(entrada.minutos) ?? 0 }, ciclo = cicloDe(idDoCicloDoAltar(chave));
       if (ciclo) get().updateHabit(ciclo.id, { ...agenda, title: nome });
       else criarCiclo(idDoCicloDoAltar(chave), { ...agenda, title: nome, sourceRefId: chave, subareaId: pratica ? subareaDaPratica(pratica) : 'sub-espiritualidade-ritual' });
       // Se já foi feito hoje, o ciclo nasce marcado.

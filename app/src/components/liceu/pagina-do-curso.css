@@ -1,0 +1,68 @@
+/* A página de um curso (24/12/2026): a semana desenhada, uma casa por disciplina e o estudo com relógio. */
+.liceu-onde { display: grid; gap: 6px; inline-size: min(100%, 300px); margin: 10px auto 0; }
+.liceu-onde > strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-text)); }
+
+/* A próxima aula, por extenso, acima da grade. */
+.liceu-proxima { display: grid; gap: 2px; margin: 0 0 4px; text-align: center; font-size: var(--ds-text-small); }
+.liceu-proxima strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; }
+.liceu .liceu-proxima small { color: rgb(var(--el-gold)); }
+
+/* A grade: colunas iguais, a de hoje acesa. */
+.liceu-grade { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-size: var(--ds-text-micro); }
+.liceu-grade thead td { inline-size: 38px; }
+.liceu-grade th { padding: 4px 0; font-weight: 600; color: rgb(var(--el-muted)); text-align: center; }
+.liceu-grade tbody th { font-variant-numeric: tabular-nums; font-weight: 500; vertical-align: middle; }
+.liceu-grade abbr { text-decoration: none; }
+.liceu-grade th[data-hoje] { color: rgb(var(--el-gold)); }
+.liceu-grade tbody td { block-size: 46px; padding: 0; vertical-align: top; background: rgb(var(--el-canvas) / .4); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .1); }
+.liceu-grade tbody td[data-hoje] { background: rgb(var(--el-gold) / .08); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .3); }
+.liceu-grade-aula { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1px; inline-size: 100%; min-block-size: 46px; padding: 4px 2px; box-sizing: border-box; overflow: hidden; font: inherit; font-weight: 600; line-height: 1.2; text-align: center; color: rgb(var(--el-text));
+  background: color-mix(in srgb, var(--liceu) 22%, transparent); border: 1px solid color-mix(in srgb, var(--liceu) 55%, transparent); border-radius: 0; }
+/* A palavra que não cabe termina em reticências; o nome inteiro está no rótulo e na folha que se abre. */
+.liceu-grade-aula > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.liceu-grade-aula { cursor: pointer; }
+td[data-hoje] > .liceu-grade-aula { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.liceu .liceu-grade-aula small { font-size: inherit; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.liceu td[data-hoje] > .liceu-grade-aula small { color: inherit; }
+.liceu-grade:is([data-dias='6'], [data-dias='7']) { border-spacing: 2px; }
+/* Com fim de semana as colunas estreitam: só o começo do nome. A hora do fim está no rótulo e na folha. */
+.liceu-grade:is([data-dias='6'], [data-dias='7']) .liceu-grade-aula > span { text-overflow: clip; }
+.liceu .liceu-grade:is([data-dias='6'], [data-dias='7']) .liceu-grade-aula > small { display: none; }
+
+/* As disciplinas em casas retas, duas por linha. */
+.liceu-casas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.liceu-casa { display: flex; flex-direction: column; gap: 10px; inline-size: 100%; block-size: 100%; min-block-size: 64px; padding: 12px; box-sizing: border-box; cursor: pointer; font: inherit; text-align: start; color: inherit;
+  background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 0; }
+.liceu-casa-nome { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }
+.liceu-casa-nome strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
+.liceu-casa-nome svg { margin-block-start: 3px; color: rgb(var(--el-muted)); }
+.liceu-casa-media { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 8px; margin-block-start: auto; }
+.liceu-casa-media > b { font-size: var(--ds-text-title); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.liceu .liceu-casa small { font-size: var(--ds-text-micro); line-height: 1.35; }
+.liceu-casa-media[data-tom='vazio'] > b { color: rgb(var(--el-muted)); }
+.liceu .liceu-casa [data-tom='alerta'] small { color: var(--ds-perigo); }
+.liceu .liceu-casa [data-tom='atencao'] small, .liceu .liceu-casa .liceu-casa-proximo[data-perto] { color: rgb(var(--el-gold)); }
+.liceu-casa-faltas { display: grid; gap: 5px; }
+/* A régua: o preenchido e, na média, a marca de passar. */
+.liceu-regua { position: relative; grid-column: 1 / -1; display: block; block-size: 5px; background: rgb(var(--el-muted) / .22); }
+.liceu-regua > i { display: block; block-size: 100%; background: var(--liceu); }
+.liceu-regua > b { position: absolute; inset-block: -3px; inline-size: 2px; margin-inline-start: -1px; background: rgb(var(--el-gold)); }
+.liceu-casa-faltas .liceu-regua { block-size: 3px; }
+.liceu-casa-faltas .liceu-regua > i { background: rgb(var(--el-muted) / .75); }
+.liceu-casa [data-tom='alerta'] .liceu-regua > i { background: var(--ds-perigo); }
+.liceu-casa [data-tom='atencao'] .liceu-regua > i { background: rgb(var(--el-gold)); }
+@media (hover: hover) { .liceu-casa:hover { border-color: rgb(var(--el-gold) / .6); } }
+/* Em 320 px as casas ficam uma por linha. */
+@media (max-width: 339px) { .liceu-casas { grid-template-columns: minmax(0, 1fr); } }
+
+/* O estudo com relógio. */
+.liceu-estudar { display: grid; justify-items: center; }
+.liceu-estudar > .ds-botao { inline-size: min(100%, 320px); }
+.liceu-estudar b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.liceu-estudo-vivo { display: contents; }
+.tp-fundo > .liceu-emblema { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; display: grid; place-items: center; inline-size: min(108%, 420px); aspect-ratio: 1; translate: -50% -46%; border-radius: 50%; color: rgb(var(--el-gold)); box-shadow: inset 0 0 0 1px rgb(var(--el-gold) / .5), inset 0 0 0 15px rgb(var(--el-gold) / .12); opacity: .13; }
+.liceu-emblema > svg { inline-size: 60%; block-size: 60%; stroke-width: .8; }
+.liceu-vale { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+/* A última, sozinha na linha, ocupa as duas colunas. */
+.liceu-casas > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.liceu-fios > .ds-titulo-ornado + .liceu-nota { padding-block-end: 12px; text-align: center; }

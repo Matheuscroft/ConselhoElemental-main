@@ -243,17 +243,17 @@ export const TemporalYearPage: React.FC = () => {
       <section className="temporal-painel ds-moldura" aria-labelledby="temporal-anuais-titulo">
         <h2 id="temporal-anuais-titulo" className="ds-titulo-ornado">Tarefas anuais e aniversários</h2>
 
-        <div className="temporal-painel-acoes">
+        {annualTasks.length + annualAgenda.length > 0 && <div className="temporal-painel-acoes">
           <DialogTrigger asChild><button
             type="button"
             onClick={openCreateModal}
             aria-label="Adicionar entrada anual"
             className="ds-botao"
-            data-tipo={annualTasks.length + annualAgenda.length > 0 ? 'primario' : 'secundario'}
+            data-tipo="secundario"
           >
             Criar entrada anual
           </button></DialogTrigger>
-        </div>
+        </div>}
 
         {annualAgenda.length > 0 && <ul className="temporal-lista-cartoes" aria-label={`Agenda anual de ${year}`}>
           {annualAgenda.map(item => {
@@ -276,14 +276,14 @@ export const TemporalYearPage: React.FC = () => {
               <span className="ds-convite-medalhao" aria-hidden="true"><CalendarHeart /></span>
               <h3>Nenhuma entrada anual cadastrada para {year}</h3>
               <p>Crie ciclos anuais e lembretes de aniversário para organizar o ano.</p>
-              <button
+              <DialogTrigger asChild><button
                 type="button"
                 onClick={openCreateModal}
                 className="ds-botao"
                 data-tipo="primario"
               >
                 Criar primeira entrada
-              </button>
+              </button></DialogTrigger>
             </div>
           ) : (
             annualTasks.map((task) => {

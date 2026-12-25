@@ -26,6 +26,8 @@ import type { StoreGet, StoreSet } from './types';
 export const CICLO_DE_AULAS = 'aulas';
 export const CICLO_DE_ESTUDO = 'estudo';
 
+/** Os minutos previstos por dia no ciclo de estudo; 30 enquanto a pessoa não disser. */
+export const minutosDeEstudo = (habits: readonly Habit[]) => cicloDoLiceu(habits, CICLO_DE_ESTUDO)?.plannedTimeMinutes || 30;
 export const cicloDoLiceu = (habits: readonly Habit[], qual: string): Habit | undefined =>
   habits.find(habit => habit.sourceModule === 'modulo_liceu' && habit.sourceRefId === qual && !habit.parentId);
 

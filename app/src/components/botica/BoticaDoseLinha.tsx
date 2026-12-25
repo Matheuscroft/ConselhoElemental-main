@@ -5,6 +5,7 @@ import type { Habit } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { readBoticaSettings, unidadeDe, type HorarioBotica, type ItemBotica } from '@/lib/botica/itens';
+import { horariosNoDia } from '@/lib/botica/fases';
 import { ACENTO, AURA, TINTA } from '@/lib/design/palette';
 import { CorpoDaConta, FitaDaConta } from '@/components/cycles/ContaDoFio';
 import { CartaoDetalhado, CartaoLinha, estiloDoElemento } from '@/components/cycles/CartaoDoCiclo';
@@ -17,9 +18,9 @@ import { NOME_DA_BOTICA } from '@/lib/botica/nome';
 export interface LinhaDeDose { habit: Habit; item: ItemBotica; horario: HorarioBotica }
 
 /** Visão Horário dos Ciclos: o ciclo de um item vira uma linha por dose, cada uma no seu horário. */
-export function linhasDeDose(habit: Habit, botica: unknown): LinhaDeDose[] {
+export function linhasDeDose(habit: Habit, botica: unknown, date: Date): LinhaDeDose[] {
   const item = readBoticaSettings(botica).itens.find(entry => entry.id === habit.sourceRefId);
-  return item ? item.horarios.map(horario => ({ habit, item, horario })) : [];
+  return item ? horariosNoDia(item, dailyDateKey(date)).map(horario => ({ habit, item, horario })) : [];
 }
 
 export const doseTomada = (linha: LinhaDeDose, date: Date) =>

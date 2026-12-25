@@ -6,8 +6,12 @@ import type { MarcoDaPlanta, RegistroDeDiario, RegistroDoJardim } from './tipos'
 export const MARCOS: readonly { id: MarcoDaPlanta; nome: string }[] = [
   { id: 'folha', nome: 'Folha nova' }, { id: 'flor', nome: 'Floração' }, { id: 'muda', nome: 'Muda' }, { id: 'colheita', nome: 'Colheita' },
 ];
+/** Os marcos que só a horta oferece. */
+export const MARCOS_DA_HORTA: typeof MARCOS = [{ id: 'broto', nome: 'Brotou' }, { id: 'ponto', nome: 'No ponto de colher' }];
+const TODOS = [...MARCOS, ...MARCOS_DA_HORTA];
+export const marcoExiste = (marco: string) => TODOS.some(item => item.id === marco);
 export const NOTA_DO_DIARIO_MAX = 500;
-export const nomeDoMarco = (marco: MarcoDaPlanta | undefined) => MARCOS.find(item => item.id === marco)?.nome;
+export const nomeDoMarco = (marco: MarcoDaPlanta | undefined) => TODOS.find(item => item.id === marco)?.nome;
 
 export type FotoDaPlanta = RegistroDeDiario & { foto: string };
 

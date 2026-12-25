@@ -1,0 +1,60 @@
+/** Pinta as cenas da página da Bruxaria em `public/compendio/bruxaria/cenas` ou, com `--wicca`, `--alquimia`, `--teosofia`, `--budismo`, `--hinduismo`, `--nordica`, `--celta`, `--taoismo`, `--egito`, `--grecia`, `--caos`, `--iching` ou `--cerimonial`, as de cada uma dessas páginas, em `public/compendio/<nome>/cenas`. Antes, as peças: `desenhar-pedras.mjs --bruxaria`, `--alquimia` e `--budismo`. Uso: node scripts/desenhos/desenhar-cenas.mjs [--wicca|--alquimia|--teosofia|--budismo|--hinduismo|--nordica|--celta|--taoismo|--egito|--grecia|--caos|--iching|--cerimonial] [ids…] [--prova pasta] */
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import puppeteer from 'puppeteer';
+import sharp from 'sharp';
+import { CENAS as DA_BRUXARIA } from './cenas-da-bruxaria.mjs';
+import { CENAS_DO_BUDISMO } from './cenas-do-budismo.mjs';
+import { CENAS_DO_HINDUISMO } from './cenas-do-hinduismo.mjs';
+import { CENAS_DA_NORDICA } from './cenas-da-nordica.mjs';
+import { CENAS_DA_CELTA } from './cenas-da-celta.mjs';
+import { CENAS_DA_ALQUIMIA } from './cenas-da-alquimia.mjs';
+import { CENAS_DA_TEOSOFIA } from './cenas-da-teosofia.mjs';
+import { CENAS_DO_EGITO } from './cenas-do-egito.mjs';
+import { CENAS_DO_TAOISMO } from './cenas-do-taoismo.mjs';
+import { CENAS_DA_WICCA } from './cenas-da-wicca.mjs';
+
+const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), wicca = args.includes('--wicca'), alquimia = args.includes('--alquimia'), teosofia = args.includes('--teosofia'), celta = args.includes('--celta'), nordica = celta || args.includes('--nordica'), hinduismo = nordica || args.includes('--hinduismo'), budismo = hinduismo || args.includes('--budismo'), taoismo = args.includes('--taoismo'), egito = args.includes('--egito'), caos = args.includes('--caos'), iching = args.includes('--iching'), grecia = args.includes('--grecia'), cerimonial = args.includes('--cerimonial'), CENAS = caos || iching || grecia || cerimonial ? null : egito ? CENAS_DO_EGITO : taoismo ? CENAS_DO_TAOISMO : celta ? CENAS_DA_CELTA : nordica ? CENAS_DA_NORDICA : hinduismo ? CENAS_DO_HINDUISMO : budismo ? CENAS_DO_BUDISMO : teosofia ? CENAS_DA_TEOSOFIA : alquimia ? CENAS_DA_ALQUIMIA : wicca ? CENAS_DA_WICCA : DA_BRUXARIA, pasta = prova ?? `public/compendio/${cerimonial ? 'cerimonial' : grecia ? 'grecia' : iching ? 'iching' : caos ? 'caos' : egito ? 'egito' : taoismo ? 'taoismo' : celta ? 'celta' : nordica ? 'nordica' : hinduismo ? 'hinduismo' : budismo ? 'budismo' : teosofia ? 'teosofia' : alquimia ? 'alquimia' : wicca ? 'wicca' : 'bruxaria'}/cenas`;
+await mkdir(pasta, { recursive: true });
+// Sem a margem vazia, a sombra encosta no pé de cada peça.
+const ler = nome => readFile(new URL(nome, import.meta.url), 'utf8'), fotos = {};
+for (const origem of ['public/altar', 'public/compendio/ervas', 'public/compendio/pedras', 'public/compendio/bruxaria', ...(alquimia ? ['public/compendio/alquimia'] : []), ...(budismo ? ['public/compendio/budismo', 'public/compendio/alquimia'] : []), ...(hinduismo ? ['public/compendio/hinduismo'] : []), ...(nordica ? ['public/compendio/nordica'] : []), ...(celta ? ['public/compendio/celta'] : [])]) for (const nome of await readdir(origem)) if (nome.endsWith('.webp')) fotos[nome.slice(0, -5)] = `data:image/png;base64,${(await sharp(join(origem, nome)).trim().png().toBuffer()).toString('base64')}`;
+const navegador = await puppeteer.launch({ headless: true, args: ['--disable-gpu'] });
+try {
+  const pagina = await navegador.newPage(); pagina.on('pageerror', erro => console.log('ERRO', erro.message));
+  await pagina.addScriptTag({ content: `{${(await ler('./ervas.mjs')).replace(/^export /gm, '')}\nwindow.criarPincel = criarPincel;}` });
+  await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-bruxaria.mjs')).replace(/^export /gm, '')}\nObject.assign(window, { criarCenario, CENAS, fogueira, lenha });}` });
+  if (wicca) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-wicca.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_WICCA;}` });
+  if (alquimia || budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-alquimia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_ALQUIMIA; Object.assign(window, { sol, raios, pedra, chao, solto, pena, ave, parede });}` });
+  if (budismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-budismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_BUDISMO; Object.assign(window, { cerejeira, figueira, serras, folhaDagua, aneis, bambuzal, varanda, chuva, degraus, reflexo });}` });
+  if (hinduismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-hinduismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_HINDUISMO; Object.assign(window, { neve });}` });
+  if (nordica) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-nordica.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_NORDICA; Object.assign(window, { quadro, faixa, casa, acesa, tronco, freixo, salao, lareira, fiorde, linha, visco, raio, trigo, cachoeira, nevando });}` });
+  if (celta) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-celta.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_CELTA;}` });
+  if (teosofia) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-teosofia.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_TEOSOFIA;}` });
+  if (egito) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-egito.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_EGITO;}` });
+  if (taoismo) await pagina.addScriptTag({ content: `{${(await ler('./cenas-do-taoismo.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_TAOISMO;}` });
+  // A Grécia usa as curvas, o ouro, a espiga e a cobra do Egito.
+  if (grecia) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-do-egito.mjs')}\n${await ler('./cenas-da-grecia.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_GRECIA;}` });
+  // O caos usa a figura e as luzes da Teosofia, e por isso os dois arquivos entram no mesmo bloco.
+  if (caos) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-da-teosofia.mjs')}\n${await ler('./cenas-do-caos.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_CAOS;}` });
+  // O I Ching usa os picos, os pinheiros e as nuvens do Taoismo.
+  if (iching) await pagina.addScriptTag({ content: `{${`${await ler('./cenas-do-taoismo.mjs')}\n${await ler('./cenas-do-iching.mjs')}`.replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DO_ICHING;}` });
+  if (cerimonial) await pagina.addScriptTag({ content: `{${(await ler('./cenas-da-cerimonial.mjs')).replace(/^export /gm, '')}\nwindow.CENAS = CENAS_DA_CERIMONIAL;}` });
+  await pagina.evaluate(async fotos => { window.FOTOS = {}; await Promise.all(Object.entries(fotos).map(async ([nome, url]) => { const foto = new Image(); foto.src = url; await foto.decode(); window.FOTOS[nome] = foto; })); }, fotos);
+  for (const id of ids.length ? ids : await pagina.evaluate(() => Object.keys(window.CENAS))) {
+    const inicio = Date.now(), dados = await pagina.evaluate(id => {
+      const { w, h, pintar } = window.CENAS[id], tela = document.createElement('canvas'); tela.width = w; tela.height = h; const g = tela.getContext('2d'), pincel = window.criarPincel(g);
+      pincel.semear([...id].reduce((soma, letra) => soma * 31 + letra.charCodeAt(0) | 0, 7) >>> 1 || 1); pintar(window.criarCenario(g, w, h, window.FOTOS, pincel)); return tela.toDataURL('image/png').split(',')[1];
+    }, id);
+    const pronta = await sharp(Buffer.from(dados, 'base64')).resize({ width: /^(forma|olhar|imortal|deus|guarda)-/.test(id) ? 600 : id.startsWith('lado-') ? 800 : 960 }).webp({ quality: 78, effort: 6 }).toBuffer();
+    await writeFile(join(pasta, `${id}.webp`), pronta); console.log(id, `${Date.now() - inicio} ms`, `${(pronta.length / 1024).toFixed(1)} KB`);
+  }
+  // As miniaturas do quadro dos 64: em cima, os trigramas do alto; embaixo, os de baixo, na ordem de `TRIGRAMAS` em `lib/altar/guias/taoismo.ts`.
+  if (iching && !prova) {
+    const ordem = ['ceu', 'lago', 'fogo', 'trovao', 'vento', 'agua', 'montanha', 'terra'], metade = (lado, id) => sharp(join(pasta, `${lado}-${id}.webp`)).resize(120, 74, { fit: 'cover' }).toBuffer();
+    const cima = await Promise.all(ordem.map(id => metade('cima', id))), baixo = await Promise.all(ordem.map(id => metade('baixo', id)));
+    const casas = ordem.flatMap((_, x) => [{ input: cima[x], left: x * 120, top: 0 }, { input: baixo[x], left: x * 120, top: 74 }]);
+    await sharp({ create: { width: 960, height: 148, channels: 3, background: '#0b1226' } }).composite(casas).webp({ quality: 80, effort: 6 }).toFile(join(pasta, 'quadro.webp'));
+  }
+} finally { await navegador.close(); }

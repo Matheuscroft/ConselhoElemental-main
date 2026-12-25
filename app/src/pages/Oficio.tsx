@@ -8,6 +8,10 @@ import { PontoDoOficio } from '@/components/oficio/PontoDoOficio';
 import { SemanaEmCristas, type DiaDaSemana } from '@/components/oficio/SemanaEmCristas';
 import { BancoDeHorasDoOficio, JornadasDoOficio } from '@/components/oficio/BancoEJornadas';
 import { PadroesDoOficio } from '@/components/oficio/PadroesDoOficio';
+import { CamposDoDia } from '@/components/oficio/CamposDoDia';
+import { EscolherCampos } from '@/components/oficio/EscolherCampos';
+import { MesDoOficio } from '@/components/oficio/MesDoOficio';
+import { camposDo } from '@/lib/oficio/campos';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { feriadosDoAno } from '@/lib/oficio/feriados';
 import { feriadosLocaisDoAno } from '@/lib/oficio/feriados-locais';
@@ -83,18 +87,15 @@ const resumoDaExcecao = (excecao: Excecao) => {
   return `${tipo}, ${quando}${detalhe ? ` (${detalhe})` : ''}`;
 };
 
-function DiaDoOficio({ oficio }: { oficio: Oficio }) {
+/** O turno de hoje, sempre no alto: o previsto, o relógio e quanto vale. */
+function TurnoDeHoje({ oficio }: { oficio: Oficio }) {
   const id = useId();
   const turnos = useAppStore(state => state.workShifts), excecoes = useAppStore(state => state.workExceptions), habits = useAppStore(state => state.habits);
   const hoje = chaveDoDia(new Date()), previsto = previstoDoDia(oficio, excecoes, hoje);
   const habit = findOficioHabit(habits, oficio.id), feita = habit?.completions.find(item => item.dateKey === hoje);
   const registrado = minutosDoDia(turnos, oficio.id, hoje);
-  const [nota, setNota] = useState(feita?.oficio?.nota ?? ''), [erro, setErro] = useState('');
-  const avaliar = (parte: { foco?: number; desgaste?: number; nota?: string }) => {
-    try { setErro(''); useAppStore.getState().registrarAutoavaliacao(oficio.id, hoje, parte); } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível registrar.'); }
-  };
   return <section className="ds-moldura" aria-labelledby={`${id}-hoje`}>
-    <h2 id={`${id}-hoje`} className="ds-titulo-ornado">Hoje</h2>
+    <h2 id={`${id}-hoje`} className="ds-titulo-ornado">Turno de hoje</h2>
     <p className="oficio-janela">{previsto.turnos.length ? `Previsto: ${janelaDosTurnos(previsto.turnos)} (${horasEm(previsto.minutos)})`
       : previsto.feriado ? `Feriado: ${previsto.feriado}. Sem trabalho previsto.` : previsto.motivo === 'sem-turno' ? 'Sem turno previsto hoje.' : previsto.motivo === 'ferias' ? 'Férias. Sem trabalho previsto.'
         : previsto.motivo === 'afastamento' ? 'Afastamento. Sem trabalho previsto.' : previsto.motivo === 'folga' ? 'Folga.' : 'Sem trabalho previsto.'}</p>
@@ -102,16 +103,28 @@ function DiaDoOficio({ oficio }: { oficio: Oficio }) {
     <p className="oficio-dica">{feita?.oficio
       ? `Dia concluído: ${horasEm(feita.oficio.minutos)} ${feita.oficio.origem === 'ponto' ? 'pelo ponto' : 'pela jornada prevista'}, ${feita.xpAwarded ?? 0} pontos.`
       : registrado > 0 ? `Registrado até agora: ${horasEm(registrado)}.` : `Valor do dia previsto: ${pontosDoOficio(previsto.minutos, versaoEsforco(oficio))} pontos.`}</p>
-    {feita?.oficio && <div className="oficio-avaliacao" role="group" aria-labelledby={`${id}-aval`}>
-      <h3 id={`${id}-aval`}>Como foi o dia?</h3>
-      <p className="oficio-dica">Isso não muda a pontuação. Serve só para você ver padrões.</p>
-      <fieldset><legend>Foco</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_FOCO.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.foco === i + 1} onClick={() => avaliar({ foco: i + 1 })}>{rotulo}</button>)}</div></fieldset>
-      <fieldset><legend>Desgaste</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_DESGASTE.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.desgaste === i + 1} onClick={() => avaliar({ desgaste: i + 1 })}>{rotulo}</button>)}</div></fieldset>
-      <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={2} maxLength={500} value={nota} onChange={evento => setNota(evento.target.value)} onBlur={() => nota !== (feita.oficio?.nota ?? '') && avaliar({ nota })} /></label>
-      {erro && <p className="oficio-erro" role="alert">{erro}</p>}
-    </div>}
   </section>;
 }
+
+/** Foco, desgaste e nota do dia concluído. Nunca muda os pontos. */
+function ComoFoiODia({ oficio }: { oficio: Oficio }) {
+  const id = useId(), hoje = chaveDoDia(new Date()), feita = useAppStore(state => findOficioHabit(state.habits, oficio.id)?.completions.find(item => item.dateKey === hoje));
+  const [nota, setNota] = useState(feita?.oficio?.nota ?? ''), [erro, setErro] = useState('');
+  const avaliar = (parte: { foco?: number; desgaste?: number; nota?: string }) => {
+    try { setErro(''); useAppStore.getState().registrarAutoavaliacao(oficio.id, hoje, parte); } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível registrar.'); }
+  };
+  if (!feita?.oficio) return null;
+  return <section className="ds-moldura" aria-labelledby={`${id}-aval`}>
+      <h2 id={`${id}-aval`} className="ds-titulo-ornado">Como foi o dia?</h2>
+      <p className="oficio-dica">Isso não muda a pontuação. Serve só para você ver padrões.</p>
+      <fieldset className="ds-campo oficio-escolha"><legend>Foco</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_FOCO.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.foco === i + 1} onClick={() => avaliar({ foco: i + 1 })}>{rotulo}</button>)}</div></fieldset>
+      <fieldset className="ds-campo oficio-escolha"><legend>Desgaste</legend><div className="ds-fichas ds-fichas--linha">{NIVEIS_DESGASTE.map((rotulo, i) => <button key={rotulo} type="button" aria-pressed={feita.oficio?.desgaste === i + 1} onClick={() => avaliar({ desgaste: i + 1 })}>{rotulo}</button>)}</div></fieldset>
+      <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={2} maxLength={500} value={nota} onChange={evento => setNota(evento.target.value)} onBlur={() => nota !== (feita.oficio?.nota ?? '') && avaliar({ nota })} /></label>
+      {erro && <p className="oficio-erro" role="alert">{erro}</p>}
+  </section>;
+}
+const ABAS = [{ id: 'hoje', rotulo: 'Hoje' }, { id: 'semana', rotulo: 'Semana' }, { id: 'ajustes', rotulo: 'Ajustes' }] as const;
+type Aba = typeof ABAS[number]['id'];
 const versaoEsforco = (oficio: Oficio) => (oficio.versoes.filter(item => item.valeDesde <= chaveDoDia(new Date())).at(-1) ?? oficio.versoes.at(-1)!).esforco;
 
 function SemanaDoOficio({ oficio }: { oficio: Oficio }) {
@@ -127,17 +140,23 @@ function SemanaDoOficio({ oficio }: { oficio: Oficio }) {
     <p className="oficio-dica">{previsto > 0 ? `Na semana: ${horasEm(total)} trabalhadas de ${horasEm(previsto)} previstas.` : `Na semana: ${horasEm(total)} trabalhadas.`}{previsto > 0 && total > previsto ? ` Horas extras: ${horasEm(total - previsto)}, que valem na mesma proporção.` : ''}</p></>;
 }
 
-/** O módulo Ofício (ADR-008): trabalho, jornada e turnos. A área é sempre Fogo › Profissão; os pontos vêm das horas trabalhadas. */
+/**
+ * O módulo Ofício (ADR-008): o relógio do turno no alto e três abas. Hoje (anotações da profissão e como foi o dia), Semana (horas,
+ * mês, banco de horas e padrões) e Ajustes (ofício, jornada, campos, exceções). A área é sempre Fogo › Profissão; os pontos vêm
+ * das horas trabalhadas.
+ */
 export function PaginaOficio() {
   const id = useId();
   const [params, setParams] = useSearchParams();
   const jobs = useAppStore(state => state.workJobs), excecoes = useAppStore(state => state.workExceptions);
   const [cadastrando, setCadastrando] = useState(false), [editando, setEditando] = useState(false), [excecaoAberta, setExcecaoAberta] = useState(false);
-  const [apagar, setApagar] = useState(false), [mensagem, setMensagem] = useState('');
+  const [apagar, setApagar] = useState(false), [mensagem, setMensagem] = useState(''), [campos, setCampos] = useState(false);
   const escolhido = jobs.find(item => item.id === params.get('id')) ?? jobs.find(item => !item.encerramento) ?? jobs[0];
   const hoje = new Date(), ano = hoje.getFullYear();
   useCalendarioLocal();
   const store = useAppStore.getState;
+  const pedida = ABAS.find(item => item.id === params.get('aba'))?.id ?? 'hoje', abas = ABAS.filter(item => item.id !== 'hoje' || !escolhido?.encerramento), aba: Aba = abas.some(item => item.id === pedida) ? pedida : 'semana';
+  const irPara = (outra: Aba) => setParams({ ...(params.get('id') ? { id: params.get('id')! } : {}), ...(outra === 'hoje' ? {} : { aba: outra }) }, { replace: true, preventScrollReset: true });
 
   if (cadastrando || (editando && escolhido)) return <AppLayout><div className="elemental-system oficio">
     <CadastroDoOficio editando={editando ? escolhido : undefined} aoCancelar={() => { setCadastrando(false); setEditando(false); }}
@@ -153,7 +172,7 @@ export function PaginaOficio() {
       <nav aria-label="Navegação do Ofício"><Link className="ds-elo" to={areaHref('fogo', AREA_PROFISSAO)}><ArrowLeft size={16} aria-hidden="true" />Profissão</Link></nav>
       <header className="ds-topo-guia">
         <h1>Ofício</h1>
-        <p>Seu trabalho, a jornada e os turnos. Cada hora trabalhada rende pontos em Fogo, na área Profissão.</p>
+        <p>{escolhido ? [escolhido.profissao.texto, escolhido.empresa].filter(Boolean).join(' · ') : 'Seu trabalho, a jornada e os turnos. Cada hora trabalhada rende pontos em Fogo, na área Profissão.'}</p>
       </header>
       <p className="oficio-mensagem" role="status">{mensagem}</p>
 
@@ -163,65 +182,78 @@ export function PaginaOficio() {
         <p>Tudo bem: aposentado, entre trabalhos ou estudando. Nada é cobrado. Quando houver um trabalho, cadastre para ver a jornada nos Ciclos e somar as horas.</p>
         <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setCadastrando(true)}><Plus size={16} aria-hidden="true" />Cadastrar um ofício</button>
       </section> : <>
-        {jobs.length > 1 && <Abas rotulo="Seus ofícios" base={`${id}-oficios`} ativa={escolhido.id} aoMudar={outro => setParams({ id: outro }, { replace: true })}
-          abas={jobs.map(item => ({ id: item.id, rotulo: `${item.profissao.texto}${item.empresa ? ` · ${item.empresa}` : ''}${item.encerramento ? ' (encerrado)' : ''}` }))} />}
+        {jobs.length > 1 && <div className="ds-fichas ds-fichas--linha oficio-meses" role="group" aria-label="Seus ofícios">
+          {jobs.map(item => <button key={item.id} type="button" aria-pressed={item.id === escolhido.id} onClick={() => setParams({ id: item.id, ...(aba === 'hoje' ? {} : { aba }) }, { replace: true, preventScrollReset: true })}>{`${item.profissao.texto}${item.empresa ? ` · ${item.empresa}` : ''}${item.encerramento ? ' (encerrado)' : ''}`}</button>)}</div>}
 
-        <section aria-labelledby={`${id}-ficha`} className="oficio-ficha ds-moldura">
-          <h2 id={`${id}-ficha`} className="ds-titulo-ornado">{escolhido.profissao.texto}</h2>
-          <p>{[escolhido.cargo, escolhido.empresa, escolhido.ramo].filter(Boolean).join(' · ') || 'Sem empresa informada'}</p>
-          <p className="oficio-dica">{VINCULOS.find(item => item[0] === escolhido.vinculo)?.[1]} · {MODALIDADES.find(item => item[0] === escolhido.modalidade)?.[1]}
-            {tempoDeCasa(escolhido.entrada, hoje) ? ` · ${tempoDeCasa(escolhido.entrada, hoje)} de casa` : ''}</p>
-          {escolhido.encerramento && <p className="oficio-dica">Encerrado em {dataCurta(escolhido.encerramento)}. O histórico fica.
-            <button type="button" className="ds-elo" onClick={() => { store().reabrirOficio(escolhido.id); setMensagem('Ofício reaberto.'); }}>Reabrir</button></p>}
-          <div className="oficio-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button></div>
-        </section>
+        {!escolhido.encerramento && <TurnoDeHoje key={escolhido.id} oficio={escolhido} />}
 
-        {!escolhido.encerramento && <DiaDoOficio oficio={escolhido} />}
+        <Abas rotulo="Partes do Ofício" base={`${id}-parte`} ativa={aba} aoMudar={irPara} abas={abas} />
+        <div role="tabpanel" aria-labelledby={`${id}-parte-aba-${aba}`} className="oficio-painel">
+          {aba === 'hoje' && <>
+            <CamposDoDia key={escolhido.id} oficio={escolhido} aoPersonalizar={() => setCampos(true)} />
+            <ComoFoiODia key={`dia-${escolhido.id}`} oficio={escolhido} />
+          </>}
+          {aba === 'semana' && <>
+            <section className="ds-moldura" aria-labelledby={`${id}-semana`}>
+              <h2 id={`${id}-semana`} className="ds-titulo-ornado">Semana</h2>
+              <SemanaDoOficio oficio={escolhido} />
+            </section>
+            <MesDoOficio oficio={escolhido} />
+            <BancoDeHorasDoOficio oficio={escolhido} />
+            <PadroesDoOficio oficio={escolhido} />
+          </>}
+          {aba === 'ajustes' && <>
+            <section aria-labelledby={`${id}-ficha`} className="oficio-ficha ds-moldura">
+              <h2 id={`${id}-ficha`} className="ds-titulo-ornado">{escolhido.profissao.texto}</h2>
+              <p>{[escolhido.cargo, escolhido.empresa, escolhido.ramo].filter(Boolean).join(' · ') || 'Sem empresa informada'}</p>
+              <p className="oficio-dica">{VINCULOS.find(item => item[0] === escolhido.vinculo)?.[1]} · {MODALIDADES.find(item => item[0] === escolhido.modalidade)?.[1]}
+                {tempoDeCasa(escolhido.entrada, hoje) ? ` · ${tempoDeCasa(escolhido.entrada, hoje)} de casa` : ''}</p>
+              {escolhido.encerramento && <p className="oficio-dica">Encerrado em {dataCurta(escolhido.encerramento)}. O histórico fica.
+                <button type="button" className="ds-elo" onClick={() => { store().reabrirOficio(escolhido.id); setMensagem('Ofício reaberto.'); }}>Reabrir</button></p>}
+              <div className="oficio-acoes"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar</button></div>
+            </section>
+            <JornadasDoOficio oficio={escolhido} />
+            <section className="ds-moldura" aria-labelledby={`${id}-campos`}>
+              <h2 id={`${id}-campos`} className="ds-titulo-ornado">Campos do trabalho</h2>
+              <p className="oficio-dica">{camposDo(escolhido).length ? camposDo(escolhido).map(campo => campo.nome).join(' · ') : 'Nenhum campo por enquanto.'}</p>
+              <div className="oficio-acoes oficio-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCampos(true)}>Escolher os campos</button></div>
+            </section>
+            <section className="ds-moldura" aria-labelledby={`${id}-excecoes`}>
+              <h2 id={`${id}-excecoes`} className="ds-titulo-ornado">Exceções</h2>
+              {!excecaoAberta && <div className="oficio-acoes oficio-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setExcecaoAberta(true)}><Plus size={16} aria-hidden="true" />Adicionar</button></div>}
+              {excecaoAberta && <NovaExcecao oficioId={escolhido.id} aoFechar={() => setExcecaoAberta(false)} />}
+              {(() => {
+                const dele = excecoes.filter(item => item.oficioId === escolhido.id).sort((a, b) => a.de < b.de ? 1 : -1);
+                return dele.length === 0 ? <p className="oficio-dica">Nenhuma exceção. Os feriados nacionais já entram como folga; se você trabalha em um, adicione “Feriado” marcando que trabalha.</p>
+                  : <ul className="oficio-lista">{dele.map(item => <li key={item.id}><span>{resumoDaExcecao(item)}</span>
+                    <button type="button" className="ds-elo" aria-label={`Remover: ${resumoDaExcecao(item)}`} onClick={() => store().removeExcecao(item.id)}><Trash2 size={14} aria-hidden="true" />Remover</button></li>)}</ul>;
+              })()}
+              <details className="oficio-feriados"><summary>Feriados nacionais de {ano}</summary>
+                <ul>{feriadosDoAno(ano).map(item => <li key={item.dia}>{dataCurta(item.dia)} · {item.nome}{item.facultativo ? ' (ponto facultativo)' : ''}</li>)}</ul>
+                {escolhido.cidade
+                  ? <><h3>{escolhido.cidade.nome} ({escolhido.cidade.uf})</h3>
+                    {feriadosLocaisDoAno(escolhido.cidade.ibge, ano).length
+                      ? <ul>{feriadosLocaisDoAno(escolhido.cidade.ibge, ano).map(item => <li key={`${item.origem}-${item.dia}-${item.nome}`}>{dataCurta(item.dia)} · {item.nome} ({item.origem === 'cidade' ? 'municipal' : 'estadual'})</li>)}</ul>
+                      : <p className="oficio-dica">Sem feriados estaduais ou municipais na base para essa cidade.</p>}
+                    <p className="oficio-dica">A base é pública e incompleta, e as datas se repetem todo ano. Se faltar um feriado ou algum estiver errado, cadastre à mão em Exceções.</p></>
+                  : <p className="oficio-dica">Informe a cidade em Editar para ver os feriados do seu estado e da sua cidade. Você também pode cadastrá-los à mão.</p>}</details>
+            </section>
+            <section aria-labelledby={`${id}-desloc`}>
+              <div className="oficio-desloc" aria-disabled="true" data-desativado>
+                <Car size={22} aria-hidden="true" />
+                <div><h2 id={`${id}-desloc`}>Deslocamento: em breve</h2><p>O caminho até o trabalho vai poder render pontos em Terra, na área Logística. Ainda não está ativo.</p></div>
+              </div>
+            </section>
 
-        <section className="ds-moldura" aria-labelledby={`${id}-semana`}>
-          <h2 id={`${id}-semana`} className="ds-titulo-ornado">Semana</h2>
-          <SemanaDoOficio oficio={escolhido} />
-        </section>
-
-        <BancoDeHorasDoOficio oficio={escolhido} />
-        <JornadasDoOficio oficio={escolhido} />
-        <PadroesDoOficio oficio={escolhido} />
-
-        <section className="ds-moldura" aria-labelledby={`${id}-excecoes`}>
-          <h2 id={`${id}-excecoes`} className="ds-titulo-ornado">Exceções</h2>
-          {!excecaoAberta && <div className="oficio-acoes oficio-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setExcecaoAberta(true)}><Plus size={16} aria-hidden="true" />Adicionar</button></div>}
-          {excecaoAberta && <NovaExcecao oficioId={escolhido.id} aoFechar={() => setExcecaoAberta(false)} />}
-          {(() => {
-            const dele = excecoes.filter(item => item.oficioId === escolhido.id).sort((a, b) => a.de < b.de ? 1 : -1);
-            return dele.length === 0 ? <p className="oficio-dica">Nenhuma exceção. Os feriados nacionais já entram como folga; se você trabalha em um, adicione “Feriado” marcando que trabalha.</p>
-              : <ul className="oficio-lista">{dele.map(item => <li key={item.id}><span>{resumoDaExcecao(item)}</span>
-                <button type="button" className="ds-elo" aria-label={`Remover: ${resumoDaExcecao(item)}`} onClick={() => store().removeExcecao(item.id)}><Trash2 size={14} aria-hidden="true" />Remover</button></li>)}</ul>;
-          })()}
-          <details className="oficio-feriados"><summary>Feriados nacionais de {ano}</summary>
-            <ul>{feriadosDoAno(ano).map(item => <li key={item.dia}>{dataCurta(item.dia)} · {item.nome}{item.facultativo ? ' (ponto facultativo)' : ''}</li>)}</ul>
-            {escolhido.cidade
-              ? <><h3>{escolhido.cidade.nome} ({escolhido.cidade.uf})</h3>
-                {feriadosLocaisDoAno(escolhido.cidade.ibge, ano).length
-                  ? <ul>{feriadosLocaisDoAno(escolhido.cidade.ibge, ano).map(item => <li key={`${item.origem}-${item.dia}-${item.nome}`}>{dataCurta(item.dia)} · {item.nome} ({item.origem === 'cidade' ? 'municipal' : 'estadual'})</li>)}</ul>
-                  : <p className="oficio-dica">Sem feriados estaduais ou municipais na base para essa cidade.</p>}
-                <p className="oficio-dica">A base é pública e incompleta, e as datas se repetem todo ano. Se faltar um feriado ou algum estiver errado, cadastre à mão em Exceções.</p></>
-              : <p className="oficio-dica">Informe a cidade em Editar para ver os feriados do seu estado e da sua cidade. Você também pode cadastrá-los à mão.</p>}</details>
-        </section>
-
-        <section aria-labelledby={`${id}-desloc`}>
-          <div className="oficio-desloc" aria-disabled="true" data-desativado>
-            <Car size={22} aria-hidden="true" />
-            <div><h2 id={`${id}-desloc`}>Deslocamento: em breve</h2><p>O caminho até o trabalho vai poder render pontos em Terra, na área Logística. Ainda não está ativo.</p></div>
-          </div>
-        </section>
-
-        <section className="oficio-perigo" aria-label="Encerrar ou apagar">
-          {!escolhido.encerramento && <button type="button" className="ds-elo" onClick={() => { store().encerrarOficio(escolhido.id, chaveDoDia(new Date())); setMensagem('Ofício encerrado hoje. O ciclo para e o histórico fica.'); }}>Saí dessa empresa</button>}
-          <button type="button" className="ds-elo" onClick={() => setApagar(true)}><Trash2 size={16} aria-hidden="true" />Apagar este ofício</button>
-        </section>
+            <section className="oficio-perigo" aria-label="Encerrar ou apagar">
+              {!escolhido.encerramento && <button type="button" className="ds-elo" onClick={() => { store().encerrarOficio(escolhido.id, chaveDoDia(new Date())); setMensagem('Ofício encerrado hoje. O ciclo para e o histórico fica.'); }}>Saí dessa empresa</button>}
+              <button type="button" className="ds-elo" onClick={() => setApagar(true)}><Trash2 size={16} aria-hidden="true" />Apagar este ofício</button>
+            </section>
+            <p className="oficio-dica"><button type="button" className="ds-elo" onClick={() => setCadastrando(true)}><Plus size={14} aria-hidden="true" />Outro ofício</button></p>
+          </>}
+        </div>
+        {campos && <EscolherCampos oficio={escolhido} aoFechar={() => setCampos(false)} />}
       </>}
-      {escolhido && <p className="oficio-dica"><button type="button" className="ds-elo" onClick={() => setCadastrando(true)}><Plus size={14} aria-hidden="true" />Outro ofício</button></p>}
-
       <AlertDialog open={apagar} onOpenChange={setApagar}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Apagar este ofício?</AlertDialogTitle>
           <AlertDialogDescription>Os turnos e as exceções dele são apagados e o ciclo sai dos Ciclos. Os pontos que já entraram ficam.</AlertDialogDescription></AlertDialogHeader>

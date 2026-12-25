@@ -130,7 +130,7 @@ Cerca de 50 profissões comuns, com busca e texto livre sempre permitido (a CBO 
 - esforço sugerido;
 - regime mais comum (enfermeiro → escala, por exemplo).
 
-Nada de regra própria por profissão. O vínculo também sugere o regime: empresário sugere o flexível e Empreendedorismo como área secundária.
+Nada de regra própria de pontos por profissão; os campos do dia por família (24/12/2026) estão adiante. O vínculo também sugere o regime: empresário sugere o flexível e Empreendedorismo como área secundária.
 
 ### Regimes de jornada
 
@@ -317,6 +317,39 @@ A base de feriados estaduais e municipais (fase 2) **não** vai para essas tabel
    - aniversário de empresa;
    - exportar.
 4. **Deslocamento** (pendência própria, com regra de pontos a decidir).
+
+## A tela por profissão (24/12/2026)
+
+Pedido de Matheus: a tela dizer mais sobre cada profissão, com campos próprios. Aprovado começar por Saúde, Educação e Tecnologia, mais os campos que a pessoa cria. **Sem ponto novo e sem migração.**
+
+- **A página.** O relógio do turno fica sempre no alto. Embaixo, três abas: **Hoje** (anotações do trabalho e como foi o dia), **Semana** (horas, o mês da profissão, banco de horas e padrões) e **Ajustes** (ofício, jornada, campos, exceções, encerrar).
+- **Famílias**, e não uma tela por profissão, em `src/lib/oficio/campos.ts`. A profissão do catálogo já traz a família; a pessoa pode trocar.
+
+| Família | Campos do dia | O mês mostra |
+|---|---|---|
+| Saúde em plantão | Tipo de plantão, setor, atendimentos, troca | Plantões, quantos à noite, maior sequência de noites, próximo plantão |
+| Consultas e visitas | Atendimentos, faltaram, prontuários | Parte de quem faltou, tempo de registros |
+| Educação | Aulas dadas, turmas, planejamento, correções | Tempo fora da sala e quanto dá por aula |
+| Tecnologia e escritório | Projeto, tempo em foco, reuniões | Que parte dos dias anotados foi foco e reunião |
+| Transporte e entregas | Corridas ou entregas, quilômetros, tempo parado | Corridas e quilômetros por hora de turno, dia mais cheio |
+| Vendas e atendimento | Atendimentos, vendas fechadas, retornos combinados | De quantos atendimentos sai uma venda, dia mais cheio |
+| Beleza e bem-estar | Clientes atendidos, faltaram, serviço que mais saiu | Parte de quem faltou, dia mais cheio |
+| Obra e manutenção | Obra ou serviço, etapa, serviços feitos | Tempo de turno em cada obra |
+| Cozinha e salão | Turno, movimento da casa, função do dia | Casa cheia, dia mais cheio, noites seguidas |
+| Criação e comunicação | Projeto, peças entregues, tempo refazendo | Tempo em cada projeto, que parte foi refazer |
+| Segurança e portaria | Tipo de plantão, posto, ocorrências, troca | O mesmo da saúde em plantão, com as ocorrências só em número |
+| Campo | Cultura ou criação, tarefa do dia, colheita | Tempo de turno em cada cultura |
+| Limpeza e casa | Locais atendidos, tipo de serviço, tempo entre um e outro | Tempo de turno em cada local; para babá, crianças por dia |
+| Produção e estoque | Peças ou volumes, setor, tempo parado | Peças por hora de turno, que parte ficou parada |
+| Viagem e turismo | Voos ou passeios, cidade, dormi fora de casa | Noites fora de casa, cidades |
+
+- **Campos da pessoa:** até 12 por ofício, de quantidade, tempo, escolha, texto curto ou sim/não. Os da família se desligam. Tirar ou desligar esconde o campo e não apaga o que foi anotado.
+- **Onde mora.** As anotações ficam no turno do dia (`work_shifts`, campo `detalhes`), num turno só, para o dia não contar em dobro. Por isso só se anota depois de entrar no turno ou concluir o dia, e até 7 dias atrás. O turno do ponto leva as anotações do previsto. Desmarcar um dia que só tinha o previsto apaga as anotações junto com ele. A escolha dos campos fica no ofício (`work_jobs`, campo `campos`).
+- **Privacidade.** Em saúde e atendimento, só quantidades, nunca o nome de quem foi atendido; a tela avisa. A exportação só leva as anotações se a pessoa marcar.
+- **Dia mais cheio:** o dia da semana com a maior média. Só entra dia da semana com duas anotações no mês, e é preciso ter dois deles para comparar; empate não mostra nada. As contas por hora usam só os dias anotados. Zero não fica guardado; por isso, dia anotado sem venda, refação ou ocorrência conta como zero nas contas delas.
+- **Nome do campo pela profissão:** na família Tecnologia e escritório, "Projeto" vira "Processo" para advocacia e magistratura e "Pesquisa" para quem pesquisa. O campo guardado é o mesmo.
+- **Sem família, de propósito:** quem é dono (tem o Negócio próprio), freelancer, líder religioso e atleta. Usam os campos que a pessoa cria.
+- **Profissões novas no catálogo (aprovadas por Matheus em 24/12/2026, com o esforço sugerido):** 2 para tarólogo ou astrólogo, bibliotecário, maquiador e DJ; 3 para ator, dançarino, tatuador, terapeuta holístico, instrutor de yoga, líder religioso, taxista, chaveiro, biólogo, químico, perito e banho e tosa; 4 para carteiro, feirante, motorista de ônibus, doula, delegado ou escrivão e atleta. O esforço continua sugestão: a pessoa troca no cadastro.
 
 ## Em aberto (decisão de Matheus)
 

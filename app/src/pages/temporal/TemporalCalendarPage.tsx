@@ -309,7 +309,7 @@ export const TemporalCalendarPage: React.FC = () => {
             type="button"
             onClick={() => { setEditingCommitmentId(null); setShowCommitmentForm(true); }}
             className="ds-botao"
-            data-tipo="primario"
+            data-tipo={ownMonthCommitments.length ? 'secundario' : 'primario'}
           >
             <CalendarPlus size={18} aria-hidden="true" />Novo compromisso
           </button></DialogTrigger>

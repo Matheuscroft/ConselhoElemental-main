@@ -10,6 +10,7 @@ import { Aviso, LinhaDeProblema, ListaAMarcar, Perguntas, useLiberado } from '@/
 import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
 import { LuzDaManha } from '@/components/enfermaria/LuzDaManha';
+import { PortaDoCiclo } from '@/components/enfermaria/CicloMenstrual';
 import { Cadernos } from '@/components/enfermaria/Caderno';
 import { Convite, ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
@@ -39,6 +40,7 @@ function Corpo() {
     <Link className="ds-moldura enf-boca-porta" to="/enfermaria/boca"><span><strong>Boca</strong><small>Dente por dente, escovação e dentista</small></span><ChevronRight size={20} aria-hidden="true" /></Link>
     <SeuCorpo />
     <LuzDaManha />
+    <PortaDoCiclo />
     {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>
       <ul className="enf-lista">{resolvidos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
     </details>}

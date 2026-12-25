@@ -10,6 +10,7 @@ import {
 import { ID_DO_CURRICULO, conferirCurriculo, conferirTrabalho, curriculoDe, type Curriculo, type EntradaDeCurriculo, type EntradaDeTrabalho, type Trabalho } from '@/lib/carreira/curriculo';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { ID_DA_CARREIRA, LIMITES, type EtapaDaVaga, type ItemDeLista, type MetaDeCarreira, type RegistroDasListas, type TrabalhoDoPortfolio, type Vaga } from '@/lib/listas/tipos';
+import { AREA_DO_NEGOCIO, MODULO_DO_NEGOCIO, SUBAREA_DAS_METAS_DO_NEGOCIO } from '@/lib/negocio/regras';
 import { paraEntrada, versaoEm } from '@/lib/oficio/jornada';
 import type { Task } from '@/types';
 import type { StoreGet, StoreSet } from './types';
@@ -32,9 +33,9 @@ export function createCarreiraSlice(set: StoreSet, get: StoreGet) {
   const mudarMeta = (atual: Meta, parte: Partial<MetaDeCarreira>) => por<Meta>({ ...atual, carreira: semVazios({ ...atual.carreira, ...parte }) });
   const mudarVaga = (atual: VagaGuardada, parte: Partial<Vaga>) => por<VagaGuardada>({ ...atual, carreira: semVazios({ ...atual.carreira, ...parte }) });
   const tarefaDe = (id: string | undefined) => get().tasks.find(tarefa => tarefa.id === id);
-  const encargo = (entrada: { title: string; dueDate?: string; description?: string; subareaId: string }, refId: string): Task => {
-    const tarefa = get().addTask({ ...entrada, areaId: AREA_DA_CARREIRA, elementId: 'fogo' });
-    get().updateTask(tarefa.id, { sourceModule: MODULO_DA_CARREIRA, sourceRefId: refId });
+  const encargo = (entrada: { title: string; dueDate?: string; description?: string; subareaId: string }, refId: string, negocio = false): Task => {
+    const tarefa = get().addTask({ ...entrada, areaId: negocio ? AREA_DO_NEGOCIO : AREA_DA_CARREIRA, elementId: 'fogo' });
+    get().updateTask(tarefa.id, { sourceModule: negocio ? MODULO_DO_NEGOCIO : MODULO_DA_CARREIRA, sourceRefId: refId });
     return tarefa;
   };
   const oficioDe = (id: string) => {
@@ -72,7 +73,7 @@ export function createCarreiraSlice(set: StoreSet, get: StoreGet) {
     // ── metas ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     guardarMetaDeCarreira: (entrada: EntradaDeMeta, id?: string): Meta => {
       const antes = id ? meta(id) : undefined, { nome, porque, ate } = conferirMeta(entrada);
-      return por<Meta>(novo({ nome, carreira: semVazios<MetaDeCarreira>({ ...antes?.carreira, tipo: 'meta', porque, ate }) }, antes));
+      return por<Meta>(novo({ nome, carreira: semVazios<MetaDeCarreira>({ ...(antes?.carreira ?? { negocio: entrada.negocio ? true as const : undefined }), tipo: 'meta', porque, ate }) }, antes));
     },
     acrescentarPasso: (metaId: string, texto: string) => {
       const atual = meta(metaId), passos = atual.carreira.passos ?? [], limpo = texto.replace(/\s+/g, ' ').trim().slice(0, LIMITES.nome);
@@ -98,7 +99,7 @@ export function createCarreiraSlice(set: StoreSet, get: StoreGet) {
       if (!passo) throw new Error('Este passo não está mais aqui.');
       if (tarefaDe(passo.tarefaId)) throw new Error('Este passo já está nos encargos.');
       if (passo.feito) throw new Error('Este passo já foi feito.');
-      const tarefa = encargo({ title: passo.texto, description: `Meta: ${atual.nome}`, subareaId: SUBAREA_DAS_METAS }, metaId);
+      const tarefa = encargo({ title: passo.texto, description: `Meta: ${atual.nome}`, subareaId: atual.carreira.negocio ? SUBAREA_DAS_METAS_DO_NEGOCIO : SUBAREA_DAS_METAS }, metaId, atual.carreira.negocio);
       mudarMeta(atual, { passos: atual.carreira.passos?.map(outro => outro.id === passoId ? { ...outro, tarefaId: tarefa.id } : outro) });
       return tarefa;
     },

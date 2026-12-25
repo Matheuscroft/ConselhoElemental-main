@@ -1,0 +1,35 @@
+/* Ciclo menstrual (ADR-037): o anel (também no cartão do Santuário), o mês e as escolhas do dia. O resto vem da Enfermaria. */
+.ciclo-anel { --ciclo: #E58C8A; inline-size: var(--mini, 104px); block-size: var(--mini, 104px); fill: none; }
+.ciclo-trilho { stroke: rgb(var(--el-muted) / .28); stroke-width: 4; }
+.ciclo-volta { stroke: var(--ciclo); stroke-width: 4; stroke-linecap: round; }
+.ciclo-ponta { fill: rgb(var(--el-text)); }
+.ciclo-gota { fill: color-mix(in srgb, var(--ciclo) 22%, transparent); stroke: var(--ciclo); stroke-width: 1.6; stroke-linejoin: round; }
+.ciclo-anel[data-menstruada] .ciclo-gota { fill: var(--ciclo); }
+
+.enf.ciclo { --ciclo: #E58C8A; }
+.ciclo .ciclo-estado { justify-items: center; text-align: center; }
+.ciclo-dia, .ciclo-previsao { display: grid; gap: 2px; }
+.ciclo-dia strong { font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); }
+.ciclo-escolha { display: grid; gap: 8px; min-inline-size: 0; }
+.ciclo-escolha > span { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+.ciclo-topo-mes { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ciclo-topo-mes button { inline-size: 44px; block-size: 44px; display: grid; place-items: center; color: rgb(var(--el-gold)); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.ciclo-topo-mes button:disabled { opacity: .35; cursor: default; }
+.ciclo-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ciclo-grade > span { text-align: center; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.ciclo-grade > button { position: relative; min-block-size: 44px; padding: 0; font: inherit; font-size: var(--ds-text-small); color: rgb(var(--el-text)); background: none; border: 1px solid transparent; border-radius: 12px; cursor: pointer; }
+.ciclo-grade > button:disabled { color: rgb(var(--el-muted)); cursor: default; }
+.ciclo-grade > button[data-hoje] { border-color: rgb(var(--el-gold)); }
+:is(.ciclo-grade > button, .ciclo-legenda i)[data-fluxo] { background: color-mix(in srgb, var(--ciclo) 38%, transparent); }
+:is(.ciclo-grade > button, .ciclo-legenda i)[data-fluxo='leve'] { background: color-mix(in srgb, var(--ciclo) 24%, transparent); }
+.ciclo-grade > button[data-fluxo='intenso'] { background: color-mix(in srgb, var(--ciclo) 56%, transparent); }
+:is(.ciclo-grade > button, .ciclo-legenda i)[data-fluxo='escape'] { background: linear-gradient(var(--ciclo), var(--ciclo)) center bottom 5px / 14px 3px no-repeat; }
+:is(.ciclo-grade > button, .ciclo-legenda i)[data-previsto] { border: 1px dashed var(--ciclo); }
+.ciclo-grade b, .ciclo-legenda b { inline-size: 5px; block-size: 5px; border-radius: 50%; background: rgb(var(--el-gold)); }
+.ciclo-grade b { position: absolute; inset-block-end: 5px; inset-inline-start: calc(50% - 2.5px); }
+.ciclo-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.ciclo-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.ciclo-legenda i { inline-size: 16px; block-size: 16px; border-radius: 5px; }
+.ciclo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 56px; }
+.ciclo-linha strong { font-weight: 500; }

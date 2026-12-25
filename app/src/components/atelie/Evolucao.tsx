@@ -23,12 +23,12 @@ export function useDescartarFotosDoAtelie() {
 }
 
 /** Os links e as fotos de uma obra ao longo do tempo, e a comparação lado a lado. Nada aqui paga. */
-export function Evolucao({ arte }: { arte: Arte }) {
+export function Evolucao({ arte, obraInicial }: { arte: Arte; /** Vindo da página de uma obra: já abre nela. */ obraInicial?: string }) {
   const conta = useContext(AccountConnectionContext);
   const itens = useAppStore(state => state.atelieItens);
   const descartar = useDescartarFotosDoAtelie();
   const obras = obrasDe(itens, arte.id);
-  const [alvo, setAlvo] = useState(arte.id), [tipo, setTipo] = useState<'foto' | 'link'>('link');
+  const [alvo, setAlvo] = useState(obraInicial || arte.id), [tipo, setTipo] = useState<'foto' | 'link'>('link');
   const [dia, setDia] = useState(dailyDateKey(new Date())), [titulo, setTitulo] = useState(''), [endereco, setEndereco] = useState('');
   const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), [pedir, confirmacao] = useConfirmar();
   const [escolhidas, setEscolhidas] = useState<readonly string[]>([]), [lado, setLado] = useState<Record<string, string>>({});

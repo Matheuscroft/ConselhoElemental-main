@@ -1,0 +1,36 @@
+/* Ofício: os campos do dia por profissão, o mês em casas retas e a escolha dos campos (24/12/2026). */
+.oficio-campos { display: grid; gap: 16px; padding-block: 4px 8px; }
+.oficio-dias-anotados, .oficio-meses { justify-content: center; }
+
+/* Quantidade e tempo: nome à esquerda, menos, valor e mais à direita. */
+.oficio-medida { display: grid; grid-template-columns: minmax(0, 1fr) 44px 60px 44px; column-gap: 6px; align-items: center; }
+.oficio-medida > span { padding-inline-end: 4px; font-size: var(--ds-text-body); line-height: 1.3; }
+.oficio .oficio-campos .oficio-medida > :is(output, input:not([type="checkbox"])) { inline-size: 100%; min-block-size: 44px; box-sizing: border-box; display: grid; place-items: center; padding: 0; text-align: center; font: inherit; font-size: var(--ds-text-lead); font-variant-numeric: tabular-nums; color: rgb(var(--el-text));
+  background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); border-radius: 12px; appearance: textfield; }
+.oficio-medida > input::-webkit-inner-spin-button { display: none; }
+
+.oficio-escolha, .oficio-ligar { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.oficio-escolha > legend { padding: 0; margin-block-end: 8px; }
+.oficio-ligar > legend { padding: 0; margin-block-end: 8px; font-size: var(--ds-text-body); }
+.oficio-texto { display: grid; gap: 8px; }
+
+/* O mês: uma casa por conta, duas por linha. */
+.oficio-quadros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.oficio-quadros > li { display: grid; align-content: start; gap: 6px; padding: 12px; background: rgb(var(--el-canvas) / .45); border: 1px solid rgb(var(--el-gold) / .24); }
+.oficio-quadros > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.oficio-quadros small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
+.oficio-quadros strong { font-size: var(--ds-text-title); font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.oficio-quadros strong[data-longo] { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3; }
+.oficio-parte { display: block; block-size: 5px; background: rgb(var(--el-muted) / .22); }
+.oficio-parte > i { display: block; block-size: 100%; background: rgb(var(--el-gold)); }
+.oficio-proximo { display: grid; gap: 2px; margin: 0 0 4px; text-align: center; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.oficio-proximo small { font-size: var(--ds-text-micro); color: rgb(var(--el-gold)); }
+.oficio-proximo strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.25; color: rgb(var(--el-text)); }
+
+/* A folha onde se escolhem os campos. */
+.oficio.oficio-escolher { gap: 18px; padding-block-end: 0; }
+.oficio-escolher h3 { margin: 0 0 8px; font-size: var(--ds-text-lead); font-weight: 500; }
+.oficio-ligar { display: grid; }
+.oficio-novo-campo { display: grid; gap: 12px; }
+.oficio-escolher > div { display: grid; gap: 12px; }
+@media (max-width: 22rem) { .oficio-medida { grid-template-columns: minmax(0, 1fr) 44px 44px 44px; column-gap: 4px; } }

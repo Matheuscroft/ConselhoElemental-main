@@ -62,6 +62,17 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 - Pode **criar o seu**, com nome, palavras e correspondências próprias (para ela, a Água pode ser proteção).
 - O caminho define: o verbo da consagração, os modelos sugeridos e o que **não** se sugere. No católico, por exemplo, o app não oferece Oráculo, horas planetárias nem "poder" de objeto, porque o Catecismo rejeita amuletos e adivinhação.
 
+**O caminho muda o Altar (aprovado por Matheus em 24/12/2026):**
+
+- **Os caminhos se somam** e nenhum manda no outro. Quem segue mais de um tem, no alto da aba Hoje, o filtro "Todos" e um botão por caminho. A escolha vale enquanto a página está aberta e não vai para o endereço, porque crença é dado sensível.
+- **Aba Hoje:** "Do seu caminho" traz cinco práticas e dois rituais, um de cada caminho por vez. Os rituais da pessoa ligados ao caminho sobem. Para a bruxaria e o paganismo, a Lua e a Roda do Ano vêm antes. O catálogo inteiro continua mais abaixo.
+- **A palavra:** o botão e a cerimônia falam como o caminho: abençoar, benzer, consagrar ou o verbo que a pessoa escreveu. Com caminhos que dizem de jeitos diferentes, o botão é "Novo objeto", e ela diz de qual caminho o objeto é (`caminhoId` na ficha, sem SQL). Quem abençoa ou benze começa pela bênção; os quatro elementos continuam na escolha.
+- **A mesa:** toalha branca, crua, verde, vinho ou a roxa de sempre, a do primeiro caminho à vista, e duas peças de enfeite, uma de cada caminho. As toalhas branca, crua e vinho não levam a estrela. Provisório, até o olhar de Fábio.
+- **Sem planetas:** dia e hora planetária somem para quem tem só caminhos cristãos; a Lua fica. Com outro caminho junto, voltam, e o filtro segue a mesma regra. Espiritismo, judaísmo, islã e as outras do mesmo grupo continuam com eles.
+- **Caminho criado pela pessoa** não ganha sugestão: o app não adivinha.
+- **Pontos:** nada muda. É só ordem, palavra e aparência.
+- **Rascunho:** as práticas, os rituais e as peças de cada grupo são escolhas de Astro Boy a partir das fichas, à espera de quem vive cada tradição. Regra em `src/lib/altar/meus-caminhos.ts`; testes em `tests/altar/meus-caminhos.test.mjs`.
+
 ### 2. Criador de rituais (fase 1)
 
 | Peça | O que é |
@@ -73,9 +84,11 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 | **Repetição** | uma vez, ou como ciclo (fase 2) |
 
 - **Fazer** abre passo a passo, em tela cheia. Todo passo pode ser pulado, como no Oráculo.
+- **O ritual como experiência** (construído em 24/12/2026): entrada, passos, fecho ("Está feito") e só então o que anotar. Cada passo tem um fundo vivo (vela, água, terra, ar, Lua ou estrelas), escolhido pelo elemento, pelo que o passo diz ou pelo tipo dele (`lib/altar/cena.ts`). É cenário: não muda o elemento nem os pontos. "Apague a vela" apaga a chama; a Lua é a do dia. O som de cada cena começa desligado.
+- **Escrever e desenhar no passo:** o que se escreve volta nos passos que falam da frase e chega pronto na nota; "Soltar" desfaz as palavras, que não ficam em lugar nenhum. O desenho pode ir para Sigilos. Nada é gravado antes de "Anotar no diário".
 - **Visualização sempre com saída:** por som, corpo ou palavra, para quem não forma imagens.
 - **Respiração e meditação** são as dos Chakras, num componente só. Sem segunda cópia.
-- **Um passo pode ser um ciclo** que já existe (previsto para a fase 2, **ainda não feito**). Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
+- **Um passo pode ser um ciclo** que já existe (construído em 24/12/2026). No fim do ritual, os ciclos ligados aparecem para marcar ali mesmo, e cada um paga o que pagaria nos Ciclos: não há regra nova de pontos. Só se ligam ciclos criados pela própria pessoa e que se marcam num toque; os dos módulos concluem pelos registros deles. Assim o "ritual da manhã" de 00-Entidades é o mesmo ritual, e não outra entidade.
 
 **Modelos da fase 1**, para mostrar que cabe de tudo. Os textos são rascunho até a revisão. A última coluna diz de onde vêm os pontos:
 
@@ -128,10 +141,21 @@ Um módulo para **fazer** (Altar), um para **ver** (Corpos), um compêndio para 
 
 - **Onde:** aba Objetos, e "Com você hoje" na aba Hoje. Todo poder acontece dentro do Altar: nada vai para recado, painel ou outra tela.
 - **Escolhas de Astro Boy, para Matheus ajustar se quiser:** Coragem traz primeiro o encargo vencido e depois o mais antigo; o cronômetro de Foco é só companhia, sem concluir nada nem pagar; Proteção mostra a frase conforme a hora do dia; em Amor, Fartura e Memória a pessoa pode deixar o app escolher (quem o Laços sugere, a primeira meta, a lembrança mais recente); a renovação é de 1, 3, 6 ou 12 meses.
-- **Consagrar ou renovar com um ritual** paga como o ritual; sem ritual, só anota o dia. Estar com o objeto não paga.
+- **Consagrar ou renovar com um ritual ou com a cerimônia** paga como o ritual; sem cerimônia, só anota o dia. Estar com o objeto não paga.
 - **A Maré** só aparece com três dias anotados, com o aviso de que andou junto e não causou.
 - **Apagar o objeto** leva a ficha, a foto e os dias com ele; o diário e os pontos ficam.
 - **Fotos** no espaço privado `praticas`, de nome neutro, apagadas com a conta.
+- **O altar para ver** (24/12/2026), no alto da aba Hoje: uma mesa sob a Lua do dia, com a vela, o cálice, o incenso e o vaso de terra. Cada um se acende no dia em que a pessoa pratica com aquele elemento; com os quatro, o centro também (seção 9). Os objetos consagrados aparecem sobre o pano, até nove, e a pessoa arruma arrastando ou com as setas. O lugar fica na ficha do objeto (`lugar`), sem SQL. A tatuagem não vai à mesa, porque mora no corpo. Não paga nem mede nada. Desenhos próprios em `public/altar`, feitos por `scripts/desenhos/altar.mjs`; regra em `src/lib/altar/mesa.ts`; testes em `tests/altar/mesa.test.mjs`.
+
+**A cerimônia de consagração (aprovada por Matheus em 24/12/2026):**
+
+- **"Consagrar um objeto"** pergunta o que é, para quê e de que jeito, e abre a tela cheia do ritual. O objeto (o desenho do tipo ou a foto) entra apagado, ganha luz a cada passo e se acende por inteiro no fecho. Só então ele é guardado e vai para o altar. Quem sai no meio volta à ficha com tudo o que escreveu, e nada fica gravado.
+- **Os jeitos:** com os quatro elementos (terra, água, ar e fogo, a entrega da intenção e um minuto de silêncio); com uma bênção (oração e, se for da fé da pessoa, água benta); com um ritual dela; já consagrado por outra pessoa, em que ela só conta quem e quando; e só cadastrar. Tatuagem não passa pelos elementos.
+- **Os textos são do app** e não falam por nenhuma tradição. Há aviso sobre chama, fumaça e o que o sal e a água estragam.
+- **Renovar** é a versão curta: o objeto, a frase e um minuto. Com ritual ligado, continua sendo o ritual.
+- **Pontos, sem regra nova:** a cerimônia e a renovação pagam como um ritual. Todas são a mesma prática: repetir no mesmo dia, com outro objeto, só soma os minutos. Receber um objeto já consagrado, só cadastrar e marcar "está comigo" não pagam.
+- **O objeto no mago:** em "Com você hoje", o mago da pessoa aparece com o que ela leva: no peito, no punho, na mão, na cintura ou ao lado. O brilho diz que está com ela, nunca quanta força tem. Lugar cheio, o objeto segue só na lista. Sem personagem criado, não aparece. **Só dentro do Altar**, porque crença não vai para outra tela. Os lugares são provisórios, até o olhar de Fábio.
+- **Sem SQL.** Regra em `src/lib/altar/cerimonia.ts`; testes em `tests/altar/cerimonia.test.mjs`.
 
 ### 5. A camada no resto do app (fase 4)
 
@@ -195,6 +219,7 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 - Uma ficha por tradição, com os mesmos campos: origem, ideia central, práticas, objetos, quem pode fazer, fontes e ligações com o app.
 - **Temas transversais:** elementais (gnomos, ondinas, silfos, salamandras, e o duende como folclore), energia vital, planetas, egrégora, obsessão, medicinas, as três cabalas, as sete leis do Caibalion e o Corpus Hermeticum.
 - Tradição nova é ficha nova, sem mudar o módulo.
+- **Como foi construído (24/12/2026; publicado sem revisão prévia, por decisão de Matheus):** `/altar?compendio`, com entrada pela aba Caminhos. As fichas saem do [levantamento](../01-Domain-Core/05-Tradicoes-e-Praticas-Magicas.md) por `scripts/gerar-compendio.mjs`, e um teste acusa se ficarem para trás. Sem fonte adequada, ou de nível R, a ficha diz que está em revisão. Os temas têm abertura escrita à mão e oito desenhos próprios para contemplar. Código em `src/lib/altar/compendio.ts`; testes em `tests/altar/compendio.test.mjs`.
 
 **A obra alquímica.** A **Grande Obra do app fica como está**. Na alquimia, "Grande Obra" é a tradução de *magnum opus*, então o nome precisa ser outro:
 
@@ -207,6 +232,17 @@ O ADR próprio é o [ADR-032](ADR-032-Corpos.md), que vale para tudo o que for d
 Uma Magnum Opus é uma transformação interior que a pessoa acompanha: **nigredo** (o que se desfaz), **albedo** (o que se limpa), **citrinitas** (o que clareia, opcional) e **rubedo** (o que se completa). Tem notas e rituais ligados, sem prazo, sem pontos e sem vínculo com as Grandes Obras. A pedra muda de cor a cada fase.
 
 **Como foi construída (24/12/2026):** seção Magnum Opus na aba Diário, depois das Sombras. Cada fase tem uma pergunta e um texto, e as fases vão e voltam. A citrinitas entra só se a pessoa marcar. "De" e "para" são opcionais e guardam a transmutação mental, cujo ritual já nasce ligado à obra. Completar é decisão da pessoa, sem bônus, e dá para voltar atrás. Código em `src/lib/altar/opus.ts`; testes em `tests/altar/opus.test.mjs`.
+
+**Os cinco elementos chineses (Matheus, 24/12/2026).** Moram na ficha `yin-yang-e-cinco-fases-wuxing`, com o texto em `lib/altar/guias/fases.ts`.
+
+- **O desenho é o índice:** cinco fases em volta, Fogo no alto. A volta é o ciclo que gera; a estrela, o que contém. A escolhida acende as suas quatro ligações.
+- **Uso na vida:** cada fase diz quando falta e quando sobra. Se falta, cuide da que gera; se sobra, chame a que contém. Essa leitura, os exemplos e os gestos são do app, em rascunho; os ciclos e as correspondências saem das fontes.
+- **Ritual "O ciclo de um projeto":** cinco perguntas, uma por fase. Só Água, pela regra que já existe.
+- **Comparação na tela:** os quatro do app dividem as áreas da vida; as cinco fases dizem em que momento algo está. Fogo e Terra se parecem, Água muda de foco, Ar não tem par direto. **A comparação não liga nada aos pontos**, que seguem só os quatro do app.
+- **Saúde:** as fases não servem para achar nem tratar doença, e isso está escrito na página.
+- **Portas:** a tradição com vertentes mostra no alto um cartão para cada tela detalhada (`convite` na sequência). No Hermetismo, "As sete leis" e "As sete esferas". A aba Caminhos ganhou "Para explorar", com as quatro páginas por dentro.
+
+**O Compêndio vivo (aprovado por Matheus em 24/12/2026):** cada pedra e erva tem dois botões. **"Tenho esta"** guarda nos materiais da pessoa (seção 15), marca "você tem" na vitrine e liga o filtro "Tenho". **"Usar num ritual"** abre ali mesmo um ritual novo, já com ela nos materiais. As de `SO_NO_COMPENDIO`, venenosas ou perigosas de manusear, continuam só na leitura. Nada muda pontos, sem SQL. Testes em `tests/altar/compendio-vivo.test.mjs`.
 
 ### 9. Éter (confirmado por Matheus em 23/12/2026)
 
@@ -285,7 +321,7 @@ O éter não tem sombra: é o centro onde as quatro se encontram.
 
 - **No Oráculo:** runas, I Ching, numerologia, pêndulo, borra de café, quiromancia, bibliomancia e scrying (espelho, água ou cristal); búzios só como registro da consulta.
   - **Como foi construída (24/12/2026):** aba Ler, "Outras artes" (`/oraculo?arte=…`). Uma ou três runas do futhark antigo, sem repetir; invertidas só saem se a pessoa ligar a opção, e as que são iguais de cabeça para baixo, nunca. I Ching por três moedas, com as linhas que mudam e o segundo hexagrama; a tela dá número e nome, e o texto fica no livro. Nos números, só o resultado é guardado, nunca a data nem o nome. As demais artes a pessoa faz e anota, e o app não interpreta. Código em `src/lib/oraculo/outras-artes.ts` e `runas-e-hexagramas.ts`; testes em `tests/oraculo/outras-artes.test.mjs`. Textos em rascunho.
-- **Em grupo:** ritual e egrégora compartilhados. Exige ligar contas diferentes, o que o app não tem. Fica por último e com ADR próprio.
+- **Em grupo:** ritual e egrégora compartilhados, em círculos fechados, por convite. Construído em 24/12/2026; o desenho está no [ADR-038](ADR-038-Circulos-do-Altar.md).
 
 ### 12. Símbolos, números, sons e presenças (proposta de 23/12/2026)
 
@@ -302,7 +338,7 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 | **333, 777, 11:11** | anotar como palpite, na Intuição que já existe; a ficha conta de onde vem a ideia | 1 e 8 |
 | **Sons e frequências** | fichas; tigela, sino e Om como prática. Sem promessa de cura por hertz | 8 |
 | **Anjos** | oração ao anjo da guarda como prática; hierarquias, 72 nomes e magia enoquiana em ficha | 8 |
-| **Goétia** | ficha com a história e o que são os selos. O app **não ensina evocação**, como já está em Fora do escopo | 8 |
+| **Goétia** | ficha com a história e o que são os selos. O app **não ensina evocação**, como já está em Fora do escopo. Desde 24/12/2026, os 72 têm página própria, só de leitura (seção 21) | 8 |
 | **Scrying** | espelho, água, chama ou cristal; anota-se o que se viu, sem interpretação do app | 9 |
 
 - **Quem já trabalha com um selo ou espírito** registra do seu jeito: no próprio ritual, em Presenças ou como objeto. O app guarda, não orienta.
@@ -317,6 +353,16 @@ Pedido de Matheus. O conteúdo, com fontes, está na [seção 19 do levantamento
 - **Dois modelos de ritual:** Festa da estação e Lua cheia, ao lado da Lua nova.
 - **Sem cobrança:** festa que passou some, sem falta nem sequência. Não há recado do Santuário nesta fase; se houver, será genérico, porque crença é dado sensível.
 - **Pontos:** nenhum agora. Na fase 2, vale o que valer uma prática.
+
+**A página da Roda (Matheus, 24/12/2026).** Mora em `/altar?roda=<sabá>`; vazio abre a festa da vez.
+
+- **O desenho é o índice:** as oito festas em volta, Yule no alto, no sentido do relógio nos dois hemisférios. O Sol marca onde hoje está; ao trocar Sul e Norte, as figuras ficam e o Sol e as datas mudam de lado. A troca na página é só para ver; o que vale para a aba Hoje é o que a pessoa salva em "Ajustar".
+- **Cada sabá:** data, o que marca, o que se faz, como cai no Brasil ou no Norte, de onde vem, pergunta e cuidado. "Usar na minha vida" leva só o texto do gesto para os Encargos.
+- **Um ritual por sabá**, em `lib/altar/rituais-da-roda.ts`. Ficam fora da lista de modelos da aba Rituais, que ficaria longa, e abrem pela página.
+- **Esbás:** as próximas Luas novas e cheias, o que se faz e o ritual, mesmo para quem não observa nada.
+- **A idade das coisas fica na tela:** a roda de oito festas é do século XX; só as quatro gaélicas são antigas com esses nomes. História e costumes saem das fontes; perguntas, gestos e exemplos daqui são do app, em rascunho.
+- **Desenhos próprios:** `scripts/desenhos/sabas.mjs`, no pincel das ervas.
+- **Pontos:** nada muda. Ler não paga; "Celebrei" e os rituais seguem a regra que já existe.
 
 ### 14. Preparos e transmutação mental (proposta de 23/12/2026)
 
@@ -334,6 +380,270 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **No app:** um ritual pronto, "do que sinto ao que quero sentir": nomear o estado, achar o oposto, dar um passo na direção dele e anotar.
 - **Com as Sombras (fase 5):** transmutar não é negar. Primeiro se reconhece o que se sente.
 - **Sem promessa:** não trata depressão, ansiedade nem trauma.
+
+### 15. Livro de feitiços e materiais (pedido de Matheus em 24/12/2026)
+
+- **O livro** mora em `/altar?livro=`: feitiços prontos e os que a pessoa escreve, separados pelo para quê (proteção, coragem, amor-próprio, fartura, sono, limpeza, abrir caminhos e soltar).
+- **Um feitiço é um ritual por dentro** (`kind: 'ritual'`, com `feitico`): passos, a mesma tela cheia e o mesmo formulário. `rituaisDe` não o traz: a lista dele é a do livro. Fazer um pronto não o copia; "Fazer do meu jeito" copia.
+- **Pontos (decidido por Matheus em 24/12/2026):** feitiço vale igual a ritual: base 5 com a régua de tempo, a mesma divisão por elemento, uma vez por dia cada um, e pode ir para os Ciclos. Ter um material ou escrever um feitiço não paga.
+- **Regras dos prontos:** textos do app, de costumes comuns, sem falar por tradição nenhuma. Nada para comer ou beber, nada que queime além de vela e incenso, nada sobre a vontade de outra pessoa, nenhuma promessa de resultado, e sempre um gesto na vida real. Um teste confere parte disto.
+- **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
+- **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
+
+### 16. A casa da bruxa (pedido de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?bruxaria=<jeito>`, pela aba Caminhos ("Para explorar") e pelas sete fichas do Compêndio.
+- **A casa é o índice.** Sete partes, sete jeitos: horta (verde), fogão (de cozinha), Lua (lunar), mar (do mar), pedras na janela (de cristais), portão (da cerca) e mesa do quintal (eclética). Um teste garante que os toques não se encostam em 320 px.
+- **Cada jeito traz** uma cena, o que é, para quem, um dia de exemplo, o que se usa (quatro desenhos), como praticar, uma pergunta, de onde vem, cuidados, "Usar na minha vida", dois feitiços do livro e um ritual.
+- **"Qual combina comigo?":** quatro perguntas do dia a dia sugerem um ou dois jeitos. Nada é guardado nem muda os caminhos da pessoa.
+- **Os quatro verbos** (saber, querer, ousar, calar), de Éliphas Lévi, viram o ritual `quatro-verbos`.
+- **A história, sem mito:** os sete nomes são modernos, e a tese da religião pagã secreta é rejeitada pelos historiadores.
+- **Separados de propósito:** Wicca, druidismo e paganismo nórdico são religiões próprias, e ritos afro-brasileiros e indígenas não entram como receita.
+- **Desenhos próprios:** onze peças em 3D (`scripts/desenhos/bruxaria.mjs`, no estúdio das pedras) e oito cenas pintadas (`cenas-da-bruxaria.mjs`), que usam as peças, as ervas e as pedras do app.
+- **Pontos:** nada muda. Ler e responder às perguntas não paga; feitiços e rituais seguem a regra que já existe.
+
+### 17. O momento sugere (aprovado por Matheus em 24/12/2026)
+
+Um cartão "Para agora", na aba Hoje, logo abaixo da mesa, com **uma ideia por vez e o motivo dela**. "Outra ideia" mostra a seguinte (até quatro) e "Hoje não" tira o cartão até amanhã.
+
+A ordem:
+
+1. **O que é de hoje:** o sabá, para quem observa a Roda do Ano; a Lua nova ou cheia; e o dia da semana da tradição (domingo para o catolicismo e o cristianismo em geral, sexta para o islã, o começo do Shabat na sexta para o judaísmo).
+2. **O que está perto:** o sabá que chega em até três dias, com o link para se preparar, ou o que passou há até três dias e ainda não foi anotado.
+3. **O objeto** cuja data de renovar chegou.
+4. **O dia do planeta**, para quem segue uma tradição hermética, a partir das 8 horas, porque o dia planetário começa ao nascer do sol.
+5. **Uma prática do caminho**, diferente a cada dia e só das que se fazem sozinho; sem caminho escolhido, uma que combina com a hora.
+
+- **Respeita o caminho:** segue o filtro da aba Hoje. A Lua não é sugerida a quem só tem caminhos cristãos, judaicos ou islâmicos, a não ser que a pessoa observe os esbás.
+- **Não cobra:** o que já foi feito hoje some, e quem já praticou só recebe o que tem data. Se a pessoa já tem o ritual feito daquele modelo, o cartão abre o dela.
+- **Não guarda crença:** no aparelho fica só o dia do "Hoje não".
+- **Pontos:** nada muda. A sugestão não paga; o que a pessoa fizer paga como sempre.
+- **Rascunho:** os dias da semana e as práticas de cada hora são escolhas de Astro Boy, à espera de quem vive cada tradição. Regra em `src/lib/altar/para-agora.ts`; testes em `tests/altar/para-agora.test.mjs`.
+
+### 18. As runas (aprovado por Matheus em 24/12/2026)
+
+- **Onde:** `/altar?compendio=runas`, pelo Compêndio, pela aba Caminhos, pela ficha da magia rúnica e pelo Oráculo ("Outras artes").
+- **As 24:** o futhark antigo em três grupos de oito, cada runa gravada num seixo com ouro no sulco. A ficha separa o **som**, os **poemas antigos** (inglês, norueguês e islandês), a **leitura de hoje** e o que é **incerto**.
+- **Sem mito:** as runas são um alfabeto. O uso em amuletos é antigo; o jeito de tirar a sorte com elas e a runa em branco são modernos, e a página diz isso.
+- **Cuidado:** Algiz, Sowilo, Tiwaz e Othala levam um aviso, porque o nazismo as usou e grupos de ódio ainda usam.
+- **Escrever:** um nome ou uma palavra pelo som do português, com a runa mais próxima. O "h" mudo não entra e letra dobrada vira uma só. O texto não é guardado.
+- **Juntar:** duas ou três runas num símbolo só, no mesmo tronco ou em pilha. O resultado é um sigilo comum e serve de símbolo num ritual ou num objeto.
+- **Dados:** nada novo no banco. **Pontos:** nada muda.
+- **Os traços** moram em `src/lib/altar/runas-tracos.ts` e servem à pedra (`scripts/desenhos/runas.mjs`), à escrita e à runa composta. Testes em `tests/altar/runas.test.mjs`.
+- **Rascunho:** os textos e as correspondências de som são de Astro Boy, à espera de Matheus e de quem estuda runas.
+
+### 19. A Wicca por dentro (escolha de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?wicca=<peça>`, pela aba Caminhos ("Para explorar"), pela página da Bruxaria e pelas fichas da Wicca.
+- **O altar é o índice.** Oito peças que se tocam: as duas velas, Livro das Sombras, pentáculo, varinha, cálice, athame, caldeirão e vassoura. Cada uma traz cena, o que é, no rito, sem ter a peça, na vida real, uma pergunta, de onde vem e cuidado.
+- **A Deusa e o Deus:** cinco faces (Donzela, Mãe, Anciã, Rei do Carvalho e Rei do Azevinho), mostradas na paisagem, sem rosto, para não impor uma imagem. Valem para qualquer pessoa, em qualquer idade.
+- **O círculo:** visto do alto, com os quatro lados. No Sul, o Fogo vai para o Norte e o giro é anti-horário, como faz muita gente daqui; a troca de hemisfério só vale na página. Os sete passos têm o equivalente do dia a dia e viram o ritual `circulo-da-wicca`.
+- **A Rede** é uma ferramenta de decisão: três perguntas, três casos e o ritual `antes-de-decidir`. O retorno triplo aparece como ideia de parte dos wiccanos.
+- **Começar sem pressa, as linhas** (com o Brasil) **e a história, sem mito.** Há aviso sobre grupos: ninguém é obrigado a tirar a roupa, beber ou ser tocado.
+- **Fica de fora:** os ritos de iniciação dos covens e o Grande Rito.
+- **Desenhos próprios:** seis peças em 3D (em `scripts/desenhos/bruxaria.mjs`) e quinze cenas (`cenas-da-wicca.mjs`).
+- **Pontos:** nada muda. Os dois rituais novos valem como qualquer ritual.
+
+### 20. A alquimia por dentro (escolha de Matheus em 24/12/2026)
+
+- **Onde:** `/altar?alquimia=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas da alquimia ocidental e do paracelsismo e pelo tema da alquimia no Compêndio.
+- **O laboratório é o índice.** Cada parte do desenho abre uma sala, uma por vez: o vitral (fases), a prateleira (metais), o forno (operações), os três potes (princípios), o mapa na mesa (elementos), o medalhão (símbolos) e o livro (história).
+- **Fases:** nigredo, albedo, citrinitas e rubedo, com a ave e a cor de cada uma, e "Em que fase estou?": três perguntas, nada guardado, com elo para a Magnum Opus, que não mudou.
+- **Metais:** sete, com o planeta e o dia da semana; a sala abre no metal do dia. **Operações:** sete verbos, escolhidos por situação ("Tenho coisas demais"), e os quatro vasos. **Princípios:** enxofre, mercúrio e sal na mesma fogueira: a chama, a fumaça e a cinza.
+- **Elementos:** os quatro e a quinta-essência, com as qualidades antigas. O app tem quatro pilares; o quinto não ganhou pilar.
+- **Símbolos:** ouroboros, leão verde, o Rei e a Rainha (sem ligar a homem e mulher), o ovo e a pedra.
+- **Sem mito:** a página diz que não há lista única de operações, que ninguém provou ter feito ouro e que a maioria dos alquimistas trabalhava com matéria de verdade. A leitura interior é moderna.
+- **Cuidado:** nenhuma receita. Mercúrio, chumbo e ácidos levam aviso; nenhum elixir cura; a nigredo traz o CVV, 188.
+- **Desenhos próprios:** 23 peças em 3D (`scripts/desenhos/alquimia.mjs`) e 28 cenas (`cenas-da-alquimia.mjs`).
+- **Pontos e dados:** nada muda. O ritual novo, `dissolver-e-juntar`, vale como qualquer ritual. Testes em `tests/altar/alquimia.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
+
+### 21. Espíritos e selos (aprovado por Matheus em 24/12/2026)
+
+- **Onde:** `/altar?compendio=espiritos`, pelo Compêndio (botão e busca pelo nome), pelas fichas da Goétia e da magia salomônica e pelo tema dos anjos.
+- **Primeira parte, os 72 da Ars Goetia:** na ordem do livro, com o selo, o posto, como aparece, o que o livro lhe atribui, as legiões, o anjo que faz par e, quando se sabe, o que o nome era antes (Baal, Astarte, Asmodeu). Há busca e filtro por posto.
+- **Os selos são cópias, não redesenhos:** saem das pranchas da edição de 1904, em domínio público, por `scripts/desenhos/selos.mjs`. São 80, porque oito espíritos têm dois.
+- **As gravuras** são de Louis Le Breton, de 1863, em domínio público, preparadas por `scripts/desenhos/gravuras.mjs`. Aquele livro usa outra lista, então só parte dos 72 tem imagem. Quem não tem fica só com o selo.
+- **Só leitura:** o app continua **sem ensinar evocação**. A página não traz invocação, hora, metal, oferenda nem modo de usar o selo, e não deixa guardar o selo da Goétia como símbolo de ritual. Um teste vigia isso.
+- **O que a página explica:** Salomão não escreveu o livro; os pares com anjos são de Thomas Rudd, no século XVII; e daimon, para os gregos, não era demônio.
+- **Religiões vivas:** vevês do vodu e pontos riscados da umbanda e da quimbanda não entram em catálogo. Muitos pertencem a uma casa.
+- **Dados:** nada novo no banco. **Pontos:** nada muda.
+- **Segunda parte, os anjos (25/12/2026):** `/altar?compendio=anjos`, com quatro abas. Chega-se pelo Compêndio, pela busca do nome e pelas fichas da teurgia, das cabalas, da magia enoquiana, da magia salomônica, do judaísmo, do cristianismo, do islã e do zoroastrismo.
+  - **Arcanjos:** de que tradição vem cada parte, dez nomes com o que as fontes contam, sete listas diferentes dos "sete", os anjos do islã e os Amesha Spenta.
+  - **Ordens:** os nove coros, as dez ordens de Maimônides e o anjo da guarda.
+  - **Os 72:** o nome, as três letras, o coro (Reuchlin) e o versículo (Rudd). Um teste refaz as letras a partir do Êxodo 14:19 a 21, e as 72 batem.
+  - **O nome de uma data:** costume moderno, com cinco graus do Sol para cada nome. A conta usa a posição do Sol, porque as tabelas prontas divergem. A data não é guardada.
+  - **Selos:** os sete anjos dos dias (Heptameron) e os sete espíritos olímpicos (Arbatel), copiados da edição de 1655, em domínio público, por `scripts/desenhos/selos-dos-anjos.mjs`.
+  - Continua só leitura, sem pontos e sem ensinar evocação.
+- **Terceira parte, os planetas (25/12/2026):** `/altar?compendio=planetas`, com os sete quadrados mágicos de Agrippa, o selo de cada planeta e o da sua inteligência, o dia, o metal e o que o livro promete.
+  - **Fonte:** a edição de 1533, exemplar da Biblioteca do Congresso, em domínio público. A inglesa de 1651 tem erros nos números e, no exemplar disponível, corta o selo do Sol. Um teste confere que toda linha, coluna e diagonal soma certo.
+  - **Traçar uma palavra:** cada letra vira um número e a linha passa por eles. O desenho pode ser guardado como sigilo da pessoa e, assim, servir de símbolo num ritual ou objeto. Não pede SQL.
+  - **O espírito** de cada planeta aparece só pelo nome, porque o livro o liga ao que é ruim.
+- **Próximas partes:** usar o próprio selo de um anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
+
+### 22. A Teosofia por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?teosofia=<corpo>`, pela aba Caminhos ("Para explorar"), pela ficha da Teosofia e pela página Corpos, no sistema de sete.
+- **Os sete corpos são o desenho e o índice:** uma pessoa sentada, com uma camada de luz dentro da outra. Tocar numa camada abre a cena dela: o que é, como os livros a descrevem, um exemplo do dia a dia, uma pergunta, o nome antigo, o plano, três gestos e um atalho do app. Os nomes são os mesmos do [ADR-032](ADR-032-Corpos.md).
+- **Sentimento e forma:** dez formas-pensamento do livro de 1901 de Besant e Leadbeater, com o motivo da cor e do desenho. São desenhos novos, feitos a partir do texto, e não cópias das pranchas.
+- **Sete planos,** como degraus, e **sete raios,** num leque, com "Qual frase parece mais com você?". Nada fica guardado, e a página diz que não é teste.
+- **Carma e volta:** sete passos da viagem da alma. Um limite escrito: carma não é castigo e não serve para culpar quem sofre.
+- **O emblema se toca.** O nosso desenho deixa a suástica de fora e explica o sentido antigo dela na Índia e o roubo pelo nazismo.
+- **Sem mito:** acusações de fraude contra Blavatsky, a saída de Leadbeater em 1906, Krishnamurti desfazendo a ordem criada para ele e as "raças-raiz", contadas só na história, como ideia sem base na ciência e com passagens racistas.
+- **Cuidado:** corpos, cores e planos aparecem como crença. Tristeza longa traz o CVV (188); raiva e ciúme trazem o 180; cansaço e medo que se repetem levam ao serviço de saúde.
+- **Desenhos próprios:** 21 cenas (`scripts/desenhos/cenas-da-teosofia.mjs`; `desenhar-cenas.mjs --teosofia`).
+- **Pontos e dados:** nada muda. O ritual novo, `sete-corpos`, vale como qualquer ritual. Testes em `tests/altar/teosofia.test.mjs`.
+- **Rascunho:** exemplos, perguntas, gestos, frases dos raios e a revisão do dia são de Astro Boy, à espera de Matheus e de quem estuda o assunto.
+
+### 23. O budismo por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?budismo=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do budismo, do zen, vipassana e metta, e do Vajrayana.
+- **O jardim é o índice.** Cada parte do desenho abre uma sala, uma por vez: a figueira (as três joias), o templo (escolas e história), a roda de pedra (o caminho de oito partes), as cinco lanternas (os preceitos), a almofada e o sino (meditar), o lago de lótus (as quatro verdades), as tigelas (os cinco obstáculos) e as flores (as quatro qualidades do coração). Sem pedido, abre nas quatro verdades.
+- **As contas são da tradição:** 4 verdades, 8 partes, 5 preceitos, 4 qualidades, 5 obstáculos e 3 joias, dos textos antigos citados na página. O oposto e a imitação de cada qualidade vêm do Visuddhimagga, do século V.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que está travando você?" leva a um obstáculo, e "Antes de falar" traz as cinco marcas da fala bem dita em perguntas. Nada do que se responde é guardado.
+- **O Buda não é desenhado.** Fica o assento vazio debaixo da árvore, a roda e as pegadas, como na arte mais antiga. Estudiosos discutem o porquê, e a página só diz que ele quase não aparecia.
+- **Religião viva:** a página apresenta e não ensina rito de escola. As práticas do Vajrayana continuam pedindo mestre e iniciação.
+- **Sem mito:** o príncipe que larga o palácio é narrativa posterior, Budai não é o Buda, e o recorte só de meditação e bem-estar é moderno.
+- **Cuidado:** meditar pode fazer mal a algumas pessoas e não substitui tratamento; a dor traz 190, 180 e 188; o preceito da mente clara traz o CAPS; a Sanga avisa sobre abuso em grupos.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Em comum com a Alquimia:** as salas e as cenas passaram a morar em `guias/salas.ts` e `CenasDaSala.tsx`, usados pelas duas páginas.
+- **Desenhos próprios:** 28 peças em 3D (`scripts/desenhos/budismo.mjs`) e 36 cenas (`cenas-do-budismo.mjs`).
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sentar-e-voltar` e `desejar-o-bem`, valem como qualquer ritual. Testes em `tests/altar/budismo.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem pratica.
+
+### 24. O Taoismo por dentro (escolha de Matheus em 25/12/2026)
+
+Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá para contar. Mora em `/altar?taoismo=`, e a ficha do Taoismo, a da alquimia interna e a dos talismãs levam para lá.
+
+- **O desenho é o índice:** uma montanha em forma de gente, com oito lugares que se tocam. Segue o que o Neijing Tu descreve, em desenho novo, e não uma cópia. Cada lugar tem cena, leitura para a vida real e três gestos que viram encargo.
+- **O que se mexe:** do vazio às dez mil coisas, em cinco passos; o yin e o yang do dia, com a hora; os oito trigramas, nas ordens de Fuxi e do rei Wen, com um para montar linha a linha.
+- **O que se conta:** três tesouros, dez preceitos, oito imortais (pelos objetos de cada um), três puros, três campos, cinco fases, 64 hexagramas, 81 capítulos. Os hexagramas ficam no Oráculo e as cinco fases na página delas, sem repetir.
+- **Dois rituais** como modelo: "Sentar e esquecer" e "O yin e o yang do dia". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** talismãs e ritos de templo são de sacerdotes ordenados, então a página só conta que existem. O mapa do corpo é símbolo, e não anatomia. A história diz que o elixir com mercúrio matava.
+- **Sem SQL:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/taoismo.ts`, `components/altar/PaginaDoTaoismo.tsx`, `scripts/desenhos/cenas-do-taoismo.mjs`, `tests/altar/taoismo.test.mjs`. As leituras "na vida real" são rascunho do app.
+
+### 25. A Magia do Caos por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?caos=<seta>`, pela aba Caminhos ("Para explorar"), pelo atalho em Objetos e pelas fichas de magia do caos, sigilos, servidores, tulpa, egrégora e discordianismo.
+- **A estrela de oito setas é o desenho e o índice.** Cada seta abre uma parte por vez: sigilos, crença como ferramenta, gnose, servidores, oito cores, magia pop, acaso e resultados. Todas trazem a ideia, como se faz, a vida real, uma pergunta, três gestos e um atalho do app.
+- **Os sigilos e os servidores da pessoa moram aqui.** Em Objetos fica um atalho com a conta e os últimos desenhos; a aba Hoje segue mostrando os servidores que valem. Nada do que já estava guardado muda.
+- **Oficina de sigilos,** em quatro passos: escrever, desenhar, carregar e soltar. O app risca as letras repetidas e junta as que ficam de três jeitos (`lib/altar/letras-do-sigilo.ts`), e a pessoa pode desenhar por cima ou do zero. Só guarda no fim, e quem quiser esquece a frase: fica só o desenho.
+- **Resultados, a conta honesta:** cada sigilo pode ganhar "veio", "em parte" ou "não veio" e uma nota. A página conta os três e explica a apofenia. É um campo opcional a mais no item `sigilo` (`resultado`), sem SQL.
+- **O dado sorteia um jeito de olhar, e não uma religião.** Carroll sorteava crenças; aqui são seis olhares (tudo vivo, tudo plano, medir, vazio, jogo, ligado), para não vestir a fé dos outros por um dia.
+- **Gnose, só o que é seguro:** olhar parado, respiração lenta e corpo solto, ou dança, palmas e riso. Jejum, falta de sono, dor, drogas e prender o ar são citados como limite, e o app não ensina.
+- **Limites escritos:** nada sobre a vontade de outra pessoa; remédio e tratamento ficam fora do jogo; o preto traz o CVV (188), o vermelho o 180, o azul diz que nenhum sigilo garante dinheiro; voz que manda ou assusta leva ao serviço de saúde.
+- **A cartola:** recorte de texto (Tzara, 1920; Gysin e Burroughs, anos 1950). Nada fica guardado.
+- **Sem mito:** a estrela nasceu na ficção de Michael Moorcock; não há prova de que sigilo funcione; as ideias racistas e o uso da estrela pela extrema direita aparecem na história.
+- **Desenhos próprios:** 15 cenas (`scripts/desenhos/cenas-do-caos.mjs`; `desenhar-cenas.mjs --caos`).
+- **Pontos e dados:** nada muda. Ler, fazer sigilo, criar servidor e anotar resultado não pagam. Testes em `tests/altar/caos.test.mjs` e `camada.test.mjs`.
+- **Rascunho:** os seis olhares, a ordem das cores na roda, perguntas, gestos e servidores prontos são de Astro Boy, à espera de Matheus.
+
+### 26. O hinduísmo por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?hinduismo=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pela ficha do hinduísmo.
+- **A margem de um rio é o índice.** Cada parte do desenho abre uma sala, uma por vez: a figueira (as quatro fases da vida), o templo (sete deuses e deusas), o carro de Arjuna (os quatro caminhos), as quatro lamparinas (os quatro objetivos), o livro de folhas (festas, correntes, Vedas e história), a escadaria (as dez regras do yoga), os três fios (os gunas) e o rio (os dez avatares). Sem pedido, abre nos objetivos.
+- **As contas são da tradição:** 4 objetivos, 4 fases, 4 caminhos, 5 yamas e 5 niyamas, 3 gunas, 10 avatares, 4 correntes e 4 Vedas, dos textos citados na página. Onde a conta varia, a página diz: outros textos trazem dez yamas e dez niyamas, e a lista de avatares muda conforme a região. Os sete deuses são uma escolha nossa, entre os mais conhecidos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que combina com você?" leva a um caminho, e "Como está o seu dia?" traz três perguntas sobre os gunas. Nada do que se responde é guardado, e não é diagnóstico.
+- **Os deuses aparecem pelos símbolos,** e não em figura. A suástica fica de fora dos desenhos, e a página conta por quê.
+- **Religião viva:** a página apresenta, e não ensina rito nem inicia. Mantra de iniciação, tantra e respiração forte ficam para um professor.
+- **Sem mito:** o nome "hinduísmo" é do século XIX, o yoga só de posturas é recente, e as castas entram com a exclusão dos dalits e a proibição da intocabilidade na Constituição da Índia.
+- **Cuidado:** não ferir traz 190 e 180; renúncia e Shiva trazem o 188; tamas lembra que peso que dura pode ser depressão; devoção e Kalki avisam sobre guias que pedem obediência.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 25 peças em 3D (`scripts/desenhos/hinduismo.mjs`) e 46 cenas (`cenas-do-hinduismo.mjs`).
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-e-soltar` e `uma-luz-e-um-obrigado`, valem como qualquer ritual. Testes em `tests/altar/hinduismo.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
+### 27. O Egito por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?egito=<hora>`. As fichas do Kemetismo e da magia egípcia levam para lá.
+
+- **O desenho é o índice:** Nut, o céu, engole o Sol, e o rio passa pelas doze horas da noite. As horas seguem o Amduat; juntar esse livro com o mito de Nut é escolha do desenho, e a página diz isso. Cada hora tem cena, leitura para a vida real e três gestos que viram encargo.
+- **A balança do coração:** dez pesos de um dia comum, tirados das 42 declarações, inclinam a balança contra a pena. Cada um traz um jeito pequeno de reparar. Não há nota nem castigo, e a página diz que culpa que não passa pode ser doença (CAPS, CVV 188).
+- **As 42 declarações** do papiro de Ani, resumidas em português e em seis grupos do app, com o número de cada uma no papiro.
+- **O que mais se toca:** as sete partes da pessoa, doze deuses pelos seus sinais, um nome escrito em hieróglifos pelo som e o ano de três estações, com o dia de hoje no calendário copta (conta conferida com a do sistema, de 1950 a 2050).
+- **Dois rituais** como modelo: "Pesar o coração" e "Pão e água". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** a escrita do nome é aproximada; as listas da alma e as histórias mudam com os séculos; não há prova de linhagem direta entre os templos antigos e os grupos de hoje; a frase "comer o coração" não tem tradução certa.
+- **Sem SQL:** nada do que se marca ou se escreve é guardado.
+- **Arquivos:** `lib/altar/guias/egito.ts`, `components/altar/PaginaDoEgito.tsx`, `scripts/desenhos/cenas-do-egito.mjs` (`desenhar-cenas.mjs --egito`, 26 cenas), `tests/altar/egito.test.mjs`. As leituras "na vida real", os grupos e os gestos são rascunho do app.
+
+### 28. O I Ching por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?iching=<número>`. O Taoismo leva para lá, e o Oráculo também.
+
+- **O quadro é o índice:** os 64 em oito por oito, por trigrama (a coluna é o de cima; a fileira, o de baixo) ou pela ordem do livro.
+- **A ficha de cada um:** a imagem, o conselho antigo, a ideia, um caso da vida real, uma pergunta e dois gestos que viram encargo. A imagem e o conselho são resumo nosso do comentário chinês das imagens ("Da Xiang"), conferido no texto original. A ideia, o caso, a pergunta e os gestos são rascunho do app.
+- **Montar o seu:** tocar numa das seis linhas troca o hexagrama na hora.
+- **As linhas que mudam:** marcar as linhas velhas mostra o hexagrama de destino, com a mesma conta do Oráculo.
+- **Os parentes:** o contrário, o de cabeça para baixo e o de dentro. A relação é antiga; os nomes em português são nossos.
+- **Moedas ou varetas:** os passos de cada jeito e quantas linhas de cada tipo saem em 16 (6, 6, 2 e 2 nas moedas; 5, 7, 3 e 1 nas varetas).
+- **No Oráculo**, "Ler o que ele diz" abre a ficha numa folha por cima, para não perder a consulta que ainda não foi guardada. A folha não tem saída para outra página.
+- **Desenhos:** 16 pinturas, uma de cada trigrama no alto e outra embaixo. Juntas duas a duas, formam as 64 paisagens. `quadro.webp` guarda as 16 miniaturas.
+- **Limites:** não prevê o futuro nem decide por ninguém. Saúde, remédio, dinheiro e justiça ficam fora. As fichas mais duras trazem o CVV (188), e a 33, o 180 e o 190.
+- **Sem SQL e sem pontos:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/iching.ts` e `iching-fichas.ts`, `components/altar/PaginaDoIChing.tsx` e `Hexagrama.tsx`, `scripts/desenhos/cenas-do-iching.mjs` (`desenhar-cenas.mjs --iching`), `tests/altar/iching.test.mjs`.
+
+### 29. A tradição nórdica por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?nordica=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo nórdico e da magia rúnica.
+- **A árvore Yggdrasil é o índice.** Cada parte do desenho abre uma sala, uma por vez: a copa (três poços e quatro bichos ou grupos de bichos), o salão dourado (nove deuses e deusas), o tronco (os nove mundos), a casa comprida (nove conselhos do Hávamál), o poço (as três nornas), a pedra gravada (festas, ritos e história), a forja (os seis tesouros) e o mar (o Ragnarök em cinco momentos). Sem pedido, abre nos mundos.
+- **As contas, e o que elas não são:** os poemas falam em nove mundos e nenhum diz quais; a página avisa que a lista é a mais usada hoje. Os nove deuses, os nove conselhos e os cinco momentos são escolha nossa, e está escrito. Três nornas, seis tesouros e três ofertas do ano saem dos textos antigos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que pesa hoje?" leva a um conselho, e "Antes de prometer" faz cinco perguntas antes de dar a palavra. Nada do que se responde é guardado.
+- **Não tem raça.** A página conta que há grupos racistas que usam deuses e runas, que muitos praticantes os rejeitam, e fica com estes. As "Nove Nobres Virtudes", dos anos 1970 e ligadas a essa ala, ficam de fora como lista. Nenhum desenho usa sinal adotado por esses grupos: nem runa solta, nem triângulos em nó, nem roda de braços.
+- **Reconstrução:** a religião antiga foi interrompida, e a de hoje é outra coisa, viva e reconhecida na Islândia desde 1973. O sumbel de três brindes é moderno, e a página diz.
+- **Cuidado:** brinde sem álcool; o conselho da bebida traz o CAPS AD; Hel, Baldr, Nidhogg, o pinheiro e o fim do mundo trazem o 188; Thor traz 190 e 180; Freyja, 180. O Ragnarök é mito, e não previsão.
+- **Runas:** ficam na página delas. Aqui há só o caminho até lá.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 21 peças em 3D (`scripts/desenhos/nordica.mjs`) e 52 cenas (`cenas-da-nordica.mjs`), com a opção `--nordica`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-brindes` e `a-raiz-e-a-copa`, valem como qualquer ritual. Testes em `tests/altar/nordica.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
+### 30. A Grécia e Roma por dentro (escolha de Matheus em 25/12/2026)
+
+Mora em `/altar?grecia=<lugar>`. As fichas da magia greco-romana, do Helenismo, do Paganismo romano, dos papiros mágicos e da magia romana, etrusca e celta levam para lá.
+
+- **O desenho é o índice:** uma paisagem com dez lugares, do fogo da casa ao Olimpo, passando pela encruzilhada, o mar, Dodona, Delfos, as Musas, o templo do sono, os trigais de Elêusis e o Hades. O mapa é inventado, e a página diz isso. Cada lugar tem cena, leitura para a vida real e três gestos que viram encargo.
+- **Os doze do Olimpo** pelos seus sinais, com um botão que troca Grécia por Roma: o nome e o que muda do outro lado.
+- **As máximas de Delfos:** as três da porta e 24 das 147 da lista antiga, uma por dia. A tradução é do app.
+- **O fio das Moiras** (fiar, medir, cortar) leva um gesto para o dia. Quem corta traz o cuidado com o CVV 188.
+- **O dia de hoje à romana,** contado até as calendas, as nonas ou os idos, inclusive no ano bissexto, e quinze festas do ano com a mais próxima à vista.
+- **Também:** as quatro raízes de Empédocles, que se juntam e se separam; os cinco rios; os valores; as contas; e as palavras que ficaram no português.
+- **Dois rituais** como modelo: "Libação" e "Luz da lareira". Pagam como qualquer ritual; nenhuma regra de pontos mudou.
+- **Limites:** os grupos de hoje são reconstrução moderna; as tabuletas de maldição aparecem só como história; o oráculo de Delfos não é convite a respirar fumaça; o templo do sono não substitui atendimento.
+- **Sem SQL:** nada do que se toca é guardado.
+- **Arquivos:** `lib/altar/guias/grecia.ts`, `components/altar/PaginaDaGrecia.tsx`, `scripts/desenhos/cenas-da-grecia.mjs` (`desenhar-cenas.mjs --grecia`, 23 cenas), `tests/altar/grecia.test.mjs`. As leituras "na vida real", as traduções e os gestos são rascunho do app.
+
+### 31. A magia cerimonial por dentro (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?cerimonial=<sala ou ritual>`.
+
+- **O templo é o índice:** visto de cima, com nove lugares que se tocam: rituais, estrelas, sons, gestos, armas, lados, graus, diário e vertentes.
+- **Dez rituais em tela cheia:** cruz cabalística, ritual menor do pentagrama, Pilar do Meio, saudações ao Sol, vibrar um nome, ritual menor do hexagrama, Rosa-Cruz, rituais maiores do pentagrama e do hexagrama, e Estrela Rubi. Usam a tela dos rituais do Altar (`FazerRitual`), com um palco próprio.
+- **Tudo se move:** a câmera vira para cada lado, a estrela se risca na ordem certa, o guardião aparece como luz, a figura faz o gesto e as esferas se acendem no corpo. A pessoa segue no seu tempo ou deixa andar sozinho. Com o movimento reduzido no aparelho, cada passo aparece pronto.
+- **A ordem dos riscos** é a do Liber O: cada elemento tem a sua primeira linha, e banir é o mesmo risco ao contrário. Invocar a Água e banir o Ar dão o mesmo desenho; os testes guardam isso.
+- **A estrela com o dedo:** o app diz se a ordem está certa e reconhece quando foi feita outra.
+- **A voz** é feita pelo próprio app no aparelho (Web Audio), sílaba por sílaba, em três tons, com coro nos guardiões. Não há gravação nem arquivo de som. Só toca quando a pessoa liga.
+- **Só para conhecer:** a abertura pelas Torres de Vigia, os chamados enoquianos, a evocação dos grimórios e mais oito têm ficha, e não roteiro.
+- **Cuidados:** os nomes sagrados do judaísmo são tratados com respeito, com opção de usar outra palavra. "Frequências de anjos" aparecem como coisa moderna e sem prova. A evocação fica como história. O CVV (188) está na página.
+- **Pontos:** o ritual paga como qualquer ritual da pessoa, sem regra nova. Repetir o mesmo no dia não paga de novo; rituais diferentes pagam cada um o seu (5 sem dizer o tempo; os dez somam 50), como já é com os da pessoa. Se isso pede um limite, é decisão de Matheus. Ler, ouvir e riscar não pagam. Sem SQL.
+- **Rascunho do app:** as explicações, os exemplos, os gestos do dia a dia e os desenhos.
+- **Arquivos:** `lib/altar/tracados.ts`, `cerimonial-id.ts`, `guias/cerimonial.ts` e `guias/cerimonial-rituais.ts`; `components/altar/PaginaCerimonial.tsx`, `FazerCerimonial.tsx`, `TracarEstrela.tsx`, `palco-cerimonial.ts` e `voz.ts`; `scripts/desenhos/cenas-da-cerimonial.mjs` (`desenhar-cenas.mjs --cerimonial`, 18 cenas); `tests/altar/cerimonial.test.mjs`.
+
+### 32. A tradição celta por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?celta=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do paganismo celta, do druidismo moderno, dos druidas antigos e das religiões romana, etrusca e celta antigas.
+- **O bosque é o índice.** Cada parte do desenho abre uma sala, uma por vez: o carvalho (seis árvores do ogham), a colina (nove deuses e deusas), a fogueira (as cinco direções), os três caldeirões (três reinos, três caldeirões e três funções), a harpa (os quatro ramos do Mabinogi), o círculo de pedras (festas e história), o barco (os quatro tesouros), o toco com velas (cinco tríades) e a fonte (os cinco sentidos). Sem pedido, abre nas árvores.
+- **As contas, e o que elas não são:** cinco direções, quatro tesouros, três caldeirões, quatro ramos e cinco riachos saem dos textos. Os nove deuses e as cinco tríades são escolha nossa, e está escrito. Das vinte letras do ogham, no máximo oito são mesmo nomes de árvore: a página mostra seis e não repete a ideia de que todas são.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que falta hoje?" leva a uma direção, e "Seu nome na pedra" escreve um nome em ogham. Nada do que se escreve é guardado.
+- **Antigo e novo, separados:** os druidas não deixaram escrito, e o druidismo de hoje nasceu no século XVIII. O horóscopo das árvores é do século XX. Stonehenge e a espiral de Newgrange são mais antigos que os druidas.
+- **Não tem raça.** Celta é uma família de línguas e culturas. Nenhum desenho usa a cruz curta em círculo, adotada por grupos racistas, e a página explica a diferença para a cruz alta da Irlanda.
+- **Cuidado:** as cenas de dor trazem o 188; as de violência, 180 e 190; as de crise e cansaço, o CAPS. Plantas venenosas das histórias, como visco e teixo, têm aviso.
+- **Festas:** as datas ficam na Roda do Ano. Aqui há só o que é cada uma e o caminho até lá.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 13 peças em 3D (`scripts/desenhos/celta.mjs`) e 52 cenas (`cenas-da-celta.mjs`), com a opção `--celta`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-velas` e `cinco-riachos`, valem como qualquer ritual. Testes em `tests/altar/celta.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
 
 ## Cobertura das listas
 
@@ -396,14 +706,15 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 
 | Regra | Proposta |
 |---|---|
-| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (falta confirmar) |
-| **Uma vez só** | Construído assim (falta confirmar): a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
+| **Valor** | Base 5 (decidido). Construído com a régua de tempo dos Ciclos, igual a um ciclo comum (confirmado em 24/12/2026) |
+| **Uma vez só** | Confirmado em 24/12/2026: a mesma prática paga uma vez por dia, e repetir só soma minutos. Feita no módulo, conclui o ciclo ligado; marcada no ciclo, aparece no diário. Nunca paga nos dois |
 | **Limite por dia** | Nenhum (decidido). Toda prática diferente paga |
 | **Elemento comum** | 100% Água, na subárea da prática (Oração, Meditação, Ritual ou Magia) |
 | **Prática elementar** | 70% Água e 30% no outro elemento (decidido) |
 | **Ritual com dois outros elementos** | 60% Água e 20% para cada um dos outros dois (decidido): na base 5 dá 3, 1 e 1, sem favorecer um deles |
 | **Ritual com os quatro elementos** | 40% Água e 20% para cada um dos outros (decidido) |
 | **O que não paga** | Cadastrar objeto, anotar, intuição, estudar ficha, Opus, pôr intenção numa tarefa. Consagrar com um ritual paga como ritual |
+| **Feitiço** | Igual a ritual (decidido em 24/12/2026, seção 15) |
 | **Apagar** | Não tira pontos; só desmarcar a execução tira |
 | **Prana** | Nada. Segue parado (item D.5) |
 
@@ -412,6 +723,7 @@ Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F,
 | Prática | Resposta | Pontos |
 |---|---|---|
 | Trataka | sem chama não existe: é **sobre** o Fogo | Água e Fogo |
+| Saudar o Sol e Banho de sol | sem Sol não existe: é **sobre** o Fogo (Matheus, 24/12/2026). Não contam minutos (`semTempo`) e ficam na base, para mais tempo de Sol não valer mais pontos (aprovado por ele no mesmo dia) | Água e Fogo |
 | Respiração como prática | sem ar não existe: é **sobre** o Ar | Água e Ar |
 | Aterramento, pés na terra | é **sobre** a Terra | Água e Terra |
 | Oração com vela | a oração continua sem a vela: é **com** | Água |
@@ -470,7 +782,7 @@ De 23 a 24/12/2026, "com o elemento" pagava pela última coluna. O treino já fe
 - Sem dose, preparo ou indicação de medicinas; sem sugestão de duração de jejum; nada para ingerir.
 - Aviso curto sobre fogo, fumaça e alergia nos modelos que os usam.
 - O app nunca diz que há obsessor, maldição ou espírito. Relato que assusta recebe uma sugestão de procurar ajuda.
-- Textos de tradição viva passam por alguém que a pratique antes de publicar.
+- Textos de tradição viva pedem o olhar de alguém que a pratique. Matheus decidiu publicar o Compêndio antes disso (24/12/2026); até lá, essas fichas dizem na tela que estão em revisão.
 
 ## Dados
 
@@ -479,7 +791,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `kind` | O que guarda | Lista | Fase |
 |---|---|---|---|
 | `caminho` | escolhidos e criados, com o verbo e as correspondências | itens | 1 |
-| `ritual` | intenção, passos, associações | itens | 1 |
+| `ritual` | intenção, passos, associações, materiais e se é do livro de feitiços | itens | 1 |
 | `roda` | sabás e esbás que a pessoa observa e o hemisfério | itens | 1 |
 | `feito` | ritual ou prática, dia, elementos, nota, como se sentiu, retorno | registros | 1 |
 | `palpite` | intuição anotada e, depois, se fez sentido | registros | 1 |
@@ -492,6 +804,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `preparo` | receita, plantas, prazo, o que a pessoa achou | itens | 4 |
 | `sombra` | nome dado pela pessoa, porta, elemento, o que se escutou, dom, gesto, notas, o dia em que foi integrada | itens | 5 |
 | `opus` | fase, notas, rituais ligados | itens | 8 |
+| `material` | o que a pessoa tem em casa e, se estiver no altar, o lugar | itens | seção 15 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
 
@@ -502,7 +815,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | Fase | Entrega | Depende de |
 |---|---|---|
 | **1. Altar** | caminhos, criador de rituais, treze modelos, roda do ano (sabás e esbás), práticas, intuição, diário, cartão no Santuário, sincronização. **Sem pontos** | sim do SQL |
-| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. Ficou de fora: passo ligado a um ciclo e repetições contadas | fase 1; duas confirmações de Matheus |
+| **2. Pontos, ciclos e lutas** (construída em 23/12/2026) | o que paga e quanto, ritual e prática como ciclo, exceções elementares, respiração dos Chakras; no Treinos, selo do elemento, "praticar com o elemento" e as cinco lutas novas. As repetições contadas saíram na fase 4, e o passo ligado a um ciclo, em 24/12/2026 | fase 1; duas confirmações de Matheus |
 | **3. Consagrados** (construída em 23/12/2026) | fichas, tipos, poderes, ligação com Espelho e Oráculo, renovação | fase 1 |
 | **4. Camada** (construída em 24/12/2026) | intenção, projeção, casa, ervas, sigilo digital, servidor, aviso da Botica; das seções 12 e 14, Presenças, Preparos, repetições e sino | fase 1 |
 | **5. Sombras** (construída em 24/12/2026) | os quatro passos, as portas de entrada, o ritual de integração | fase 1 |
@@ -510,7 +823,7 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
 | **7. Momento e afinidade** (construída em 24/12/2026) | dias e horas, tendência pelo mapa, títulos | fase 1 |
 | **8. Compêndio** (Opus construída em 24/12/2026) | fichas de todas as tradições, temas, Opus | levantamento conferido |
 | **9. Outros oráculos** (construída em 24/12/2026) | runas, I Ching e demais | Oráculo |
-| **10. Em grupo** | rituais e egrégora compartilhados | ligar contas; ADR próprio |
+| **10. Em grupo** (construída em 24/12/2026) | círculos, encontros, presenças e egrégora | [ADR-038](ADR-038-Circulos-do-Altar.md) |
 
 ## Decisões em aberto (Matheus)
 
@@ -541,6 +854,12 @@ Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 pa
    - **Desenho do sigilo: decidido e construído.** O quadro tem linha livre alisada, reta, curva e círculo, pontos de guia que puxam o traço e repetição em volta do centro. Código em `src/lib/altar/desenho.ts`.
    - **Gesto da Sombra:** o app sugere gestos pela origem da sombra (o elemento, e se é falta, excesso ou luz). Os textos ficam como estão, por decisão de Matheus. O encargo do gesto nasce no elemento da sombra.
    - **Runas invertidas: decidido e construído.** A leitura invertida é moderna, dos anos 1970, no estilo do tarô ([Runic magic](https://en.wikipedia.org/wiki/Runic_magic)). Virou opção, desligada por padrão; a escolha fica no aparelho.
+   - **Pedras e ervas (pedido de Matheus, 24/12/2026):** duas listas próprias no Compêndio (`?compendio=pedras` e `ervas`), das seções 21 e 22 do levantamento. Cada item diz o que a tradição conta, o cuidado e a fonte; nas ervas, o aviso para bichos vem da lista de tóxicas do Jardim. Sem dose, chá nem promessa, e sem pontos. **Desenhos (pedido de Matheus, 24/12/2026):** cada item tem o seu, em `public/compendio/`, feito pelos programas de `scripts/desenhos` (rodar de novo só se a lista mudar); a lista vira vitrine de três por linha, e o item aberto ocupa a linha inteira. Falta o olhar de Fábio.
+   - **Fichas longas (pedido de Matheus, 24/12/2026):** cada uma das 217 tradições tem "História" e "No que acredita", além das práticas. Os textos ficam em `src/lib/altar/fichas/<grupo>.ts`, com as nossas palavras, a partir das fontes da ficha. O teste acusa tradição sem ficha longa. Ficam em rascunho até a revisão dele.
+   - **O Sol (ideia de Matheus, 24/12/2026):** tema no Compêndio e práticas "Saudar o Sol" e "Banho de sol" (70/30, Água e Fogo), com aviso de nunca olhar direto para o Sol. **Aprovado por Matheus em 24/12/2026:** as duas não pedem minutos (`semTempo`) e ficam na base, para mais tempo de Sol não valer mais pontos. Como cuidado do corpo, é a "Luz da manhã", na Enfermaria ([ADR-020](ADR-020-Modulo-Enfermaria.md)).
+   - **Tradições por dentro (pedido de Matheus, 24/12/2026):** o Hermetismo não se resume a um livro. A página dele traz a vida real primeiro (a lei e a esfera do dia, e "O que você está vivendo?"), depois as ideias, as vertentes por época e quem bebeu dele. As vertentes (`src/lib/altar/vertentes.ts`) saem da lista sem busca, mas guardam id, ficha e a chance de serem escolhidas sozinhas. As sete leis, no Caibalion, e as sete esferas, no Corpus, passam de lado como os chakras (`src/lib/altar/guias/hermetismo.ts`). "Usar na minha vida" leva um gesto para os Encargos, só com o texto do gesto, ou abre um modelo de ritual ("Uma ideia no dia"; na Polaridade, o da transmutação). Pontos pelas regras de sempre. O tema das sete leis saiu dos Temas, e o endereço antigo abre o Caibalion. É o modelo para outras tradições com vertentes. Testes em `tests/altar/guias.test.mjs`.
+   - **A Árvore da Vida (pedido de Matheus, 24/12/2026):** mora na Cabala hermética (`src/lib/altar/guias/cabala.ts`), no mesmo formato, e o desenho é o índice. A ordem das telas sobe de Malkuth a Kether, porque o uso na vida começa pelo concreto; a descida é o modelo de ritual "Levar uma ideia até o chão". Planetas, cores, letras e cartas são os da Golden Dawn. As três cabalas **não** viraram vertentes: a judaica pertence a uma religião viva, então a página mostra a origem e leva à ficha de cada uma. O índice dos guias é `src/lib/altar/guias/index.ts`.
+   - **Textos em rascunho:** Sombras (menos os gestos), fases da Magnum Opus, tendências, títulos, artes e todo o Compêndio.
 
 ## Fora do escopo
 

@@ -11,6 +11,9 @@ import { RegistroDeSono } from '@/components/repouso/RegistroDeSono';
 import { RegistroDeSonho } from '@/components/repouso/RegistroDeSonho';
 import { DiarioDeSonhos } from '@/components/repouso/DiarioDeSonhos';
 import { SonoCurto } from '@/components/repouso/SonoCurto';
+import { PadroesDoSono } from '@/components/repouso/PadroesDoSono';
+import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
+import { luaDaNoite } from '@/lib/repouso/padroes';
 import { Abas } from '@/components/ui/Abas';
 import { Dica } from '@/components/ui/Dica';
 import { AjustesDoSono } from '@/components/repouso/AjustesDoSono';
@@ -119,7 +122,7 @@ export function Repouso() {
     <div className="repouso-registro-cabeca">
       {registro.tipo === 'noite' ? <Moon size={18} aria-hidden="true" /> : <Sunrise size={18} aria-hidden="true" />}
       <p><strong>{registro.tipo === 'noite' ? 'Noite' : 'Cochilo'} de {duracao(registro.minutos)}</strong>
-        <small>{horaLocal(registro.inicio)} às {horaLocal(registro.fim)}{registro.origem === 'manual' ? '' : ' · pulseira'}</small></p>
+        <small>{horaLocal(registro.inicio)} às {horaLocal(registro.fim)}{registro.origem === 'manual' ? '' : ' · pulseira'}{registro.tipo === 'noite' ? ` · ${luaDaNoite(registro, quando => lunarSnapshot(quando).name)}` : ''}</small></p>
       <button type="button" className="ds-elo" aria-label={`Editar ${registro.tipo}`} onClick={() => setForm({ tipo: registro.tipo as TipoDeSono, editando: registro })}><PencilLine size={18} aria-hidden="true" /></button>
       <button type="button" className="ds-elo" aria-label={`Apagar ${registro.tipo}`} onClick={() => setApagar(registro)}><Trash2 size={18} aria-hidden="true" /></button>
     </div>
@@ -281,6 +284,7 @@ export function Repouso() {
           : <button type="button" className="ds-elo" onClick={() => setCurtoAberto(true)}>O que o sono curto faz</button>}
       </section>
 
+      <PadroesDoSono registros={registros} hoje={hoje} />
       </div>}
 
       <AjustesDoSono aberta={ajustes} aoFechar={() => setAjustes(false)} meta={meta} faixa={faixa} idade={idade} aoMudarMeta={setMetaDoSono}
@@ -293,7 +297,7 @@ export function Repouso() {
           if (ciclo) { takeRepousoOutOfCycles(); setMensagem('O Sono da noite saiu dos Ciclos. Registrar continua funcionando, sem pontos.'); }
           else { putRepousoInCycles(); setMensagem('O Sono da noite entrou nos Ciclos. Cada noite que bater a meta soma pontos de Terra.'); }
         }}
-        temRegistros={registros.length > 0} aoApagarTudo={() => setApagar('todos')} />
+        registros={registros} hoje={hoje} aoApagarTudo={() => setApagar('todos')} />
     </div>
 
     <AlertDialog open={apagar !== null} onOpenChange={aberto => { if (!aberto) setApagar(null); }}>

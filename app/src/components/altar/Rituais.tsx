@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Play } from 'lucide-react';
-import { caminhoDoCatalogo } from '@/lib/altar/caminhos';
+import { Link } from 'react-router-dom';
+import { grupoDe, modelosDosCaminhos } from '@/lib/altar/meus-caminhos';
 import { MODELOS, modelosPara } from '@/lib/altar/modelos';
 import { caminhosDe, elementosDosPassos, rituaisDe } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
@@ -13,7 +14,8 @@ import type { Rascunho } from './FolhaDoRitual';
 export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; aoEditar: (rascunho: Rascunho) => void }) {
   const itens = useAppStore(state => state.altarItens), [todos, setTodos] = useState(false);
   const rituais = rituaisDe(itens), ativos = rituais.filter(ritual => !ritual.guardado), guardados = rituais.filter(ritual => ritual.guardado);
-  const sugeridos = modelosPara(caminhosDe(itens).map(caminho => caminhoDoCatalogo(caminho.catalogo)?.grupo)), modelos = todos ? MODELOS : sugeridos;
+  const caminhos = caminhosDe(itens), antes = modelosDosCaminhos(caminhos), vez = (id: string) => antes.includes(id) ? antes.indexOf(id) : antes.length;
+  const sugeridos = modelosPara(caminhos.map(grupoDe)), modelos = [...(todos ? MODELOS : sugeridos)].sort((a, b) => vez(a.id) - vez(b.id));
   return <>
     <section className="ds-moldura" aria-labelledby="altar-meus">
       <h2 id="altar-meus" className="ds-titulo-ornado">Seus rituais</h2>
@@ -29,6 +31,12 @@ export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; 
         <div><strong>{ritual.nome}</strong></div>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Trazer de volta: ${ritual.nome}`} onClick={() => fazer(() => useAppStore.getState().guardarRitual(ritual.id, false))}>Trazer de volta</button>
       </li>)}</ul></details>}
+    </section>
+
+    <section className="ds-moldura" aria-labelledby="altar-grupo">
+      <h2 id="altar-grupo" className="ds-titulo-ornado">Em grupo</h2>
+      <p className="liceu-nota altar-quieto">Num círculo, várias pessoas fazem o mesmo ritual na mesma hora, cada uma de onde estiver.</p>
+      <div className="liceu-acoes liceu-acoes-centro"><Link className="ds-botao" data-tipo="secundario" to="/altar?grupo=">Abrir os círculos</Link></div>
     </section>
 
     <section className="ds-moldura" aria-labelledby="altar-modelos">

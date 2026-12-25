@@ -8,6 +8,7 @@ import './index.css';
 import './styles/elemental-fundacao.css';
 import './styles/elemental-blocos.css';
 import './styles/botao-ceu.css';
+import './styles/coluna-mobile.css';
 import { qaBypassAuth } from './lib/dev/qa-bypass';
 
 const root = document.getElementById('root');

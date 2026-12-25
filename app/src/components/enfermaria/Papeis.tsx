@@ -8,7 +8,7 @@ import { FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2, Trash2 } from
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { Link, useNavigate } from 'react-router-dom';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
-import { readBoticaSettings } from '@/lib/botica/itens';
+import { readBoticaSettings, usosRecentes } from '@/lib/botica/itens';
 import { listaParaMedico } from '@/lib/botica/lista';
 import { resumoParaMedico } from '@/lib/enfermaria/resumo';
 import { DA_BOTICA, NA_BOTICA } from '@/lib/botica/nome';
@@ -268,14 +268,15 @@ const PERIODOS = [{ id: '6', nome: '6 meses' }, { id: '12', nome: '1 ano' }, { i
  * As anotações não entram: são dela.
  */
 function ResumoParaMedico() {
-  const estado = useEnfermaria(), itensDaBotica = useItensDaBotica();
+  const estado = useEnfermaria(), itensDaBotica = useItensDaBotica(), dadosDaBotica = useAppStore(state => state.user.botica);
+  const usosDaBotica = useMemo(() => usosRecentes(readBoticaSettings(dadosDaBotica), new Date(), 30), [dadosDaBotica]);
   const [aberto, setAberto] = useState(false), [meses, setMeses] = useState('12');
   const [corpo, setCorpo] = useState(true), [remedios, setRemedios] = useState(false), [aviso, setAviso] = useState('');
   const temRemedios = itensDaBotica.some(item => !item.arquivado);
   const texto = useMemo(() => aberto ? resumoParaMedico(estado, estado.hoje, {
     meses: Number(meses), corpo,
-    remedios: remedios && temRemedios ? listaParaMedico(itensDaBotica, estado.hoje, item => resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig })) : undefined,
-  }) : '', [aberto, estado, meses, corpo, remedios, temRemedios, itensDaBotica]);
+    remedios: remedios && temRemedios ? listaParaMedico(itensDaBotica, estado.hoje, item => resumoDaAgenda({ type: item.recurrenceType, config: item.recurrenceConfig }), undefined, { dias: 30, vezes: usosDaBotica }) : undefined,
+  }) : '', [aberto, estado, meses, corpo, remedios, temRemedios, itensDaBotica, usosDaBotica]);
   const copiar = () => {
     const pedido = navigator.clipboard?.writeText(texto);
     if (!pedido) { setAviso('Este navegador não deixou copiar. Selecione o texto e copie.'); return; }

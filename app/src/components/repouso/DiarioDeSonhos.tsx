@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import { CloudMoon, EyeOff, PencilLine, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
+import { luaDaNoite } from '@/lib/repouso/padroes';
 import { DIAS_PARA_TRAS, chaveDoDia, dataDaChave, diasAntes, type RegistroDeSono } from '@/lib/repouso/noites';
 import {
   BASE_DO_SONHO, TONS, etiquetasMaisUsadas, filtrarSonhos, marcaDoDia, podeAnotarSonho, sonhosDoDia, tentativaDoDia, todosOsSonhos, type TomDoSonho,
@@ -32,7 +34,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
       <div className="repouso-registro-cabeca">
         <CloudMoon size={18} aria-hidden="true" />
         <p><strong>{dataCurta(registro.dia)}</strong>
-          <small>{[dados.tom ? nomeDoTom(dados.tom) : '', dados.lucido ? 'lúcido' : '', dados.recorrente ? 'recorrente' : '', dados.projecao ? 'projeção' : ''].filter(Boolean).join(' · ') || 'Sonho'}</small></p>
+          <small>{[dados.tom ? nomeDoTom(dados.tom) : '', dados.lucido ? 'lúcido' : '', dados.recorrente ? 'recorrente' : '', dados.projecao ? 'projeção' : '', luaDaNoite(registro, quando => lunarSnapshot(quando).name)].filter(Boolean).join(' · ')}</small></p>
         <button type="button" className="ds-elo" aria-label={`Editar o sonho de ${dataCurta(registro.dia)}`} onClick={() => aoEditar(registro)}><PencilLine size={18} aria-hidden="true" /></button>
         <button type="button" className="ds-elo" aria-label={`Apagar o sonho de ${dataCurta(registro.dia)}`} onClick={() => aoApagar(registro)}><Trash2 size={18} aria-hidden="true" /></button>
       </div>

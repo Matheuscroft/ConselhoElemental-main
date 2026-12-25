@@ -1,0 +1,4270 @@
+{
+ "fichas": [
+  {
+   "nome": "Hermetismo",
+   "texto": "Tradição filosófica e religiosa dos textos atribuídos a Hermes Trismegisto, fusão do Hermes grego com o Tot egípcio",
+   "praticas": "Estudo, contemplação, correspondências",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hermeticism",
+     "url": "https://en.wikipedia.org/wiki/Hermeticism"
+    }
+   ]
+  },
+  {
+   "nome": "Corpus Hermeticum",
+   "texto": "17 tratados gregos, escritos por volta de 100 a 300 d.C.; filosóficos e religiosos",
+   "praticas": "Leitura e contemplação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Corpus Hermeticum",
+     "url": "https://pt.wikipedia.org/wiki/Corpus_Hermeticum"
+    }
+   ]
+  },
+  {
+   "nome": "Tábua de Esmeralda",
+   "texto": "Texto curto atribuído a Hermes; as versões mais antigas são árabes, dos séculos VIII a X",
+   "praticas": "Leitura, \"como em cima, embaixo\"",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Emerald Tablet",
+     "url": "https://en.wikipedia.org/wiki/Emerald_Tablet"
+    }
+   ]
+  },
+  {
+   "nome": "Caibalion",
+   "texto": "Livro de 1908 assinado por \"Três Iniciados\", em geral atribuído a William Walker Atkinson, do Novo Pensamento. Não é antigo",
+   "praticas": "As sete leis",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "The Kybalion",
+     "url": "https://en.wikipedia.org/wiki/The_Kybalion"
+    },
+    {
+     "nome": "texto no Gutenberg",
+     "url": "https://www.gutenberg.org/cache/epub/14209/pg14209-images.html"
+    }
+   ]
+  },
+  {
+   "nome": "Alquimia ocidental",
+   "texto": "Filosofia natural do Egito greco-romano, depois árabe e europeia; transformar a matéria e a si mesmo",
+   "praticas": "Obra, fases, símbolos",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Alchemy",
+     "url": "https://en.wikipedia.org/wiki/Alchemy"
+    }
+   ]
+  },
+  {
+   "nome": "Paracelsismo",
+   "texto": "Movimento médico do século XVI a partir de Paracelso; sal, enxofre e mercúrio; elementais",
+   "praticas": "Símbolos, natureza",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Paracelsianism",
+     "url": "https://en.wikipedia.org/wiki/Paracelsianism"
+    }
+   ]
+  },
+  {
+   "nome": "Teurgia",
+   "texto": "Ritos para invocar o divino e unir-se a ele",
+   "praticas": "Prece, hinos, consagração",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Theurgy",
+     "url": "https://en.wikipedia.org/wiki/Theurgy"
+    }
+   ]
+  },
+  {
+   "nome": "Magia cerimonial",
+   "texto": "Rituais longos, com muitos instrumentos; popularizada pela Golden Dawn",
+   "praticas": "Círculo, instrumentos, vestes, invocação",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Ceremonial magic",
+     "url": "https://en.wikipedia.org/wiki/Ceremonial_magic"
+    }
+   ]
+  },
+  {
+   "nome": "Magia salomônica",
+   "texto": "Grimórios atribuídos a Salomão; a Chave é provavelmente do século XIV ou XV",
+   "praticas": "Pentáculos, horas planetárias, consagração de instrumentos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Key of Solomon",
+     "url": "https://en.wikipedia.org/wiki/Key_of_Solomon"
+    }
+   ]
+  },
+  {
+   "nome": "Goétia",
+   "texto": "Na Grécia, \"magia baixa\"; hoje, a evocação de espíritos do Lemegeton, do século XVII",
+   "praticas": "Selos, evocação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Lesser Key of Solomon",
+     "url": "https://en.wikipedia.org/wiki/The_Lesser_Key_of_Solomon"
+    }
+   ]
+  },
+  {
+   "nome": "Abramelin",
+   "texto": "Sistema de um livro situado nos séculos XIV e XV; retiro longo de purificação",
+   "praticas": "Retiro, prece, quadrados de letras",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Book of Abramelin",
+     "url": "https://en.wikipedia.org/wiki/The_Book_of_Abramelin"
+    }
+   ]
+  },
+  {
+   "nome": "Magia enoquiana",
+   "texto": "John Dee e Edward Kelley, século XVI; língua e tábuas recebidas de anjos",
+   "praticas": "Invocação, vidência em espelho ou cristal",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Enochian magic",
+     "url": "https://en.wikipedia.org/wiki/Enochian_magic"
+    }
+   ]
+  },
+  {
+   "nome": "Magia planetária",
+   "texto": "Cada dia e hora sob um dos sete planetas clássicos",
+   "praticas": "Dia, hora, metal, cor, incenso",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Planetary hours",
+     "url": "https://en.wikipedia.org/wiki/Planetary_hours"
+    }
+   ]
+  },
+  {
+   "nome": "Cabala hermética",
+   "texto": "Leitura ocidental da Árvore da Vida, com planetas, tarô e alquimia; base da Golden Dawn",
+   "praticas": "Árvore, 22 caminhos, meditação nas esferas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hermetic Qabalah",
+     "url": "https://en.wikipedia.org/wiki/Hermetic_Qabalah"
+    }
+   ]
+  },
+  {
+   "nome": "Golden Dawn",
+   "texto": "Ordem inglesa do fim do século XIX, com raízes rosacruzes e maçônicas",
+   "praticas": "Graus, rituais de abertura, tarô",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Golden Dawn",
+     "url": "https://en.wikipedia.org/wiki/Hermetic_Order_of_the_Golden_Dawn"
+    }
+   ]
+  },
+  {
+   "nome": "Thelema",
+   "texto": "Religião e filosofia de Aleister Crowley, início do século XX; descobrir a Verdadeira Vontade",
+   "praticas": "Rituais diários, diário mágico",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Thelema",
+     "url": "https://en.wikipedia.org/wiki/Thelema"
+    }
+   ]
+  },
+  {
+   "nome": "Rosacruz",
+   "texto": "Movimento do século XVII; cristianismo esotérico e hermetismo",
+   "praticas": "Estudo, meditação, ordens",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Rosicrucianism",
+     "url": "https://en.wikipedia.org/wiki/Rosicrucianism"
+    }
+   ]
+  },
+  {
+   "nome": "Martinismo",
+   "texto": "Misticismo cristão francês do século XVIII; a queda e a reintegração do ser humano",
+   "praticas": "Prece, ordens",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Martinism",
+     "url": "https://en.wikipedia.org/wiki/Martinism"
+    }
+   ]
+  },
+  {
+   "nome": "Teosofia",
+   "texto": "Século XIX; planos, corpos sutis e sete raios",
+   "praticas": "Estudo, corpos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Seven rays",
+     "url": "https://en.wikipedia.org/wiki/Seven_rays"
+    }
+   ]
+  },
+  {
+   "nome": "Caminhos da mão esquerda e direita",
+   "texto": "Forma de separar vias mágicas; o sentido muda de grupo para grupo e nem sempre é \"mal\" e \"bem\"",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Left-hand path",
+     "url": "https://en.wikipedia.org/wiki/Left-hand_path_and_right-hand_path"
+    }
+   ]
+  },
+  {
+   "nome": "Satanismo de LaVey",
+   "texto": "Anton LaVey, 1966; ritos com função simbólica e teatral",
+   "praticas": "Ritual como psicodrama",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "LaVeyan Satanism",
+     "url": "https://en.wikipedia.org/wiki/LaVeyan_Satanism"
+    }
+   ]
+  },
+  {
+   "nome": "Luciferianismo",
+   "texto": "Venera Lúcifer como portador da luz ou princípio de libertação",
+   "praticas": "Estudo, invocação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Luciferianism",
+     "url": "https://en.wikipedia.org/wiki/Luciferianism"
+    }
+   ]
+  },
+  {
+   "nome": "Satanismo teísta",
+   "texto": "Correntes que creem em Satã como ser; diferente do de LaVey",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Theistic Satanism",
+     "url": "https://en.wikipedia.org/wiki/Theistic_Satanism"
+    }
+   ]
+  },
+  {
+   "nome": "Picatrix e magia astral",
+   "texto": "Grande manual árabe de magia dos astros, depois traduzido na Europa",
+   "praticas": "Talismã feito na hora certa",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Picatrix",
+     "url": "https://en.wikipedia.org/wiki/Picatrix"
+    }
+   ]
+  },
+  {
+   "nome": "Franz Bardon",
+   "texto": "Hermetista tcheco do século XX",
+   "praticas": "Treino em dez passos para corpo, alma e espírito; trabalho com os elementos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Franz Bardon",
+     "url": "https://en.wikipedia.org/wiki/Franz_Bardon"
+    }
+   ]
+  },
+  {
+   "nome": "Maçonaria",
+   "texto": "Fraternidade iniciática ligada, na origem, aos pedreiros medievais; não é religião nem magia, mas influenciou as ordens",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Freemasonry",
+     "url": "https://en.wikipedia.org/wiki/Freemasonry"
+    }
+   ]
+  },
+  {
+   "nome": "Gnosticismo",
+   "texto": "Correntes religiosas dos primeiros séculos; salvação pelo conhecimento",
+   "praticas": "Estudo",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Gnosticism",
+     "url": "https://en.wikipedia.org/wiki/Gnosticism"
+    }
+   ]
+  },
+  {
+   "nome": "Gnose de Samael Aun Weor",
+   "texto": "Movimento esotérico latino-americano do século XX",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Samael Aun Weor",
+     "url": "https://en.wikipedia.org/wiki/Samael_Aun_Weor"
+    }
+   ]
+  },
+  {
+   "nome": "Quarto Caminho",
+   "texto": "Gurdjieff; atenção a si no meio da vida comum",
+   "praticas": "Lembrança de si, danças",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Fourth Way",
+     "url": "https://en.wikipedia.org/wiki/Fourth_Way"
+    }
+   ]
+  },
+  {
+   "nome": "Antroposofia",
+   "texto": "Rudolf Steiner, início do século XX",
+   "praticas": "Estudo, contemplação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Anthroposophy",
+     "url": "https://en.wikipedia.org/wiki/Anthroposophy"
+    }
+   ]
+  },
+  {
+   "nome": "Wicca",
+   "texto": "Religião moderna, apresentada ao público em 1954 por Gerald Gardner",
+   "praticas": "Círculo, Lua, oito festivais, athame, cálice, vela, livro das sombras. Há solitários e covens com iniciação",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Wicca",
+     "url": "https://en.wikipedia.org/wiki/Wicca"
+    },
+    {
+     "nome": "instrumentos",
+     "url": "https://en.wikipedia.org/wiki/Magical_tools_in_Wicca"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria tradicional",
+   "texto": "Grupos modernos que se distinguem da Wicca, inspirados no folclore local, e que se dizem de raiz antiga",
+   "praticas": "Folclore, espíritos do lugar",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Neopagan witchcraft",
+     "url": "https://en.wikipedia.org/wiki/Neopagan_witchcraft"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria verde",
+   "texto": "Ervas, plantas e o ritmo das estações. O nome é rótulo moderno, não um papel histórico fixo",
+   "praticas": "Horta, sachês, banhos",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria de cozinha",
+   "texto": "A intenção no preparo da comida e no cuidado da casa. Rótulo moderno; a \"bruxa de cozinha\" da tradição é outra coisa, uma boneca de proteção",
+   "praticas": "Comida da estação, temperos, fogão",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    },
+    {
+     "nome": "Kitchen witch",
+     "url": "https://en.wikipedia.org/wiki/Kitchen_witch"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria lunar",
+   "texto": "Práticas pelas fases da Lua, sobretudo a cheia e a nova. Rótulo moderno",
+   "praticas": "Água, vela, diário",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria do mar",
+   "texto": "O mar, a maré, a tempestade e os espíritos da costa. Rótulo moderno",
+   "praticas": "Conchas, sal, areia",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria de cristais",
+   "texto": "Pedras como foco da intenção e da proteção. Rótulo moderno",
+   "praticas": "Cristais",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria hedge (da cerca)",
+   "texto": "A cerca é o limiar entre este mundo e o outro. Rótulo moderno",
+   "praticas": "Transe, meditação, antepassados",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Pagan Grimoire",
+     "url": "https://www.pagangrimoire.com/types-of-witches/"
+    }
+   ]
+  },
+  {
+   "nome": "Bruxaria eclética",
+   "texto": "Junta práticas de várias religiões e filosofias, sem regra fixa",
+   "praticas": "O que a pessoa escolher",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Eclectic paganism",
+     "url": "https://en.wikipedia.org/wiki/Eclectic_paganism"
+    }
+   ]
+  },
+  {
+   "nome": "Stregheria",
+   "texto": "Ítalo-americana, próxima da Wicca; Deusa da Lua e Deus Cornífero",
+   "praticas": "Lua, altar da casa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Stregheria",
+     "url": "https://en.wikipedia.org/wiki/Stregheria"
+    }
+   ]
+  },
+  {
+   "nome": "Druidismo moderno",
+   "texto": "Relação honrosa com a natureza, as plantas, os bichos e os povos",
+   "praticas": "Árvores, estações, poesia",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Druidry",
+     "url": "https://en.wikipedia.org/wiki/Druidry_(modern)"
+    }
+   ]
+  },
+  {
+   "nome": "Paganismo nórdico (Heathenry, Ásatrú)",
+   "texto": "Reconstrução moderna das religiões germânicas",
+   "praticas": "Oferenda (blót), brinde, runas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Heathenry",
+     "url": "https://en.wikipedia.org/wiki/Heathenry_(new_religious_movement)"
+    }
+   ]
+  },
+  {
+   "nome": "Paganismo",
+   "texto": "Nome amplo das religiões e espiritualidades pagãs modernas, muito diversas entre si. Vale também para quem não segue uma linha só",
+   "praticas": "Festas das estações, oferenda, altar",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Modern paganism",
+     "url": "https://en.wikipedia.org/wiki/Modern_paganism"
+    }
+   ]
+  },
+  {
+   "nome": "Paganismo celta",
+   "texto": "Religiosidade moderna baseada na religião celta antiga; o ramo reconstrucionista busca rigor histórico",
+   "praticas": "Oferenda, festas gaélicas, estudo da língua",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Celtic neopaganism",
+     "url": "https://en.wikipedia.org/wiki/Celtic_neopaganism"
+    }
+   ]
+  },
+  {
+   "nome": "Paganismo romano",
+   "texto": "Retomada moderna do culto aos deuses romanos (cultus deorum)",
+   "praticas": "Prece, libação, altar da casa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Reconstructionist Roman religion",
+     "url": "https://en.wikipedia.org/wiki/Reconstructionist_Roman_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Helenismo",
+   "texto": "Culto moderno aos deuses gregos",
+   "praticas": "Prece, libação, altar da casa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hellenism",
+     "url": "https://en.wikipedia.org/wiki/Hellenism_(modern_religion)"
+    }
+   ]
+  },
+  {
+   "nome": "Kemetismo",
+   "texto": "Religião moderna baseada no Egito antigo, dos anos 1970",
+   "praticas": "Altar, oferenda, purificação",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Kemetism",
+     "url": "https://en.wikipedia.org/wiki/Kemetism"
+    }
+   ]
+  },
+  {
+   "nome": "Feitiçaria",
+   "texto": "Nome amplo para quem trabalha com encantamentos, fora de uma religião",
+   "praticas": "Encantamento falado, objeto, vela",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Incantation",
+     "url": "https://en.wikipedia.org/wiki/Incantation"
+    }
+   ]
+  },
+  {
+   "nome": "Wicca diânica, Feri e Reclaiming",
+   "texto": "Três correntes: a da Deusa e das mulheres; a dos Anderson, nos Estados Unidos; e a que une magia e ativismo",
+   "praticas": "Círculo, êxtase, ação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Dianic Wicca",
+     "url": "https://en.wikipedia.org/wiki/Dianic_Wicca"
+    },
+    {
+     "nome": "Feri Tradition",
+     "url": "https://en.wikipedia.org/wiki/Feri_Tradition"
+    },
+    {
+     "nome": "Reclaiming",
+     "url": "https://en.wikipedia.org/wiki/Reclaiming_(Neopaganism)"
+    }
+   ]
+  },
+  {
+   "nome": "Fé nativa eslava e Romuva",
+   "texto": "Reconstruções modernas das religiões eslavas e lituana",
+   "praticas": "Festas do ano, fogo",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Slavic Native Faith",
+     "url": "https://en.wikipedia.org/wiki/Slavic_Native_Faith"
+    },
+    {
+     "nome": "Romuva",
+     "url": "https://en.wikipedia.org/wiki/Romuva_(religion)"
+    }
+   ]
+  },
+  {
+   "nome": "Povos fino-bálticos",
+   "texto": "Religiões antigas de finlandeses, estonianos e vizinhos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Baltic Finnic paganism",
+     "url": "https://en.wikipedia.org/wiki/Baltic_Finnic_paganism"
+    }
+   ]
+  },
+  {
+   "nome": "Discordianismo",
+   "texto": "Entre a religião e a paródia, em torno da deusa Éris",
+   "praticas": "Humor, acaso",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Discordianism",
+     "url": "https://en.wikipedia.org/wiki/Discordianism"
+    }
+   ]
+  },
+  {
+   "nome": "Magia do caos",
+   "texto": "Inglaterra, anos 1970, com base em Austin Osman Spare; a crença como ferramenta",
+   "praticas": "Sigilo, mudança de paradigma",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Chaos magic",
+     "url": "https://en.wikipedia.org/wiki/Chaos_magic"
+    }
+   ]
+  },
+  {
+   "nome": "Sigilos",
+   "texto": "Antes, assinatura de um espírito; no caos, desenho do que se deseja",
+   "praticas": "Frase, desenho, foco, esquecer",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Sigil",
+     "url": "https://en.wikipedia.org/wiki/Sigil"
+    }
+   ]
+  },
+  {
+   "nome": "Servidores",
+   "texto": "Na magia do caos, uma parte da própria mente que o praticante destaca e encarrega de uma tarefa",
+   "praticas": "Nome, símbolo, tarefa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Spiral Nature",
+     "url": "https://www.spiralnature.com/magick/sigservgodpt2/"
+    }
+   ]
+  },
+  {
+   "nome": "Tulpa",
+   "texto": "Forma-pensamento inspirada no budismo tibetano; hoje, companhia imaginada e voluntária",
+   "praticas": "Concentração",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Tulpa",
+     "url": "https://en.wikipedia.org/wiki/Tulpa"
+    }
+   ]
+  },
+  {
+   "nome": "Egrégora",
+   "texto": "Entidade ou mente que nasce do pensamento coletivo de um grupo",
+   "praticas": "Rito em grupo, símbolo comum",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Egregore",
+     "url": "https://en.wikipedia.org/wiki/Egregore"
+    }
+   ]
+  },
+  {
+   "nome": "Tecnomagia e tecnopaganismo",
+   "texto": "Espiritualidade em meios digitais",
+   "praticas": "Sigilo na tela, lembrete como servidor, altar digital",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Technopaganism",
+     "url": "https://en.wikipedia.org/wiki/Technopaganism"
+    }
+   ]
+  },
+  {
+   "nome": "Novo Pensamento",
+   "texto": "Estados Unidos, século XIX; a mente molda a experiência",
+   "praticas": "Afirmação",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "New Thought",
+     "url": "https://en.wikipedia.org/wiki/New_Thought"
+    }
+   ]
+  },
+  {
+   "nome": "Lei da atração",
+   "texto": "Do Novo Pensamento; pensamento atrairia experiência. Sem evidência científica",
+   "praticas": "Afirmação, quadro de visão",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Law of attraction",
+     "url": "https://en.wikipedia.org/wiki/Law_of_attraction_(New_Thought)"
+    }
+   ]
+  },
+  {
+   "nome": "Visualização criativa",
+   "texto": "Formar imagens mentais de propósito",
+   "praticas": "Imagem, emoção, sentidos",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Creative visualization",
+     "url": "https://en.wikipedia.org/wiki/Creative_visualization"
+    }
+   ]
+  },
+  {
+   "nome": "Psíquica e intuitiva",
+   "texto": "Clarividência, telepatia, \"sexto sentido\". Não há prova científica",
+   "praticas": "Intuição anotada e conferida depois",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Psychic",
+     "url": "https://en.wikipedia.org/wiki/Psychic"
+    },
+    {
+     "nome": "Clairvoyance",
+     "url": "https://en.wikipedia.org/wiki/Clairvoyance"
+    }
+   ]
+  },
+  {
+   "nome": "Nova Era",
+   "texto": "Movimento espiritual variado, dos anos 1970 em diante",
+   "praticas": "Cristais, meditação, anjos",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "New Age",
+     "url": "https://en.wikipedia.org/wiki/New_Age"
+    }
+   ]
+  },
+  {
+   "nome": "Projeção astral",
+   "texto": "Experiência fora do corpo buscada de propósito",
+   "praticas": "Relaxamento, diário",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Astral projection",
+     "url": "https://en.wikipedia.org/wiki/Astral_projection"
+    }
+   ]
+  },
+  {
+   "nome": "Conscienciologia",
+   "texto": "Movimento brasileiro de Waldo Vieira, dissidente do espiritismo",
+   "praticas": "Projeção da consciência",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Conscienciologia",
+     "url": "https://pt.wikipedia.org/wiki/Conscienciologia"
+    }
+   ]
+  },
+  {
+   "nome": "Eckankar",
+   "texto": "Estados Unidos, 1965, Paul Twitchell",
+   "praticas": "Cantar \"HU\", observar os sonhos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Eckankar",
+     "url": "https://en.wikipedia.org/wiki/Eckankar"
+    }
+   ]
+  },
+  {
+   "nome": "Unitário-universalismo",
+   "texto": "Tradição liberal, sem credo único",
+   "praticas": "Encontro, reflexão",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Unitarian Universalism",
+     "url": "https://en.wikipedia.org/wiki/Unitarian_Universalism"
+    }
+   ]
+  },
+  {
+   "nome": "Mestres ascensos e chama violeta",
+   "texto": "Raiz teosófica: mestres que teriam vivido na Terra e passado a outro plano",
+   "praticas": "Decreto, visualização de cor",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Ascended master",
+     "url": "https://en.wikipedia.org/wiki/Ascended_master"
+    }
+   ]
+  },
+  {
+   "nome": "Registros akáshicos",
+   "texto": "Da teosofia e da antroposofia: um registro de tudo o que houve",
+   "praticas": "Meditação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Akashic records",
+     "url": "https://en.wikipedia.org/wiki/Akashic_records"
+    }
+   ]
+  },
+  {
+   "nome": "Apometria",
+   "texto": "Tratamento espiritual difundido no Brasil. Sem base científica",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Apometria",
+     "url": "https://pt.wikipedia.org/wiki/Apometria"
+    }
+   ]
+  },
+  {
+   "nome": "Radiônica",
+   "texto": "Aparelhos ou gráficos para \"emitir\" energia. Sem base científica",
+   "praticas": "Gráficos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Radionics",
+     "url": "https://en.wikipedia.org/wiki/Radionics"
+    }
+   ]
+  },
+  {
+   "nome": "Constelação familiar",
+   "texto": "Método terapêutico sem comprovação; não é magia, mas costuma aparecer junto",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Constelação familiar",
+     "url": "https://pt.wikipedia.org/wiki/Constela%C3%A7%C3%A3o_familiar"
+    }
+   ]
+  },
+  {
+   "nome": "Florais e aromaterapia",
+   "texto": "Diluições de flores e óleos aromáticos; entram como cuidado, sem promessa",
+   "praticas": "Aroma",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Bach flower remedies",
+     "url": "https://en.wikipedia.org/wiki/Bach_flower_remedies"
+    },
+    {
+     "nome": "Aromatherapy",
+     "url": "https://en.wikipedia.org/wiki/Aromatherapy"
+    }
+   ]
+  },
+  {
+   "nome": "Benzimento",
+   "texto": "Rezador ou benzedeira; prece com gestos e, em geral, ervas. Cultura popular do Brasil",
+   "praticas": "Reza, ramo, água, fio",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Benzedor",
+     "url": "https://pt.wikipedia.org/wiki/Benzedor"
+    }
+   ]
+  },
+  {
+   "nome": "Simpatias",
+   "texto": "Magia simpática popular: o semelhante age sobre o semelhante",
+   "praticas": "Pequenos gestos com objetos da casa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Sympathetic magic",
+     "url": "https://en.wikipedia.org/wiki/Sympathetic_magic"
+    }
+   ]
+  },
+  {
+   "nome": "São Cipriano",
+   "texto": "Livros dos séculos XVII a XIX atribuídos ao santo; em português, desde 1846",
+   "praticas": "Orações, simpatias",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Livro de São Cipriano",
+     "url": "https://pt.wikipedia.org/wiki/Livro_de_S%C3%A3o_Cipriano"
+    }
+   ]
+  },
+  {
+   "nome": "Mau-olhado e figa",
+   "texto": "Dano pelo olhar invejoso; amuletos contra ele têm cerca de 5 mil anos. A figa é gesto e amuleto",
+   "praticas": "Figa, olho, arruda, fita",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Evil eye",
+     "url": "https://en.wikipedia.org/wiki/Evil_eye"
+    },
+    {
+     "nome": "Figa",
+     "url": "https://pt.wikipedia.org/wiki/Figa"
+    }
+   ]
+  },
+  {
+   "nome": "Carranca",
+   "texto": "Cabeça de proa do rio São Francisco, depois objeto de proteção",
+   "praticas": "Objeto da casa",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Carranca",
+     "url": "https://pt.wikipedia.org/wiki/Carranca"
+    }
+   ]
+  },
+  {
+   "nome": "Promessa e ex-voto",
+   "texto": "Compromisso com o santo e o presente em agradecimento",
+   "praticas": "Promessa com data, objeto votivo",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Ex-voto",
+     "url": "https://pt.wikipedia.org/wiki/Ex-voto"
+    }
+   ]
+  },
+  {
+   "nome": "Fitinha, Círio e lavagem",
+   "texto": "Devoção popular: a fita do Bonfim (Salvador), o Círio de Nazaré (Belém) e a Lavagem do Bonfim",
+   "praticas": "Fita, romaria, procissão",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Fita do Bonfim",
+     "url": "https://pt.wikipedia.org/wiki/Fita_do_Senhor_do_Bonfim"
+    },
+    {
+     "nome": "Círio",
+     "url": "https://pt.wikipedia.org/wiki/C%C3%ADrio_de_Nazar%C3%A9"
+    },
+    {
+     "nome": "Lavagem",
+     "url": "https://pt.wikipedia.org/wiki/Lavagem_do_Bonfim"
+    }
+   ]
+  },
+  {
+   "nome": "Banho de ervas",
+   "texto": "Limpeza do corpo e da mente; característico da Umbanda e feito também fora dela",
+   "praticas": "Ervas, água",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Banho de ervas",
+     "url": "https://pt.wikipedia.org/wiki/Banho_de_ervas"
+    }
+   ]
+  },
+  {
+   "nome": "Defumação",
+   "texto": "Fumaça de ervas ou resinas para limpar e abençoar. O rito indígena de smudging não é a mesma coisa",
+   "praticas": "Ervas, resina, turíbulo",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Smudging",
+     "url": "https://en.wikipedia.org/wiki/Smudging"
+    }
+   ]
+  },
+  {
+   "nome": "Curandeirismo",
+   "texto": "Cura tradicional da América Latina",
+   "praticas": "Ervas, prece, limpeza",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Curandero",
+     "url": "https://en.wikipedia.org/wiki/Curandero"
+    }
+   ]
+  },
+  {
+   "nome": "Hoodoo",
+   "texto": "Práticas criadas por africanos escravizados no sul dos Estados Unidos",
+   "praticas": "Raízes, saquinhos, salmos",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Hoodoo",
+     "url": "https://en.wikipedia.org/wiki/Hoodoo_(spirituality)"
+    }
+   ]
+  },
+  {
+   "nome": "Braucherei",
+   "texto": "Prática popular cristã dos alemães da Pensilvânia, desde os anos 1700",
+   "praticas": "Prece, gesto, objeto escrito",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Braucherei",
+     "url": "https://en.wikipedia.org/wiki/Braucherei"
+    }
+   ]
+  },
+  {
+   "nome": "Cunning folk",
+   "texto": "Curandeiros e adivinhos europeus, da Idade Média ao século XX",
+   "praticas": "Remédio, contrafeitiço",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Cunning folk",
+     "url": "https://en.wikipedia.org/wiki/Cunning_folk"
+    }
+   ]
+  },
+  {
+   "nome": "Tradições ciganas (romani)",
+   "texto": "Narrativas e crenças romani; tema cercado de estereótipos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Romani folklore",
+     "url": "https://en.wikipedia.org/wiki/Romani_folklore"
+    }
+   ]
+  },
+  {
+   "nome": "Candomblé",
+   "texto": "Brasil, século XIX; tradições iorubá, banto e jeje; terreiros autônomos. Nele se usa o patuá do orixá",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Candomblé",
+     "url": "https://pt.wikipedia.org/wiki/Candombl%C3%A9"
+    },
+    {
+     "nome": "Patuá",
+     "url": "https://pt.wikipedia.org/wiki/Patu%C3%A1"
+    }
+   ]
+  },
+  {
+   "nome": "Umbanda",
+   "texto": "Brasil, início do século XX; elementos afro-brasileiros, espíritas, católicos e indígenas",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Umbanda",
+     "url": "https://pt.wikipedia.org/wiki/Umbanda"
+    }
+   ]
+  },
+  {
+   "nome": "Quimbanda",
+   "texto": "Trabalho com exus e pombagiras; religião própria ou linha, conforme quem define",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Quimbanda",
+     "url": "https://pt.wikipedia.org/wiki/Quimbanda"
+    }
+   ]
+  },
+  {
+   "nome": "Batuque",
+   "texto": "Culto aos orixás do Rio Grande do Sul",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Batuque",
+     "url": "https://pt.wikipedia.org/wiki/Batuque_(religi%C3%A3o)"
+    }
+   ]
+  },
+  {
+   "nome": "Tambor de Mina",
+   "texto": "Maranhão, Piauí e Pará",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Tambor de Mina",
+     "url": "https://pt.wikipedia.org/wiki/Tambor_de_mina"
+    }
+   ]
+  },
+  {
+   "nome": "Terecô",
+   "texto": "Codó e região, Maranhão; também \"Mata\"",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Terecô",
+     "url": "https://pt.wikipedia.org/wiki/Terec%C3%B4"
+    }
+   ]
+  },
+  {
+   "nome": "Xangô do Nordeste",
+   "texto": "Matriz iorubá, sobretudo em Pernambuco",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Xangô de Pernambuco",
+     "url": "https://pt.wikipedia.org/wiki/Xang%C3%B4_de_Pernambuco"
+    }
+   ]
+  },
+  {
+   "nome": "Encantaria",
+   "texto": "Culto aos encantados, no Norte e Nordeste",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Encantaria",
+     "url": "https://pt.wikipedia.org/wiki/Encantaria"
+    }
+   ]
+  },
+  {
+   "nome": "Catimbó e Jurema Sagrada",
+   "texto": "Nordeste; raiz indígena, com influências africanas e católicas; os Mestres",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Catimbó",
+     "url": "https://pt.wikipedia.org/wiki/Catimb%C3%B3"
+    },
+    {
+     "nome": "Jurema",
+     "url": "https://pt.wikipedia.org/wiki/Jurema_sagrada"
+    }
+   ]
+  },
+  {
+   "nome": "Ifá",
+   "texto": "Sistema iorubá de orientação ligado a Orunmilá; tradição iniciática",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Ifá",
+     "url": "https://en.wikipedia.org/wiki/If%C3%A1"
+    }
+   ]
+  },
+  {
+   "nome": "Santería (Lucumí)",
+   "texto": "Cuba, fim do século XIX",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Santería",
+     "url": "https://en.wikipedia.org/wiki/Santer%C3%ADa"
+    }
+   ]
+  },
+  {
+   "nome": "Palo",
+   "texto": "Cuba, matriz kongo; iniciática",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Palo",
+     "url": "https://en.wikipedia.org/wiki/Palo_(religion)"
+    }
+   ]
+  },
+  {
+   "nome": "Vodu haitiano",
+   "texto": "Haiti, séculos XVI a XIX. O boneco espetado é imagem de cinema",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Haitian Vodou",
+     "url": "https://en.wikipedia.org/wiki/Haitian_Vodou"
+    }
+   ]
+  },
+  {
+   "nome": "Vodum da África Ocidental",
+   "texto": "Povos aja, ewe e fon",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "West African Vodún",
+     "url": "https://en.wikipedia.org/wiki/West_African_Vod%C3%BAn"
+    }
+   ]
+  },
+  {
+   "nome": "Voodoo da Louisiana",
+   "texto": "Vale do Mississippi, séculos XVIII ao início do XX",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Louisiana Voodoo",
+     "url": "https://en.wikipedia.org/wiki/Louisiana_Voodoo"
+    }
+   ]
+  },
+  {
+   "nome": "Umbandaime",
+   "texto": "Encontro da Umbanda com o Santo Daime, dos anos 1980 e 1990",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Umbandaime",
+     "url": "https://pt.wikipedia.org/wiki/Umbandaime"
+    }
+   ]
+  },
+  {
+   "nome": "Rastafári",
+   "texto": "Jamaica, anos 1930; religião abraâmica e movimento social",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Rastafari",
+     "url": "https://en.wikipedia.org/wiki/Rastafari"
+    }
+   ]
+  },
+  {
+   "nome": "Iorubá e outras religiões africanas",
+   "texto": "Raízes de boa parte das tradições acima; variam de povo para povo e são, em geral, orais",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Yoruba religion",
+     "url": "https://en.wikipedia.org/wiki/Yoruba_religion"
+    },
+    {
+     "nome": "African traditional religions",
+     "url": "https://en.wikipedia.org/wiki/African_traditional_religions"
+    }
+   ]
+  },
+  {
+   "nome": "Akan (Gana e Costa do Marfim)",
+   "texto": "Religião do povo akan",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Akan religion",
+     "url": "https://en.wikipedia.org/wiki/Akan_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Curadores do sul da África",
+   "texto": "Adivinhação e cura do corpo e do espírito",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Traditional healers of Southern Africa",
+     "url": "https://en.wikipedia.org/wiki/Traditional_healers_of_Southern_Africa"
+    }
+   ]
+  },
+  {
+   "nome": "Obeah, Winti e Orisha de Trinidad",
+   "texto": "Diáspora africana no Caribe e no Suriname",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Obeah",
+     "url": "https://en.wikipedia.org/wiki/Obeah"
+    },
+    {
+     "nome": "Winti",
+     "url": "https://en.wikipedia.org/wiki/Winti"
+    },
+    {
+     "nome": "Trinidad Orisha",
+     "url": "https://en.wikipedia.org/wiki/Trinidad_Orisha"
+    }
+   ]
+  },
+  {
+   "nome": "María Lionza",
+   "texto": "Venezuela, século XX; une o africano, o indígena e o católico",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "María Lionza",
+     "url": "https://en.wikipedia.org/wiki/Mar%C3%ADa_Lionza"
+    }
+   ]
+  },
+  {
+   "nome": "Espiritismo latino e caribenho",
+   "texto": "Espíritos que influem na saúde e na sorte; diferente do kardecismo brasileiro",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Espiritismo",
+     "url": "https://en.wikipedia.org/wiki/Espiritismo"
+    }
+   ]
+  },
+  {
+   "nome": "Xamanismo",
+   "texto": "Contato com o mundo dos espíritos por estados alterados, para curar ou orientar. Inclui o siberiano",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Shamanism",
+     "url": "https://en.wikipedia.org/wiki/Shamanism"
+    }
+   ]
+  },
+  {
+   "nome": "Pajelança",
+   "texto": "Amazônia; o pajé, os encantados, o sopro da fumaça",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Pajelança",
+     "url": "https://pt.wikipedia.org/wiki/Pajelan%C3%A7a"
+    }
+   ]
+  },
+  {
+   "nome": "Andina",
+   "texto": "Culto à Pachamama, a terra, e aos Apus, os espíritos das montanhas; hoje convive com o catolicismo. A oferenda (despacho ou pago) é conduzida por mestre paqo e é comum em agosto",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Smithsonian",
+     "url": "https://festival.si.edu/blog/2015/an-offering-to-pachamama/"
+    },
+    {
+     "nome": "Pachamama",
+     "url": "https://en.wikipedia.org/wiki/Pachamama"
+    }
+   ]
+  },
+  {
+   "nome": "Povos da América do Norte",
+   "texto": "Tenda do suor, busca da visão, smudging; cada povo com os seus ritos",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Sweat lodge",
+     "url": "https://en.wikipedia.org/wiki/Sweat_lodge"
+    },
+    {
+     "nome": "Vision quest",
+     "url": "https://en.wikipedia.org/wiki/Vision_quest"
+    }
+   ]
+  },
+  {
+   "nome": "Igreja Nativa Americana",
+   "texto": "Une crenças indígenas e cristãs; peiote como sacramento",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Native American Church",
+     "url": "https://en.wikipedia.org/wiki/Native_American_Church"
+    }
+   ]
+  },
+  {
+   "nome": "Neoxamanismo",
+   "texto": "Formas novas, em geral ocidentais, sem ligação direta com os povos de origem",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Neoshamanism",
+     "url": "https://en.wikipedia.org/wiki/Neoshamanism"
+    }
+   ]
+  },
+  {
+   "nome": "Santo Daime",
+   "texto": "Acre, anos 1930, Mestre Irineu",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Santo Daime",
+     "url": "https://en.wikipedia.org/wiki/Santo_Daime"
+    }
+   ]
+  },
+  {
+   "nome": "União do Vegetal",
+   "texto": "Porto Velho, 1961, Mestre Gabriel",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "União do Vegetal",
+     "url": "https://en.wikipedia.org/wiki/Uni%C3%A3o_do_Vegetal"
+    }
+   ]
+  },
+  {
+   "nome": "Barquinha",
+   "texto": "Acre; Frei Daniel; usa a ayahuasca",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Barquinha",
+     "url": "https://pt.wikipedia.org/wiki/Barquinha_(religi%C3%A3o)"
+    }
+   ]
+  },
+  {
+   "nome": "Toré",
+   "texto": "Rito indígena do Nordeste",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Toré",
+     "url": "https://pt.wikipedia.org/wiki/Tor%C3%A9"
+    }
+   ]
+  },
+  {
+   "nome": "Mapuche (machi)",
+   "texto": "Curadora e autoridade religiosa, no Chile e na Argentina",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Machi",
+     "url": "https://en.wikipedia.org/wiki/Machi_(shaman)"
+    }
+   ]
+  },
+  {
+   "nome": "Asteca e maia",
+   "texto": "Religiões dos povos nahuas e maias; a maia segue viva",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Aztec",
+     "url": "https://en.wikipedia.org/wiki/Aztec_religion"
+    },
+    {
+     "nome": "Maya",
+     "url": "https://en.wikipedia.org/wiki/Maya_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Havaiana (hoʻoponopono)",
+   "texto": "Prática tradicional de reconciliação, feita em família e conduzida por uma pessoa mais velha. A versão individual é de Morrnah Simeona, de 1976; a de quatro frases, de Hew Len, foi publicada em 2007",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hoʻoponopono",
+     "url": "https://en.wikipedia.org/wiki/Ho%CA%BBoponopono"
+    }
+   ]
+  },
+  {
+   "nome": "Maori (tohunga)",
+   "texto": "Especialista em um saber, religioso ou não",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Tohunga",
+     "url": "https://en.wikipedia.org/wiki/Tohunga"
+    }
+   ]
+  },
+  {
+   "nome": "Filipina (babaylan) e indonésia (dukun)",
+   "texto": "Curadores e médiuns de cada povo",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Babaylan",
+     "url": "https://en.wikipedia.org/wiki/Filipino_shamans"
+    },
+    {
+     "nome": "Dukun",
+     "url": "https://en.wikipedia.org/wiki/Dukun"
+    }
+   ]
+  },
+  {
+   "nome": "Javanesa (Kejawèn) e hinduísmo de Bali",
+   "texto": "Tradições das ilhas da Indonésia",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Kejawèn",
+     "url": "https://en.wikipedia.org/wiki/Kejaw%C3%A8n"
+    },
+    {
+     "nome": "Balinese Hinduism",
+     "url": "https://en.wikipedia.org/wiki/Balinese_Hinduism"
+    }
+   ]
+  },
+  {
+   "nome": "Aborígene australiana",
+   "texto": "Narrativas sagradas de cada povo",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Aboriginal religion",
+     "url": "https://en.wikipedia.org/wiki/Australian_Aboriginal_religion_and_mythology"
+    }
+   ]
+  },
+  {
+   "nome": "Guarani",
+   "texto": "Narrativas e ritos dos povos tupi-guaranis",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Guarani mythology",
+     "url": "https://en.wikipedia.org/wiki/Guarani_mythology"
+    }
+   ]
+  },
+  {
+   "nome": "Inuíte e sámi",
+   "texto": "Povos do Ártico, com base animista",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Inuit religion",
+     "url": "https://en.wikipedia.org/wiki/Inuit_religion"
+    },
+    {
+     "nome": "Ancient Sámi religion",
+     "url": "https://en.wikipedia.org/wiki/Ancient_S%C3%A1mi_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Tengrismo",
+   "texto": "Estepes da Eurásia; o céu, Tengri",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Tengrism",
+     "url": "https://en.wikipedia.org/wiki/Tengrism"
+    }
+   ]
+  },
+  {
+   "nome": "Animismo",
+   "texto": "Visão de mundo em que bichos, plantas e lugares têm espírito",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Animism",
+     "url": "https://en.wikipedia.org/wiki/Animism"
+    }
+   ]
+  },
+  {
+   "nome": "Coreana (Musok)",
+   "texto": "Religião coreana com xamãs, em geral mulheres",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Korean shamanism",
+     "url": "https://en.wikipedia.org/wiki/Korean_shamanism"
+    }
+   ]
+  },
+  {
+   "nome": "Cristianismo",
+   "texto": "Religião baseada na Bíblia e em Jesus; católicos, ortodoxos, protestantes e evangélicos têm linhas abaixo ou caminho próprio",
+   "praticas": "Oração, leitura, jejum, culto",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Christianity",
+     "url": "https://en.wikipedia.org/wiki/Christianity"
+    },
+    {
+     "nome": "Eastern Orthodoxy",
+     "url": "https://en.wikipedia.org/wiki/Eastern_Orthodoxy"
+    }
+   ]
+  },
+  {
+   "nome": "Judaísmo",
+   "texto": "Religião e cultura do povo judeu",
+   "praticas": "Prece, bênçãos do dia, Shabat",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Judaism",
+     "url": "https://en.wikipedia.org/wiki/Judaism"
+    }
+   ]
+  },
+  {
+   "nome": "Islã",
+   "texto": "Religião baseada no Alcorão e em Maomé",
+   "praticas": "Oração, dhikr, jejum",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Islam",
+     "url": "https://en.wikipedia.org/wiki/Islam"
+    }
+   ]
+  },
+  {
+   "nome": "Fé bahá’í",
+   "texto": "Século XIX, Irã; unidade das religiões e das pessoas",
+   "praticas": "Prece",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Baháʼí Faith",
+     "url": "https://en.wikipedia.org/wiki/Bah%C3%A1%CA%BC%C3%AD_Faith"
+    }
+   ]
+  },
+  {
+   "nome": "Católica popular",
+   "texto": "Oração e devoção na vida diária",
+   "praticas": "Novena, terço, promessa, vela, salmos",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Novena",
+     "url": "https://pt.wikipedia.org/wiki/Novena"
+    },
+    {
+     "nome": "Rosary",
+     "url": "https://en.wikipedia.org/wiki/Rosary"
+    }
+   ]
+  },
+  {
+   "nome": "Sacramentais",
+   "texto": "Sinais sagrados que, pela oração da Igreja, dispõem a pessoa para a graça",
+   "praticas": "Bênção, água benta, escapulário, medalhas de São Bento e Milagrosa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Catecismo 1667-1671",
+     "url": "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap4_1667-1690_po.html"
+    }
+   ]
+  },
+  {
+   "nome": "Unção dos enfermos",
+   "texto": "Rito com óleo, feito pelo ministro",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Anointing",
+     "url": "https://en.wikipedia.org/wiki/Anointing_of_the_sick"
+    }
+   ]
+  },
+  {
+   "nome": "Imposição das mãos",
+   "texto": "Gesto de bênção, cura ou envio em várias igrejas",
+   "praticas": "Oração",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Laying on of hands",
+     "url": "https://en.wikipedia.org/wiki/Laying_on_of_hands"
+    }
+   ]
+  },
+  {
+   "nome": "Jejum",
+   "texto": "Presente em muitas religiões. O app não sugere duração",
+   "praticas": "Registro da intenção",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Fasting",
+     "url": "https://en.wikipedia.org/wiki/Fasting"
+    }
+   ]
+  },
+  {
+   "nome": "Hesicasmo",
+   "texto": "Oriente cristão; quietude pela Oração de Jesus",
+   "praticas": "Oração repetida, cordão",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hesychasm",
+     "url": "https://en.wikipedia.org/wiki/Hesychasm"
+    }
+   ]
+  },
+  {
+   "nome": "Mística e oração contemplativa",
+   "texto": "Silêncio, leitura orante e exame de consciência",
+   "praticas": "Lectio divina, silêncio",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Christian mysticism",
+     "url": "https://en.wikipedia.org/wiki/Christian_mysticism"
+    },
+    {
+     "nome": "Lectio Divina",
+     "url": "https://en.wikipedia.org/wiki/Lectio_Divina"
+    },
+    {
+     "nome": "Examination of conscience",
+     "url": "https://en.wikipedia.org/wiki/Examination_of_conscience"
+    }
+   ]
+  },
+  {
+   "nome": "Via-sacra, adoração, romaria",
+   "texto": "Devoções católicas de caminho e presença",
+   "praticas": "Percurso, silêncio",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Via-crúcis",
+     "url": "https://pt.wikipedia.org/wiki/Via-cr%C3%BAcis"
+    },
+    {
+     "nome": "Adoração eucarística",
+     "url": "https://pt.wikipedia.org/wiki/Adora%C3%A7%C3%A3o_eucar%C3%ADstica"
+    },
+    {
+     "nome": "Pilgrimage",
+     "url": "https://en.wikipedia.org/wiki/Pilgrimage"
+    }
+   ]
+  },
+  {
+   "nome": "Pentecostal e carismática",
+   "texto": "Experiência direta do Espírito Santo, em igrejas evangélicas e na Renovação Carismática. Muitos rejeitam a palavra \"magia\"",
+   "praticas": "Oração, louvor, campanha, unção",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pentecostalismo",
+     "url": "https://pt.wikipedia.org/wiki/Pentecostalismo"
+    },
+    {
+     "nome": "Renovação Carismática Católica",
+     "url": "https://pt.wikipedia.org/wiki/Renova%C3%A7%C3%A3o_Carism%C3%A1tica_Cat%C3%B3lica"
+    }
+   ]
+  },
+  {
+   "nome": "Cabala cristã",
+   "texto": "Renascimento; Pico della Mirandola e Reuchlin",
+   "praticas": "Estudo",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Christian Kabbalah",
+     "url": "https://en.wikipedia.org/wiki/Christian_Kabbalah"
+    }
+   ]
+  },
+  {
+   "nome": "Espiritismo",
+   "texto": "França, século XIX, Allan Kardec; reencarnação e comunicação com espíritos",
+   "praticas": "Prece, estudo, água fluidificada",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Espiritismo",
+     "url": "https://pt.wikipedia.org/wiki/Espiritismo"
+    }
+   ]
+  },
+  {
+   "nome": "Passe espírita",
+   "texto": "Imposição de mãos para doar energia, feita por passista",
+   "praticas": "Passe recebido",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Passe espírita",
+     "url": "https://pt.wikipedia.org/wiki/Passe_esp%C3%ADrita"
+    }
+   ]
+  },
+  {
+   "nome": "Mediunidade e psicografia",
+   "texto": "Comunicação com espíritos, segundo quem a pratica",
+   "praticas": "Registro",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Mediunidade",
+     "url": "https://pt.wikipedia.org/wiki/Mediunidade"
+    },
+    {
+     "nome": "Psicografia",
+     "url": "https://pt.wikipedia.org/wiki/Psicografia"
+    }
+   ]
+  },
+  {
+   "nome": "Racionalismo Cristão",
+   "texto": "Doutrina espiritualista fundada em Santos, em 1910, por Luiz de Mattos e Luiz Thomaz",
+   "praticas": "Estudo",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Racionalismo Cristão",
+     "url": "https://pt.wikipedia.org/wiki/Racionalismo_Crist%C3%A3o"
+    }
+   ]
+  },
+  {
+   "nome": "Cultura Racional",
+   "texto": "Movimento fundado no Rio, em 1935, por Manoel Jacintho Coelho, que vinha da Umbanda; livro Universo em Desencanto",
+   "praticas": "Leitura",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Rational Culture",
+     "url": "https://en.wikipedia.org/wiki/Rational_Culture"
+    }
+   ]
+  },
+  {
+   "nome": "Vale do Amanhecer",
+   "texto": "Movimento de Planaltina, DF, anos 1960",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Vale do Amanhecer",
+     "url": "https://pt.wikipedia.org/wiki/Vale_do_Amanhecer"
+    }
+   ]
+  },
+  {
+   "nome": "Cabala judaica",
+   "texto": "Mística do judaísmo; Árvore da Vida, sefirot, quatro mundos",
+   "praticas": "Estudo, em geral com mestre",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Kabbalah",
+     "url": "https://en.wikipedia.org/wiki/Kabbalah"
+    }
+   ]
+  },
+  {
+   "nome": "Cabala prática",
+   "texto": "Ramo judaico que trata de magia, reservado a poucos",
+   "praticas": "Amuletos, nomes",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Practical Kabbalah",
+     "url": "https://en.wikipedia.org/wiki/Practical_Kabbalah"
+    }
+   ]
+  },
+  {
+   "nome": "Dhikr",
+   "texto": "Lembrança de Deus pela repetição; central no sufismo",
+   "praticas": "Repetição, contas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Dhikr",
+     "url": "https://en.wikipedia.org/wiki/Dhikr"
+    }
+   ]
+  },
+  {
+   "nome": "Ruqyah",
+   "texto": "Recitação para proteger ou expulsar males, no islã",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Exorcism in Islam",
+     "url": "https://en.wikipedia.org/wiki/Exorcism_in_Islam"
+    }
+   ]
+  },
+  {
+   "nome": "Marabuto e zār",
+   "texto": "Santos e curadores no islã africano; e o rito dos espíritos zār, do Chifre da África",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Marabout",
+     "url": "https://en.wikipedia.org/wiki/Marabout"
+    },
+    {
+     "nome": "Zār",
+     "url": "https://en.wikipedia.org/wiki/Z%C4%81r"
+    }
+   ]
+  },
+  {
+   "nome": "Zoroastrismo",
+   "texto": "Religião iraniana; o fogo é sagrado",
+   "praticas": "Prece",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Zoroastrianism",
+     "url": "https://en.wikipedia.org/wiki/Zoroastrianism"
+    }
+   ]
+  },
+  {
+   "nome": "Samaritanos, drusos, iazidis e mandeus",
+   "texto": "Povos e fés próprias do Oriente Médio. Drusos, iazidis e mandeus não aceitam conversão; entre os samaritanos, há exceção por casamento",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Samaritanism",
+     "url": "https://en.wikipedia.org/wiki/Samaritanism"
+    },
+    {
+     "nome": "Druze",
+     "url": "https://en.wikipedia.org/wiki/Druze"
+    },
+    {
+     "nome": "Yazidism",
+     "url": "https://en.wikipedia.org/wiki/Yazidism"
+    },
+    {
+     "nome": "Mandaeism",
+     "url": "https://en.wikipedia.org/wiki/Mandaeism"
+    }
+   ]
+  },
+  {
+   "nome": "Santos dos Últimos Dias (mórmons)",
+   "texto": "Estados Unidos, século XIX",
+   "praticas": "Oração, leitura, jejum",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Latter-day Saints",
+     "url": "https://en.wikipedia.org/wiki/The_Church_of_Jesus_Christ_of_Latter-day_Saints"
+    }
+   ]
+  },
+  {
+   "nome": "Santa Muerte",
+   "texto": "Santa popular mexicana, condenada pela Igreja Católica",
+   "praticas": "Vela, prece",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Santa Muerte",
+     "url": "https://en.wikipedia.org/wiki/Santa_Muerte"
+    }
+   ]
+  },
+  {
+   "nome": "Amuleto escrito islâmico (ta'wiz)",
+   "texto": "Pingente ou pequeno pacote com versos do Alcorão, orações ou nomes de Deus. Há debate: uns o proíbem, outros aceitam desde que a proteção seja vista como vinda só de Deus",
+   "praticas": "Objeto",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Amulet",
+     "url": "https://en.wikipedia.org/wiki/Amulet"
+    }
+   ]
+  },
+  {
+   "nome": "Taoismo",
+   "texto": "China; filosofia e religião da harmonia com o Tao, o caminho. Agir sem forçar (wu wei), simplicidade, os três tesouros: compaixão, humildade e frugalidade",
+   "praticas": "Meditação de quietude (zuowang), qigong, contemplar a natureza. Ritos de sacerdote só como registro",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Taoism",
+     "url": "https://en.wikipedia.org/wiki/Taoism"
+    },
+    {
+     "nome": "Taoist meditation",
+     "url": "https://en.wikipedia.org/wiki/Taoist_meditation"
+    },
+    {
+     "nome": "Wu wei",
+     "url": "https://en.wikipedia.org/wiki/Wu_wei"
+    }
+   ]
+  },
+  {
+   "nome": "Yin-yang e cinco fases (wuxing)",
+   "texto": "Opostos que se completam; e madeira, fogo, terra, metal e água. Não são os quatro elementos do app",
+   "praticas": "Contemplação, ciclos do ano",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Yin and yang",
+     "url": "https://en.wikipedia.org/wiki/Yin_and_yang"
+    },
+    {
+     "nome": "Wuxing",
+     "url": "https://en.wikipedia.org/wiki/Wuxing_(Chinese_philosophy)"
+    }
+   ]
+  },
+  {
+   "nome": "Tai chi",
+   "texto": "Arte marcial chinesa, hoje também exercício e relaxamento",
+   "praticas": "Formas lentas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Tai chi",
+     "url": "https://en.wikipedia.org/wiki/Tai_chi"
+    }
+   ]
+  },
+  {
+   "nome": "Religião popular chinesa",
+   "texto": "Culto a divindades, espíritos e antepassados",
+   "praticas": "Incenso, oferenda",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Chinese folk religion",
+     "url": "https://en.wikipedia.org/wiki/Chinese_folk_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Confucionismo",
+   "texto": "China, por volta de 500 a.C.; ética, ritos e respeito aos laços",
+   "praticas": "Estudo, memória dos antepassados",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Confucianism",
+     "url": "https://en.wikipedia.org/wiki/Confucianism"
+    }
+   ]
+  },
+  {
+   "nome": "Hinduísmo",
+   "texto": "Conjunto de tradições da Índia unidas pelo dharma",
+   "praticas": "Mantra, prece, altar da casa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Hinduism",
+     "url": "https://en.wikipedia.org/wiki/Hinduism"
+    }
+   ]
+  },
+  {
+   "nome": "Budismo",
+   "texto": "Índia, a partir do Buda. Ramos como Terra Pura, Nichiren e tibetano; zen e vajrayana têm linha própria",
+   "praticas": "Meditação, recitação, altar",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Buddhism",
+     "url": "https://en.wikipedia.org/wiki/Buddhism"
+    },
+    {
+     "nome": "Pure Land Buddhism",
+     "url": "https://en.wikipedia.org/wiki/Pure_Land_Buddhism"
+    },
+    {
+     "nome": "Nichiren Buddhism",
+     "url": "https://en.wikipedia.org/wiki/Nichiren_Buddhism"
+    },
+    {
+     "nome": "Tibetan Buddhism",
+     "url": "https://en.wikipedia.org/wiki/Tibetan_Buddhism"
+    }
+   ]
+  },
+  {
+   "nome": "Mantra",
+   "texto": "Som, palavra ou frase sagrada repetida",
+   "praticas": "Repetição, contas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Mantra",
+     "url": "https://en.wikipedia.org/wiki/Mantra"
+    }
+   ]
+  },
+  {
+   "nome": "Yantra",
+   "texto": "Diagrama geométrico para culto e meditação",
+   "praticas": "Contemplar, desenhar",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Yantra",
+     "url": "https://en.wikipedia.org/wiki/Yantra"
+    }
+   ]
+  },
+  {
+   "nome": "Mudra",
+   "texto": "Gesto simbólico, quase sempre das mãos",
+   "praticas": "Gesto com respiração",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Mudra",
+     "url": "https://en.wikipedia.org/wiki/Mudra"
+    }
+   ]
+  },
+  {
+   "nome": "Pranayama",
+   "texto": "Regulação da respiração no yoga",
+   "praticas": "Só ritmos suaves",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Pranayama",
+     "url": "https://en.wikipedia.org/wiki/Pranayama"
+    }
+   ]
+  },
+  {
+   "nome": "Tantra",
+   "texto": "Tradição iogue do 1º milênio; o corpo como divino",
+   "praticas": "Mantra, yantra, visualização",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Tantra",
+     "url": "https://en.wikipedia.org/wiki/Tantra"
+    }
+   ]
+  },
+  {
+   "nome": "Kundalini",
+   "texto": "Energia divina na base da coluna",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Kundalini",
+     "url": "https://en.wikipedia.org/wiki/Kundalini"
+    }
+   ]
+  },
+  {
+   "nome": "Shaktipat",
+   "texto": "Energia espiritual passada pelo guru, por palavra, olhar, pensamento ou toque",
+   "praticas": "Registro",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Shaktipata",
+     "url": "https://en.wikipedia.org/wiki/Shaktipata"
+    }
+   ]
+  },
+  {
+   "nome": "Vajrayana",
+   "texto": "Budismo esotérico, entre os séculos V e VII",
+   "praticas": "Iniciação (abhiṣeka), mantra, mandala",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Vajrayana",
+     "url": "https://en.wikipedia.org/wiki/Vajrayana"
+    }
+   ]
+  },
+  {
+   "nome": "Yoga dos sonhos",
+   "texto": "Práticas tibetanas avançadas no sonho",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Dream yoga",
+     "url": "https://en.wikipedia.org/wiki/Dream_yoga"
+    }
+   ]
+  },
+  {
+   "nome": "Bön",
+   "texto": "Religião tibetana",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Bon",
+     "url": "https://en.wikipedia.org/wiki/Bon"
+    }
+   ]
+  },
+  {
+   "nome": "Talismãs taoistas (fulu)",
+   "texto": "Escrita talismânica feita por sacerdotes taoistas",
+   "praticas": "Objeto",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Fulu",
+     "url": "https://en.wikipedia.org/wiki/Fulu"
+    }
+   ]
+  },
+  {
+   "nome": "Alquimia interna (neidan)",
+   "texto": "Cultivo do corpo e da mente no taoismo",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Neidan",
+     "url": "https://en.wikipedia.org/wiki/Neidan"
+    }
+   ]
+  },
+  {
+   "nome": "Qigong",
+   "texto": "Ligado ao taoismo e à medicina chinesa. Postura, movimento, respiração e meditação para cultivar o qi",
+   "praticas": "Movimentos suaves",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Qigong",
+     "url": "https://en.wikipedia.org/wiki/Qigong"
+    }
+   ]
+  },
+  {
+   "nome": "Feng shui",
+   "texto": "Disposição dos espaços pelo fluxo do qi",
+   "praticas": "Casa e ambiente",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Feng shui",
+     "url": "https://en.wikipedia.org/wiki/Feng_shui"
+    }
+   ]
+  },
+  {
+   "nome": "Reiki",
+   "texto": "Mikao Usui, Japão, anos 1920; energia pelas mãos. Sem base científica",
+   "praticas": "Sintonização com mestre; depois, autoaplicação",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Reiki",
+     "url": "https://en.wikipedia.org/wiki/Reiki"
+    }
+   ]
+  },
+  {
+   "nome": "Xintoísmo, omamori e ofuda",
+   "texto": "Religião do Japão; amuletos dos santuários",
+   "praticas": "Visita, amuleto",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Shinto",
+     "url": "https://en.wikipedia.org/wiki/Shinto"
+    },
+    {
+     "nome": "Omamori",
+     "url": "https://en.wikipedia.org/wiki/Omamori"
+    }
+   ]
+  },
+  {
+   "nome": "Onmyōdō",
+   "texto": "Yin-yang e cinco elementos para datas e direções",
+   "praticas": "Calendário",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Onmyōdō",
+     "url": "https://en.wikipedia.org/wiki/Onmy%C5%8Dd%C5%8D"
+    }
+   ]
+  },
+  {
+   "nome": "Kuji-in",
+   "texto": "Nove selos de mão com mantras",
+   "praticas": "Gesto",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Kuji-in",
+     "url": "https://en.wikipedia.org/wiki/Kuji-in"
+    }
+   ]
+  },
+  {
+   "nome": "Shugendō",
+   "texto": "Ascese nas montanhas do Japão",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Shugendō",
+     "url": "https://en.wikipedia.org/wiki/Shugend%C5%8D"
+    }
+   ]
+  },
+  {
+   "nome": "Sak yant",
+   "texto": "Tatuagem sagrada do Sudeste Asiático",
+   "praticas": "Registro da tatuagem",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Yantra tattooing",
+     "url": "https://en.wikipedia.org/wiki/Yantra_tattooing"
+    }
+   ]
+  },
+  {
+   "nome": "Puja e homa",
+   "texto": "Culto hindu com oferendas; homa é o rito do fogo, feito em geral por sacerdote",
+   "praticas": "Oferenda, lamparina",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Puja",
+     "url": "https://en.wikipedia.org/wiki/Puja_(Hinduism)"
+    },
+    {
+     "nome": "Homa",
+     "url": "https://en.wikipedia.org/wiki/Homa_(ritual)"
+    }
+   ]
+  },
+  {
+   "nome": "Aghori",
+   "texto": "Ordem ascética tântrica da Índia",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Aghori",
+     "url": "https://en.wikipedia.org/wiki/Aghori"
+    }
+   ]
+  },
+  {
+   "nome": "Budismo: zen, vipassana, metta",
+   "texto": "Atenção, visão clara e bondade amorosa",
+   "praticas": "Meditação sentada, desejo de bem",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Zen",
+     "url": "https://en.wikipedia.org/wiki/Zen"
+    },
+    {
+     "nome": "Vipassanā",
+     "url": "https://en.wikipedia.org/wiki/Samatha-vipassan%C4%81"
+    },
+    {
+     "nome": "Mettā",
+     "url": "https://en.wikipedia.org/wiki/Maitr%C4%AB"
+    }
+   ]
+  },
+  {
+   "nome": "Siquismo e jainismo",
+   "texto": "Religiões da Índia: lembrança do nome divino; não violência",
+   "praticas": "Repetição, contemplação",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Sikhism",
+     "url": "https://en.wikipedia.org/wiki/Sikhism"
+    },
+    {
+     "nome": "Jainism",
+     "url": "https://en.wikipedia.org/wiki/Jainism"
+    }
+   ]
+  },
+  {
+   "nome": "Ayurveda",
+   "texto": "Medicina tradicional indiana. O app não indica tratamento",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Ayurveda",
+     "url": "https://en.wikipedia.org/wiki/Ayurveda"
+    }
+   ]
+  },
+  {
+   "nome": "Tummo",
+   "texto": "Prática tibetana do calor interno, com retenção do ar",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Tummo",
+     "url": "https://en.wikipedia.org/wiki/Tummo"
+    }
+   ]
+  },
+  {
+   "nome": "Johrei (Igreja Messiânica)",
+   "texto": "Japão, anos 1930, Mokiti Okada; luz pela imposição das mãos",
+   "praticas": "Johrei recebido",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Johrei",
+     "url": "https://pt.wikipedia.org/wiki/Johrei"
+    },
+    {
+     "nome": "Igreja Messiânica Mundial",
+     "url": "https://pt.wikipedia.org/wiki/Igreja_Messi%C3%A2nica_Mundial"
+    }
+   ]
+  },
+  {
+   "nome": "Seicho-No-Ie",
+   "texto": "Japão, 1930; religião ligada ao Novo Pensamento",
+   "praticas": "Gratidão, leitura",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Seicho-no-ie",
+     "url": "https://pt.wikipedia.org/wiki/Seicho-no-ie"
+    },
+    {
+     "nome": "Seicho-No-Ie",
+     "url": "https://en.wikipedia.org/wiki/Seicho-No-Ie"
+    }
+   ]
+  },
+  {
+   "nome": "Soka Gakkai",
+   "texto": "Japão, 1930; budismo de Nichiren",
+   "praticas": "Recitação",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Soka Gakkai",
+     "url": "https://en.wikipedia.org/wiki/Soka_Gakkai"
+    }
+   ]
+  },
+  {
+   "nome": "Tenrikyo, Mahikari e Perfect Liberty",
+   "texto": "Novas religiões japonesas dos séculos XIX e XX",
+   "praticas": "Serviço, luz pelas mãos (Mahikari)",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Tenrikyo",
+     "url": "https://en.wikipedia.org/wiki/Tenrikyo"
+    },
+    {
+     "nome": "Mahikari movement",
+     "url": "https://en.wikipedia.org/wiki/Mahikari_movement"
+    },
+    {
+     "nome": "PL Kyodan",
+     "url": "https://en.wikipedia.org/wiki/PL_Kyodan"
+    }
+   ]
+  },
+  {
+   "nome": "Hare Krishna",
+   "texto": "Devoção a Krishna",
+   "praticas": "Canto, japa",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "ISKCON",
+     "url": "https://en.wikipedia.org/wiki/International_Society_for_Krishna_Consciousness"
+    }
+   ]
+  },
+  {
+   "nome": "Meditação Transcendental e Brahma Kumaris",
+   "texto": "Movimentos de meditação nascidos na Índia",
+   "praticas": "Meditação, com instrutor",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Transcendental Meditation",
+     "url": "https://en.wikipedia.org/wiki/Transcendental_Meditation"
+    },
+    {
+     "nome": "Brahma Kumaris",
+     "url": "https://en.wikipedia.org/wiki/Brahma_Kumaris"
+    }
+   ]
+  },
+  {
+   "nome": "Falun Gong",
+   "texto": "China, anos 1990; nasceu do interesse pelo qigong. Sem promessa de cura",
+   "praticas": "Exercícios lentos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Falun Gong",
+     "url": "https://en.wikipedia.org/wiki/Falun_Gong"
+    }
+   ]
+  },
+  {
+   "nome": "Caodaísmo e Đạo Mẫu",
+   "texto": "Vietnã: uma religião que une várias; e o culto às deusas-mães",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Caodaism",
+     "url": "https://en.wikipedia.org/wiki/Caodaism"
+    },
+    {
+     "nome": "Đạo Mẫu",
+     "url": "https://en.wikipedia.org/wiki/%C4%90%E1%BA%A1o_M%E1%BA%ABu"
+    }
+   ]
+  },
+  {
+   "nome": "Nats de Mianmar",
+   "texto": "Espíritos cultuados junto do budismo",
+   "nivel": "R",
+   "fontes": [
+    {
+     "nome": "Nats",
+     "url": "https://en.wikipedia.org/wiki/Nat_(deity)"
+    }
+   ]
+  },
+  {
+   "nome": "Egípcia (heka)",
+   "texto": "Heka é a palavra egípcia para magia e também um deus",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Heka",
+     "url": "https://en.wikipedia.org/wiki/Heka_(god)"
+    }
+   ]
+  },
+  {
+   "nome": "Mesopotâmica",
+   "texto": "Presságios lidos em astros, clima, animais e objetos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Mesopotamian divination",
+     "url": "https://en.wikipedia.org/wiki/Mesopotamian_divination"
+    }
+   ]
+  },
+  {
+   "nome": "Greco-romana",
+   "texto": "Ritos privados, fora do culto oficial; tabuletas de maldição",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Greco-Roman magic",
+     "url": "https://en.wikipedia.org/wiki/Magic_in_the_Greco-Roman_world"
+    }
+   ]
+  },
+  {
+   "nome": "Papiros mágicos gregos",
+   "texto": "Fórmulas, hinos e rituais do Egito, de cerca de 100 a.C. a 400 d.C.",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Papyri",
+     "url": "https://en.wikipedia.org/wiki/Greek_Magical_Papyri"
+    }
+   ]
+  },
+  {
+   "nome": "Seiðr",
+   "texto": "Magia nórdica ligada a ver e moldar o destino",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Seiðr",
+     "url": "https://en.wikipedia.org/wiki/Sei%C3%B0r"
+    }
+   ]
+  },
+  {
+   "nome": "Galdr",
+   "texto": "Encantamento falado ou cantado, germânico",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Galdr",
+     "url": "https://en.wikipedia.org/wiki/Galder_(incantation)"
+    }
+   ]
+  },
+  {
+   "nome": "Magia rúnica",
+   "texto": "Runas como escrita e também com uso mágico",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Runic magic",
+     "url": "https://en.wikipedia.org/wiki/Runic_magic"
+    }
+   ]
+  },
+  {
+   "nome": "Bastões mágicos islandeses",
+   "texto": "Sigilos com efeito mágico, preservados na Islândia",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Icelandic magical staves",
+     "url": "https://en.wikipedia.org/wiki/Icelandic_magical_staves"
+    }
+   ]
+  },
+  {
+   "nome": "Necromancia",
+   "texto": "Chamar os mortos para adivinhar. Aqui, só a história",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Necromancy",
+     "url": "https://en.wikipedia.org/wiki/Necromancy"
+    }
+   ]
+  },
+  {
+   "nome": "Culto aos antepassados",
+   "texto": "Amor e respeito a quem veio antes, em muitas culturas",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Veneration of the dead",
+     "url": "https://en.wikipedia.org/wiki/Veneration_of_the_dead"
+    }
+   ]
+  },
+  {
+   "nome": "Romana, etrusca e celta antigas",
+   "texto": "Religiões politeístas da Antiguidade europeia",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Religion in ancient Rome",
+     "url": "https://en.wikipedia.org/wiki/Religion_in_ancient_Rome"
+    },
+    {
+     "nome": "Etruscan religion",
+     "url": "https://en.wikipedia.org/wiki/Etruscan_religion"
+    },
+    {
+     "nome": "Ancient Celtic religion",
+     "url": "https://en.wikipedia.org/wiki/Ancient_Celtic_religion"
+    }
+   ]
+  },
+  {
+   "nome": "Druidas antigos",
+   "texto": "Classe culta celta; não deixaram nada escrito, então quase tudo é relato de gregos e romanos",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Druid",
+     "url": "https://en.wikipedia.org/wiki/Druid"
+    }
+   ]
+  },
+  {
+   "nome": "Merkabah",
+   "texto": "Mística judaica antiga das visões do trono",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Merkabah",
+     "url": "https://en.wikipedia.org/wiki/Merkabah_mysticism"
+    }
+   ]
+  }
+ ],
+ "listas": {
+  "planetas": [
+   {
+    "nome": "Sol",
+    "texto": "Domingo. Metal: ouro. Temas de hoje: vitalidade, sucesso, clareza. Em Agrippa, no século XVI: glória, vitória, coragem. Na cabala hermética: Tiphareth",
+    "fontes": []
+   },
+   {
+    "nome": "Lua",
+    "texto": "Segunda. Metal: prata. Temas de hoje: emoção, sonho, intuição. Em Agrippa, no século XVI: a vida comum. Na cabala hermética: Yesod",
+    "fontes": []
+   },
+   {
+    "nome": "Marte",
+    "texto": "Terça. Metal: ferro. Temas de hoje: coragem, defesa, corte. Em Agrippa, no século XVI: ousadia, contenda, ira. Na cabala hermética: Geburah",
+    "fontes": []
+   },
+   {
+    "nome": "Mercúrio",
+    "texto": "Quarta. Metal: mercúrio. Temas de hoje: palavra, estudo, viagem. Em Agrippa, no século XVI: eloquência. Na cabala hermética: Hod",
+    "fontes": []
+   },
+   {
+    "nome": "Júpiter",
+    "texto": "Quinta. Metal: estanho. Temas de hoje: expansão, justiça, fartura. Em Agrippa, no século XVI: alegria, honra, ganho lícito. Na cabala hermética: Chesed",
+    "fontes": []
+   },
+   {
+    "nome": "Vênus",
+    "texto": "Sexta. Metal: cobre. Temas de hoje: amor, beleza, acordo. Em Agrippa, no século XVI: amor, desejo, doçura. Na cabala hermética: Netzach",
+    "fontes": []
+   },
+   {
+    "nome": "Saturno",
+    "texto": "Sábado. Metal: chumbo. Temas de hoje: limite, término, tempo. Em Agrippa, no século XVI: tristeza, tesouros escondidos. Na cabala hermética: Binah",
+    "fontes": []
+   }
+  ],
+  "obra": [
+   {
+    "nome": "Magnum opus (Grande Obra)",
+    "texto": "O processo: trabalhar a matéria-prima até a pedra. Também lido como transformação interior",
+    "fontes": [
+     {
+      "nome": "Magnum opus",
+      "url": "https://en.wikipedia.org/wiki/Magnum_opus_(alchemy)"
+     }
+    ]
+   },
+   {
+    "nome": "Pedra filosofal",
+    "texto": "O resultado: a substância que transforma metal em ouro e serve para o elixir",
+    "fontes": [
+     {
+      "nome": "Philosopher's stone",
+      "url": "https://en.wikipedia.org/wiki/Philosopher%27s_stone"
+     }
+    ]
+   },
+   {
+    "nome": "Elixir da vida",
+    "texto": "A poção da vida longa ou eterna, feita com a pedra",
+    "fontes": [
+     {
+      "nome": "Elixir of life",
+      "url": "https://en.wikipedia.org/wiki/Elixir_of_life"
+     }
+    ]
+   },
+   {
+    "nome": "Santo Graal",
+    "texto": "Outra história: o objeto da busca nas lendas do rei Artur, descrito como cálice, prato ou pedra",
+    "fontes": [
+     {
+      "nome": "Holy Grail",
+      "url": "https://en.wikipedia.org/wiki/Holy_Grail"
+     }
+    ]
+   }
+  ],
+  "preparos": [
+   {
+    "nome": "Poção",
+    "texto": "Nome geral da bebida mágica ou de cura",
+    "fontes": [
+     {
+      "nome": "Potion",
+      "url": "https://en.wikipedia.org/wiki/Potion"
+     }
+    ]
+   },
+   {
+    "nome": "Espagíria",
+    "texto": "Método de Paracelso e seguidores: separa a matéria em sal, enxofre e mercúrio e junta de novo, com fermentação, destilação e extração das cinzas",
+    "fontes": [
+     {
+      "nome": "Paracelsianism",
+      "url": "https://en.wikipedia.org/wiki/Paracelsianism"
+     }
+    ]
+   },
+   {
+    "nome": "Garrafada",
+    "texto": "Remédio popular brasileiro: mistura de plantas em vinho ou cachaça, feita por raizeiros a partir de saber religioso e cultural. Não é espagíria, porque só macera a planta, sem separar e recombinar. Pode causar reação e intoxicação",
+    "fontes": [
+     {
+      "nome": "Revista Fitos, 2024",
+      "url": "https://revistafitos.far.fiocruz.br/index.php/revista-fitos/article/view/1655"
+     }
+    ]
+   },
+   {
+    "nome": "Banho, óleo, sachê, defumação",
+    "texto": "Uso de fora, sem ingerir",
+    "fontes": []
+   }
+  ],
+  "leis": [
+   {
+    "nome": "Mentalismo",
+    "texto": "O universo é mental, uma criação da mente do Todo",
+    "fontes": []
+   },
+   {
+    "nome": "Correspondência",
+    "texto": "O que está em cima corresponde ao que está embaixo",
+    "fontes": []
+   },
+   {
+    "nome": "Vibração",
+    "texto": "Tudo se move, e as diferenças vêm do ritmo do movimento",
+    "fontes": []
+   },
+   {
+    "nome": "Polaridade",
+    "texto": "Os opostos são graus da mesma coisa, como o medo e a coragem",
+    "fontes": []
+   },
+   {
+    "nome": "Ritmo",
+    "texto": "Tudo vai e volta, como um pêndulo",
+    "fontes": []
+   },
+   {
+    "nome": "Causa e efeito",
+    "texto": "Todo efeito tem uma causa",
+    "fontes": []
+   },
+   {
+    "nome": "Gênero",
+    "texto": "Há um princípio masculino e um feminino em tudo, sem relação com o sexo das pessoas",
+    "fontes": []
+   }
+  ],
+  "corpos": [
+   {
+    "nome": "Quatro corpos por elemento",
+    "texto": "Físico (Terra), emocional (Água), mental (Ar), espiritual ou da vontade (Fogo). Correspondência adotada pelo app, sem fonte única",
+    "fontes": []
+   },
+   {
+    "nome": "Espiritismo, 3",
+    "texto": "Corpo, perispírito, espírito",
+    "fontes": [
+     {
+      "nome": "Perispírito",
+      "url": "https://pt.wikipedia.org/wiki/Perisp%C3%ADrito"
+     }
+    ]
+   },
+   {
+    "nome": "Vedanta, 5 (koshas)",
+    "texto": "Alimento, energia, mente, discernimento, bem-aventurança",
+    "fontes": [
+     {
+      "nome": "Kosha",
+      "url": "https://en.wikipedia.org/wiki/Kosha"
+     },
+     {
+      "nome": "Subtle body",
+      "url": "https://en.wikipedia.org/wiki/Subtle_body"
+     }
+    ]
+   },
+   {
+    "nome": "Teosofia, 7",
+    "texto": "Em Sinnett (1883): corpo, vitalidade, corpo astral, alma animal, alma humana, alma espiritual e espírito. Besant e Leadbeater trocaram os nomes depois: duplo etérico, astral, mental, causal",
+    "fontes": [
+     {
+      "nome": "Quest",
+      "url": "https://www.theosophical.org/publications/quest-magazine/4600"
+     },
+     {
+      "nome": "Causal body",
+      "url": "https://en.wikipedia.org/wiki/Causal_body"
+     }
+    ]
+   },
+   {
+    "nome": "Egito antigo",
+    "texto": "Muitas partes, entre elas ka e ba",
+    "fontes": [
+     {
+      "nome": "Egyptian soul",
+      "url": "https://en.wikipedia.org/wiki/Ancient_Egyptian_conception_of_the_soul"
+     }
+    ]
+   },
+   {
+    "nome": "Sufismo",
+    "texto": "Seis sutilezas (lataif)",
+    "fontes": [
+     {
+      "nome": "Lataif",
+      "url": "https://en.wikipedia.org/wiki/Lataif-e-Sitta"
+     }
+    ]
+   }
+  ],
+  "elementos": [
+   {
+    "nome": "Grego",
+    "texto": "Terra, água, ar, fogo e, depois, o éter ou quintessência",
+    "fontes": [
+     {
+      "nome": "Classical element",
+      "url": "https://en.wikipedia.org/wiki/Classical_element"
+     },
+     {
+      "nome": "Aether",
+      "url": "https://en.wikipedia.org/wiki/Aether_(classical_element)"
+     }
+    ]
+   },
+   {
+    "nome": "Indiano (pancha bhuta)",
+    "texto": "Terra, água, fogo, ar e akasha, o éter ou espaço",
+    "fontes": [
+     {
+      "nome": "Pancha Bhuta",
+      "url": "https://en.wikipedia.org/wiki/Pancha_Bhuta"
+     },
+     {
+      "nome": "Akasha",
+      "url": "https://en.wikipedia.org/wiki/Akasha"
+     }
+    ]
+   },
+   {
+    "nome": "Japonês (godai)",
+    "texto": "Terra, água, fogo, vento e vazio",
+    "fontes": [
+     {
+      "nome": "Godai",
+      "url": "https://en.wikipedia.org/wiki/Godai_(Japanese_philosophy)"
+     }
+    ]
+   },
+   {
+    "nome": "Chinês (wuxing)",
+    "texto": "Madeira, fogo, terra, metal e água. São fases que se transformam; não há éter",
+    "fontes": [
+     {
+      "nome": "Wuxing",
+      "url": "https://en.wikipedia.org/wiki/Wuxing_(Chinese_philosophy)"
+     }
+    ]
+   }
+  ],
+  "geometria": [
+   {
+    "nome": "Geometria sagrada",
+    "texto": "Dar sentido simbólico ou sagrado a formas e proporções, em templos, igrejas e mesquitas",
+    "fontes": [
+     {
+      "nome": "Sacred geometry",
+      "url": "https://en.wikipedia.org/wiki/Sacred_geometry"
+     }
+    ]
+   },
+   {
+    "nome": "Flor da vida",
+    "texto": "Grade de círculos sobrepostos. O desenho é antigo; o nome é da Nova Era e costuma ser atribuído a Drunvalo Melchizedek (1999)",
+    "fontes": [
+     {
+      "nome": "Overlapping circles grid",
+      "url": "https://en.wikipedia.org/wiki/Overlapping_circles_grid"
+     }
+    ]
+   },
+   {
+    "nome": "Vesica piscis",
+    "texto": "Dois círculos iguais, cada um passando pelo centro do outro",
+    "fontes": [
+     {
+      "nome": "Vesica piscis",
+      "url": "https://en.wikipedia.org/wiki/Vesica_piscis"
+     }
+    ]
+   },
+   {
+    "nome": "Sólidos platônicos",
+    "texto": "Os cinco poliedros regulares. No Timeu, Platão os liga aos elementos",
+    "fontes": [
+     {
+      "nome": "Platonic solid",
+      "url": "https://en.wikipedia.org/wiki/Platonic_solid"
+     }
+    ]
+   },
+   {
+    "nome": "Tetractys",
+    "texto": "Dez pontos em quatro linhas; símbolo dos pitagóricos",
+    "fontes": [
+     {
+      "nome": "Tetractys",
+      "url": "https://en.wikipedia.org/wiki/Tetractys"
+     }
+    ]
+   },
+   {
+    "nome": "Sri Yantra",
+    "texto": "Nove triângulos entrelaçados, forma geométrica da Mãe Divina",
+    "fontes": [
+     {
+      "nome": "Sri Yantra",
+      "url": "https://en.wikipedia.org/wiki/Sri_Yantra"
+     }
+    ]
+   },
+   {
+    "nome": "Cubo de Metatron",
+    "texto": "Treze círculos ligados por linhas. O nome é do fim do século XX, popularizado por Drunvalo Melchizedek; Metatron é um anjo do judaísmo, mas nenhum texto judaico medieval traz a figura",
+    "fontes": [
+     {
+      "nome": "Satyori",
+      "url": "https://satyori.com/sacred-geometry/metatrons-cube/"
+     },
+     {
+      "nome": "Metatron",
+      "url": "https://en.wikipedia.org/wiki/Metatron"
+     }
+    ]
+   }
+  ],
+  "numeros": [
+   {
+    "nome": "3",
+    "texto": "Trindade cristã; Trimurti; os três corpos do Buda; deidades tríplices em muitas mitologias",
+    "fontes": [
+     {
+      "nome": "Triple deity",
+      "url": "https://en.wikipedia.org/wiki/Triple_deity"
+     },
+     {
+      "nome": "Trinity",
+      "url": "https://en.wikipedia.org/wiki/Trinity"
+     },
+     {
+      "nome": "Trimurti",
+      "url": "https://en.wikipedia.org/wiki/Trimurti"
+     },
+     {
+      "nome": "Trikaya",
+      "url": "https://en.wikipedia.org/wiki/Trikaya"
+     }
+    ]
+   },
+   {
+    "nome": "4",
+    "texto": "Os quatro elementos, que os pitagóricos também liam na tetractys; azar em muitas culturas do Leste Asiático",
+    "fontes": [
+     {
+      "nome": "Tetractys",
+      "url": "https://en.wikipedia.org/wiki/Tetractys"
+     },
+     {
+      "nome": "Classical element",
+      "url": "https://en.wikipedia.org/wiki/Classical_element"
+     },
+     {
+      "nome": "4",
+      "url": "https://en.wikipedia.org/wiki/4"
+     }
+    ]
+   },
+   {
+    "nome": "7",
+    "texto": "Os sete planetas clássicos e os dias da semana. Para os pitagóricos, 3 do espírito com 4 da matéria",
+    "fontes": [
+     {
+      "nome": "7",
+      "url": "https://en.wikipedia.org/wiki/7"
+     }
+    ]
+   },
+   {
+    "nome": "9",
+    "texto": "O quadrado Luoshu, 3 × 3, ligado aos oito trigramas e ao feng shui",
+    "fontes": [
+     {
+      "nome": "Luoshu Square",
+      "url": "https://en.wikipedia.org/wiki/Luoshu_Square"
+     }
+    ]
+   },
+   {
+    "nome": "12",
+    "texto": "Tribos de Israel, apóstolos, imãs do xiismo; a ordem do céu",
+    "fontes": [
+     {
+      "nome": "12",
+      "url": "https://en.wikipedia.org/wiki/12_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "13",
+    "texto": "Azar para muitos, sem explicação aceita; idade do bar mitzvá; dia de Santo Antônio; o tamanho ideal de um coven",
+    "fontes": [
+     {
+      "nome": "13",
+      "url": "https://en.wikipedia.org/wiki/13_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "40",
+    "texto": "O dilúvio, Moisés, o jejum de Jesus. Muitas vezes quer dizer apenas \"muito tempo\"",
+    "fontes": [
+     {
+      "nome": "40",
+      "url": "https://en.wikipedia.org/wiki/40_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "72",
+    "texto": "Os 72 nomes tirados do Êxodo, lidos como anjos; e os 72 espíritos da Goétia",
+    "fontes": [
+     {
+      "nome": "Shem HaMephorash",
+      "url": "https://en.wikipedia.org/wiki/Shem_HaMephorash"
+     }
+    ]
+   },
+   {
+    "nome": "108",
+    "texto": "Contas do japamala no hinduísmo e no budismo; toques do sino de Ano-Novo no Japão",
+    "fontes": [
+     {
+      "nome": "108",
+      "url": "https://en.wikipedia.org/wiki/108_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "666",
+    "texto": "O \"número da besta\" no Apocalipse, na maioria dos manuscritos",
+    "fontes": [
+     {
+      "nome": "666",
+      "url": "https://en.wikipedia.org/wiki/666_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "777",
+    "texto": "Os anos de Lameque na Bíblia; número importante na Thelema",
+    "fontes": [
+     {
+      "nome": "777",
+      "url": "https://en.wikipedia.org/wiki/777_(number)"
+     }
+    ]
+   },
+   {
+    "nome": "111, 333, 444…",
+    "texto": "\"Números de anjo\": ideia de 2004, de Doreen Virtue e Lynnette Brown. Virtue renunciou a ela depois",
+    "fontes": [
+     {
+      "nome": "Numerology",
+      "url": "https://en.wikipedia.org/wiki/Numerology"
+     }
+    ]
+   },
+   {
+    "nome": "Palavras em número",
+    "texto": "Gematria (hebraico) e isopsefia (grego)",
+    "fontes": [
+     {
+      "nome": "Gematria",
+      "url": "https://en.wikipedia.org/wiki/Gematria"
+     },
+     {
+      "nome": "Isopsephy",
+      "url": "https://en.wikipedia.org/wiki/Isopsephy"
+     }
+    ]
+   }
+  ],
+  "sons": [
+   {
+    "nome": "Tigelas e sinos",
+    "texto": "O sino de apoio vem da China; tigela feita para \"cantar\" é tida como moderna",
+    "fontes": [
+     {
+      "nome": "Standing bell",
+      "url": "https://en.wikipedia.org/wiki/Standing_bell"
+     }
+    ]
+   },
+   {
+    "nome": "Música das esferas",
+    "texto": "Ideia pitagórica: as proporções dos astros como música",
+    "fontes": [
+     {
+      "nome": "Musica universalis",
+      "url": "https://en.wikipedia.org/wiki/Musica_universalis"
+     }
+    ]
+   },
+   {
+    "nome": "Om",
+    "texto": "Som sagrado, mantra e símbolo em hinduísmo, budismo, jainismo e sikhismo",
+    "fontes": [
+     {
+      "nome": "Om",
+      "url": "https://en.wikipedia.org/wiki/Om"
+     }
+    ]
+   },
+   {
+    "nome": "Cimática",
+    "texto": "Vibração que desenha figuras em pó ou líquido. É física",
+    "fontes": [
+     {
+      "nome": "Cymatics",
+      "url": "https://en.wikipedia.org/wiki/Cymatics"
+     }
+    ]
+   },
+   {
+    "nome": "Solfeggio (528 Hz e outras)",
+    "texto": "Frequências escolhidas por divulgadores modernos. Sem prova de que curem ou reparem DNA",
+    "fontes": [
+     {
+      "nome": "Skeptoid",
+      "url": "https://skeptoid.com/episodes/474"
+     },
+     {
+      "nome": "Science Feedback",
+      "url": "https://science.feedback.org/review/no-evidence-support-claim-solfeggio-frequencies-remove-toxins-from-body/"
+     }
+    ]
+   },
+   {
+    "nome": "432 Hz",
+    "texto": "Afinação um pouco abaixo do padrão atual, que é 440 Hz. O Instituto Schiller fez campanha por ela desde 1988. Sem prova de cura",
+    "fontes": [
+     {
+      "nome": "Scientific pitch",
+      "url": "https://en.wikipedia.org/wiki/Scientific_pitch"
+     },
+     {
+      "nome": "Concert pitch",
+      "url": "https://en.wikipedia.org/wiki/Concert_pitch"
+     }
+    ]
+   }
+  ],
+  "anjos": [
+   {
+    "nome": "Magia de anjos",
+    "texto": "Pedir a anjos por prece, nome ou selo. Aparece em grimórios, na magia enoquiana e na Nova Era",
+    "fontes": [
+     {
+      "nome": "Angel",
+      "url": "https://en.wikipedia.org/wiki/Angel"
+     }
+    ]
+   },
+   {
+    "nome": "Hierarquias e arcanjos",
+    "texto": "As ordens de anjos vêm de Pseudo-Dionísio, séculos V ou VI",
+    "fontes": [
+     {
+      "nome": "Hierarchy of angels",
+      "url": "https://en.wikipedia.org/wiki/Hierarchy_of_angels"
+     },
+     {
+      "nome": "Archangel",
+      "url": "https://en.wikipedia.org/wiki/Archangel"
+     }
+    ]
+   },
+   {
+    "nome": "Anjo da guarda",
+    "texto": "Anjo que protege uma pessoa ou povo. Oração comum",
+    "fontes": [
+     {
+      "nome": "Guardian angel",
+      "url": "https://en.wikipedia.org/wiki/Guardian_angel"
+     }
+    ]
+   },
+   {
+    "nome": "72 anjos",
+    "texto": "Listados por Reuchlin em 1517",
+    "fontes": [
+     {
+      "nome": "Shem HaMephorash",
+      "url": "https://en.wikipedia.org/wiki/Shem_HaMephorash"
+     }
+    ]
+   },
+   {
+    "nome": "Selos da Goétia",
+    "texto": "Cada um dos 72 espíritos tem um selo. Numa cópia do século XVII, foram emparelhados aos 72 anjos",
+    "fontes": [
+     {
+      "nome": "Lesser Key",
+      "url": "https://en.wikipedia.org/wiki/The_Lesser_Key_of_Solomon"
+     },
+     {
+      "nome": "lista",
+      "url": "https://en.wikipedia.org/wiki/List_of_demons_in_the_Ars_Goetia"
+     }
+    ]
+   },
+   {
+    "nome": "Sigillum Dei",
+    "texto": "Selo com os nomes de Deus e dos anjos, usado por John Dee",
+    "fontes": [
+     {
+      "nome": "Sigillum Dei",
+      "url": "https://en.wikipedia.org/wiki/Sigillum_Dei"
+     }
+    ]
+   }
+  ],
+  "simbolos": [
+   {
+    "nome": "Pentagrama e pentáculo",
+    "texto": "Vários povos; hoje, sobretudo Wicca",
+    "fontes": [
+     {
+      "nome": "Pentagram",
+      "url": "https://en.wikipedia.org/wiki/Pentagram"
+     }
+    ]
+   },
+   {
+    "nome": "Hexagrama e Selo de Salomão",
+    "texto": "Tradições judaica, islâmica e ocultista",
+    "fontes": [
+     {
+      "nome": "Hexagram",
+      "url": "https://en.wikipedia.org/wiki/Hexagram"
+     },
+     {
+      "nome": "Seal of Solomon",
+      "url": "https://en.wikipedia.org/wiki/Seal_of_Solomon"
+     }
+    ]
+   },
+   {
+    "nome": "Ankh e Olho de Hórus",
+    "texto": "Egito: vida; cura e proteção",
+    "fontes": [
+     {
+      "nome": "Ankh",
+      "url": "https://en.wikipedia.org/wiki/Ankh"
+     },
+     {
+      "nome": "Eye of Horus",
+      "url": "https://en.wikipedia.org/wiki/Eye_of_Horus"
+     }
+    ]
+   },
+   {
+    "nome": "Ouroboros",
+    "texto": "Egito e Grécia; depois gnose, hermetismo e alquimia",
+    "fontes": [
+     {
+      "nome": "Ouroboros",
+      "url": "https://en.wikipedia.org/wiki/Ouroboros"
+     }
+    ]
+   },
+   {
+    "nome": "Triskle e triquetra",
+    "texto": "Neolítico europeu; arte insular",
+    "fontes": [
+     {
+      "nome": "Triskelion",
+      "url": "https://en.wikipedia.org/wiki/Triskelion"
+     },
+     {
+      "nome": "Triquetra",
+      "url": "https://en.wikipedia.org/wiki/Triquetra"
+     }
+    ]
+   },
+   {
+    "nome": "Mjölnir e valknut",
+    "texto": "Nórdicos. O nome \"valknut\" é moderno",
+    "fontes": [
+     {
+      "nome": "Mjölnir",
+      "url": "https://en.wikipedia.org/wiki/Mj%C3%B6lnir"
+     },
+     {
+      "nome": "Valknut",
+      "url": "https://en.wikipedia.org/wiki/Valknut"
+     }
+    ]
+   },
+   {
+    "nome": "Galdrastafir",
+    "texto": "Sinais mágicos de grimórios islandeses, do século XVII em diante",
+    "fontes": [
+     {
+      "nome": "Icelandic magical staves",
+      "url": "https://en.wikipedia.org/wiki/Icelandic_magical_staves"
+     }
+    ]
+   },
+   {
+    "nome": "Taijitu",
+    "texto": "Yin e yang, na filosofia chinesa",
+    "fontes": [
+     {
+      "nome": "Taijitu",
+      "url": "https://en.wikipedia.org/wiki/Taijitu"
+     }
+    ]
+   },
+   {
+    "nome": "Roda do Darma",
+    "texto": "Budismo e outras religiões dármicas",
+    "fontes": [
+     {
+      "nome": "Dharmachakra",
+      "url": "https://en.wikipedia.org/wiki/Dharmachakra"
+     }
+    ]
+   },
+   {
+    "nome": "Chi Rho",
+    "texto": "Um dos primeiros monogramas de Cristo",
+    "fontes": [
+     {
+      "nome": "Chi Rho",
+      "url": "https://en.wikipedia.org/wiki/Chi_Rho"
+     }
+    ]
+   },
+   {
+    "nome": "Árvore da Vida",
+    "texto": "Diagrama da cabala",
+    "fontes": [
+     {
+      "nome": "Tree of life",
+      "url": "https://en.wikipedia.org/wiki/Tree_of_life_(Kabbalah)"
+     }
+    ]
+   },
+   {
+    "nome": "Adinkra",
+    "texto": "Povo akan, de Gana: conceitos e provérbios",
+    "fontes": [
+     {
+      "nome": "Adinkra",
+      "url": "https://en.wikipedia.org/wiki/Adinkra_symbols"
+     }
+    ]
+   },
+   {
+    "nome": "Vevê e ponto riscado",
+    "texto": "Vodu; Umbanda, Candomblé e Quimbanda. São de casa e de iniciação, e por isso não aparecem desenhados",
+    "fontes": [
+     {
+      "nome": "Veve",
+      "url": "https://en.wikipedia.org/wiki/Veve"
+     }
+    ]
+   }
+  ],
+  "pedras": [
+   {
+    "nome": "Ágata",
+    "texto": "Amuleto contra o mau-olhado. Dizia-se que trazia bons sonhos e o dom de convencer",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Âmbar",
+    "texto": "Resina de árvore, e não pedra. Já era amuleto na Idade da Pedra, talvez como morada de um espírito",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Ametista",
+    "texto": "Os gregos a usavam contra a embriaguez. Na Idade Média, protegia o soldado e acalmava a mente",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Amethyst",
+      "url": "https://en.wikipedia.org/wiki/Amethyst"
+     }
+    ]
+   },
+   {
+    "nome": "Azeviche",
+    "texto": "Carvão fóssil. Fazia-se dele amuleto desde a Pré-História; quem o usava o guardava como parte de si",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Berilo",
+    "texto": "Dava coragem na luta e na disputa e reacendia o amor dos casados. A água-marinha e a esmeralda são berilos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cinábrio",
+    "texto": "Minério vermelho, de onde se tira o mercúrio",
+    "cuidado": "Tóxico: contém mercúrio. Não manusear, não aquecer, não ter em casa",
+    "fontes": [
+     {
+      "nome": "Cinnabar",
+      "url": "https://en.wikipedia.org/wiki/Cinnabar"
+     },
+     {
+      "nome": "Denver Museum",
+      "url": "https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/"
+     }
+    ]
+   },
+   {
+    "nome": "Citrino",
+    "texto": "A \"pedra do comerciante\", por uma crença de que atrai prosperidade",
+    "fontes": [
+     {
+      "nome": "Citrine",
+      "url": "https://en.wikipedia.org/wiki/Citrine_quartz"
+     }
+    ]
+   },
+   {
+    "nome": "Coral",
+    "texto": "Esqueleto de um animal do mar, e não pedra. Na Itália, só servia de amuleto se não fosse trabalhado",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cornalina",
+    "texto": "A pedra mais usada nos amuletos de coração do Egito. Acalmaria a raiva e traria sorte",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Cristal de rocha",
+    "texto": "Os antigos o tomavam por gelo eterno. No cristianismo, sinal de fé pura; em esfera, serve à vidência",
+    "cuidado": "O pó de cortar ou lixar faz mal ao pulmão",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Quartz",
+      "url": "https://en.wikipedia.org/wiki/Quartz"
+     }
+    ]
+   },
+   {
+    "nome": "Diamante",
+    "texto": "Pela dureza, sinal de coragem e de vitória; afastaria fantasmas da noite",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Esmeralda",
+    "texto": "Reveladora da verdade: mostraria o futuro e desfaria encantamentos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Galena",
+    "texto": "Minério cinza e brilhante, de onde se tira o chumbo",
+    "cuidado": "Tóxica: contém chumbo. O pó não pode ser engolido nem respirado",
+    "fontes": [
+     {
+      "nome": "Galena",
+      "url": "https://en.wikipedia.org/wiki/Galena"
+     }
+    ]
+   },
+   {
+    "nome": "Granada",
+    "texto": "Com um leão gravado, guardaria a honra, a saúde e o viajante",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Hematita",
+    "texto": "O nome vem de \"sangue\". Ligada a Marte: ajudaria o guerreiro, e também quem tem causa na justiça",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Heliotrópio (pedra-de-sangue)",
+    "texto": "Preservaria a saúde e guardaria de enganos. Usada como amuleto contra sangramento do nariz",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Jade",
+    "texto": "Pureza, harmonia e proteção na China, onde acompanhava os mortos. Entre os maori, é tesouro com mana próprio",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Jade",
+      "url": "https://en.wikipedia.org/wiki/Jade"
+     }
+    ]
+   },
+   {
+    "nome": "Jaspe",
+    "texto": "Na Antiguidade, a pedra que chamava a chuva",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Lápis-lazúli",
+    "texto": "Azul com pontos dourados, valiosa na Babilônia e no Egito, em amuletos e escaravelhos. Usada contra a melancolia",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Lapis lazuli",
+      "url": "https://en.wikipedia.org/wiki/Lapis_lazuli"
+     }
+    ]
+   },
+   {
+    "nome": "Magnetita (pedra-ímã)",
+    "texto": "Atrai o ferro. Um amuleto antigo a cortava em forma de coração, com a figura de Hécate",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Malaquita",
+    "texto": "Talismã de criança: presa ao berço, daria sono tranquilo e afastaria maus espíritos",
+    "cuidado": "Contém cobre e se desfaz em ácido fraco. Não pôr em água nem em comida",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Malachite",
+      "url": "https://en.wikipedia.org/wiki/Malachite"
+     }
+    ]
+   },
+   {
+    "nome": "Obsidiana",
+    "texto": "Vidro de vulcão, a pedra típica do México antigo. O uso em espelhos rituais está a conferir",
+    "cuidado": "Lasca corta como vidro",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Olho de gato",
+    "texto": "No Oriente, pedra de boa sorte, pela luz que se move dentro dela",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Olho de tigre",
+    "texto": "Em alguns lugares, afasta o mau-olhado",
+    "fontes": [
+     {
+      "nome": "Tiger's eye",
+      "url": "https://en.wikipedia.org/wiki/Tiger%27s_eye"
+     }
+    ]
+   },
+   {
+    "nome": "Ônix",
+    "texto": "Esfriaria o ardor do amor e provocaria discórdia, talvez pelo contraste do preto e do branco",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Opala",
+    "texto": "A fama de azar é superstição tardia. Para os antigos, fazia bem à vista",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Pedra da lua",
+    "texto": "Sagrada na Índia, presente de namorados. Os romanos a viam como raio de lua endurecido",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Moonstone",
+      "url": "https://en.wikipedia.org/wiki/Moonstone_(gemstone)"
+     }
+    ]
+   },
+   {
+    "nome": "Pérola",
+    "texto": "Vem do mar, e não da terra. Sinal de modéstia e pureza, par do diamante como a Lua é do Sol",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Pirita",
+    "texto": "Amuleto de povos indígenas da América do Norte, entre os objetos de quem cura",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Quartzo rosa",
+    "texto": "Hoje é a pedra do amor nas lojas e nos guias. A origem dessa ideia está a conferir",
+    "fontes": [
+     {
+      "nome": "Rose quartz",
+      "url": "https://en.wikipedia.org/wiki/Rose_quartz"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Realgar e orpimento",
+    "texto": "Minérios vermelho e amarelo, usados como pigmento",
+    "cuidado": "Tóxicos: contêm arsênio. Não manusear, não ter em casa",
+    "fontes": [
+     {
+      "nome": "Denver Museum",
+      "url": "https://dmns.org/catalyst/fall-2024/earths-poisonous-minerals/"
+     }
+    ]
+   },
+   {
+    "nome": "Rubi",
+    "texto": "Na Índia, o \"rei das pedras preciosas\"",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Safira",
+    "texto": "Pedra de reis: guardaria da inveja e atrairia o favor divino",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Sal (halita)",
+    "texto": "Sal grosso é também um mineral. No Brasil, entra em banhos e limpezas de casa",
+    "cuidado": "Não deixar na água: se dissolve",
+    "fontes": [
+     {
+      "nome": "Halite",
+      "url": "https://en.wikipedia.org/wiki/Halite"
+     }
+    ]
+   },
+   {
+    "nome": "Selenita",
+    "texto": "O nome vem da Lua: dizia-se que crescia e minguava com ela",
+    "cuidado": "Não deixar na água: se dissolve aos poucos",
+    "fontes": [
+     {
+      "nome": "Selenite",
+      "url": "https://en.wikipedia.org/wiki/Selenite_(mineral)"
+     },
+     {
+      "nome": "Gypsum",
+      "url": "https://en.wikipedia.org/wiki/Gypsum"
+     }
+    ]
+   },
+   {
+    "nome": "Serpentina",
+    "texto": "Entre camponeses da Itália, seixo contra picada de bicho peçonhento, sem ser trabalhado",
+    "cuidado": "Picada de cobra ou escorpião é caso de hospital",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Shungita",
+    "texto": "Rocha preta da moda nas lojas de cristais",
+    "cuidado": "Pode ter metais pesados. Não pôr na água de beber",
+    "fontes": [
+     {
+      "nome": "Crystal healing",
+      "url": "https://en.wikipedia.org/wiki/Crystal_healing"
+     }
+    ]
+   },
+   {
+    "nome": "Topázio",
+    "texto": "Santa Hildegarda o usava para a vista cansada",
+    "cuidado": "Não pôr nada disso nos olhos",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     }
+    ]
+   },
+   {
+    "nome": "Turmalina negra",
+    "texto": "Hoje é a pedra de proteção mais pedida. A origem dessa ideia está a conferir",
+    "fontes": [
+     {
+      "nome": "Tourmaline",
+      "url": "https://en.wikipedia.org/wiki/Tourmaline"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Turquesa",
+    "texto": "Protegia o cavaleiro da queda e o cavalo do cansaço. Entre os navajo, é proteção e bênção",
+    "fontes": [
+     {
+      "nome": "Kunz, 1913",
+      "url": "https://www.gutenberg.org/ebooks/57978"
+     },
+     {
+      "nome": "Turquoise",
+      "url": "https://en.wikipedia.org/wiki/Turquoise"
+     }
+    ]
+   }
+  ],
+  "ervas": [
+   {
+    "nome": "Alecrim",
+    "texto": "Memória, amizade e fidelidade, em casamentos e enterros. Queimado como incenso desde a Antiguidade; na Umbanda e no Candomblé, em banhos",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/r/rosema17.html"
+     },
+     {
+      "nome": "Alecrim",
+      "url": "https://pt.wikipedia.org/wiki/Alecrim"
+     }
+    ]
+   },
+   {
+    "nome": "Alho",
+    "texto": "Na Odisseia, uma planta parecida livrou Ulisses de um feitiço. Na Europa, muitas crenças de proteção",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/g/garlic06.html"
+     }
+    ]
+   },
+   {
+    "nome": "Aroeira-vermelha",
+    "texto": "No Candomblé, ligada a Ogum, Exu e Oçânhim, em sacudimentos",
+    "cuidado": "O fruto pode irritar a garganta e a barriga",
+    "fontes": [
+     {
+      "nome": "Aroeira-vermelha",
+      "url": "https://pt.wikipedia.org/wiki/Aroeira-vermelha"
+     }
+    ]
+   },
+   {
+    "nome": "Arruda",
+    "texto": "Contra o mau-olhado: um galho atrás da orelha ou na casa. Na Europa medieval, defesa contra bruxas",
+    "cuidado": "Irrita a pele. Pode causar aborto e hemorragia: grávida não usa, nem quem tem problema de fígado",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/r/rue---20.html"
+     },
+     {
+      "nome": "Arruda",
+      "url": "https://pt.wikipedia.org/wiki/Arruda"
+     },
+     {
+      "nome": "Ruta graveolens",
+      "url": "https://en.wikipedia.org/wiki/Ruta_graveolens"
+     }
+    ]
+   },
+   {
+    "nome": "Artemísia",
+    "texto": "Coroa da noite de São João contra maus espíritos, e proteção do viajante. No Nepal, oferenda e incenso",
+    "cuidado": "Na gravidez, evitar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mugwor61.html"
+     },
+     {
+      "nome": "Artemisia vulgaris",
+      "url": "https://en.wikipedia.org/wiki/Artemisia_vulgaris"
+     }
+    ]
+   },
+   {
+    "nome": "Beladona",
+    "texto": "A planta das bruxas nos livros antigos. Aqui, só a história",
+    "cuidado": "Venenosa em todas as partes, para gente, cão e gato. Os frutos doces atraem crianças. Não ter em casa",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/n/nighde05.html"
+     }
+    ]
+   },
+   {
+    "nome": "Comigo-ninguém-pode",
+    "texto": "Na porta de casa, contra o mau-olhado",
+    "cuidado": "Tóxica: a folha mordida incha a boca e a garganta. Longe de criança e de bicho",
+    "fontes": [
+     {
+      "nome": "Comigo-ninguém-pode",
+      "url": "https://pt.wikipedia.org/wiki/Comigo-ningu%C3%A9m-pode"
+     }
+    ]
+   },
+   {
+    "nome": "Erva-de-são-joão",
+    "texto": "O nome grego quer dizer \"sobre a aparição\": o cheiro afastaria maus espíritos",
+    "cuidado": "Engolida, tira o efeito de muitos remédios, como a pílula, e pode ser perigosa com antidepressivo",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/s/sajohn06.html"
+     },
+     {
+      "nome": "NCCIH",
+      "url": "https://www.nccih.nih.gov/health/st-johns-wort"
+     }
+    ]
+   },
+   {
+    "nome": "Espada-de-são-jorge",
+    "texto": "Na entrada da casa, contra o mau-olhado. É folha sagrada nas religiões de matriz africana",
+    "cuidado": "Tóxica se mordida ou engolida",
+    "fontes": [
+     {
+      "nome": "Espada-de-são-jorge",
+      "url": "https://pt.wikipedia.org/wiki/Espada-de-s%C3%A3o-jorge"
+     }
+    ]
+   },
+   {
+    "nome": "Estramônio (trombeteira)",
+    "texto": "A \"maçã do diabo\" dos herbários. Aqui, só a história",
+    "cuidado": "Venenosa inteira, e secar ou ferver não tira o veneno. Causa delírio e pode matar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/t/thorna12.html"
+     }
+    ]
+   },
+   {
+    "nome": "Guiné",
+    "texto": "Também chamada de tipi e amansa-senhor. O uso em banhos de proteção está a conferir",
+    "cuidado": "A raiz é usada como abortivo: grávida não usa",
+    "fontes": [
+     {
+      "nome": "SBQ",
+      "url": "https://www.sbq.org.br/30ra/cdrom/resumos/T1029-1.pdf"
+     }
+    ],
+    "duvida": true
+   },
+   {
+    "nome": "Lavanda",
+    "texto": "Em Portugal e na Espanha, no chão das igrejas em festas e nas fogueiras de São João, contra maus espíritos",
+    "cuidado": "O óleo puro é forte e, engolido, é venenoso",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/l/lavend13.html"
+     }
+    ]
+   },
+   {
+    "nome": "Losna",
+    "texto": "A erva amarga. No México, coroa das mulheres na festa da deusa do sal",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/w/wormwo37.html"
+     }
+    ]
+   },
+   {
+    "nome": "Louro",
+    "texto": "Planta de Apolo: coroa de vitória, limpeza de templos e casas e fumaça em Delfos",
+    "fontes": [
+     {
+      "nome": "Laurus nobilis",
+      "url": "https://en.wikipedia.org/wiki/Laurus_nobilis"
+     }
+    ]
+   },
+   {
+    "nome": "Mandrágora",
+    "texto": "A raiz lembra uma pessoa: amuleto de sorte e prosperidade na lareira",
+    "cuidado": "Venenosa. Não usar",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mandra10.html"
+     }
+    ]
+   },
+   {
+    "nome": "Manjericão",
+    "texto": "Na Índia, sagrado a Krishna e Vishnu, protege a casa. Na Europa, tinha fama de criar escorpiões",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/b/basswe18.html"
+     }
+    ]
+   },
+   {
+    "nome": "Mirra",
+    "texto": "Incenso, óleo santo dos judeus e o kyphi dos egípcios",
+    "cuidado": "Fumaça só com janela aberta; na gravidez, não ingerir",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/myrrh-66.html"
+     }
+    ]
+   },
+   {
+    "nome": "Olíbano",
+    "texto": "A resina do incenso das cerimônias, usada pelos judeus no templo e hoje em muitas igrejas",
+    "cuidado": "Fumaça só com janela aberta",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/f/franki31.html"
+     }
+    ]
+   },
+   {
+    "nome": "Palo santo",
+    "texto": "\"Pau santo\" dos Andes: a fumaça limparia a má sorte e os maus pensamentos",
+    "cuidado": "Fumaça só com janela aberta, longe de bichos",
+    "fontes": [
+     {
+      "nome": "Bursera graveolens",
+      "url": "https://en.wikipedia.org/wiki/Bursera_graveolens"
+     }
+    ]
+   },
+   {
+    "nome": "Sabugueiro",
+    "texto": "Na Dinamarca, morada da Mãe do Sabugueiro, a quem se pedia licença. Também sinal de luto",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/e/elder-04.html"
+     }
+    ]
+   },
+   {
+    "nome": "Sálvia",
+    "texto": "A \"erva santa\" dos romanos, em ritos religiosos",
+    "cuidado": "O óleo puro é tóxico em pouca quantidade",
+    "fontes": [
+     {
+      "nome": "Salvia officinalis",
+      "url": "https://en.wikipedia.org/wiki/Salvia_officinalis"
+     }
+    ]
+   },
+   {
+    "nome": "Sálvia branca",
+    "texto": "Usada em ritos de povos indígenas da América do Norte. Muitos pedem que quem é de fora não a use, e a colheita em excesso preocupa",
+    "cuidado": "Fumaça só com janela aberta",
+    "fontes": [
+     {
+      "nome": "Salvia apiana",
+      "url": "https://en.wikipedia.org/wiki/Salvia_apiana"
+     }
+    ]
+   },
+   {
+    "nome": "Verbena",
+    "texto": "A \"erva sagrada\" dos altares romanos; os druidas a punham na água de purificação",
+    "cuidado": "Na gravidez, evitar: pode causar aborto",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/v/vervai08.html"
+     },
+     {
+      "nome": "Verbena officinalis",
+      "url": "https://en.wikipedia.org/wiki/Verbena_officinalis"
+     }
+    ]
+   },
+   {
+    "nome": "Visco",
+    "texto": "Colhido pelos druidas com faca de ouro. Sobre a porta, protegeria a casa",
+    "cuidado": "Tóxico se engolido",
+    "fontes": [
+     {
+      "nome": "Grieve, 1931",
+      "url": "https://botanical.com/botanical/mgmh/m/mistle40.html"
+     },
+     {
+      "nome": "Viscum album",
+      "url": "https://en.wikipedia.org/wiki/Viscum_album"
+     }
+    ]
+   }
+  ]
+ }
+}

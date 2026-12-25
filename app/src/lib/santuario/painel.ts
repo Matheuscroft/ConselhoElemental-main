@@ -6,7 +6,7 @@
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
-export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario' | 'altar';
+export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'ciclo' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario' | 'altar';
 
 export const COLUNAS = 2;
 
@@ -48,13 +48,19 @@ export const CARTOES: ReadonlyArray<CartaoInfo> = [
   { id: 'altar', titulo: 'Altar', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 0 },
 ];
 
+/** Só entram no painel quando a pessoa liga o módulo: não vêm no painel padrão nem se oferecem a quem não ligou. */
+export const CARTOES_A_PEDIR: ReadonlyArray<CartaoInfo> = [
+  { id: 'ciclo', titulo: 'Meu ciclo', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+];
+const TODOS: ReadonlyArray<CartaoInfo> = [...CARTOES, ...CARTOES_A_PEDIR];
+
 export interface CartaoNoPainel { id: CartaoId; tamanho: TamanhoCartao; /** 0 = esquerda, 1 = direita. */ col: number; /** 0 = topo. */ linha: number }
 export interface PainelSantuario { cartoes: CartaoNoPainel[]; /** Cartões que existiam quando a pessoa salvou: um que não está aqui é novo e entra sozinho. */ conhecidos?: CartaoId[] }
 
 /** Quem salvou antes de `conhecidos` existir só conhecia estes. */
 const ANTES_DA_LISTA: ReadonlyArray<CartaoId> = ['botica'];
 
-export const cartaoDe = (id: CartaoId): CartaoInfo => CARTOES.find(cartao => cartao.id === id) ?? CARTOES[0];
+export const cartaoDe = (id: CartaoId): CartaoInfo => TODOS.find(cartao => cartao.id === id) ?? CARTOES[0];
 export const tamanhoDe = (valor: TamanhoCartao): TamanhoInfo => TAMANHOS.find(tamanho => tamanho.valor === valor) ?? TAMANHOS[0];
 export const tamanhoPor = (colunas: number, linhas: number): TamanhoCartao => `${colunas}x${linhas}` as TamanhoCartao;
 
@@ -100,7 +106,7 @@ export function lerPainel(bruto: unknown): PainelSantuario {
   const vistos = new Set<CartaoId>(), cartoes: CartaoNoPainel[] = [];
   for (const entrada of lista) {
     const dado = (entrada ?? {}) as { id?: unknown; tamanho?: unknown; col?: unknown; linha?: unknown };
-    const info = CARTOES.find(cartao => cartao.id === dado.id);
+    const info = TODOS.find(cartao => cartao.id === dado.id);
     if (!info || vistos.has(info.id)) continue;
     vistos.add(info.id);
     cartoes.push({
@@ -149,8 +155,8 @@ export function adicionarCartao(painel: PainelSantuario, id: CartaoId): PainelSa
   return { cartoes: resolver([...painel.cartoes, { id, tamanho: cartaoDe(id).padrao, col: 0, linha: fundo(painel.cartoes) + 2 }], id) };
 }
 
-/** Cartões que a pessoa tirou e pode pôr de volta. */
-export const cartoesAusentes = (painel: PainelSantuario): CartaoInfo[] => CARTOES.filter(cartao => !painel.cartoes.some(atual => atual.id === cartao.id));
+/** Cartões que a pessoa tirou e pode pôr de volta. `ligados`: os que só existem para quem ligou. */
+export const cartoesAusentes = (painel: PainelSantuario, ligados: readonly CartaoId[] = []): CartaoInfo[] => TODOS.filter(cartao => CARTOES.includes(cartao) || ligados.includes(cartao.id)).filter(cartao => !painel.cartoes.some(atual => atual.id === cartao.id));
 
 /** Quantas linhas a grade usa. */
 export const linhasUsadas = (painel: PainelSantuario): number => painel.cartoes.reduce((fim, cartao) => Math.max(fim, cartao.linha + tamanhoDe(cartao.tamanho).linhas), 0);

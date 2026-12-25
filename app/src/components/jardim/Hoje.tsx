@@ -4,7 +4,7 @@ import { tentar } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diaDoJardim } from '@/lib/jardim/pontos';
 import { DIAS_DO_UMIDA, fraseDoRelogio, regaDoDia, relogioDoCuidado } from '@/lib/jardim/rega';
-import { cuidadosDe, idDoFeito, plantasDe } from '@/lib/jardim/tipos';
+import { cuidadosDe, idDoFeito, pedeCuidado, plantasDe } from '@/lib/jardim/tipos';
 import { diaPorExtenso } from '@/lib/temporal/ultima-vez';
 import { useAppStore } from '@/stores/appStore';
 
@@ -17,7 +17,7 @@ const fazer = (acao: () => unknown) => { const falha = tentar(acao); if (falha) 
 export function Hoje() {
   const itens = useAppStore(state => state.jardimItens), registros = useAppStore(state => state.jardimRegistros), hoje = dailyDateKey(new Date());
   const { faltam, respondidas } = regaDoDia(itens, registros, hoje), feitos = diaDoJardim(registros, hoje), pontos = feitos.reduce((soma, item) => soma + item.pontos, 0);
-  const presentes = new Map(plantasDe(itens).filter(planta => !planta.guardada).map(planta => [planta.id, planta]));
+  const presentes = new Map(plantasDe(itens).filter(pedeCuidado).map(planta => [planta.id, planta]));
   const cuidados = cuidadosDe(itens).filter(cuidado => presentes.has(cuidado.paiId))
     .map(cuidado => ({ cuidado, planta: presentes.get(cuidado.paiId)!, relogio: relogioDoCuidado(cuidado, registros, hoje), feito: registros.find(item => item.id === idDoFeito(cuidado.id, hoje)) }))
     .filter(({ relogio, feito }) => feito || (relogio.emDias !== null && relogio.emDias <= 7))

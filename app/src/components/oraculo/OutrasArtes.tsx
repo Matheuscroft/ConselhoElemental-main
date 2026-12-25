@@ -1,6 +1,7 @@
 /** Outras artes do Oráculo (ADR-031, fase 9). Runas, I Ching e números o app ajuda a tirar; as demais a pessoa faz e só registra. Não dá pontos. */
-import { useState } from 'react';
-import { Dices, Trash2 } from 'lucide-react';
+import { Suspense, lazy, useState } from 'react';
+import { BookOpen, Dices, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
 import { useConfirmar } from '@/components/morada/useConfirmar';
@@ -13,6 +14,7 @@ import { diaPorExtenso } from './datas';
 import { guardarRunasInvertidas, lerRunasInvertidas } from './preferencias';
 import './outras-artes.css';
 
+const FolhaDoHexagrama = lazy(() => import('@/components/altar/Hexagrama'));
 const LINHAS = [{ valor: 7, nome: 'Inteira' }, { valor: 8, nome: 'Partida' }, { valor: 9, nome: 'Inteira que muda' }, { valor: 6, nome: 'Partida que muda' }] as const;
 const maiuscula = (texto: string) => texto[0].toUpperCase() + texto.slice(1);
 const curto = (texto: string) => texto.length > 60 ? `${texto.slice(0, 57).trimEnd()}…` : texto;
@@ -72,6 +74,7 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
         {runas.filter(item => !runaPorId(item.runa)!.simetrica).map(item => <label key={item.runa} className="orac-marcar"><input type="checkbox" checked={item.invertida} onChange={evento => setRunas(runas.map(outra => outra.runa === item.runa ? { ...outra, invertida: evento.target.checked } : outra))} /><span>{runaPorId(item.runa)!.nome} saiu invertida</span></label>)}
       </details>}
       {runas.length > 0 && <PedrasDasRunas runas={runas} />}
+      <Link className="ds-elo" to="/altar?compendio=runas">Ver o que cada runa diz</Link>
     </>}
 
     {arte.id === 'iching' && <>
@@ -82,6 +85,7 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
         {linhas.length > 0 && <p className="orac-nota" role="status">{linhas.length} de 6 linhas. <button type="button" className="ds-elo" onClick={() => setLinhas(linhas.slice(0, -1))}>Desfazer a última</button></p>}
       </details>}
       {linhas.length === 6 && <Hexagrama linhas={linhas} />}
+      {!linhas.length && <Link className="ds-elo" to="/altar?iching=">Ver os 64 hexagramas</Link>}
     </>}
 
     {arte.id === 'numeros' && <>
@@ -103,14 +107,16 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
 }
 
 const PedrasDasRunas = ({ runas }: { runas: readonly RunaTirada[] }) => { const posicoes = POSICOES_DAS_RUNAS[runas.length as 1 | 3]; return <ul className="orac-runas" role="status">{runas.map((item, i) => { const runa = runaPorId(item.runa)!; return <li key={item.runa}>
-  <b data-invertida={item.invertida ? '' : undefined} aria-hidden="true">{runa.sinal}</b><div>{posicoes && <small>{posicoes[i]}</small>}<strong>{runa.nome}{item.invertida && ', invertida'}</strong><span>{maiuscula(runa.sentido)}</span></div></li>; })}</ul>; };
+  <img className="orac-runa-pedra" data-invertida={item.invertida ? '' : undefined} src={`/compendio/runas/${runa.id}.webp`} alt="" width={320} height={320} decoding="async" /><div>{posicoes && <small>{posicoes[i]}</small>}<strong>{runa.nome}{item.invertida && ', invertida'}</strong><span>{maiuscula(runa.sentido)}</span></div></li>; })}</ul>; };
 
 function Hexagrama({ linhas }: { linhas: readonly number[] }) {
-  const { hexagrama, mutaveis, seguinte } = lerLinhas(linhas), desenho = (valores: readonly boolean[], muda: readonly number[] = []) => <span className="orac-hexagrama" aria-hidden="true">{valores.map((inteira, i) => <i key={i} data-inteira={inteira ? '' : undefined} data-muda={muda.includes(i + 1) ? '' : undefined} />)}</span>;
+  const [lendo, setLendo] = useState(false), { hexagrama, mutaveis, seguinte } = lerLinhas(linhas), desenho = (valores: readonly boolean[], muda: readonly number[] = []) => <span className="orac-hexagrama" aria-hidden="true">{valores.map((inteira, i) => <i key={i} data-inteira={inteira ? '' : undefined} data-muda={muda.includes(i + 1) ? '' : undefined} />)}</span>;
   return <div className="orac-iching" role="status">
     <div>{desenho(linhas.map(valor => valor % 2 === 1), mutaveis)}<p><small>Hexagrama {hexagrama.numero}</small><strong>{hexagrama.nome}</strong><span lang="zh">{hexagrama.chines}</span> <span>{hexagrama.pinyin}</span></p></div>
     {seguinte && <div>{desenho(linhas.map(valor => valor === 6 || valor === 7))}<p><small>Rumo ao {seguinte.numero}</small><strong>{seguinte.nome}</strong><span lang="zh">{seguinte.chines}</span> <span>{seguinte.pinyin}</span></p></div>}
-    <p className="orac-nota">{mutaveis.length ? `${mutaveis.length === 1 ? 'Linha que muda' : 'Linhas que mudam'}, de baixo para cima: ${mutaveis.join(', ')}.` : 'Nenhuma linha muda.'} O texto de cada hexagrama está no próprio livro.</p>
+    <p className="orac-nota">{mutaveis.length ? `${mutaveis.length === 1 ? 'Linha que muda' : 'Linhas que mudam'}, de baixo para cima: ${mutaveis.join(', ')}.` : 'Nenhuma linha muda.'}</p>
+    <button type="button" className="ds-elo" onClick={() => setLendo(true)}><BookOpen size={16} aria-hidden="true" />Ler o que ele diz</button>
+    {lendo && <Suspense fallback={null}><FolhaDoHexagrama numeros={[hexagrama.numero, ...(seguinte ? [seguinte.numero] : [])]} aoFechar={() => setLendo(false)} /></Suspense>}
   </div>;
 }
 

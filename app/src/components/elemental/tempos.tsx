@@ -17,19 +17,21 @@ import { filaDe, nomeDaSubarea } from '@/lib/arcadia/tipos';
 import { ClepsidraSimples } from '@/components/atelie/ClepsidraViva';
 import { alternarRelogio, useRelogios } from '@/components/atelie/relogio';
 import { blocosValidos, totalDosBlocos } from '@/lib/atelie/ferramentas';
-import { chaveDoRelogio, segundosDoRelogio } from '@/lib/atelie/relogios';
+import { RELOGIO_DE_ESTUDO, chaveDoRelogio, segundosDoRelogio } from '@/lib/atelie/relogios';
 import { TINTA_DO_ELEMENTO, type Tinta } from '@/lib/atelie/tintas';
 import type { Arte } from '@/lib/atelie/tipos';
+import type { Disciplina } from '@/lib/liceu/tipos';
+import { minutosDeEstudo } from '@/stores/app/liceu';
 import type { Candidato } from '@/lib/foco/em-andamento';
 
 /** Um tempo em andamento, pronto para a barra: o nome, o relógio, a peça do módulo e como voltar para ele. */
 export interface TempoEmAndamento extends Candidato {
-  tipo: 'foco' | 'faxina' | 'sessao' | 'blocos' | 'lazer';
+  tipo: 'foco' | 'faxina' | 'sessao' | 'blocos' | 'estudo' | 'lazer';
   nome: string; estado: string; segundos: number; elemento: string; href: string; selo: ReactNode; alternar: () => void;
   plano?: boolean; cumprido?: boolean;
 }
 
-const TINTAS: readonly Tinta[] = [{ cor: TINTA_DO_ELEMENTO.fogo, ate: 1 }];
+const TINTAS: readonly Tinta[] = [{ cor: TINTA_DO_ELEMENTO.fogo, ate: 1 }], TINTAS_DO_ESTUDO: readonly Tinta[] = [{ cor: TINTA_DO_ELEMENTO.ar, ate: 1 }];
 
 /** O cronômetro dos Ciclos, dos Rituais e do Ofício. Quem bate os segundos é o próprio cronômetro. */
 function useFoco(): TempoEmAndamento | null {
@@ -50,7 +52,7 @@ function useFoco(): TempoEmAndamento | null {
 /** Tudo o que está contando tempo no app, corra ou não: o foco, a faxina, os relógios do Ateliê que viram sessão e o lazer da Arcádia. */
 export function useTempos(): TempoEmAndamento[] {
   const foco = useFoco(), ativa = useAtiva(), relogios = useRelogios(), lazer = useCronometro();
-  const moradaItens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros), atelieItens = useAppStore(state => state.atelieItens), arcadiaItens = useAppStore(state => state.arcadiaItens);
+  const moradaItens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros), atelieItens = useAppStore(state => state.atelieItens), arcadiaItens = useAppStore(state => state.arcadiaItens), liceuItens = useAppStore(state => state.liceuItens), habits = useAppStore(state => state.habits);
   const correm = (!!ativa && ativa.inicio !== null && ativa.pausadaEm === undefined) || (!!lazer && lazer.pausadoEm === undefined) || Object.values(relogios).some(relogio => relogio.desde !== null);
   const [agora, setAgora] = useState(Date.now);
   useEffect(() => { if (!correm) return; const passo = window.setInterval(() => setAgora(Date.now()), 500); return () => window.clearInterval(passo); }, [correm]);
@@ -70,6 +72,12 @@ export function useTempos(): TempoEmAndamento[] {
     const previsto = (tipo === 'blocos' && guardado.blocos ? totalDosBlocos(blocosValidos(guardado.blocos)) : arte.minutos ?? 30) * 60;
     tempos.push({ chave, tipo, correndo, nome: arte.nome, estado: !correndo ? 'Em pausa' : tipo === 'sessao' ? 'Sessão' : 'Prática', segundos: Math.floor(segundos), elemento: 'fogo', href: `/atelie/${encodeURIComponent(arte.id)}?andamento=${tipo}`, alternar: () => alternarRelogio(chave),
       selo: <ClepsidraSimples fracao={previsto ? segundos / previsto : 0} tintas={TINTAS} /> });
+  }
+  const estudo = relogios[RELOGIO_DE_ESTUDO], estudados = segundosDoRelogio(estudo, agora);
+  if (estudo && (estudo.desde !== null || estudados > 0)) {
+    const correndo = estudo.desde !== null, disciplina = liceuItens.find((item): item is Disciplina => item.kind === 'disciplina' && item.id === estudo.atividade);
+    tempos.push({ chave: RELOGIO_DE_ESTUDO, tipo: 'estudo', correndo, nome: disciplina?.nome ?? 'Estudo', estado: correndo ? 'Estudo' : 'Em pausa', segundos: Math.floor(estudados), elemento: 'ar',
+      href: `/liceu${disciplina ? `/${encodeURIComponent(disciplina.cursoId)}` : ''}?estudar=1`, alternar: () => alternarRelogio(RELOGIO_DE_ESTUDO), selo: <ClepsidraSimples fracao={estudados / (minutosDeEstudo(habits) * 60)} tintas={TINTAS_DO_ESTUDO} /> });
   }
   if (lazer) {
     const correndo = lazer.pausadoEm === undefined;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Paperclip, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronRight, IdCard, Paperclip, Plus } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { Ficha } from '@/components/documentos/Ficha';
 import { FolhaDoDocumento } from '@/components/documentos/Formularios';
@@ -44,6 +44,7 @@ function Inicio({ documentos, proximo, novo, aoFecharNovo }: { documentos: reado
       {arquivos > 0 && <span className="doc-anexos"><Paperclip size={14} aria-hidden="true" />{arquivos}<span className="sr-only">{arquivos === 1 ? ' arquivo' : ' arquivos'}</span></span>}
       <ChevronRight size={18} aria-hidden="true" /></Link></li>;
   })}</ul>;
+  const adicionar = <button type="button" className="ds-botao" data-tipo={documentos.length ? 'secundario' : 'primario'} onClick={() => setCadastrando(true)}><Plus size={18} aria-hidden="true" />Novo documento</button>;
   return <>
     <header className="ds-topo-guia"><h1>Documentos</h1><p>Números, validade e arquivos, à mão quando precisar.</p></header>
     {documentos.length >= PEDE_BUSCA && <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} autoComplete="off" placeholder="Nome, tipo ou pessoa" onChange={evento => setBusca(evento.target.value)} /></label>}
@@ -51,12 +52,12 @@ function Inicio({ documentos, proximo, novo, aoFecharNovo }: { documentos: reado
       {[{ valor: undefined, nome: 'Todos' }, { valor: '', nome: 'Meus' }, ...donos.map(nome => ({ valor: nome, nome }))].map(item => <button key={item.valor ?? 'todos'} type="button" aria-pressed={deQuem === item.valor} onClick={() => setDono(item.valor)}>{item.nome}</button>)}</div>}
     {urgentes.length > 0 && <section className="ds-moldura" aria-labelledby="doc-urgentes"><h2 id="doc-urgentes" className="ds-titulo-ornado">Para renovar</h2>{linhas(urgentes)}</section>}
     {(grupos.length > 0 || !urgentes.length) && <section className="ds-moldura doc-grupos" aria-label="Todos os documentos">
-      {!documentos.length ? <div className="ds-convite"><h2>Guarde o primeiro</h2><p>Passaporte, identidade, carteira de motorista, contrato. Com a validade anotada, o app avisa antes de vencer.</p></div>
+      {!documentos.length ? <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><IdCard size={26} /></i><h2>Guarde o primeiro</h2><p>Passaporte, identidade, carteira de motorista, contrato. Com a validade anotada, o app avisa antes de vencer.</p>{adicionar}</div>
         : !achados.length ? <p className="liceu-nota">Nada com essa busca.</p>
           : <>{!urgentes.length && proximo && <p className="doc-proximo">O próximo a vencer: {proximo.nome}</p>}
             {grupos.map(grupo => <section key={grupo.id} aria-labelledby={`doc-grupo-${grupo.id}`}><h3 id={`doc-grupo-${grupo.id}`}>{grupo.nome}</h3>{linhas(grupo.documentos)}</section>)}</>}
     </section>}
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setCadastrando(true)}><Plus size={18} aria-hidden="true" />Novo documento</button></div>
+    {documentos.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{adicionar}</div>}
     <EmOutrosModulos />
     <details className="doc-protecao"><summary>Como isto é protegido</summary>
       <ul>

@@ -1,22 +1,46 @@
 import { Suspense, lazy, useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
+import { BookOpen, Pencil, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
 import { tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { GRUPOS_DE_CAMINHO, buscarCaminhos, verboDoCaminho } from '@/lib/altar/caminhos';
+import { GRUPOS_DE_CAMINHO, buscarCaminhos, caminhoDoCatalogo, verboDoCaminho } from '@/lib/altar/caminhos';
 import { titulosDe } from '@/lib/altar/afinidade';
+import { FICHA_DAS_FASES } from '@/lib/altar/guias/fases';
+import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipos';
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
-import { fazer } from './fazer';
 import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
 const Afinidade = lazy(() => import('./Momento').then(modulo => ({ default: modulo.Afinidade })));
 const ELEMENTOS: readonly ElementId[] = ['fogo', 'ar', 'agua', 'terra'];
+
+/** As páginas que mostram uma tradição por dentro. */
+const EXPLORAR = [
+  { nome: 'Roda do Ano', texto: 'Oito festas e as noites de Lua, no Sul ou no Norte', para: '/altar?roda=' },
+  { nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica' },
+  { nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=' },
+  { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
+  { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
+  { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
+  { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
+  { nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos, as regras e os deuses, à beira de um rio', para: '/altar?hinduismo=' },
+  { nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=' },
+  { nome: 'Tradição celta', texto: 'As árvores do ogham, os deuses e as cinco direções, num bosque', para: '/altar?celta=' },
+  { nome: 'Taoismo', texto: 'O corpo como paisagem, os oito trigramas e os oito imortais', para: '/altar?taoismo=' },
+  { nome: 'Grécia e Roma', texto: 'O Olimpo, as máximas, o fio das Moiras e a data de hoje em Roma', para: '/altar?grecia=' },
+  { nome: 'Egito', texto: 'As doze horas da noite, a balança do coração e doze deuses', para: '/altar?egito=' },
+  { nome: 'Magia cerimonial', texto: 'Rituais animados, com estrelas, gestos e nomes que soam', para: '/altar?cerimonial=' },
+  { nome: 'I Ching', texto: 'Os 64 hexagramas, as linhas que mudam e como perguntar', para: '/altar?iching=' },
+  { nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=' },
+  { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },
+  { nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo' },
+] as const;
 
 /** Os caminhos: um, vários ou nenhum. O que não estiver na lista, a pessoa cria. */
 export function Caminhos() {
@@ -30,6 +54,7 @@ export function Caminhos() {
       {titulos.length > 0 && <p className="altar-titulos">{titulos.join(' · ')}</p>}
       {meus.length ? <ul className="liceu-lista liceu-fios">{meus.map(caminho => <li key={caminho.id} className="altar-linha">
         <div><strong>{caminho.nome}</strong><small>Você diz “{caminho.verbo ?? verboDoCaminho(caminho.catalogo)}”</small></div>
+        {caminho.catalogo && <Link className="ds-elo" to={`/altar?compendio=${caminho.catalogo}`} aria-label={`Ler sobre: ${caminho.nome}`}>Ler</Link>}
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Ajustar: ${caminho.nome}`} onClick={() => setFolha({ caminho })}><Pencil size={16} aria-hidden="true" />Ajustar</button>
       </li>)}</ul> : <p className="liceu-nota altar-quieto">Escolha um, vários ou nenhum. Dá para mudar quando quiser, e só você vê.</p>}
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Criar o meu</button></div>
@@ -38,15 +63,22 @@ export function Caminhos() {
     <Suspense fallback={null}><Afinidade /></Suspense>
     <Presencas />
 
+    <section className="ds-moldura" aria-labelledby="altar-explorar">
+      <h2 id="altar-explorar" className="ds-titulo-ornado">Para explorar</h2>
+      <p className="liceu-nota altar-quieto">Desenhos que se tocam, com o que cada parte diz e como usar no dia.</p>
+      <ul className="liceu-lista liceu-fios">{EXPLORAR.map(item => <li key={item.para}><Link className="altar-pratica" to={item.para}><strong>{item.nome}</strong><small>{item.texto}</small></Link></li>)}</ul>
+    </section>
+
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">
       <h2 id="altar-tradicoes" className="ds-titulo-ornado">Tradições</h2>
+      <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?compendio"><BookOpen size={16} aria-hidden="true" />Ler no Compêndio</Link><Link className="ds-elo" to="/altar?compendio=pedras">Lista de pedras</Link><Link className="ds-elo" to="/altar?compendio=ervas">Lista de ervas</Link><Link className="ds-elo" to="/altar?compendio=runas">Runas</Link></p>
       <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Umbanda, taoismo, Wicca" /></label>
-      <p className="liceu-nota">Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
+      <p className="liceu-nota">Toque num nome para ler a ficha e pôr nos seus caminhos. Estar na lista não ensina rito fechado: o que pede iniciação se aprende com quem pode ensinar.</p>
       {GRUPOS_DE_CAMINHO.map(grupo => {
-        const daqui = achados.filter(caminho => caminho.grupo === grupo.id);
+        const daqui = (buscando ? achados : semVertentes(achados)).filter(caminho => caminho.grupo === grupo.id);
         return daqui.length > 0 && <details key={`${grupo.id}-${buscando}`} className="altar-grupo" open={buscando || undefined}>
           <summary>{grupo.nome} <small>{daqui.length}</small></summary>
-          <div className="ds-fichas ds-fichas--linha" role="group" aria-label={grupo.nome}>{daqui.map(caminho => <button key={caminho.id} type="button" aria-pressed={escolhidos.has(idDoCaminho(caminho.id))} onClick={() => fazer(() => useAppStore.getState().alternarCaminho(caminho.id))}>{caminho.nome}</button>)}</div>
+          <ul className="liceu-lista liceu-fios">{daqui.map(caminho => <li key={caminho.id}><Link className="altar-pratica" to={`/altar?compendio=${caminho.id}`}><strong>{caminho.nome}</strong>{escolhidos.has(idDoCaminho(caminho.id)) ? <small>Nos seus caminhos</small> : VERTENTES[caminho.id] ? <small>Com {VERTENTES[caminho.id].length} vertentes</small> : paiDaVertente(caminho.id) && <small>{caminhoDoCatalogo(paiDaVertente(caminho.id))?.nome}</small>}</Link></li>)}</ul>
         </details>;
       })}
       {!achados.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Você pode criar o seu, com o nome que quiser.</p>}
