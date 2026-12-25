@@ -1,5 +1,5 @@
 /**
- * Os relógios do Ateliê que ficam no aparelho: a sessão, o cronômetro de blocos e o croqui de cada arte. Fechar a janela ou o
+ * Os relógios do Ateliê que ficam no aparelho: a sessão, o cronômetro de blocos e o croqui de cada arte, e o do estudo no Liceu. Fechar a janela ou o
  * app não perde o tempo. Nada aqui paga: quem paga é a sessão registrada.
  */
 import { POSES_DO_CROQUI, type Bloco, type PoseDoCroqui } from './ferramentas';
@@ -12,7 +12,9 @@ export interface Relogio {
 export type Relogios = Readonly<Record<string, Relogio>>;
 export type TipoDeRelogio = 'sessao' | 'blocos' | 'croqui';
 export const chaveDoRelogio = (tipo: TipoDeRelogio, arteId: string) => `${tipo}:${arteId}`;
-/** A sessão e os blocos viram minutos registrados; o croqui é só uma ferramenta e pode correr junto. */
+/** O relógio do estudo no Liceu é um só; a disciplina escolhida vai em `atividade`. */
+export const RELOGIO_DE_ESTUDO = 'estudo:liceu';
+/** A sessão, o estudo e os blocos viram minutos registrados; o croqui é só uma ferramenta e pode correr junto. */
 const viraSessao = (chave: string) => !chave.startsWith('croqui:');
 
 export const segundosDoRelogio = (relogio: Relogio | undefined, agora: number): number =>
@@ -23,7 +25,7 @@ export function pausarRelogio(todos: Relogios, chave: string, agora: number): Re
   const relogio = todos[chave];
   return relogio && relogio.desde !== null ? { ...todos, [chave]: parado(relogio, agora) } : todos;
 }
-/** Ligar um relógio que vira sessão pausa os outros: o mesmo minuto não conta para duas artes. */
+/** Ligar um relógio que vira sessão pausa os outros: o mesmo minuto não conta para duas artes, nem para uma arte e um curso. */
 export function ligarRelogio(todos: Relogios, chave: string, agora: number): Relogios {
   if (todos[chave]?.desde != null) return todos;
   const resto = Object.fromEntries(Object.entries(todos).map(([outra, relogio]) => [outra, viraSessao(chave) && viraSessao(outra) ? parado(relogio, agora) : relogio]));
@@ -42,7 +44,7 @@ export function lerRelogios(texto: string | null): Relogios {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return {};
   const lidos: Record<string, Relogio> = {};
   for (const [chave, valor] of Object.entries(bruto as Record<string, Partial<Relogio> | null>)) {
-    if (!/^(sessao|blocos|croqui):./.test(chave) || !valor || !numero(valor.antes) || !(valor.desde === null || numero(valor.desde))) continue;
+    if (!/^(sessao|blocos|croqui|estudo):./.test(chave) || !valor || !numero(valor.antes) || !(valor.desde === null || numero(valor.desde))) continue;
     const blocos = Array.isArray(valor.blocos) ? valor.blocos.filter(bloco => typeof bloco?.nome === 'string' && numero(bloco?.minutos)).slice(0, 10) : [];
     lidos[chave] = {
       antes: valor.antes, desde: valor.desde, ...(typeof valor.atividade === 'string' ? { atividade: valor.atividade } : {}), ...(blocos.length ? { blocos } : {}),
