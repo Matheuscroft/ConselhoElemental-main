@@ -1,5 +1,5 @@
 /**
- * Catálogo inicial de profissões (ADR-008): cerca de 130 comuns, só para sugerir natureza, esforço e regime.
+ * Catálogo inicial de profissões (ADR-008): cerca de 150 comuns, só para sugerir natureza, esforço e regime.
  * Nada de regra própria por profissão. Texto livre sempre vale; a CBO (uns 2.600 itens) é grande demais para a tela.
  */
 import type { Natureza, Vinculo } from './jornada';
@@ -59,6 +59,13 @@ export const CATALOGO: readonly Profissao[] = [
   p('barista', 'Barista', ['fisica', 'cuidado'], 3), p('bartender', 'Bartender', ['fisica', 'cuidado'], 3, 'escala'), p('agente-viagens', 'Agente de viagens', ['acao', 'mental'], 2),
   p('militar', 'Militar', ['fisica', 'acao'], 4, 'escala'), p('guarda-municipal', 'Guarda municipal', ['fisica', 'acao'], 4, 'escala'), p('estagiario', 'Estagiário(a)', ['mental'], 1),
   p('produtor-rural', 'Produtor(a) rural', ['fisica', 'acao'], 5, 'flexivel'),
+  // Aprovadas por Matheus em 24/12/2026, com o esforço de cada uma
+  p('tarologo-astrologo', 'Tarólogo(a) / astrólogo(a)', ['cuidado'], 2, 'flexivel'), p('bibliotecario', 'Bibliotecário(a)', ['mental'], 2), p('maquiador', 'Maquiador(a)', ['acao', 'cuidado'], 2, 'flexivel'), p('dj', 'DJ', ['acao'], 2, 'flexivel'),
+  p('ator', 'Ator / atriz', ['acao'], 3, 'flexivel'), p('dancarino', 'Dançarino(a)', ['fisica', 'acao'], 3, 'flexivel'), p('tatuador', 'Tatuador(a)', ['acao', 'fisica'], 3, 'flexivel'), p('terapeuta-holistico', 'Terapeuta holístico(a)', ['cuidado'], 3, 'flexivel'),
+  p('instrutor-yoga', 'Instrutor(a) de yoga', ['fisica', 'cuidado'], 3, 'flexivel'), p('lider-religioso', 'Sacerdote / líder religioso', ['cuidado'], 3, 'flexivel'), p('taxista', 'Taxista', ['fisica'], 3, 'flexivel'), p('chaveiro', 'Chaveiro(a)', ['fisica'], 3, 'flexivel'),
+  p('biologo', 'Biólogo(a)', ['mental'], 3), p('quimico', 'Químico(a)', ['mental'], 3), p('perito', 'Perito(a)', ['mental'], 3), p('banho-tosa', 'Banho e tosa', ['fisica', 'cuidado'], 3),
+  p('carteiro', 'Carteiro(a)', ['fisica'], 4), p('feirante', 'Feirante', ['fisica', 'acao'], 4, 'flexivel'), p('motorista-onibus', 'Motorista de ônibus', ['fisica'], 4, 'escala'), p('doula', 'Doula', ['cuidado'], 4, 'flexivel'),
+  p('delegado-escrivao', 'Delegado(a) / escrivão(ã)', ['mental', 'acao'], 4, 'escala'), p('atleta', 'Atleta', ['fisica'], 4, 'flexivel'),
 ];
 
 export const profissaoDo = (id: string | undefined) => CATALOGO.find(item => item.id === id);

@@ -12,13 +12,13 @@ const passoDoTempo = (valor: number, soma: boolean) => (soma ? valor >= 180 : va
 
 /** Quantidade ou tempo com menos e mais, para tocar durante o turno; a quantidade também se digita. */
 function Medida({ campo, valor, aoMudar }: { campo: Campo; valor: number; aoMudar: (valor: number) => void }) {
-  const id = useId(), tempo = campo.tipo === 'minutos';
+  const id = useId(), tempo = campo.tipo === 'minutos', passo = campo.passo ?? 1;
   return <div className="oficio-medida" role="group" aria-labelledby={id}>
     <span id={id}>{campo.nome}</span>
-    <button type="button" className="oficio-passo" aria-label={`Menos: ${campo.nome}`} disabled={valor <= 0} onClick={() => aoMudar(valor - (tempo ? passoDoTempo(valor, false) : 1))}><Minus size={18} aria-hidden="true" /></button>
+    <button type="button" className="oficio-passo" aria-label={`Menos: ${campo.nome}`} disabled={valor <= 0} onClick={() => aoMudar(valor - (tempo ? passoDoTempo(valor, false) : passo))}><Minus size={18} aria-hidden="true" /></button>
     {tempo ? <output aria-live="polite">{valor ? emHoras(valor) : '–'}</output>
       : <input key={valor} type="number" inputMode="numeric" min={0} max={99999} aria-labelledby={id} placeholder="–" defaultValue={valor || ''} onBlur={evento => { if (Number(evento.target.value) !== valor) aoMudar(Number(evento.target.value)); }} />}
-    <button type="button" className="oficio-passo" aria-label={`Mais: ${campo.nome}`} onClick={() => aoMudar(valor + (tempo ? passoDoTempo(valor, true) : 1))}><Plus size={18} aria-hidden="true" /></button>
+    <button type="button" className="oficio-passo" aria-label={`Mais: ${campo.nome}`} onClick={() => aoMudar(valor + (tempo ? passoDoTempo(valor, true) : passo))}><Plus size={18} aria-hidden="true" /></button>
   </div>;
 }
 
