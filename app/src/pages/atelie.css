@@ -191,3 +191,48 @@ label.liceu-linha.atelie-trabalho { display: flex; flex-direction: row; align-it
 @media (prefers-reduced-motion: reduce) { .atelie-leque-carta.ds-pane { transition: none; } }
 @keyframes atelie-leque-pulsa { from { opacity: .45; } to { opacity: 1; } }
 @media (max-width: 22rem) { .atelie-hoje .ds-botao { padding-inline: 12px; } .atelie-hoje .ds-botao > svg { display: none; } .atelie-leque-nome { font-size: var(--ds-text-body); } }
+
+/* ---------- 25/12/2026: as abas com as palavras de cada arte, a parede de quadros e o caderno. ---------- */
+.ds-abas-guia.atelie-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ds-abas-guia.atelie-abas > [role="tab"]:nth-child(3n + 1)::before { display: none; }
+.ds-abas-guia.atelie-abas > [role="tab"]:nth-child(n + 4) { border-block-start: 1px solid rgb(var(--el-gold) / .18); }
+.obra-parede { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 20px 14px; margin: 0; padding: 0; list-style: none; }
+.obra-moldura { display: grid; align-content: start; gap: 10px; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.obra-moldura:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 6px; border-radius: 4px; }
+/* A moldura de latão, o passe-partout e a sombra na parede. */
+.obra-quadro { display: block; aspect-ratio: 4 / 5; padding: 6px; background: linear-gradient(150deg, #2a2418, #0f0d0a); border: 3px solid #9c7f45; border-color: #c9a866 #8a6d38 #6d552a #b08f50; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .6), 0 10px 18px rgb(0 0 0 / .45); overflow: hidden; }
+.obra-moldura:hover .obra-quadro { filter: brightness(1.1); }
+.obra-quadro > :is(svg, img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.obra-quadro[data-situacao="quero"] > svg { opacity: .55; }
+.obra-quadro[data-situacao="aposentado"] > :is(svg, img) { filter: grayscale(.8); opacity: .6; }
+.obra-placa { display: grid; gap: 2px; min-width: 0; }
+.obra-placa strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-small); line-height: 1.3; overflow-wrap: anywhere; }
+.obra-placa small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); }
+.obra-capa { inline-size: min(48%, 10rem); margin-inline: auto; }
+.obra-quadro > svg { --papel: #22314f; --fundo: #131d33; --luz: #5d79ab; --claro: #f0dca8; }
+.obra-quadro > svg[data-cor="1"] { --papel: #4a2430; --fundo: #2a121b; --luz: #a35a5f; --claro: #f6d9b8; }
+.obra-quadro > svg[data-cor="2"] { --papel: #1f4038; --fundo: #10241f; --luz: #5b9480; --claro: #e9e2b6; }
+.obra-quadro > svg[data-cor="3"] { --papel: #3b2a52; --fundo: #1f1530; --luz: #8468ab; --claro: #f3d7c9; }
+.obra-quadro > svg[data-cor="4"] { --papel: #56391c; --fundo: #2f1e0e; --luz: #b3803f; --claro: #fbe7b5; }
+.obra-quadro > svg[data-cor="5"] { --papel: #1d3f52; --fundo: #0e2230; --luz: #4f90a8; --claro: #f4e3c4; }
+.obra-papel { fill: var(--papel); }
+.obra-fundo { fill: var(--fundo); }
+.obra-luz { fill: var(--luz); opacity: .6; }
+.obra-claro { fill: var(--claro); }
+.obra-traco { fill: none; stroke: var(--claro); stroke-width: 1.2; opacity: .6; }
+.obra-haste { fill: none; stroke: var(--claro); stroke-width: 1.6; }
+.obra-letra { fill: var(--claro); font-family: var(--ds-font-heading); font-size: 40px; }
+.elemental-system.atelie .obra-subtitulo { margin: 0 0 6px; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.obra-ideias { display: grid; gap: 6px; margin: 0; padding-inline-start: 18px; list-style: disc; font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; }
+
+/* O caderno: folhas soltas com a margem de latão; a presa no alto tem o alfinete aceso. */
+.caderno-folhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.caderno-folha { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 14px 14px 8px 18px; border: 1px solid rgb(var(--el-gold) / .2); border-inline-start: 3px solid rgb(var(--el-gold) / .4); border-radius: 2px 10px 10px 2px; background: repeating-linear-gradient(transparent 0 25px, rgb(var(--el-gold) / .07) 25px 26px), rgb(var(--el-gold) / .04); }
+.caderno-folha[data-fixada] { border-inline-start-color: rgb(var(--el-gold)); }
+.caderno-folha > p { margin: 0; line-height: 26px; white-space: pre-line; overflow-wrap: anywhere; }
+.caderno-folha > small { color: rgb(var(--el-muted)); font-size: var(--ds-text-micro); overflow-wrap: anywhere; }
+.caderno-acoes { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: -12px; }
+.caderno-acoes > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 44px; min-block-size: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); cursor: pointer; }
+.caderno-acoes > button:hover, .caderno-acoes > button[aria-pressed="true"], .caderno-acoes > .caderno-vira { color: rgb(var(--el-gold)); }
+.caderno-acoes > button[aria-pressed="true"] > svg { fill: currentColor; }
+.caderno-acoes > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: -2px; }
