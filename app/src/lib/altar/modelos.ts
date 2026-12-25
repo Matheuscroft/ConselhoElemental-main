@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos e os dois da Wicca. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos os dois da Wicca e o da Teosofia. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -116,6 +116,15 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Faça o que veio fazer. Uma coisa só, por inteiro.', { minutos: 5 }),
     p('oferenda', 'Agradeça pela comida e pela bebida, e prove um pouco.'),
     p('movimento', 'Despeça-se de cada um e desfaça a volta, girando ao contrário.'),
+  ] },
+  { id: 'sete-corpos', nome: 'Subir pelos sete corpos', resumo: 'Do corpo que se toca ao silêncio, uma pergunta em cada degrau.', passos: [
+    p('gesto', 'Físico: sente-se bem. Sinta os pés, as costas e o peso do corpo.', { elemento: 'terra', minutos: 1 }),
+    p('respiracao', 'Etérico: respire sem pressa e note onde há ânimo e onde há cansaço.', { minutos: 2 }),
+    p('silencio', 'Astral: que sentimento está aqui agora? Dê um nome a ele, sem mudar nada.', { elemento: 'agua', minutos: 1 }),
+    p('meditacao', 'Mental: escolha uma palavra boa e fique só com ela. Se a mente fugir, volte.', { elemento: 'ar', minutos: 3 }),
+    p('escrita', 'Causal: o que o dia de hoje ensinou? Escreva uma frase.'),
+    p('visualizacao', 'Búdico: imagine alguém com clareza e deseje o bem a essa pessoa.', { minutos: 1 }),
+    p('silencio', 'Átmico: fique em silêncio. Depois, escolha um gesto para amanhã.', { elemento: 'fogo', minutos: 2 }),
   ] },
   { id: 'antes-de-decidir', nome: 'Antes de decidir', resumo: 'Três perguntas para agir sem ferir ninguém.', passos: [
     p('escrita', 'Escreva em uma frase o que você quer fazer.'),
