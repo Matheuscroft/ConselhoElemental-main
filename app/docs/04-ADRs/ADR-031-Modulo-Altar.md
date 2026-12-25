@@ -512,6 +512,22 @@ A ordem:
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sentar-e-voltar` e `desejar-o-bem`, valem como qualquer ritual. Testes em `tests/altar/budismo.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem pratica.
 
+### 25. A Magia do Caos por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?caos=<seta>`, pela aba Caminhos ("Para explorar"), pelo atalho em Objetos e pelas fichas de magia do caos, sigilos, servidores, tulpa, egrégora e discordianismo.
+- **A estrela de oito setas é o desenho e o índice.** Cada seta abre uma parte por vez: sigilos, crença como ferramenta, gnose, servidores, oito cores, magia pop, acaso e resultados. Todas trazem a ideia, como se faz, a vida real, uma pergunta, três gestos e um atalho do app.
+- **Os sigilos e os servidores da pessoa moram aqui.** Em Objetos fica um atalho com a conta e os últimos desenhos; a aba Hoje segue mostrando os servidores que valem. Nada do que já estava guardado muda.
+- **Oficina de sigilos,** em quatro passos: escrever, desenhar, carregar e soltar. O app risca as letras repetidas e junta as que ficam de três jeitos (`lib/altar/letras-do-sigilo.ts`), e a pessoa pode desenhar por cima ou do zero. Só guarda no fim, e quem quiser esquece a frase: fica só o desenho.
+- **Resultados, a conta honesta:** cada sigilo pode ganhar "veio", "em parte" ou "não veio" e uma nota. A página conta os três e explica a apofenia. É um campo opcional a mais no item `sigilo` (`resultado`), sem SQL.
+- **O dado sorteia um jeito de olhar, e não uma religião.** Carroll sorteava crenças; aqui são seis olhares (tudo vivo, tudo plano, medir, vazio, jogo, ligado), para não vestir a fé dos outros por um dia.
+- **Gnose, só o que é seguro:** olhar parado, respiração lenta e corpo solto, ou dança, palmas e riso. Jejum, falta de sono, dor, drogas e prender o ar são citados como limite, e o app não ensina.
+- **Limites escritos:** nada sobre a vontade de outra pessoa; remédio e tratamento ficam fora do jogo; o preto traz o CVV (188), o vermelho o 180, o azul diz que nenhum sigilo garante dinheiro; voz que manda ou assusta leva ao serviço de saúde.
+- **A cartola:** recorte de texto (Tzara, 1920; Gysin e Burroughs, anos 1950). Nada fica guardado.
+- **Sem mito:** a estrela nasceu na ficção de Michael Moorcock; não há prova de que sigilo funcione; as ideias racistas e o uso da estrela pela extrema direita aparecem na história.
+- **Desenhos próprios:** 15 cenas (`scripts/desenhos/cenas-do-caos.mjs`; `desenhar-cenas.mjs --caos`).
+- **Pontos e dados:** nada muda. Ler, fazer sigilo, criar servidor e anotar resultado não pagam. Testes em `tests/altar/caos.test.mjs` e `camada.test.mjs`.
+- **Rascunho:** os seis olhares, a ordem das cores na roda, perguntas, gestos e servidores prontos são de Astro Boy, à espera de Matheus.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
