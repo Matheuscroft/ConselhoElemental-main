@@ -456,3 +456,33 @@
 .altar-filtro { justify-content: center; }
 .altar-mesa-enfeite { position: absolute; inline-size: 15%; inset-block-start: 57%; inset-inline-start: .5%; filter: brightness(.98) drop-shadow(0 5px 5px rgb(0 0 0 / .55)); pointer-events: none; }
 .altar-mesa-enfeite[data-lado='direita'] { inset-inline: auto .5%; }
+/* A casa da bruxa: o desenho é o índice, e cada parte acende onde se toca. */
+.casa-bruxa { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; }
+.casa-bruxa > img { display: block; inline-size: 100%; block-size: auto; border-radius: 20px; }
+.casa-bruxa button { position: absolute; display: grid; justify-items: center; gap: 2px; min-inline-size: 48px; min-block-size: 48px; padding: 0; translate: -50% -14px; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; }
+.casa-bruxa button i { inline-size: 28px; block-size: 28px; border: 1.5px solid rgb(var(--el-gold)); border-radius: 50%; background: radial-gradient(circle, rgb(var(--el-gold) / .9) 0 16%, rgb(var(--el-gold) / .2) 20% 100%); box-shadow: 0 0 14px rgb(var(--el-gold) / .55); }
+.casa-bruxa button span { padding: 1px 8px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); line-height: 1.35; white-space: nowrap; }
+.casa-bruxa [aria-current] span { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.casa-bruxa button:focus-visible { outline: none; }
+.casa-bruxa button:focus-visible i { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.bruxaria-cena { inline-size: 100%; block-size: auto; border-radius: 18px; }
+.modulo-altar .bruxaria-usa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.bruxaria-usa li { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; line-height: 1.4; }
+.bruxaria-usa img { inline-size: 96px; block-size: 96px; margin-block-end: 6px; object-fit: contain; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); }
+.bruxaria-usa strong { font-weight: 500; color: rgb(var(--el-gold)); }
+.bruxaria-usa small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.modulo-altar .bruxaria-fazer h4 { margin: 0 0 4px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.bruxaria-indice { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.bruxaria-indice button { display: grid; place-items: center; min-block-size: 48px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; opacity: .6; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.bruxaria-indice img { inline-size: 100%; block-size: 44px; object-fit: cover; border-radius: 10px; }
+.bruxaria-indice [aria-current] { opacity: 1; }
+.bruxaria-indice [aria-current] img { box-shadow: 0 0 0 2px rgb(var(--el-gold)); }
+.bruxaria-indice button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.bruxaria-perguntas { display: grid; gap: 20px; margin-block: 8px 16px; }
+.modulo-altar .bruxaria-perguntas h3 { margin: 0 0 8px; font-size: var(--ds-text-body); font-weight: 500; }
+.modulo-altar .bruxaria-achados { display: grid; gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
+.bruxaria-achados button { display: grid; gap: 4px; inline-size: 100%; padding: 0 0 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 16px; overflow: clip; background: rgb(var(--el-canvas) / .4); color: inherit; text-align: center; cursor: pointer; }
+.bruxaria-achados button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.bruxaria-achados img { inline-size: 100%; block-size: auto; margin-block-end: 8px; }
+.bruxaria-achados strong { color: rgb(var(--el-gold)); font-weight: 500; }
+.bruxaria-achados small { padding-inline: 12px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }

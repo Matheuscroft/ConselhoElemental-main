@@ -1,16 +1,17 @@
-/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar] [ids…] [--prova pasta] */
+/** Desenha as pedras do Compêndio (`public/compendio/pedras`) ou, com `--altar`, as peças do altar (`public/altar`), ou, com `--bruxaria`, as da página da Bruxaria (`public/compendio/bruxaria`). Uso: node scripts/desenhos/desenhar-pedras.mjs [--altar|--bruxaria] [ids…] [--prova pasta] */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { VERTICE, fragmento } from './estudio.mjs';
 import { PECAS } from './altar.mjs';
+import { PECAS_DA_BRUXARIA } from './bruxaria.mjs';
 import { PEDRAS } from './pedras.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), FORMAS = altar ? PECAS : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : 'public/compendio/pedras'), amostras = prova ? 48 : 220;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), bruxaria = args.includes('--bruxaria'), FORMAS = altar ? PECAS : bruxaria ? PECAS_DA_BRUXARIA : PEDRAS, pasta = prova ?? (altar ? 'public/altar' : bruxaria ? 'public/compendio/bruxaria' : 'public/compendio/pedras'), passadas = id => prova ? 48 : FORMAS[id].amostras ?? 220;
 await mkdir(pasta, { recursive: true });
-const navegador = await puppeteer.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const navegador = await puppeteer.launch({ headless: true, protocolTimeout: 0, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pagina = await navegador.newPage();
 for (const id of ids.length ? ids : Object.keys(FORMAS)) {
   const lado = prova ? 192 : FORMAS[id].lado ?? 384, larg = FORMAS[id].larg ?? 320;
@@ -29,14 +30,15 @@ for (const id of ids.length ? ids : Object.keys(FORMAS)) {
     let x0 = lado, x1 = 0, y0 = lado, y1 = 0; for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) if (esboco[(y * lado + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (x1 <= x0) return { erro: 'saiu vazia: rode de novo só esta' };
     const mede = v => (v / lado * 2 - 1) * longe; g.uniform3f(moldura, mede((x0 + x1) / 2), mede((y0 + y1) / 2), Math.max(x1 - x0, y1 - y0) / lado * longe * 1.05); g.clear(g.COLOR_BUFFER_BIT);
-    const quadro = g.getUniformLocation(p, 'quadro'), px = new Float32Array(4);
-    for (let i = 0; i < amostras; i++) { g.uniform1i(quadro, i); g.drawArrays(g.TRIANGLES, 0, 3); if (i % 4 === 3) { g.readPixels(0, 0, 1, 1, g.RGBA, g.FLOAT, px); await new Promise(ok => setTimeout(ok)); } }
-    const cheio = new Float32Array(lado * lado * 4); g.readPixels(0, 0, lado, lado, g.RGBA, g.FLOAT, cheio);
+    // Uma peça grande vai em faixas: num desenho só, a placa de vídeo desiste. As faixas não se cruzam, para nenhuma linha somar duas vezes.
+    const faixas = lado > 600 ? 8 : 1, quadro = g.getUniformLocation(p, 'quadro'), px = new Float32Array(4);
+    for (let i = 0; i < amostras; i++) { g.uniform1i(quadro, i); for (let f = 0; f < faixas; f++) { if (faixas > 1) { g.enable(g.SCISSOR_TEST); const y = Math.round(f * lado / faixas); g.scissor(0, y, lado, Math.round((f + 1) * lado / faixas) - y); } g.drawArrays(g.TRIANGLES, 0, 3); if (faixas > 1 || i % 4 === 3) { g.readPixels(0, 0, 1, 1, g.RGBA, g.FLOAT, px); await new Promise(ok => setTimeout(ok)); } } }
+    if (g.isContextLost()) return { erro: 'a placa de vídeo desistiu no meio: rode de novo só esta' }; const cheio = new Float32Array(lado * lado * 4); g.readPixels(0, 0, lado, lado, g.RGBA, g.FLOAT, cheio);
     const saida = new Uint8Array(lado * lado * 4), aces = x => Math.min(1, Math.max(0, x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14)));
     for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) { const de = ((lado - 1 - y) * lado + x) * 4, para = (y * lado + x) * 4, a = cheio[de + 3]; for (let c = 0; c < 3; c++) saida[para + c] = a ? 255 * aces(cheio[de + c] / a * .82) ** (1 / 2.2) : 0; saida[para + 3] = 255 * a / amostras; }
     let texto = ''; for (let i = 0; i < saida.length; i += 8192) texto += String.fromCharCode(...saida.subarray(i, i + 8192));
     g.getExtension('WEBGL_lose_context')?.loseContext(); return { dados: btoa(texto) };
-  }, VERTICE, fragmento(FORMAS[id]), lado, amostras);
+  }, VERTICE, fragmento(FORMAS[id]), lado, passadas(id));
   if (r.erro) { console.log(id, 'ERRO', r.erro.slice(0, 400)); process.exitCode = 1; continue; }
   const imagem = sharp(Buffer.from(r.dados, 'base64'), { raw: { width: lado, height: lado, channels: 4 } });
   const pronta = prova ? await imagem.png().toBuffer() : await (FORMAS[id].larg ? sharp(await imagem.png().toBuffer()).trim() : imagem).resize({ width: larg }).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
