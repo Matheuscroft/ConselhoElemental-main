@@ -388,6 +388,24 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 - **Materiais** (`lib/altar/materiais.ts`): uma lista só para feitiços, rituais, cerimônias de consagração e a mesa. As coisas da mesa, as pequenas coisas e as pedras e ervas do Compêndio, mais o que a pessoa escrever. O que é venenoso ou perigoso de manusear (cinábrio, galena, realgar, beladona, estramônio, mandrágora) fica só no Compêndio.
 - **O que a pessoa tem** (`kind: 'material'`) aparece marcado em cada feitiço e pode ir para o altar. O que falta vai para o mercado do Listas a um toque, só com o nome da coisa. Faltar material não impede nada.
 
+### 16. O momento sugere (aprovado por Matheus em 24/12/2026)
+
+Um cartão "Para agora", na aba Hoje, logo abaixo da mesa, com **uma ideia por vez e o motivo dela**. "Outra ideia" mostra a seguinte (até quatro) e "Hoje não" tira o cartão até amanhã.
+
+A ordem:
+
+1. **O que é de hoje:** o sabá, para quem observa a Roda do Ano; a Lua nova ou cheia; e o dia da semana da tradição (domingo para o catolicismo e o cristianismo em geral, sexta para o islã, o começo do Shabat na sexta para o judaísmo).
+2. **O que está perto:** o sabá que chega em até três dias, com o link para se preparar, ou o que passou há até três dias e ainda não foi anotado.
+3. **O objeto** cuja data de renovar chegou.
+4. **O dia do planeta**, para quem segue uma tradição hermética, a partir das 8 horas, porque o dia planetário começa ao nascer do sol.
+5. **Uma prática do caminho**, diferente a cada dia e só das que se fazem sozinho; sem caminho escolhido, uma que combina com a hora.
+
+- **Respeita o caminho:** segue o filtro da aba Hoje. A Lua não é sugerida a quem só tem caminhos cristãos, judaicos ou islâmicos, a não ser que a pessoa observe os esbás.
+- **Não cobra:** o que já foi feito hoje some, e quem já praticou só recebe o que tem data. Se a pessoa já tem o ritual feito daquele modelo, o cartão abre o dela.
+- **Não guarda crença:** no aparelho fica só o dia do "Hoje não".
+- **Pontos:** nada muda. A sugestão não paga; o que a pessoa fizer paga como sempre.
+- **Rascunho:** os dias da semana e as práticas de cada hora são escolhas de Astro Boy, à espera de quem vive cada tradição. Regra em `src/lib/altar/para-agora.ts`; testes em `tests/altar/para-agora.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

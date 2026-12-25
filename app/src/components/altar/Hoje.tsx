@@ -17,6 +17,7 @@ import { FolhaDaPratica } from './FolhaDaPratica';
 import { Intencoes } from './Intencoes';
 import { FolhaDoConsagrado } from './FolhaDoConsagrado';
 import { ComVoceHoje, FichaDoObjeto, type AoConsagrar } from './Objetos';
+import { ParaAgora } from './ParaAgora';
 import { PresencasDeHoje } from './Presencas';
 import { RodaDoAno } from './RodaDoAno';
 import { Servidores } from './Sigilos';
@@ -38,6 +39,7 @@ export function Hoje({ hoje, caminhos, filtro, aoUsar, aoFazer, aoConsagrar, aoN
   return <>
     {filtro}
     <AltarParaVer hoje={hoje} caminhos={caminhos} aoAbrir={setFicha} aoNovo={aoNovo} chegou={chegou} aoPraticar={setPratica} />
+    <ParaAgora hoje={hoje} caminhos={caminhos} aoPraticar={setPratica} aoUsar={aoUsar} aoFazer={aoFazer} aoAbrir={setFicha} />
     {(feitos.length > 0 || ganho.total > 0) && <section className="ds-moldura" aria-labelledby="altar-feitos">
       <h2 id="altar-feitos" className="ds-titulo-ornado">Feito hoje</h2>
       {ganho.total > 0 && <p className="altar-ganho"><strong>+{pontos(ganho.total)} XP</strong> <span>{ganho.partes.map(parte => `${ELEMENTS[parte.elementId].name} ${pontos(parte.xp)}`).join(' · ')}</span></p>}

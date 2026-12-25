@@ -456,3 +456,6 @@
 .altar-filtro { justify-content: center; }
 .altar-mesa-enfeite { position: absolute; inline-size: 15%; inset-block-start: 57%; inset-inline-start: .5%; filter: brightness(.98) drop-shadow(0 5px 5px rgb(0 0 0 / .55)); pointer-events: none; }
 .altar-mesa-enfeite[data-lado='direita'] { inset-inline: auto .5%; }
+
+/* O momento sugere (seção 16). */
+.altar-agora > div:first-of-type { display: grid; gap: 4px; justify-items: center; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
