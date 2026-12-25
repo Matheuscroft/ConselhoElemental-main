@@ -224,7 +224,7 @@ Módulo de profissão: cadastro do ofício (vínculo, empresa, natureza, esforç
 5. [ ] **Deslocamento (não esquecer)** — adiado por Matheus em 09/12/2026. Pontua em Terra › Logística › Transporte; usa a modalidade e os dias presenciais já pedidos no cadastro. Regra de pontos a decidir.
 6. [x] **Tela por profissão (Matheus, 24/12/2026)** — relógio no alto, abas Hoje, Semana e Ajustes, campos do dia para Saúde, Educação e Tecnologia, e campos criados pela pessoa. Sem pontos e sem SQL; desenho no ADR-008. Publicada em 24/12/2026, com o ok de Matheus. **Falta:** o olhar de Fábio e um celular de verdade. Depois: transporte, criação, vendas, obra e beleza.
 7. [x] **Mais famílias de profissão (Matheus, 24/12/2026)** — transporte e entregas, vendas e atendimento, beleza e bem-estar: 16 profissões do catálogo, com campos do dia e contas do mês (ADR-008), sem mudar pontos. Publicadas em 24/12/2026, com o ok de Matheus. **Falta:** o olhar de Fábio e um celular de verdade.
-8. [ ] **As quatro famílias finais (24/12/2026)** — obra e manutenção, cozinha e salão, criação e comunicação, segurança e portaria: 31 profissões, mais 5 que entraram em Tecnologia e escritório, como advocacia e engenharia (ADR-008), sem mudar pontos. Prontas no ramo `feat/oficio-familias-finais`. **Falta:** o ok de Matheus para publicar e o olhar de Fábio.
+8. [x] **As quatro famílias finais (24/12/2026)** — obra e manutenção, cozinha e salão, criação e comunicação, segurança e portaria: 31 profissões, mais 5 que entraram em Tecnologia e escritório, como advocacia e engenharia (ADR-008), sem mudar pontos. Publicadas em 24/12/2026, com o ok de Matheus. **Falta:** o olhar de Fábio e um celular de verdade.
 
 ## M. Tarefas de período: semana, mês e ano (Matheus, 09/12/2026)
 
