@@ -16,7 +16,7 @@ import type { ElementId } from '@/types';
 const maiuscula = (texto: string) => texto[0].toUpperCase() + texto.slice(1);
 const nomes = (elementos: readonly ElementId[]) => elementos.map(id => ELEMENTS[id].name).join(' e ');
 
-export default function Momento({ hoje }: { hoje: string }) {
+export default function Momento({ hoje, planetas = true }: { hoje: string; /** Sem eles, fica só a Lua: nem todo caminho usa astrologia. */ planetas?: boolean }) {
   const { city } = useSanctuaryCityPreference(), [agora, setAgora] = useState(() => new Date());
   useEffect(() => { const relogio = setInterval(() => setAgora(new Date()), 60_000); return () => clearInterval(relogio); }, []);
   const dia = useMemo(() => diaPlanetario(agora, city, instante => deslocamentoEm(instante.getTime(), city.timeZone) / 60_000), [agora, city]);
@@ -25,15 +25,15 @@ export default function Momento({ hoje }: { hoje: string }) {
   return <section className="ds-moldura" aria-labelledby="altar-momento">
     <h2 id="altar-momento" className="ds-titulo-ornado">O momento</h2>
     <ul className="liceu-lista liceu-fios">
-      <li className="altar-linha"><div><strong>Dia {planeta.de}</strong><small>{maiuscula(planeta.temas)}</small></div></li>
-      {hora && <li className="altar-linha"><div><strong>Hora {hora.planeta.de}</strong><small>{maiuscula(hora.planeta.temas)} · até {relogio.format(hora.fim)}</small></div></li>}
+      {planetas && <li className="altar-linha"><div><strong>Dia {planeta.de}</strong><small>{maiuscula(planeta.temas)}</small></div></li>}
+      {planetas && hora && <li className="altar-linha"><div><strong>Hora {hora.planeta.de}</strong><small>{maiuscula(hora.planeta.temas)} · até {relogio.format(hora.fim)}</small></div></li>}
       <li className="altar-linha"><div><strong>{lunarSnapshot(agora).name}</strong></div></li>
     </ul>
-    {dia && <details className="altar-grupo altar-horas"><summary>As horas do dia</summary><div>
+    {planetas && dia && <details className="altar-grupo altar-horas"><summary>As horas do dia</summary><div>
       <ul className="liceu-lista">{dia.horas.map(item => <li key={item.inicio.getTime()} data-agora={item === hora ? '' : undefined} aria-current={item === hora ? 'time' : undefined}><span>{item.planeta.nome}</span><span>{faixa(item)}</span></li>)}</ul>
       <p className="liceu-nota">Pelo sol de {city.name}: 12 partes do nascer ao pôr, outras 12 até nascer de novo. Por isso a hora não tem 60 minutos, e o dia do planeta começa ao nascer do sol.</p>
     </div></details>}
-    <p className="liceu-nota">É o que a tradição costuma ligar a cada planeta. Todo ritual vale em qualquer hora.</p>
+    <p className="liceu-nota">{planetas && 'É o que a tradição costuma ligar a cada planeta. '}Todo ritual vale em qualquer hora.</p>
   </section>;
 }
 
