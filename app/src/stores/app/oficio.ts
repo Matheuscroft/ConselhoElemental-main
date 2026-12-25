@@ -8,6 +8,7 @@ import {
   AREA_PROFISSAO, SUBAREA_OFICIO, chaveDoDia, dataDaChave, jornadaDaVersao, minutosDoDia, naturezaDe, paraEntrada, previstoDoDia, resumoDaJornada, turnosPrevistos, validarDadosDoOficio, validarExcecao, validarOficio, versaoEm,
   type ConclusaoDoOficio, type EntradaExcecao, type EntradaOficio, type Excecao, type Oficio, type TurnoRegistrado,
 } from '@/lib/oficio/jornada';
+import { MAXIMO_DE_PROPRIOS, camposDo, detalhesDoDia, familiaDo, validarCampo, valorValido, type CamposDoOficio, type Detalhes, type IdDaFamilia, type TipoDeCampo } from '@/lib/oficio/campos';
 import { pontosDoOficio } from '@/lib/oficio/pontos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import type { Habit } from '@/types';
@@ -106,6 +107,19 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
 
   /** Turno aberto do ofício, se houver. */
   const aberto = (oficioId: string) => get().workShifts.find(item => item.oficioId === oficioId && !item.saida);
+
+  /** Quem toma o lugar dos turnos previstos do dia leva as anotações deles. */
+  const comDetalhes = (turno: TurnoRegistrado, saem: readonly TurnoRegistrado[]): TurnoRegistrado => {
+    const detalhes = detalhesDoDia(saem, turno.oficioId, turno.dia);
+    return Object.keys(detalhes).length ? { ...turno, detalhes } : turno;
+  };
+
+  const mudarCampos = (id: string, mudar: (campos: CamposDoOficio) => CamposDoOficio) => {
+    const atual = oficioDe(id);
+    if (!atual) throw new Error('Ofício não encontrado.');
+    const { familia, desligados, proprios } = mudar(atual.campos ?? {});
+    trocar({ ...atual, campos: { ...(familia ? { familia } : {}), ...(desligados?.length ? { desligados } : {}), ...(proprios?.length ? { proprios } : {}) } });
+  };
 
   const comTimer = (oficioId: string) => {
     const habit = findOficioHabit(get().habits, oficioId);
@@ -209,7 +223,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
         set(state => ({ workShifts: state.workShifts.filter(item => !previstos.some(previsto => previsto.id === item.id)) }));
         if (isHabitCompletedOnDate(habit, dataDaChave(dia))) get().uncompleteHabit(habit.id, dataDaChave(dia));
       }
-      const turno: TurnoRegistrado = { id: crypto.randomUUID(), oficioId, dia, entrada: date.toISOString(), saida: null, pausas: [], origem: 'ponto' };
+      const turno = comDetalhes({ id: crypto.randomUUID(), oficioId, dia, entrada: date.toISOString(), saida: null, pausas: [], origem: 'ponto' }, previstos);
       set(state => ({ workShifts: [...state.workShifts, turno] }));
       if (!get().timer.entityId) get().startTimer(habit.id, 'HABIT', date);
       // Entrada confirmada num horário que já passou: o cronômetro conta dele, não do toque.
@@ -262,7 +276,7 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
         set(state => ({ workShifts: state.workShifts.filter(item => !previstos.some(previsto => previsto.id === item.id)) }));
         if (habit && isHabitCompletedOnDate(habit, dataDaChave(dia))) get().uncompleteHabit(habit.id, dataDaChave(dia));
       }
-      set(state => ({ workShifts: [...state.workShifts, turno] }));
+      set(state => ({ workShifts: [...state.workShifts, comDetalhes(turno, previstos)] }));
       acertarDia(oficioId, dia);
       return turno;
     },
@@ -272,7 +286,9 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       const turno = get().workShifts.find(item => item.id === id);
       if (!turno) return;
       if (!turno.saida && get().timer.entityId === findOficioHabit(get().habits, turno.oficioId)?.id) get().stopTimer();
-      set(state => ({ workShifts: state.workShifts.filter(item => item.id !== id) }));
+      // As anotações são do dia: passam para outro turno dele, se houver.
+      const herdeiro = get().workShifts.find(item => item.id !== id && item.oficioId === turno.oficioId && item.dia === turno.dia);
+      set(state => ({ workShifts: state.workShifts.filter(item => item.id !== id).map(item => turno.detalhes && item.id === herdeiro?.id ? { ...item, detalhes: { ...turno.detalhes, ...item.detalhes } } : item) }));
       const habit = findOficioHabit(get().habits, turno.oficioId), date = dataDaChave(turno.dia);
       if (habit && isHabitCompletedOnDate(habit, date) && minutosDoDia(get().workShifts, turno.oficioId, turno.dia) <= 0) get().uncompleteHabit(habit.id, date);
       else acertarDia(turno.oficioId, turno.dia);
@@ -303,6 +319,38 @@ export function createOficioSlice(set: StoreSet, get: StoreGet) {
       if (!get().workShifts.some(item => item.oficioId === habit.sourceRefId && item.dia === dia && item.origem === 'previsto')) return;
       set(state => ({ workShifts: state.workShifts.filter(item => !(item.oficioId === habit.sourceRefId && item.dia === dia && item.origem === 'previsto')) }));
     },
+
+    // ---------- os campos do dia, por profissão (só para acompanhar: nunca mexem nos pontos) ----------
+
+    /** Anota um campo do dia; vazio, zero ou "não" tira a anotação. Mora num turno só, para o dia não contar em dobro. */
+    anotarNoDia: (oficioId: string, dia: string, campoId: string, valor: unknown) => {
+      const oficio = oficioDe(oficioId), campo = oficio && camposDo(oficio).find(item => item.id === campoId);
+      if (!oficio || !campo) throw new Error('Campo não encontrado.');
+      const doDia = get().workShifts.filter(item => item.oficioId === oficioId && item.dia === dia);
+      if (!doDia.length) throw new Error('Entre no turno ou conclua o dia para anotar.');
+      const dono = doDia.find(item => item.detalhes) ?? doDia[0], pronto = valorValido(campo, valor), detalhes: Detalhes = { ...detalhesDoDia(doDia, oficioId, dia) };
+      if (pronto === null) delete detalhes[campoId]; else detalhes[campoId] = pronto;
+      const ids = new Set(doDia.map(item => item.id));
+      set(state => ({ workShifts: state.workShifts.map(item => {
+        if (!ids.has(item.id) || (item.id !== dono.id && !item.detalhes)) return item;
+        const limpo = { ...item };
+        delete limpo.detalhes;
+        return item.id === dono.id && Object.keys(detalhes).length ? { ...limpo, detalhes } : limpo;
+      }) }));
+    },
+    /** Troca a família dos campos (`null` volta à da profissão). Os desligados recomeçam. */
+    escolherFamiliaDoOficio: (oficioId: string, familia: IdDaFamilia | 'nenhuma' | null) => mudarCampos(oficioId, campos => ({ proprios: campos.proprios, ...(familia ? { familia } : {}) })),
+    /** Liga ou desliga um campo da família. O que já foi anotado fica guardado. */
+    ligarCampoDoOficio: (oficioId: string, campoId: string, ligado: boolean) => mudarCampos(oficioId, campos => {
+      const resto = (campos.desligados ?? []).filter(item => item !== campoId);
+      return { ...campos, desligados: ligado ? resto : [...resto, campoId] };
+    }),
+    criarCampoDoOficio: (oficioId: string, entrada: { nome: string; tipo: TipoDeCampo; opcoes?: readonly string[] }) => mudarCampos(oficioId, campos => {
+      const proprios = campos.proprios ?? [], oficio = oficioDe(oficioId)!;
+      if (proprios.length >= MAXIMO_DE_PROPRIOS) throw new Error(`São até ${MAXIMO_DE_PROPRIOS} campos seus por ofício.`);
+      return { ...campos, proprios: [...proprios, validarCampo(entrada, `meu-${crypto.randomUUID()}`, [...(familiaDo(oficio)?.campos ?? []), ...proprios])] };
+    }),
+    tirarCampoDoOficio: (oficioId: string, campoId: string) => mudarCampos(oficioId, campos => ({ ...campos, proprios: (campos.proprios ?? []).filter(item => item.id !== campoId) })),
 
     /** Foco e desgaste do dia (1 a 5), com nota opcional. Só serve para ver padrões: nunca mexe nos pontos. */
     registrarAutoavaliacao: (oficioId: string, dia: string, avaliacao: { foco?: number; desgaste?: number; nota?: string }) => {

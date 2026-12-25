@@ -2,6 +2,7 @@
  * Fase 3 do Ofício (ADR-008): padrões da autoavaliação, cruzamento com a Maré, aniversário de empresa e exportação.
  * Tudo aqui só lê: nada muda pontos. Padrão é coincidência, não causa, e só aparece com dias suficientes.
  */
+import { camposDo, detalhesDoDia } from './campos';
 import { cruzamentos, MINIMO_DE_DIAS, type Cruzamento } from '@/lib/mare/padroes';
 import type { RegistroMare } from '@/lib/mare/registros';
 import { dataDaChave, minutosRegistrados, type ConclusaoDoOficio, type Excecao, type Oficio, type TurnoRegistrado } from './jornada';
@@ -73,7 +74,7 @@ const campo = (texto: string) => {
   const seguro = /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
   return /[",\n\r;]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 };
-export interface OpcoesDaExportacao { incluirNota: boolean; incluirCategoria: boolean }
+export interface OpcoesDaExportacao { incluirNota: boolean; incluirCategoria: boolean; /** Os campos do dia da profissão. */ incluirCampos?: boolean }
 
 /** Uma linha por dia com turno ou conclusão: minutos, origem, esforço, avaliação. A nota e a categoria de afastamento só entram se a pessoa marcar. */
 export function paraCsv(oficio: Oficio, turnos: readonly TurnoRegistrado[], dias: readonly DiaConcluido[], excecoes: readonly Excecao[], opcoes: OpcoesDaExportacao): string {
@@ -84,23 +85,26 @@ export function paraCsv(oficio: Oficio, turnos: readonly TurnoRegistrado[], dias
   }
   const porDia = new Map(dias.map(item => [item.dia, item.oficio]));
   const todos = [...new Set([...minutosPorDia.keys(), ...porDia.keys()])].sort();
-  const cabecalho = ['dia', 'minutos', 'origem', 'esforco', 'foco', 'desgaste', ...(opcoes.incluirNota ? ['nota'] : [])];
+  const campos = opcoes.incluirCampos ? camposDo(oficio) : [];
+  const cabecalho = ['dia', 'minutos', 'origem', 'esforco', 'foco', 'desgaste', ...(opcoes.incluirNota ? ['nota'] : []), ...campos.map(item => item.nome)];
   const linhas = todos.map(dia => {
     const conclusao = porDia.get(dia);
+    const detalhes = detalhesDoDia(turnos, oficio.id, dia);
     return [dia, String(conclusao?.minutos ?? minutosPorDia.get(dia) ?? 0), conclusao?.origem ?? 'ponto', conclusao ? String(conclusao.esforco) : '',
-      conclusao?.foco === undefined ? '' : String(conclusao.foco), conclusao?.desgaste === undefined ? '' : String(conclusao.desgaste), ...(opcoes.incluirNota ? [conclusao?.nota ?? ''] : [])].map(campo).join(',');
+      conclusao?.foco === undefined ? '' : String(conclusao.foco), conclusao?.desgaste === undefined ? '' : String(conclusao.desgaste), ...(opcoes.incluirNota ? [conclusao?.nota ?? ''] : []),
+      ...campos.map(item => detalhes[item.id] === undefined ? '' : detalhes[item.id] === true ? 'sim' : String(detalhes[item.id]))].map(campo).join(',');
   });
   const ausencias = excecoes.filter(item => item.oficioId === oficio.id && ['folga', 'feriado', 'ferias', 'afastamento'].includes(item.tipo))
     .map(item => [item.de, item.ate, item.tipo, opcoes.incluirCategoria && item.categoria ? item.categoria : ''].map(campo).join(','));
-  return `${BOM}${[cabecalho.join(','), ...linhas, '', ['de', 'ate', 'tipo', 'categoria'].join(','), ...ausencias].join('\r\n')}\r\n`;
+  return `${BOM}${[cabecalho.map(campo).join(','), ...linhas, '', ['de', 'ate', 'tipo', 'categoria'].join(','), ...ausencias].join('\r\n')}\r\n`;
 }
 
-/** JSON com o cadastro (sem nada pessoal além do que a pessoa escreveu), os dias e as exceções. */
+/** JSON com o cadastro (sem nada pessoal além do que a pessoa escreveu), os dias e as exceções. Os campos do dia só entram se a pessoa marcar. */
 export function paraJson(oficio: Oficio, turnos: readonly TurnoRegistrado[], dias: readonly DiaConcluido[], excecoes: readonly Excecao[], opcoes: OpcoesDaExportacao, agora = new Date()): string {
   return JSON.stringify({
     origem: 'Conselho Elemental · Ofício', exportadoEm: agora.toISOString(),
     oficio: { profissao: oficio.profissao, vinculo: oficio.vinculo, cargo: oficio.cargo ?? null, empresa: oficio.empresa ?? null, modalidade: oficio.modalidade, entrada: oficio.entrada, versoes: oficio.versoes },
-    turnos: turnos.filter(item => item.oficioId === oficio.id),
+    turnos: turnos.filter(item => item.oficioId === oficio.id).map(({ detalhes, ...resto }) => opcoes.incluirCampos && detalhes ? { ...resto, detalhes } : resto),
     dias: dias.map(item => ({ dia: item.dia, minutos: item.oficio.minutos, origem: item.oficio.origem, esforco: item.oficio.esforco, foco: item.oficio.foco ?? null, desgaste: item.oficio.desgaste ?? null,
       ...(opcoes.incluirNota && item.oficio.nota ? { nota: item.oficio.nota } : {}) })),
     excecoes: excecoes.filter(item => item.oficioId === oficio.id).map(({ categoria, ...resto }) => opcoes.incluirCategoria && categoria ? { ...resto, categoria } : resto),
