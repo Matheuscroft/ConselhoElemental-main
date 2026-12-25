@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Taoismo e os dois do Egito. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo e os dois do Egito. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -139,6 +139,22 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Pense em alguém que você mal conhece e deseje o mesmo.', { minutos: 1 }),
     p('palavra', 'Se der, pense em alguém difícil. Se travar, volte a você.', { minutos: 1 }),
     p('silencio', 'Deixe o desejo ir a todos os seres, perto e longe.', { minutos: 1 }),
+  ] },
+  { id: 'fazer-e-soltar', nome: 'Fazer e soltar', resumo: 'Uma tarefa feita com cuidado, sem se prender ao resultado.', passos: [
+    p('escrita', 'Escolha uma tarefa pequena. Escreva para quem ela serve.'),
+    p('palavra', 'Diga: o que é meu é fazer bem. O resto não está na minha mão.'),
+    p('respiracao', 'Respire devagar, três vezes.'),
+    p('gesto', 'Faça a tarefa, uma coisa só, até o fim.', { minutos: 10 }),
+    p('silencio', 'Pare. Não procure elogio nem erro. Sinta as mãos.', { minutos: 1 }),
+    p('escrita', 'Risque a tarefa do papel e siga o dia.'),
+  ] },
+  { id: 'uma-luz-e-um-obrigado', nome: 'Uma luz e um obrigado', resumo: 'Limpar um canto, acender uma luz e agradecer.', passos: [
+    p('gesto', 'Lave as mãos e limpe um canto pequeno da casa.'),
+    p('oferenda', 'Ponha ali uma flor, uma fruta ou um copo de água.'),
+    p('gesto', 'Acenda uma luz. Se for chama, fique por perto e longe de pano. Serve luz de pilha.'),
+    p('palavra', 'Agradeça por três coisas, com as suas palavras.', { minutos: 1 }),
+    p('silencio', 'Olhe para a luz, quieto.', { minutos: 2 }),
+    p('gesto', 'Apague a chama. Coma a fruta ou dê a alguém.'),
   ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),

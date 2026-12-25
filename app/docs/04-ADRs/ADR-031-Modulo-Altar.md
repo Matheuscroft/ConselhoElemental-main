@@ -540,6 +540,21 @@ Matheus pediu o Taoismo "bem bonito, com desenhos", com pesquisa e com o que dá
 - **Pontos e dados:** nada muda. Ler, fazer sigilo, criar servidor e anotar resultado não pagam. Testes em `tests/altar/caos.test.mjs` e `camada.test.mjs`.
 - **Rascunho:** os seis olhares, a ordem das cores na roda, perguntas, gestos e servidores prontos são de Astro Boy, à espera de Matheus.
 
+### 26. O hinduísmo por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?hinduismo=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pela ficha do hinduísmo.
+- **A margem de um rio é o índice.** Cada parte do desenho abre uma sala, uma por vez: a figueira (as quatro fases da vida), o templo (sete deuses e deusas), o carro de Arjuna (os quatro caminhos), as quatro lamparinas (os quatro objetivos), o livro de folhas (festas, correntes, Vedas e história), a escadaria (as dez regras do yoga), os três fios (os gunas) e o rio (os dez avatares). Sem pedido, abre nos objetivos.
+- **As contas são da tradição:** 4 objetivos, 4 fases, 4 caminhos, 5 yamas e 5 niyamas, 3 gunas, 10 avatares, 4 correntes e 4 Vedas, dos textos citados na página. Onde a conta varia, a página diz: outros textos trazem dez yamas e dez niyamas, e a lista de avatares muda conforme a região. Os sete deuses são uma escolha nossa, entre os mais conhecidos.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. "O que combina com você?" leva a um caminho, e "Como está o seu dia?" traz três perguntas sobre os gunas. Nada do que se responde é guardado, e não é diagnóstico.
+- **Os deuses aparecem pelos símbolos,** e não em figura. A suástica fica de fora dos desenhos, e a página conta por quê.
+- **Religião viva:** a página apresenta, e não ensina rito nem inicia. Mantra de iniciação, tantra e respiração forte ficam para um professor.
+- **Sem mito:** o nome "hinduísmo" é do século XIX, o yoga só de posturas é recente, e as castas entram com a exclusão dos dalits e a proibição da intocabilidade na Constituição da Índia.
+- **Cuidado:** não ferir traz 190 e 180; renúncia e Shiva trazem o 188; tamas lembra que peso que dura pode ser depressão; devoção e Kalki avisam sobre guias que pedem obediência.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 25 peças em 3D (`scripts/desenhos/hinduismo.mjs`) e 46 cenas (`cenas-do-hinduismo.mjs`).
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-e-soltar` e `uma-luz-e-um-obrigado`, valem como qualquer ritual. Testes em `tests/altar/hinduismo.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
 ### 27. O Egito por dentro (escolha de Matheus em 25/12/2026)
 
 Mora em `/altar?egito=<hora>`. As fichas do Kemetismo e da magia egípcia levam para lá.
