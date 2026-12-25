@@ -135,7 +135,6 @@ export const FORCAS: readonly { id: 'amor' | 'discordia'; nome: string; grego: s
   { id: 'discordia', nome: 'Discórdia', grego: 'Neikos', texto: 'Separa. Sem ela, nada teria contorno. As coisas vivas existem no meio, enquanto as duas puxam.', naVida: 'Separar também é cuidado: a roupa suja, o joio, o que é seu e o que é do outro.' },
 ];
 
-/** `cor` é a do traço no desenho. */
 export const RIOS: readonly { id: string; nome: string; diz: string; texto: string; naVida: string }[] = [
   { id: 'estige', nome: 'Estige', diz: 'O juramento', texto: 'Os próprios deuses juram por ele, e não podem voltar atrás.', naVida: 'Prometa pouco, e cumpra.' },
   { id: 'aqueronte', nome: 'Aqueronte', diz: 'A dor', texto: 'O rio da aflição. Em muitas versões, é nele que Caronte rema.', naVida: 'Há uma parte da dor que só se atravessa.' },
