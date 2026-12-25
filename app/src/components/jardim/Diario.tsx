@@ -17,8 +17,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { LIMITES_DA_CASA } from '@/lib/alimentacao/em-casa';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { diarioDe, fotosDaPlanta, MARCOS, nomeDoMarco, NOTA_DO_DIARIO_MAX, type FotoDaPlanta as Foto } from '@/lib/jardim/diario';
+import { diarioDe, fotosDaPlanta, MARCOS, MARCOS_DA_HORTA, nomeDoMarco, NOTA_DO_DIARIO_MAX, type FotoDaPlanta as Foto } from '@/lib/jardim/diario';
 import { enviarFotoDaPlanta, reduzirFotoDaPlanta } from '@/lib/jardim/foto';
+import { ehDaHorta, totaisEmTexto } from '@/lib/jardim/horta';
 import type { MarcoDaPlanta, Planta, RegistroDeDiario } from '@/lib/jardim/tipos';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { useAppStore } from '@/stores/appStore';
@@ -59,7 +60,7 @@ function Paginas({ planta, diario, fotos, aoIr }: { planta: Planta; diario: Regi
     {!conta && <p className="liceu-nota">Para guardar fotos, entre na sua conta.</p>}
     {diario.length > 0 && <section className="jardim-historico" aria-label="Anotações"><h3>Anotações</h3>
       <ul className="liceu-lista liceu-fios">{diario.map(item => { const quando = dataCurta(item.dia), nome = nomeDoMarco(item.marco) ?? (item.foto ? 'Foto' : 'Nota'); return <li key={item.id} className="jardim-linha">
-        <div><strong>{nome}</strong><small>{[quando, item.marco && item.foto && 'com foto', item.marco === 'colheita' && item.emCasa && 'guardada em casa'].filter(Boolean).join(' · ')}</small>{item.nota && <span className="jardim-nota">{item.nota}</span>}
+        <div><strong>{nome}</strong><small>{[quando, item.colheu && [item.colheu.cultura, item.colheu.quantidade && totaisEmTexto([{ quantidade: item.colheu.quantidade, unidade: item.colheu.unidade ?? '' }])].filter(Boolean).join(', '), item.marco && item.foto && 'com foto', item.marco === 'colheita' && item.emCasa && 'guardada em casa'].filter(Boolean).join(' · ')}</small>{item.nota && <span className="jardim-nota">{item.nota}</span>}
           {item.marco === 'colheita' && !item.emCasa && <button type="button" className="ds-elo" onClick={() => aoIr({ nome: 'colheita', registro: item })}>Guardar no Caldeirão</button>}</div>
         <div className="jardim-respostas">
           <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar: ${nome}, ${quando}`} onClick={() => aoIr({ nome: 'anotar', registro: item })}><Pencil size={16} aria-hidden="true" /></button>
@@ -117,7 +118,7 @@ function Tirar({ planta, anterior, aoGuardar }: { planta: Planta; anterior?: Fot
 }
 
 function Anotar({ planta, registro, aoSair }: { planta: Planta; registro?: RegistroDeDiario; aoSair: () => void }) {
-  const hoje = dailyDateKey(new Date()), [marco, setMarco] = useState<MarcoDaPlanta | undefined>(registro?.marco), [nota, setNota] = useState(registro?.nota ?? ''), [dia, setDia] = useState(registro?.dia ?? hoje), [erro, setErro] = useState('');
+  const hoje = dailyDateKey(new Date()), marcos = ehDaHorta(planta) || MARCOS_DA_HORTA.some(item => item.id === registro?.marco) ? [...MARCOS_DA_HORTA, ...MARCOS] : MARCOS, [marco, setMarco] = useState<MarcoDaPlanta | undefined>(registro?.marco), [nota, setNota] = useState(registro?.nota ?? ''), [dia, setDia] = useState(registro?.dia ?? hoje), [erro, setErro] = useState('');
   const salvar = () => {
     const falha = tentar(() => { if (registro) loja().updateDiario(registro.id, { dia, marco, nota }); else loja().anotarNoDiario(planta.id, { dia, marco, nota }); });
     setErro(falha);
@@ -125,7 +126,7 @@ function Anotar({ planta, registro, aoSair }: { planta: Planta; registro?: Regis
   };
   return <form className="liceu-form jardim-folha-corpo" onSubmit={evento => { evento.preventDefault(); salvar(); }}>
     <fieldset className="ds-campo"><legend>Marco (opcional)</legend>
-      <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Marco">{MARCOS.map(item => <button key={item.id} type="button" aria-pressed={marco === item.id} onClick={() => setMarco(marco === item.id ? undefined : item.id)}>{item.nome}</button>)}</div></fieldset>
+      <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Marco">{marcos.map(item => <button key={item.id} type="button" aria-pressed={marco === item.id} onClick={() => setMarco(marco === item.id ? undefined : item.id)}>{item.nome}</button>)}</div></fieldset>
     <label className="ds-campo"><span>Nota (opcional)</span><textarea rows={3} value={nota} maxLength={NOTA_DO_DIARIO_MAX} placeholder="A primeira folha depois da poda" onChange={e => setNota(e.target.value)} /></label>
     <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={hoje} value={dia} onChange={setDia} /></label>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
@@ -135,7 +136,7 @@ function Anotar({ planta, registro, aoSair }: { planta: Planta; registro?: Regis
 
 /** A colheita vai para "Em casa" do Caldeirão. Quem dá o prazo é a pessoa: o app não diz quanto tempo o alimento dura. */
 function Colheita({ planta, registro, aoSair }: { planta: Planta; registro: RegistroDeDiario; aoSair: () => void }) {
-  const [nome, setNome] = useState(planta.nome), [quantidade, setQuantidade] = useState(''), [unidade, setUnidade] = useState(''), [validade, setValidade] = useState(''), [erro, setErro] = useState('');
+  const [nome, setNome] = useState(registro.colheu?.cultura ?? planta.nome), [quantidade, setQuantidade] = useState(registro.colheu?.quantidade?.toLocaleString('pt-BR', { useGrouping: false }) ?? ''), [unidade, setUnidade] = useState(registro.colheu?.unidade ?? ''), [validade, setValidade] = useState(''), [erro, setErro] = useState('');
   const salvar = () => {
     const falha = tentar(() => {
       const quanto = numero(quantidade);

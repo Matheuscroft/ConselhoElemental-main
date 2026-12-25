@@ -8,7 +8,7 @@ import { useConfirmar } from '@/components/morada/useConfirmar';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diarioDe } from '@/lib/jardim/diario';
 import { fraseDoRelogio, relogioDaRega, relogioDoCuidado, ritmoSugerido, umidaAte } from '@/lib/jardim/rega';
-import { cuidadosDe, idDaRega, plantasDe, TIPOS_DE_PLANTA, type CuidadoDaPlanta, type Planta } from '@/lib/jardim/tipos';
+import { canteiroVazio, cuidadosDe, idDaRega, plantasDe, TIPOS_DE_PLANTA, type CuidadoDaPlanta, type Planta } from '@/lib/jardim/tipos';
 import { toxicidadeDaPlanta } from '@/lib/jardim/toxicas';
 import { useAppStore } from '@/stores/appStore';
 import { AvisoDaPlanta } from './AvisoDaPlanta';
@@ -74,16 +74,16 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
   };
   return <article className="jardim-planta">
     <header className="jardim-linha">
-      <div><strong>{planta.nome}</strong><small>{[TIPOS_DE_PLANTA.find(tipo => tipo.id === planta.tipo)?.nome, planta.luz && LUZ[planta.luz]].filter(Boolean).join(' · ')}</small></div>
+      <div><strong>{planta.nome}</strong><small>{[TIPOS_DE_PLANTA.find(tipo => tipo.id === planta.tipo)?.nome, planta.plantio?.cultura, planta.luz && LUZ[planta.luz]].filter(Boolean).join(' · ')}</small></div>
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar ${planta.nome}`} onClick={aoEditar}><Pencil size={16} aria-hidden="true" /></button>
     </header>
-    <div className="jardim-linha">
+    {canteiroVazio(planta) ? <p className="liceu-nota">Descansando: sem nada plantado, não pede água. Plante de novo na aba Horta.</p> : <div className="jardim-linha">
       <div><span>Água a cada {planta.rega.cadaDias === 1 ? 'dia' : `${planta.rega.cadaDias} dias`}</span><small>{fraseDoRelogio(relogio, hoje, 'Regada', umidaAte(planta.id, registros, hoje))}</small></div>
       {!(resposta?.kind === 'rega' && resposta.resposta === 'regada') && <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Reguei: ${planta.nome}`} onClick={regar}><Droplets size={16} aria-hidden="true" />Reguei</button>}
-    </div>
+    </div>}
     {toxica && <AvisoDaPlanta toxica={toxica} especies={bichos} />}
     {bichos.length > 0 && sugestoes.length > 0 && <p className="liceu-nota">Pelo nome, pode fazer mal aos bichos. <button type="button" className="ds-elo" aria-label={`Conferir se ${planta.nome} faz mal aos bichos`} onClick={aoEditar}>Conferir qual é</button></p>}
-    {sugerido !== null && <p className="liceu-nota">Você costuma regar a cada {sugerido} dias. <button type="button" className="ds-elo" onClick={() => usarRitmo(sugerido)}>Usar {sugerido} dias</button></p>}
+    {sugerido !== null && !canteiroVazio(planta) && <p className="liceu-nota">Você costuma regar a cada {sugerido} dias. <button type="button" className="ds-elo" onClick={() => usarRitmo(sugerido)}>Usar {sugerido} dias</button></p>}
     {planta.lembrar && <ul className="jardim-lembrar" aria-label="Para lembrar">{planta.lembrar.map((linha, indice) => <li key={indice}>{linha}</li>)}</ul>}
     <DaMorada planta={planta} />
     <PlantaNoAltar plantaId={planta.id} />

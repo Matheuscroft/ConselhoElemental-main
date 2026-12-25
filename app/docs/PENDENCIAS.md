@@ -469,6 +469,7 @@ Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista 
 2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
 3. [x] **Fase 3, ligações** (23/12/2026) — Listas, colheita no Caldeirão e o aviso de planta que faz mal aos bichos (`e8e949a`, testes em `tests/jardim/toxicas.test.mjs`).
 4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia e samambaia (a mamona entrou em 23/12/2026).
+5. [x] **Horta** (Matheus, 24/12/2026, `9312a2c`) — aba Horta com canteiros, plantio, fases, colheita com quantidade e a soma do ano (ADR-029, fase 4), sem pontos novos e sem SQL. Publicada com o ok de Matheus. **Falta:** o olhar de Fábio e um celular de verdade. Para depois: calendário de plantio por região, com fonte confiável.
 
 ## AH. Bestiário: animais de estimação (Matheus, 23/12/2026)
 
@@ -541,4 +542,5 @@ Ideias de que Matheus gostou, para desenhar uma por vez, cada módulo com seu AD
 29. [x] **O momento sugere** (Matheus, 24/12/2026, quinta das melhorias) — o cartão "Para agora", com uma ideia por vez e o motivo: sabá, Lua, dia da semana da tradição, objeto a renovar, planeta, prática do caminho ou da hora ([ADR-031](04-ADRs/ADR-031-Modulo-Altar.md), seção 17; testes em `tests/altar/para-agora.test.mjs`). Falta o olhar de Fábio, o de quem vive cada tradição e um celular de verdade.
 30. [x] **Compêndio vivo** (Matheus, 24/12/2026, sexta das melhorias) — "Tenho esta" e "Usar num ritual" nas pedras e ervas, com o filtro das que a pessoa tem; as perigosas ficam só na leitura ([ADR-031](04-ADRs/ADR-031-Modulo-Altar.md), seção 8; testes em `tests/altar/compendio-vivo.test.mjs`). Falta o olhar de Fábio e um celular de verdade.
 31. [x] **As runas** (Matheus, 24/12/2026) — página com os 24 desenhos, escrever em runas e a runa composta ([ADR-031](04-ADRs/ADR-031-Modulo-Altar.md), seção 18; testes em `tests/altar/runas.test.mjs`). Falta o olhar de Fábio, o de quem estuda runas e um celular de verdade.
+32. [x] **A Wicca por dentro** (Matheus, 24/12/2026; `6d2020d`) — o altar que se toca, a Deusa e o Deus, o círculo no Sul e no Norte, a Rede para decidir, as linhas e a história sem mito ([ADR-031](04-ADRs/ADR-031-Modulo-Altar.md), seção 19). Falta ver num celular de verdade, e o olhar de Fábio e de quem pratica.
 34. [ ] **Espíritos e selos** (Matheus, 24/12/2026), [ADR-031](04-ADRs/ADR-031-Modulo-Altar.md), seção 21: [x] os 72 da Goécia, com selo, gravura de 1863 e anjo (testes em `tests/altar/espiritos.test.mjs`); [ ] anjos, espíritos olímpicos e planetas; [ ] daimon, gênio e anjo da guarda. Falta o olhar de Fábio e um celular de verdade.

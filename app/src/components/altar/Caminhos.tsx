@@ -25,6 +25,7 @@ const EXPLORAR = [
   { nome: 'Roda do Ano', texto: 'Oito festas e as noites de Lua, no Sul ou no Norte', para: '/altar?roda=' },
   { nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica' },
   { nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=' },
+  { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
   { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },
   { nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo' },
 ] as const;

@@ -639,6 +639,11 @@ export interface AppState {
   updatePlanta: (id: string, entrada: import('./jardim').EntradaDePlanta) => void;
   guardarPlanta: (id: string, guardada: boolean) => void;
   removerPlanta: (id: string) => string[];
+  plantarNoCanteiro: (id: string, entrada: import('./jardim').EntradaDePlantio) => void;
+  ajustarPlantio: (id: string, entrada: import('./jardim').EntradaDePlantio) => void;
+  encerrarPlantio: (id: string) => void;
+  marcarFase: (id: string, fase: 'broto' | 'flor' | 'ponto') => void;
+  colher: (id: string, entrada: import('./jardim').EntradaDaColheita) => import('@/lib/jardim/tipos').RegistroDeDiario;
   regarPlantas: (ids: readonly string[], dia?: string) => number;
   regarTodas: () => number;
   plantaUmida: (id: string, dias?: number) => void;
