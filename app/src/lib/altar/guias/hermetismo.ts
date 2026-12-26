@@ -74,6 +74,23 @@ const ESFERAS: Sequencia = {
   ],
 };
 
+/** Uma palavra grega dos textos: como se lê, o que quer dizer ali e onde aparece. A pergunta é do app. */
+export interface PalavraGrega { id: string; nome: string; grego: string; curto: string; texto: string; onde: string; observe: string }
+export const PALAVRAS_DO_CORPUS: readonly PalavraGrega[] = [
+  { id: 'nous', nome: 'Nous', grego: 'νοῦς', curto: 'A mente que vê', texto: 'Não é o pensamento que fala sem parar. É a mente que vê de uma vez, por dentro. É um dos nomes de Deus e também o que, na pessoa, consegue conhecê-lo.', onde: 'No tratado I, quem fala é o próprio Nous, com o nome de Poimandres. No IV, Deus enche de nous uma grande taça e convida os corações a mergulhar.', observe: 'Quando foi a última vez que você entendeu algo de repente?' },
+  { id: 'gnosis', nome: 'Gnose', grego: 'γνῶσις', curto: 'Conhecer de perto', texto: 'É conhecer como se conhece uma pessoa, e não como se sabe um fato. No Corpus, é conhecer Deus, e é isso que salva.', onde: 'O tratado X diz que a gnose é a meta do saber. Diz também que ela é silêncio, com os sentidos em descanso.', observe: 'O que você sabe de cor e ainda não viveu?' },
+  { id: 'episteme', nome: 'Episteme', grego: 'ἐπιστήμη', curto: 'O saber que se explica', texto: 'É o conhecimento que cabe em palavras, com estudo e razão. Não é menor: é presente de Deus e leva até a gnose.', onde: 'Tratado X, lado a lado com a gnose.', observe: 'O que você precisa estudar um pouco mais?' },
+  { id: 'logos', nome: 'Logos', grego: 'λόγος', curto: 'Palavra e razão', texto: 'É a palavra que põe ordem. Toda pessoa tem logos, a razão. O nous, diz Hermes, fica como um prêmio a buscar.', onde: 'No tratado I, um Logos santo desce da luz sobre a natureza escura. No IV, ele é repartido entre todos.', observe: 'Que palavra sua pôs ordem em algo esta semana?' },
+  { id: 'psique', nome: 'Psique', grego: 'ψυχή', curto: 'Alma', texto: 'É o que dá vida e sente. O vício dela, para Hermes, é a ignorância, e a virtude é a gnose.', onde: 'O tratado X descreve camadas: a mente na razão, a razão na alma, a alma no sopro e o sopro no corpo.', observe: 'Como está a sua alma hoje, em uma palavra?' },
+  { id: 'pneuma', nome: 'Pneuma', grego: 'πνεῦμα', curto: 'Sopro', texto: 'É sopro, vento e espírito, tudo na mesma palavra. No tratado X, corre com o sangue pelo corpo e faz viver.', onde: 'Tratado X. É a mesma raiz de "pneu", que se enche de ar.', observe: 'Como está a sua respiração agora?' },
+  { id: 'anthropos', nome: 'Anthropos', grego: 'ἄνθρωπος', curto: 'O ser humano', texto: 'É o primeiro ser humano, filho da Mente e belo como ela. Ele se apaixona pela natureza e desce. Por isso somos duplos: mortais no corpo, imortais no essencial.', onde: 'Tratado I. A descida é por amor, e não por castigo.', observe: 'O que em você continua igual quando tudo muda?' },
+  { id: 'demiurgo', nome: 'Demiurgo', grego: 'δημιουργός', curto: 'O artesão do mundo', texto: 'Queria dizer artesão, quem faz com as mãos. Aqui é uma segunda mente, que dá forma às coisas, e não é má.', onde: 'No tratado I, ele faz os sete governadores do céu. Em muitos textos gnósticos, vira o criador que se acha o único.', observe: 'O que você está fazendo com as próprias mãos?' },
+  { id: 'heimarmene', nome: 'Heimarmene', grego: 'εἱμαρμένη', curto: 'Destino', texto: 'É o destino, o governo dos sete planetas. No essencial, a pessoa está acima dele. Enquanto tem corpo, vive sujeita a ele.', onde: 'Tratado I.', observe: 'O que você não escolheu, e o que ainda pode escolher?' },
+  { id: 'agathon', nome: 'Agathon', grego: 'ἀγαθόν', curto: 'O Bem', texto: 'O Bem não é uma qualidade de Deus: é outro nome dele. No mundo, o que chamamos de bem vem misturado.', onde: 'O tratado VI diz que o Bem só existe em Deus. No I, quem conhece a si mesmo chega ao Bem.', observe: 'Que pedaço de bem apareceu no seu dia?' },
+  { id: 'metanoia', nome: 'Metanoia', grego: 'μετάνοια', curto: 'Mudar a mente', texto: 'Costuma ser traduzida como arrependimento. Ao pé da letra, é mudar a mente e tomar outro caminho.', onde: 'No fim do tratado I, um chamado às pessoas: mudem, e larguem a ignorância.', observe: 'Sobre o que você já mudou de ideia sem contar a ninguém?' },
+  { id: 'palingenesia', nome: 'Palingenesia', grego: 'παλιγγενεσία', curto: 'Nascer de novo', texto: 'É renascer em vida. Doze tormentos saem quando chegam dez forças: conhecer afasta a ignorância, a alegria afasta a tristeza, a partilha afasta a ganância.', onde: 'Tratado XIII. Ele diz que esse nascimento vem de uma sabedoria que entende em silêncio.', observe: 'Que força, se chegasse hoje, levaria embora o que pesa?' },
+];
+
 /** Pelo id da ficha do Compêndio. */
 export const SEQUENCIAS_DO_HERMETISMO: Readonly<Record<string, Sequencia>> = { caibalion: LEIS, 'corpus-hermeticum': ESFERAS };
 
@@ -82,6 +99,7 @@ const HERMETISMO: Guia = {
   ideias: [
     { nome: 'O Todo', texto: 'Deus é o Todo e também quem o criou. Está além do mundo e dentro dele.' },
     { nome: 'A mente', texto: 'Mente, ou nous, em grego, é um dos nomes de Deus nos textos antigos. É também o que permite à pessoa conhecê-lo.' },
+    { nome: 'A gnose', texto: 'É conhecer Deus de perto, como se conhece uma pessoa. O Corpus diz que é a meta de todo saber.' },
     { nome: 'Conhecer a si', texto: 'Quem aprende a conhecer a si mesmo chega ao Bem, diz o primeiro tratado do Corpus.' },
     { nome: 'Em cima e embaixo', texto: 'O que está em cima é como o que está embaixo. A frase vem da Tábua de Esmeralda.' },
     { nome: 'Renascer', texto: 'O tratado XIII conta doze tormentos, como a ignorância, a tristeza e a inveja, que saem quando chegam dez forças, como a alegria, a partilha e a verdade.' },
@@ -107,7 +125,8 @@ const HERMETISMO: Guia = {
   ],
   fontes: [
     { nome: 'Hermetica', url: 'https://en.wikipedia.org/wiki/Hermetica' }, { nome: 'Corpus, tratado I', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes1.html' },
-    { nome: 'Corpus, tratado XIII', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes13.html' },
+    { nome: 'Corpus, tratado IV, a taça', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes4.html' }, { nome: 'Corpus, tratado VI', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes6.html' },
+    { nome: 'Corpus, tratado X, a chave', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes10.html' }, { nome: 'Corpus, tratado XIII', url: 'https://web.archive.org/web/2024/http://gnosis.org/library/hermes13.html' },
   ],
 };
 export const GUIAS_DO_HERMETISMO: Readonly<Record<string, Guia>> = { hermetismo: HERMETISMO };

@@ -32,6 +32,7 @@ const EXPLORAR = [
   { nome: 'O som, a voz e a palavra', texto: 'O primeiro som, mantras, palavras de poder e a areia que dança, num vale com eco', para: '/altar?som=' },
   { nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa, promessa e a fitinha de três nós, numa vila', para: '/altar?popular=' },
   { nome: 'Feng shui', texto: 'A casa cômodo por cômodo, as nove áreas e a sua planta', para: '/altar?fengshui=' },
+  { nome: 'Gnosticismo', texto: 'Sofia, o demiurgo, os sete arcontes e a subida da alma, num mapa', para: '/altar?gnosticismo=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Yoga', texto: 'Oito passos numa montanha, a saudação ao Sol e os tipos de yoga', para: '/altar?yoga=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },

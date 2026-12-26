@@ -752,6 +752,36 @@ Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Co
 - **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
 - **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
 
+### 41. O som, a voz e a palavra (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A palavra" e nas respostas de O que é magia, e na ficha Mantra do Compêndio.
+
+- **O que é:** por que quase toda magia pede voz. A página junta os pontos que Matheus citou: dizer em voz alta o que se quer, a vibração da palavra, palavras positivas e sagradas, a criação pela fala, o som primordial, o Om e os mantras.
+- **O desenho é o índice:** um vale com nove cantos: Por quê, O primeiro som, Instrumentos, Repetir, Dizer, Palavras, O corpo, A areia e Hoje.
+- **Três selos separam o que se diz:** já foi medido, vem do uso e é questão de fé. "O que dizem por aí" responde a seis frases que circulam (tudo vibra, a água de Emoto, 432 Hz, 528 Hz, frase positiva e o som que faz desenhos).
+- **O primeiro som:** Gênesis, o Verbo de João, o Om, Ptah, a palavra-alma dos Guarani, o Popol Vuh e as ondas de som do começo do universo. Estas não provam que tudo começou com um som, e a página diz.
+- **Dizer:** a pessoa monta uma frase com duas partes, o que ela quer e o que depende dela, e a diz três vezes. Um pedido sem a parte da pessoa não fica pronto. O passo pode virar encargo.
+- **O corpo:** seis sons para ouvir e repetir, e marcar onde se sentiu. Usa a mesma voz do app da magia cerimonial.
+- **Instrumentos e areia:** seis sons feitos pelo app, sem gravação de cerimônia, e uma placa em que a areia forma as linhas de Chladni conforme a nota. O som só começa com um toque e para ao sair.
+- **Em outros trechos:** dois rituais novos, "A palavra dita" e "Som e silêncio", que pagam como qualquer ritual. Durante um ritual, os passos de palavra lembram que vale em voz alta, baixinho ou só por dentro.
+- **Fé viva:** nenhuma reza, letra de ponto ou fórmula é copiada, e nenhuma figura sagrada é desenhada. Mantra de iniciação e recitação sufi aparecem como algo que se aprende com quem guarda.
+- **Cuidado:** zumbido e canto não são remédio. Rouquidão por mais de três semanas pede médico, e quem não acha palavra para a dor tem o 188.
+- **Pontos e dados:** a página não paga, não ouve o microfone e não guarda nada do que se diz. Sem regra nova de pontos e sem SQL.
+
+### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
+- **O mapa é o índice.** Desce da luz até o deserto, e uma escada volta. São nove lugares: a plenitude (quatro pares), a história de Sofia (sete momentos), o demiurgo (seis rostos), os sete arcontes, a subida da alma (sete vozes), os cinco mistérios, "Uma palavra, várias gnoses" (oito), quem viveu e quem vive (seis povos) e o jarro (a história). Sem pedido, abre em Sofia.
+- **O demiurgo com destaque** (pergunta de Matheus): o artesão bom de Platão, o do Corpus, Yaldabaoth, o de Valentino, o de Marcião e a imagem de hoje. Nem todo texto o vê como mau, e a página diz isso.
+- **Várias gnoses:** a de Hermes, a dos gnósticos, a de Tomé, a de Clemente, a da Magia do Caos (um estado da mente), jnana, marifa e a de Samael. Ficam lado a lado como parecidas, e não como iguais.
+- **"Que voz é essa?":** a frase que a pessoa mais ouve por dentro leva a uma das sete vozes do Evangelho de Maria, com o que responder. Nada é guardado.
+- **Do texto e do app:** nomes, caras, poderes e partes do corpo dos arcontes são do Apócrifo de João. "A cópia", cinco das sete respostas, os casos, as perguntas e os gestos são do app, e a tela avisa.
+- **Cuidados escritos:** os arcontes não são extraterrestres nem um grupo secreto; a ideia de Marcião já serviu de desculpa para ódio aos judeus; os textos de Samael condenam a homossexualidade, e o app não apoia isso; o corpo não é desprezado; o rito dos mandeus não é para copiar. Traz os telefones 180, 188 e 192.
+- **Palavras gregas no Corpus Hermeticum** (pedido de Matheus): doze, com a escrita grega, o sentido, o tratado em que aparecem e uma pergunta. Abrem por `/altar?compendio=corpus-hermeticum&palavra=<id>`, e a página do Hermetismo tem um atalho.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
