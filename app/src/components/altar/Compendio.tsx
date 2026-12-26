@@ -18,6 +18,7 @@ import { DesenhoSagrado } from './DesenhoSagrado';
 import { fazer } from './fazer';
 import { FolhaDoRitual } from './FolhaDoRitual';
 import { GuiaDaTradicao } from './GuiaDaTradicao';
+import { PalavrasDoCorpus } from './PalavrasDoCorpus';
 
 const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas')), Guarda = lazy(() => import('./Guarda'));
 const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas, guarda: Guarda };
@@ -63,6 +64,7 @@ function FichaAberta({ ficha }: { ficha: Ficha }) {
     <header className="ds-topo-guia"><h1>{ficha.nome}</h1><p>{nomeDoGrupo(ficha.grupo)}</p></header>
     {GUIAS[ficha.id] && <GuiaDaTradicao id={ficha.id} />}
     {!GUIAS[ficha.id] && SEQUENCIAS[ficha.id] && <Cenas ficha={ficha.id} sequencia={SEQUENCIAS[ficha.id]} />}
+    {ficha.id === 'corpus-hermeticum' && <PalavrasDoCorpus />}
     <div className="ds-moldura">
       <p>{ponto(ficha.texto)}</p>
       <dl>

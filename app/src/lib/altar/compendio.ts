@@ -39,6 +39,8 @@ const CORPOS: Ligacao = { rotulo: 'Corpos', para: '/corpos' }, JARDIM: Ligacao =
 const naCasa = (id: string): Ligacao => ({ rotulo: 'A casa da bruxa', para: `/altar?bruxaria=${id}` });
 const TAOISMO: Ligacao = { rotulo: 'O Taoismo por dentro', para: '/altar?taoismo=' }, ICHING: Ligacao = { rotulo: 'O I Ching por dentro', para: '/altar?iching=' };
 /** O templo da magia cerimonial, já na sala pedida. */
+/** O mapa do gnosticismo, já no lugar pedido. */
+const noMapa = (sala = ''): Ligacao => ({ rotulo: 'O gnosticismo por dentro', para: `/altar?gnosticismo=${sala}` });
 const FENGSHUI: Ligacao = { rotulo: 'O feng shui por dentro', para: '/altar?fengshui=' };
 const naVila = (sala = ''): Ligacao => ({ rotulo: 'A magia popular por dentro', para: `/altar?popular=${sala}` });
 const noTemplo = (sala = ''): Ligacao => ({ rotulo: 'A magia cerimonial por dentro', para: `/altar?cerimonial=${sala}` });
@@ -52,7 +54,7 @@ const WICCA: Ligacao = { rotulo: 'A Wicca por dentro', para: '/altar?wicca=' }, 
 export const LIGACOES: Readonly<Record<string, readonly Ligacao[]>> = {
   'magia-cerimonial': [noTemplo(), OS_72], abramelin: [noTemplo('porta'), GUARDA], thelema: [noTemplo(), GUARDA, ORACULO],
   helenismo: [GRECIA, GUARDA], 'paganismo-romano': [GRECIA, GUARDA], 'greco-romana': [GRECIA, GUARDA, OBJETOS], 'papiros-magicos-gregos': [GRECIA, EGITO], 'romana-etrusca-e-celta-antigas': [GRECIA, CELTA],
-  kemetismo: [EGITO], 'egipcia-heka': [EGITO, OBJETOS], taoismo: [TAOISMO, ICHING], 'feng-shui': [FENGSHUI], 'alquimia-interna-neidan': [TAOISMO], 'talismas-taoistas-fulu': [TAOISMO],
+  kemetismo: [EGITO], 'egipcia-heka': [EGITO, OBJETOS], taoismo: [TAOISMO, ICHING], 'feng-shui': [FENGSHUI], gnosticismo: [noMapa()], 'gnose-de-samael-aun-weor': [noMapa('gnose-samael')], 'alquimia-interna-neidan': [TAOISMO], 'talismas-taoistas-fulu': [TAOISMO],
   'alquimia-ocidental': [ALQUIMIA, OPUS], caibalion: [OPUS], paracelsismo: [{ ...ALQUIMIA, para: '/altar?alquimia=principios' }, OPUS], 'magia-planetaria': [QUADRADOS, MOMENTO], 'picatrix-e-magia-astral': [QUADRADOS, MOMENTO, ASTROLABIO], 'cabala-hermetica': [ORACULO, ANJOS], 'cabala-judaica': [ANJOS], 'cabala-crista': [ANJOS], 'cabala-pratica': [ANJOS], teurgia: [ANJOS], 'magia-enoquiana': [ANJOS, noTemplo('porta')], judaismo: [ANJOS, GUARDA], cristianismo: [ANJOS, GUARDA], isla: [ANJOS, GUARDA], zoroastrismo: [ANJOS, GUARDA], 'golden-dawn': [noTemplo('colunas'), ORACULO, QUADRADOS], teosofia: [TEOSOFIA, CORPOS], goetia: [OS_72], 'magia-salomonica': [OS_72, ANJOS, noTemplo('porta')],
   wicca: [WICCA, RODA, OBJETOS], 'wicca-dianica-feri-e-reclaiming': [WICCA, RODA], paganismo: [RODA], 'paganismo-celta': [CELTA, RODA], 'druidismo-moderno': [CELTA, RODA], 'druidas-antigos': [CELTA], 'paganismo-nordico-heathenry-asatru': [NORDICA, AS_24, RUNAS, GUARDA], 'magia-runica': [AS_24, RUNAS, NORDICA], 'bruxaria-verde': [naCasa('bruxaria-verde'), JARDIM], 'bruxaria-de-cozinha': [naCasa('bruxaria-de-cozinha')], 'bruxaria-lunar': [naCasa('bruxaria-lunar'), RODA, MOMENTO], 'bruxaria-do-mar': [naCasa('bruxaria-do-mar')],
   'bruxaria-de-cristais': [naCasa('bruxaria-de-cristais'), OBJETOS], 'bruxaria-hedge-da-cerca': [naCasa('bruxaria-hedge-da-cerca'), REPOUSO], 'bruxaria-ecletica': [naCasa('bruxaria-ecletica')], 'bruxaria-tradicional': [naCasa('')], 'magia-elemental': [ELEMENTAL], 'franz-bardon': [{ ...ELEMENTAL, para: '/altar?elemental=historia' }],
