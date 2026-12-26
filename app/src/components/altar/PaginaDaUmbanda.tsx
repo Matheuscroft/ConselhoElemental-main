@@ -37,7 +37,7 @@ export default function PaginaDaUmbanda({ aberta }: { aberta: string }) {
       <p>{TEXTOS_DA_UMBANDA.linhas}</p>
       <p>{TEXTOS_DA_UMBANDA.orixas}</p>
       <LadoALado titulos={['Umbanda', 'Candomblé']} linhas={COMPARACAO.map(item => [item.nome, item.umbanda, item.candomble] as const)} />
-      <nav className="compendio-ligacoes" aria-label="A outra religião"><Link className="ds-elo" to="/altar?candomble=">O Candomblé por dentro</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?candomble=">O Candomblé por dentro</Link><Link className="ds-elo" to="/altar?compendio=guarda">Quem caminha comigo</Link></nav>
     </section>
 
     <div ref={origem} className="alquimia-sala"><CenasDaSala sala={ORIGEM_DA_UMBANDA} aberta={epoca} desenho={cena} rotulo="umbanda-origem" aoAbrir={abrir} aoUsar={setUsar} /></div>
