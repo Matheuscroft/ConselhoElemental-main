@@ -183,7 +183,7 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tir
       <button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => aoEditar('nova')}><Plus size={16} aria-hidden="true" />Criar uma tiragem</button>
     </div>
     <section className="ds-moldura orac-estudar" aria-label="Outras artes">
-      <p><strong>Outras artes</strong> Runas, I Ching, números, pêndulo, borra de café e mais.</p>
+      <p><strong>Outras artes</strong> Runas, I Ching, geomancia, números, pêndulo, borra de café e mais.</p>
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoVerArtes}>Abrir</button>
     </section>
   </>;

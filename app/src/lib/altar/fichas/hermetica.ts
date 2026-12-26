@@ -102,6 +102,10 @@ export const HERMETICA: Readonly<Record<string, TextoLongo>> = {
     historia: 'O Picatrix é um livro árabe de magia e astrologia, em geral datado do século XI. Foi traduzido para o espanhol e depois para o latim no século XIII. Junta textos mais antigos do Oriente Próximo e marcou o Renascimento europeu, inclusive nas artes.',
     crencas: 'A força dos astros pode ser atraída para imagens e talismãs feitos na hora certa. A passagem da Lua por 28 casas do céu diz quando fazer cada um.',
   },
+  geomancia: {
+    historia: 'Nasceu entre árabes e povos do norte da África, com o nome de ciência da areia. Chegou à Europa no século XII, em traduções para o latim, e foi muito usada até o século XVII. A Golden Dawn a retomou numa versão curta.',
+    crencas: 'Quem pergunta risca pontos sem contar. De cada linha sobra um ponto ou dois, e quatro linhas formam uma de dezesseis figuras, ligadas a planetas e elementos. De quatro figuras nasce o escudo, com a resposta na ponta.',
+  },
   'franz-bardon': {
     historia: 'Franz Bardon foi um ocultista tcheco, estudioso e professor de hermetismo, que viveu de 1909 a 1958. Escreveu também sobre a evocação de seres ligados aos planetas e à Terra.',
     crencas: 'O livro Iniciação ao Hermetismo propõe dez etapas. Em cada uma, a pessoa treina espírito, alma e corpo ao mesmo tempo, para crescer com equilíbrio.',

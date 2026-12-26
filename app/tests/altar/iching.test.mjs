@@ -59,7 +59,7 @@ test('cada trigrama tem as suas duas pinturas, leves, e o quadro tem as miniatur
 });
 
 test('a página se acha pelos caminhos, pelo Taoismo e pelo Oráculo, que abre a ficha sem perder a consulta', () => {
-  assert.match(readFileSync('src/components/altar/Caminhos.tsx', 'utf8'), /nome: 'I Ching'.*\/altar\?iching=/); assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /iching !== null.*PaginaDoIChing/);
+  assert.match(readFileSync('src/lib/altar/explorar.ts', 'utf8'), /nome: 'I Ching'.*\/altar\?iching=/); assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /iching !== null.*PaginaDoIChing/);
   assert.equal(lib.CONTAS.find(item => item.numero === '64').atalho.para, '/altar?iching='); assert.ok(lib.FICHAS.find(item => item.id === 'taoismo').ligacoes.some(item => item.para === '/altar?iching='));
   assert.match(oraculo, /<FolhaDoHexagrama numeros=/); assert.match(oraculo, /to="\/altar\?iching="/); assert.match(tela, /\/oraculo\?arte=iching/);
   assert.doesNotMatch(ficha, /<Link/, 'dentro da folha não há saída que apague a consulta aberta');

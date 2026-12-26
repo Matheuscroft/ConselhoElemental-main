@@ -796,7 +796,33 @@ Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A pala
 - **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
 
-### 43. A Goécia por dentro (aprovado por Matheus em 26/12/2026)
+### 43. A geomancia por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?geomancia=<figura, parente ou ler>`, pela aba Caminhos ("Para explorar"), pela ficha nova do Compêndio, por O que é magia, por "Pelo mundo" na Magia elemental e pelo Oráculo.
+- **A bandeja é o índice.** Uma caixa de areia mostra as 16 figuras, e cada uma abre a sua cena, o que os pontos parecem, o que ela diz, para que os antigos a achavam boa, a vida real, uma pergunta, três gestos, o planeta e se ela fica ou passa. As quatro linhas são botões: trocar um ponto leva a outra figura.
+- **Leitura na hora:** a pessoa risca quatro faixas de areia, tocando ou arrastando, sem contar. O app tira os pontos de dois em dois e mostra o que sobra. No teclado, cada Enter é um ponto. "Riscar por mim" sorteia com a mesma chance para as 16.
+- **O escudo:** quatro figuras riscadas geram as outras doze. A resposta vem em quatro lugares: o seu lado, o outro lado, a resposta e o que fica com você. O total de pontos é comparado com 96, como fazia Pedro de Abano. Um teste percorre os 65.536 escudos possíveis e confirma que o juiz só pode ser uma de oito figuras.
+- **Duas geram uma:** a mesma conta em ponto pequeno, para duas pessoas ou dois planos.
+- **No Oráculo:** a geomancia virou uma das outras artes (`arte: 'geomancia'`, com `figuras`, um código ou quatro). Entra no tipo `consulta`, que já existe, e por isso não há SQL. O que se riscou no Altar só é guardado se a pessoa levar para lá.
+- **Pelo mundo:** a ciência da areia, a máquina de 1241, Dante e Chaucer, Sikidy, Ifá, I Ching e o aviso de que feng shui não é isto. Ifá e Sikidy são contados com respeito e não são ensinados.
+- **O que ficou de fora:** o signo e o elemento de cada figura, porque os autores não concordam, e as doze casas astrológicas.
+- **Limites escritos:** não serve para decidir sobre saúde, remédio, dinheiro ou segurança. A Tristeza traz o telefone 188.
+- **Desenhos próprios:** 22 cenas (`scripts/desenhos/cenas-da-geomancia.mjs`), com a opção `--geomancia`. Os pontos de cada figura aparecem no céu da cena.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-a-terra` e `duas-tacas`, valem como qualquer ritual. Testes em `tests/altar/geomancia.test.mjs`.
+
+### 44. Explorar: as nove portas e as pontes (aprovado por Matheus em 26/12/2026)
+
+Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que mostre o que é distinto do quê, e pontes entre assuntos parecidos. Escolheu, num protótipo, as portas como entrada e o céu para as pontes.
+
+- **Onde:** aba Explorar (`/altar?aba=explorar`), `/altar?porta=<grupo>` e `/altar?ponte=<assunto>`; `?ponte=` vazio é o céu com todas. A aba Caminhos fica só com o que é da pessoa: caminhos escolhidos, afinidade e presenças. Onde as seções anteriores dizem "aba Caminhos (Para explorar)", leia Explorar.
+- **Nove portas:** são os nove grupos da seção 1, cada um com símbolo e cor. Dentro: "O que é próprio daqui", "Não confunda", as páginas com desenho, as fichas em partes (Índia, China, Japão...) e as pontes. Afro-brasileira e Indígena ainda não têm página com desenho, e a tela diz por quê.
+- **Oito pontes:** elementos, som e palavra, corpo e respiração, céu e planetas, anjos e espíritos, ervas e pedras, símbolos e selos, proteção e limpeza. Cada uma diz o que se parece e o que muda, e cada voz abre no lugar certo da página ou da ficha. Os textos resumem o que essas páginas já contam, com as fontes delas.
+- **Uma busca só:** páginas, portas, pontes, runas, pedras, ervas, espíritos, anjos, quem acompanha, temas e tradições (`Achados.tsx`, que também serve ao Compêndio). As fichas só carregam quando alguém busca.
+- **Voltar:** cada página volta para a sua porta (`VoltaDaPagina`), e não mais para a aba Hoje.
+- **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
+- **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
+
+### 45. A Goécia por dentro (aprovado por Matheus em 26/12/2026)
 
 Completa a lista dos 72 (seção 21), que segue em `/altar?compendio=espiritos`. Mora em `/altar?goecia=<cena, espírito, parte do círculo, hoje ou vaso>`.
 
