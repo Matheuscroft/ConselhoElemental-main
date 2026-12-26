@@ -72,7 +72,7 @@ interface GrimoireProfile {
 1. XP Elemental bruto é a fonte de verdade. O nível geral é derivado da soma dos quatro saldos; nível elemental é derivado do saldo correspondente.
 2. Alterações de balanceamento são identificadas por `ruleset_version`; mudança de curva não reescreve XP já concedido.
 3. Não há `level_cap`, reset de nível ou reinício de XP na troca de título.
-4. Nível, título, badges e elementos visuais do Grimório não concedem nem recuperam Prana. A recuperação de Prana continua restrita a execuções `RESTORATIVE`.
+4. Nível, título, badges e elementos visuais do Grimório não concedem nem recuperam Prana. O que enche o Prana está na seção 4 do Motor de Pontuação.
 5. Pontos concedidos e removidos por Undo devem refletir-se nas projeções após atualização dos saldos canônicos; o Grimório não mantém uma contabilidade paralela.
 
 ## 5. Questões de produto pendentes

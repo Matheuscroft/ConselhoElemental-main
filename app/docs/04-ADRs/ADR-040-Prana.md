@@ -1,18 +1,18 @@
 ---
 title: "ADR-040: Prana, o que enche e o que gasta"
 date: "2026-12-26"
-status: "Proposto. Matheus pediu a base nas fontes e o texto desta regra em 26/12/2026; nada está ligado no app, e ligar pede o ok dele depois de testar com dias reais"
+status: "Fase 1 construída em 26/12/2026: Matheus preferiu já ligar a barra e ajustar usando. Os números são o ponto de partida, em teste"
 ---
 
 # ADR-040: Prana
 
 ## Contexto
 
-O Prana está parado desde 02/12/2026 (item D.5): aparece nas telas, mas nada o aumenta nem diminui. A regra escrita na seção 4 do [Motor de Pontuação e Energia](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md) não serve para um dia real:
+O Prana estava parado desde 02/12/2026 (item D.5): aparecia nas telas, mas nada o aumentava nem diminuía. A regra que a seção 4 do [Motor de Pontuação e Energia](../01-Domain-Core/02-Motor-de-Pontuacao-e-Energia.md) trazia não servia para um dia real:
 
-- cobra por tarefa, sem olhar o tempo: 8 horas de trabalho gastam o mesmo que 5 minutos com esforço igual, e 20 tarefas leves zeram o dia;
-- 1 minuto de respiração devolve o mesmo que 9, e uma noite de sono o mesmo que 1 hora de ioga;
-- não diz o que acontece em zero.
+- cobrava por tarefa, sem olhar o tempo: 8 horas de trabalho gastam o mesmo que 5 minutos com esforço igual, e 20 tarefas leves zeram o dia;
+- 1 minuto de respiração devolvia o mesmo que 9, e uma noite de sono o mesmo que 1 hora de ioga;
+- não dizia o que acontece em zero.
 
 Matheus pediu que a regra nova parta das fontes que falam de prana.
 
@@ -27,11 +27,13 @@ Matheus pediu que a regra nova parta das fontes que falam de prana.
 | [Prashna Upanishad 1.5 a 1.8](https://shlokam.org/prashnopanishad-all-verses) | O Sol é o prana dos seres. | Só resumo de busca |
 | [Hatha Yoga Pradipika 1.15](https://www.wisdomlib.org/hinduism/book/hatha-yoga-pradipika-english/d/doc7974.html) | Comer, se esforçar e falar demais atrapalham a ioga. O verso não fala em perder prana. | Só resumo de busca |
 
-O que veio só de resumo de busca precisa ser lido na fonte antes de virar texto no app. A medicina chinesa (Suwen, capítulos 23 e 39) parece dizer algo próximo, mas não foi confirmada e não sustenta nada aqui.
+O que veio só de resumo de busca precisa ser lido na fonte antes de virar texto no app; por isso as telas não citam fonte nenhuma. A medicina chinesa (Suwen, capítulos 23 e 39) parece dizer algo próximo, mas não foi confirmada e não sustenta nada aqui.
 
 As fontes não dão número nenhum. **Os valores abaixo são escolha de jogo**, não tradição nem medida de saúde.
 
-## Proposta
+## Decisão
+
+Em 26/12/2026 Matheus preferiu ligar a barra de verdade, com as áreas vinculadas, e ver como fica no uso, em vez de uma conta escondida. Pediu também para mostrar quando se ganha e quando se perde.
 
 O Prana vai de 0 a 100 e mostra **como está a energia**. Não muda pontos.
 
@@ -43,9 +45,11 @@ O Prana vai de 0 a 100 e mostra **como está a energia**. Não muda pontos.
 | Comida | 15 | 5 por refeição principal com algo lançado | Caldeirão |
 | Água | 10 | 10 × bebido ÷ meta, sem passar de 10 | Hidratação |
 | Respiração e meditação | 15 | 1 por minuto anotado | Sopro, Altar e Chakras |
-| Sol, natureza ou lazer | 10 | 1 a cada 6 minutos | Altar e Arcádia |
+| Sol, natureza ou lazer | 10 | 1 a cada 6 minutos; sem duração anotada, vale meia hora | Altar (banho de sol, saudar o Sol, caminhada), Arcádia e Luz da manhã |
 
-O limite do Sopro impede encher a barra só respirando. Prática forte não vale mais do que prática calma.
+Ciclo ou encargo comum numa área de descanso também enche, e não gasta: Respiração e Meditação contam como respirar; Lazer, Natureza e Descanso ativo contam como lazer.
+
+O limite por dia impede encher a barra só respirando. Prática forte não vale mais do que prática calma.
 
 ### O que gasta
 
@@ -58,7 +62,7 @@ O limite do Sopro impede encher a barra só respirando. Prática forte não vale
 | Atividade de esforço 4 | mais 10 |
 | Atividade de esforço 5 | mais 15 |
 
-Vale para trabalho, estudo, treino, ciclos e encargos, na proporção dos minutos reais. O que enche (respirar, meditar, lazer) não paga custo de atividade. Um mesmo tempo não é cobrado duas vezes.
+Vale para trabalho, estudo, treino, ciclos e encargos, na proporção dos minutos reais. Sem tempo real, usa o planejado; sem nenhum dos dois, não gasta. O que enche não paga custo de atividade. Um mesmo tempo não é cobrado duas vezes: ciclo e encargo com passos contam pelos passos.
 
 ### Três dias seguidos
 
@@ -75,18 +79,20 @@ Meta de sono de 8 horas; 16 horas acordado, e 18 no dia puxado; trabalho e taref
 - **Zero não castiga:** não tira pontos, não trava nada e não fecha tela. O app só sugere descanso, com texto genérico.
 - **Jejum não desconta:** só deixa de encher. O app não cobra quem jejua por fé nem incentiva pular ou forçar refeição.
 - **Tristeza, medo e preocupação não descontam**, embora a Charaka os cite: o app puniria quem já está mal. O Sopro e a Maré podem oferecer uma prática.
-- **O que não foi anotado não conta contra a pessoa:** sem registro de sono, comida ou água no dia, vale o dia normal daquela fonte.
+- **O que não foi anotado não conta contra a pessoa:** sem registro de sono, comida ou água no dia, vale o dia normal daquela fonte. A exceção é hoje, para quem anotou comida ou água nos últimos 7 dias: conta só o anotado, para o valor subir a cada registro; se o dia acabar sem registro, vale o normal.
 - **Não é medida de saúde.** A tela diz isso.
 
-## Como construir, se aprovado
+## Como funciona no app
 
-- O Prana é **calculado** a partir do que os módulos já guardam (minutos, esforço, noites, refeições, água), numa função própria com versão. Sem tabela nova; desfazer um registro corrige o Prana sozinho.
-- Primeiro, só para ver: a conta corre ao lado do valor parado, com dias reais de Matheus. Depois do ok dele, a barra passa a usá-la e a seção 4 do Motor é reescrita. Até lá, **a barra continua parada**.
-- A explicação na tela mostra o que encheu e o que gastou no dia.
+- O Prana é **calculado** em `src/lib/prana/prana.ts` a partir do que os módulos já guardam. Não há tabela, SQL nem valor salvo: desfazer um registro corrige o Prana sozinho. `user.pranaLevel` e `pranaDeltaApplied` ficam parados, só por compatibilidade.
+- A conta começa em `PRANA_DESDE` (26/12/2026), com a barra cheia. Mudar um número pede uma data nova, para não reescrever os dias passados.
+- O sono entra na manhã, e o resto do dia é somado de uma vez: a ordem dos registros não muda o resultado. De madrugada, sem noite anotada, o sono ainda não entrou.
+- **Onde aparece:** no anel do topo, no Grimório e na Saúde. Tocar no cartão do Prana, na barra do topo, abre **"Prana de hoje"**: o que encheu, com o caminho para cada módulo, o que gastou, linha por linha, e os últimos 7 dias.
+- **Ganho e perda:** anotar algo que enche mostra um aviso curto, como "+5 Prana". A perda aparece na lista e no número, sem aviso a cada tarefa, para o app não ficar cobrando.
 
 ## Em aberto, com Matheus
 
-1. Os números, depois de testar com dias dele.
+1. Os números, depois de uns dias de uso.
 2. Se o dia sem registro deve mesmo valer um dia normal: assim ninguém é cobrado por não anotar, mas quem anota uma noite curta fica com menos do que quem não anota nada.
-3. Se o Prana um dia muda os pontos. Esta proposta parte de que não.
-4. As conclusões sem tempo real: usar o tempo planejado ou não gastar.
+3. Se o Prana um dia muda os pontos. Hoje não muda.
+4. Se a perda também deve ter aviso na hora.

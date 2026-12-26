@@ -116,7 +116,7 @@ O botão Criar da tela Ciclos cria diretamente uma entidade classificada, sem pa
 
 Hábitos seguem **exatamente** as mesmas regras de [01-Hierarquia-e-Tipos.md](../01-Domain-Core/01-Hierarquia-e-Tipos.md):
 - Podem ser LEAF (pontuável diretamente) ou AGGREGATOR conforme seus descendentes `VALUABLE` em `actions`, em qualquer profundidade.
-- Podem ter `task_energy_type` = `RESTORATIVE` (ex.: Sono, Meditação) — recuperam Prana em vez de consumir.
+- Podem ter `task_energy_type` = `RESTORATIVE` (ex.: Sono, Meditação). O Prana não olha este campo: ele é calculado dos registros ([ADR-040](../04-ADRs/ADR-040-Prana.md)).
 - `base_value` pode ser fracionário quando originado de um Módulo Nativo (ver [01-Core-vs-Native-Modules.md](./01-Core-vs-Native-Modules.md)).
 
 Etapas e subtarefas são nós `actions` descendentes. Cada nível pode ter novos filhos via `parent_id`; os descendentes herdam a agenda e o contexto da raiz e devem ter `semantic_type` próprio. Não há tabela `action_items` nem limite de profundidade. Regras de tipo, constraints e efeito de `VALUABLE`/`VALUELESS`/`NOTE` estão em [01-Hierarquia-e-Tipos.md](../01-Domain-Core/01-Hierarquia-e-Tipos.md).
