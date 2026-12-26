@@ -693,6 +693,20 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
 
+### 36. O feng shui e a casa de verdade (aprovado por Matheus em 25/12/2026)
+
+- **Onde:** `/altar?fengshui=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pela ficha do feng shui no Compêndio e pela Morada.
+- **A casa é o índice.** É uma casa vista de cima, com a montanha atrás e o rio na frente. Cada lugar abre uma sala, uma por vez: a montanha (os quatro guardiões), a varanda (seis ajustes), o quarto (oito cômodos), o centro (as nove áreas do baguá), a despensa (cinco travas), o jardim (os cinco elementos em casa) e o rio (a história). Sem pedido, abre nos cômodos.
+- **Ligado à Morada, nos dois sentidos:** cada cômodo da página leva a `/morada?comodo=<cômodo>`, que mostra a lista dele ou abre o formulário para montar uma. Nenhum dos dois começa a faxina (`?lista=` continua a começar). Na Morada, o cartão do cômodo traz "Uma dica de feng shui". Os cômodos são os mesmos da Morada (`TipoDeComodo`).
+- **"A sua casa no mapa":** a pessoa diz onde fica a porta, põe um cômodo em cada quadrado e vê uma dica. Nada disso é guardado. "Por onde começar?" leva da queixa do dia a um gesto pequeno.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos.
+- **A dúvida fica escrita:** a página separa o que é crença, o que é bom senso (luz, ar, passagem livre) e o que tem estudo. Diz também que o baguá pela porta foi ensinado por Lin Yun nos Estados Unidos, nos anos 1980, e que outras escolas usam a bússola.
+- **Sem medo e sem gasto:** a página não promete dinheiro, amor nem cura, e nenhum gesto pede compra.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 39 cenas (`scripts/desenhos/cenas-do-fengshui.mjs`), com a opção `--fengshui`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `abrir-a-casa` e `uma-gaveta`, valem como qualquer ritual. Testes em `tests/altar/fengshui.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem pratica.
+
 ### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
 
 Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.

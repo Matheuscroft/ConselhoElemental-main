@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica, os dois da celta e os dois da magia elemental. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica, os dois da celta, os dois da magia elemental, os dois da magia popular e os dois do feng shui. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -221,6 +221,22 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Pare no sétimo. Fique com ele um instante.', { minutos: 1 }),
     p('escrita', 'Escreva o sétimo pedido e o primeiro passo dele, com dia marcado.'),
     p('gesto', 'Lave as mãos ou os pés. A página virou.'),
+  ] },
+  { id: 'abrir-a-casa', nome: 'Abrir a casa', resumo: 'Da porta ao fundo, um cômodo por vez.', passos: [
+    p('gesto', 'Comece do lado de fora. Abra a porta de entrada até o fim e entre como visita.'),
+    p('silencio', 'Pare na entrada. Repare no que você vê primeiro.', { minutos: 1 }),
+    p('gesto', 'Passe por cada cômodo e abra uma janela em cada um.', { minutos: 5 }),
+    p('gesto', 'Em cada lugar, tire uma coisa que atrapalha a passagem.', { minutos: 5 }),
+    p('escrita', 'Volte ao meio da casa. Escreva o cômodo que mais pediu cuidado.'),
+    p('palavra', 'Diga em voz alta o que você quer viver aqui.'),
+  ] },
+  { id: 'uma-gaveta', nome: 'Uma gaveta', resumo: 'Nove minutos, uma gaveta e nada mais.', passos: [
+    p('gesto', 'Escolha uma gaveta. Só uma. Ponha tudo para fora.', { minutos: 1 }),
+    p('gesto', 'Limpe o fundo vazio.', { minutos: 1 }),
+    p('gesto', 'Pegue cada coisa. Fica, vai para outra pessoa ou vai embora.', { minutos: 5 }),
+    p('palavra', 'Agradeça ao que vai embora pelo tempo em que serviu.', { minutos: 1 }),
+    p('gesto', 'Guarde só o que fica, com um espaço livre.', { minutos: 1 }),
+    p('escrita', 'Escreva em uma linha o que você achou ou lembrou.'),
   ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),

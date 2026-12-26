@@ -29,6 +29,7 @@ const EXPLORAR = [
   { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
   { nome: 'Magia elemental', texto: 'Fogo, água, ar e terra, e qual é o seu', para: '/altar?elemental=' },
   { nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa, promessa e a fitinha de três nós, numa vila', para: '/altar?popular=' },
+  { nome: 'Feng shui', texto: 'A casa cômodo por cômodo, as nove áreas e a sua planta', para: '/altar?fengshui=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },

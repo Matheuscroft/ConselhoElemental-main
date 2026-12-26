@@ -29,6 +29,8 @@ export const COMODOS: readonly Comodo[] = [
     extras: [VIDROS, { titulo: 'Lavar o piso', cadaDias: 30 }] },
   { id: 'outro', nome: 'Outro cômodo', titulo: '', esforco: 2, itens: ['Tirar o pó', 'Varrer', 'Passar pano no chão'].map(titulo => ({ titulo })), extras: [VIDROS, { titulo: 'Organizar os armários', cadaDias: 60 }] },
 ];
+/** A dica de feng shui do cômodo, no Altar (ADR-031, seção 36). Um cômodo sem nome conhecido não tem dica. */
+export const dicaDoComodo = (tipo: TipoDeComodo): string | undefined => tipo === 'outro' ? undefined : `/altar?fengshui=${tipo}`;
 export const comodoPorTipo = (tipo: TipoDeComodo): Comodo => COMODOS.find(comodo => comodo.id === tipo)!;
 
 const simples = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
