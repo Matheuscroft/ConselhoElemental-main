@@ -40,7 +40,7 @@ export default function PaginaDoHinduismo({ aberta }: { aberta: string }) {
       <h2 id="hinduismo-cuidado" className="ds-titulo-ornado">Com respeito</h2>
       <p>{TEXTOS_DO_HINDUISMO.aviso}</p>
       <div className="liceu-acoes liceu-acoes-centro"><Link className="ds-botao" data-tipo="secundario" to="/altar?aba=rituais&modelo=uma-luz-e-um-obrigado">Uma luz e um obrigado</Link></div>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais&modelo=fazer-e-soltar">Fazer e soltar</Link><Link className="ds-elo" to="/altar?yoga=">O yoga por dentro</Link><Link className="ds-elo" to="/chakras">Os chakras</Link><Link className="ds-elo" to="/altar?compendio=hinduismo">A ficha do hinduísmo</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais&modelo=fazer-e-soltar">Fazer e soltar</Link><Link className="ds-elo" to="/altar?yoga=">O yoga por dentro</Link><Link className="ds-elo" to="/altar?kundalini=">A Kundalini</Link><Link className="ds-elo" to="/chakras">Os chakras</Link><Link className="ds-elo" to="/altar?compendio=hinduismo">A ficha do hinduísmo</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;
