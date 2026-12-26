@@ -12,8 +12,8 @@ export type TomVeu = 'luz' | 'noite';
 export interface Veu {
   /** Fade in over `ms`; resolves when the screen is fully covered. */
   cobrir(op: { tom: TomVeu; ms: number }): Promise<void>;
-  /** Wait until the next screen is in place and painted, then dissolve over `ms` and remove. */
-  revelar(op: { tom: TomVeu; ms: number }): Promise<void>;
+  /** Wait until the next screen is in place and painted, then dissolve over `ms` and remove. `mesmaCena`: the grimoire stays, only its beat changed. */
+  revelar(op: { tom: TomVeu; ms: number; mesmaCena?: boolean }): Promise<void>;
   /** Speed up whatever is animating (the tap that hurries the transition). */
   acelerar(fator: number): void;
   remover(): void;
@@ -87,11 +87,11 @@ export function criarVeu(): Veu {
       el.style.pointerEvents = 'auto';
       await animar(tom === 'luz' ? luz : noite, [{ opacity: 0 }, { opacity: 1 }], ms, 'cubic-bezier(0.55, 0, 0.75, 0.2)');
     },
-    async revelar({ tom, ms }) {
+    async revelar({ tom, ms, mesmaCena = false }) {
       if (!vivo) return;
       armar(ms + 1500);
       const t0 = performance.now();
-      await proximaTelaPronta(1500);
+      if (mesmaCena) { await quadro(); await quadro(); } else await proximaTelaPronta(1500);
       if (import.meta.env.DEV) console.info(`[véu] a próxima tela ficou pronta em ${Math.round(performance.now() - t0)} ms`);
       if (!vivo) return;
       el.style.pointerEvents = 'none';

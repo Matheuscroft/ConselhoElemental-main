@@ -1,90 +1,47 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { EntryWelcome } from '@/components/entry/EntryWelcome';
-import { FocoInicial } from '@/components/entry/FocoInicial';
 import { PesquisaInicial } from '@/components/entry/PesquisaInicial';
-import { AberturaSegura } from '@/components/intro/AberturaSegura';
+import { Abertura } from '@/components/intro/Abertura';
+import type { CenaDasPerguntas } from '@/components/intro/GrimorioCena';
 import {
   type FirstRunStep,
   initialFirstRunStep,
-  nextFirstRunStep,
   clearOpeningAreas,
+  nextFirstRunStep,
   rememberAwakeningSeen,
   setOpeningName,
 } from '@/lib/sanctuary/first-run';
 import { setBirthDatePreference } from '@/lib/sanctuary/zodiac';
-import './primeiro-acesso.css';
 
-/** The awakening (the grimoire) is the heaviest part of the opening, so it loads on its own; its 3D loads later still. */
-const GrimorioCena = lazy(() => import('@/components/intro/GrimorioCena'));
+/** The questions are the quiet moment to bring the pictures of the entry that comes after them. */
+const aquecer = () => { void import('@/components/entry/altar-vivo').then((m) => m.aquecerAltar()).catch(() => undefined); };
+
+const guardar = ({ nome, nascimento }: { nome: string; nascimento: string }) => {
+  setOpeningName(nome);
+  setBirthDatePreference(nascimento || null);
+  clearOpeningAreas();
+};
 
 /**
- * The first open, in order: the awakening, four questions (name, sky, birth, focus), then the entry that
- * already existed. Someone who has seen the awakening lands straight on the
- * entry, and every auth, import and session guard behind it is untouched.
+ * The first open as one story: the epigraph, the book, the four elements and four questions over the open page, then
+ * the entry that already existed. Someone who has seen the awakening lands straight on the entry, and every auth,
+ * import and session guard behind it is untouched. When the grimoire cannot load, the questions stand on their own.
  */
 export function PrimeiroAcesso() {
   const [inicial] = useState<FirstRunStep>(() => initialFirstRunStep());
   const [step, setStep] = useState<FirstRunStep>(inicial);
-  /** Only what was actually watched may be spoken of as having happened. */
-  const [despertou, setDespertou] = useState(false);
 
-  // The four questions are the quiet moment to bring the pictures of the entry that comes after them.
-  useEffect(() => {
-    if (step === 'pesquisa' || step === 'foco') void import('@/components/entry/altar-vivo').then((m) => m.aquecerAltar()).catch(() => undefined);
-  }, [step]);
+  useEffect(() => { if (step === 'pesquisa') { rememberAwakeningSeen(); aquecer(); } }, [step]);
 
-  const avancar = useCallback((viuTudo: boolean) => {
-    rememberAwakeningSeen();
-    setDespertou(viuTudo);
-    setStep((atual) => nextFirstRunStep(atual));
-  }, []);
+  const seguir = useCallback(() => setStep((atual) => nextFirstRunStep(atual)), []);
+  const entrar = useCallback(() => setStep('entrada'), []);
+  const aoPerguntar = useCallback(() => { rememberAwakeningSeen(); aquecer(); }, []);
+  const perguntas = useCallback((cena: CenaDasPerguntas) => (
+    <PesquisaInicial cena={cena} onConcluir={(r) => { guardar(r); cena.concluir(); }} onPular={cena.concluir} />
+  ), []);
 
-  const responder = useCallback(
-    ({ nome, nascimento }: { nome: string; nascimento: string }) => {
-      setOpeningName(nome);
-      setBirthDatePreference(nascimento || null);
-      setStep('foco');
-    },
-    [],
-  );
-
-  if (step === 'despertar') {
-    return (
-      <AberturaSegura aoFalhar={() => avancar(false)}>
-        <Suspense
-          fallback={(
-            <div className="primeiro-acesso-carregando" role="status">
-              <span className="primeiro-acesso-brasa" aria-hidden="true" />
-              Abrindo o santuário…
-            </div>
-          )}
-        >
-          <GrimorioCena onComplete={() => avancar(true)} onSkip={() => avancar(false)} />
-        </Suspense>
-      </AberturaSegura>
-    );
-  }
-
-  if (step === 'foco') {
-    return (
-      <FocoInicial
-        despertou={despertou}
-        aoConcluir={() => { clearOpeningAreas(); setStep('entrada'); }}
-        aoVoltar={() => setStep('pesquisa')}
-      />
-    );
-  }
-
-  if (step === 'pesquisa') {
-    return (
-      <PesquisaInicial
-        despertou={despertou}
-        onConcluir={responder}
-        onPular={() => setStep('entrada')}
-      />
-    );
-  }
-
+  if (step === 'despertar') return <Abertura jaTenhoConta perguntas={perguntas} aoPerguntar={aoPerguntar} onComplete={entrar} onSkip={entrar} aoFalhar={seguir} />;
+  if (step === 'pesquisa') return <PesquisaInicial onConcluir={(r) => { guardar(r); entrar(); }} onPular={entrar} />;
   return <EntryWelcome direto={inicial === 'entrada'} />;
 }
 

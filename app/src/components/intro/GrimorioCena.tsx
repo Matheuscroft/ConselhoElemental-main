@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import {
   avancar, avancarPorToque, elementoAtual, encerrado, ESTADO_INICIAL, ORDEM_CERIMONIA, type ElementoCerimonia, type EstadoGrimorio, type SinalGrimorio,
@@ -14,6 +14,7 @@ import {
 } from '@/lib/intro/textos';
 import { ELEMENTO } from './cena/paleta';
 import { criarSomGrimorio, type SomGrimorio } from '@/lib/intro/som';
+import { RESPIRO, RITMO_SEM_VOZ, tempoDaOracao, type FalaId } from '@/lib/intro/narracao';
 import type { ControleGrimorio3D } from './cena';
 import { TEMPOS_HISTORIA } from './cena/tempos';
 import type { HzForcado } from '@/lib/intro/ritmo';
@@ -27,7 +28,36 @@ import './grimorio.css';
  * exactly once. Nothing here reads or writes progress, scoring, the account or storage: the parent
  * remembers that the opening was seen, exactly as before.
  */
+/** What the prologue needs from the scene that is waiting under it. */
+export interface PonteDoPrologo {
+  /** Points of the Seal on the closed cover, on screen; null while the 3D is not there. */
+  selo: (n: number) => readonly { readonly x: number; readonly y: number }[] | null;
+  /** The scene is drawn (or will not be: the static version is ready from the start). */
+  pronta: boolean;
+}
+
+/** What the questions get when they are asked inside the scene. */
+export interface CenaDasPerguntas {
+  /** Null in the static version. */
+  readonly cena: ControleGrimorio3D | null;
+  /** True when the four were woken by hand. */
+  readonly despertou: boolean;
+  falar(id: FalaId): void;
+  /** Every question is behind: the farewell, and the dive into the Seal. */
+  concluir(): void;
+}
+
 export interface GrimorioCenaProps {
+  /** The sound the prologue started inside the first touch; without it, the clasp's tap starts one. */
+  readonly som?: SomGrimorio | null;
+  /** The person asked for silence at the door: nothing starts a sound but the button. */
+  readonly semSom?: boolean;
+  /** Something covers the scene whole: it waits, still. */
+  readonly coberta?: boolean;
+  readonly ponte?: RefObject<PonteDoPrologo>;
+  /** The questions asked over the open book. Without them the ceremony ends at "Começar", as always. */
+  readonly perguntas?: (cena: CenaDasPerguntas) => ReactNode;
+  readonly aoPerguntar?: () => void;
   readonly at?: Date;
   readonly onSkip?: () => void;
   readonly onComplete?: (detail: { soundEnabled: boolean }) => void;
@@ -49,24 +79,34 @@ export interface GrimorioCenaProps {
 
 const reduzMovimento = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temWebGPU = () => typeof navigator !== 'undefined' && 'gpu' in navigator;
-const temWebGL2 = () => {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
-};
+
+/** What the browser tells about the device, for the first guess of the level. */
+function capacidades() {
+  const nav = typeof navigator === 'undefined' ? undefined : navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  let placa: string | undefined;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    if (gl) placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return { webgl2: !!gl, placa, memoria: nav?.deviceMemory, nucleos: nav?.hardwareConcurrency, economia: nav?.connection?.saveData };
+  } catch { return { webgl2: false }; }
+}
 
 const reducer = (estado: EstadoGrimorio, sinal: SinalGrimorio) => avancar(estado, sinal, TOTAL_ORACOES);
 
-export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaProps) {
+export function GrimorioCena({ at, onSkip, onComplete, bancada, som: somDaPorta = null, semSom = false, coberta = false, ponte, perguntas, aoPerguntar }: GrimorioCenaProps) {
   const momento = useMemo(() => at ?? new Date(), [at]);
   const lua = useMemo(() => lunarSnapshot(momento), [momento]);
   const [nivel, setNivel] = useState<NivelGrimorio>(() => bancada?.nivel ?? nivelInicial({
-    movimentoReduzido: reduzMovimento(), webgpu: temWebGPU(), webgl2: temWebGL2(),
+    movimentoReduzido: reduzMovimento(), webgpu: temWebGPU(), ...capacidades(),
   }));
   const [estado, enviar] = useReducer(reducer, ESTADO_INICIAL);
   const [pronta, setPronta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [transicao, setTransicao] = useState(false);
-  const [somLigado, setSomLigado] = useState(false);
-  const [somIniciado, setSomIniciado] = useState(false);
+  const [somLigado, setSomLigado] = useState(() => !!somDaPorta?.iniciado && !somDaPorta.mudo);
+  const [despedida, setDespedida] = useState(false);
   /** Caption of the last sound, in brackets, for ~1.8 s (only while the sound is on). */
   const [legendaSom, setLegendaSom] = useState<{ texto: string; chave: number } | null>(null);
   const legendaTimer = useRef(0);
@@ -79,6 +119,7 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
   }, []);
   useEffect(() => () => window.clearTimeout(legendaTimer.current), []);
   const somRef = useRef<SomGrimorio | null>(null);
+  if (somRef.current === null && somDaPorta) somRef.current = comLegendas(somDaPorta, legendar);
   const palcoRef = useRef<HTMLDivElement | null>(null);
   const cenaRef = useRef<ControleGrimorio3D | null>(null);
   const entregue = useRef(false);
@@ -134,6 +175,19 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
     // o 3D nasce uma vez por nível; a lua não muda durante a cerimônia
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nivel]);
+
+  /* ---------------- o prólogo por cima: a cena espera parada, e as faíscas perguntam onde está o Selo ---------------- */
+  useEffect(() => {
+    if (!ponte) return;
+    ponte.current = { selo: (n) => cenaRef.current?.seloDaCapaNaTela(n) ?? null, pronta: pronta || nivel === 'C' };
+  }, [ponte, pronta, nivel]);
+  const cobertaAntes = useRef(coberta);
+  useEffect(() => {
+    if (!pronta) return;
+    cenaRef.current?.pausar(coberta);
+    if (cobertaAntes.current && !coberta) cenaRef.current?.acenderCapa();
+    cobertaAntes.current = coberta;
+  }, [coberta, pronta]);
 
   /* ---------------- alvos acessíveis: posição escrita direto no DOM a partir do laço (sem estado do React) ---------------- */
   const alvoFechoRef = useRef<HTMLButtonElement | null>(null);
@@ -194,18 +248,28 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
   }, [estado.fase, entregar]);
 
   /* ---------------- abertura ---------------- */
+  /** Inside a touch: the sound starts here when nothing started it before. */
+  const ligarSom = useCallback(async () => {
+    const som = somRef.current ??= comLegendas(criarSomGrimorio(), legendar);
+    await som.iniciar();
+    som.carregarTrilha();
+    void som.prepararVoz('lenda');
+    setSomLigado(som.iniciado && !som.mudo);
+    return som;
+  }, [legendar]);
+
   const abrir = useCallback(async () => {
     if (estado.fase !== 'poster' || ocupado) return;
-    // o primeiro toque é o gesto que o iOS exige: o som nasce aqui, e o próprio trinco já soa
-    if (!somRef.current) somRef.current = comLegendas(criarSomGrimorio(), legendar);
-    const som = somRef.current;
-    const iniciando = som.iniciar().then(() => { setSomIniciado(som.iniciado); setSomLigado(som.iniciado && !som.mudo); });
+    // o primeiro toque é o gesto que o iOS exige: sem prólogo antes, o som nasce aqui, e o próprio trinco já soa
+    const iniciando = semSom && !somRef.current ? Promise.resolve() : ligarSom();
     enviar({ tipo: 'abrir' });
     const c = cenaRef.current;
     if (!c) { enviar({ tipo: 'aberto' }); return; }
     setOcupado(true);
     await iniciando;
     await c.abrir((evento, dur) => {
+      const som = somRef.current;
+      if (!som) return;
       if (evento === 'toque') som.cue('fecho.toque', { pan: 0.35 });
       else if (evento === 'giro') som.cue('fecho.giro', { pan: 0.35 });
       else if (evento === 'capa') som.cue('capa', { dur });
@@ -213,47 +277,107 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
     });
     setOcupado(false);
     enviar({ tipo: 'aberto' });
-  }, [estado.fase, ocupado, legendar]);
+  }, [estado.fase, ocupado, semSom, ligarSom]);
 
-  /* ---------------- lenda: uma oração por vez; o toque adianta ---------------- */
+  /* ---------------- lenda: a voz conduz a legenda; o toque adianta as duas ----------------
+   * Cada oração aparece quando o narrador chega a ela, pelo relógio do próprio áudio (se a aba sai de vista, os dois
+   * param juntos). Sem voz, os mesmos tempos correm um pouco mais depressa. */
   useEffect(() => {
     if (estado.fase !== 'lenda') return;
-    const { paragrafo, ate } = oracoesVisiveis(estado.oracao);
-    const fimParagrafo = ate === LENDA[paragrafo].length;
-    const espera = fimParagrafo ? 3200 : 1500;
-    somRef.current?.cue('lenda.linha');
-    const id = window.setTimeout(() => enviar({ tipo: 'oracao' }), espera);
-    return () => window.clearTimeout(id);
+    const { fala, inicio, fim } = tempoDaOracao(estado.oracao);
+    const som = somRef.current;
+    const agora = som?.posicaoDaFala();
+    const jaDizendo = agora?.id === fala && agora.t > inicio - 0.5 && agora.t < fim;
+    const comVoz = jaDizendo || !!som?.falar(fala, inicio);
+    const proxima = () => enviar({ tipo: 'oracao' });
+    if (!comVoz) {
+      som?.cue('lenda.linha');
+      const id = window.setTimeout(proxima, Math.max(1300, (fim - inicio) * RITMO_SEM_VOZ * 1000));
+      return () => window.clearTimeout(id);
+    }
+    let calou = 0;
+    const id = window.setInterval(() => {
+      const p = som?.posicaoDaFala();
+      if (p?.id === fala) { if (p.t >= fim) proxima(); return; }
+      // o narrador terminou o parágrafo: um respiro antes de seguir
+      calou ||= performance.now();
+      if (performance.now() - calou >= RESPIRO * 1000) proxima();
+    }, 60);
+    return () => window.clearInterval(id);
   }, [estado.fase, estado.oracao]);
+
+  /** Lines of the other beats: the closing phrase, and silence for whoever hurries ahead. */
+  useEffect(() => {
+    const som = somRef.current;
+    if (!som) return;
+    const f = estado.fase;
+    if (f === 'gesto' && som.posicaoDaFala()?.id.startsWith('lenda')) som.calar();
+    if (f === 'conselho' || f === 'final') void som.prepararVoz('perguntas');
+    if (f === 'final') som.falar('final');
+  }, [estado.fase]);
 
   /* ---------------- som: aba oculta suspende; o botão alterna ---------------- */
   useEffect(() => {
     const vis = () => { void (document.hidden ? somRef.current?.suspender() : somRef.current?.retomar()); };
     document.addEventListener('visibilitychange', vis);
-    return () => { document.removeEventListener('visibilitychange', vis); void somRef.current?.encerrar(300); };
-  }, []);
+    // o som que veio da porta é dela: o modo estrito monta duas vezes, e a cena não pode calar o que não abriu
+    return () => { document.removeEventListener('visibilitychange', vis); if (!somDaPorta) void somRef.current?.encerrar(300); };
+  }, [somDaPorta]);
   const alternarSom = useCallback(() => {
-    const som = somRef.current; if (!som?.iniciado) return;
-    som.definirMudo(!som.mudo); setSomLigado(!som.mudo);
-  }, []);
+    const som = somRef.current;
+    if (som?.iniciado) { som.definirMudo(!som.mudo); setSomLigado(!som.mudo); return; }
+    // quem entrou em silêncio e mudou de ideia: este toque abre o som, e a trilha entra se o livro já está aberto
+    void ligarSom().then((novo) => { if (estado.fase !== 'poster') novo.cue('luz.sobe'); });
+  }, [ligarSom, estado.fase]);
 
   const tocarFundo = useCallback(() => {
     // durante a transição, o toque acelera (a cena e o véu juntos)
     if (transicao) { cenaRef.current?.escalaTempo(Math.max(1, bancada?.velocidade ?? 1) * 2.5); veuRef.current?.acelerar(2.5); return; }
+    if (estado.fase === 'perguntas') return;
+    if (nivel === 'C' && estado.fase === 'poster') { void abrir(); return; }
     if (nivel === 'C') { enviar(avancarPorToqueSinal(estado)); return; }
     if (estado.fase === 'lenda') enviar({ tipo: 'oracao' });
-  }, [estado, nivel, transicao, bancada]);
+  }, [estado, nivel, transicao, bancada, abrir]);
 
-  const pular = useCallback(() => enviar({ tipo: 'pular' }), []);
+  /* ---------------- as perguntas, na mesma cena ---------------- */
+  const temPerguntas = !!perguntas;
+  const perguntar = useCallback((como: 'pular' | 'seguir') => {
+    const c = cenaRef.current;
+    aoPerguntar?.();
+    somRef.current?.calar();
+    void somRef.current?.prepararVoz('perguntas');
+    if (como === 'seguir') { void c?.irPara('perguntas', 1.8); enviar({ tipo: 'perguntar' }); return; }
+    // quem pula cai no livro aberto com o Selo desperto: a noite cobre a mudança
+    setOcupado(true);
+    const veu = criarVeu();
+    void veu.cobrir({ tom: 'noite', ms: 220 }).then(async () => {
+      enviar({ tipo: 'perguntar' });
+      if (c) await Promise.race([c.prontoParaPerguntas(), new Promise((r) => window.setTimeout(r, 2500))]);
+      setOcupado(false);
+      await veu.revelar({ tom: 'noite', ms: 420, mesmaCena: true });
+    });
+  }, [aoPerguntar]);
+  const concluirPerguntas = useCallback(() => {
+    if (entregue.current) return;
+    setDespedida(true);
+    const disse = somRef.current?.falar('personagem');
+    window.setTimeout(() => enviar({ tipo: 'comecar' }), disse ? 2100 : 1500);
+  }, []);
+  const falarPergunta = useCallback((id: FalaId) => {
+    const som = somRef.current;
+    if (!som?.iniciado) return;
+    void som.prepararVoz('perguntas').then((ha) => { if (ha && !entregue.current) som.falar(id); });
+  }, []);
+
+  const pular = useCallback(() => { if (ocupado && estado.fase !== 'abrindo') return; if (temPerguntas) perguntar('pular'); else enviar({ tipo: 'pular' }); }, [temPerguntas, perguntar, ocupado, estado.fase]);
   const comecar = useCallback(() => {
+    if (temPerguntas) { somRef.current?.cue('final.botao'); perguntar('seguir'); return; }
     if (!somRef.current && bancada?.inicio === 'final') {
       // ensaio que começou no final: o toque do Começar é o gesto que libera o áudio
-      const som = comLegendas(criarSomGrimorio(), legendar);
-      somRef.current = som;
-      void som.iniciar().then(() => { setSomIniciado(som.iniciado); setSomLigado(som.iniciado && !som.mudo); });
+      void ligarSom();
     }
     somRef.current?.cue('final.botao'); enviar({ tipo: 'comecar' });
-  }, [bancada, legendar]);
+  }, [bancada, ligarSom, temPerguntas, perguntar]);
 
   /* ---------------- gestos (níveis A e B): câmera, convite, dedo e alternativa de toque ---------------- */
   const em3D = nivel !== 'C' && pronta;
@@ -634,11 +758,13 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
     : null;
 
   return (
-    <section className="grimorio" data-fase={estado.fase} data-nivel={nivel} data-pronta={pronta} data-transicao={transicao ? 'historia' : undefined} aria-labelledby="grimorio-titulo">
+    <section className="grimorio" data-fase={estado.fase} data-nivel={nivel} data-pronta={pronta} data-transicao={transicao ? 'historia' : undefined} data-despedida={despedida || undefined} aria-labelledby="grimorio-titulo" inert={coberta}>
       <h2 id="grimorio-titulo" className="sr-only">{TEXTO.titulo}</h2>
       <div className="grimorio-poster" aria-hidden="true" />
       {nivel !== 'C' ? <div ref={palcoRef} className="grimorio-palco" aria-hidden="true" /> : null}
-      <div className="grimorio-toque" onClick={tocarFundo} aria-hidden="true" />
+      {nivel === 'C' && !encerrado(estado) && estado.fase !== 'final' && estado.fase !== 'perguntas'
+        ? <button type="button" className="grimorio-toque" onClick={tocarFundo} aria-label={estado.fase === 'poster' ? TEXTO.abrirRotulo : elementoAtual(estado) ? INSTRUCAO[elementoAtual(estado)!].alvo : TEXTO.avancar} />
+        : <div className="grimorio-toque" onClick={tocarFundo} aria-hidden="true" />}
 
       {pronta && nivel !== 'C' && estado.fase === 'poster' ? (
         <button
@@ -667,10 +793,8 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
       ) : null}
 
       <div className="grimorio-topo">
-        {somIniciado ? (
-          <button type="button" className="grimorio-pilula" aria-pressed={somLigado} onClick={alternarSom}>{somLigado ? TEXTO.somDesligar : TEXTO.somLigar}</button>
-        ) : <span />}
-        {!encerrado(estado) && estado.fase !== 'final' ? <button type="button" className="grimorio-pilula" onClick={pular}>{TEXTO.pular}</button> : null}
+        {somDaPorta || semSom || somRef.current ? <button type="button" className="grimorio-pilula" onClick={alternarSom}>{somLigado ? TEXTO.somDesligar : TEXTO.somLigar}</button> : <span />}
+        {!encerrado(estado) && estado.fase !== 'final' && estado.fase !== 'perguntas' ? <button type="button" className="grimorio-pilula" onClick={pular}>{TEXTO.pular}</button> : null}
       </div>
 
       {lenda ? (
@@ -685,7 +809,10 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
         </div>
       ) : null}
 
-      {estado.fase === 'final' || transicao ? (
+      {estado.fase === 'perguntas' && !despedida && perguntas ? perguntas({ cena: em3D ? cenaRef.current : null, despertou: estado.despertos.length === ORDEM_CERIMONIA.length, falar: falarPergunta, concluir: concluirPerguntas }) : null}
+      {despedida ? <div className="grimorio-lenda grimorio-despedida" role="status"><p className="grimorio-frase">{TEXTO.despedida}</p></div> : null}
+
+      {(estado.fase === 'final' || transicao) && !despedida ? (
         <div className="grimorio-lenda grimorio-final">
           <p className="grimorio-frase">{TEXTO.frase}</p>
           <span className="grimorio-filete" aria-hidden="true" />
@@ -701,8 +828,8 @@ export function GrimorioCena({ at, onSkip, onComplete, bancada }: GrimorioCenaPr
         ) : null}
         {instrucao ? <p className="grimorio-instrucao" aria-live="polite">{instrucao}</p> : null}
         {estado.fase === 'gesto' && elemento ? <p className="grimorio-alternativa">{INSTRUCAO[elemento].toque}</p> : null}
-        {estado.fase === 'lenda' || (nivel === 'C' && !encerrado(estado) && estado.fase !== 'final') ? <p className="grimorio-alternativa">{TEXTO.avancar}</p> : null}
-        {estado.fase === 'final' || transicao ? <button type="button" className="ds-botao grimorio-comecar" data-tipo="primario" onClick={comecar} disabled={transicao}>{TEXTO.comecar}</button> : null}
+        {estado.fase === 'lenda' || (nivel === 'C' && !encerrado(estado) && estado.fase !== 'final' && estado.fase !== 'perguntas') ? <p className="grimorio-alternativa">{TEXTO.avancar}</p> : null}
+        {(estado.fase === 'final' || transicao) && !despedida ? <button type="button" className="ds-botao grimorio-comecar" data-tipo="primario" onClick={comecar} disabled={transicao}>{TEXTO.comecar}</button> : null}
       </div>
       <p className="sr-only" aria-live="polite">{TEXTO.progresso(estado.despertos.length)}</p>
     </section>

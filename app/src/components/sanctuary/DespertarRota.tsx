@@ -1,7 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AberturaSegura } from '@/components/intro/AberturaSegura';
-import { GrimorioCena } from '@/components/intro/GrimorioCena';
+import { Abertura } from '@/components/intro/Abertura';
 
 /**
  * The awakening (the grimoire) watched again from settings. Unlike the first open, it leads
@@ -14,11 +13,7 @@ export function DespertarRota() {
   // o Santuário já carregado enquanto a cerimônia roda: na transição ele monta pintado debaixo do véu, sem "Preparando"
   useEffect(() => { void import('@/pages/ElementalPreview').catch(() => undefined); }, []);
 
-  return (
-    <AberturaSegura aoFalhar={voltar}>
-      <GrimorioCena onComplete={voltar} onSkip={voltar} />
-    </AberturaSegura>
-  );
+  return <Abertura onComplete={voltar} onSkip={voltar} aoFalhar={voltar} />;
 }
 
 export default DespertarRota;
