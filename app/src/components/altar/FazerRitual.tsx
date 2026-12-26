@@ -22,6 +22,7 @@ import { CampoDeMinutos, EscolhaDoSentir } from './comum';
 import { DesenhoDoSigilo } from './DesenhoDoSigilo';
 import { EscritaNoRitual } from './EscritaNoRitual';
 import { fazer } from './fazer';
+import { Marca } from './Marca';
 import { SepareAntes } from './Materiais';
 import { ObjetoNaLuz, type ObjetoDaCerimonia } from './ObjetoNaLuz';
 import { criarSom } from './som-ritual';
@@ -122,6 +123,7 @@ export function FazerRitual({ ritual, guiado, objeto, grupo, aoConcluir, pergunt
         {objeto && i !== ANOTAR && <ObjetoNaLuz objeto={objeto} luz={i === ENTRADA ? 0 : luzDoObjeto(i, total)} />}
         {i === ENTRADA ? <div className="altar-cena" key="entrada">
           {ritual.intencao && <p ref={guia} tabIndex={-1} className="altar-guia">{ritual.intencao}</p>}
+          {ritual.marca && !objeto && <div className="altar-marca-grande"><Marca marca={ritual.marca} /></div>}
           {ritual.materiais && <SepareAntes materiais={ritual.materiais} />}
           {ritual.associacoes && <p className="liceu-nota">Associações: {ritual.associacoes.join(', ')}</p>}
           {guiado?.entrada(som, trocarSom)}
@@ -133,6 +135,7 @@ export function FazerRitual({ ritual, guiado, objeto, grupo, aoConcluir, pergunt
           {!guiado && passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
           {passo.tipo !== 'escrita' && antes && lembraAFrase(passo.texto) && <blockquote className="altar-frase">{antes}</blockquote>}
           {passo.tipo !== 'escrita' && tracos.length > 0 && lembraODesenho(passo.texto) && <div className="altar-ritual-desenho" role="img" aria-label="O seu desenho"><DesenhoDoSigilo tracos={tracos} /></div>}
+          {passo.tipo !== 'escrita' && !tracos.length && ritual.marca && lembraODesenho(passo.texto) && <div className="altar-ritual-desenho altar-ritual-marca"><Marca marca={ritual.marca} /></div>}
           {passo.tipo === 'escrita' && <EscritaNoRitual texto={escritos[passo.id] ?? ''} aoEscrever={texto => setEscritos({ ...escritos, [passo.id]: texto })} tracos={tracos} aoDesenhar={setTracos} letras={comDesenho && antes ? letrasDoSigilo(antes) : undefined} comecarDesenhando={comDesenho} />}
           {passo.vezes && <Contador vezes={passo.vezes} />}
           {guiado ? guiado.passo(i, som, () => setI(i + 1)) : <Tempo passo={passo} som={som} aoRespirar={setSopro} />}
