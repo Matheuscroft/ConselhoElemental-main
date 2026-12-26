@@ -934,6 +934,20 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 - **Desenhos próprios:** 59 (`scripts/desenhos/cenas-da-cabala.mjs`), com a opção `--cabala`, e a capa em Explorar.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `juntar-faiscas` e `falar-a-sos`, valem como qualquer ritual. Testes em `tests/altar/cabala-ampla.test.mjs`.
 
+### 53. Sonhos e viagem astral por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?sonhos=<sala ou cena>`, pela porta Moderna e mental em Explorar, pela ponte Sonhos, por três fichas do Compêndio e por O que é magia. O guia é `lib/altar/guias/sonhos.ts`.
+- **O campo da noite é o índice**, com dez lugares: a noite por dentro (5), tipos de sonho (7), lembrar e anotar (5), sonho lúcido (7), viagem astral (8), quando assusta (5), o que os povos contam (9), a casa de Jung (6), verdade e invenção (6) e a história com as fontes.
+- **Cada cena** separa o que se conta do que se mediu, e traz um exemplo de hoje, uma pergunta e três gestos.
+- **O diário continua no Repouso.** Esta página só lê as etiquetas que se repetem em dois sonhos ou mais, para mostrar os sinais de sonho. O diário do Repouso e as práticas Sonho lúcido e Projeção do Sopro levam a ela, e ela leva a eles.
+- **Uma noite inteira:** a pessoa arrasta a hora e vê a fase de uma noite média de oito horas. É um desenho médio, não uma medida da noite dela.
+- **Conversar com o sonho:** oito figuras comuns, três perguntas cada. Nenhuma diz o que o sonho significa. Nada é guardado.
+- **Jung entra como sala**, porque é psicologia, e não tradição nem religião. Uma página própria sobre ele e o inconsciente é ideia para Matheus escolher.
+- **Limites escritos:** a página não interpreta, não prevê e não trata. O sono vem antes da técnica: ela não pede para acordar de propósito e diz quando deixar de lado e quando procurar ajuda.
+- **Dito com honestidade:** não há prova de que alguém veja de longe fora do corpo nem de que o sonho mostre o futuro; o "método Senoi" não era dos Senoi; "tempo do sonho" traduz mal a palavra dos povos da Austrália; curso que cria medo para vender proteção tem cena própria.
+- **Desenhos próprios:** 60 (`scripts/desenhos/cenas-dos-sonhos.mjs`), com a opção `--sonhos`, e a capa em Explorar. Nenhum imita a arte de um povo nem mostra profeta.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-ao-sonho` e `partir-e-voltar`, valem como qualquer ritual. Testes em `tests/altar/sonhos-por-dentro.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
