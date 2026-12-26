@@ -21,7 +21,7 @@ import { DAILY_EXERCISE_GOAL_MINUTES } from '@/lib/fitness-kit/constants';
 import { FITNESS_COPY } from '@/lib/fitness-kit/copy';
 import { formatMinutes } from '@/lib/fitness-kit/format';
 import { useWeekStartsOnPreference } from '@/lib/temporal';
-import { useAppStore } from '@/stores/appStore';
+import { usePrana } from '@/components/prana/use-prana';
 
 const WEEKLY_SESSIONS_GOAL = 3;
 const whole = (value: number) => String(Math.round(value));
@@ -30,7 +30,7 @@ const ordem = (valor: number) => ({ '--ordem': valor }) as CSSProperties;
 const HealthToday: React.FC = () => {
   const navigate = useNavigate();
   const sessions = useFitnessHistory();
-  const prana = useAppStore(state => state.user?.pranaLevel);
+  const prana = Math.round(usePrana().at(-1)?.valor ?? 100);
   const { weekStartsOn } = useWeekStartsOnPreference();
   const luz = useSaudeLuz();
 
@@ -63,10 +63,10 @@ const HealthToday: React.FC = () => {
       {
         id: 'prana',
         label: 'Prana',
-        value: (prana ?? 0),
+        value: prana,
         max: 100,
-        display: prana == null ? 'Não informado' : `${prana.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}/100`,
-        count: prana == null ? undefined : { value: prana, format: (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}/100` },
+        display: `${prana}/100`,
+        count: { value: prana, format: (value) => `${Math.round(value)}/100` },
         color: '#6697F2',
         trackColor: 'rgba(102, 151, 242, 0.2)',
       },

@@ -91,7 +91,7 @@ const tools = [
 
 - ✅ `create_draft_item` cria um registro exclusivo do Inbox, fora de `actions`, com `lifecycle_type = null` e `area_primary_id = null` — segue exatamente a regra de Rascunhos ([01-Hierarquia-e-Tipos.md](../01-Domain-Core/01-Hierarquia-e-Tipos.md)).
 - ✅ `classify_item` exige `area_primary_id` explícito — o LLM deve perguntar ao usuário se a área não estiver clara na fala/texto (nunca infere área silenciosamente, mesma regra de não-inferência do domínio).
-- ✅ `complete_item` dispara o mesmo cálculo de `ExecutionLog` do Motor de Pontuação/Energia — inclusive débito/recuperação de Prana quando aplicável.
+- ✅ `complete_item` dispara o mesmo cálculo de `ExecutionLog` do Motor de Pontuação/Energia ; o Prana é recalculado a partir dos registros.
 - ✅ Toda tool call é auditada (log de qual função foi chamada, com quais parâmetros, por qual `user_id` e a partir de qual mensagem de chat).
 - ✅ Ações destrutivas, externas ou que descartem progresso sem possibilidade de Undo exigem confirmação explícita antes da tool call. Uma intenção clara de concluir um item pode ser processada pelo comando normal do Core.
 - ❌ Não existe tool genérica de "executar SQL" ou "editar qualquer campo" — o LLM só acessa as operações de domínio explicitamente expostas.
@@ -112,9 +112,9 @@ assistant-chat (Gemini) interpreta:
     ao usuário se deseja classificar como Hábito recorrente
         ↓
 assistant-execute-tool roda contra o Core Engine
-  → ExecutionLog criado, Prana recuperado (task_energy_type='RESTORATIVE')
+  → ExecutionLog criado; o Prana é recalculado
         ↓
-Resposta ao usuário: "Registrado! Você meditou 20 minutos e recuperou +20 de Prana."
+Resposta ao usuário: "Registrado! Você meditou 20 minutos: +15 de Prana, o máximo do dia."
 ```
 
 ---

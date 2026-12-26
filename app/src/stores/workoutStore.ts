@@ -13,6 +13,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { progressStorage } from '@/lib/storage/progress-storage';
 import { useAppStore } from '@/stores/appStore';
 import { LIMITE_DA_INTENCAO, LIMITE_DA_NOTA, type PraticaDaLuta } from '@/lib/altar/lutas';
+import { pranaDeAgora } from '@/lib/prana/loja';
 import { completeFitnessSession, scheduleWorkoutAsHabit, scheduleSequenceAsRotation, workoutHabitData } from '@/lib/workout/fitness-core-adapter';
 import { projectTemplateReward } from '@/lib/workout/native-reward-preview';
 import { calculateEstimatedDuration } from '@/lib/workout/workout-duration';
@@ -513,9 +514,9 @@ export const useWorkoutStore = create<WorkoutState>()(
       getExerciseById: (readableId) => catalogDefinition(readableId),
 
       getResourceSnapshot: () => {
-        // Provisional: Prana stays still (Matheus, 02/12/2026; spending and recovery come later); Stamina is calculated later.
+        // Prana is worked out from what the modules keep (ADR-040), never stored; Stamina is calculated later.
         const appState = useAppStore.getState();
-        const basePrana = appState.user.pranaLevel ?? 100;
+        const basePrana = pranaDeAgora(appState, new Date());
         const baseStamina = Math.min(100, 60 + Math.max(0, appState.getCompletedTasksToday()) * 8);
         return { basePrana, pranaSpentByWorkoutsToday: 0, currentPrana: basePrana, baseStamina, staminaSpentByWorkoutsToday: 0, currentStamina: baseStamina };
       },

@@ -103,9 +103,9 @@ IDs de tabelas de domínio e FKs são UUID v4 textuais. `element_code` e `area_c
     ┌─────────────────────────────────────────────────────────────────────┐
     │  PRANA (Energia) — recurso global do usuário                        │
     │                                                                     │
-    │  Custo por effort_level:   1=-5   2=-10   3=-15   4=-25   5=-35     │
-    │  Restaurador (Sono/Meditação): recupera Prana em vez de custar     │
-    │  Veneno: custa Prana normalmente, mas gera 0 pontos elementais      │
+    │  Gasta por hora: acordado 2; esforço 1 a 5 = 2, 3, 5, 10, 15        │
+    │  Enche: sono 60, comida 15, água 10, respirar 15, lazer 10 por dia  │
+    │  Veneno: gera 0 pontos elementais                                   │
     │  Teto por esforço: 10, 25, 50, 100 ou 200 pontos/folha              │
     └─────────────────────────────────────────────────────────────────────┘
 
