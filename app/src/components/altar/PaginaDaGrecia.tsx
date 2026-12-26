@@ -1,12 +1,13 @@
 /** A Grécia e Roma (ADR-031, seção 30): uma paisagem com dez lugares é o desenho e o índice, cada lugar é uma cena que passa de lado, e depois vêm os doze do Olimpo com os dois nomes, a máxima do dia, o fio das Moiras, a data à romana com as festas, as quatro raízes, os rios, os valores, as contas, as práticas e a história. Mora em `/altar?grecia=…`. Ler não dá pontos e nada do que se toca aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { CONTAS_DA_GRECIA, DA_PORTA, dataRomana, FESTAS, FORCAS, LUGARES, marcosDoMes, MAXIMAS, maximaDoDia, MESES, MOIRAS, OLIMPICOS, PALAVRAS, PRATICAS_DA_GRECIA, proximaFesta, RAIZES, RIOS, TEXTOS_DA_GRECIA, VALORES, type FioId, type LugarId } from '@/lib/altar/guias/grecia';
 import type { Cena } from '@/lib/altar/guias/tipos';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = LUGARES.map(lugar => lugar.id);
 const cena = (id: string) => `/compendio/grecia/cenas/${id}.webp`;
@@ -23,7 +24,7 @@ export default function PaginaDaGrecia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Grécia e de Roma"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Grécia e de Roma"><VoltaDaPagina pagina="grecia" /></nav>
     <header className="ds-topo-guia"><h1>Grécia e Roma</h1><p>{TEXTOS_DA_GRECIA.abertura}</p></header>
 
     <section aria-labelledby="grecia-mapa">

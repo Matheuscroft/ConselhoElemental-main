@@ -1,6 +1,6 @@
 /** A geomancia (ADR-031, seção 43): uma bandeja de areia com as 16 figuras é o desenho e o índice. Depois vêm a leitura riscada na hora, como perguntar, duas figuras que geram uma terceira, os parentes pelo mundo e a história. Mora em `/altar?geomancia=…`, com o nome de uma figura, de um parente ou `ler`. Ler não dá pontos, e só fica guardado o que a pessoa leva ao Oráculo. */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ExternalLink, RotateCcw, Sparkles } from 'lucide-react';
+import { BookOpen, ExternalLink, RotateCcw, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { COMO_PERGUNTAR_A_TERRA, LINHAS_DA_FIGURA, PARENTES_DA_GEOMANCIA, TEXTOS_DA_GEOMANCIA, desenhoDaFigura, desenhoDoParente, fichaDaFigura } from '@/lib/altar/guias/geomancia';
@@ -10,6 +10,7 @@ import { CenasDaSala } from './CenasDaSala';
 import './iching.css';
 import { Areia, FolhaDaFigura, LeituraDaTerra, Pontos, TextoDaFigura } from './Geomancia';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const ORACULO = { rotulo: 'A geomancia no Oráculo', para: '/oraculo?arte=geomancia' }, MODELO = 'pergunta-a-terra';
 const PARENTES = { ...PARENTES_DA_GEOMANCIA, curto: '', lugar: '', x: 0, y: 0, tema: '' };
@@ -30,7 +31,7 @@ export default function PaginaDaGeomancia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da geomancia"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da geomancia"><VoltaDaPagina pagina="geomancia" /></nav>
     <header className="ds-topo-guia"><h1>Geomancia</h1><p>{TEXTOS_DA_GEOMANCIA.abertura}</p></header>
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => leitura.current?.scrollIntoView({ block: 'start' })}>Fazer uma leitura agora</button></div>
 

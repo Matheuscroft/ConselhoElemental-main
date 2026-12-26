@@ -106,7 +106,7 @@ test('todo atalho leva a algum lugar, e a página se acha pelo Altar e pelas fic
   for (const para of todos) { const ficha = /compendio=(.+)$/.exec(para)?.[1]; if (ficha) assert.ok(fichas.has(ficha) || paginas.has(ficha), para); }
   for (const id of ['magia-cerimonial', 'golden-dawn', 'thelema', 'abramelin', 'magia-enoquiana', 'magia-salomonica']) { assert.ok(fichas.has(id), id); assert.ok(lib.LIGACOES[id].some(item => item.para.startsWith('/altar?cerimonial=')), id); }
   for (const lugar of Object.values(lib.LIGACOES).flat()) { const sala = /cerimonial=(.+)$/.exec(lugar.para)?.[1]; if (sala) assert.ok(lib.salaDoTemplo(sala), sala); }
-  assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /cerimonial !== null/); assert.match(ler('Caminhos'), /\/altar\?cerimonial=/);
+  assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /cerimonial !== null/); assert.match(readFileSync('src/lib/altar/explorar.ts', 'utf8'), /\/altar\?cerimonial=/);
 });
 
 test('sem promessa: cuidados, respeito aos nomes e a evocação só como história', () => {

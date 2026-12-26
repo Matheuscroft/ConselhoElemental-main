@@ -810,6 +810,18 @@ Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A pala
 - **Desenhos próprios:** 22 cenas (`scripts/desenhos/cenas-da-geomancia.mjs`), com a opção `--geomancia`. Os pontos de cada figura aparecem no céu da cena.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-a-terra` e `duas-tacas`, valem como qualquer ritual. Testes em `tests/altar/geomancia.test.mjs`.
 
+### 44. Explorar: as nove portas e as pontes (aprovado por Matheus em 26/12/2026)
+
+Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que mostre o que é distinto do quê, e pontes entre assuntos parecidos. Escolheu, num protótipo, as portas como entrada e o céu para as pontes.
+
+- **Onde:** aba Explorar (`/altar?aba=explorar`), `/altar?porta=<grupo>` e `/altar?ponte=<assunto>`; `?ponte=` vazio é o céu com todas. A aba Caminhos fica só com o que é da pessoa: caminhos escolhidos, afinidade e presenças. Onde as seções anteriores dizem "aba Caminhos (Para explorar)", leia Explorar.
+- **Nove portas:** são os nove grupos da seção 1, cada um com símbolo e cor. Dentro: "O que é próprio daqui", "Não confunda", as páginas com desenho, as fichas em partes (Índia, China, Japão...) e as pontes. Afro-brasileira e Indígena ainda não têm página com desenho, e a tela diz por quê.
+- **Oito pontes:** elementos, som e palavra, corpo e respiração, céu e planetas, anjos e espíritos, ervas e pedras, símbolos e selos, proteção e limpeza. Cada uma diz o que se parece e o que muda, e cada voz abre no lugar certo da página ou da ficha. Os textos resumem o que essas páginas já contam, com as fontes delas.
+- **Uma busca só:** páginas, portas, pontes, runas, pedras, ervas, espíritos, anjos, quem acompanha, temas e tradições (`Achados.tsx`, que também serve ao Compêndio). As fichas só carregam quando alguém busca.
+- **Voltar:** cada página volta para a sua porta (`VoltaDaPagina`), e não mais para a aba Hoje.
+- **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
+- **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

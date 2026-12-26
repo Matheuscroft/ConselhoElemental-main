@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { FiguraExercicio } from '@/components/fitness-kit/FiguraExercicio';
 import { Folha } from '@/components/ui/Folha';
@@ -10,6 +10,7 @@ import { CenasDaSala } from './CenasDaSala';
 import { SaudacaoAoSol } from './SaudacaoAoSol';
 import { UsarNaVida } from './UsarNaVida';
 import { FIGURAS_DO_YOGA } from './figuras-do-yoga';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/yoga/cenas/${id}.webp`, MESMO_LUGAR = { mesmoLugar: true };
 const Postura = ({ id }: { id: string }) => <span className="yoga-postura" aria-hidden="true"><FiguraExercicio padraoId={id} padrao={FIGURAS_DO_YOGA[id]} elemento="agua" animar={false} fase={0} janela="4 6 92 92" /></span>;
@@ -27,7 +28,7 @@ export default function PaginaDoYoga({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Yoga"><Link className="ds-elo" to="/altar?aba=caminhos"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Yoga"><VoltaDaPagina pagina="yoga" /></nav>
     <header className="ds-topo-guia"><h1>Yoga</h1><p>{TEXTOS_DO_YOGA.abertura}</p></header>
 
     <nav className="casa-bruxa yoga-montanha" aria-label="Os oito passos na montanha">
