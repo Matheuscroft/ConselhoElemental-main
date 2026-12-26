@@ -92,7 +92,7 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
       <dl>{TEXTOS_DO_TAOISMO.historia.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}</dl>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS_DO_TAOISMO.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS_DO_TAOISMO.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS_DO_TAOISMO.deOnde}</p>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=taoismo">A ficha do Taoismo</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?kundalini=chinesa">A volta do sopro</Link><Link className="ds-elo" to="/altar?compendio=taoismo">A ficha do Taoismo</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;
