@@ -660,6 +660,20 @@ Mora em `/altar?cerimonial=<sala ou ritual>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `o-que-falta-hoje` e `espelho-dos-quatro`, valem como qualquer ritual. Testes em `tests/altar/elemental.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de Fábio.
 
+### 35. A magia popular brasileira por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?popular=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do benzimento, das simpatias, da figa, da carranca, da promessa, da fitinha, da católica popular e dos sacramentais.
+- **A vila é o índice.** Cada lugar do desenho abre uma sala, uma por vez: a igrejinha (cinco promessas), a casa da benzedeira (cinco males que se benzem), a porta da casa (seis amuletos), a fogueira (três santos de junho e as adivinhações), o quintal (as sete ervas), a varanda (seis simpatias), o mastro (a fitinha), a praia (cinco costumes da virada) e a sombra da mangueira (a história). Sem pedido, abre no benzimento.
+- **"Três nós":** a pessoa escolhe a cor, escreve três pedidos e vê os nós se fecharem; depois escolhe um passo seu. "O que combina com hoje?" leva da frase do dia a um costume. Nada do que se escreve é guardado.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos.
+- **Saúde primeiro:** todo mal que se benze traz o que pede atendimento. Cobreiro é herpes-zóster, e o texto fala das 72 horas. As plantas venenosas têm o número do centro de intoxicação.
+- **Respeito:** umbanda, candomblé e jurema são religiões e não entram como folclore; onde um costume vem delas (o branco, as sete ondas), está escrito. Nenhuma reza é copiada. Os santos aparecem pelos sinais, sem rosto. Amor não se amarra.
+- **A dúvida fica escrita:** muita origem contada na internet não tem prova, e a página diz quais.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 8 peças em 3D (`scripts/desenhos/popular.mjs`) e 41 cenas (`cenas-populares.mjs`), com a opção `--popular`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
