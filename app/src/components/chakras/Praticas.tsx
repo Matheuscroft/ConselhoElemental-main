@@ -55,7 +55,7 @@ function Poses({ chakra }: { chakra: ChakraId }) {
   const poses = POSES[chakra].map(id => YOGA_POSES.find(pose => pose.id === id)!).filter(Boolean)
     .sort((a, b) => Number(b.level === 'Iniciante') - Number(a.level === 'Iniciante'));
   return <section className="chak-pratica" aria-label="Yoga">
-    <p className="chak-nota">A ficha de cada postura, em Treinos, traz o nível e os cuidados.</p>
+    <p className="chak-nota">A ficha de cada postura, em Treinos, traz o nível e os cuidados. <Link className="ds-elo" to="/altar?yoga=">O yoga por dentro</Link></p>
     <ul className="chak-poses">
       {poses.map(pose => <li key={pose.id}><Link to={`/treinos?source=yoga&exercise=${pose.id}`}>
         <strong>{pose.namePt}</strong><small>{pose.nameSanskrit} · {pose.level}</small>

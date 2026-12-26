@@ -372,7 +372,7 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 
 - **Ficha:** nome, tipo, para quê, ingredientes (com ligação às plantas do Jardim), quando fez, até quando guardar e o que achou.
 - **O app registra a receita da pessoa; não receita.** Sem dose, sem indicação e sem promessa de cura.
-- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir.
+- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir. **Exceção aprovada por Matheus em 25/12/2026:** vinagre, fermento de pão e sal de ervas, só como comida, no "Laboratório em casa" (seção 38).
 - **Pontos:** cadastrar não paga. Preparar com um ritual paga como ritual, pela regra que já existe.
 
 **Transmutação mental (fase 8, com a Opus).** Levar um estado ao seu oposto, do medo à coragem, pela atenção e pela vontade. É o que o Caibalion ensina, com as leis do Mentalismo, da Vibração e da Polaridade.
@@ -479,7 +479,11 @@ A ordem:
   - **Fonte:** a edição de 1533, exemplar da Biblioteca do Congresso, em domínio público. A inglesa de 1651 tem erros nos números e, no exemplar disponível, corta o selo do Sol. Um teste confere que toda linha, coluna e diagonal soma certo.
   - **Traçar uma palavra:** cada letra vira um número e a linha passa por eles. O desenho pode ser guardado como sigilo da pessoa e, assim, servir de símbolo num ritual ou objeto. Não pede SQL.
   - **O espírito** de cada planeta aparece só pelo nome, porque o livro o liga ao que é ruim.
-- **Próximas partes:** usar o próprio selo de um anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Selo como símbolo (25/12/2026):** os 28 selos de anjos dos dias, espíritos olímpicos, planetas e inteligências podem marcar um ritual, um feitiço ou um objeto, ao lado dos símbolos e dos sigilos. Ficam em "Símbolo", num grupo que abre com um toque, e "Usar num ritual" nas páginas de anjos e planetas abre um ritual novo já com o selo. O símbolo de um ritual aparece no cartão, na entrada e no passo que fala de selo, símbolo ou desenho. A marca é "selo:anjo:miguel" e não pede SQL. Os da Goétia e os espíritos dos planetas ficam fora da lista, e um teste vigia isso.
+- **Quarta parte, daimon, gênio e anjo da guarda (25/12/2026):** `/altar?compendio=guarda`, com oito cenas desenhadas para o app: fravashi, daimon, o bom daimon, gênio, anjo da guarda, os anjos que guardam e os que escrevem, fylgja e o Sagrado Anjo Guardião. Cada uma diz quem é, o que se conta, com o que não confundir e um gesto para o dia. Depois vêm os três lado a lado e como a palavra daimon virou demônio.
+  - São ideias parentes, não a mesma coisa, e a página diz isso. No islã a cena mostra os livros, e não os anjos.
+  - Só história: não ensina a chamar ninguém. Quem ouve uma voz que assusta é mandado a um profissional de saúde.
+  - **Conferido na fonte:** Platão (Apologia, Banquete, Fédon e República) e o Catecismo, 336. O resto vem da Wikipédia em inglês. Os textos são resumo de Astro Boy, à espera de Matheus.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ### 22. A Teosofia por dentro (escolha de Matheus em 25/12/2026)
@@ -644,6 +648,92 @@ Mora em `/altar?cerimonial=<sala ou ritual>`.
 - **Desenhos próprios:** 13 peças em 3D (`scripts/desenhos/celta.mjs`) e 52 cenas (`cenas-da-celta.mjs`), com a opção `--celta`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-velas` e `cinco-riachos`, valem como qualquer ritual. Testes em `tests/altar/celta.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
+
+### 33. A magia elemental por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?elemental=<sala ou cena>`, pela aba Caminhos ("Para explorar", junto da Bruxaria e da Wicca) e pelas fichas da magia elemental, de Franz Bardon e dos temas dos elementos e dos elementais.
+- **É uma vertente de hoje.** O nome foi escolhido porque muita gente já fala em magos e bruxas dos elementos. A página diz que não é uma religião antiga e separa a ficção da prática.
+- **A ilha é o índice.** Cada parte do desenho abre uma sala, uma por vez: o pico (ar), o vulcão (fogo), a cachoeira (água), a horta (terra), a árvore (o quinto elemento), a fonte quente (as seis combinações), o lago (qual é o seu elemento), o barco (pelo mundo) e a gruta (ficção e história). Sem pedido, abre no fogo.
+- **Uma linha só nos quatro caminhos,** a ocidental: qualidades, estação, objetos, o que falta e o que sobra, e onde o elemento aparece na astrologia, no tarô, em Paracelso, na magia cerimonial, na Wicca e bruxaria e na geomancia. Onde os autores discordam (varinha e lâmina, água e terra nas estações), está escrito.
+- **As outras tradições ficam à parte,** em "Pelo mundo": seis que contam os mesmos quatro e oito que contam de outro jeito, cada uma com o que é parecido e o que é diferente. Os orixás não cabem numa tabela de quatro, e a página diz isso.
+- **"Qual é o seu elemento?"** é um espelho, não um destino: seis perguntas mostram o que mais aparece e o que falta. "Que elemento falta hoje?" leva a uma prática. Nada do que se responde é guardado.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. Cada elemento leva ao pilar do app.
+- **Cuidado:** fogo, fumaça, plantas e pedras têm aviso; as cenas de emoção trazem o 188; falta e sobra não são diagnóstico.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 4 peças em 3D (`scripts/desenhos/elemental.mjs`) e 39 cenas (`cenas-elementais.mjs`), com a opção `--elemental`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `o-que-falta-hoje` e `espelho-dos-quatro`, valem como qualquer ritual. Testes em `tests/altar/elemental.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de Fábio.
+
+### 34. O que é magia, a porta de entrada (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?magia=<resposta ou peça>`.
+
+- **Sem definição única:** a página põe cinco respostas lado a lado, sem dizer qual é a certa: quem pratica, quem estuda os povos, quem estuda a mente, quem mede e quem tem fé. O desenho é um prisma: a mesma luz sai em cinco cores, e a resposta tocada acende.
+- **As cinco peças:** intenção, símbolo, gesto, palavra, hora e lugar. Cada uma tem cena, exemplo e gestos para o dia. A divisão em cinco é nossa, e a página diz isso.
+- **Você já faz:** seis costumes (vela do bolo, branco na virada, bater na madeira, moeda na fonte, camisa da sorte, abençoar quem viaja) abertos nas mesmas cinco peças. O branco do Ano-Novo cita a Umbanda e o Candomblé.
+- **Quatro velas:** a mesma vela como magia, religião, superstição e mágica de palco. Religião não é tipo de magia. A página lembra que a palavra já foi usada contra terreiros (lei de 1890).
+- **O que esperar:** o que um ritual pode dar e o que ele não substitui, a começar por médico, remédio e terapia.
+- **Por onde começar:** três perguntas somam pesos e sugerem dois dos caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
+- **A entrada:** no alto da aba Hoje enquanto o Altar está vazio, e sempre no começo de Para explorar.
+- **Pontos:** nada aqui paga. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
+- **Arquivos:** `lib/altar/guias/magia.ts`; `components/altar/PaginaDaMagia.tsx` e `PortaDaMagia.tsx`; `scripts/desenhos/cenas-da-magia.mjs` (`desenhar-cenas.mjs --magia`, 13 cenas); `tests/altar/magia.test.mjs`.
+
+### 35. A magia popular brasileira por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?popular=<sala ou cena>`, pela aba Caminhos ("Para explorar") e pelas fichas do benzimento, das simpatias, da figa, da carranca, da promessa, da fitinha, da católica popular e dos sacramentais.
+- **A vila é o índice.** Cada lugar do desenho abre uma sala, uma por vez: a igrejinha (cinco promessas), a casa da benzedeira (cinco males que se benzem), a porta da casa (seis amuletos), a fogueira (três santos de junho e as adivinhações), o quintal (as sete ervas), a varanda (seis simpatias), o mastro (a fitinha), a praia (cinco costumes da virada) e a sombra da mangueira (a história). Sem pedido, abre no benzimento.
+- **"Três nós":** a pessoa escolhe a cor, escreve três pedidos e vê os nós se fecharem; depois escolhe um passo seu. "O que combina com hoje?" leva da frase do dia a um costume. Nada do que se escreve é guardado.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos.
+- **Saúde primeiro:** todo mal que se benze traz o que pede atendimento. Cobreiro é herpes-zóster, e o texto fala das 72 horas. As plantas venenosas têm o número do centro de intoxicação.
+- **Respeito:** umbanda, candomblé e jurema são religiões e não entram como folclore; onde um costume vem delas (o branco, as sete ondas), está escrito. Nenhuma reza é copiada. Os santos aparecem pelos sinais, sem rosto. Amor não se amarra.
+- **A dúvida fica escrita:** muita origem contada na internet não tem prova, e a página diz quais.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 8 peças em 3D (`scripts/desenhos/popular.mjs`) e 41 cenas (`cenas-populares.mjs`), com a opção `--popular`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
+
+### 36. O feng shui e a casa de verdade (aprovado por Matheus em 25/12/2026)
+
+- **Onde:** `/altar?fengshui=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pela ficha do feng shui no Compêndio e pela Morada.
+- **A casa é o índice.** É uma casa vista de cima, com a montanha atrás e o rio na frente. Cada lugar abre uma sala, uma por vez: a montanha (os quatro guardiões), a varanda (seis ajustes), o quarto (oito cômodos), o centro (as nove áreas do baguá), a despensa (cinco travas), o jardim (os cinco elementos em casa) e o rio (a história). Sem pedido, abre nos cômodos.
+- **Ligado à Morada, nos dois sentidos:** cada cômodo da página leva a `/morada?comodo=<cômodo>`, que mostra a lista dele ou abre o formulário para montar uma. Nenhum dos dois começa a faxina (`?lista=` continua a começar). Na Morada, o cartão do cômodo traz "Uma dica de feng shui". Os cômodos são os mesmos da Morada (`TipoDeComodo`).
+- **"A sua casa no mapa":** a pessoa diz onde fica a porta, põe um cômodo em cada quadrado e vê uma dica. Nada disso é guardado. "Por onde começar?" leva da queixa do dia a um gesto pequeno.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos.
+- **A dúvida fica escrita:** a página separa o que é crença, o que é bom senso (luz, ar, passagem livre) e o que tem estudo. Diz também que o baguá pela porta foi ensinado por Lin Yun nos Estados Unidos, nos anos 1980, e que outras escolas usam a bússola.
+- **Sem medo e sem gasto:** a página não promete dinheiro, amor nem cura, e nenhum gesto pede compra.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 39 cenas (`scripts/desenhos/cenas-do-fengshui.mjs`), com a opção `--fengshui`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `abrir-a-casa` e `uma-gaveta`, valem como qualquer ritual. Testes em `tests/altar/fengshui.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem pratica.
+
+### 37. O Yoga por dentro (aprovado por Matheus em 25/12/2026)
+
+Mora em `/altar?yoga=<passo, saudacao, hoje ou tipos>`.
+
+- **O que é de cada um:** as dez regras e os quatro caminhos ficam no Hinduísmo; as posturas, nos Treinos; os centros, nos Chakras. O Yoga aponta para os três, e o Hinduísmo, os Chakras e o Compêndio apontam de volta. A Kundalini e o corpo sutil terão página própria (seção 39).
+- **A montanha:** os oito passos de Patanjali, do pé ao alto. Cada um tem cena, um uso no dia, uma pergunta e dois gestos.
+- **A saudação ao Sol:** doze posições na figura dos Treinos, uma para cada respiração, com as duas pernas e o Sol subindo. Só anda quando a pessoa toca em Começar, pausa quando ela sai da tela e para no fim da volta. Nunca pede para prender o ar, e cada posição tem um jeito mais leve. Com movimento reduzido, passa de uma posição à outra sem deslizar.
+- **Que yoga hoje?** Cinco estados levam a um tipo e a três posturas do catálogo dos Treinos. Nada se guarda.
+- **Os tipos:** oito, do mais parado ao mais forte, com para quem serve, de onde vem e o cuidado. As denúncias de abuso contra Yogi Bhajan e Pattabhi Jois estão escritas.
+- **História sem mito:** a aula de posturas de hoje tem cerca de cem anos; as raízes são mais velhas.
+- **À vista em Caminhos:** a moldura "Anjos e selos" passa a mostrar os 72 da Goécia, os Anjos, o Anjo da guarda, os Planetas e as Runas, que só se achavam por dentro do Compêndio (Matheus, 25/12/2026).
+- **Pontos:** ler e acompanhar a figura não paga; o treino de yoga vale nos Treinos, como antes. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, sugestões do dia e desenhos.
+- **Arquivos:** `lib/altar/guias/yoga.ts`; `components/altar/PaginaDoYoga.tsx`, `SaudacaoAoSol.tsx`, `figura-saudacao.ts` e `figuras-do-yoga.ts`; `FiguraExercicio` ganhou `padrao`, `janela` e `pintorRef`; `scripts/desenhos/cenas-do-yoga.mjs` (`desenhar-cenas.mjs --yoga`, 10 cenas); `tests/altar/yoga.test.mjs`.
+
+### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
+
+Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.
+
+- **Como estou hoje?** (`/altar?elemental=estou`): uma sala nova na ilha da Magia elemental. A roda tem as quatro qualidades de Aristóteles (quente, frio, seco e úmido); uma de cada par dá o elemento. Trocar uma só mostra um elemento virando outro. A página diz o elemento de frente, que equilibra, e avisa que, se está bom assim, não precisa mudar. Não é diagnóstico.
+- **Um minuto no corpo:** um gesto por elemento, em quatro passos de quinze segundos: moldar (terra), fluir (água), voar (ar) e irradiar (fogo). A base é real: sentir vem da meditação budista dos quatro elementos; mover, das qualidades de movimento de Michael Chekhov. Juntar os dois é ideia do app, e a página diz isso. **Decisão de Matheus:** a ficção não serve de base para os gestos; ela segue só na parte de ficção.
+- **Avanço, cedo ou escuto?** (na página do Taoismo): três forças treinadas do tai chi, fa jin, hua jin e ting jin, para pensar uma conversa ou uma escolha. Quatro perguntas de sim ou não sugerem uma: sem ouvir ou sem calma, escutar; com prazo ou limite, avançar; sem eles, ceder. O aviso diz que ameaça e violência não são caso de ceder nem de escutar (190 e 180). A página separa jin, a força, de jing, a essência.
+- **Espagíria** (`/altar?alquimia=espagiria`): a planta que se separa em alma, espírito e corpo e se junta de novo, sem receita de remédio. O mesmo caminho serve para um nó do dia: o fato, o que senti, o que pensei. O que se escreve some ao sair.
+- **Laboratório em casa** (`/altar?alquimia=em-casa`): vinagre de maçã, fermento natural, sal de ervas e óleo perfumado. Cada receita diz quando está pronta, quando jogar fora e o cuidado. O óleo é só para perfume e pele: erva em óleo pode criar a toxina do botulismo. Os ingredientes vão para a lista de mercado.
+- **Só contado, sem ensinar:** destilar álcool, tirar sal da cinza, óleo essencial puro e tintura de beber.
+- **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
+- **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
 
 ## Cobertura das listas
 

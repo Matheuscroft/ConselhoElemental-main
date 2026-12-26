@@ -7,9 +7,11 @@ import { tentar } from '@/components/liceu/comum';
 import {
   FONTES_DOS_PLANETAS, HISTORIA_DOS_QUADRADOS, LIMITE_DA_PALAVRA, PLANETAS_DE_AGRIPPA, caminhoDosNumeros, desenhoDoPlaneta, numerosDaPalavra, planetaDeAgrippa, sigiloDaPalavra, somaDaLinha, tracarPalavra, type PlanetaDeAgrippa,
 } from '@/lib/altar/planetas';
+import { marcaDoSelo } from '@/lib/altar/simbolos';
 import { LIMITES } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { DesenhoDoSigilo } from './DesenhoDoSigilo';
+import { UsarSelo } from './UsarSelo';
 
 export function Planetas() {
   const [params, setParams] = useSearchParams(), planeta = planetaDeAgrippa(params.get('item')) ?? PLANETAS_DE_AGRIPPA[0];
@@ -33,8 +35,8 @@ function UmPlaneta({ planeta }: { planeta: PlanetaDeAgrippa }) {
   return <>
     <section className="ds-moldura" aria-labelledby="planeta-nome"><h2 id="planeta-nome" className="ds-titulo-ornado">{nome}</h2>
       <div className="planetas-selos">
-        <figure><img src={desenhoDoPlaneta(planeta.id)} alt="" decoding="async" /><figcaption>Selo {de}</figcaption></figure>
-        <figure><img src={desenhoDoPlaneta(planeta.id, true)} alt="" decoding="async" /><figcaption>Selo da inteligência</figcaption></figure>
+        <figure><img src={desenhoDoPlaneta(planeta.id)} alt="" decoding="async" /><figcaption>Selo {de}</figcaption><UsarSelo marca={marcaDoSelo(`planeta:${planeta.id}`)} de={`o selo ${de}`} /></figure>
+        <figure><img src={desenhoDoPlaneta(planeta.id, true)} alt="" decoding="async" /><figcaption>Selo da inteligência</figcaption><UsarSelo marca={marcaDoSelo(`inteligencia:${planeta.id}`)} de={`o selo da inteligência ${de}`} /></figure>
       </div>
       <dl>
         <div><dt>Dia</dt><dd>{dia}</dd></div>

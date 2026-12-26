@@ -86,8 +86,16 @@
 .modulo-altar .altar-marca .altar-sigilo { stroke-width: 32; }
 .modulo-altar .altar-marca-grande { display: grid; justify-items: center; }
 .modulo-altar .altar-marca-grande .altar-marca { inline-size: 96px; }
+.modulo-altar .altar-marca img { display: block; inline-size: 100%; aspect-ratio: 1; object-fit: contain; }
+.modulo-altar .altar-ritual-marca .altar-marca { inline-size: 100%; }
 .modulo-altar .altar-com-marca { display: flex; align-items: center; gap: 12px; }
 .modulo-altar .altar-com-marca > .altar-pratica { flex: 1; min-inline-size: 0; }
+.escolha-selos section { display: grid; gap: 8px; margin-block-start: 14px; }
+.escolha-selos h4 { margin: 0; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-muted)); }
+.escolha-selos section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr)); gap: 8px; }
+.modulo-altar .escolha-selos section button { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 8px; color: inherit; font-size: var(--ds-text-small); }
+.escolha-selos img { inline-size: min(100%, 92px); block-size: 48px; object-fit: contain; }
+.selo-usar { min-block-size: 44px; }
 .modulo-altar .altar-marcas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 8px; }
 .modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: none; }
 .modulo-altar .altar-marcas button .altar-sigilo { stroke-width: 28; }
@@ -595,6 +603,14 @@
 .compendio-ficha .anjos-selos p { font-size: var(--ds-text-small); }
 @media (min-width: 480px) { .anjos .anjos-72, .anjos .anjos-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* Daimon, gênio e anjo da guarda (ADR-031, seção 21). */
+.compendio-ficha .guarda-lado > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.guarda-lado dd { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.guarda-lado small { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.guarda-tempo { display: grid; gap: 16px; margin: 0; padding: 0 0 0 18px; border-inline-start: 1px solid rgb(var(--el-gold) / .5); list-style: none; }
+.guarda-tempo li { position: relative; display: grid; gap: 2px; }
+.guarda-tempo li::before { content: ''; position: absolute; inset-inline-start: -23px; inset-block-start: .5em; inline-size: 9px; block-size: 9px; border-radius: 50%; background: rgb(var(--el-gold)); }
+
 /* A Teosofia (ADR-031, seção 22): os corpos usam `.casa-bruxa`, e o leque e o emblema, `.wicca-circulo`. */
 .wicca-circulo.teosofia-mapa > img { border-radius: 18px; }
 .teosofia-mapa i { border-color: rgb(var(--el-gold)); background: radial-gradient(circle, rgb(var(--el-gold) / .9) 0 14%, rgb(var(--el-gold) / .16) 18% 100%); box-shadow: 0 0 14px rgb(var(--el-gold) / .6); }
@@ -778,3 +794,158 @@
 .grecia-rios [data-rio='flegetonte'] { stroke: rgb(236 104 52); }
 .grecia-rios [data-rio='lete'] { stroke: rgb(172 142 220); }
 @media (prefers-reduced-motion: reduce) { .grecia-fio g, .grecia-raizes g, .grecia-esfera, .grecia-rios path { transition: none; } }
+
+/* A magia elemental: o que falta hoje e a lista de tradições, que usam as classes da Bruxaria e do Budismo. */
+.elemental-hoje { display: grid; gap: 12px; margin-block-start: 12px; }
+.elemental-hoje:empty { display: none; }
+.elemental-hoje p { margin: 0; text-align: center; }
+.elemental-mundo { gap: 32px; }
+
+/* "Como estou hoje?", o jin do Taoismo e as duas salas novas da Alquimia (ADR-031, seção 38). A roda usa `.wicca-circulo`; a luz gira até o quarto do elemento. */
+.corpo-roda > b { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 90deg, rgb(var(--el-canvas) / .74) 90deg 360deg); rotate: var(--giro); transition: rotate var(--ds-duration-settle) ease; pointer-events: none; }
+.corpo-roda button { inline-size: max-content; translate: -50% -50%; place-content: center; }
+.corpo-roda button span { padding: 5px 12px 6px; border: 1px solid rgb(var(--el-gold) / .55); font-size: var(--ds-text-body); }
+.corpo-roda [aria-pressed='true'] span { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.corpo-roda button:focus-visible span { outline: 3px solid rgb(var(--el-text)); outline-offset: 2px; }
+.modulo-altar .corpo-qualidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.corpo-qualidades [data-acesa] dt { color: rgb(var(--el-gold)); }
+.corpo-gestos { scroll-margin-block-start: 76px; }
+.corpo-minuto { display: grid; gap: 12px; }
+.corpo-minuto :is(h3, header p), .corpo-minuto > p { margin: 0; text-align: center; }
+.modulo-altar .corpo-minuto ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.corpo-minuto li { position: relative; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); padding: 10px 12px; border: 1px solid transparent; border-radius: 12px; overflow: clip; counter-increment: passo; }
+.corpo-minuto li::before { content: counter(passo); color: rgb(var(--el-gold)); }
+.corpo-minuto li[aria-current] { border-color: var(--ds-escolha-fio); background: var(--ds-escolha); color: #fff; }
+.corpo-minuto li[data-feito] { opacity: .7; }
+.corpo-minuto li > i { position: absolute; inset: auto 0 0; block-size: 3px; background: rgb(var(--el-gold)); transform-origin: 0 50%; animation: corpo-passo var(--dura) linear both; }
+@keyframes corpo-passo { from { transform: scaleX(0); } }
+.taoismo-jin { display: grid; gap: 12px; }
+.taoismo-jeito, .alquimia-receita { display: grid; gap: 10px; min-width: 0; }
+.taoismo-jeito > :is(h3, p), .alquimia-receita > header { margin: 0; text-align: center; }
+.alquimia-receita > header :is(h3, p) { margin: 0; }
+.alquimia-receita > header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.modulo-altar .alquimia-receita h4 { margin: 8px 0 0; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .alquimia-receita :is(ul, ol) { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.4rem; list-style: disc; }
+.modulo-altar .alquimia-receita ol { list-style: decimal; }
+.alquimia-receita > p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .corpo-roda > b { transition: none; } .corpo-minuto li > i { animation: none; } }
+
+/* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
+.magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
+.magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }
+.magia-prisma > img, .magia-velas > img { display: block; inline-size: 100%; block-size: auto; }
+.magia-prisma > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: screen; pointer-events: none; }
+.magia-prisma path { opacity: .34; transition: opacity .45s ease; }
+.magia-prisma path[data-aceso] { opacity: 1; }
+.magia-prisma path[data-quieto] { opacity: .08; }
+.magia-prisma button { position: absolute; inset-inline-end: 6px; display: grid; align-items: center; min-block-size: 44px; padding: 0; translate: 0 -50%; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; }
+.magia-prisma button span { display: flex; align-items: center; gap: 6px; padding: 3px 10px 4px; border: 1px solid transparent; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); line-height: 1.35; white-space: nowrap; }
+.magia-prisma i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--cor); }
+.magia-prisma [aria-pressed='true'] span { border-color: var(--cor); background: rgb(var(--el-canvas)); }
+.magia-prisma button:focus-visible { outline: none; }
+.magia-prisma button:focus-visible span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.magia-olhar article { border-block-start: 3px solid var(--cor); animation: magia-chega .4s ease both; }
+.magia-olhar header { text-align: center; }
+.magia-olhar h3 { margin: 0; font-size: var(--ds-text-title); }
+.magia-olhar header p { margin: 2px 0 0; color: rgb(var(--el-muted)); }
+@keyframes magia-chega { from { opacity: 0; translate: 0 8px; } }
+.magia-costumes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-start: 12px; }
+.magia-costumes button { display: grid; align-content: start; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: var(--ds-text-small); line-height: 1.35; text-align: center; cursor: pointer; }
+.magia-costumes img, .magia-costume img { display: block; inline-size: 100%; block-size: auto; border-radius: 14px; }
+.magia-costumes button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; border-radius: 14px; }
+.magia-costume dl { display: grid; gap: 10px; margin: 0; overflow-wrap: anywhere; }
+.magia-costume dt { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+.magia-costume dd { margin: 0; line-height: 1.5; }
+.magia-velas { margin-block: 12px; }
+.magia-velas button { position: absolute; inset-block: 0; inline-size: 25%; padding: 0; border: 3px solid transparent; background: rgb(5 7 20 / .5); cursor: pointer; transition: background .3s ease; }
+.magia-velas button:nth-of-type(1) { inset-inline-start: 0; } .magia-velas button:nth-of-type(2) { inset-inline-start: 25%; } .magia-velas button:nth-of-type(3) { inset-inline-start: 50%; } .magia-velas button:nth-of-type(4) { inset-inline-start: 75%; }
+.magia-velas [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: none; }
+.magia-velas button:focus-visible { outline: 2px solid rgb(var(--el-text)); outline-offset: -7px; }
+.magia-vela { display: grid; gap: 8px; margin-block-end: 12px; }
+.magia-vela p { margin: 0; }
+.magia-vela h3, .magia-esperar h3, .magia-palpites h3 { margin: 0; font-size: var(--ds-text-lead); }
+.magia-esperar { display: grid; gap: 16px; margin-block-start: 12px; text-align: center; }
+.modulo-altar .magia-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.magia-palpites { display: grid; gap: 6px; margin-block-start: 14px; }
+.magia-porta { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; margin-block: 10px; border: 1px solid rgb(var(--el-gold) / .45); border-radius: 16px; background: rgb(var(--el-gold) / .07); color: inherit; text-decoration: none; }
+.magia-porta img { display: block; inline-size: 76px; block-size: 76px; border-radius: 10px; object-fit: cover; }
+.magia-porta strong, .magia-porta small { display: block; }
+.magia-porta strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; }
+.magia-porta small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.magia-porta:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+@media (min-width: 40rem) { .magia-costumes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .magia-esperar { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .magia-prisma path, .magia-velas button { transition: none; } .magia-olhar article { animation: none; } }
+
+/* A magia popular: a fita que atravessa a tela, com um nó para cada pedido. */
+.popular-rotulo { margin-block: 16px 8px; }
+.popular-cor i { inline-size: 100%; block-size: 10px; border: 1px solid rgb(255 255 255 / .3); border-radius: 3px; background: var(--fita); }
+.popular-fita { display: block; inline-size: 100%; margin-block: 16px 4px; overflow: visible; }
+.popular-fita > path { fill: none; stroke: currentColor; stroke-width: 14; }
+.popular-fita > [data-brilho] { stroke: rgb(255 255 255 / .28); stroke-width: 3; transform: translateY(-4px); }
+.popular-fita g { fill: currentColor; stroke: rgb(20 16 40 / .5); opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.popular-fita g[data-dado] { opacity: 1; }
+.popular-fita [data-vinco] { fill: none; stroke: rgb(20 16 40 / .4); stroke-width: 2; }
+.popular-nos { display: grid; gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .popular-fita g { transition: none; } }
+
+/* O feng shui: os nove quadrados sobre a casa, com a porta na parede de baixo. */
+.fengshui-planta { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-block: 16px 22px; padding: 6px; border: 3px solid rgb(228 200 140 / .7); border-radius: 6px; }
+.fengshui-planta button { display: grid; align-content: center; justify-items: center; gap: 4px; min-inline-size: 0; min-block-size: 84px; padding: 6px 2px; border: 1px solid color-mix(in srgb, var(--area) 55%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--area) 22%, rgb(10 14 32)); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.fengshui-planta strong { font-size: var(--ds-text-micro); font-weight: 600; overflow-wrap: anywhere; }
+.fengshui-planta small { font-size: var(--ds-text-micro); opacity: .85; }
+.fengshui-planta button[aria-pressed='true'] { border-color: var(--area); background: color-mix(in srgb, var(--area) 42%, rgb(10 14 32)); box-shadow: 0 0 0 2px var(--area); }
+.fengshui-planta > i { position: absolute; inset-block-end: -9px; inset-inline-start: 50%; inline-size: 22%; block-size: 14px; border-radius: 3px; background: linear-gradient(#e8b45c, #a86a2c); translate: -50% 0; transition: inset-inline-start var(--ds-duration-reveal) var(--ds-ease); }
+.fengshui-planta[data-porta='esquerda'] > i { inset-inline-start: 18%; }
+.fengshui-planta[data-porta='direita'] > i { inset-inline-start: 82%; }
+@media (prefers-reduced-motion: reduce) { .fengshui-planta > i { transition: none; } }
+
+/* O Yoga: a montanha usa `.casa-bruxa`; aqui, o palco da saudação, os tipos e as posturas. A figura é a dos Treinos, descalça. */
+.yoga-saudacao .figura, .yoga-postura .figura { overflow: visible; }
+:is(.yoga-saudacao, .yoga-postura) .f-tenis { fill: var(--g-pele, var(--figura-pele)); }
+:is(.yoga-saudacao, .yoga-postura) :is(.f-sola, .f-detalhe, .f-chao) { stroke: none; }
+.yoga-palco { position: relative; overflow: hidden; margin-block: 14px 8px; border-radius: 20px; }
+.yoga-palco > img { display: block; inline-size: 100%; block-size: auto; }
+.yoga-sol { position: absolute; inset-inline-start: calc(36% + 14% * var(--sobe)); inset-block-start: calc(56% - 36% * var(--sobe)); inline-size: 13%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fffaea 0 46%, #ffe6a8 62%, #ffd27a 100%); box-shadow: 0 0 34px 14px rgb(255 214 140 / .55); transition: inset-inline-start var(--ritmo) linear, inset-block-start var(--ritmo) linear; }
+.yoga-figura { position: absolute; inset: 0; }
+.yoga-ar { position: absolute; inset-inline-start: 10px; inset-block-start: 10px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 12px 6px 8px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); }
+.yoga-ar i { inline-size: 20px; block-size: 20px; border-radius: 50%; background: #9ae8ff; scale: .7; }
+.yoga-ar[data-ar='solte'] i { background: #ffe0a0; }
+.yoga-ar[data-tocando][data-ar='inspire'] i { animation: yoga-enche var(--ritmo) ease-in-out both; }
+.yoga-ar[data-tocando][data-ar='solte'] i { animation: yoga-enche var(--ritmo) ease-in-out both reverse; }
+@keyframes yoga-enche { from { scale: .4; } to { scale: 1; } }
+.yoga-voltas { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; }
+.yoga-voltas i { block-size: 4px; border-radius: 2px; background: rgb(var(--el-text) / .16); }
+.yoga-voltas i[data-feito] { background: rgb(var(--el-gold)); }
+.yoga-botoes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 4px; }
+.yoga-botoes [data-tipo='fantasma'] { min-inline-size: 48px; min-block-size: 48px; padding: 0; }
+.yoga-agora { min-block-size: 10rem; margin-block: 12px; text-align: center; }
+.yoga-agora :is(h3, p) { margin: 0; }
+.yoga-agora > * + * { margin-block-start: 4px; }
+.yoga-agora h3, .yoga-sugestao h3 { font-size: var(--ds-text-lead); }
+.yoga-agora small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.yoga-ritmo { justify-content: center; margin-block: 12px; }
+.yoga-doze { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.yoga-doze button { display: grid; align-content: start; justify-items: center; gap: 2px; inline-size: 100%; block-size: 100%; padding: 6px 4px 8px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-size: var(--ds-text-small); line-height: 1.3; cursor: pointer; }
+.yoga-doze button > i { inline-size: 100%; aspect-ratio: 1; }
+.yoga-doze small { color: rgb(var(--el-muted)); }
+.yoga-doze button[aria-current] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.yoga-postura { display: block; inline-size: 72px; aspect-ratio: 1; flex: none; border-radius: 14px; background: radial-gradient(circle at 50% 60%, rgb(var(--el-gold) / .2), rgb(var(--el-gold) / .05)); }
+.yoga-sugestao { text-align: center; }
+.yoga-sugestao > * { margin-block: 10px 0; }
+.yoga-sugestao > .altar-frase { margin-block: 18px 8px; }
+.yoga-sugestao ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.yoga-sugestao li a { display: grid; justify-items: center; gap: 6px; color: inherit; font-size: var(--ds-text-small); line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
+.yoga-sugestao .yoga-postura { inline-size: 100%; max-inline-size: 150px; }
+.yoga-tipos { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.yoga-tipos button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; inline-size: 100%; padding: 8px 12px 8px 8px; border: 1px solid var(--ds-fio); border-radius: 18px; background: none; color: inherit; text-align: start; cursor: pointer; }
+.yoga-tipos :is(strong, small) { display: block; }
+.yoga-tipos strong { font-weight: 500; }
+.yoga-tipos small, .yoga-esforco small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.yoga-esforco { display: grid; justify-items: center; gap: 4px; }
+.yoga-esforco > span { display: flex; gap: 3px; }
+.yoga-esforco i { inline-size: 7px; block-size: 14px; border-radius: 3px; background: rgb(var(--el-text) / .16); }
+.yoga-esforco i[data-cheio] { background: rgb(var(--el-gold)); }
+.yoga-tipo > .yoga-postura { inline-size: min(60%, 220px); margin-inline: auto; }
+:is(.yoga-doze, .yoga-tipos) button:focus-visible, .yoga-sugestao a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: 14px; }
+@media (min-width: 40rem) { .yoga-doze { grid-template-columns: repeat(4, minmax(0, 1fr)); } .yoga-tipos { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .yoga-sol { transition: none; } .yoga-ar i { animation: none !important; } }

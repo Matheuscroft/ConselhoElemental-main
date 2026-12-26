@@ -1,5 +1,5 @@
 /**
- * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica e os dois da celta. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
+ * Os modelos de ritual (ADR-031): treze da fase 1, a bênção da casa, da fase 4, o da integração, da fase 5, e os da fase 8: o da transmutação o de levar uma ideia para o dia, o da Árvore da Vida, o das cinco fases, o dos quatro verbos, os dois da Wicca, o da Alquimia, o da Teosofia, os dois do Budismo, os dois do Hinduísmo, os dois do Taoismo, os dois do Egito, os dois da Grécia, os dois da tradição nórdica, os dois da celta, os dois da magia elemental, os dois da magia popular e os dois do feng shui. São só pontos de partida: a pessoa copia, muda e cria os seus. Textos em rascunho,
  * sem promessa de efeito e sem rito fechado de nenhuma tradição. Puro.
  */
 import type { GrupoDeCaminho } from './caminhos';
@@ -173,6 +173,22 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Erga a cabeça. Olhe o seu mês como se estivesse no alto de uma árvore.', { minutos: 1 }),
     p('gesto', 'Regue hoje o que está seco: beba água, ligue para alguém ou vá dormir mais cedo.'),
   ] },
+  { id: 'o-que-falta-hoje', nome: 'Chamar o que falta', resumo: 'Achar o elemento que anda em falta e dar um lugar a ele no dia.', passos: [
+    p('silencio', 'Sente-se e pergunte ao corpo: estou agitado, parado, frio ou espalhado?', { minutos: 1 }),
+    p('escrita', 'Escolha um só. Fogo para começar, água para sentir, ar para clarear, terra para firmar.'),
+    p('gesto', 'Chame o que falta com algo simples: uma vela em prato firme, um copo de água, a janela aberta ou os pés no chão.', { minutos: 3 }),
+    p('palavra', 'Diga em voz alta o que você quer dele hoje, em uma frase.'),
+    p('escrita', 'Escolha um gesto pequeno para as próximas horas, do mesmo elemento.'),
+    p('silencio', 'Agradeça e desfaça: vela apagada, água na planta, janela como estava.'),
+  ] },
+  { id: 'espelho-dos-quatro', nome: 'O espelho dos quatro', resumo: 'Separar qualidades e defeitos pelos elementos, para ver onde trabalhar.', materiais: ['papel'], passos: [
+    p('gesto', 'Divida duas folhas em quatro partes: fogo, água, ar e terra. Uma é das qualidades, a outra, dos defeitos.'),
+    p('escrita', 'Na primeira, escreva o que você faz bem. Raiva que vira coragem é fogo; escutar é água; explicar é ar; terminar é terra.', { minutos: 5 }),
+    p('escrita', 'Na segunda, o que atrapalha, sem se xingar. O que não couber em nenhum fica de fora.', { minutos: 5 }),
+    p('silencio', 'Olhe as duas de longe. Que parte está cheia? Que parte está vazia?', { minutos: 2 }),
+    p('escrita', 'Escolha um ponto só para cuidar neste mês, e o primeiro passo.'),
+    p('gesto', 'Guarde as folhas num lugar seu. Volte a elas daqui a um mês.'),
+  ] },
   { id: 'tres-velas', nome: 'Três velas', resumo: 'A verdade, a natureza e o saber, para quando está tudo escuro.', passos: [
     p('gesto', 'Escolha uma dúvida. Ponha três velas num lugar firme, longe de pano. Sem vela, use três pedras.'),
     p('palavra', 'Acenda a primeira, a da verdade. Diga em voz alta o que você já sabe e evita dizer.', { minutos: 2 }),
@@ -189,6 +205,38 @@ export const MODELOS: readonly Modelo[] = [
     p('gesto', 'Coma e beba devagar. Note o gosto antes de engolir.', { minutos: 2 }),
     p('gesto', 'Passe a mão em algo com textura. Sinta também os pés no chão.', { minutos: 1 }),
     p('escrita', 'Anote qual sentido estava dormindo.'),
+  ] },
+  { id: 'tres-nos', nome: 'Três nós', resumo: 'Uma fita, três pedidos e um passo seu.', passos: [
+    p('gesto', 'Separe uma fita ou um barbante do tamanho do seu antebraço.'),
+    p('palavra', 'Dê o primeiro nó. Peça, em silêncio, uma coisa para você.', { minutos: 1 }),
+    p('palavra', 'Dê o segundo. Peça uma coisa boa para alguém.', { minutos: 1 }),
+    p('palavra', 'Dê o terceiro. Peça uma coisa para a sua casa ou para a sua rua.', { minutos: 1 }),
+    p('escrita', 'Escolha um dos três e escreva o passo que depende de você.'),
+    p('gesto', 'Amarre no pulso, sem apertar, ou num lugar que você vê todo dia.'),
+  ] },
+  { id: 'sete-ondas', nome: 'Sete ondas', resumo: 'Sete pulos ou sete passos, para virar uma página.', passos: [
+    p('escrita', 'Escreva o que fica para trás, em uma linha.'),
+    p('gesto', 'Escolha o lugar: a beira do mar, de dia e com companhia, ou uma linha no chão de casa.'),
+    p('gesto', 'Pule ou dê um passo por vez, sete ao todo. Em cada um, um pedido curto.', { minutos: 3 }),
+    p('silencio', 'Pare no sétimo. Fique com ele um instante.', { minutos: 1 }),
+    p('escrita', 'Escreva o sétimo pedido e o primeiro passo dele, com dia marcado.'),
+    p('gesto', 'Lave as mãos ou os pés. A página virou.'),
+  ] },
+  { id: 'abrir-a-casa', nome: 'Abrir a casa', resumo: 'Da porta ao fundo, um cômodo por vez.', passos: [
+    p('gesto', 'Comece do lado de fora. Abra a porta de entrada até o fim e entre como visita.'),
+    p('silencio', 'Pare na entrada. Repare no que você vê primeiro.', { minutos: 1 }),
+    p('gesto', 'Passe por cada cômodo e abra uma janela em cada um.', { minutos: 5 }),
+    p('gesto', 'Em cada lugar, tire uma coisa que atrapalha a passagem.', { minutos: 5 }),
+    p('escrita', 'Volte ao meio da casa. Escreva o cômodo que mais pediu cuidado.'),
+    p('palavra', 'Diga em voz alta o que você quer viver aqui.'),
+  ] },
+  { id: 'uma-gaveta', nome: 'Uma gaveta', resumo: 'Nove minutos, uma gaveta e nada mais.', passos: [
+    p('gesto', 'Escolha uma gaveta. Só uma. Ponha tudo para fora.', { minutos: 1 }),
+    p('gesto', 'Limpe o fundo vazio.', { minutos: 1 }),
+    p('gesto', 'Pegue cada coisa. Fica, vai para outra pessoa ou vai embora.', { minutos: 5 }),
+    p('palavra', 'Agradeça ao que vai embora pelo tempo em que serviu.', { minutos: 1 }),
+    p('gesto', 'Guarde só o que fica, com um espaço livre.', { minutos: 1 }),
+    p('escrita', 'Escreva em uma linha o que você achou ou lembrou.'),
   ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),

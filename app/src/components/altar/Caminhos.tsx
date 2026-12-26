@@ -14,6 +14,7 @@ import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipo
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
+import { PortaDaMagia } from './PortaDaMagia';
 import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
@@ -26,7 +27,11 @@ const EXPLORAR = [
   { nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica' },
   { nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=' },
   { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
+  { nome: 'Magia elemental', texto: 'Fogo, água, ar e terra, e qual é o seu', para: '/altar?elemental=' },
+  { nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa, promessa e a fitinha de três nós, numa vila', para: '/altar?popular=' },
+  { nome: 'Feng shui', texto: 'A casa cômodo por cômodo, as nove áreas e a sua planta', para: '/altar?fengshui=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
+  { nome: 'Yoga', texto: 'Oito passos numa montanha, a saudação ao Sol e os tipos de yoga', para: '/altar?yoga=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
   { nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos, as regras e os deuses, à beira de um rio', para: '/altar?hinduismo=' },
@@ -41,6 +46,15 @@ const EXPLORAR = [
   { nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: `/altar?compendio=${FICHA_DAS_FASES}` },
   { nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo' },
 ] as const;
+/** As páginas de nomes, selos e símbolos: moram no Compêndio, mas se procuram daqui. */
+const SELOS_E_SIMBOLOS = [
+  { nome: 'Os 72 da Goécia', texto: 'Os espíritos da Ars Goetia, com os selos e a história de cada um', para: '/altar?compendio=espiritos' },
+  { nome: 'Anjos', texto: 'Quem as tradições nomeiam, as ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos' },
+  { nome: 'Anjo da guarda', texto: 'O daimon grego, o gênio romano e o anjo que acompanha', para: '/altar?compendio=guarda' },
+  { nome: 'Planetas', texto: 'Os quadrados mágicos, os selos e a palavra que vira sigilo', para: '/altar?compendio=planetas' },
+  { nome: 'Runas', texto: 'Os alfabetos nórdicos e o que cada runa quer dizer', para: '/altar?compendio=runas' },
+] as const;
+const Paginas = ({ itens }: { itens: readonly { nome: string; texto: string; para: string }[] }) => <ul className="liceu-lista liceu-fios">{itens.map(item => <li key={item.para}><Link className="altar-pratica" to={item.para}><strong>{item.nome}</strong><small>{item.texto}</small></Link></li>)}</ul>;
 
 /** Os caminhos: um, vários ou nenhum. O que não estiver na lista, a pessoa cria. */
 export function Caminhos() {
@@ -66,7 +80,14 @@ export function Caminhos() {
     <section className="ds-moldura" aria-labelledby="altar-explorar">
       <h2 id="altar-explorar" className="ds-titulo-ornado">Para explorar</h2>
       <p className="liceu-nota altar-quieto">Desenhos que se tocam, com o que cada parte diz e como usar no dia.</p>
-      <ul className="liceu-lista liceu-fios">{EXPLORAR.map(item => <li key={item.para}><Link className="altar-pratica" to={item.para}><strong>{item.nome}</strong><small>{item.texto}</small></Link></li>)}</ul>
+      <PortaDaMagia />
+      <Paginas itens={EXPLORAR} />
+    </section>
+
+    <section className="ds-moldura" aria-labelledby="altar-selos">
+      <h2 id="altar-selos" className="ds-titulo-ornado">Anjos e selos</h2>
+      <p className="liceu-nota altar-quieto">Nomes, selos e alfabetos. É leitura: o app não ensina evocação.</p>
+      <Paginas itens={SELOS_E_SIMBOLOS} />
     </section>
 
     <section className="ds-moldura" aria-labelledby="altar-tradicoes">

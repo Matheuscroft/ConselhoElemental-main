@@ -18,6 +18,7 @@ import { Intencoes } from './Intencoes';
 import { FolhaDoConsagrado } from './FolhaDoConsagrado';
 import { ComVoceHoje, FichaDoObjeto, type AoConsagrar } from './Objetos';
 import { ParaAgora } from './ParaAgora';
+import { PortaDaMagia } from './PortaDaMagia';
 import { PresencasDeHoje } from './Presencas';
 import { RodaDoAno } from './RodaDoAno';
 import { Servidores } from './Sigilos';
@@ -37,6 +38,7 @@ export function Hoje({ hoje, caminhos, filtro, aoUsar, aoFazer, aoConsagrar, aoN
   const ceu = <><Suspense fallback={null}><Momento hoje={hoje} planetas={comPlanetas(caminhos)} /></Suspense><RodaDoAno hoje={hoje} /></>;
 
   return <>
+    {!itens.length && !registros.length && <PortaDaMagia />}
     {filtro}
     <AltarParaVer hoje={hoje} caminhos={caminhos} aoAbrir={setFicha} aoNovo={aoNovo} chegou={chegou} aoPraticar={setPratica} />
     <ParaAgora hoje={hoje} caminhos={caminhos} aoPraticar={setPratica} aoUsar={aoUsar} aoFazer={aoFazer} aoAbrir={setFicha} />

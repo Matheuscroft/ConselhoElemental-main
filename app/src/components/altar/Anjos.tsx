@@ -4,7 +4,9 @@ import { ExternalLink } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Abas } from '@/components/ui/Abas';
 import { AMESHA_SPENTA, ARCANJOS, COROS, DE_ONDE_VEM, DEZ_ORDENS, DOS_DIAS, FONTES_DOS_ANJOS, LISTAS_DE_SETE, NO_ISLA, OLIMPICOS, OS_72, buscarNosSetentaEDois, desenhoDoAnjo, doGrauDoSol, type Anjo, type AnjoComSelo } from '@/lib/altar/anjos';
+import { marcaDoSelo } from '@/lib/altar/simbolos';
 import { longitudeDoSol } from '@/lib/temporal/ciclo-do-ano';
+import { UsarSelo } from './UsarSelo';
 
 const ABAS = [{ id: 'arcanjos', rotulo: 'Arcanjos' }, { id: 'ordens', rotulo: 'Ordens' }, { id: 'setenta', rotulo: 'Os 72' }, { id: 'selos', rotulo: 'Selos' }] as const;
 type Aba = (typeof ABAS)[number]['id'];
@@ -45,7 +47,8 @@ function Ordens() {
       <ol className="anjos-coros">{COROS.map(coro => <li key={coro.nome}><strong>{coro.nome}</strong><p>{coro.texto}</p></li>)}</ol></Moldura>
     <Moldura id="dez" titulo="As dez ordens judaicas"><p>Na lista de Maimônides, do século XII, os mais altos são os Chayot e os últimos são os Ishim, os que falam com os profetas.</p>
       <ol className="anjos-dez">{DEZ_ORDENS.map(ordem => <li key={ordem}>{ordem}</li>)}</ol></Moldura>
-    <Moldura id="guarda" titulo="O anjo da guarda"><p>A ideia de um anjo que acompanha cada pessoa aparece no judaísmo, no cristianismo e no islã. Na Igreja Católica, o dia dele é 2 de outubro, e a orientação é não dar nome a ele.</p></Moldura>
+    <Moldura id="guarda" titulo="O anjo da guarda"><p>A ideia de um anjo que acompanha cada pessoa aparece no judaísmo, no cristianismo e no islã. Na Igreja Católica, o dia dele é 2 de outubro, e a orientação é não dar nome a ele.</p>
+      <Link className="ds-elo selo-usar" to="/altar?compendio=guarda&item=anjo-da-guarda">Daimon, gênio e anjo da guarda</Link></Moldura>
   </>;
 }
 
@@ -73,12 +76,12 @@ function DoSol() {
 
 function Selos() {
   return <>
-    <p className="altar-nota altar-aviso">Aqui estão a história e os símbolos. O app não ensina evocação.</p>
-    <Moldura id="dias" titulo="Os anjos dos sete dias"><p>Do Heptameron, livro de magia atribuído a Pedro de Abano. Cada dia tem um anjo, um planeta e um selo.</p><Vitrine de={DOS_DIAS} /></Moldura>
-    <Moldura id="olimpicos" titulo="Os sete espíritos olímpicos"><p>Do Arbatel, impresso em Basileia em 1575. Dividem entre si 196 províncias do mundo, uma parte para cada planeta.</p><Vitrine de={OLIMPICOS} /></Moldura>
+    <p className="altar-nota altar-aviso">Aqui estão a história e os símbolos. Um selo pode marcar um ritual seu, mas o app não ensina evocação.</p>
+    <Moldura id="dias" titulo="Os anjos dos sete dias"><p>Do Heptameron, livro de magia atribuído a Pedro de Abano. Cada dia tem um anjo, um planeta e um selo.</p><Vitrine de={DOS_DIAS} grupo="anjo" /></Moldura>
+    <Moldura id="olimpicos" titulo="Os sete espíritos olímpicos"><p>Do Arbatel, impresso em Basileia em 1575. Dividem entre si 196 províncias do mundo, uma parte para cada planeta.</p><Vitrine de={OLIMPICOS} grupo="olimpico" /></Moldura>
     <p className="liceu-nota altar-quieto">Selos copiados da edição inglesa de 1655.</p>
   </>;
 }
-const Vitrine = ({ de }: { de: readonly AnjoComSelo[] }) => <ul className="anjos-selos">{de.map(item => <li key={item.id} id={`anjo-selo-${item.id}`}><span><img src={desenhoDoAnjo(item.id)} alt="" loading="lazy" decoding="async" /></span><strong>{item.nome}</strong><small>{item.de}</small><p>{item.texto}</p></li>)}</ul>;
+const Vitrine = ({ de, grupo }: { de: readonly AnjoComSelo[]; grupo: 'anjo' | 'olimpico' }) => <ul className="anjos-selos">{de.map(item => <li key={item.id} id={`anjo-selo-${item.id}`}><span><img src={desenhoDoAnjo(item.id)} alt="" loading="lazy" decoding="async" /></span><strong>{item.nome}</strong><small>{item.de}</small><p>{item.texto}</p><UsarSelo marca={marcaDoSelo(`${grupo}:${item.id}`)} de={`o selo de ${item.nome}`} /></li>)}</ul>;
 
 export default Anjos;

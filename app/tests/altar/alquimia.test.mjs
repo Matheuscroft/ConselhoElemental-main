@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A página da Alquimia (ADR-031, seção 20; Matheus, 24/12/2026): o laboratório que se toca, as sete salas e "Em que fase estou?".
+// A página da Alquimia (ADR-031, seção 20; Matheus, 24/12/2026): o laboratório que se toca, as nove salas e "Em que fase estou?".
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/alquimia'; export { modeloPorId } from './src/lib/altar/modelos'; export { FICHAS } from './src/lib/altar/compendio'; export { LIMITES } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': './src' }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -13,12 +13,12 @@ const cena = id => imagem(`public/compendio/alquimia/cenas/${id}.webp`, 100_000)
 const leva = para => { const url = new URL(para, 'https://app'), caminho = url.pathname.replace(/^\/pilares\/.+/, '/pilares/:elementId'); assert.ok(rotas.includes(`path="${caminho}"`), para); const modelo = url.searchParams.get('modelo'); if (modelo) assert.ok(lib.modeloPorId(modelo), para); };
 const todas = lib.SALAS.flatMap(sala => sala.cenas);
 
-test('são sete salas, e cada cena tem desenho, texto e um nome que só ela usa', () => {
-  assert.deepEqual(Object.fromEntries(lib.SALAS.map(sala => [sala.id, sala.cenas.length])), { fases: 4, metais: 7, operacoes: 7, principios: 3, elementos: 0, simbolos: 5, historia: 0 });
+test('são nove salas, e cada cena tem desenho, texto e um nome que só ela usa', () => {
+  assert.deepEqual(Object.fromEntries(lib.SALAS.map(sala => [sala.id, sala.cenas.length])), { fases: 4, metais: 7, operacoes: 7, principios: 3, elementos: 0, simbolos: 5, espagiria: 0, 'em-casa': 0, historia: 0 });
   const ids = [...lib.SALAS, ...todas].map(item => item.id); assert.equal(new Set(ids).size, ids.length);
   cena('laboratorio'); cena('elementos'); for (const vaso of lib.VASOS) imagem(`public/compendio/alquimia/${vaso.desenho}.webp`, 40_000);
   for (const item of todas) { cena(item.id); assert.ok(item.tema && item.linhas.length >= 3 && item.linhas.every(([nome, texto]) => nome && texto.length > 5), item.id); assert.equal(lib.salaDe(item.id).cenas.includes(item), true); }
-  for (const sala of lib.SALAS) assert.equal(lib.salaDe(sala.id), sala); assert.equal(lib.salaDe(''), undefined);
+  for (const sala of lib.SALAS) assert.equal(lib.salaDe(sala.id), sala); assert.equal(lib.salaDe(''), undefined); assert.equal(lib.salaDe('casa-pao').id, 'em-casa');
   assert.ok(lib.FICHAS.find(item => item.id === 'alquimia-ocidental')?.ligacoes.some(item => item.para === '/altar?alquimia='));
 });
 
