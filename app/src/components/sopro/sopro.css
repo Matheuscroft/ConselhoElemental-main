@@ -1,0 +1,88 @@
+/* Sopro (ADR-039): só o que o guia (liceu.css, elemental-blocos.css) não traz. Acento: ar. `--cor` é a cor da porta ou do elemento da vez. */
+.liceu.sopro { gap: 20px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+.sopro a { color: inherit; text-decoration: none; }
+.sopro p { margin: 0; }
+.sopro-centro { text-align: center; text-wrap: balance; }
+.sopro :is(.sopro-agora, .sopro-faixa, .sopro-fichas a, .sopro-cartas a):focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+
+/* O convite da hora: a flor respira no alto da casa. */
+.sopro-agora { display: grid; justify-items: center; text-align: center; border-radius: 14px; }
+.sopro-agora > canvas { inline-size: 100%; block-size: 190px; }
+.sopro-agora > span { display: grid; gap: 2px; margin-block-start: -8px; }
+.sopro-agora em { font-style: normal; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.sopro-agora strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); }
+
+/* As quatro portas, em arco. */
+.sopro-portas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sopro-porta { display: grid; justify-items: center; gap: 2px; min-inline-size: 0; padding: 14px 8px 16px; border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent); border-radius: 999px 999px 14px 14px; background: radial-gradient(90% 55% at 50% 38%, color-mix(in srgb, var(--cor) 26%, transparent), transparent), linear-gradient(#10182f, #0b1020); box-shadow: inset 0 0 0 5px #0a0f1e, inset 0 0 0 6px color-mix(in srgb, var(--cor) 28%, transparent); text-align: center; transition: transform var(--ds-duration-feedback) ease-out; }
+.sopro-porta:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.sopro-porta:active { transform: scale(.98); }
+.sopro-porta svg, .sopro-grande svg { inline-size: 104px; block-size: 112px; fill: none; stroke: var(--cor); color: var(--cor); stroke-linecap: round; stroke-linejoin: round; }
+.sopro-porta strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.3; color: color-mix(in srgb, var(--cor) 55%, #fff); }
+.sopro-grande { display: grid; place-items: center; }
+.sopro-grande svg { inline-size: 118px; block-size: 128px; }
+
+.sopro-selo { flex: none; display: grid; place-items: center; inline-size: var(--t); block-size: var(--t); border: 1.4px solid var(--cor); border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--cor) 28%, #0c1224), #0a0f1f 78%); color: var(--cor); }
+.sopro-selo svg { inline-size: 52%; block-size: 52%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Uma faixa que leva a outro lugar. */
+.sopro-faixa { display: flex; align-items: center; gap: 14px; min-block-size: 70px; padding: 10px 14px; border: 1px solid rgb(147 165 234 / .45); border-radius: 16px; background: linear-gradient(100deg, rgb(60 74 150 / .3), rgb(20 26 56 / .4)); }
+.sopro-faixa[data-quieta] { border-color: rgb(var(--el-muted) / .28); background: rgb(var(--el-muted) / .05); }
+.sopro-faixa > span:not(.sopro-selo) { flex: 1; display: grid; min-inline-size: 0; }
+.sopro-faixa strong, .sopro-cartas strong, .sopro-feitas strong { font-weight: 600; line-height: 1.3; }
+.sopro-faixa > svg { flex: none; color: rgb(var(--el-gold)); }
+
+.sopro-fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sopro-fichas a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 14px; border: 1px solid rgb(var(--el-gold) / .32); border-radius: var(--ds-raio-controle, 12px); background: rgb(var(--el-gold) / .05); font-size: var(--ds-text-small); }
+
+/* As práticas, como cartas com figura. */
+.sopro-cartas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; margin: 0; padding: 0; list-style: none; }
+.sopro-cartas a { display: flex; flex-direction: column; border-radius: 14px; }
+.sopro-figura { display: grid; margin-block-end: 8px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--cor) 38%, transparent); border-radius: 14px; background: radial-gradient(80% 90% at 50% 45%, color-mix(in srgb, var(--cor) 20%, transparent), transparent), #0a1022; }
+.sopro-figura > :is(svg, canvas) { display: block; inline-size: 100%; block-size: 104px; }
+.sopro-figura > svg { padding: 10px; fill: none; stroke: var(--cor); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.sopro-feitas { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sopro-feitas li { display: flex; align-items: center; gap: 12px; }
+.sopro-feitas li > span:not(.sopro-selo) { display: grid; min-inline-size: 0; }
+
+.sopro-recado { padding: 13px 15px; border: 1px solid rgb(227 154 92 / .45); border-radius: 12px; background: rgb(227 154 92 / .1); }
+.sopro-recado strong { color: #f2bd8c; }
+.sopro-lista { display: grid; gap: 12px; margin: 0; }
+.sopro-lista > div + div { padding-block-start: 12px; border-block-start: 1px solid rgb(var(--el-muted) / .16); }
+.sopro-lista dt { font-weight: 600; }
+.sopro-lista dd { margin: 0; color: rgb(var(--el-muted)); }
+.sopro-abertura { display: block; inline-size: 100%; block-size: 210px; border-radius: 14px; }
+.sopro-texto > .sopro-faixa { margin-block-start: 6px; }
+@media (min-width: 40rem) { .sopro-portas { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sopro-cartas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* A prática em tela cheia: a cena, a fala e, no pé, o tempo e os três botões. */
+.liceu.sopro-guia[data-slot] { inset: 0; translate: none; transform: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; inline-size: 100%; max-inline-size: var(--app-largura, 480px); block-size: 100dvh; max-block-size: none; margin: 0 auto; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: radial-gradient(120% 70% at 50% 45%, color-mix(in srgb, var(--cor) 13%, #0a1022), #05070d); color: rgb(var(--el-text)); outline: none; }
+.sopro-guia > * { position: relative; min-inline-size: 0; }
+.sopro-guia > .sopro-cena { position: absolute; inset: calc(64px + env(safe-area-inset-top)) 0 auto; inline-size: 100%; block-size: calc(100% - 274px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); mask-image: linear-gradient(transparent, #000 7%, #000 86%, transparent); }
+.sopro-barra { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; padding: max(10px, env(safe-area-inset-top)) 10px 0; text-align: center; }
+.sopro-barra > h2 { margin: 0; padding: 0; text-align: center; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
+.sopro-tempo { font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; color: rgb(var(--el-text) / .8); }
+.sopro-redondo { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-text) / .85); cursor: pointer; }
+.sopro-fala { align-self: end; display: grid; justify-items: center; align-content: end; min-block-size: 112px; padding-inline: 26px; text-align: center; }
+.sopro-fala > p { margin: 0; }
+.sopro-diz { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.35; text-wrap: balance; text-shadow: 0 1px 12px #05070d; }
+.sopro-conta { min-block-size: 42px; font-family: var(--ds-font-heading); font-size: var(--ds-text-display); line-height: 42px; color: var(--cor); }
+.sopro-pe { padding: 8px 22px max(20px, env(safe-area-inset-bottom)); }
+.sopro-anda { block-size: 3px; overflow: hidden; border-radius: 9px; background: rgb(var(--el-text) / .14); }
+.sopro-anda > i { display: block; block-size: 100%; background: var(--cor); }
+.sopro-tres { display: flex; justify-content: center; align-items: center; gap: 26px; margin-block-start: 14px; }
+.sopro-tres > span { inline-size: 48px; }
+.sopro-tres > .sopro-redondo { border: 1px solid rgb(var(--el-text) / .22); }
+.sopro-tres > .sopro-redondo[data-grande] { inline-size: 66px; block-size: 66px; border-color: var(--cor); color: #fff; }
+.sopro-tres > [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .15); color: #f6e6bb; }
+.sopro-aviso { min-block-size: 24px; margin: 6px 0 0; font-size: var(--ds-text-small); text-align: center; color: rgb(var(--el-text) / .8); }
+
+.liceu.sopro-guia[data-fim] { grid-template-rows: minmax(0, 1fr); }
+.sopro-fim { align-self: center; display: grid; gap: 14px; justify-items: center; max-block-size: 100dvh; overflow-y: auto; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.sopro-fim > canvas { inline-size: 100%; block-size: 200px; }
+.sopro-fim > h2 { inline-size: 100%; margin: 0; padding: 0; text-align: center; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.2; color: rgb(var(--el-gold)); outline: none; }
+.sopro-fim > p { margin: 0; text-wrap: balance; }
+.sopro-fim > .ds-campo { inline-size: 100%; }
+.sopro-fim .ds-fichas--linha { justify-content: center; }
+.sopro-saidas { display: grid; justify-items: center; gap: 8px; }
