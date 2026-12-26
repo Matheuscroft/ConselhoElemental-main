@@ -1,6 +1,6 @@
 /** A Bruxaria (ADR-031, seção 16): a casa da bruxa é o desenho e o índice, cada parte dela é um jeito, e cada jeito é uma cena que passa de lado. Mora em `/altar?bruxaria=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
@@ -8,6 +8,7 @@ import { feiticoPorId } from '@/lib/altar/feiticos';
 import { JEITOS, PERGUNTAS, TEXTOS_DA_BRUXARIA, VERBOS, jeitoPorId, qualCombina, type JeitoDeBruxaria, type JeitoId } from '@/lib/altar/guias/bruxaria';
 import { modeloPorId } from '@/lib/altar/modelos';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = JEITOS.map(jeito => jeito.id);
 const cena = (id: string) => `/compendio/bruxaria/cenas/${id}.webp`;
@@ -23,7 +24,7 @@ export default function PaginaDaBruxaria({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Bruxaria"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Bruxaria"><VoltaDaPagina pagina="bruxaria" /></nav>
     <header className="ds-topo-guia"><h1>Bruxaria</h1><p>{TEXTOS_DA_BRUXARIA.abertura}</p></header>
 
     <section aria-labelledby="bruxaria-casa">

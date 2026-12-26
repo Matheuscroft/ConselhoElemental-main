@@ -1,12 +1,13 @@
 /** A magia natural (ADR-031, seção 40): um horto murado é o desenho e o índice, e cada canto abre uma sala, uma por vez. Mora em `/altar?natural=…`, com o nome de uma sala, de uma cena ou de um teste. Ler, testar e peneirar não dão pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Check, ExternalLink, Sparkles, X } from 'lucide-react';
+import { Check, ExternalLink, Sparkles, X } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { A_MAO, DESTINOS_DA_PENEIRA, EXPERIENCIAS, FRASES_DA_PENEIRA, SALAS_NATURAIS, TEXTOS_NATURAIS, contarAcertos, type DestinoDaPeneira, type Experiencia, type SalaNaturalId } from '@/lib/altar/guias/natural';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/natural/cenas/${id}.webp`;
 type ParaUsar = Pick<CenaDeSala, 'nome' | 'observe' | 'gestos'>;
@@ -23,7 +24,7 @@ export default function PaginaNatural({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da magia natural"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da magia natural"><VoltaDaPagina pagina="natural" /></nav>
     <header className="ds-topo-guia"><h1>Magia natural</h1><p>{TEXTOS_NATURAIS.abertura}</p></header>
 
     <section aria-labelledby="natural-horto">

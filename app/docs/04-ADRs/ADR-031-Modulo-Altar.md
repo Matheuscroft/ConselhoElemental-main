@@ -810,6 +810,30 @@ Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A pala
 - **Desenhos próprios:** 22 cenas (`scripts/desenhos/cenas-da-geomancia.mjs`), com a opção `--geomancia`. Os pontos de cada figura aparecem no céu da cena.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-a-terra` e `duas-tacas`, valem como qualquer ritual. Testes em `tests/altar/geomancia.test.mjs`.
 
+### 44. Explorar: as nove portas e as pontes (aprovado por Matheus em 26/12/2026)
+
+Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que mostre o que é distinto do quê, e pontes entre assuntos parecidos. Escolheu, num protótipo, as portas como entrada e o céu para as pontes.
+
+- **Onde:** aba Explorar (`/altar?aba=explorar`), `/altar?porta=<grupo>` e `/altar?ponte=<assunto>`; `?ponte=` vazio é o céu com todas. A aba Caminhos fica só com o que é da pessoa: caminhos escolhidos, afinidade e presenças. Onde as seções anteriores dizem "aba Caminhos (Para explorar)", leia Explorar.
+- **Nove portas:** são os nove grupos da seção 1, cada um com símbolo e cor. Dentro: "O que é próprio daqui", "Não confunda", as páginas com desenho, as fichas em partes (Índia, China, Japão...) e as pontes. Afro-brasileira e Indígena ainda não têm página com desenho, e a tela diz por quê.
+- **Oito pontes:** elementos, som e palavra, corpo e respiração, céu e planetas, anjos e espíritos, ervas e pedras, símbolos e selos, proteção e limpeza. Cada uma diz o que se parece e o que muda, e cada voz abre no lugar certo da página ou da ficha. Os textos resumem o que essas páginas já contam, com as fontes delas.
+- **Uma busca só:** páginas, portas, pontes, runas, pedras, ervas, espíritos, anjos, quem acompanha, temas e tradições (`Achados.tsx`, que também serve ao Compêndio). As fichas só carregam quando alguém busca.
+- **Voltar:** cada página volta para a sua porta (`VoltaDaPagina`), e não mais para a aba Hoje.
+- **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
+- **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
+
+### 48. A Mesopotâmia por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?mesopotamia=<sala ou cena>`, pela porta Povos antigos em Explorar, pela ficha Mesopotâmica do Compêndio e por O que é magia.
+- **A cidade é o índice.** O desenho vai do céu até debaixo da terra, e cada um dos nove lugares abre uma sala: deuses e poderes (7), o sopro e os ventos (6), ler os sinais (5), Gilgamesh (7), a vida de todo dia (6), os guardas da porta (5), verdade e invenção (5), os sete portões (9) e a história com as fontes.
+- **Cada cena** conta o que os textos dizem, o que isso quer dizer, um exemplo de hoje, uma pergunta e três gestos.
+- **Os sete portões** seguem a tradução de Oxford (ETCSL 1.4.1), peça por peça. A página avisa que um manuscrito traz outra ordem. "O que pesa hoje?" leva de uma frase a um portão, e a frase mais pesada mostra o 188.
+- **Respirar com o vento:** um barco guia oito sopros, com um ritmo para cada vento e sem prender o ar. Nada é guardado e não há pontos. Com movimento reduzido, o texto basta. O aviso manda parar se der tontura.
+- **Dito com honestidade:** o nome de Enlil como "Senhor Vento" é disputado; ligar vento a emoção é ideia do app; extraterrestres e o Necronomicon aparecem como invenção; o culto de hoje é reconstrução; os assírios de hoje são um povo vivo, quase todo cristão.
+- **Limites escritos:** morte, luto e fundo do poço trazem o 188. A adivinhação não substitui médico nem conta feita. O app não ensina sacrifício. Bebida e medo de azar têm cuidado próprio.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-da-mesopotamia.mjs`), com a opção `--mesopotamia`, e a capa em Explorar.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-portoes` e `quatro-ventos`, valem como qualquer ritual. Testes em `tests/altar/mesopotamia.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

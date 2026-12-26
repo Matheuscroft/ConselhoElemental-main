@@ -1,12 +1,13 @@
 /** A Mesopotâmia (ADR-031, seção 48): uma cidade entre dois rios é o desenho e o índice, e cada lugar dela abre uma sala, uma por vez. Mora em `/altar?mesopotamia=…`, com o nome de uma sala ou de uma cena. Ler e respirar aqui não dão pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles, Wind } from 'lucide-react';
+import { ExternalLink, Sparkles, Wind } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { O_QUE_PESA, SALAS_DA_MESOPOTAMIA, SOPROS, TEXTOS_DA_MESOPOTAMIA, VENTOS, soproAgora, type SalaDaMesopotamiaId } from '@/lib/altar/guias/mesopotamia';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 import './mesopotamia.css';
 
 const cena = (id: string) => `/compendio/mesopotamia/cenas/${id}.webp`;
@@ -22,7 +23,7 @@ export default function PaginaDaMesopotamia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Mesopotâmia"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Mesopotâmia"><VoltaDaPagina pagina="mesopotamia" /></nav>
     <header className="ds-topo-guia"><h1>Mesopotâmia</h1><p>{TEXTOS_DA_MESOPOTAMIA.abertura}</p></header>
 
     <section aria-labelledby="mesopotamia-cidade">

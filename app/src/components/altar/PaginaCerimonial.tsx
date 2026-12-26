@@ -1,6 +1,6 @@
 /** A magia cerimonial (ADR-031, seção 31): o templo visto de cima é o desenho e o índice, e cada objeto abre uma sala. Mora em `/altar?cerimonial=…`, com o nome de uma sala ou de um ritual. Só o ritual feito e anotado vale ponto, como qualquer outro. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Bell, ExternalLink, Play, Volume2 } from 'lucide-react';
+import { Bell, ExternalLink, Play, Volume2 } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { Folha } from '@/components/ui/Folha';
@@ -14,6 +14,7 @@ import { FazerCerimonial, NomeQueSoa, PalcoCerimonial, temCoro, useVoz } from '.
 import { EstrelaDeCinco, EstrelaDeSeis } from './TracarEstrela';
 import { UsarNaVida } from './UsarNaVida';
 import { TONS, silabasDe, type TomDaVoz } from './voz';
+import { VoltaDaPagina } from './VoltaDaPagina';
 import './cerimonial.css';
 
 const cena = (id: string) => `/compendio/cerimonial/cenas/${id}.webp`;
@@ -34,7 +35,7 @@ export default function PaginaCerimonial({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da magia cerimonial"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da magia cerimonial"><VoltaDaPagina pagina="cerimonial" /></nav>
     <header className="ds-topo-guia"><h1>Magia cerimonial</h1><p>{TEXTOS_DO_CERIMONIAL.abertura}</p></header>
 
     <section aria-labelledby="cerimonial-templo">

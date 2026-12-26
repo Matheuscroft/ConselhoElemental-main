@@ -45,7 +45,7 @@ test('nada se guarda, nada paga e nada toca sozinho', () => {
 test('todo atalho existe, e a página abre pelo endereço e aparece onde se procura', () => {
   const links = [...cenas.flatMap(item => item.atalho?.para ?? []), ...lib.FIOS.flatMap(item => item.atalho?.para ?? []), ...lib.TEXTOS_DA_KUNDALINI.calmas.map(item => item.para), ...[...pagina.matchAll(/to="(\/[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [rota, resto] = para.split('?'); assert.ok(['/altar', '/chakras', '/astrolabio'].includes(rota), para); if (rota === '/altar') assert.ok(altar.includes(`params.get('${resto.split('=')[0]}')`), para); }
-  assert.match(altar, /kundalini !== null/); for (const arquivo of ['Caminhos', 'PaginaDoHinduismo', 'PaginaDoYoga']) assert.match(ler(`src/components/altar/${arquivo}.tsx`), /\/altar\?kundalini=/, arquivo);
+  assert.match(altar, /kundalini !== null/); for (const arquivo of ['lib/altar/explorar.ts', 'components/altar/PaginaDoHinduismo.tsx', 'components/altar/PaginaDoYoga.tsx']) assert.match(ler(`src/${arquivo}`), /\/altar\?kundalini=/, arquivo);
   assert.match(ler('src/lib/altar/compendio.ts'), /kundalini: \[KUNDALINI, CHAKRAS\], tantra: \[/); assert.ok(lib.porOndeComecar({ gosto: 'simbolos', jeito: 'sentindo', busca: 'conhecer' }).some(item => item.id === 'kundalini'));
 });
 

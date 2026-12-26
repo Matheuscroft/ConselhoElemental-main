@@ -1,6 +1,6 @@
 /** A Magia do Caos (ADR-031, seção 25): a estrela é o desenho e o índice, e cada seta abre a sua parte, uma por vez. Os sigilos e os servidores da pessoa moram aqui. Fica em `/altar?caos=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, Dices, ExternalLink, Shuffle, Sparkles } from 'lucide-react';
+import { Dices, ExternalLink, Shuffle, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
@@ -18,6 +18,7 @@ import { Tempo } from './FazerRitual';
 import { FraseCortada, OficinaDoSigilo } from './OficinaDoSigilo';
 import { Servidores, Sigilos } from './Sigilos';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/caos/cenas/${id}.webp`;
 type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos' | 'atalho'>;
@@ -33,7 +34,7 @@ export default function PaginaDoCaos({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Magia do Caos"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Magia do Caos"><VoltaDaPagina pagina="caos" /></nav>
     <header className="ds-topo-guia"><h1>Magia do Caos</h1><p>{TEXTOS_DO_CAOS.abertura}</p></header>
 
     <section aria-labelledby="caos-estrela">

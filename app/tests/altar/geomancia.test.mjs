@@ -79,7 +79,7 @@ test('cada cena tem desenho, e a bandeja também', () => {
 });
 
 test('acha-se pelo Altar, pelo Compêndio, pelas perguntas e pelos elementos', () => {
-  assert.match(readFileSync('src/components/altar/Caminhos.tsx', 'utf8'), /nome: 'Geomancia'.*\/altar\?geomancia=/); assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /geomancia !== null.*PaginaDaGeomancia/);
+  assert.match(readFileSync('src/lib/altar/explorar.ts', 'utf8'), /nome: 'Geomancia'.*\/altar\?geomancia=/); assert.match(readFileSync('src/pages/Altar.tsx', 'utf8'), /geomancia !== null.*PaginaDaGeomancia/);
   assert.deepEqual(plain(lib.FICHAS.find(item => item.id === 'geomancia').ligacoes.map(item => item.para)), ['/altar?geomancia=', '/oraculo?arte=geomancia']);
   assert.ok(lib.DESTINOS.some(item => item.id === 'geomancia')); assert.ok(lib.PERGUNTAS.every(pergunta => pergunta.opcoes.some(opcao => opcao.para.geomancia)));
   assert.match(readFileSync('src/lib/altar/guias/elemental.ts', 'utf8'), /A geomancia por dentro/);

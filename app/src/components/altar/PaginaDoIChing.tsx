@@ -1,6 +1,6 @@
 /** O I Ching (ADR-031, seção 28): o quadro dos 64 é o desenho e o índice, e a ficha aberta comanda o resto: montar, as linhas que mudam e os parentes. Depois vêm como perguntar, moedas ou varetas e a história. Mora em `/altar?iching=<número>`. Ler não dá pontos e nada do que se toca aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Dices, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Dices, ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import {
@@ -9,6 +9,7 @@ import {
 import { TRIGRAMAS } from '@/lib/altar/guias/taoismo';
 import { Paisagem, SeisLinhas, TextoDoHexagrama } from './Hexagrama';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const ORACULO = { rotulo: 'Jogar as moedas no Oráculo', para: '/oraculo?arte=iching' };
 const nomeDe = (numero: number) => hexagramaPorNumero(numero)!.nome;
@@ -26,7 +27,7 @@ export default function PaginaDoIChing({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do I Ching"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do I Ching"><VoltaDaPagina pagina="iching" /></nav>
     <header className="ds-topo-guia"><h1>I Ching</h1><p>{TEXTOS_DO_ICHING.abertura}</p></header>
 
     <Quadro numero={numero} aoAbrir={abrir} />

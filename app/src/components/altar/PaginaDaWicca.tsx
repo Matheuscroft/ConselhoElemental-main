@@ -1,6 +1,6 @@
 /** A Wicca (ADR-031, seção 19): o altar é o desenho e o índice, cada peça é uma cena que passa de lado, e depois vêm a Deusa e o Deus, o círculo, a Rede e a história. Mora em `/altar?wicca=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
@@ -10,6 +10,7 @@ import type { Atalho, Cena } from '@/lib/altar/guias/tipos';
 import { rodaDe } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = PECAS_DO_ALTAR.map(peca => peca.id);
 const HEMISFERIOS = [['south', 'Sul'], ['north', 'Norte']] as const;
@@ -30,7 +31,7 @@ export default function PaginaDaWicca({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Wicca"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Wicca"><VoltaDaPagina pagina="wicca" /></nav>
     <header className="ds-topo-guia"><h1>Wicca</h1><p>{TEXTOS_DA_WICCA.abertura}</p></header>
 
     <section aria-labelledby="wicca-altar">

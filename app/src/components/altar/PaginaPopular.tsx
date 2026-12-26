@@ -1,12 +1,13 @@
 /** A magia popular brasileira (ADR-031, seção 35): uma vila é o desenho e o índice, e cada lugar dela abre uma sala, uma por vez. Mora em `/altar?popular=…`, com o nome de uma sala ou de uma cena. Ler e amarrar a fitinha não dão pontos, e nada do que se escreve aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { CORES_DA_FITA, FITA, NOS_DA_FITA, PARA_HOJE, SALAS_POPULARES, TEXTOS_POPULARES, fitaPronta, type SalaPopularId } from '@/lib/altar/guias/popular';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/popular/cenas/${id}.webp`;
 
@@ -20,7 +21,7 @@ export default function PaginaPopular({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da magia popular"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da magia popular"><VoltaDaPagina pagina="popular" /></nav>
     <header className="ds-topo-guia"><h1>Magia popular brasileira</h1><p>{TEXTOS_POPULARES.abertura}</p></header>
 
     <section aria-labelledby="popular-vila">

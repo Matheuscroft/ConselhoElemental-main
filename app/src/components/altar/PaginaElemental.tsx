@@ -1,6 +1,6 @@
 /** A magia elemental (ADR-031, seção 33): uma ilha é o desenho e o índice, e cada parte dela abre uma sala, uma por vez. Mora em `/altar?elemental=…`, com o nome de uma sala ou de uma cena. Ler e responder não dão pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { DISCORDAM, FALTA_HOJE, PELO_MUNDO, PERGUNTAS_DO_ELEMENTO, RETRATOS, SALAS_ELEMENTAIS, TEXTOS_ELEMENTAIS, meuElemento, type RetratoDoElemento, type SalaElementalId } from '@/lib/altar/guias/elemental';
@@ -9,6 +9,7 @@ import type { ElementId } from '@/types';
 import { CenasDaSala } from './CenasDaSala';
 import { ComoEstouHoje } from './ComoEstouHoje';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/elemental/cenas/${id}.webp`;
 
@@ -22,7 +23,7 @@ export default function PaginaElemental({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da magia elemental"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da magia elemental"><VoltaDaPagina pagina="elemental" /></nav>
     <header className="ds-topo-guia"><h1>Magia elemental</h1><p>{TEXTOS_ELEMENTAIS.abertura}</p></header>
 
     <section aria-labelledby="elemental-ilha">

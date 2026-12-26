@@ -1,12 +1,13 @@
 /** O gnosticismo (ADR-031, seção 42): um mapa que desce da luz até o deserto é o desenho e o índice, e cada lugar dele abre uma sala, uma por vez. Mora em `/altar?gnosticismo=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { QUEM_FALA, SALAS_DO_GNOSTICISMO, TEXTOS_DO_GNOSTICISMO, type SalaDoGnosticismoId } from '@/lib/altar/guias/gnosticismo';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/gnosticismo/cenas/${id}.webp`;
 
@@ -20,7 +21,7 @@ export default function PaginaDoGnosticismo({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do gnosticismo"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do gnosticismo"><VoltaDaPagina pagina="gnosticismo" /></nav>
     <header className="ds-topo-guia"><h1>Gnosticismo</h1><p>{TEXTOS_DO_GNOSTICISMO.abertura}</p></header>
 
     <section aria-labelledby="gnosticismo-mapa">
