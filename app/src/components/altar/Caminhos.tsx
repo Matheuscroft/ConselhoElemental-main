@@ -28,6 +28,7 @@ const EXPLORAR = [
   { nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=' },
   { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
   { nome: 'Magia elemental', texto: 'Fogo, água, ar e terra, e qual é o seu', para: '/altar?elemental=' },
+  { nome: 'Magia natural', texto: 'Ímãs, ervas, a força da terra e testes de cozinha, num horto', para: '/altar?natural=' },
   { nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa, promessa e a fitinha de três nós, numa vila', para: '/altar?popular=' },
   { nome: 'Feng shui', texto: 'A casa cômodo por cômodo, as nove áreas e a sua planta', para: '/altar?fengshui=' },
   { nome: 'Gnosticismo', texto: 'Sofia, o demiurgo, os sete arcontes e a subida da alma, num mapa', para: '/altar?gnosticismo=' },
