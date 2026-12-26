@@ -47,8 +47,10 @@ export default function PaginaDoGnosticismo({ aberta }: { aberta: string }) {
 }
 
 /** A frase que a pessoa mais ouve por dentro leva a uma das sete vozes, com a resposta. */
-function QuemFala() {
-  const [frase, setFrase] = useState(''), [, setParams] = useSearchParams(), dita = QUEM_FALA.find(item => item.frase === frase), voz = dita && acharSala(SALAS_DO_GNOSTICISMO, dita.cena)?.cenas.find(item => item.id === dita.cena);
+function QuemFala({ aoAbrir }: { aoAbrir: (id: string) => void }) {
+  const [frase, setFrase] = useState(''), [params, setParams] = useSearchParams(), dita = QUEM_FALA.find(item => item.frase === frase), voz = dita && acharSala(SALAS_DO_GNOSTICISMO, dita.cena)?.cenas.find(item => item.id === dita.cena);
+  // Na própria Subida, o trilho passa até a voz; de Sofia, a sala troca.
+  const naSubida = acharSala(SALAS_DO_GNOSTICISMO, params.get('gnosticismo') ?? '')?.id === 'subida', ver = (id: string) => naSubida ? aoAbrir(id) : setParams({ gnosticismo: id });
   return <section className="ds-moldura" aria-labelledby="gnosticismo-voz">
     <h2 id="gnosticismo-voz" className="ds-titulo-ornado">Que voz é essa?</h2>
     <p>{TEXTOS_DO_GNOSTICISMO.voz}</p>
@@ -58,7 +60,7 @@ function QuemFala() {
       <p className="altar-frase">{voz.nome}</p>
       <p>{dita.porque}</p>
       {voz.cuidado && <p><strong>Cuidado:</strong> {voz.cuidado}</p>}
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setParams({ gnosticismo: voz.id })}><Sparkles size={16} aria-hidden="true" />Ver o que responder</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => ver(voz.id)}><Sparkles size={16} aria-hidden="true" />Ver o que responder</button></div>
     </>}</div>
   </section>;
 }

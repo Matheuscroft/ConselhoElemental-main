@@ -48,6 +48,7 @@ test('os sete arcontes seguem o Apócrifo de João, cada um com cara, poder e pa
 test('cada voz tem uma frase que leva a ela, e a ferramenta não guarda nada', () => {
   assert.deepEqual(lib.QUEM_FALA.map(item => item.cena), lib.acharSala(SALAS, 'subida').cenas.map(item => item.id));
   assert.doesNotMatch(tela, /localStorage|sessionStorage|addAltar|registrar/); assert.match(tela, /voz\.cuidado/);
+  assert.match(tela, /naSubida \? aoAbrir\(id\) : setParams/, 'na mesma sala, só o trilho leva à cena');
 });
 
 test('o que pesa tem aviso e telefone', () => {

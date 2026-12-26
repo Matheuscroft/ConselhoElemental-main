@@ -673,7 +673,7 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Você já faz:** seis costumes (vela do bolo, branco na virada, bater na madeira, moeda na fonte, camisa da sorte, abençoar quem viaja) abertos nas mesmas cinco peças. O branco do Ano-Novo cita a Umbanda e o Candomblé.
 - **Quatro velas:** a mesma vela como magia, religião, superstição e mágica de palco. Religião não é tipo de magia. A página lembra que a palavra já foi usada contra terreiros (lei de 1890).
 - **O que esperar:** o que um ritual pode dar e o que ele não substitui, a começar por médico, remédio e terapia.
-- **Por onde começar:** três perguntas somam pesos e sugerem dois dos 18 caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
+- **Por onde começar:** três perguntas somam pesos e sugerem dois dos caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
 - **A entrada:** no alto da aba Hoje enquanto o Altar está vazio, e sempre no começo de Para explorar.
 - **Pontos:** nada aqui paga. Sem SQL.
 - **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
@@ -707,6 +707,21 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `abrir-a-casa` e `uma-gaveta`, valem como qualquer ritual. Testes em `tests/altar/fengshui.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem pratica.
 
+### 37. O Yoga por dentro (aprovado por Matheus em 25/12/2026)
+
+Mora em `/altar?yoga=<passo, saudacao, hoje ou tipos>`.
+
+- **O que é de cada um:** as dez regras e os quatro caminhos ficam no Hinduísmo; as posturas, nos Treinos; os centros, nos Chakras. O Yoga aponta para os três, e o Hinduísmo, os Chakras e o Compêndio apontam de volta. A Kundalini e o corpo sutil terão página própria (seção 39).
+- **A montanha:** os oito passos de Patanjali, do pé ao alto. Cada um tem cena, um uso no dia, uma pergunta e dois gestos.
+- **A saudação ao Sol:** doze posições na figura dos Treinos, uma para cada respiração, com as duas pernas e o Sol subindo. Só anda quando a pessoa toca em Começar, pausa quando ela sai da tela e para no fim da volta. Nunca pede para prender o ar, e cada posição tem um jeito mais leve. Com movimento reduzido, passa de uma posição à outra sem deslizar.
+- **Que yoga hoje?** Cinco estados levam a um tipo e a três posturas do catálogo dos Treinos. Nada se guarda.
+- **Os tipos:** oito, do mais parado ao mais forte, com para quem serve, de onde vem e o cuidado. As denúncias de abuso contra Yogi Bhajan e Pattabhi Jois estão escritas.
+- **História sem mito:** a aula de posturas de hoje tem cerca de cem anos; as raízes são mais velhas.
+- **À vista em Caminhos:** a moldura "Anjos e selos" passa a mostrar os 72 da Goécia, os Anjos, o Anjo da guarda, os Planetas e as Runas, que só se achavam por dentro do Compêndio (Matheus, 25/12/2026).
+- **Pontos:** ler e acompanhar a figura não paga; o treino de yoga vale nos Treinos, como antes. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, sugestões do dia e desenhos.
+- **Arquivos:** `lib/altar/guias/yoga.ts`; `components/altar/PaginaDoYoga.tsx`, `SaudacaoAoSol.tsx`, `figura-saudacao.ts` e `figuras-do-yoga.ts`; `FiguraExercicio` ganhou `padrao`, `janela` e `pintorRef`; `scripts/desenhos/cenas-do-yoga.mjs` (`desenhar-cenas.mjs --yoga`, 10 cenas); `tests/altar/yoga.test.mjs`.
+
 ### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
 
 Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.
@@ -719,6 +734,20 @@ Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem
 - **Só contado, sem ensinar:** destilar álcool, tirar sal da cinza, óleo essencial puro e tintura de beber.
 - **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
 - **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
+
+### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
+- **O mapa é o índice.** Desce da luz até o deserto, e uma escada volta. São nove lugares: a plenitude (quatro pares), a história de Sofia (sete momentos), o demiurgo (seis rostos), os sete arcontes, a subida da alma (sete vozes), os cinco mistérios, "Uma palavra, várias gnoses" (oito), quem viveu e quem vive (seis povos) e o jarro (a história). Sem pedido, abre em Sofia.
+- **O demiurgo com destaque** (pergunta de Matheus): o artesão bom de Platão, o do Corpus, Yaldabaoth, o de Valentino, o de Marcião e a imagem de hoje. Nem todo texto o vê como mau, e a página diz isso.
+- **Várias gnoses:** a de Hermes, a dos gnósticos, a de Tomé, a de Clemente, a da Magia do Caos (um estado da mente), jnana, marifa e a de Samael. Ficam lado a lado como parecidas, e não como iguais.
+- **"Que voz é essa?":** a frase que a pessoa mais ouve por dentro leva a uma das sete vozes do Evangelho de Maria, com o que responder. Nada é guardado.
+- **Do texto e do app:** nomes, caras, poderes e partes do corpo dos arcontes são do Apócrifo de João. "A cópia", cinco das sete respostas, os casos, as perguntas e os gestos são do app, e a tela avisa.
+- **Cuidados escritos:** os arcontes não são extraterrestres nem um grupo secreto; a ideia de Marcião já serviu de desculpa para ódio aos judeus; os textos de Samael condenam a homossexualidade, e o app não apoia isso; o corpo não é desprezado; o rito dos mandeus não é para copiar. Traz os telefones 180, 188 e 192.
+- **Palavras gregas no Corpus Hermeticum** (pedido de Matheus): doze, com a escrita grega, o sentido, o tratado em que aparecem e uma pergunta. Abrem por `/altar?compendio=corpus-hermeticum&palavra=<id>`, e a página do Hermetismo tem um atalho.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
 
 ## Cobertura das listas
 

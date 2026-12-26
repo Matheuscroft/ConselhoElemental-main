@@ -1,8 +1,9 @@
-import { memo, useEffect, useId, useMemo, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useSyncExternalStore, type CSSProperties, type MutableRefObject } from 'react';
 import type { ElementoId } from '@/lib/design/palette';
 import { EXTRAS, PADROES } from './figura-padroes';
 import { criarGeometria, enquadramentoDe, preencherGeometria, primitivasDe } from './figura-desenho';
 import { posicaoDoPadrao } from './figura-rig';
+import type { PadraoDef } from './figura-tipos';
 import './figura-uau.css';
 
 export interface FiguraExercicioProps {
@@ -16,6 +17,12 @@ export interface FiguraExercicioProps {
   /** Regiões musculares a acender (peitoral, costas, ombros, biceps, triceps, antebraco, abdomen, gluteos, quadriceps, posteriores, panturrilha). */
   musculos?: readonly string[];
   className?: string;
+  /** Um movimento que mora fora do catálogo dos Treinos (a saudação ao Sol, no Altar). */
+  padrao?: PadraoDef;
+  /** O pedaço do desenho que aparece, no lugar do enquadramento calculado. */
+  janela?: string;
+  /** Na pose estática, recebe a função que põe a figura em qualquer ponto do movimento: quem usa manda no relógio. */
+  pintorRef?: MutableRefObject<((t: number) => void) | null>;
 }
 
 const consultaReduzido = '(prefers-reduced-motion: reduce)';
@@ -40,8 +47,8 @@ const arredondar = (v: number): string => String(Math.round(v * 100) / 100);
  * sem criar elementos. Um único rAF por componente, que para quando a figura
  * sai da tela, a aba some ou o componente desmonta.
  */
-export const FiguraExercicio = memo(function FiguraExercicio({ padraoId, elemento, tamanho = 'cheio', animar = true, fase, musculos, className }: FiguraExercicioProps) {
-  const padrao = PADROES[padraoId];
+export const FiguraExercicio = memo(function FiguraExercicio({ padraoId, elemento, tamanho = 'cheio', animar = true, fase, musculos, className, padrao: proprio, janela, pintorRef }: FiguraExercicioProps) {
+  const padrao = proprio ?? PADROES[padraoId];
   const id = useId().replace(/:/g, '');
   const reduzido = useSyncExternalStore(assinar, lerReduzido, () => false);
   const svg = useRef<SVGSVGElement>(null);
@@ -78,7 +85,12 @@ export const FiguraExercicio = memo(function FiguraExercicio({ padraoId, element
         }
       }
     };
-    if (estatica) { pintar(posicaoEstatica); return undefined; }
+    if (estatica) {
+      pintar(posicaoEstatica);
+      if (!pintorRef) return undefined;
+      pintorRef.current = pintar;
+      return () => { pintorRef.current = null; };
+    }
 
     const raiz = svg.current;
     const duracao = padrao.duracaoS;
@@ -116,7 +128,7 @@ export const FiguraExercicio = memo(function FiguraExercicio({ padraoId, element
       observador?.disconnect();
       document.removeEventListener('visibilitychange', atualizar);
     };
-  }, [padrao, prims, extra, ativos, estatica, posicaoEstatica]);
+  }, [padrao, prims, extra, ativos, estatica, posicaoEstatica, pintorRef]);
 
   if (!padrao || !inicial || !vb) return null;
   const rotulo = estatica ? `Ilustração do movimento: ${padrao.rotulo}` : `Demonstração animada: ${padrao.rotulo}`;
@@ -129,7 +141,7 @@ export const FiguraExercicio = memo(function FiguraExercicio({ padraoId, element
       ref={svg}
       className={className ? `figura ${className}` : 'figura'}
       style={cores}
-      viewBox={`${arredondar(vb.x)} ${arredondar(vb.y)} ${arredondar(vb.w)} ${arredondar(vb.h)}`}
+      viewBox={janela ?? `${arredondar(vb.x)} ${arredondar(vb.y)} ${arredondar(vb.w)} ${arredondar(vb.h)}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={rotulo}

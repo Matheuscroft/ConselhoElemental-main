@@ -68,15 +68,13 @@ export function clearOpeningAreas(): void {
   try { window.localStorage.removeItem(AREAS_KEY); } catch { /* nothing to recover */ }
 }
 
-/** The steps of the first open, in order. */
-export type FirstRunStep = 'despertar' | 'pesquisa' | 'foco' | 'entrada';
+/** The steps of the first open, in order. The questions live inside the awakening; 'pesquisa' is only for when it cannot load. */
+export type FirstRunStep = 'despertar' | 'pesquisa' | 'entrada';
 
 /** Someone who has already seen the awakening goes straight to the entry. */
 export const initialFirstRunStep = (seen = hasSeenAwakening()): FirstRunStep =>
   seen ? 'entrada' : 'despertar';
 
 export function nextFirstRunStep(step: FirstRunStep): FirstRunStep {
-  if (step === 'despertar') return 'pesquisa';
-  if (step === 'pesquisa') return 'foco';
-  return 'entrada';
+  return step === 'despertar' ? 'pesquisa' : 'entrada';
 }

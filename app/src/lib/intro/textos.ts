@@ -37,15 +37,21 @@ export const INSTRUCAO: Record<ElementoCerimonia, { gesto: string; toque: string
 };
 
 export const TEXTO = {
+  /** The dark before the book: a browser only plays sound after a touch, so the first touch asks for it. */
+  convite: 'Uma história antiga, contada em voz alta.',
+  comSom: 'Ouvir com som',
+  semSom: 'Seguir sem som',
+  jaTenhoConta: 'Já tenho conta',
   abrir: 'Toque no fecho para abrir.',
   abrirRotulo: 'Abrir o grimório',
   pular: 'Pular',
-  somLigar: 'Som',
+  somLigar: 'Ligar o som',
   somDesligar: 'Silenciar',
   avancar: 'Toque para seguir.',
   nome: 'Conselho Elemental',
   frase: 'Quem domina os quatro elementos, domina a si mesmo.',
   comecar: 'Começar',
+  despedida: 'Agora, mostre quem você é.',
   titulo: 'O grimório do Conselho Elemental',
   despertou: (el: ElementoCerimonia) => `${NOME_ELEMENTO[el]} desperta.`,
   progresso: (n: number) => `${n} de 4 elementos despertos.`,

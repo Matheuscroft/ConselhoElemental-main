@@ -72,6 +72,8 @@ export const PLANOS = {
   conselho: { az: -112, el: 22, fov: 78.6, largura: 0.84, centroV: 0.38 },
   fecho: { az: -70, el: 40, fov: 60, largura: 0.42, centroV: 0.5 },
   final: { az: -100, el: 27, fov: 80, largura: 0.9, centroV: 0.36 },
+  /** The questions: the sky is the page for the lettering, the open book stays low, its left page readable. */
+  perguntas: { az: -98, el: 41, fov: 66, largura: 0.94, centroV: 0.335 },
 } as const satisfies Record<string, Plano>;
 
 export type NomePlano = keyof typeof PLANOS;
