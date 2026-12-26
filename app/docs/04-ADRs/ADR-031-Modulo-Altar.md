@@ -822,6 +822,53 @@ Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que m
 - **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
 - **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
 
+### 45. A Goécia por dentro (aprovado por Matheus em 26/12/2026)
+
+Completa a lista dos 72 (seção 21), que segue em `/altar?compendio=espiritos`. Mora em `/altar?goecia=<cena, espírito, parte do círculo, hoje ou vaso>`.
+
+- **O vaso:** fechado num lago da Babilônia. "Quebrar o selo" solta as 72 luzes. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **A lenda:** o anel, os operários do templo, o vento no odre, o vaso no lago e o gênio do jarro. Cada cena diz de que livro vem. A página avisa que esse Salomão é personagem de lenda.
+- **Quem eram antes:** uma máscara que se arrasta, com a gravura de 1863 por cima e quem era antes por baixo. São seis: Bael, Astaroth, Berith, Phenex, Asmoday e Amon. Cada um diz o quanto se sabe da ligação, e a página avisa que da maioria dos 72 ninguém sabe a origem do nome.
+- **O círculo:** sete partes que se tocam no desenho e nos botões. A primeira frase é o que o livro diz; a segunda é leitura do app.
+- **Hoje:** quem manda neles, quem os trata como deuses, quem olha para dentro e quem estuda. Exu não é demônio, medo não é prova, e quando procurar médico ou psicólogo, com o 188.
+- **O seu vaso:** guarda uma preocupação até a hora marcada. O texto fica só na tela. A página diz que os estudos desse exercício têm resultado misto.
+- **Limite:** não ensina evocação. Não traz palavras, medidas, materiais, horas nem modo de usar o selo. Fica fora das três perguntas de "O que é magia", que sugerem por onde começar.
+- **Pontos:** ler e tocar não paga. Nada se guarda, sem SQL.
+- **Rascunho do app:** perguntas, gestos, símbolos do círculo e desenhos.
+- **Arquivos:** `lib/altar/guias/goecia.ts`; `components/altar/PaginaDaGoecia.tsx` e `DesenhosDaGoecia.tsx`; `scripts/desenhos/cenas-da-goecia.mjs` (`desenhar-cenas.mjs --goecia`, 15 cenas); `tests/altar/goecia.test.mjs`.
+
+### 46. A Teurgia por dentro (aprovado por Matheus em 26/12/2026)
+
+É o par da Goécia (seção 45): uma aponta para a outra. Mora em `/altar?teurgia=<luz, elo da corrente, história, oracao, goecia ou historia>`.
+
+- **O pavio:** a imagem de Proclo. A pessoa aproxima a vela, a fumaça sobe e o fogo desce sem encostar. Só anda no toque.
+- **A escada:** seis luzes, dos deuses às almas, na ordem de Jâmblico ("Sobre os mistérios", livro II). Cada uma diz como aparece e o que deixa em quem vê. A página avisa que daimon ainda não é demônio.
+- **A corrente do Sol:** um jardim com a hora do dia que se arrasta. O lótus abre, o heliotrópio se vira, e galo, leão, pedra, louro e palmeira contam o que têm do Sol, segundo Proclo.
+- **Uma oração:** os três tempos de Jâmblico (juntar, concordar, descansar), com a parte de hoje escrita pelo app: leve, sem objeto e sem segredo.
+- **Histórias:** a chuva de Juliano, as fontes de Gadara, Sosípatra, a estátua de Hécate e o imperador Juliano. Cada uma diz de onde vem.
+- **E a goécia?:** lado a lado, com a opinião de Santo Agostinho de que as duas são engano. "De onde vem" conta como o nome mudou de sentido até hoje.
+- **Limite:** não ensina a animar estátua nem a receber espírito, e nenhum rito troca médico, remédio ou terapia.
+- **Onde aparece:** porta Hermética, ponte "Anjos e espíritos", fichas da Teurgia e da Goécia, e as três perguntas de "O que é magia".
+- **Pontos:** ler e tocar não paga. Nada se guarda, sem SQL.
+- **Rascunho do app:** a oração de hoje, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/teurgia.ts`; `components/altar/PaginaDaTeurgia.tsx` e `DesenhosDaTeurgia.tsx`; `scripts/desenhos/cenas-da-teurgia.mjs` (`desenhar-cenas.mjs --teurgia`, 14 cenas); `tests/altar/teurgia.test.mjs`.
+
+### 47. Magia angelical por dentro (aprovado por Matheus em 26/12/2026)
+
+Responde à pergunta de Matheus: de onde vem o costume de pedir coisas a anjos. Mora em `/altar?angelica=<rosto, parada, tradição, pedido ou peneira>`. A lista de nomes, coros e selos continua em `/altar?compendio=anjos`, e uma aponta para a outra.
+
+- **O viajante:** nos relatos antigos o anjo chega como gente. "Olhar de novo" abre as asas. Só anda no toque.
+- **Os rostos:** as rodas de Ezequiel, os serafins de Isaías, as asas vindas da Vitória romana, Miguel de armadura e as crianças do Renascimento.
+- **De onde vem:** oito paradas, de Tobias às cartas da Nova Era: Sefer ha-Razim, os palácios, Raziel, Ars Notoria, John Dee, os 72 nomes (com a febre brasileira dos anos 1990) e as cartas de anjos.
+- **Como se fala:** sete tradições, cada uma no seu jeito. A página diz quem não reza a anjos.
+- **Um pedido:** escolher com quem, escrever e entregar. O papel abre asas e some na janela. O texto não é guardado nem vai para o endereço. Depois vem "A minha parte", com um gesto para os Encargos.
+- **A peneira:** sete sinais de que um recado deve ser recusado. O mais grave leva ao 188.
+- **Limite:** não ensina a chamar anjos nem espíritos, e nenhum pedido troca médico, remédio ou terapia.
+- **Onde aparece:** porta Hermética, ponte "Anjos e espíritos", lista de anjos, Teurgia, fichas da cabala prática e da magia enoquiana, e as três perguntas de "O que é magia".
+- **Pontos:** ler, pedir e tocar não paga. Sem SQL.
+- **Rascunho do app:** o pedido, a peneira, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/angelica.ts`; `components/altar/PaginaAngelica.tsx` e `DesenhosAngelicos.tsx`; `scripts/desenhos/cenas-angelicas.mjs` (`desenhar-cenas.mjs --angelica`, 16 cenas); `tests/altar/angelica.test.mjs`.
+
 ### 48. A Mesopotâmia por dentro (aprovado por Matheus em 26/12/2026)
 
 - **Onde:** `/altar?mesopotamia=<sala ou cena>`, pela porta Povos antigos em Explorar, pela ficha Mesopotâmica do Compêndio e por O que é magia.
@@ -833,6 +880,20 @@ Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que m
 - **Limites escritos:** morte, luto e fundo do poço trazem o 188. A adivinhação não substitui médico nem conta feita. O app não ensina sacrifício. Bebida e medo de azar têm cuidado próprio.
 - **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-da-mesopotamia.mjs`), com a opção `--mesopotamia`, e a capa em Explorar.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sete-portoes` e `quatro-ventos`, valem como qualquer ritual. Testes em `tests/altar/mesopotamia.test.mjs`.
+
+### 49. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?cabala=<sala ou cena>`, pela porta Fé e oração em Explorar, por quatro fichas de cabala do Compêndio e por O que é magia. O guia é `lib/altar/guias/cabala-pomar.ts`; `cabala.ts` continua sendo o da Árvore da Vida.
+- **Quem fica no centro:** a tradição judaica, de onde as outras vieram. A cristã e a hermética têm uma sala cada, do lado de fora do muro. A hermética leva à Árvore da Vida, que continua com a página dela.
+- **O pomar é o índice.** Pardes quer dizer pomar, e é a imagem que a tradição usa para si. São onze lugares: quatro jeitos de ler (5), a luz e os vasos (6), as dez qualidades (10), os andares da alma (5), as 22 letras (7), o que se faz (6), as lendas (5), a cabala cristã (3), a hermética (4), verdade e invenção (6) e a história com as fontes.
+- **Cada cena** conta o que a tradição diz, o que isso quer dizer, um exemplo de hoje, uma pergunta e três gestos.
+- **As dez qualidades** seguem A palmeira de Débora, de Moisés Cordovero, que pergunta como imitar cada uma no trato com os outros. Uma frase do dia a dia leva a uma delas.
+- **As letras** seguem o Sefer Yetzirah, com o valor de cada uma. A pessoa toca numa palavra e vê a soma. É para olhar, não para prever.
+- **Os 49 dias** dão uma pergunta por dia, em qualquer época. Entre a Páscoa judaica e Shavuot, a página abre no dia certo pelo calendário hebraico do aparelho. A bênção da contagem não é ensinada: é preceito do povo judeu. Nada é guardado.
+- **Limites escritos:** o nome de quatro letras não aparece, nem em texto nem em desenho, e um teste confere. A página não ensina a usar nomes sagrados, não prevê nem cura, e diz que a tradição pertence ao povo judeu. O dibuk traz o cuidado com a saúde mental.
+- **Dito com honestidade:** a autoria do Zohar é disputada; o golem de Praga só aparece por escrito no século 19; o fio vermelho, a idade de quarenta anos, os cursos caros e a palavra "cabal", usada contra os judeus, têm cena própria.
+- **Desenhos próprios:** 59 (`scripts/desenhos/cenas-da-cabala.mjs`), com a opção `--cabala`, e a capa em Explorar.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `juntar-faiscas` e `falar-a-sos`, valem como qualquer ritual. Testes em `tests/altar/cabala-ampla.test.mjs`.
 
 ## Cobertura das listas
 

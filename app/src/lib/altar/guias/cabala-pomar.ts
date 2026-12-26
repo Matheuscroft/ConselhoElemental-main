@@ -124,7 +124,7 @@ export const SALAS_DA_CABALA: readonly SalaDaCabala[] = [
   { id: 'arca', nome: 'A história e as fontes', curto: 'História', lugar: 'A arca dos livros', x: 17, y: 71, tema: 'De onde veio e por onde passou', cenas: [], abertura: 'Cabala quer dizer "o que se recebe". É a mística do povo judeu, passada de mestre a aluno, e tem cerca de oitocentos anos com esse nome.' },
   { id: 'hoje', nome: 'Verdade e invenção', curto: 'Hoje', lugar: 'A feira na estrada', x: 84, y: 75, tema: 'O fio vermelho, a idade certa e os golpes', uma: 'assunto', cenas: HOJE,
     abertura: 'A cabala virou pulseira, curso e boato. Aqui está o que é verdade, o que foi inventado e quem ainda vive essa tradição.', deOnde: 'As informações são das fontes. Os exemplos são do app.' },
-  { id: 'leitura', nome: 'Quatro jeitos de ler', curto: 'Quatro leituras', lugar: 'O portão do pomar', x: 50, y: 90, tema: 'O simples, a pista, a pergunta e o segredo', uma: 'leitura', cenas: LEITURA,
+  { id: 'leitura', nome: 'Quatro jeitos de ler', curto: 'Leituras', lugar: 'O portão do pomar', x: 50, y: 90, tema: 'O simples, a pista, a pergunta e o segredo', uma: 'leitura', cenas: LEITURA,
     abertura: 'Pardes quer dizer pomar. As quatro consoantes da palavra são as iniciais de quatro jeitos de ler um texto. Eles servem também para uma conversa, uma briga ou um sonho.', deOnde: 'As quatro leituras e a história dos quatro sábios são da tradição. Usar isso no dia a dia é ideia do app.' },
 ];
 

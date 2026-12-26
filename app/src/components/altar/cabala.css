@@ -6,14 +6,14 @@
 .cabala-letras button[data-grupo='dobrada'] { border-color: rgb(var(--el-gold) / .38); }
 :is(.cabala-letras, .cabala-sete) button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 :is(.cabala-letras, .cabala-sete) button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
-.cabala-letra { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; min-block-size: 96px; }
-.cabala-letra b { font-size: var(--ds-fluid-display, var(--ds-fluid-title)); line-height: 1.2; text-align: center; color: rgb(var(--el-gold)); }
+.cabala-letra { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; min-block-size: 96px; }
+.cabala-letra b { font-size: var(--ds-text-gigante); line-height: 1; text-align: center; color: rgb(var(--el-gold)); }
 .cabala-letra p { display: grid; gap: 4px; margin: 0; }
 .modulo-altar .cabala-duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cabala-soma { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .cabala-soma p { margin: 0; }
 .cabala-conta { display: flex; justify-content: center; gap: 22px; }
 .cabala-conta span { display: grid; justify-items: center; gap: 4px; }
-.cabala-conta b { font-size: var(--ds-fluid-title); line-height: 1.2; color: rgb(var(--el-gold)); }
+.cabala-conta b { font-size: var(--ds-text-hero); line-height: 1.2; color: rgb(var(--el-gold)); }
 .cabala-conta small { font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; }
-.cabala-sete { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
+.cabala-sete { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

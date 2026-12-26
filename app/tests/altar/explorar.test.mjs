@@ -14,7 +14,7 @@ const abre = para => {
   const pedidos = new URLSearchParams(para.slice(7)), [chave, valor] = [...pedidos.entries()][0];
   assert.ok(altar.includes(`params.get('${chave}')`), para);
   if (chave === 'compendio') { assert.ok(PROPRIAS.includes(valor) || lib.fichaPorId(valor) || lib.acervoPorId(valor), para); if (valor === 'guarda' && pedidos.get('item')) assert.ok(lib.QUEM_ACOMPANHA.some(item => item.id === pedidos.get('item')), para); }
-  else if (valor) { const guias = readdirSync('src/lib/altar/guias').filter(nome => nome.startsWith(chave)); assert.ok(guias.length && guias.some(nome => ler(`src/lib/altar/guias/${nome}`).includes(`id: '${valor}'`)), para); }
+  else if (valor) { const guias = readdirSync('src/lib/altar/guias').filter(nome => nome.startsWith(chave)); assert.ok(guias.length && guias.some(nome => [`id: '${valor}'`, `cena('${valor}'`].some(marca => ler(`src/lib/altar/guias/${nome}`).includes(marca))), para); }
 };
 
 test('as nove portas são os nove grupos, e as partes somam o catálogo inteiro sem repetir', () => {

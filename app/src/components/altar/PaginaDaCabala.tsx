@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
-import { ALFABETO, PALAVRAS, QUE_QUALIDADE, SALAS_DA_CABALA, SETE, TEXTOS_DA_CABALA, contagemDeHoje, diaDaContagem, somaDaPalavra, type SalaDaCabalaId } from '@/lib/altar/guias/pomar';
+import { ALFABETO, PALAVRAS, QUE_QUALIDADE, SALAS_DA_CABALA, SETE, TEXTOS_DA_CABALA, contagemDeHoje, diaDaContagem, somaDaPalavra, type SalaDaCabalaId } from '@/lib/altar/guias/cabala-pomar';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';

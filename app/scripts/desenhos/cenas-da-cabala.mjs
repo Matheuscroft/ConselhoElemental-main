@@ -1,6 +1,6 @@
 /**
  * As cenas da página Cabala: o pomar murado, que é o índice, e uma para cada leitura, parte da luz, qualidade, andar da alma, letra, costume, lenda, pessoa e assunto de hoje, mais a arca dos livros.
- * Entram no mesmo bloco da Mesopotâmia, de quem usam o pão, o pote e o rio. Por respeito, nenhum desenho mostra Deus nem escreve o nome de quatro letras. `ids` batem com `guias/pomar.ts`.
+ * Entram no mesmo bloco da Mesopotâmia, de quem usam o pão, o pote e o rio. Por respeito, nenhum desenho mostra Deus nem escreve o nome de quatro letras. `ids` batem com `guias/cabala-pomar.ts`.
  */
 const ROMA_ = '#c8324a', AZUL_S = '#3f86c0', PEDRA_J = '#e0c49a';
 /** Um fio de voz ou de luz, que some para a ponta. */
