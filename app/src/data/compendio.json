@@ -77,6 +77,22 @@
    ]
   },
   {
+   "nome": "Magia natural",
+   "texto": "Usar as forças da própria natureza, plantas, pedras, ímãs e astros, sem chamar espíritos. Ideia do Renascimento, retomada em livros de hoje",
+   "praticas": "Observar, testar, ervas, pedras, aromas, música",
+   "nivel": "F",
+   "fontes": [
+    {
+     "nome": "Natural magic",
+     "url": "https://en.wikipedia.org/wiki/Natural_magic"
+    },
+    {
+     "nome": "Della Porta",
+     "url": "https://plato.stanford.edu/entries/della-porta/"
+    }
+   ]
+  },
+  {
    "nome": "Teurgia",
    "texto": "Ritos para invocar o divino e unir-se a ele",
    "praticas": "Prece, hinos, consagração",

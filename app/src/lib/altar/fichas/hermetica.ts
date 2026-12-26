@@ -26,6 +26,10 @@ export const HERMETICA: Readonly<Record<string, TextoLongo>> = {
     historia: 'Movimento médico nascido das ideias de Paracelso, morto em 1541. Ganhou força na segunda metade do século XVI e perdeu espaço no fim do XVII, com o avanço da ciência. Deixou como marca o uso de minerais nos remédios.',
     crencas: 'O ser humano é um pequeno universo, em harmonia com o grande. Toda substância teria três princípios: enxofre, mercúrio e sal. Separar e reunir esses princípios tiraria o que é nocivo e guardaria o que cura. É história da medicina, e não tratamento para hoje.',
   },
+  'magia-natural': {
+    historia: 'No Renascimento, estudiosos quiseram separar duas magias: a que chama espíritos e a que só usa as forças da natureza. Pico della Mirandola escreveu isso em 1486. Marsílio Ficino, Agrippa e Giambattista della Porta juntaram ervas, pedras, ímãs, cheiros, música e astros em livros famosos. Boa parte virou botânica, física e química. No século XX, o nome voltou em livros simples de prática em casa, como os de Scott Cunningham.',
+    crencas: 'Cada coisa da natureza teria uma força própria, e umas atrairiam ou afastariam as outras. O mago não manda na natureza: prepara o terreno, como o lavrador, e ela faz o resto. Não é religião e não pede iniciação. Hoje, para uns é símbolo, para outros é energia, e para muitos é um jeito de olhar a natureza com atenção.',
+  },
   teurgia: {
     historia: 'A palavra é grega e fala de obra divina. No Ocidente, a teurgia vem dos últimos filósofos neoplatônicos, sobretudo Jâmblico. Séculos depois, foi retomada por grupos esotéricos, como a Golden Dawn.',
     crencas: 'O universo flui de uma fonte única, o Uno. Os ritos chamam a presença divina para que a pessoa se aperfeiçoe e volte a se unir a essa fonte. O propósito é a união, e não o ganho prático.',
