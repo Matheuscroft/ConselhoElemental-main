@@ -853,6 +853,22 @@ Completa a lista dos 72 (seção 21), que segue em `/altar?compendio=espiritos`.
 - **Rascunho do app:** a oração de hoje, perguntas, gestos e desenhos.
 - **Arquivos:** `lib/altar/guias/teurgia.ts`; `components/altar/PaginaDaTeurgia.tsx` e `DesenhosDaTeurgia.tsx`; `scripts/desenhos/cenas-da-teurgia.mjs` (`desenhar-cenas.mjs --teurgia`, 14 cenas); `tests/altar/teurgia.test.mjs`.
 
+### 47. Magia angelical por dentro (aprovado por Matheus em 26/12/2026)
+
+Responde à pergunta de Matheus: de onde vem o costume de pedir coisas a anjos. Mora em `/altar?angelica=<rosto, parada, tradição, pedido ou peneira>`. A lista de nomes, coros e selos continua em `/altar?compendio=anjos`, e uma aponta para a outra.
+
+- **O viajante:** nos relatos antigos o anjo chega como gente. "Olhar de novo" abre as asas. Só anda no toque.
+- **Os rostos:** as rodas de Ezequiel, os serafins de Isaías, as asas vindas da Vitória romana, Miguel de armadura e as crianças do Renascimento.
+- **De onde vem:** oito paradas, de Tobias às cartas da Nova Era: Sefer ha-Razim, os palácios, Raziel, Ars Notoria, John Dee, os 72 nomes (com a febre brasileira dos anos 1990) e as cartas de anjos.
+- **Como se fala:** sete tradições, cada uma no seu jeito. A página diz quem não reza a anjos.
+- **Um pedido:** escolher com quem, escrever e entregar. O papel abre asas e some na janela. O texto não é guardado nem vai para o endereço. Depois vem "A minha parte", com um gesto para os Encargos.
+- **A peneira:** sete sinais de que um recado deve ser recusado. O mais grave leva ao 188.
+- **Limite:** não ensina a chamar anjos nem espíritos, e nenhum pedido troca médico, remédio ou terapia.
+- **Onde aparece:** porta Hermética, ponte "Anjos e espíritos", lista de anjos, Teurgia, fichas da cabala prática e da magia enoquiana, e as três perguntas de "O que é magia".
+- **Pontos:** ler, pedir e tocar não paga. Sem SQL.
+- **Rascunho do app:** o pedido, a peneira, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/angelica.ts`; `components/altar/PaginaAngelica.tsx` e `DesenhosAngelicos.tsx`; `scripts/desenhos/cenas-angelicas.mjs` (`desenhar-cenas.mjs --angelica`, 16 cenas); `tests/altar/angelica.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
