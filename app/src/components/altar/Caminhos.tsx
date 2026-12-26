@@ -14,6 +14,7 @@ import { LIMITES, caminhosDe, idDoCaminho, type Caminho } from '@/lib/altar/tipo
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
 import type { ElementId } from '@/types';
+import { PortaDaMagia } from './PortaDaMagia';
 import { Presencas } from './Presencas';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
@@ -68,6 +69,7 @@ export function Caminhos() {
     <section className="ds-moldura" aria-labelledby="altar-explorar">
       <h2 id="altar-explorar" className="ds-titulo-ornado">Para explorar</h2>
       <p className="liceu-nota altar-quieto">Desenhos que se tocam, com o que cada parte diz e como usar no dia.</p>
+      <PortaDaMagia />
       <ul className="liceu-lista liceu-fios">{EXPLORAR.map(item => <li key={item.para}><Link className="altar-pratica" to={item.para}><strong>{item.nome}</strong><small>{item.texto}</small></Link></li>)}</ul>
     </section>
 
