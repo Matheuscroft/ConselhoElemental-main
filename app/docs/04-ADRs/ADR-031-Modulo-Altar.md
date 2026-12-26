@@ -660,6 +660,21 @@ Mora em `/altar?cerimonial=<sala ou ritual>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `o-que-falta-hoje` e `espelho-dos-quatro`, valem como qualquer ritual. Testes em `tests/altar/elemental.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de Fábio.
 
+### 34. O que é magia, a porta de entrada (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?magia=<resposta ou peça>`.
+
+- **Sem definição única:** a página põe cinco respostas lado a lado, sem dizer qual é a certa: quem pratica, quem estuda os povos, quem estuda a mente, quem mede e quem tem fé. O desenho é um prisma: a mesma luz sai em cinco cores, e a resposta tocada acende.
+- **As cinco peças:** intenção, símbolo, gesto, palavra, hora e lugar. Cada uma tem cena, exemplo e gestos para o dia. A divisão em cinco é nossa, e a página diz isso.
+- **Você já faz:** seis costumes (vela do bolo, branco na virada, bater na madeira, moeda na fonte, camisa da sorte, abençoar quem viaja) abertos nas mesmas cinco peças. O branco do Ano-Novo cita a Umbanda e o Candomblé.
+- **Quatro velas:** a mesma vela como magia, religião, superstição e mágica de palco. Religião não é tipo de magia. A página lembra que a palavra já foi usada contra terreiros (lei de 1890).
+- **O que esperar:** o que um ritual pode dar e o que ele não substitui, a começar por médico, remédio e terapia.
+- **Por onde começar:** três perguntas somam pesos e sugerem dois dos 18 caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
+- **A entrada:** no alto da aba Hoje enquanto o Altar está vazio, e sempre no começo de Para explorar.
+- **Pontos:** nada aqui paga. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
+- **Arquivos:** `lib/altar/guias/magia.ts`; `components/altar/PaginaDaMagia.tsx` e `PortaDaMagia.tsx`; `scripts/desenhos/cenas-da-magia.mjs` (`desenhar-cenas.mjs --magia`, 13 cenas); `tests/altar/magia.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
