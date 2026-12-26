@@ -19,6 +19,7 @@ import { DURATION } from '@/lib/motion/motion';
 import { buildGrimoireHistory } from '@/components/grimorio/history';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
+import { usePrana } from '@/components/prana/use-prana';
 import { ELEMENTS } from '@/constants';
 import { ACENTO } from '@/lib/design/palette';
 import { CapaDeAba } from '@/components/ui/CapaDeAba';
@@ -72,7 +73,7 @@ function GrimorioContent() {
   const activeHabits = habits.length;
   const totalHabitCompletions = habits.reduce((acc, h) => acc + h.completions.length, 0);
   const mastery = getMasteryProgress();
-  const resourceSnapshot = getResourceSnapshot();
+  const resourceSnapshot = getResourceSnapshot(), prana = usePrana().at(-1)?.valor ?? 100;
   const habitsToday = getCompletedHabitsToday();
   const streak = getStreak();
   const hp = hpDoDia({ habitosHoje: habitsToday, ofensiva: streak });
@@ -113,7 +114,7 @@ function GrimorioContent() {
           <div className="grimoire-resource-grid">
             <ResourceMeter label="Vitalidade · HP" value={hp} maximum={100} color={ACENTO.terra} icon={<ArcaneIcon name="vida" size={18} />} chegou={acesa} ordem={0} />
             <ResourceMeter label="Stamina" value={resourceSnapshot.currentStamina} maximum={100} color={ACENTO.agua} icon={<ArcaneIcon name="stamina" size={18} />} chegou={acesa} ordem={1} />
-            <ResourceMeter label="Prana" value={resourceSnapshot.currentPrana} maximum={100} color={ACENTO.ar} icon={<ArcaneIcon name="prana" size={18} />} chegou={acesa} ordem={2} />
+            <ResourceMeter label="Prana" value={prana} maximum={100} color={ACENTO.ar} icon={<ArcaneIcon name="prana" size={18} />} chegou={acesa} ordem={2} />
           </div>
           <ResourceMeter label="Experiência" value={levelXp} maximum={levelProgress.xpToNextLevel} conquista chegou={acesa} ordem={3} icon={<ArcaneIcon name="conquista" size={18} />} note={`Faltam ${format(levelProgress.xpToNextLevel - levelXp)} XP para o nível ${levelProgress.level + 1}`} />
           <div className="grimoire-resource-footnote"><span><Contagem valor={acesa ? levelProgress.xpTotal : 0} formatar={format} /> XP acumulados</span><span>Recursos do jogo</span></div>

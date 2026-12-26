@@ -50,8 +50,8 @@ export function buildNativeCompletion(input: NativeActionCompletion, pranaBefore
   const minutes = input.durationSeconds / 60;
   const effortLevel = input.effortLevel ?? existing?.effortLevel ?? 1;
   const { rawValue, executedValue, effortCap } = projectNativeLeafReward(input.baseValue, input.durationSeconds, effortLevel, input.declaredPlannedExecution && input.durationSeconds > 0);
-  // Prana stays still for now (Matheus, 02/12/2026): how it is spent and recovered (sleep, food…)
-  // comes later. The cost per effort stays in the rules, unused.
+  // Prana is worked out from the records (ADR-040, lib/prana), never written by a completion: the
+  // stored level and its delta stay still, only for compatibility.
   const pranaAfter = pranaBefore;
   const action: Task = {
     id: existing?.id ?? crypto.randomUUID(), title: input.title, type: 'TASK', lifecycleType: 'ACTION', semanticType: null,

@@ -242,11 +242,11 @@ No fechamento de cada data civil local, o Core classifica o dia e concede no má
 - **Dia incompleto**: existe ao menos uma ocorrência elegível sem resolução; não recebe Bônus de Harmonia. Marcos e badges históricos já conquistados permanecem; a regra de avanço do ciclo do Hábito depende da meta de consistência configurada, não de um reset global por falha diária.
 - **Dia vazio**: não recebe bônus e não qualifica por vacuidade como Dia Impecável.
 
-`SKIPPED` resolve a pendência para a classificação `MANAGED`, mas impede `FLAWLESS`. `RESTORATIVE` concluído conta como `COMPLETED`; recupera Prana apenas pela tabela de tempo investido no Motor de Pontuação. O estado diário não modifica essa recuperação.
+`SKIPPED` resolve a pendência para a classificação `MANAGED`, mas impede `FLAWLESS`. `RESTORATIVE` concluído conta como `COMPLETED`. O estado diário não modifica o Prana, calculado como na seção 4 do Motor de Pontuação.
 
 Para evitar que uma pausa posterior altere retroativamente a elegibilidade, o denominador diário deve ser congelado no início do dia local (ou na primeira materialização da Lista Diária, com chave idempotente por usuário/data). Apenas itens pausados antes desse snapshot são excluídos; pausa posterior não remove uma ocorrência já elegível. A avaliação e a recompensa diária devem ser idempotentes por `(user_id, local_date)` e usar a política de Undo documentada no motor de pontuação.
 
-O Bônus de Harmonia usa o valor fixo aprovado de +25 XP por Elemento, uma vez por Dia Impecável, totalizando 100 XP. O fluxo não deve ler nem alterar `prana_level`; a única recuperação é uma execução `RESTORATIVE`.
+O Bônus de Harmonia usa o valor fixo aprovado de +25 XP por Elemento, uma vez por Dia Impecável, totalizando 100 XP. O fluxo não deve ler nem alterar `prana_level`.
 
 ### 6.1 Marcos de Consistência
 
