@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useNaTela } from '@/components/foco/na-tela';
 import { ChevronDown, Pencil, Play, Timer } from 'lucide-react';
 import { relogio } from '@/components/atelie/relogio';
 import { dataCurta, DIAS } from '@/components/liceu/comum';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
-import { COMODOS, itensEmDia, luzDoComodo, tipoDoComodo, type TipoDeComodo } from '@/lib/morada/casa';
+import { COMODOS, dicaDoComodo, itensEmDia, luzDoComodo, tipoDoComodo, type TipoDeComodo } from '@/lib/morada/casa';
 import { diasDesdeAFaxina } from '@/lib/morada/registros';
 import { MINUTOS_DA_RAPIDA, montarRapida } from '@/lib/morada/ritmo';
 import type { Lista, RegistroDeFaxina, RitmoDaLista } from '@/lib/morada/tipos';
@@ -23,7 +24,7 @@ const resumoDoRitmo = (ritmo: RitmoDaLista | undefined) =>
 const quandoFoi = (dias: number | null) => dias === null ? 'Ainda sem faxina' : dias === 0 ? 'Limpo hoje' : dias === 1 ? 'Limpo ontem' : `Há ${dias} dias`;
 
 /** A aba Faxina: a casa viva, o cartão do cômodo escolhido, a faxina rápida e a faxina em andamento. `aAbrir` muda a cada toque na barra de foco. */
-export function Faxina({ aberta, aAbrir, aoFechar }: { aberta?: string; aAbrir?: string; aoFechar?: () => void }) {
+export function Faxina({ aberta, comodoPedido, aAbrir, aoFechar }: { aberta?: string; comodoPedido?: TipoDeComodo; aAbrir?: string; aoFechar?: () => void }) {
   const itens = useAppStore(state => state.moradaItens), registros = useAppStore(state => state.moradaRegistros);
   const listas = useMemo(() => itens.filter((item): item is Lista => item.kind === 'lista' && !item.arquivado), [itens]);
   // Vindo de um recado ("Começar faxina"): abre a lista pedida com o cronômetro, se não houver faxina em andamento.
@@ -36,7 +37,8 @@ export function Faxina({ aberta, aAbrir, aoFechar }: { aberta?: string; aAbrir?:
   // Uma faxina cuja lista foi tirada não segura as outras.
   const ativa = salva && listasDaAtiva(salva, listas).length ? salva : null;
   const [janela, setJanela] = useState(!!aberta || !!aAbrir), [vista, setVista] = useState(aAbrir), [resumo, setResumo] = useState<Resumo | null>(null);
-  const [editando, setEditando] = useState<{ lista: Lista | null; comodo?: TipoDeComodo } | null>(null), [tocado, setTocado] = useState<string | null>(aberta ?? null);
+  const [editando, setEditando] = useState<{ lista: Lista | null; comodo?: TipoDeComodo } | null>(() => comodoPedido && !listas.some(lista => tipoDoComodo(lista) === comodoPedido) ? { lista: null, comodo: comodoPedido } : null);
+  const [tocado, setTocado] = useState<string | null>(() => aberta ?? listas.find(lista => tipoDoComodo(lista) === comodoPedido)?.id ?? null);
   if (aAbrir !== vista) { setVista(aAbrir); if (aAbrir) setJanela(true); }
   useNaTela(janela && ativa ? 'faxina' : null);
   const hoje = dailyDateKey(new Date());
@@ -89,7 +91,7 @@ function CartaoDoComodo({ lista, registros, emDia, dias, emAndamento, ocupada, a
   lista: Lista; registros: RegistroDeFaxina[]; emDia: number; dias: number | null; emAndamento: boolean; ocupada: boolean; aoVoltar: () => void; aoComecar: (cronometrada: boolean) => void; aoEditar: () => void;
 }) {
   const [historico, setHistorico] = useState(false), [pedir, confirmacao] = useConfirmar();
-  const feitas = [...registros].sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0), total = lista.itens.length;
+  const feitas = [...registros].sort((a, b) => a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0), total = lista.itens.length, dica = dicaDoComodo(tipoDoComodo(lista));
   return <section className="mv-cartao ds-pane" aria-label={lista.titulo}>
     <header>
       <div><h2>{lista.titulo}</h2><small>{quandoFoi(dias)}. {resumoDoRitmo(lista.ritmo)}.</small></div>
@@ -103,6 +105,7 @@ function CartaoDoComodo({ lista, registros, emDia, dias, emAndamento, ocupada, a
       </>}
     </div>
     {ocupada && !emAndamento && <p className="liceu-nota">Encerre a faxina em andamento para começar esta.</p>}
+    {dica && <Link className="ds-elo mv-abre-historico" to={dica}>Uma dica de feng shui</Link>}
     {feitas.length > 0 && <>
       <button type="button" className="ds-elo mv-abre-historico" aria-expanded={historico} onClick={() => setHistorico(!historico)}>Faxinas feitas ({feitas.length})<ChevronDown size={16} aria-hidden="true" /></button>
       {historico && <ul className="mv-historico">{feitas.slice(0, 8).map(faxina => <li key={faxina.id}>

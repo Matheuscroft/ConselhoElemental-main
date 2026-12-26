@@ -888,6 +888,17 @@
 .popular-nos { display: grid; gap: 14px; }
 @media (prefers-reduced-motion: reduce) { .popular-fita g { transition: none; } }
 
+/* O feng shui: os nove quadrados sobre a casa, com a porta na parede de baixo. */
+.fengshui-planta { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-block: 16px 22px; padding: 6px; border: 3px solid rgb(228 200 140 / .7); border-radius: 6px; }
+.fengshui-planta button { display: grid; align-content: center; justify-items: center; gap: 4px; min-inline-size: 0; min-block-size: 84px; padding: 6px 2px; border: 1px solid color-mix(in srgb, var(--area) 55%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--area) 22%, rgb(10 14 32)); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.fengshui-planta strong { font-size: var(--ds-text-micro); font-weight: 600; overflow-wrap: anywhere; }
+.fengshui-planta small { font-size: var(--ds-text-micro); opacity: .85; }
+.fengshui-planta button[aria-pressed='true'] { border-color: var(--area); background: color-mix(in srgb, var(--area) 42%, rgb(10 14 32)); box-shadow: 0 0 0 2px var(--area); }
+.fengshui-planta > i { position: absolute; inset-block-end: -9px; inset-inline-start: 50%; inline-size: 22%; block-size: 14px; border-radius: 3px; background: linear-gradient(#e8b45c, #a86a2c); translate: -50% 0; transition: inset-inline-start var(--ds-duration-reveal) var(--ds-ease); }
+.fengshui-planta[data-porta='esquerda'] > i { inset-inline-start: 18%; }
+.fengshui-planta[data-porta='direita'] > i { inset-inline-start: 82%; }
+@media (prefers-reduced-motion: reduce) { .fengshui-planta > i { transition: none; } }
+
 /* O Yoga: a montanha usa `.casa-bruxa`; aqui, o palco da saudação, os tipos e as posturas. A figura é a dos Treinos, descalça. */
 .yoga-saudacao .figura, .yoga-postura .figura { overflow: visible; }
 :is(.yoga-saudacao, .yoga-postura) .f-tenis { fill: var(--g-pele, var(--figura-pele)); }
