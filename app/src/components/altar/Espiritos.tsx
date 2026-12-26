@@ -20,7 +20,7 @@ export function Espiritos() {
       <dl>{HISTORIA_DOS_ESPIRITOS.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}
         <div><dt>Fontes</dt><dd className="compendio-fontes">{FONTES_DOS_ESPIRITOS.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer noopener">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /><span className="sr-only"> (abre em outra aba)</span></a>)}</dd></div></dl>
     </section>
-    <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/altar?compendio=goetia">Goétia</Link><Link className="ds-elo" to="/altar?compendio=magia-salomonica">Magia salomônica</Link><Link className="ds-elo" to="/altar?compendio=tema-anjos">Anjos e espíritos com selo</Link></nav>
+    <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/altar?goecia=">A goécia por dentro</Link><Link className="ds-elo" to="/altar?compendio=magia-salomonica">Magia salomônica</Link><Link className="ds-elo" to="/altar?compendio=tema-anjos">Anjos e espíritos com selo</Link></nav>
   </article>;
 }
 
