@@ -16,6 +16,8 @@ import type { Animador } from './anima';
 import { easeInOutCubic, easeOutBack, easeOutCubic } from './anima';
 
 const BASE = '/intro/';
+// "-leve": the maps at the size a phone can actually show (measured against the originals), under new names so a
+// device that cached the first set never mixes the two.
 
 /** Page-local frame of the right page: the Seal's centre in the book root's space (three coordinates). */
 export const SELO_NA_PAGINA = { x: 0.11, y: 0.0253, z: -0.035, tamanho: 0.148 };
@@ -50,6 +52,10 @@ export interface Livro {
   readonly brilho: Record<ElementoCerimonia, { value: number }>;
   /** Light in each cavity of the clasp head, for the payoff. */
   readonly fecho: Record<ElementoCerimonia, { value: number }>;
+  /** The left page's mesh, where the answers are written. */
+  readonly folhaEsquerda: Mesh | undefined;
+  /** Points along the ring of the Seal on the closed cover, in the book root's space. */
+  contornoDaCapa(n: number): Vector3[];
   /** World position of named targets, for camera framing and accessible hit areas. */
   pontos(alvo: 'livroFechado' | 'livroAberto' | 'selo' | 'fecho' | 'cabecaFecho' | 'plinto'): Vector3[];
   /** Run the opening: squash, Seal turns, clasp releases, cover opens. Resolves when the cover lands. */
@@ -110,11 +116,11 @@ export async function carregarLivro(): Promise<Livro> {
   const CONJ = ['couro', 'metal', 'papel'] as const;
   type Conj = (typeof CONJ)[number];
   const [gLivro, gCenario, texPedra, texPedraN, altarBase, altarNormal, altarOrm, texReg, texTra, texAr, ...cozidas] = await Promise.all([
-    loader.loadAsync(BASE + 'livro.glb'), loader.loadAsync(BASE + 'cenario.glb'),
-    carregarTextura(tl, 'pedra-base.jpg', true), carregarTextura(tl, 'pedra-normal.jpg', false),
-    carregarTextura(tl, 'altar-base.webp', true, true), carregarTextura(tl, 'altar-normal.webp', false, true), carregarTextura(tl, 'altar-orm.webp', false, true),
-    carregarTextura(tl, 'selo-regioes.png', false), carregarTextura(tl, 'selo-tracos.png', false), carregarTextura(tl, 'selo-ar-relevo.png', false),
-    ...CONJ.flatMap((c) => (['base', 'normal', 'orm'] as const).map((k) => carregarTextura(tl, `${c}-${k}.webp`, k === 'base', true))),
+    loader.loadAsync(BASE + 'livro-leve.glb'), loader.loadAsync(BASE + 'cenario.glb'),
+    carregarTextura(tl, 'pedra-base-leve.webp', true), carregarTextura(tl, 'pedra-normal-leve.webp', false),
+    carregarTextura(tl, 'altar-base-leve.webp', true, true), carregarTextura(tl, 'altar-normal-leve.webp', false, true), carregarTextura(tl, 'altar-orm.webp', false, true),
+    carregarTextura(tl, 'selo-regioes-leve.webp', false), carregarTextura(tl, 'selo-tracos-leve.webp', false), carregarTextura(tl, 'selo-ar-relevo-leve.webp', false),
+    ...CONJ.flatMap((c) => (['base', 'normal', 'orm'] as const).map((k) => carregarTextura(tl, c === 'papel' ? `papel-${k}.webp` : `${c}-${k}-leve.webp`, k === 'base', true))),
   ]);
   const tex = Object.fromEntries(CONJ.map((c, i) => [c, { base: cozidas[i * 3], normal: cozidas[i * 3 + 1], orm: cozidas[i * 3 + 2] }])) as Record<Conj, { base: Texture; normal: Texture; orm: Texture }>;
   const descartaveis: { dispose(): void }[] = [texPedra, texPedraN, altarBase, altarNormal, altarOrm, texReg, texTra, texAr, ...cozidas];
@@ -400,6 +406,23 @@ export async function carregarLivro(): Promise<Livro> {
 
   return {
     raiz, cenario, abertura, fresta, linhas, tinta, brilho, fecho,
+    folhaEsquerda: folhas.find((f) => f.lado === -1)?.mesh,
+    contornoDaCapa(n) {
+      const relevo = malhas.find((m) => /^Seal_Relief/.test(nomeDe(m)));
+      if (!relevo) return [];
+      const bb = relevo.geometry.boundingBox ?? (relevo.geometry.computeBoundingBox(), relevo.geometry.boundingBox!);
+      raiz.updateWorldMatrix(true, true);
+      const paraRaiz = raiz.matrixWorld.clone().invert().multiply(relevo.matrixWorld);
+      const caixa = bb.clone().applyMatrix4(paraRaiz);
+      // o medalhão do meio da capa (o relevo inteiro inclui as molduras até as cantoneiras)
+      const c = new Vector3(0.11, 0, 0), r = 0.0405;
+      const pontos: Vector3[] = [];
+      // dois terços no anel de fora, o resto nos dois braços que dividem os quatro elementos
+      const anel = Math.round(n * 0.68);
+      for (let i = 0; i < anel; i += 1) { const a = (i / anel) * Math.PI * 2; pontos.push(new Vector3(c.x + Math.cos(a) * r, caixa.max.y, c.z + Math.sin(a) * r)); }
+      for (let i = anel; i < n; i += 1) { const k = (((i - anel) % Math.ceil((n - anel) / 2)) / Math.ceil((n - anel) / 2)) * 2 - 1; pontos.push(i % 2 ? new Vector3(c.x + k * r, caixa.max.y, c.z) : new Vector3(c.x, caixa.max.y, c.z + k * r)); }
+      return pontos;
+    },
     pontos(alvo) {
       // Caixas analíticas no espaço da raiz (independem da animação), levadas ao mundo.
       raiz.updateWorldMatrix(true, false);

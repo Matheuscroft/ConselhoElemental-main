@@ -1,0 +1,63 @@
+/*
+ * A date in three touches: the drum of years, the dial of months, the sheet of days. The three share one stage of a
+ * fixed height, so nothing jumps between them; each one arrives from the depth it belongs to. The page sets
+ * `--dep-luz` (the colour of what is chosen); it wears the same sky as every other choice in the app.
+ */
+.dep { --dep-luz: var(--botao-luz); --dep-palco: 292px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; color: #f4ece0; }
+
+/* A data sendo escrita: três palavras, a da vez com o fio de ouro. */
+.dep-data { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.dep-data > span { inline-size: 5px; block-size: 5px; rotate: 45deg; background: #d5b66f; opacity: .7; }
+.dep-data button { position: relative; min-inline-size: 64px; min-block-size: 44px; padding: 0 12px; border: 0; background: none; color: rgb(244 236 224 / 78%); font: 500 var(--ds-text-lead)/1 var(--ds-font-heading); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color var(--ds-duration-feedback) var(--ds-ease); }
+.dep-data button::after { content: ''; position: absolute; inset: auto 10px 6px; block-size: 1px; background: linear-gradient(90deg, transparent, #f0dca8, transparent); opacity: 0; scale: .3 1; transition: opacity var(--ds-duration-reveal) var(--ds-ease), scale var(--ds-duration-settle) var(--ds-ease); }
+.dep-data button[data-vez] { color: #fff; }
+.dep-data button[data-vez]::after { opacity: 1; scale: 1; }
+.dep-data button:disabled { color: rgb(244 236 224 / 42%); cursor: default; }
+
+.dep :is(.dep-anos, .dep-meses, .dep-dias) { block-size: var(--dep-palco); inline-size: 100%; max-inline-size: 344px; animation: dep-chega var(--ds-duration-settle) var(--ds-ease) both; }
+.dep[data-sentido="-1"] :is(.dep-anos, .dep-meses, .dep-dias) { --dep-de: 1.16; }
+@keyframes dep-chega { from { opacity: 0; scale: var(--dep-de, .86); } to { opacity: 1; scale: 1; } }
+.dep [data-casa] { display: grid; place-items: center; min-inline-size: 0; border: 1px solid transparent; background: none; color: inherit; font: 500 var(--ds-text-body)/1 var(--ds-font-body); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale var(--ds-duration-press) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease); }
+.dep [data-casa]:active { scale: .9; }
+.dep [data-casa]:disabled { color: rgb(244 236 224 / 26%); cursor: default; }
+.dep [data-casa][aria-pressed="true"] { --botao-luz: var(--dep-luz); background: radial-gradient(84% 78% at 50% 118%, var(--dep-luz) 0, color-mix(in srgb, var(--dep-luz) 45%, transparent) 46%, transparent 100%), linear-gradient(#0e1a3c, #1a3478); border-color: var(--ds-escolha-fio); color: #fff; }
+.dep :is([data-casa], .dep-data button):focus-visible { outline: 2px solid #f6e7bd; outline-offset: 1px; border-radius: 12px; }
+
+/* O tambor dos anos: cada linha gira para longe conforme chega à beira. */
+.dep-anos { position: relative; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scroll-snap-type: y proximity; scrollbar-width: none; perspective: 520px; -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); padding-block: 96px; }
+.dep-anos::-webkit-scrollbar { display: none; }
+.dep-anos-linha { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); block-size: 50px; scroll-snap-align: center; }
+.dep-anos [data-casa] { border-radius: 12px; font: 500 var(--ds-text-lead)/1 var(--ds-font-heading); font-variant-numeric: lining-nums; }
+.dep-anos [data-decada] { color: #f0dca8; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dep-anos-linha { animation: dep-tambor linear both; animation-timeline: view(block); }
+  }
+}
+@keyframes dep-tambor { 0% { transform: translateZ(-70px) rotateX(-58deg); } 50% { transform: none; } 100% { transform: translateZ(-70px) rotateX(58deg); } }
+
+/* O mostrador dos meses: doze na roda, janeiro no alto, como as horas de um relógio. */
+.dep-meses { position: relative; }
+.dep-meses::before, .dep-meses::after { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; border-radius: 50%; pointer-events: none; }
+.dep-meses::before { inline-size: 286px; block-size: 286px; border: 1px solid rgb(213 182 111 / 34%); }
+.dep-meses::after { inline-size: 172px; block-size: 172px; border: 1px solid rgb(213 182 111 / 22%); background: repeating-conic-gradient(from -.4deg, rgb(240 220 168 / 60%) 0 .8deg, transparent .8deg 30deg); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
+.dep-meses-ano { position: absolute; inset: 0; display: grid; place-items: center; font: 500 var(--ds-text-hero)/1 var(--ds-font-heading); color: #f0dca8; }
+.dep-meses [data-casa] { --a: calc(var(--i) * 30deg - 90deg); position: absolute; inset: calc(50% - 25px) auto auto calc(50% - 25px); inline-size: 50px; block-size: 50px; border-radius: 50%; translate: calc(cos(var(--a)) * 114px) calc(sin(var(--a)) * 114px); animation: dep-roda var(--ds-duration-settle) var(--ds-ease) calc(var(--i) * 18ms) backwards; }
+@keyframes dep-roda { from { opacity: 0; translate: calc(cos(var(--a) - 40deg) * 70px) calc(sin(var(--a) - 40deg) * 70px); } }
+
+/* A folha do mês: sete colunas; embaixo do número cabe o que a página quiser contar daquele dia. */
+.dep-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 20px; grid-auto-rows: 45px; align-content: start; }
+.dep-semana { display: grid; place-items: center; color: rgb(244 236 224 / 62%); font: 500 var(--ds-text-small)/1 var(--ds-font-body); text-transform: uppercase; }
+.dep-dias [data-casa] { align-content: center; gap: 4px; border-radius: 12px; }
+
+/* Tela baixa: o mesmo calendário, mais junto. */
+@media (max-height: 700px) {
+  .dep { --dep-palco: 268px; gap: 6px; }
+  .dep-dias { grid-auto-rows: 41px; }
+  .dep-meses::before { inline-size: 264px; block-size: 264px; }
+  .dep-meses [data-casa] { translate: calc(cos(var(--a)) * 104px) calc(sin(var(--a)) * 104px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dep :is(.dep-anos, .dep-meses, .dep-dias), .dep-meses [data-casa] { animation: none; }
+}

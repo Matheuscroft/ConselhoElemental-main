@@ -1,272 +1,128 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { FocoInicial } from '@/components/entry/FocoInicial';
 import { FundoGrimorio } from '@/components/entry/FundoGrimorio';
+import type { CenaDasPerguntas } from '@/components/intro/GrimorioCena';
+import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import { EscolhaDoLugar } from '@/components/temporal/EscolhaDoLugar';
-import { useLuzDoToque, useParalaxe } from '@/components/sanctuary/useCenaViva';
+import { DataEmPassos } from '@/components/ui/calendario/DataEmPassos';
+import type { FalaId } from '@/lib/intro/narracao';
 import { MAX_NAME_LENGTH, normaliseName } from '@/lib/sanctuary/first-run';
-import { DURATION } from '@/lib/motion/motion';
 import { parseBirthDate, zodiacProfileAt } from '@/lib/sanctuary/zodiac';
-import { CampoDeData } from '@/components/ui/CampoDeData';
+import { useSanctuaryCityPreference } from '@/lib/temporal/sanctuary-city';
+import './perguntas.css';
 
-const ELEMENTO_NOME: Record<string, string> = {
-  fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água',
-};
+const ELEMENTO_NOME: Record<string, string> = { fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água' };
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PERGUNTAS = [
+  { fala: 'nome', titulo: 'Como o Conselho deve chamar você?' },
+  { fala: 'lugar', titulo: 'De onde você olha o céu?' },
+  { fala: 'nascimento', titulo: 'Toda magia tem um primeiro dia. Qual foi o seu?' },
+  { fala: 'foco', titulo: 'Por onde começa a sua história?' },
+] as const satisfies readonly { fala: FalaId; titulo: string }[];
+const ULTIMA = PERGUNTAS.length - 1;
 
-/** The gold the aura burns until a birth date gives it a sign. */
+/** The gold the light burns until a birth date gives it a sign. */
 const OURO = '#d5b66f';
 
-const TOTAL = 3;
-const ULTIMO = TOTAL - 1;
-/** The whole survey, as the person counts it: these three and the choice of focus that follows. */
-const PERGUNTAS_NO_TOTAL = TOTAL + 1;
-
-const pedeMenosMovimento = (): boolean =>
-  typeof window !== 'undefined'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
- * The questions the opening asks, one at a time. The name is how the app
- * addresses the person; the place decides the sky the sanctuary is lit by; the
- * birth date decides the colour of the aura, which lights up beside the
- * question the moment the date is complete. Every one can be skipped, and
- * none is required to use the app.
+ * The four questions, asked by the open book: the lettering stands in the sky, and the page below writes each answer
+ * as it is given. The name is how the app addresses the person; the place decides the sky; the birth date decides the
+ * colour of the aura, which the light of the book takes at once; the last one only presents the four elements. Every
+ * one can be left for later. Without the scene (its code did not load), the same questions stand over its picture.
  */
 export interface PesquisaInicialProps {
-  /** True when the person actually woke the four, rather than skipping. */
-  readonly despertou?: boolean;
+  readonly cena?: CenaDasPerguntas;
   readonly onConcluir: (resposta: { nome: string; nascimento: string }) => void;
   readonly onPular: () => void;
 }
 
-export function PesquisaInicial({
-  despertou = false,
-  onConcluir,
-  onPular,
-}: PesquisaInicialProps) {
+export function PesquisaInicial({ cena, onConcluir, onPular }: PesquisaInicialProps) {
   const [passo, setPasso] = useState(0);
   const [nome, setNome] = useState('');
   const [nascimento, setNascimento] = useState('');
-  const [selando, setSelando] = useState(false);
-  /** Counts keystrokes in the name, so each one can send a ripple through the orb. */
-  const [toques, setToques] = useState(0);
-
+  const { city, origem } = useSanctuaryCityPreference();
   const raizRef = useRef<HTMLElement>(null);
   const primeiroPasso = useRef(true);
-  const adiamento = useRef<number | null>(null);
-
   const nomeId = useId();
-  const cidadeId = useId();
-  const nascimentoId = useId();
+  const [hoje] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
 
-  // Shown the moment the date is complete: the answer to "why are you asking".
-  const dataValida = parseBirthDate(nascimento);
-  const signo = dataValida ? zodiacProfileAt(dataValida) : null;
   const saudacao = normaliseName(nome);
+  const data = parseBirthDate(nascimento);
+  const signo = data ? zodiacProfileAt(data) : null;
+  const lua = data ? lunarSnapshot(data) : null;
 
-  useParalaxe(raizRef, !pedeMenosMovimento());
-  useLuzDoToque(raizRef);
-
-  // The new question takes the focus, so a screen reader reads it and a
-  // keyboard continues from it. Never on the first render: the person has not
-  // asked for anything yet.
+  /* ---------- o livro ouve ---------- */
+  const livro = cena?.cena ?? null;
+  const falar = cena?.falar;
+  useEffect(() => { falar?.(PERGUNTAS[passo].fala); }, [falar, passo]);
+  const cidade = origem === 'padrao' && passo < 2 ? '' : city.name;
   useEffect(() => {
-    if (primeiroPasso.current) {
-      primeiroPasso.current = false;
-      return;
-    }
-    const alvo = raizRef.current?.querySelector<HTMLElement>(`[data-passo-id="${passo}"] :is([data-foco], .seletor-ficha)`);
-    alvo?.focus({ preventScroll: true });
+    if (!livro) return;
+    livro.escrever({
+      nome: saudacao, lugar: cidade,
+      ...(data && signo && lua ? { data: `${data.getDate()} de ${MESES[data.getMonth()]} de ${data.getFullYear()}`, signo: signo.name, cor: signo.colour, lua: { fracao: lua.illuminated, crescente: lua.waxing } } : {}),
+    });
+    // a data em texto decide o resto: os objetos nascem de novo a cada desenho
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [livro, saudacao, cidade, nascimento]);
+  useEffect(() => { livro?.tingir(signo?.colour ?? null); }, [livro, signo?.colour]);
+
+  // The new question takes the focus, so a screen reader reads it and a keyboard continues from it. Never on the
+  // first one: the person has not asked for anything yet.
+  useEffect(() => {
+    raizRef.current?.scrollTo?.({ top: 0 });
+    if (primeiroPasso.current) { primeiroPasso.current = false; return; }
+    raizRef.current?.querySelector<HTMLElement>('.perguntas-titulo')?.focus({ preventScroll: true });
   }, [passo]);
 
-  useEffect(() => () => {
-    if (adiamento.current !== null) window.clearTimeout(adiamento.current);
-  }, []);
-
-  const concluir = () => {
-    if (selando) return;
-    const resposta = { nome: saudacao, nascimento };
-    if (pedeMenosMovimento()) {
-      onConcluir(resposta);
-      return;
-    }
-    // One beat for the orb to flare before the next screen, so the answer is
-    // seen to land. Nothing is saved until it ends.
-    setSelando(true);
-    adiamento.current = window.setTimeout(() => onConcluir(resposta), DURATION.settle);
-  };
-
-  const avancar = () => {
-    if (passo < ULTIMO) setPasso(passo + 1);
-    else concluir();
-  };
-
-  const estado = (indice: number) => (indice === passo ? 'atual' : indice < passo ? 'antes' : 'depois');
-
-  const estilo = { '--pesq-cor': signo?.colour ?? OURO } as CSSProperties;
+  const concluir = () => onConcluir({ nome: saudacao, nascimento });
+  const avancar = () => { if (passo < ULTIMA) setPasso(passo + 1); else concluir(); };
 
   return (
-    <section
-      ref={raizRef}
-      className="pesquisa"
-      aria-label="Perguntas rápidas"
-      data-passo={passo}
-      data-signo={signo ? 'sim' : 'nao'}
-      data-nome={saudacao ? '' : undefined}
-      data-selando={selando ? '' : undefined}
-      style={estilo}
-    >
-      <FundoGrimorio opacidade={0.5} />
+    <section ref={raizRef} className="perguntas" aria-label="Perguntas rápidas" data-passo={passo} data-solta={cena ? undefined : ''} style={{ '--signo': signo?.colour ?? OURO } as CSSProperties}>
+      {cena ? null : <FundoGrimorio opacidade={0.8} />}
+      <form className="perguntas-folha" onSubmit={(e) => { e.preventDefault(); avancar(); }}>
+        <p className="perguntas-conta" role="status">
+          <span className="sr-only">Pergunta {passo + 1} de {PERGUNTAS.length}</span>
+          {PERGUNTAS.map((p, i) => <i key={p.fala} aria-hidden="true" data-estado={i === passo ? 'atual' : i < passo ? 'feita' : undefined} />)}
+        </p>
 
-      <div className="pesquisa-palco">
-        <header className="pesquisa-topo">
-          <p className="pesquisa-eyebrow">
-            {despertou ? 'Os quatro responderam' : 'Antes de começar'}
-          </p>
-          <div className="pesquisa-progresso" aria-hidden="true">
-            {Array.from({ length: PERGUNTAS_NO_TOTAL }, (_, indice) => (
-              <span
-                key={indice}
-                className="pesquisa-pip"
-                data-estado={estado(indice) === 'atual' ? 'atual' : indice < passo ? 'feito' : 'adiante'}
-                style={{ '--pip': indice } as CSSProperties}
-              >
-                <i />
-              </span>
-            ))}
-          </div>
-          <p className="pesquisa-contagem" role="status" aria-live="polite">
-            Pergunta {passo + 1} de {PERGUNTAS_NO_TOTAL}
-          </p>
-        </header>
+        <div className="perguntas-corpo" key={passo}>
+          <h1 className="perguntas-titulo" tabIndex={-1}>{passo === 0 ? <label htmlFor={nomeId}>{PERGUNTAS[0].titulo}</label> : PERGUNTAS[passo].titulo}</h1>
 
-        <div className="pesquisa-orbe-area" aria-hidden="true">
-          <div className="pesquisa-orbe">
-            <span className="pesquisa-orbe-anel" />
-            <span className="pesquisa-orbe-anel" data-volta="" />
-            {toques > 0 ? <span key={toques} className="pesquisa-orbe-onda" /> : null}
-            <span className="pesquisa-orbe-nucleo">
-              <span className="pesquisa-orbe-glifo">
-                {signo ? `${signo.icon}\uFE0E` : saudacao ? Array.from(saudacao)[0]?.toLocaleUpperCase('pt-BR') : null}
-              </span>
-            </span>
-          </div>
-          <p className="pesquisa-saudacao" data-tem-nome={saudacao ? '' : undefined}>
-            {saudacao ? `Bem-vindo, ${saudacao}` : ' '}
-          </p>
+          {passo === 0 ? (
+            <input id={nomeId} className="perguntas-nome" name="nome" type="text" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" maxLength={MAX_NAME_LENGTH} placeholder="Seu nome ou apelido" value={nome} onChange={(e) => setNome(e.target.value)} />
+          ) : null}
+
+          {passo === 1 ? (
+            <>
+              <p className="perguntas-ajuda">O sol, a lua e as horas do app seguem o céu de onde você está.</p>
+              <EscolhaDoLugar />
+            </>
+          ) : null}
+
+          {passo === 2 ? (
+            <>
+              {signo ? null : <p className="perguntas-ajuda">O signo dá a cor da sua aura. A data fica neste aparelho.</p>}
+              <DataEmPassos rotulo={PERGUNTAS[2].titulo} value={nascimento} onChange={setNascimento} max={hoje} anoInicial={Number(hoje.slice(0, 4)) - 28} recolhe />
+              <div className="perguntas-signo" aria-live="polite" data-acesa={signo ? '' : undefined}>
+                {signo && lua ? <><strong>{signo.icon}{'\uFE0E'} {signo.name}</strong><span>{ELEMENTO_NOME[signo.element]} · {lua.name}</span></> : null}
+              </div>
+            </>
+          ) : null}
+
+          {passo === ULTIMA ? <FocoInicial aoDestacar={livro ? livro.destacar : undefined} /> : null}
         </div>
 
-        <div className="pesquisa-vidro">
-          <span className="pesquisa-luz" aria-hidden="true" />
-          <form
-            className="pesquisa-painel ds-glass-float"
-            data-luz=""
-            onSubmit={(evento) => {
-              evento.preventDefault();
-              avancar();
-            }}
-          >
-            <div className="pesquisa-passos">
-              <div
-                className="pesquisa-passo"
-                data-passo-id="0"
-                data-estado={estado(0)}
-                inert={passo !== 0}
-              >
-                <h1 className="pesquisa-pergunta">
-                  <label htmlFor={nomeId}>Como quer ser chamado?</label>
-                </h1>
-                <input
-                  id={nomeId}
-                  data-foco=""
-                  name="nome"
-                  type="text"
-                  autoComplete="given-name"
-                  enterKeyHint="next"
-                  maxLength={MAX_NAME_LENGTH}
-                  placeholder="Seu nome ou apelido"
-                  value={nome}
-                  onChange={(evento) => { setNome(evento.target.value); setToques((n) => n + 1); }}
-                />
-                <p className="pesquisa-ajuda">
-                  É assim que o santuário vai falar com você.
-                </p>
-              </div>
-
-              <div
-                className="pesquisa-passo"
-                data-passo-id="1"
-                data-estado={estado(1)}
-                inert={passo !== 1}
-              >
-                <h1 className="pesquisa-pergunta" id={cidadeId}>De onde você olha o céu?</h1>
-                <p className="pesquisa-ajuda">
-                  O sol, a lua, a estação e as horas do santuário seguem o céu de onde você está.
-                </p>
-                <EscolhaDoLugar />
-              </div>
-
-              <div
-                className="pesquisa-passo"
-                data-passo-id="2"
-                data-estado={estado(2)}
-                inert={passo !== 2}
-              >
-                <h1 className="pesquisa-pergunta">
-                  <label htmlFor={nascimentoId}>Quando você nasceu?</label>
-                </h1>
-                <p className="pesquisa-ajuda">
-                  O seu signo decide a cor da aura em volta do personagem. A data fica neste
-                  aparelho e não serve a mais nada.
-                </p>
-                <CampoDeData
-                  id={nascimentoId}
-                  rotulo="Quando você nasceu?"
-                  name="nascimento"
-                  max={new Date().toISOString().slice(0, 10)}
-                  value={nascimento}
-                  onChange={setNascimento}
-                  vazio="Escolher a data"
-                />
-                <p className="pesquisa-signo" aria-live="polite" data-acesa={signo ? '' : undefined}>
-                  {signo
-                    ? `${signo.icon}\uFE0E ${signo.name} · ${ELEMENTO_NOME[signo.element]}`
-                    : 'Sem data, a aura fica dourada.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="pesquisa-acoes">
-              <button type="submit" className="ds-botao pesquisa-primaria" data-tipo="primario" data-ocupado={selando || undefined} disabled={selando}>
-                <span>Continuar</span>
-                <ArrowRight size={20} aria-hidden="true" />
-              </button>
-              <div className="pesquisa-extra">
-                {passo > 0 ? (
-                  <button
-                    type="button"
-                    className="ds-botao" data-tipo="fantasma"
-                    disabled={selando}
-                    onClick={() => setPasso(passo - 1)}
-                  >
-                    <ArrowLeft size={16} aria-hidden="true" />
-                    Voltar
-                  </button>
-                ) : null}
-                <button type="button" className="ds-botao" data-tipo="fantasma" disabled={selando} onClick={onPular}>
-                  Responder depois
-                </button>
-              </div>
-            </div>
-          </form>
+        <div className="perguntas-pe">
+          <button type="submit" className="ds-botao" data-tipo="primario"><span>Continuar</span><ArrowRight size={20} aria-hidden="true" /></button>
+          <div className="perguntas-outros">
+            {passo > 0 ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setPasso(passo - 1)}><ArrowLeft size={16} aria-hidden="true" />Voltar</button> : null}
+            {passo < ULTIMA ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={onPular}>Responder depois</button> : null}
+          </div>
         </div>
-      </div>
+      </form>
     </section>
   );
 }

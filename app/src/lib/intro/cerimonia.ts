@@ -18,6 +18,7 @@ export type FaseGrimorio =
   | 'gesto' // one element at a time, in ORDEM_CERIMONIA
   | 'conselho' // the circle completes, recedes, light settles on the clasp
   | 'final' // the closing line and "Começar"
+  | 'perguntas' // the same scene listens: name, sky, birth, focus (only where the parent asks them)
   | 'concluido' // Começar pressed: hands over with onComplete
   | 'pulado'; // Pular pressed: hands over with onSkip
 
@@ -39,6 +40,8 @@ export type SinalGrimorio =
   | { tipo: 'despertou'; elemento: ElementoCerimonia }
   | { tipo: 'conselhoAssentou' }
   | { tipo: 'comecar' }
+  /** From the final page, or from "Pular" at any beat: the book lies open and the questions begin. */
+  | { tipo: 'perguntar' }
   | { tipo: 'pular' };
 
 export const ESTADO_INICIAL: EstadoGrimorio = { fase: 'poster', indice: 0, despertos: [], oracao: 0 };
@@ -55,6 +58,7 @@ export const elementoAtual = (estado: EstadoGrimorio): ElementoCerimonia | null 
  */
 export function avancar(estado: EstadoGrimorio, sinal: SinalGrimorio, totalOracoes: number): EstadoGrimorio {
   if (encerrado(estado)) return estado;
+  if (sinal.tipo === 'perguntar') return estado.fase === 'perguntas' ? estado : { ...estado, fase: 'perguntas' };
   if (sinal.tipo === 'pular') return { ...estado, fase: 'pulado' };
 
   switch (estado.fase) {
@@ -80,6 +84,7 @@ export function avancar(estado: EstadoGrimorio, sinal: SinalGrimorio, totalOraco
     case 'conselho':
       return sinal.tipo === 'conselhoAssentou' ? { ...estado, fase: 'final' } : estado;
     case 'final':
+    case 'perguntas':
       return sinal.tipo === 'comecar' ? { ...estado, fase: 'concluido' } : estado;
     default:
       return estado;
