@@ -1,12 +1,13 @@
 /** O Egito (ADR-031, seção 27): a noite dentro de Nut é o desenho e o índice, cada hora é uma cena que passa de lado, e depois vêm a balança do coração com as 42 declarações, as partes da pessoa, os deuses, o nome no cartucho, os amuletos, o ano, as contas, as práticas e a história. Mora em `/altar?egito=…`. Ler não dá pontos e nada do que se marca ou se escreve aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { AMULETOS, BALANCA, CONTAS_DO_EGITO, dataCopta, DECLARACOES, DEUSES, ESTACOES_DO_NILO, HORAS, inclinacao, leituraDaBalanca, LIMITE_DO_NOME, MESES_COPTAS, nomeEmSinais, PARTES, PESOS, PRATICAS_DO_EGITO, TEXTOS_DO_EGITO, type AmuletoId, type HoraId } from '@/lib/altar/guias/egito';
 import type { Cena } from '@/lib/altar/guias/tipos';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = HORAS.map(hora => hora.id);
 const cena = (id: string) => `/compendio/egito/cenas/${id}.webp`;
@@ -22,7 +23,7 @@ export default function PaginaDoEgito({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Egito"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Egito"><VoltaDaPagina pagina="egito" /></nav>
     <header className="ds-topo-guia"><h1>Egito</h1><p>{TEXTOS_DO_EGITO.abertura}</p></header>
 
     <section aria-labelledby="egito-noite">

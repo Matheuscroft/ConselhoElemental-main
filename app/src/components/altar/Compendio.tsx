@@ -3,60 +3,52 @@ import { Suspense, lazy, useDeferredValue, useEffect, useState, type ComponentTy
 import { ArrowLeft, Check, ExternalLink, Flame, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { GRUPOS_DE_CAMINHO } from '@/lib/altar/caminhos';
 import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias';
-import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
-import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, desenhoDoNatural, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Natural, type Tema } from '@/lib/altar/compendio';
-import { buscarAnjos } from '@/lib/altar/anjos';
-import { buscarQuemAcompanha, desenhoDaGuarda } from '@/lib/altar/guarda';
-import { buscarEspiritos, desenhoDoSelo } from '@/lib/altar/espiritos';
+import { PORTAS, portaDaPagina, portaPorId, type PaginaId } from '@/lib/altar/explorar';
+import { paiDaVertente } from '@/lib/altar/vertentes';
+import { FICHAS, NIVEIS, TEMAS, acervoPorId, buscarNoAcervo, desenhoDoNatural, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Natural, type Tema } from '@/lib/altar/compendio';
 import { ehMaterial, temEmCasa } from '@/lib/altar/materiais';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
+import Achados from './Achados';
 import { Cenas } from './Cenas';
 import { DesenhoSagrado } from './DesenhoSagrado';
 import { fazer } from './fazer';
 import { FolhaDoRitual } from './FolhaDoRitual';
 import { GuiaDaTradicao } from './GuiaDaTradicao';
 import { PalavrasDoCorpus } from './PalavrasDoCorpus';
+import { Medalha } from './PecasDoExplorar';
 
 const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas')), Guarda = lazy(() => import('./Guarda'));
 const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas, guarda: Guarda };
+/** As páginas do Compêndio, com o nome delas em Explorar: é por ele que se acha a porta. */
+const EM_EXPLORAR: Readonly<Record<string, PaginaId>> = { runas: 'runas', espiritos: 'goecia', anjos: 'anjos', planetas: 'planetas', guarda: 'guarda' };
 const para = (id: string) => `/altar?compendio=${id}`;
 
 export function Compendio({ aberto: pedido }: { aberto: string }) {
-  const aberto = enderecoAtual(pedido), ficha = fichaPorId(aberto), pai = fichaPorId(paiDaVertente(aberto)), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, acervo = acervoPorId(aberto), Pagina = Object.hasOwn(PAGINAS, aberto) ? PAGINAS[aberto] : undefined, dentro = ficha || tema || acervo || Pagina, [busca, setBusca] = useState(''), comItem = useSearchParams()[0].has('item');
+  const aberto = enderecoAtual(pedido), ficha = fichaPorId(aberto), pai = fichaPorId(paiDaVertente(aberto)), tema = aberto.startsWith('tema-') ? temaPorId(aberto.slice(5)) : undefined, acervo = acervoPorId(aberto), Pagina = Object.hasOwn(PAGINAS, aberto) ? PAGINAS[aberto] : undefined, porta = ficha ? portaPorId(ficha.grupo) : Pagina && portaDaPagina(EM_EXPLORAR[aberto]), [busca, setBusca] = useState(''), comItem = useSearchParams()[0].has('item');
   // Quem vem para uma pedra, uma erva ou uma lei vai direto a ela (`AcervoAberto`, `Cenas`).
   useEffect(() => { if (!comItem) window.scrollTo({ top: 0 }); }, [aberto, comItem]);
   return <>
-    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={pai ? para(pai.id) : dentro ? '/altar?compendio' : '/altar?aba=caminhos'}><ArrowLeft size={16} aria-hidden="true" />{pai ? pai.nome : dentro ? 'Compêndio' : 'Altar'}</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Compêndio"><Link className="ds-elo" to={pai ? para(pai.id) : porta ? `/altar?porta=${porta.id}` : tema ? '/altar?compendio' : '/altar?aba=explorar'}><ArrowLeft size={16} aria-hidden="true" />{pai ? pai.nome : porta ? porta.nome : tema ? 'Compêndio' : 'Explorar'}</Link></nav>
     {ficha ? <FichaAberta key={ficha.id} ficha={ficha} /> : tema ? <TemaAberto tema={tema} /> : acervo ? <AcervoAberto key={acervo.id} acervo={acervo} /> : Pagina ? <Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a página…</p>}><Pagina /></Suspense> : <Indice busca={busca} aoBuscar={setBusca} />}
   </>;
 }
 
 function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) => void }) {
-  const alvo = useDeferredValue(busca), buscando = !!alvo.trim(), { fichas, temas, naturais } = buscarNoCompendio(alvo), espiritos = buscando ? buscarEspiritos(alvo, null, true) : [], anjos = buscarAnjos(alvo), companhias = buscarQuemAcompanha(alvo);
+  const alvo = useDeferredValue(busca).trim();
   return <>
     <header className="ds-topo-guia"><h1>Compêndio</h1><p>De onde vem cada tradição e no que ela acredita.</p></header>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => aoBuscar(evento.target.value)} placeholder="Candomblé, runas, lua" /></label>
-    {!buscando && <nav className="compendio-listas" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}<Link className="ds-botao" data-tipo="secundario" to={para('runas')}>Runas</Link><Link className="ds-botao" data-tipo="secundario" to={para('espiritos')}>Espíritos e selos</Link><Link className="ds-botao" data-tipo="secundario" to={para('anjos')}>Anjos</Link><Link className="ds-botao" data-tipo="secundario" to={para('planetas')}>Planetas</Link><Link className="ds-botao" data-tipo="secundario" to={para('guarda')}>Anjo da guarda</Link></nav>}
-    {naturais.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-naturais"><h2 id="compendio-naturais" className="ds-titulo-ornado">Pedras e ervas</h2>
-      <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica compendio-achado" to={`${para(acervo.id)}&item=${item.id}`}><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
-    {espiritos.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-espiritos"><h2 id="compendio-espiritos" className="ds-titulo-ornado">Espíritos e selos</h2>
-      <ul className="liceu-lista liceu-fios">{espiritos.map(item => <li key={item.id}><Link className="altar-pratica compendio-achado" to={`${para('espiritos')}&item=${item.id}`}><img src={desenhoDoSelo(item.selos[0])} alt="" width={360} height={360} loading="lazy" decoding="async" /><strong>{item.nome}</strong><small>Ars Goetia</small></Link></li>)}</ul></section>}
-    {companhias.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-guarda"><h2 id="compendio-guarda" className="ds-titulo-ornado">Quem acompanha</h2>
-      <ul className="liceu-lista liceu-fios">{companhias.map(item => <li key={item.id}><Link className="altar-pratica compendio-achado" to={`${para('guarda')}&item=${item.id}`}><img src={desenhoDaGuarda(item.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /><strong>{item.nome}</strong><small>{item.de}</small></Link></li>)}</ul></section>}
-    {anjos.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-anjos"><h2 id="compendio-anjos" className="ds-titulo-ornado">Anjos</h2>
-      <ul className="liceu-lista liceu-fios">{anjos.map(item => <li key={item.id}><Link className="altar-pratica" to={`${para('anjos')}&parte=${item.parte}&item=${item.item}`}><strong>{item.nome}</strong><small>{item.onde}</small></Link></li>)}</ul></section>}
-    {temas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
-      <ul className="liceu-lista liceu-fios">{temas.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>}
-    {fichas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
-      {buscando ? <Lista fichas={fichas} comGrupo /> : GRUPOS_DE_CAMINHO.map(grupo => { const daqui = semVertentes(fichas).filter(item => item.grupo === grupo.id); return <details key={grupo.id} className="altar-grupo"><summary>{grupo.nome} <small>{daqui.length}</small></summary><Lista fichas={daqui} /></details>; })}</section>}
-    {!fichas.length && !temas.length && !naturais.length && !espiritos.length && !companhias.length && !anjos.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
+    {alvo ? <Achados busca={alvo} /> : <>
+      <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
+        <ul className="liceu-lista liceu-fios">{TEMAS.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>
+      <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
+        <p className="liceu-nota altar-quieto">Cada porta guarda as suas.</p>
+        <div className="portas">{PORTAS.map(porta => <Medalha key={porta.id} porta={porta} conta={FICHAS.filter(ficha => ficha.grupo === porta.id).length} />)}</div></section></>}
     <p className="liceu-nota altar-quieto">Religião não é tipo de magia: aqui ela aparece como religião. Nada disto substitui tratamento de saúde.</p>
   </>;
 }
-const Lista = ({ fichas, comGrupo }: { fichas: readonly Ficha[]; comGrupo?: boolean }) => <ul className="liceu-lista liceu-fios">{fichas.map(ficha => <li key={ficha.id}><Link className="altar-pratica" to={para(ficha.id)}><strong>{ficha.nome}</strong>{comGrupo ? <small>{fichaPorId(paiDaVertente(ficha.id))?.nome ?? nomeDoGrupo(ficha.grupo)}</small> : VERTENTES[ficha.id] && <small>Com {VERTENTES[ficha.id].length} vertentes</small>}</Link></li>)}</ul>;
 
 function FichaAberta({ ficha }: { ficha: Ficha }) {
   const escolhido = caminhosDe(useAppStore(state => state.altarItens)).some(caminho => caminho.id === idDoCaminho(ficha.id));

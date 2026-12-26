@@ -1,12 +1,13 @@
 /** A tradição celta (ADR-031, seção 32): um bosque é o desenho e o índice, e cada parte dele abre uma sala, uma por vez. Mora em `/altar?celta=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos, e nada do que se escreve aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { MAXIMO_DO_OGHAM, OGHAM, SALAS_DO_BOSQUE, SITUACOES_DO_BOSQUE, TEXTOS_DO_BOSQUE, escreverEmOgham, type LetraDoOgham, type SalaDoBosqueId } from '@/lib/altar/guias/celta';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/celta/cenas/${id}.webp`;
 
@@ -19,7 +20,7 @@ export default function PaginaCelta({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da tradição celta"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da tradição celta"><VoltaDaPagina pagina="celta" /></nav>
     <header className="ds-topo-guia"><h1>Tradição celta</h1><p>{TEXTOS_DO_BOSQUE.abertura}</p></header>
 
     <section aria-labelledby="celta-bosque">

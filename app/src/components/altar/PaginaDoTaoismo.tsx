@@ -1,6 +1,6 @@
 /** O Taoismo (ADR-031, seção 24): a montanha em forma de gente é o desenho e o índice, cada lugar é uma cena que passa de lado, e depois vêm a geração das coisas, o yin e o yang do dia, os trigramas, os tesouros, os preceitos, os imortais, as contas, as práticas e a história. Mora em `/altar?taoismo=…`. Ler não dá pontos e nada do que se toca aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
@@ -8,6 +8,7 @@ import { anguloDoTrigrama, CONTAS, GERACAO, IMORTAIS, LUGARES, momentoDoDia, ORD
 import type { Cena } from '@/lib/altar/guias/tipos';
 import { AvancoCedoEscuto } from './AvancoCedoEscuto';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = LUGARES.map(lugar => lugar.id);
 const cena = (id: string) => `/compendio/taoismo/cenas/${id}.webp`;
@@ -23,7 +24,7 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Taoismo"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Taoismo"><VoltaDaPagina pagina="taoismo" /></nav>
     <header className="ds-topo-guia"><h1>Taoismo</h1><p>{TEXTOS_DO_TAOISMO.abertura}</p></header>
 
     <section aria-labelledby="taoismo-montanha">

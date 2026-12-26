@@ -1,12 +1,13 @@
 /** O Budismo (ADR-031, seção 23): o jardim de um templo é o desenho e o índice, e cada parte dele abre uma sala, uma por vez. Mora em `/altar?budismo=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { ANTES_DE_FALAR, SALAS_DO_JARDIM, SITUACOES_DO_BUDISMO, TEXTOS_DO_BUDISMO, possoFalar, type SalaDoJardimId } from '@/lib/altar/guias/budismo';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/budismo/cenas/${id}.webp`;
 
@@ -19,7 +20,7 @@ export default function PaginaDoBudismo({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Budismo"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Budismo"><VoltaDaPagina pagina="budismo" /></nav>
     <header className="ds-topo-guia"><h1>Budismo</h1><p>{TEXTOS_DO_BUDISMO.abertura}</p></header>
 
     <section aria-labelledby="budismo-jardim">

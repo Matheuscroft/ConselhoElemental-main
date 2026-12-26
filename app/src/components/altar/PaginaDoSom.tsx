@@ -1,6 +1,6 @@
 /** O som, a voz e a palavra (ADR-031, seção 41): um vale com eco é o desenho e o índice, e cada canto abre uma sala, uma por vez. Mora em `/altar?som=…`, com o nome de uma sala ou de uma cena. Os sons são feitos na hora e só tocam com um toque. Nada daqui dá pontos, usa o microfone ou guarda o que se escreve. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink, Sparkles, Square, Volume2 } from 'lucide-react';
+import { ArrowRight, ExternalLink, Sparkles, Square, Volume2 } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { DIZEM, INSTRUMENTOS, LIMITE_DA_FRASE, LUGARES_DO_CORPO, PLACAS, PROVAS, RAZOES, SALAS_DO_SOM, SONS_DO_CORPO, TEXTOS_DO_SOM, TIPOS_DE_FRASE, TROCAS, VOZ_HOJE, ZUMBIDO, montarFrase, passoDaFrase, tremorDaPlaca, type SalaDoSomId } from '@/lib/altar/guias/som';
@@ -9,6 +9,7 @@ import { CenasDaSala } from './CenasDaSala';
 import { DURACAO, criarInstrumentos, type Instrumentos } from './som-do-vale';
 import { UsarNaVida } from './UsarNaVida';
 import { TONS, criarVoz, duracaoDaSilaba, type TomDaVoz, type Voz } from './voz';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/som/cenas/${id}.webp`;
 type ParaUsar = Pick<CenaDeSala, 'nome' | 'observe' | 'gestos'>;
@@ -24,7 +25,7 @@ export default function PaginaDoSom({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do som"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do som"><VoltaDaPagina pagina="som" /></nav>
     <header className="ds-topo-guia"><h1>O som, a voz e a palavra</h1><p>{TEXTOS_DO_SOM.abertura}</p></header>
 
     <section aria-labelledby="som-vale">

@@ -43,7 +43,7 @@ test('três perguntas levam a dois caminhos diferentes, e todo caminho pode apar
 test('todo atalho existe, e a página abre pelo endereço', () => {
   const fichas = new Set([...lib.FICHAS.map(item => item.id), ...lib.TEMAS.map(item => `tema-${item.id}`), 'pedras', 'ervas', 'runas']), links = [...lib.DESTINOS.map(item => item.para), ...cenas.flatMap(item => item.atalho?.para ?? []), ...[...tela.matchAll(/to="(\/altar[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [chave, valor] = para.split('?')[1]?.split('=') ?? []; if (!chave) continue; assert.ok(altar.includes(`params.get('${chave}')`), para); if (chave === 'compendio' && valor) assert.ok(fichas.has(valor), para); if (chave === 'aba') assert.ok(altar.includes(`id: '${valor}', rotulo`), para); }
-  assert.match(altar, /magia !== null/); for (const arquivo of ['Hoje', 'Caminhos']) assert.match(readFileSync(`src/components/altar/${arquivo}.tsx`, 'utf8'), /<PortaDaMagia \/>/);
+  assert.match(altar, /magia !== null/); for (const arquivo of ['Hoje', 'Explorar']) assert.match(readFileSync(`src/components/altar/${arquivo}.tsx`, 'utf8'), /<PortaDaMagia \/>/);
 });
 
 test('os desenhos existem e são leves', () => {

@@ -1,12 +1,13 @@
 /** A tradição nórdica (ADR-031, seção 29): a árvore Yggdrasil é o desenho e o índice, e cada parte dela abre uma sala, uma por vez. Mora em `/altar?nordica=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { ANTES_DE_PROMETER, SALAS_DA_ARVORE, SITUACOES_DA_NORDICA, TEXTOS_DA_NORDICA, valePrometer, type SalaDaArvoreId } from '@/lib/altar/guias/nordica';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/nordica/cenas/${id}.webp`;
 
@@ -19,7 +20,7 @@ export default function PaginaNordica({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da tradição nórdica"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da tradição nórdica"><VoltaDaPagina pagina="nordica" /></nav>
     <header className="ds-topo-guia"><h1>Tradição nórdica</h1><p>{TEXTOS_DA_NORDICA.abertura}</p></header>
 
     <section aria-labelledby="nordica-arvore">
