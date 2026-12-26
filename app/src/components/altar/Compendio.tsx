@@ -8,6 +8,7 @@ import { GUIAS, SEQUENCIAS } from '@/lib/altar/guias';
 import { VERTENTES, paiDaVertente, semVertentes } from '@/lib/altar/vertentes';
 import { ACERVOS, NIVEIS, acervoPorId, buscarNoAcervo, buscarNoCompendio, desenhoDoNatural, enderecoAtual, fichaPorId, nomeDoGrupo, temaPorId, type Acervo, type Ficha, type Fonte, type Ligacao, type Natural, type Tema } from '@/lib/altar/compendio';
 import { buscarAnjos } from '@/lib/altar/anjos';
+import { buscarQuemAcompanha, desenhoDaGuarda } from '@/lib/altar/guarda';
 import { buscarEspiritos, desenhoDoSelo } from '@/lib/altar/espiritos';
 import { ehMaterial, temEmCasa } from '@/lib/altar/materiais';
 import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
@@ -18,8 +19,8 @@ import { fazer } from './fazer';
 import { FolhaDoRitual } from './FolhaDoRitual';
 import { GuiaDaTradicao } from './GuiaDaTradicao';
 
-const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas'));
-const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas };
+const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas')), Guarda = lazy(() => import('./Guarda'));
+const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas, guarda: Guarda };
 const para = (id: string) => `/altar?compendio=${id}`;
 
 export function Compendio({ aberto: pedido }: { aberto: string }) {
@@ -33,22 +34,24 @@ export function Compendio({ aberto: pedido }: { aberto: string }) {
 }
 
 function Indice({ busca, aoBuscar }: { busca: string; aoBuscar: (texto: string) => void }) {
-  const alvo = useDeferredValue(busca), buscando = !!alvo.trim(), { fichas, temas, naturais } = buscarNoCompendio(alvo), espiritos = buscando ? buscarEspiritos(alvo, null, true) : [], anjos = buscarAnjos(alvo);
+  const alvo = useDeferredValue(busca), buscando = !!alvo.trim(), { fichas, temas, naturais } = buscarNoCompendio(alvo), espiritos = buscando ? buscarEspiritos(alvo, null, true) : [], anjos = buscarAnjos(alvo), companhias = buscarQuemAcompanha(alvo);
   return <>
     <header className="ds-topo-guia"><h1>Compêndio</h1><p>De onde vem cada tradição e no que ela acredita.</p></header>
     <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} onChange={evento => aoBuscar(evento.target.value)} placeholder="Candomblé, runas, lua" /></label>
-    {!buscando && <nav className="compendio-listas" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}<Link className="ds-botao" data-tipo="secundario" to={para('runas')}>Runas</Link><Link className="ds-botao" data-tipo="secundario" to={para('espiritos')}>Espíritos e selos</Link><Link className="ds-botao" data-tipo="secundario" to={para('anjos')}>Anjos</Link><Link className="ds-botao" data-tipo="secundario" to={para('planetas')}>Planetas</Link></nav>}
+    {!buscando && <nav className="compendio-listas" aria-label="Listas">{ACERVOS.map(acervo => <Link key={acervo.id} className="ds-botao" data-tipo="secundario" to={para(acervo.id)}>{acervo.nome}</Link>)}<Link className="ds-botao" data-tipo="secundario" to={para('runas')}>Runas</Link><Link className="ds-botao" data-tipo="secundario" to={para('espiritos')}>Espíritos e selos</Link><Link className="ds-botao" data-tipo="secundario" to={para('anjos')}>Anjos</Link><Link className="ds-botao" data-tipo="secundario" to={para('planetas')}>Planetas</Link><Link className="ds-botao" data-tipo="secundario" to={para('guarda')}>Anjo da guarda</Link></nav>}
     {naturais.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-naturais"><h2 id="compendio-naturais" className="ds-titulo-ornado">Pedras e ervas</h2>
       <ul className="liceu-lista liceu-fios">{naturais.map(({ acervo, item }) => <li key={`${acervo.id}-${item.id}`}><Link className="altar-pratica compendio-achado" to={`${para(acervo.id)}&item=${item.id}`}><Desenho acervo={acervo} item={item} /><strong>{item.nome}</strong><small>{acervo.nome}</small></Link></li>)}</ul></section>}
     {espiritos.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-espiritos"><h2 id="compendio-espiritos" className="ds-titulo-ornado">Espíritos e selos</h2>
       <ul className="liceu-lista liceu-fios">{espiritos.map(item => <li key={item.id}><Link className="altar-pratica compendio-achado" to={`${para('espiritos')}&item=${item.id}`}><img src={desenhoDoSelo(item.selos[0])} alt="" width={360} height={360} loading="lazy" decoding="async" /><strong>{item.nome}</strong><small>Ars Goetia</small></Link></li>)}</ul></section>}
+    {companhias.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-guarda"><h2 id="compendio-guarda" className="ds-titulo-ornado">Quem acompanha</h2>
+      <ul className="liceu-lista liceu-fios">{companhias.map(item => <li key={item.id}><Link className="altar-pratica compendio-achado" to={`${para('guarda')}&item=${item.id}`}><img src={desenhoDaGuarda(item.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /><strong>{item.nome}</strong><small>{item.de}</small></Link></li>)}</ul></section>}
     {anjos.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-anjos"><h2 id="compendio-anjos" className="ds-titulo-ornado">Anjos</h2>
       <ul className="liceu-lista liceu-fios">{anjos.map(item => <li key={item.id}><Link className="altar-pratica" to={`${para('anjos')}&parte=${item.parte}&item=${item.item}`}><strong>{item.nome}</strong><small>{item.onde}</small></Link></li>)}</ul></section>}
     {temas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-temas"><h2 id="compendio-temas" className="ds-titulo-ornado">Temas</h2>
       <ul className="liceu-lista liceu-fios">{temas.map(tema => <li key={tema.id}><Link className="altar-pratica" to={para(`tema-${tema.id}`)}><strong>{tema.nome}</strong></Link></li>)}</ul></section>}
     {fichas.length > 0 && <section className="ds-moldura" aria-labelledby="compendio-tradicoes"><h2 id="compendio-tradicoes" className="ds-titulo-ornado">Tradições</h2>
       {buscando ? <Lista fichas={fichas} comGrupo /> : GRUPOS_DE_CAMINHO.map(grupo => { const daqui = semVertentes(fichas).filter(item => item.grupo === grupo.id); return <details key={grupo.id} className="altar-grupo"><summary>{grupo.nome} <small>{daqui.length}</small></summary><Lista fichas={daqui} /></details>; })}</section>}
-    {!fichas.length && !temas.length && !naturais.length && !espiritos.length && !anjos.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
+    {!fichas.length && !temas.length && !naturais.length && !espiritos.length && !companhias.length && !anjos.length && <p className="liceu-nota altar-quieto" role="status">Não achei. Tente outra palavra.</p>}
     <p className="liceu-nota altar-quieto">Religião não é tipo de magia: aqui ela aparece como religião. Nada disto substitui tratamento de saúde.</p>
   </>;
 }

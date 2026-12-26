@@ -479,7 +479,11 @@ A ordem:
   - **Fonte:** a edição de 1533, exemplar da Biblioteca do Congresso, em domínio público. A inglesa de 1651 tem erros nos números e, no exemplar disponível, corta o selo do Sol. Um teste confere que toda linha, coluna e diagonal soma certo.
   - **Traçar uma palavra:** cada letra vira um número e a linha passa por eles. O desenho pode ser guardado como sigilo da pessoa e, assim, servir de símbolo num ritual ou objeto. Não pede SQL.
   - **O espírito** de cada planeta aparece só pelo nome, porque o livro o liga ao que é ruim.
-- **Próximas partes:** usar o próprio selo de um anjo ou planeta como símbolo num ritual; e uma ficha longa de daimon, gênio e anjo da guarda.
+- **Selo como símbolo (25/12/2026):** os 28 selos de anjos dos dias, espíritos olímpicos, planetas e inteligências podem marcar um ritual, um feitiço ou um objeto, ao lado dos símbolos e dos sigilos. Ficam em "Símbolo", num grupo que abre com um toque, e "Usar num ritual" nas páginas de anjos e planetas abre um ritual novo já com o selo. O símbolo de um ritual aparece no cartão, na entrada e no passo que fala de selo, símbolo ou desenho. A marca é "selo:anjo:miguel" e não pede SQL. Os da Goétia e os espíritos dos planetas ficam fora da lista, e um teste vigia isso.
+- **Quarta parte, daimon, gênio e anjo da guarda (25/12/2026):** `/altar?compendio=guarda`, com oito cenas desenhadas para o app: fravashi, daimon, o bom daimon, gênio, anjo da guarda, os anjos que guardam e os que escrevem, fylgja e o Sagrado Anjo Guardião. Cada uma diz quem é, o que se conta, com o que não confundir e um gesto para o dia. Depois vêm os três lado a lado e como a palavra daimon virou demônio.
+  - São ideias parentes, não a mesma coisa, e a página diz isso. No islã a cena mostra os livros, e não os anjos.
+  - Só história: não ensina a chamar ninguém. Quem ouve uma voz que assusta é mandado a um profissional de saúde.
+  - **Conferido na fonte:** Platão (Apologia, Banquete, Fédon e República) e o Catecismo, 336. O resto vem da Wikipédia em inglês. Os textos são resumo de Astro Boy, à espera de Matheus.
 - **Conferido no livro:** as legiões e os postos dos 72. O livro se contradiz em Murmur: o texto diz duque e conde, a lista diz só duque, e a página segue o texto. Os textos são resumo de Astro Boy, à espera de Matheus.
 
 ### 22. A Teosofia por dentro (escolha de Matheus em 25/12/2026)

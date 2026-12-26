@@ -18,7 +18,7 @@ import { EscolhaDosMateriais } from './Materiais';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 import type { ElementId } from '@/types';
 
-export interface Rascunho { ritual?: Ritual; modelo?: Modelo; /** Para o livro de feitiços: o mesmo formulário. */ feitico?: boolean; /** Um ritual novo que já começa com eles, vindo do Compêndio. */ materiais?: readonly string[] }
+export interface Rascunho { ritual?: Ritual; modelo?: Modelo; /** Para o livro de feitiços: o mesmo formulário. */ feitico?: boolean; /** Um ritual novo que já começa com eles, vindo do Compêndio. */ materiais?: readonly string[]; /** O selo que o ritual novo já traz, vindo de Anjos ou Planetas. */ marca?: string }
 type Linha = Omit<Passo, 'minutos' | 'vezes'> & { minutos: string; vezes: string };
 const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, cicloId: passo?.cicloId, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
 const OPCOES_DE_TIPO = TIPOS_DE_PASSO.map(tipo => ({ valor: tipo.id, rotulo: tipo.nome }));
@@ -26,10 +26,10 @@ const NENHUM = 'nenhum';
 const OPCOES_DE_ELEMENTO = [{ valor: NENHUM, rotulo: 'Nenhum' }, ...(['fogo', 'ar', 'agua', 'terra'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))];
 
 /** O criador de rituais e feitiços: nome, intenção, passos em ordem e associações livres. */
-export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico, materiais: jaCom }, aoFechar, aoCriar }: { rascunho: Rascunho; aoFechar: () => void; aoCriar?: (ritual: Ritual) => void }) {
+export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico, materiais: jaCom, marca: jaMarcado }, aoFechar, aoCriar }: { rascunho: Rascunho; aoFechar: () => void; aoCriar?: (ritual: Ritual) => void }) {
   const feitico = ritual ? !!ritual.feitico : !!novoFeitico, coisa = feitico ? 'feitiço' : 'ritual', base = ritual ?? modelo, itens = useAppStore(state => state.altarItens), caminhos = caminhosDe(itens), [pedir, confirmacao] = useConfirmar();
   const [nome, setNome] = useState(base?.nome ?? ''), [intencao, setIntencao] = useState(base?.intencao ?? ''), [passos, setPassos] = useState<Linha[]>(() => base ? base.passos.map(passo => linha(passo)) : [linha()]);
-  const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [plantaIds, setPlantaIds] = useState<string[]>(ritual?.plantaIds ?? []), [materiais, setMateriais] = useState<string[]>([...(base?.materiais ?? jaCom ?? [])]), [marca, setMarca] = useState(ritual?.marca), [erro, setErro] = useState('');
+  const [associacoes, setAssociacoes] = useState(ritual?.associacoes?.join(', ') ?? ''), [caminhoId, setCaminhoId] = useState(ritual?.caminhoId ?? NENHUM), [plantaIds, setPlantaIds] = useState<string[]>(ritual?.plantaIds ?? []), [materiais, setMateriais] = useState<string[]>([...(base?.materiais ?? jaCom ?? [])]), [marca, setMarca] = useState(ritual ? ritual.marca : jaMarcado), [erro, setErro] = useState('');
   const habits = useAppStore(state => state.habits), ciclos = habits.filter(habit => podeLigar(habit, dailyDateKey(new Date()))).map(habit => ({ valor: habit.id, rotulo: habit.title })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
   const mudar = (id: string, parte: Partial<Linha>) => setPassos(passos.map(passo => passo.id === id ? { ...passo, ...parte } : passo));
   const mover = (i: number, para: number) => { const nova = [...passos], [tirado] = nova.splice(i, 1); nova.splice(para, 0, tirado); setPassos(nova); };

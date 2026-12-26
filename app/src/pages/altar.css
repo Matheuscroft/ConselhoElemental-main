@@ -86,8 +86,16 @@
 .modulo-altar .altar-marca .altar-sigilo { stroke-width: 32; }
 .modulo-altar .altar-marca-grande { display: grid; justify-items: center; }
 .modulo-altar .altar-marca-grande .altar-marca { inline-size: 96px; }
+.modulo-altar .altar-marca img { display: block; inline-size: 100%; aspect-ratio: 1; object-fit: contain; }
+.modulo-altar .altar-ritual-marca .altar-marca { inline-size: 100%; }
 .modulo-altar .altar-com-marca { display: flex; align-items: center; gap: 12px; }
 .modulo-altar .altar-com-marca > .altar-pratica { flex: 1; min-inline-size: 0; }
+.escolha-selos section { display: grid; gap: 8px; margin-block-start: 14px; }
+.escolha-selos h4 { margin: 0; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-muted)); }
+.escolha-selos section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr)); gap: 8px; }
+.modulo-altar .escolha-selos section button { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 8px; color: inherit; font-size: var(--ds-text-small); }
+.escolha-selos img { inline-size: min(100%, 92px); block-size: 48px; object-fit: contain; }
+.selo-usar { min-block-size: 44px; }
 .modulo-altar .altar-marcas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 8px; }
 .modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: none; }
 .modulo-altar .altar-marcas button .altar-sigilo { stroke-width: 28; }
@@ -594,6 +602,14 @@
 .anjos-selos img { max-inline-size: 100%; max-block-size: 6.5rem; }
 .compendio-ficha .anjos-selos p { font-size: var(--ds-text-small); }
 @media (min-width: 480px) { .anjos .anjos-72, .anjos .anjos-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Daimon, gênio e anjo da guarda (ADR-031, seção 21). */
+.compendio-ficha .guarda-lado > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.guarda-lado dd { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.guarda-lado small { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.guarda-tempo { display: grid; gap: 16px; margin: 0; padding: 0 0 0 18px; border-inline-start: 1px solid rgb(var(--el-gold) / .5); list-style: none; }
+.guarda-tempo li { position: relative; display: grid; gap: 2px; }
+.guarda-tempo li::before { content: ''; position: absolute; inset-inline-start: -23px; inset-block-start: .5em; inline-size: 9px; block-size: 9px; border-radius: 50%; background: rgb(var(--el-gold)); }
 
 /* A Teosofia (ADR-031, seção 22): os corpos usam `.casa-bruxa`, e o leque e o emblema, `.wicca-circulo`. */
 .wicca-circulo.teosofia-mapa > img { border-radius: 18px; }

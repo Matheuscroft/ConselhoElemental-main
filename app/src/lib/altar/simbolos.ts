@@ -1,8 +1,10 @@
 /**
- * Símbolos que marcam um ritual ou um objeto (Matheus, 24/12/2026): um da lista, traçado por conta do app, ou um sigilo da própria pessoa.
+ * Símbolos que marcam um ritual ou um objeto (Matheus, 24/12/2026): um da lista, traçado por conta do app, um sigilo da própria pessoa ou o
+ * selo de um anjo ou planeta, copiado do livro (`selos.ts`).
  * É só visual: não paga e não muda o que o objeto faz. Os traços usam o quadro de 0 a 1000 do sigilo. Puro.
  */
 import { circulo, reta, type Ponto } from './desenho';
+import { seloPorId } from './selos';
 import type { ItemDoAltar } from './tipos';
 
 export interface Simbolo { id: string; nome: string; tracos: readonly (readonly number[])[] }
@@ -31,11 +33,15 @@ export const SIMBOLOS: readonly Simbolo[] = [
   { id: 'vesica', nome: 'Vesica piscis', tracos: [circulo([370, 500], 260), circulo([630, 500], 260)] },
 ];
 
-const SIMBOLO = 'simbolo:', SIGILO = 'sigilo:';
+const SIMBOLO = 'simbolo:', SIGILO = 'sigilo:', SELO = 'selo:';
 export const marcaDoSimbolo = (id: string) => `${SIMBOLO}${id}`;
 export const marcaDoSigilo = (id: string) => `${SIGILO}${id}`;
+export const marcaDoSelo = (id: string) => `${SELO}${id}`;
+/** Traçado na tela ou, no selo de um livro, a imagem dele. */
+export interface DesenhoDaMarca { nome: string; tracos?: Simbolo['tracos']; imagem?: string }
 /** O desenho de uma marca. Nada, se o sigilo foi apagado ou o símbolo não existe. */
-export function desenhoDaMarca(marca: string | undefined, itens: readonly ItemDoAltar[]): Pick<Simbolo, 'nome' | 'tracos'> | undefined {
+export function desenhoDaMarca(marca: string | undefined, itens: readonly ItemDoAltar[]): DesenhoDaMarca | undefined {
+  if (marca?.startsWith(SELO)) return seloPorId(marca.slice(SELO.length));
   if (marca?.startsWith(SIMBOLO)) return SIMBOLOS.find(item => marcaDoSimbolo(item.id) === marca);
   const achado = marca?.startsWith(SIGILO) ? itens.find(item => item.id === marca.slice(SIGILO.length)) : undefined;
   return achado?.kind === 'sigilo' ? achado : undefined;

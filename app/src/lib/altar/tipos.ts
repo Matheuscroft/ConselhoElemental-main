@@ -25,7 +25,7 @@ export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }
-export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; materiais?: string[]; /** Está no livro de feitiços: abre na mesma tela e paga igual (seção 15). */ feitico?: true; caminhoId?: string; modelo?: string; /** "simbolo:triskle" ou "sigilo:<id>": o selo do cartão. */ marca?: string; guardado?: boolean; cadastro: string }
+export interface Ritual { id: string; kind: 'ritual'; nome: string; intencao?: string; passos: Passo[]; /** Lua, santo, cristal, erva, orixá… texto livre. */ associacoes?: string[]; /** Plantas do Jardim usadas nele. */ plantaIds?: string[]; materiais?: string[]; /** Está no livro de feitiços: abre na mesma tela e paga igual (seção 15). */ feitico?: true; caminhoId?: string; modelo?: string; /** "simbolo:triskle", "sigilo:<id>" ou "selo:anjo:miguel": o selo do cartão. */ marca?: string; guardado?: boolean; cadastro: string }
 export type Observancia = 'sabas' | 'cheia' | 'nova';
 /** O que a pessoa observa na Roda do Ano. Um registro só, de id fixo; não existe enquanto nada foi escolhido. */
 export interface Roda { id: 'roda'; kind: 'roda'; observa: Observancia[]; hemisferio: 'north' | 'south'; cadastro: string }
