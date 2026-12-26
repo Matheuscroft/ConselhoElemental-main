@@ -673,7 +673,7 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Você já faz:** seis costumes (vela do bolo, branco na virada, bater na madeira, moeda na fonte, camisa da sorte, abençoar quem viaja) abertos nas mesmas cinco peças. O branco do Ano-Novo cita a Umbanda e o Candomblé.
 - **Quatro velas:** a mesma vela como magia, religião, superstição e mágica de palco. Religião não é tipo de magia. A página lembra que a palavra já foi usada contra terreiros (lei de 1890).
 - **O que esperar:** o que um ritual pode dar e o que ele não substitui, a começar por médico, remédio e terapia.
-- **Por onde começar:** três perguntas somam pesos e sugerem dois dos 18 caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
+- **Por onde começar:** três perguntas somam pesos e sugerem dois dos caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
 - **A entrada:** no alto da aba Hoje enquanto o Altar está vazio, e sempre no começo de Para explorar.
 - **Pontos:** nada aqui paga. Sem SQL.
 - **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
@@ -693,6 +693,35 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
 
+### 36. O feng shui e a casa de verdade (aprovado por Matheus em 25/12/2026)
+
+- **Onde:** `/altar?fengshui=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pela ficha do feng shui no Compêndio e pela Morada.
+- **A casa é o índice.** É uma casa vista de cima, com a montanha atrás e o rio na frente. Cada lugar abre uma sala, uma por vez: a montanha (os quatro guardiões), a varanda (seis ajustes), o quarto (oito cômodos), o centro (as nove áreas do baguá), a despensa (cinco travas), o jardim (os cinco elementos em casa) e o rio (a história). Sem pedido, abre nos cômodos.
+- **Ligado à Morada, nos dois sentidos:** cada cômodo da página leva a `/morada?comodo=<cômodo>`, que mostra a lista dele ou abre o formulário para montar uma. Nenhum dos dois começa a faxina (`?lista=` continua a começar). Na Morada, o cartão do cômodo traz "Uma dica de feng shui". Os cômodos são os mesmos da Morada (`TipoDeComodo`).
+- **"A sua casa no mapa":** a pessoa diz onde fica a porta, põe um cômodo em cada quadrado e vê uma dica. Nada disso é guardado. "Por onde começar?" leva da queixa do dia a um gesto pequeno.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos.
+- **A dúvida fica escrita:** a página separa o que é crença, o que é bom senso (luz, ar, passagem livre) e o que tem estudo. Diz também que o baguá pela porta foi ensinado por Lin Yun nos Estados Unidos, nos anos 1980, e que outras escolas usam a bússola.
+- **Sem medo e sem gasto:** a página não promete dinheiro, amor nem cura, e nenhum gesto pede compra.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 39 cenas (`scripts/desenhos/cenas-do-fengshui.mjs`), com a opção `--fengshui`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `abrir-a-casa` e `uma-gaveta`, valem como qualquer ritual. Testes em `tests/altar/fengshui.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem pratica.
+
+### 37. O Yoga por dentro (aprovado por Matheus em 25/12/2026)
+
+Mora em `/altar?yoga=<passo, saudacao, hoje ou tipos>`.
+
+- **O que é de cada um:** as dez regras e os quatro caminhos ficam no Hinduísmo; as posturas, nos Treinos; os centros, nos Chakras. O Yoga aponta para os três, e o Hinduísmo, os Chakras e o Compêndio apontam de volta. A Kundalini e o corpo sutil terão página própria (seção 39).
+- **A montanha:** os oito passos de Patanjali, do pé ao alto. Cada um tem cena, um uso no dia, uma pergunta e dois gestos.
+- **A saudação ao Sol:** doze posições na figura dos Treinos, uma para cada respiração, com as duas pernas e o Sol subindo. Só anda quando a pessoa toca em Começar, pausa quando ela sai da tela e para no fim da volta. Nunca pede para prender o ar, e cada posição tem um jeito mais leve. Com movimento reduzido, passa de uma posição à outra sem deslizar.
+- **Que yoga hoje?** Cinco estados levam a um tipo e a três posturas do catálogo dos Treinos. Nada se guarda.
+- **Os tipos:** oito, do mais parado ao mais forte, com para quem serve, de onde vem e o cuidado. As denúncias de abuso contra Yogi Bhajan e Pattabhi Jois estão escritas.
+- **História sem mito:** a aula de posturas de hoje tem cerca de cem anos; as raízes são mais velhas.
+- **À vista em Caminhos:** a moldura "Anjos e selos" passa a mostrar os 72 da Goécia, os Anjos, o Anjo da guarda, os Planetas e as Runas, que só se achavam por dentro do Compêndio (Matheus, 25/12/2026).
+- **Pontos:** ler e acompanhar a figura não paga; o treino de yoga vale nos Treinos, como antes. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, sugestões do dia e desenhos.
+- **Arquivos:** `lib/altar/guias/yoga.ts`; `components/altar/PaginaDoYoga.tsx`, `SaudacaoAoSol.tsx`, `figura-saudacao.ts` e `figuras-do-yoga.ts`; `FiguraExercicio` ganhou `padrao`, `janela` e `pintorRef`; `scripts/desenhos/cenas-do-yoga.mjs` (`desenhar-cenas.mjs --yoga`, 10 cenas); `tests/altar/yoga.test.mjs`.
+
 ### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
 
 Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.
@@ -705,6 +734,23 @@ Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem
 - **Só contado, sem ensinar:** destilar álcool, tirar sal da cinza, óleo essencial puro e tintura de beber.
 - **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
 - **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
+
+### 40. A magia natural por dentro (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Compêndio (Magia natural, Paracelsismo e Bruxaria verde) e nas respostas de O que é magia. A seção 39 fica para a Kundalini.
+
+- **O que é:** a magia que os sábios do Renascimento separavam da que chama espíritos: conhecer as forças da natureza e usá-las. A página mostra a diferença para a magia cerimonial, que é outra coisa, e para a bruxaria verde, que é de hoje.
+- **O desenho é o índice:** um horto murado com oito cantos: O que é, O ânimo, Assinaturas, As forças, A terra, Faça você, A peneira e Hoje.
+- **Duas colunas em cada crença:** o que se dizia e o que se sabe hoje. Onde a ideia fez mal, a página diz, como na jarrinha, que destrói o rim.
+- **Faça você:** quatro testes de cozinha (o alho e o ímã, a agulha que acha o norte, o pente que puxa papel e o feijão que busca a luz). O palpite vem antes da resposta. O do alho é o que Della Porta contou ter feito.
+- **A peneira:** nove frases antigas que a pessoa separa em três montes: virou ciência, ficou símbolo, não se confirmou.
+- **O que você tem à mão?** Uma erva, uma pedra, um vaso, a cozinha, a janela ou só dez minutos levam a um gesto e a um lugar do app.
+- **A energia do solo (dúvida de Matheus):** fica em A terra, com Anteu, pisar descalço, o descanso do campo, as três irmãs, a Pachamama e as linhas da terra. O que é invenção recente está dito. A Pachamama é religião viva: contamos, sem ensinar o rito.
+- **Sem receita:** nada para beber nem passar na pele. Avisos de ímã engolido, mel para bebê, planta tóxica (0800 722 6001) e tristeza que não passa (188).
+- **Pontos e dados:** nada paga, nada é guardado, sem SQL. O encargo leva só o gesto, sem palavra de crença; um teste vigia isso.
+- **Desenhos próprios:** 28 cenas (`scripts/desenhos/cenas-da-natural.mjs`), com a opção `--natural`.
+- **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
+- **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
 
 ## Cobertura das listas
 

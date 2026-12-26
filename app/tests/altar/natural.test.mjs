@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A magia natural (ADR-031, seção 39; Matheus, 25/12/2026): o horto que se toca, os quatro testes de cozinha, a peneira e o que se tem à mão.
+// A magia natural (ADR-031, seção 40; Matheus, 25/12/2026): o horto que se toca, os quatro testes de cozinha, a peneira e o que se tem à mão.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/natural'; export { acharSala } from './src/lib/altar/guias/salas'; export { modeloPorId } from './src/lib/altar/modelos'; export { FICHAS } from './src/lib/altar/compendio'; export { LIMITES } from './src/lib/altar/tipos'; export { DESTINOS } from './src/lib/altar/guias/magia';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': './src' }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

@@ -1,4 +1,4 @@
-/** A magia natural (ADR-031, seção 39): um horto murado é o desenho e o índice, e cada canto abre uma sala, uma por vez. Mora em `/altar?natural=…`, com o nome de uma sala, de uma cena ou de um teste. Ler, testar e peneirar não dão pontos, e nada do que se responde aqui é guardado. */
+/** A magia natural (ADR-031, seção 40): um horto murado é o desenho e o índice, e cada canto abre uma sala, uma por vez. Mora em `/altar?natural=…`, com o nome de uma sala, de uma cena ou de um teste. Ler, testar e peneirar não dão pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, Check, ExternalLink, Sparkles, X } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
