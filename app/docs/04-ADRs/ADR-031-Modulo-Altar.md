@@ -822,6 +822,21 @@ Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que m
 - **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
 - **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
 
+### 45. A Goécia por dentro (aprovado por Matheus em 26/12/2026)
+
+Completa a lista dos 72 (seção 21), que segue em `/altar?compendio=espiritos`. Mora em `/altar?goecia=<cena, espírito, parte do círculo, hoje ou vaso>`.
+
+- **O vaso:** fechado num lago da Babilônia. "Quebrar o selo" solta as 72 luzes. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **A lenda:** o anel, os operários do templo, o vento no odre, o vaso no lago e o gênio do jarro. Cada cena diz de que livro vem. A página avisa que esse Salomão é personagem de lenda.
+- **Quem eram antes:** uma máscara que se arrasta, com a gravura de 1863 por cima e quem era antes por baixo. São seis: Bael, Astaroth, Berith, Phenex, Asmoday e Amon. Cada um diz o quanto se sabe da ligação, e a página avisa que da maioria dos 72 ninguém sabe a origem do nome.
+- **O círculo:** sete partes que se tocam no desenho e nos botões. A primeira frase é o que o livro diz; a segunda é leitura do app.
+- **Hoje:** quem manda neles, quem os trata como deuses, quem olha para dentro e quem estuda. Exu não é demônio, medo não é prova, e quando procurar médico ou psicólogo, com o 188.
+- **O seu vaso:** guarda uma preocupação até a hora marcada. O texto fica só na tela. A página diz que os estudos desse exercício têm resultado misto.
+- **Limite:** não ensina evocação. Não traz palavras, medidas, materiais, horas nem modo de usar o selo. Fica fora das três perguntas de "O que é magia", que sugerem por onde começar.
+- **Pontos:** ler e tocar não paga. Nada se guarda, sem SQL.
+- **Rascunho do app:** perguntas, gestos, símbolos do círculo e desenhos.
+- **Arquivos:** `lib/altar/guias/goecia.ts`; `components/altar/PaginaDaGoecia.tsx` e `DesenhosDaGoecia.tsx`; `scripts/desenhos/cenas-da-goecia.mjs` (`desenhar-cenas.mjs --goecia`, 15 cenas); `tests/altar/goecia.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

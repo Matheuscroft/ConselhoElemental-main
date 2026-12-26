@@ -10,7 +10,7 @@ const L = 480, A = 360, DE = 'public/compendio/', PARA = `${DE}capas/`;
 const CENAS = {
   magia: ['magia/cenas/prisma', .5], alquimia: ['alquimia/cenas/laboratorio', .5], cerimonial: ['cerimonial/cenas/templo', .5], geomancia: ['geomancia/cenas/bandeja', .5], gnosticismo: ['gnosticismo/cenas/mapa', .3], teosofia: ['teosofia/cenas/corpos', .42], natural: ['natural/cenas/horto', .45],
   bruxaria: ['bruxaria/cenas/casa', .5], wicca: ['wicca/cenas/altar', .5], elemental: ['elemental/cenas/ilha', .4], budismo: ['budismo/cenas/jardim', .45], hinduismo: ['hinduismo/cenas/rio', .4], yoga: ['yoga/cenas/montanha', .35],
-  kundalini: ['kundalini/cenas/corpo', .5], taoismo: ['taoismo/cenas/montanha', .4], iching: ['iching/cenas/baixo-lago', .5], fengshui: ['fengshui/cenas/casa', .5], egito: ['egito/cenas/noite', .45], grecia: ['grecia/cenas/mapa', .3], nordica: ['nordica/cenas/yggdrasil', .35],
+  kundalini: ['kundalini/cenas/corpo', .5], goecia: ['goecia/cenas/vaso', .5], taoismo: ['taoismo/cenas/montanha', .4], iching: ['iching/cenas/baixo-lago', .5], fengshui: ['fengshui/cenas/casa', .5], egito: ['egito/cenas/noite', .45], grecia: ['grecia/cenas/mapa', .3], nordica: ['nordica/cenas/yggdrasil', .35],
   celta: ['celta/cenas/bosque', .45], popular: ['popular/cenas/vila', .4], caos: ['caos/cenas/estrela', .5], som: ['som/cenas/vale', .45], guarda: ['guarda/cenas/anjo-da-guarda', .4], hermetismo: ['alquimia/cenas/ouroboros', .5],
 };
 /** `[desenho, x, y, tamanho]`, em pontos da capa. */
@@ -19,7 +19,7 @@ const SOLTAS = {
   roda: roda(['yule', 'imbolc', 'ostara', 'beltane', 'litha', 'lughnasadh', 'mabon', 'samhain'].map(id => `sabas/${id}`), 122, 108),
   fases: roda(['madeira', 'fogo', 'terra', 'metal', 'agua'].map(id => `fases/${id}`), 106, 132),
   planetas: [['planetas/sol', 240, 180, 300]],
-  goecia: [['selos/bael', 240, 180, 290]],
+  espiritos: [['selos/bael', 240, 180, 290]],
   anjos: [['anjos/miguel', 240, 84, 340], ['anjos/gabriel', 240, 180, 340], ['anjos/rafael', 240, 276, 340]],
   runas: [['runas/fehu', 110, 180, 190], ['runas/raidho', 370, 180, 190], ['runas/algiz', 240, 180, 250]],
   pedras: [['pedras/quartzo-rosa', 122, 200, 180], ['pedras/cristal-de-rocha', 358, 200, 180], ['pedras/ametista', 240, 172, 240]],

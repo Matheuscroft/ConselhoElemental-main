@@ -18,7 +18,8 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'teosofia', nome: 'Teosofia', texto: 'Os sete corpos e os sete raios', para: '/altar?teosofia=', tambem: 'aura blavatsky astral' },
   { id: 'natural', nome: 'Magia natural', texto: 'Ímãs, ervas e testes de cozinha, num horto', para: '/altar?natural=', tambem: 'arruda ímã quente frio seco úmido' },
   { id: 'planetas', nome: 'Planetas', texto: 'Quadrados mágicos, selos e a palavra que vira sigilo', para: '/altar?compendio=planetas', tambem: 'saturno júpiter marte vênus mercúrio sigilo' },
-  { id: 'goecia', nome: 'Os 72 da Goécia', texto: 'Os selos e a história de cada um. Só leitura', para: '/altar?compendio=espiritos', tambem: 'demônio daimon lemegeton' },
+  { id: 'goecia', nome: 'Goécia', texto: 'O vaso de Salomão, quem os demônios eram antes e o círculo', para: '/altar?goecia=', tambem: 'demônio salomão lemegeton evocação gênio' },
+  { id: 'espiritos', nome: 'Os 72 da Goécia', texto: 'Os selos e a história de cada um. Só leitura', para: '/altar?compendio=espiritos', tambem: 'demônio daimon lemegeton' },
   { id: 'bruxaria', nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=', tambem: 'cozinha lunar cristais mar verde' },
   { id: 'wicca', nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=', tambem: 'pentáculo athame caldeirão cálice livro das sombras' },
   { id: 'roda', nome: 'Roda do Ano', texto: 'Oito festas e as noites de Lua, no Sul ou no Norte', para: '/altar?roda=', tambem: 'sabá esbat samhain yule beltane lua cheia' },
@@ -61,7 +62,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Wicca', ids: 'wicca wicca-dianica-feri-e-reclaiming' },
       { nome: 'Paganismo de hoje', ids: 'paganismo paganismo-celta paganismo-romano druidismo-moderno paganismo-nordico-heathenry-asatru helenismo kemetismo fe-nativa-eslava-e-romuva povos-fino-balticos discordianismo' }] },
   { id: 'hermetica', nome: 'Hermética e cerimonial', curto: 'Hermética', x: 51, y: 11, proprio: 'O que está em cima espelha o que está embaixo, e se aprende com estudo, símbolo e grau.', confunda: 'Não é bruxaria: aqui há livro, templo e ordem. E a cabala hermética não é a cabala judaica.',
-    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'geomancia', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'goecia'], partes: [
+    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'geomancia', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'goecia', 'espiritos'], partes: [
       { nome: 'Hermetismo e alquimia', ids: 'hermetismo corpus-hermeticum tabua-de-esmeralda caibalion franz-bardon alquimia-ocidental paracelsismo magia-natural magia-planetaria picatrix-e-magia-astral geomancia' },
       { nome: 'Magia cerimonial', ids: 'magia-cerimonial magia-salomonica goetia abramelin magia-enoquiana teurgia cabala-hermetica' },
       { nome: 'Ordens e escolas', ids: 'golden-dawn thelema rosacruz martinismo maconaria teosofia antroposofia quarto-caminho' },

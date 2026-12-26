@@ -22,7 +22,7 @@ import { Medalha } from './PecasDoExplorar';
 const Runas = lazy(() => import('./Runas')), Espiritos = lazy(() => import('./Espiritos')), Anjos = lazy(() => import('./Anjos')), Planetas = lazy(() => import('./Planetas')), Guarda = lazy(() => import('./Guarda'));
 const PAGINAS: Readonly<Record<string, ComponentType>> = { runas: Runas, espiritos: Espiritos, anjos: Anjos, planetas: Planetas, guarda: Guarda };
 /** As páginas do Compêndio, com o nome delas em Explorar: é por ele que se acha a porta. */
-const EM_EXPLORAR: Readonly<Record<string, PaginaId>> = { runas: 'runas', espiritos: 'goecia', anjos: 'anjos', planetas: 'planetas', guarda: 'guarda' };
+const EM_EXPLORAR: Readonly<Record<string, PaginaId>> = { runas: 'runas', espiritos: 'espiritos', anjos: 'anjos', planetas: 'planetas', guarda: 'guarda' };
 const para = (id: string) => `/altar?compendio=${id}`;
 
 export function Compendio({ aberto: pedido }: { aberto: string }) {
