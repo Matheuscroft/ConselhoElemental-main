@@ -30,6 +30,7 @@ import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type LugarNaMesa, type Material, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
   type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca, type EstadoDoSigilo, type ResultadoDoSigilo } from '@/lib/altar/tipos';
+import { praticaDoSopro } from '@/lib/sopro/praticas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
 import { fireSparkOf } from '@/lib/domain/ledger';
@@ -460,6 +461,12 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (!pratica) throw new Error('Prática não encontrada.');
       const novo = limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: pratica.nome, pratica: praticaId, elementos: elementosDaPratica(pratica), minutos: pratica.semTempo ? undefined : minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(praticaId)), ...validarDetalhe(detalhe) });
       return gravarFeito(novo);
+    },
+    /** Uma prática feita com o guia do Sopro (ADR-039). É a prática do Altar que ela `vale`, com o nome dela no diário: feita aqui, lá ou nos Chakras, paga uma vez no dia. */
+    registrarSopro: (guiaId: string, detalhe: Pick<DetalheDoFeito, 'dia' | 'minutos' | 'sentir'> = {}): Feito => {
+      const guia = praticaDoSopro(guiaId), pratica = praticaPorId(guia?.vale);
+      if (!guia || !pratica) throw new Error('Prática não encontrada.');
+      return gravarFeito(limpo<Feito>({ id: crypto.randomUUID(), kind: 'feito', dia: doDia(detalhe.dia), nome: guia.nome, pratica: pratica.id, guia: guia.id, elementos: elementosDaPratica(pratica), minutos: minutosDe(detalhe.minutos), ...carimbo(chaveDaPratica(pratica.id)), ...validarDetalhe({ sentir: detalhe.sentir }) }));
     },
     /** Muda a nota, o que sentiu e o retorno ("o que aconteceu depois"). O dia e o nome ficam. */
     updateFeito: (id: string, detalhe: Omit<DetalheDoFeito, 'dia' | 'minutos' | 'ciclos'> & { retorno?: string }) => {

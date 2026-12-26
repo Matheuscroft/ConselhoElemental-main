@@ -233,6 +233,12 @@ export const SIGILOS: Record<string, Sigilo> = {
     nucleo: 'M12 8.8C12 5.4 14.2 3.2 18 3 18 6.6 15.6 8.8 12 8.8Z',
     ornamento: 'M3.5 11.5h.01 M20.5 10.5h.01 M9 2.8h.01',
   },
+  // O sopro: três fios de vento que se enrolam, com o do meio aceso (traço provisório; o desenho final passa por Fábio).
+  sopro: {
+    traco: 'M3 8.6H12.6A2.6 2.6 0 1 0 10 6 M2.4 12.4H18A2.9 2.9 0 1 1 15.1 15.3 M5 16.2H10.6A2.3 2.3 0 1 1 8.3 18.5',
+    nucleo: 'M2.4 12.4H18A2.9 2.9 0 1 1 15.1 15.3',
+    ornamento: 'M18.6 5.4h.01 M21.4 9h.01 M4.2 20.6h.01',
+  },
   // O altar: a mesa de pedra com a chama acesa (traço provisório; o desenho final passa por Fábio).
   altar: {
     traco: 'M4.6 12.4H19.4V14.8H4.6Z M6.8 14.8V20.2 M17.2 14.8V20.2 M5.2 20.2H18.8 M12 12.4V10.4 M12 3.6C13.8 5.4 14.4 6.8 14.4 8 14.4 9.4 13.4 10.4 12 10.4 10.6 10.4 9.6 9.4 9.6 8 9.6 6.8 10.2 5.4 12 3.6Z',
