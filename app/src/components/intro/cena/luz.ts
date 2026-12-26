@@ -8,6 +8,7 @@ import {
   vec3, mx_noise_float, vec2, max,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { easeInOutCubic, type Animador } from './anima';
 import { COR } from './paleta';
 
 /**
@@ -26,6 +27,8 @@ export interface Luz {
   /** Where the crack light lives (follows the spine when closed, the gutter when open). */
   readonly origemRaios: Object3D;
   readonly ambiente: Texture;
+  /** Colour of everything the crack gives off (rays, halo, the glow on the stone): the sign of the person's birth tints it. */
+  tingir(cor: string | null, anima: Animador): void;
   /** Called every frame with the opening (0 closed → 1 open) to move the warm light. */
   atualizar(abertura: number): void;
   /** 0..1 share of the dust motes drawn (the adaptive quality trims it under load). */
@@ -40,6 +43,7 @@ export function criarLuz(renderer: WebGPURenderer, raizLivro: Object3D, poeiraN:
   const raios = uniform(1);
   // com o livro aberto o papel claro reflete muito mais que o couro: raios e halo baixam junto
   const atenuaAberto = uniform(1);
+  const corPoca = uniform(new Color(COR.poca)), corOuro = uniform(new Color(COR.ouro)), corNucleo = uniform(new Color(COR.contraluz));
 
   // ---------- rig ----------
   // céu índigo escuro em cima, chão de pedra morna embaixo: o ambiente só segura as sombras
@@ -103,7 +107,7 @@ export function criarLuz(renderer: WebGPURenderer, raizLivro: Object3D, poeiraN:
   const comprimento = pow(float(1).sub(v), 1.8);
   const tremula = mx_noise_float(vec2(u.mul(1.2).add(time.mul(0.08)), v.mul(1.5).sub(time.mul(0.04)))).mul(0.3).add(0.8);
   const nasce = smoothstep(0.0, 0.06, v);
-  raioMat.colorNode = mix(color(COR.poca), color(COR.ouro), v).mul(pow(lateral, 2.5).mul(comprimento).mul(nasce).mul(tremula).mul(0.2).mul(raios).mul(fresta).mul(atenuaAberto));
+  raioMat.colorNode = mix(corPoca, corOuro, v).mul(pow(lateral, 2.5).mul(comprimento).mul(nasce).mul(tremula).mul(0.2).mul(raios).mul(fresta).mul(atenuaAberto));
   // leque nascendo atrás do livro: o próprio livro esconde o ponto de convergência
   const leque = [-42, -30, -19, -9, 1, 11, 22, 34];
   // os 8 cartões viram uma geometria só (1 chamada): cada cópia leva a sua transformação
@@ -128,7 +132,7 @@ export function criarLuz(renderer: WebGPURenderer, raizLivro: Object3D, poeiraN:
   const haloGeo = new PlaneGeometry(1, 1);
   const haloMat = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
   const rh = length(uv().sub(0.5)).mul(2);
-  haloMat.colorNode = mix(color(COR.contraluz), color(COR.poca), smoothstep(0.0, 0.5, rh)).mul(pow(float(1).sub(rh.min(1)), 3).mul(0.55).mul(fresta).mul(raios).mul(atenuaAberto));
+  haloMat.colorNode = mix(corNucleo, corPoca, smoothstep(0.0, 0.5, rh)).mul(pow(float(1).sub(rh.min(1)), 3).mul(0.55).mul(fresta).mul(raios).mul(atenuaAberto));
   const halo = new Mesh(haloGeo, haloMat);
   halo.scale.setScalar(0.5);
   halo.renderOrder = 4;
@@ -169,6 +173,13 @@ export function criarLuz(renderer: WebGPURenderer, raizLivro: Object3D, poeiraN:
   return {
     grupo, fresta, raios, origemRaios, ambiente,
     densidade(f) { if (poeiraS) poeiraS.count = Math.max(8, Math.round(poeiraN * f)); },
+    tingir(cor, anima) {
+      const alvos = [[corPoca.value, COR.poca, 0.72], [corOuro.value, COR.ouro, 0.8], [corNucleo.value, COR.contraluz, 0.4], [quente.color, COR.poca, 0.7], [poca.color, COR.poca, 0.7]] as const;
+      const signo = cor ? new Color(cor) : null;
+      const de = alvos.map(([c]) => c.clone());
+      const para = alvos.map(([, base, forca]) => (signo ? new Color(base).lerp(signo, forca) : new Color(base)));
+      void anima.animar({ de: 0, para: 1, duracao: 1.4, easing: easeInOutCubic, chave: 'tingir', aplicar: (k) => { alvos.forEach(([c], i) => c.lerpColors(de[i], para[i], k)); } });
+    },
     atualizar(abertura) {
       // fechado: a luz vaza pela lombada (x≈0, alto); aberto: nasce na dobra e sobe
       // fechado: no meio do bloco de folhas (a pedra em volta acende); aberto: sobe da dobra

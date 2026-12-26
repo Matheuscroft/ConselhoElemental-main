@@ -64,6 +64,8 @@ export interface Ritmo {
   /** Time from an input event to the frame that applied it. */
   entrada(ms: number): void;
   forcar(hz: HzForcado): void;
+  /** Start at a lower quality step (the rehearsal under the poster asked for it). */
+  comecarEm(escala: number): void;
   /** Called when the quality step changes (0..3). */
   aoEscalar: ((escala: number) => void) | null;
   readonly escala: number;
@@ -146,6 +148,7 @@ export function criarRitmo(): Ritmo {
       if (trechoAtivo) trechoAtivo.c.push(ms);
     },
     entrada(ms) { entradas[ie] = ms; ie = (ie + 1) % 64; ne = Math.min(64, ne + 1); },
+    comecarEm(e) { const nova = Math.min(ESCALAS.length - 1, Math.max(0, Math.round(e))); if (nova !== escala) { escala = nova; r.aoEscalar?.(escala); } },
     forcar(hz) { forcado = hz; ruins = 0; bons = 0; },
     estatisticas() {
       return {

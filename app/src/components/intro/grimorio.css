@@ -53,7 +53,7 @@
 /* versão estática: da lenda em diante o livro já está aberto (também quando a queda para C acontece no meio) */
 .grimorio[data-nivel='C']:not([data-fase='poster']):not([data-fase='abrindo']) .grimorio-poster { background-image: url('/intro/aberto-390.webp'), linear-gradient(to bottom, #14122a 0%, #241f4a 42%, #3a3270 58%, #1b1730 76%, #0d0b18 100%); background-size: cover, auto; }
 /* no final, o Selo completo e as cavidades do fecho acesas (a mesma cena, sem o 3D); mesma especificidade da regra acima, que ela substitui */
-.grimorio[data-nivel='C'][data-fase='final']:not([data-fase='poster']):not([data-fase='abrindo']) .grimorio-poster { background-image: url('/intro/final-390.webp'), linear-gradient(to bottom, #14122a 0%, #241f4a 42%, #3a3270 58%, #1b1730 76%, #0d0b18 100%); background-size: cover, auto; }
+.grimorio[data-nivel='C']:is([data-fase='final'], [data-fase='perguntas'], [data-fase='concluido']):not([data-fase='poster']):not([data-fase='abrindo']) .grimorio-poster { background-image: url('/intro/final-390.webp'), linear-gradient(to bottom, #14122a 0%, #241f4a 42%, #3a3270 58%, #1b1730 76%, #0d0b18 100%); background-size: cover, auto; }
 
 .grimorio-palco { position: absolute; inset: 0; }
 .grimorio-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -137,6 +137,14 @@
 .grimorio-oracao { display: block; transition: opacity var(--ds-duration-conjure, 720ms) var(--ds-ease, ease), translate var(--ds-duration-conjure, 720ms) var(--ds-ease, ease); }
 .grimorio-oracao[data-visivel='false'] { opacity: 0; translate: 0 6px; }
 
+/* nas perguntas, o rodapé é delas; o botão de som continua por cima */
+.grimorio[data-fase='perguntas'] .grimorio-base { visibility: hidden; }
+.grimorio[data-fase='perguntas'] .grimorio-topo { z-index: 3; }
+.grimorio-despedida { animation: grimorio-chega 1.1s var(--ds-ease, ease) backwards; transition: opacity 700ms ease 500ms; }
+.grimorio[data-transicao='historia'] .grimorio-despedida { opacity: 0; }
+@keyframes grimorio-chega { from { opacity: 0; translate: 0 8px; } }
+button.grimorio-toque { inline-size: 100%; block-size: 100%; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+button.grimorio-toque:focus-visible { outline: 2px solid #f6ede0; outline-offset: -6px; }
 /* final: a frase fecha a lenda; o nome assina embaixo, depois de um filete de ouro */
 .grimorio-final { display: grid; justify-items: center; gap: 14px; }
 .grimorio-frase { margin: 0; }
@@ -185,6 +193,6 @@
 @media (prefers-reduced-motion: reduce) {
   .grimorio, .grimorio-poster, .grimorio-oracao { transition-duration: var(--ds-duration-reduced, 0.01ms); }
   .grimorio-oracao[data-visivel='false'] { translate: none; }
-  .grimorio-legenda-som { animation: none; }
+  .grimorio-legenda-som, .grimorio-despedida { animation: none; }
   .grimorio-alvo::after { animation: none; opacity: 0.8; }
 }

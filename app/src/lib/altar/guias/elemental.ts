@@ -160,7 +160,7 @@ export const TEXTOS_ELEMENTAIS = {
     { nome: 'Os seres', texto: 'O livro de Paracelso sobre ninfas, silfos, pigmeus e salamandras saiu em 1566, depois da morte dele. A palavra "elementais" veio de outros.' },
     { nome: 'As armas e os lados', texto: 'A Golden Dawn, no fim do século XIX, organizou objetos, lados e nomes. Gerald Gardner levou parte disso para a Wicca, no século XX.' },
     { nome: 'Os exercícios', texto: 'Em 1956 o tcheco Franz Bardon publicou um curso em dez passos. No começo dele, a pessoa separa as próprias qualidades e defeitos pelos quatro elementos.' },
-    { nome: 'A magia natural', texto: 'Scott Cunningham escreveu em 1983 um livro simples de magia com os elementos, e outro em 1991. Muito do que se chama hoje de bruxaria elemental vem daí.' },
+    { nome: 'A magia natural', texto: 'Scott Cunningham escreveu em 1983 um livro simples de magia com os elementos, e outro em 1991. Muito do que se chama hoje de bruxaria elemental vem daí. O nome "magia natural" é bem mais velho, do Renascimento.' },
     { nome: 'E a ciência?', texto: 'Elemento, para a química, é outra coisa: oxigênio, ferro, ouro, e mais de cem. Os quatro ficaram como imagem, e é assim que aparecem aqui.' },
     { nome: 'O que é escolha do app', texto: 'Os quatro pilares, as cores e as áreas de cada um são do Conselho Elemental. A base é a mesma. A divisão é nossa.' },
   ],

@@ -749,6 +749,23 @@ Segunda página do par com o Yoga (seção 37). Mora em `/altar?kundalini=<fio, 
 - **Rascunho do app:** frases, perguntas, gestos e desenhos.
 - **Arquivos:** `lib/altar/guias/kundalini.ts`; `components/altar/PaginaDaKundalini.tsx` e `CorpoSutil.tsx`; `scripts/desenhos/cenas-da-kundalini.mjs` (`desenhar-cenas.mjs --kundalini`, 7 cenas); `tests/altar/kundalini.test.mjs`.
 
+### 40. A magia natural por dentro (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Compêndio (Magia natural, Paracelsismo e Bruxaria verde) e nas respostas de O que é magia. A seção 39 fica para a Kundalini.
+
+- **O que é:** a magia que os sábios do Renascimento separavam da que chama espíritos: conhecer as forças da natureza e usá-las. A página mostra a diferença para a magia cerimonial, que é outra coisa, e para a bruxaria verde, que é de hoje.
+- **O desenho é o índice:** um horto murado com oito cantos: O que é, O ânimo, Assinaturas, As forças, A terra, Faça você, A peneira e Hoje.
+- **Duas colunas em cada crença:** o que se dizia e o que se sabe hoje. Onde a ideia fez mal, a página diz, como na jarrinha, que destrói o rim.
+- **Faça você:** quatro testes de cozinha (o alho e o ímã, a agulha que acha o norte, o pente que puxa papel e o feijão que busca a luz). O palpite vem antes da resposta. O do alho é o que Della Porta contou ter feito.
+- **A peneira:** nove frases antigas que a pessoa separa em três montes: virou ciência, ficou símbolo, não se confirmou.
+- **O que você tem à mão?** Uma erva, uma pedra, um vaso, a cozinha, a janela ou só dez minutos levam a um gesto e a um lugar do app.
+- **A energia do solo (dúvida de Matheus):** fica em A terra, com Anteu, pisar descalço, o descanso do campo, as três irmãs, a Pachamama e as linhas da terra. O que é invenção recente está dito. A Pachamama é religião viva: contamos, sem ensinar o rito.
+- **Sem receita:** nada para beber nem passar na pele. Avisos de ímã engolido, mel para bebê, planta tóxica (0800 722 6001) e tristeza que não passa (188).
+- **Pontos e dados:** nada paga, nada é guardado, sem SQL. O encargo leva só o gesto, sem palavra de crença; um teste vigia isso.
+- **Desenhos próprios:** 28 cenas (`scripts/desenhos/cenas-da-natural.mjs`), com a opção `--natural`.
+- **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
+- **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

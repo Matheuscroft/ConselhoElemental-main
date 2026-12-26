@@ -19,7 +19,7 @@ export const GRUPOS_DE_CAMINHO: readonly { id: GrupoDeCaminho; nome: string; ver
 
 const NOMES: Record<GrupoDeCaminho, readonly string[]> = {
   hermetica: [
-    'Hermetismo', 'Corpus Hermeticum', 'Tábua de Esmeralda', 'Caibalion', 'Alquimia ocidental', 'Paracelsismo', 'Teurgia', 'Magia cerimonial',
+    'Hermetismo', 'Corpus Hermeticum', 'Tábua de Esmeralda', 'Caibalion', 'Alquimia ocidental', 'Paracelsismo', 'Magia natural', 'Teurgia', 'Magia cerimonial',
     'Magia salomônica', 'Goétia', 'Abramelin', 'Magia enoquiana', 'Magia planetária', 'Cabala hermética', 'Golden Dawn', 'Thelema',
     'Rosacruz', 'Martinismo', 'Teosofia', 'Caminhos da mão esquerda e direita', 'Satanismo de LaVey', 'Luciferianismo', 'Satanismo teísta',
     'Picatrix e magia astral', 'Franz Bardon', 'Maçonaria', 'Gnosticismo', 'Gnose de Samael Aun Weor', 'Quarto Caminho', 'Antroposofia',

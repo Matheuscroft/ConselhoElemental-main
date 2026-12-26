@@ -1,11 +1,11 @@
 import { NeutralToneMapping, PerspectiveCamera, Plane, Raycaster, Scene, Vector2, Vector3, WebGPURenderer, type Object3D } from 'three/webgpu';
 import { color, fog, rangeFogFactor } from 'three/tsl';
-import { ORCAMENTO, type NivelGrimorio } from '@/lib/intro/qualidade';
+import { ajustarPeloEnsaio, ORCAMENTO, type NivelGrimorio } from '@/lib/intro/qualidade';
 import { criarRitmo, ESCALAS, type Estatisticas, type HzForcado, type Ritmo } from '@/lib/intro/ritmo';
 import { criarAnimador, easeInOutCubic, easeInQuad, easeOutCubic, type Animador, type Easing } from './anima';
 import { enquadrar, PLANOS, type Enquadramento, type NomePlano } from './camera';
 import { criarCeu } from './ceu';
-import { carregarLivro, SELO_NA_PAGINA, type Livro } from './livro';
+import { alturaDaFolha, carregarLivro, SELO_NA_PAGINA, type Livro } from './livro';
 import { criarAgua, type GestoAgua } from './agua';
 import { criarTerra, type GestoTerra } from './terra';
 import { criarFogo, type GestoFogo } from './fogo';
@@ -17,6 +17,7 @@ import { criarPos } from './pos';
 import { criarToque, type Toque } from './toque';
 import { criarHistoria } from './historia';
 import { TEMPOS_HISTORIA } from './tempos';
+import { criarEscrita, type Escrito } from './escrita';
 
 /**
  * The grimoire's 3D scene. Loaded on demand (its own chunk), created on one canvas, and fully
@@ -78,6 +79,20 @@ export interface ControleGrimorio3D {
   escalaTempo(v: number): void;
   /** The closing transition: the camera dives into the Seal, the crack light opens and washes the screen. */
   entrarNaHistoria(op: { aoCobrir: () => void; aoPico: () => void }): Promise<void>;
+  /** Hold the drawing while something covers the scene whole (the prologue): no battery spent on what nobody sees. */
+  pausar(sim: boolean): void;
+  /** The sparks of the prologue reach the cover: its light flares and settles. */
+  acenderCapa(): void;
+  /** Skip to the open book with the Seal awake (behind a veil), wherever the ceremony was. */
+  prontoParaPerguntas(): Promise<void>;
+  /** What the book writes on its left page. */
+  escrever(e: Escrito): void;
+  /** Tint the light of the book with the person's sign (null = its own gold). */
+  tingir(cor: string | null): void;
+  /** One quadrant of the Seal glows and the others rest (null = all at rest). */
+  destacar(elemento: 'agua' | 'terra' | 'fogo' | 'ar' | null): void;
+  /** `n` points of the Seal on the closed cover, on screen: where the sparks of the prologue land. */
+  seloDaCapaNaTela(n: number): { x: number; y: number }[];
   dispose(): void;
 }
 
@@ -119,6 +134,7 @@ export async function criarGrimorio3D(canvas: HTMLCanvasElement, opcoes: OpcoesG
   const pos = criarPos(renderer, cena, camera, orc.bloom);
   const anima = criarAnimador();
   const toque = criarToque(livro);
+  const escrita = criarEscrita(livro.raiz, livro.folhaEsquerda, anima, (x) => alturaDaFolha(x, 1));
   const historia = criarHistoria(nivel === 'A' ? 56 : 32);
   // a transição vive presa à câmera; a câmera precisa estar na cena para os filhos desenharem
   camera.add(historia.grupo); cena.add(camera);
@@ -143,6 +159,7 @@ export async function criarGrimorio3D(canvas: HTMLCanvasElement, opcoes: OpcoesG
     conselho: () => livro.pontos('plinto'),
     fecho: () => livro.pontos('cabecaFecho'),
     final: () => livro.pontos('fecho'),
+    perguntas: () => livro.pontos('livroAberto'),
   };
   const cache = new Map<NomePlano, Enquadramento>();
   let aspecto = 1;
@@ -251,7 +268,33 @@ export async function criarGrimorio3D(canvas: HTMLCanvasElement, opcoes: OpcoesG
     for (const o of recortados) o.frustumCulled = true;
     if (import.meta.env.DEV) console.info(`[grimório] aquecimento: ${Math.round(performance.now() - t0)} ms (${escondidos.length} objetos escondidos compilados)`);
   }
-  const iniciar = () => { if (rodando || perdido) return; rodando = true; void renderer.setAnimationLoop(quadro); };
+  /* ---------- ensaio: quanto custa de fato um quadro neste aparelho, com a placa incluída ----------
+   * Ter WebGPU não diz se o aparelho aguenta. Alguns quadros da cena inteira, ainda sob o pôster, esperando a placa
+   * terminar cada um: o melhor deles é o que o aparelho consegue quando está livre, e decide por onde a qualidade começa. */
+  if (!document.hidden) {
+    const fila = (renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue;
+    const gl = (renderer.backend as unknown as { gl?: WebGL2RenderingContext }).gl;
+    const px = new Uint8Array(4);
+    const terminar = async () => { if (fila) await fila.onSubmittedWorkDone(); else gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    let melhor = Infinity;
+    try {
+      await terminar();
+      // o prazo só corre depois que o aquecimento saiu da fila da placa
+      const limite = performance.now() + 700;
+      for (let i = 0; i < 6 && performance.now() < limite; i += 1) {
+        const t0 = performance.now();
+        aplicarCamera(0.1 * i); pos.render();
+        await terminar();
+        melhor = Math.min(melhor, performance.now() - t0);
+      }
+    } catch { /* sem medida, a qualidade se ajusta andando */ }
+    const { escala, desistir } = ajustarPeloEnsaio(melhor);
+    if (import.meta.env.DEV) console.info(`[grimório] ensaio: ${melhor.toFixed(1)} ms por quadro, começa no degrau ${escala}${desistir ? ' (versão estática)' : ''}`);
+    if (desistir) { ro.disconnect(); renderer.dispose(); throw new Error(`aparelho lento para o 3D: ${Math.round(melhor)} ms por quadro`); }
+    ritmo.comecarEm(escala);
+  }
+  let pausado = false;
+  const iniciar = () => { if (rodando || perdido || pausado) return; rodando = true; void renderer.setAnimationLoop(quadro); };
   const parar = () => { rodando = false; void renderer.setAnimationLoop(null); };
   const visibilidade = () => (document.hidden ? parar() : iniciar());
   document.addEventListener('visibilitychange', visibilidade);
@@ -375,6 +418,37 @@ export async function criarGrimorio3D(canvas: HTMLCanvasElement, opcoes: OpcoesG
       await anima.esperar(T.pico - T.cobrir);
       aoPico();
     },
+    pausar(sim) { pausado = sim; if (sim) parar(); else if (!document.hidden) iniciar(); },
+    acenderCapa() {
+      if (livro.abertura.value > 0) return;
+      void anima.animar({ de: 1.35, para: 0.6, duracao: 1.6, easing: easeOutCubic, chave: 'fresta', aplicar: (k) => { livro.fresta.value = k; } });
+      void anima.animar({ de: pos.bloomForca.value * 2.2, para: pos.bloomForca.value, duracao: 1.4, easing: easeOutCubic, chave: 'bloom-capa', aplicar: (k) => { pos.bloomForca.value = k; } });
+    },
+    async prontoParaPerguntas() {
+      const antes = escalaT;
+      escalaT = 24;
+      if (livro.abertura.value === 0) await livro.abrir(anima);
+      else while (livro.abertura.value < 0.999 && !perdido) await anima.esperar(0.2);
+      // as peças do gesto que ficou no meio saem de cena; o Selo aparece desperto
+      for (const g of [agua, terra, fogo, ar]) g.grupo.visible = false;
+      tremor = 0;
+      for (const el of ['agua', 'terra', 'fogo', 'ar'] as const) { livro.tinta[el].value = 1; livro.brilho[el].value = 0.35; livro.fecho[el].value = 1; }
+      await irPara('perguntas', 0.05);
+      escalaT = antes;
+    },
+    escrever: (e) => escrita.escrever(e),
+    tingir: (cor) => luz.tingir(cor, anima),
+    destacar(el) {
+      for (const q of ['agua', 'terra', 'fogo', 'ar'] as const) {
+        const para = el === null ? 0.35 : q === el ? 1 : 0.05;
+        void anima.animar({ de: livro.brilho[q].value, para, duracao: 0.5, easing: easeOutCubic, chave: `destaque-${q}`, aplicar: (k) => { livro.brilho[q].value = k; } });
+      }
+    },
+    seloDaCapaNaTela(n) {
+      aplicarCamera(anima.agora); camera.updateMatrixWorld(true);
+      livro.raiz.updateWorldMatrix(true, false);
+      return livro.contornoDaCapa(n).map((p) => paraTela(p.applyMatrix4(livro.raiz.matrixWorld)));
+    },
     dispose() {
       parar();
       if (import.meta.env.DEV && janelaDev.__grimorioCena === bancadaDev) delete janelaDev.__grimorioCena;
@@ -382,7 +456,7 @@ export async function criarGrimorio3D(canvas: HTMLCanvasElement, opcoes: OpcoesG
       document.removeEventListener('visibilitychange', visibilidade);
       canvas.removeEventListener('webglcontextlost', aoPerderGL);
       anima.limpar();
-      pos.dispose(); agua.dispose(); terra.dispose(); fogo.dispose(); ar.dispose(); conselho.dispose(); livro.dispose(); luz.dispose(); ceu.dispose();
+      escrita.dispose(); pos.dispose(); agua.dispose(); terra.dispose(); fogo.dispose(); ar.dispose(); conselho.dispose(); livro.dispose(); luz.dispose(); ceu.dispose();
       renderer.dispose();
     },
   };
