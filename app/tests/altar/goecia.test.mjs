@@ -50,7 +50,7 @@ test('todo atalho existe, e a página abre pelo endereço e aparece onde se proc
   const links = [...cenas.flatMap(item => item.atalho?.para ?? []), ...[...pagina.matchAll(/to="(\/[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [rota, resto] = para.split('?'); assert.equal(rota, '/altar', para); const nome = resto.split('=')[0]; assert.ok(nome === 'aba' || altar.includes(`params.get('${nome}')`), para); }
   assert.match(altar, /goecia !== null/); for (const arquivo of ['Caminhos', 'Espiritos']) assert.match(ler(`src/components/altar/${arquivo}.tsx`), /\/altar\?goecia=/, arquivo);
-  assert.match(ler('src/lib/altar/guias/cerimonial.ts'), /\/altar\?goecia=/); assert.match(ler('src/lib/altar/compendio.ts'), /goetia: \[GOECIA, OS_72\], |goetia: \[GOECIA, OS_72\]/);
+  assert.match(ler('src/lib/altar/guias/cerimonial.ts'), /\/altar\?goecia=/); assert.match(ler('src/lib/altar/compendio.ts'), /goetia: \[GOECIA, OS_72\], |goetia: \[GOECIA, OS_72, TEURGIA\]/);
 });
 
 test('os desenhos existem e são leves', () => {

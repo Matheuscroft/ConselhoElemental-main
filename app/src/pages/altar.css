@@ -1116,3 +1116,57 @@
 .goe-seu > span { position: absolute; inset-inline: 12%; inset-block-start: 4%; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; animation: goe-guarda 1.1s ease-in; }
 @keyframes goe-guarda { 0%, 25% { opacity: 1; } 100% { opacity: 0; translate: 0 74px; scale: .1; } }
 @media (prefers-reduced-motion: reduce) { .goe-vaso * { animation: none !important; transition: none !important; } }
+/* ADR-031, seção 44: a Teurgia. */
+.teu-pavio { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.teu-pavio > img, .teu-jardim > img, .teu-escada > img, .teu-luz > img { display: block; inline-size: 100%; block-size: auto; }
+.teu-pavio svg, .teu-jardim svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.teu-vela { translate: 0 130px; }
+.teu-brasa { fill: #7a3a2c; }
+.teu-chama { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; scale: .1; }
+.teu-clarao { opacity: 0; }
+.teu-fumaca { fill: none; stroke: #e8dcf4; stroke-width: 11; stroke-linecap: round; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; filter: blur(3px); }
+.teu-pavio[data-aceso] .teu-vela { translate: 0 0; transition: translate 1.6s ease-out; }
+.teu-pavio[data-aceso] .teu-brasa { fill: #ff8a3c; transition: fill 1.2s; }
+.teu-pavio[data-aceso] .teu-fumaca { animation: teu-sobe 2.6s 1.2s ease-in-out; }
+.teu-pavio[data-aceso] .teu-chama { opacity: 1; scale: 1; transition: opacity .2s 3s, scale .7s 3s cubic-bezier(.2, 1.6, .4, 1); }
+.teu-pavio[data-aceso] .teu-clarao { opacity: 1; transition: opacity 1.4s 3s; }
+@keyframes teu-sobe { 0% { opacity: 0; stroke-dashoffset: 1; stroke: #e8dcf4; } 20% { opacity: .75; } 55% { opacity: .75; stroke-dashoffset: 0; stroke: #e8dcf4; } 75% { opacity: 1; stroke-dashoffset: 0; stroke: #ffb45a; } 100% { opacity: 0; stroke-dashoffset: 0; stroke: #ffb45a; } }
+.teu-escada { position: relative; inline-size: min(100%, 25rem); margin: 14px auto; overflow: hidden; border-radius: 20px; }
+.modulo-altar .teu-escada button { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); inline-size: 36%; aspect-ratio: 1.05; translate: -50% -46%; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; }
+.teu-escada button span { position: absolute; inset-inline-start: 50%; inset-block-start: 84%; padding: 1px 11px 2px; translate: -50% 0; border: 1px solid transparent; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); white-space: nowrap; }
+.teu-escada button:last-child span { inset-block-start: 72%; }
+.teu-escada + .goe-conta:empty { min-block-size: 0; margin: 0; }
+.teu-escada button[aria-pressed='true'] span { border-color: rgb(var(--el-gold)); }
+.teu-escada button:focus-visible { outline: none; }
+.teu-escada button:focus-visible span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.teu-luz { inline-size: min(100%, 30rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.teu-luz > img { animation: 4.5s ease-in-out both; }
+.teu-luz[data-luz='deuses'] > img { animation-name: teu-cheia; }
+.teu-luz[data-luz='arcanjos'] > img { animation-name: teu-calma; }
+.teu-luz[data-luz='anjos'] > img { animation-name: teu-embala; }
+.teu-luz[data-luz='daimons'] > img { animation-name: teu-turva; }
+.teu-luz[data-luz='herois'] > img { animation-name: teu-treme; animation-duration: 2.4s; }
+.teu-luz[data-luz='almas'] > img { animation-name: teu-muda; }
+@keyframes teu-cheia { from { filter: brightness(2.1); } }
+@keyframes teu-calma { from { filter: brightness(.35); } }
+@keyframes teu-embala { 0% { filter: brightness(.6); translate: 0 10px; scale: 1.05; } 35% { filter: none; translate: 0 -8px; scale: 1.05; } 70% { translate: 0 5px; scale: 1.03; } }
+@keyframes teu-turva { 0%, 100% { filter: none; scale: 1; } 18% { filter: brightness(1.5); scale: 1.09; } 32% { filter: brightness(.6); scale: 1.01; } 50% { filter: brightness(1.4) hue-rotate(-12deg); scale: 1.12; } 68% { filter: brightness(.65); scale: 1.03; } 84% { filter: brightness(1.25); scale: 1.06; } }
+@keyframes teu-treme { 0%, 100% { translate: 0 0; scale: 1.04; } 10%, 34%, 58%, 82% { translate: -6px 3px; scale: 1.04; } 22%, 46%, 70%, 92% { translate: 6px -3px; scale: 1.04; } }
+@keyframes teu-muda { 0% { filter: blur(9px) brightness(.5); } 30% { filter: blur(2px) hue-rotate(50deg); } 60% { filter: blur(5px) hue-rotate(-40deg) brightness(.7); } }
+.teu-jardim { position: relative; inline-size: min(100%, 38rem); margin: 14px auto; overflow: hidden; border-radius: 20px; }
+.teu-jardim > span { position: absolute; inset-inline-end: 10px; inset-block-end: 10px; padding: 1px 10px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); }
+.teu-toque { fill: transparent; stroke: transparent; stroke-width: 5; }
+.teu-jardim [data-foco].teu-toque, .teu-jardim [data-foco] > .teu-toque { stroke: rgb(255 226 150 / .9); }
+.teu-tempos { display: flex; justify-content: center; gap: clamp(18px, 8vw, 48px); margin: 18px 0 6px; padding: 0; list-style: none; }
+.teu-tempos li { display: grid; justify-items: center; gap: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.teu-tempos li[aria-current] { color: inherit; }
+.teu-tempos i { position: relative; inline-size: 18px; block-size: 46px; margin-block-start: 34px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #8a6a80, #fff6e2 45%, #7a5a78); }
+.teu-tempos i::before { content: ''; position: absolute; inset-inline-start: 1px; inset-block-end: calc(100% + 1px); inline-size: 16px; block-size: 28px; border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%; background: radial-gradient(circle at 50% 78%, #fff8dc 22%, #ffc25a 56%, #ff8a3c); box-shadow: 0 0 20px 5px rgb(255 178 90 / .5); transform-origin: 50% 100%; opacity: 0; scale: .2; transition: opacity .4s, scale .6s; }
+.teu-tempos [data-aceso] i::before { opacity: 1; scale: 1; }
+.teu-lados { display: grid; gap: 14px; margin-block: 14px; }
+.teu-lados > div { padding: 14px 16px; border: 1px solid var(--ds-fio); border-radius: 16px; }
+.teu-lados h3 { margin: 0 0 6px; }
+.teu-lados ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+[id^='teurgia-'] { scroll-margin-block-start: 84px; }
+@media (min-width: 34rem) { .teu-lados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .teu-pavio *, .teu-luz > img, .teu-tempos i::before { animation: none !important; transition: none !important; } }
