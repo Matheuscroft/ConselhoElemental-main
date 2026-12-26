@@ -40,6 +40,9 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'nordica', nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=', tambem: 'odin thor freyja yggdrasil valhalla' },
   { id: 'celta', nome: 'Tradição celta', texto: 'As árvores do ogham e as cinco direções, num bosque', para: '/altar?celta=', tambem: 'druida ogham brigid' },
   { id: 'runas', nome: 'Runas', texto: 'Os alfabetos nórdicos e o que cada runa quer dizer', para: '/altar?compendio=runas' },
+  { id: 'umbanda', nome: 'Umbanda', texto: 'Uma gira do começo ao fim, os guias e a primeira visita', para: '/altar?umbanda=', tambem: 'terreiro caboclo preto-velho erê exu pombagira zé pelintra ponto passe zélio' },
+  { id: 'candomble', nome: 'Candomblé', texto: 'Doze orixás numa paisagem que se toca, as nações e a casa', para: '/altar?candomble=', tambem: 'orixá axé ogum oxóssi xangô iansã oxum iemanjá oxalá nanã búzios vodum inquice terreiro ketu jeje angola' },
+  { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
@@ -89,7 +92,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'No Brasil', ids: 'benzimento simpatias sao-cipriano mau-olhado-e-figa carranca promessa-e-ex-voto fitinha-cirio-e-lavagem banho-de-ervas defumacao curandeirismo' },
       { nome: 'De outros lugares', ids: 'hoodoo braucherei cunning-folk tradicoes-ciganas-romani' }] },
   { id: 'afro', nome: 'Afro-brasileira e diáspora', curto: 'Afro', x: 19, y: 77, proprio: 'Casa, linhagem e tambor: se vive em comunidade.', confunda: 'Candomblé e umbanda são religiões diferentes, e as duas são religião, não tipo de feitiço. O que pede iniciação se aprende na casa.',
-    paginas: [], partes: [
+    paginas: ['umbanda', 'candomble', 'quimbanda'], partes: [
       { nome: 'No Brasil', ids: 'candomble umbanda quimbanda batuque tambor-de-mina tereco xango-do-nordeste encantaria catimbo-e-jurema-sagrada umbandaime' },
       { nome: 'Caribe e Américas', ids: 'santeria-lucumi palo vodu-haitiano voodoo-da-louisiana rastafari obeah-winti-e-orisha-de-trinidad maria-lionza espiritismo-latino-e-caribenho' },
       { nome: 'África', ids: 'ifa ioruba-e-outras-religioes-africanas vodum-da-africa-ocidental akan-gana-e-costa-do-marfim curadores-do-sul-da-africa' }] },
@@ -161,14 +164,14 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'hermetica', quem: 'Teurgia', texto: 'Uma escada de luzes: deuses, arcanjos, anjos, daimons, heróis e almas.', para: '/altar?teurgia=daimons' },
     { porta: 'hermetica', quem: 'Goécia', texto: 'Uma lista de 72 espíritos com selo, num livro do século XVII. No app é só leitura.', para: '/altar?compendio=espiritos' },
     { porta: 'indigena', quem: 'Pankararu', texto: 'O Toré, dança e rito, se liga ao culto dos Encantados.', para: '/altar?compendio=tore' },
-    { porta: 'afro', quem: 'Umbanda', texto: 'As entidades chegam na gira, para aconselhar. Quem ensina é o terreiro.', para: '/altar?compendio=umbanda' }] },
+    { porta: 'afro', quem: 'Umbanda', texto: 'As entidades chegam na gira, para aconselhar. Quem ensina é o terreiro.', para: '/altar?umbanda=' }] },
   { id: 'ervas', nome: 'Ervas e pedras', parece: 'A planta e a pedra guardam uma força, e servem de lembrete na mão.', muda: 'A mesma erva tem uso, nome e dono diferentes em cada casa. E a força é crença: remédio é outra coisa.', mais: ['ervas', 'pedras'], vozes: [
     { porta: 'popular', quem: 'No Brasil', texto: 'O vaso de sete ervas na entrada da casa, contra a inveja.', para: '/altar?popular=ervas' },
     { porta: 'bruxaria', quem: 'Bruxaria verde e de cozinha', texto: 'A horta e o fogão: a erva entra no vaso, no pão e no banho.', para: '/altar?bruxaria=bruxaria-verde' },
     { porta: 'bruxaria', quem: 'Bruxaria de cristais', texto: 'Cada pedra com um sentido, na mão ou na mesa.', para: '/altar?bruxaria=bruxaria-de-cristais' },
     { porta: 'hermetica', quem: 'Magia natural', texto: 'As assinaturas: a forma da planta seria um recado do que ela cura. Como remédio, errou muito.', para: '/altar?natural=assinaturas' },
     { porta: 'antiga', quem: 'Celtas', texto: 'As árvores do ogham, o alfabeto de traços.', para: '/altar?celta=arvores' },
-    { porta: 'afro', quem: 'Candomblé', texto: 'As folhas são sagradas, e quem as conhece aprendeu na casa.', para: '/altar?compendio=candomble' }] },
+    { porta: 'afro', quem: 'Candomblé', texto: 'As folhas são sagradas, e quem as conhece aprendeu na casa.', para: '/altar?candomble=ossaim' }] },
   { id: 'selos', nome: 'Símbolos e selos', parece: 'Um risco pequeno guarda uma ideia grande.', muda: 'Runa é letra. Selo é a assinatura de alguém. Sigilo é seu, e ninguém mais precisa entender.', tema: 'simbolos', mais: [], vozes: [
     { porta: 'antiga', quem: 'Povos do norte', texto: 'As runas: letras de verdade, com nome e som.', para: '/altar?compendio=runas' },
     { porta: 'hermetica', quem: 'Planetas', texto: 'Selos tirados de quadrados de números.', para: '/altar?compendio=planetas' },
