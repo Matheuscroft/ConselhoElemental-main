@@ -673,7 +673,7 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Você já faz:** seis costumes (vela do bolo, branco na virada, bater na madeira, moeda na fonte, camisa da sorte, abençoar quem viaja) abertos nas mesmas cinco peças. O branco do Ano-Novo cita a Umbanda e o Candomblé.
 - **Quatro velas:** a mesma vela como magia, religião, superstição e mágica de palco. Religião não é tipo de magia. A página lembra que a palavra já foi usada contra terreiros (lei de 1890).
 - **O que esperar:** o que um ritual pode dar e o que ele não substitui, a começar por médico, remédio e terapia.
-- **Por onde começar:** três perguntas somam pesos e sugerem dois dos 18 caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
+- **Por onde começar:** três perguntas somam pesos e sugerem dois dos caminhos com página. É palpite, e não teste; os testes garantem que todo caminho pode aparecer. As respostas não se guardam, porque dizem da crença da pessoa.
 - **A entrada:** no alto da aba Hoje enquanto o Altar está vazio, e sempre no começo de Para explorar.
 - **Pontos:** nada aqui paga. Sem SQL.
 - **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
@@ -692,6 +692,21 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Desenhos próprios:** 8 peças em 3D (`scripts/desenhos/popular.mjs`) e 41 cenas (`cenas-populares.mjs`), com a opção `--popular`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
+
+### 37. O Yoga por dentro (aprovado por Matheus em 25/12/2026)
+
+Mora em `/altar?yoga=<passo, saudacao, hoje ou tipos>`. A seção 36 é a do feng shui.
+
+- **O que é de cada um:** as dez regras e os quatro caminhos ficam no Hinduísmo; as posturas, nos Treinos; os centros, nos Chakras. O Yoga aponta para os três, e o Hinduísmo, os Chakras e o Compêndio apontam de volta. A Kundalini e o corpo sutil terão página própria (seção 38).
+- **A montanha:** os oito passos de Patanjali, do pé ao alto. Cada um tem cena, um uso no dia, uma pergunta e dois gestos.
+- **A saudação ao Sol:** doze posições na figura dos Treinos, uma para cada respiração, com as duas pernas e o Sol subindo. Só anda quando a pessoa toca em Começar, pausa quando ela sai da tela e para no fim da volta. Nunca pede para prender o ar, e cada posição tem um jeito mais leve. Com movimento reduzido, passa de uma posição à outra sem deslizar.
+- **Que yoga hoje?** Cinco estados levam a um tipo e a três posturas do catálogo dos Treinos. Nada se guarda.
+- **Os tipos:** oito, do mais parado ao mais forte, com para quem serve, de onde vem e o cuidado. As denúncias de abuso contra Yogi Bhajan e Pattabhi Jois estão escritas.
+- **História sem mito:** a aula de posturas de hoje tem cerca de cem anos; as raízes são mais velhas.
+- **À vista em Caminhos:** a moldura "Anjos e selos" passa a mostrar os 72 da Goécia, os Anjos, o Anjo da guarda, os Planetas e as Runas, que só se achavam por dentro do Compêndio (Matheus, 25/12/2026).
+- **Pontos:** ler e acompanhar a figura não paga; o treino de yoga vale nos Treinos, como antes. Sem SQL.
+- **Rascunho do app:** exemplos, perguntas, gestos, sugestões do dia e desenhos.
+- **Arquivos:** `lib/altar/guias/yoga.ts`; `components/altar/PaginaDoYoga.tsx`, `SaudacaoAoSol.tsx`, `figura-saudacao.ts` e `figuras-do-yoga.ts`; `FiguraExercicio` ganhou `padrao`, `janela` e `pintorRef`; `scripts/desenhos/cenas-do-yoga.mjs` (`desenhar-cenas.mjs --yoga`, 10 cenas); `tests/altar/yoga.test.mjs`.
 
 ## Cobertura das listas
 
