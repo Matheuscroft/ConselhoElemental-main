@@ -766,6 +766,20 @@ Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Co
 - **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
 - **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
 
+### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
+- **O mapa é o índice.** Desce da luz até o deserto, e uma escada volta. São nove lugares: a plenitude (quatro pares), a história de Sofia (sete momentos), o demiurgo (seis rostos), os sete arcontes, a subida da alma (sete vozes), os cinco mistérios, "Uma palavra, várias gnoses" (oito), quem viveu e quem vive (seis povos) e o jarro (a história). Sem pedido, abre em Sofia.
+- **O demiurgo com destaque** (pergunta de Matheus): o artesão bom de Platão, o do Corpus, Yaldabaoth, o de Valentino, o de Marcião e a imagem de hoje. Nem todo texto o vê como mau, e a página diz isso.
+- **Várias gnoses:** a de Hermes, a dos gnósticos, a de Tomé, a de Clemente, a da Magia do Caos (um estado da mente), jnana, marifa e a de Samael. Ficam lado a lado como parecidas, e não como iguais.
+- **"Que voz é essa?":** a frase que a pessoa mais ouve por dentro leva a uma das sete vozes do Evangelho de Maria, com o que responder. Nada é guardado.
+- **Do texto e do app:** nomes, caras, poderes e partes do corpo dos arcontes são do Apócrifo de João. "A cópia", cinco das sete respostas, os casos, as perguntas e os gestos são do app, e a tela avisa.
+- **Cuidados escritos:** os arcontes não são extraterrestres nem um grupo secreto; a ideia de Marcião já serviu de desculpa para ódio aos judeus; os textos de Samael condenam a homossexualidade, e o app não apoia isso; o corpo não é desprezado; o rito dos mandeus não é para copiar. Traz os telefones 180, 188 e 192.
+- **Palavras gregas no Corpus Hermeticum** (pedido de Matheus): doze, com a escrita grega, o sentido, o tratado em que aparecem e uma pergunta. Abrem por `/altar?compendio=corpus-hermeticum&palavra=<id>`, e a página do Hermetismo tem um atalho.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

@@ -64,6 +64,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
         <button type="button" className="ds-botao" data-tipo="primario" onClick={aoAnotar}><Plus size={16} aria-hidden="true" />{doDia.length ? 'Outro sonho' : 'Anotar o sonho'}</button>
         {doDia.length === 0 && !tentativa && <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoNaoLembro}><EyeOff size={16} aria-hidden="true" />Não lembro</button>}
       </div>}
+      {pode && <p className="repouso-dica">Sonho lúcido ou projeção, a viagem astral? Marque o selo ao anotar.</p>}
       <p className="repouso-dica">{noCiclo ? `Cada dia com sonho anotado soma +${BASE_DO_SONHO} de Água. “Não lembro” fica registrado, mas não soma.` : 'Fora dos Ciclos: anotar não soma pontos. Dá para ligar nos ajustes.'}</p>
     </section>
 

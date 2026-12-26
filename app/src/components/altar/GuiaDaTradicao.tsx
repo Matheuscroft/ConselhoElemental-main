@@ -49,6 +49,7 @@ export function GuiaDaTradicao({ id }: { id: string }) {
     <section className="ds-moldura" aria-labelledby="guia-ideias">
       <h2 id="guia-ideias" className="ds-titulo-ornado">As ideias</h2>
       <dl>{guia.ideias.map(ideia => <div key={ideia.nome}><dt>{ideia.nome}</dt><dd>{ideia.texto}</dd></div>)}</dl>
+      {id === 'hermetismo' && <nav className="compendio-ligacoes" aria-label="As palavras do Corpus"><Link className="ds-elo" to="/altar?compendio=corpus-hermeticum&palavra=nous">Nous, gnose e outras palavras gregas</Link></nav>}
     </section>
     {vertentes.length > 0 && <section className="ds-moldura" aria-labelledby="guia-vertentes">
       <h2 id="guia-vertentes" className="ds-titulo-ornado">Vertentes</h2>

@@ -148,6 +148,8 @@ Matheus (22/12/2026): o sonho faz parte do sono e é místico, então tem de est
 - **Ciclo:** "Anotar o sonho" (Espiritualidade › Autoconhecimento, Água, +5), ligado e desligado nos ajustes do Repouso e nos Ciclos, fora da Harmonia do dia. Só um sonho com texto, do próprio dia, conclui o ciclo, venha o pedido de onde vier.
 - **Dados:** a mesma tabela `sleep_entries`, sem migração. Nenhuma parte do módulo que lê noites e cochilos passou a ver o sonho.
 
+- **À vista desde o Santuário (26/12/2026):** Matheus não achava os sonhos nem a projeção, porque o cartão do Santuário abre direto o registro da noite, que não tem abas. O registro ganhou "Anotar um sonho" no alto, e a aba Sonhos diz onde marcar sonho lúcido e projeção.
+
 ### Recados (ADR-023)
 
 Calculados e em tom de convite, com texto sempre genérico, que nunca cita o sonho:

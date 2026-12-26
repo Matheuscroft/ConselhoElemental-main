@@ -115,7 +115,7 @@ export function Repouso() {
   </div></AppLayout>;
 
   if (form) return <AppLayout><div className="elemental-system repouso">
-    <RegistroDeSono tipo={form.tipo} dia={form.dia ?? selecionado} editando={form.editando} inicial={form.inicial} aoFechar={fechar} />
+    <RegistroDeSono tipo={form.tipo} dia={form.dia ?? selecionado} editando={form.editando} inicial={form.inicial} aoFechar={fechar} aoVerSonhos={form.editando || form.daVela ? undefined : () => { setForm(null); irParaAba('sonhos'); }} />
   </div></AppLayout>;
 
   const linha = (registro: Registro) => <li key={registro.id}>
