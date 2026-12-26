@@ -645,6 +645,21 @@ Mora em `/altar?cerimonial=<sala ou ritual>`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-velas` e `cinco-riachos`, valem como qualquer ritual. Testes em `tests/altar/celta.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de quem vive a tradição.
 
+### 33. A magia elemental por dentro (escolha de Matheus em 25/12/2026)
+
+- **Onde:** `/altar?elemental=<sala ou cena>`, pela aba Caminhos ("Para explorar", junto da Bruxaria e da Wicca) e pelas fichas da magia elemental, de Franz Bardon e dos temas dos elementos e dos elementais.
+- **É uma vertente de hoje.** O nome foi escolhido porque muita gente já fala em magos e bruxas dos elementos. A página diz que não é uma religião antiga e separa a ficção da prática.
+- **A ilha é o índice.** Cada parte do desenho abre uma sala, uma por vez: o pico (ar), o vulcão (fogo), a cachoeira (água), a horta (terra), a árvore (o quinto elemento), a fonte quente (as seis combinações), o lago (qual é o seu elemento), o barco (pelo mundo) e a gruta (ficção e história). Sem pedido, abre no fogo.
+- **Uma linha só nos quatro caminhos,** a ocidental: qualidades, estação, objetos, o que falta e o que sobra, e onde o elemento aparece na astrologia, no tarô, em Paracelso, na magia cerimonial, na Wicca e bruxaria e na geomancia. Onde os autores discordam (varinha e lâmina, água e terra nas estações), está escrito.
+- **As outras tradições ficam à parte,** em "Pelo mundo": seis que contam os mesmos quatro e oito que contam de outro jeito, cada uma com o que é parecido e o que é diferente. Os orixás não cabem numa tabela de quatro, e a página diz isso.
+- **"Qual é o seu elemento?"** é um espelho, não um destino: seis perguntas mostram o que mais aparece e o que falta. "Que elemento falta hoje?" leva a uma prática. Nada do que se responde é guardado.
+- **Para a vida real:** cada cena tem um caso comum, uma pergunta e três gestos. Cada elemento leva ao pilar do app.
+- **Cuidado:** fogo, fumaça, plantas e pedras têm aviso; as cenas de emoção trazem o 188; falta e sobra não são diagnóstico.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a fé da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 4 peças em 3D (`scripts/desenhos/elemental.mjs`) e 39 cenas (`cenas-elementais.mjs`), com a opção `--elemental`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `o-que-falta-hoje` e `espelho-dos-quatro`, valem como qualquer ritual. Testes em `tests/altar/elemental.test.mjs`.
+- **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus e de Fábio.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.

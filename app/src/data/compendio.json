@@ -477,6 +477,22 @@
    ]
   },
   {
+   "nome": "Magia elemental",
+   "texto": "Prática com fogo, água, ar e terra, e às vezes um quinto, o espírito. Rótulo moderno, sobre ideias antigas",
+   "praticas": "Vela, banho, incenso, ervas, pedras",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Classical element",
+     "url": "https://en.wikipedia.org/wiki/Classical_element"
+    },
+    {
+     "nome": "Earth, Air, Fire & Water",
+     "url": "https://www.librarything.com/work/2530007"
+    }
+   ]
+  },
+  {
    "nome": "Stregheria",
    "texto": "Ítalo-americana, próxima da Wicca; Deusa da Lua e Deus Cornífero",
    "praticas": "Lua, altar da casa",

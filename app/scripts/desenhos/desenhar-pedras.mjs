@@ -9,13 +9,14 @@ import { PECAS_DO_BUDISMO } from './budismo.mjs';
 import { PECAS_DO_HINDUISMO } from './hinduismo.mjs';
 import { PECAS_DA_NORDICA } from './nordica.mjs';
 import { PECAS_DA_CELTA } from './celta.mjs';
+import { PECAS_ELEMENTAIS } from './elemental.mjs';
 import { PECAS } from './altar.mjs';
 import { PECAS_DA_BRUXARIA } from './bruxaria.mjs';
 import { PEDRAS } from './pedras.mjs';
 import { RUNAS } from './runas.mjs';
 
 const args = process.argv.slice(2), prova = args.includes('--prova') ? args[args.indexOf('--prova') + 1] : null;
-const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), bruxaria = args.includes('--bruxaria'), runas = args.includes('--runas'), alquimia = args.includes('--alquimia'), budismo = args.includes('--budismo'), hinduismo = args.includes('--hinduismo'), nordica = args.includes('--nordica'), celta = args.includes('--celta'), FORMAS = celta ? PECAS_DA_CELTA : nordica ? PECAS_DA_NORDICA : hinduismo ? PECAS_DO_HINDUISMO : budismo ? PECAS_DO_BUDISMO : alquimia ? PECAS_DA_ALQUIMIA : altar ? PECAS : bruxaria ? PECAS_DA_BRUXARIA : runas ? RUNAS : PEDRAS, pasta = prova ?? (celta ? 'public/compendio/celta' : nordica ? 'public/compendio/nordica' : hinduismo ? 'public/compendio/hinduismo' : budismo ? 'public/compendio/budismo' : alquimia ? 'public/compendio/alquimia' : altar ? 'public/altar' : bruxaria ? 'public/compendio/bruxaria' : runas ? 'public/compendio/runas' : 'public/compendio/pedras'), passadas = id => prova ? 48 : FORMAS[id].amostras ?? 220;
+const ids = args.filter(arg => !arg.startsWith('--') && arg !== prova), altar = args.includes('--altar'), bruxaria = args.includes('--bruxaria'), runas = args.includes('--runas'), alquimia = args.includes('--alquimia'), budismo = args.includes('--budismo'), hinduismo = args.includes('--hinduismo'), nordica = args.includes('--nordica'), celta = args.includes('--celta'), elemental = args.includes('--elemental'), FORMAS = elemental ? PECAS_ELEMENTAIS : celta ? PECAS_DA_CELTA : nordica ? PECAS_DA_NORDICA : hinduismo ? PECAS_DO_HINDUISMO : budismo ? PECAS_DO_BUDISMO : alquimia ? PECAS_DA_ALQUIMIA : altar ? PECAS : bruxaria ? PECAS_DA_BRUXARIA : runas ? RUNAS : PEDRAS, pasta = prova ?? (elemental ? 'public/compendio/elemental' : celta ? 'public/compendio/celta' : nordica ? 'public/compendio/nordica' : hinduismo ? 'public/compendio/hinduismo' : budismo ? 'public/compendio/budismo' : alquimia ? 'public/compendio/alquimia' : altar ? 'public/altar' : bruxaria ? 'public/compendio/bruxaria' : runas ? 'public/compendio/runas' : 'public/compendio/pedras'), passadas = id => prova ? 48 : FORMAS[id].amostras ?? 220;
 await mkdir(pasta, { recursive: true });
 const navegador = await puppeteer.launch({ headless: true, protocolTimeout: 0, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pagina = await navegador.newPage();

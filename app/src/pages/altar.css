@@ -778,3 +778,9 @@
 .grecia-rios [data-rio='flegetonte'] { stroke: rgb(236 104 52); }
 .grecia-rios [data-rio='lete'] { stroke: rgb(172 142 220); }
 @media (prefers-reduced-motion: reduce) { .grecia-fio g, .grecia-raizes g, .grecia-esfera, .grecia-rios path { transition: none; } }
+
+/* A magia elemental: o que falta hoje e a lista de tradições, que usam as classes da Bruxaria e do Budismo. */
+.elemental-hoje { display: grid; gap: 12px; margin-block-start: 12px; }
+.elemental-hoje:empty { display: none; }
+.elemental-hoje p { margin: 0; text-align: center; }
+.elemental-mundo { gap: 32px; }
