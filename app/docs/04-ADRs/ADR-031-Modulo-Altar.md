@@ -735,6 +735,20 @@ Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem
 - **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
 - **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
 
+### 39. Kundalini e o corpo sutil (aprovado por Matheus em 25/12/2026)
+
+Segunda página do par com o Yoga (seção 37). Mora em `/altar?kundalini=<fio, centro, história, ar, tantra ou cuidado>`.
+
+- **O que é de cada um:** o nome, a cor, a leitura e as práticas dos sete seguem nos Chakras; as posturas, nos Treinos; os tipos de aula, no Yoga. Aqui ficam o mapa do corpo e as histórias. Yoga, Hinduísmo, Taoismo, Chakras e as fichas da Kundalini e do Tantra apontam para cá.
+- **O corpo que se toca:** visto de costas, para a esquerda dele ser a de quem olha. Tem ida (Lua), pingala (Sol) e sushumna, as sete flores com as pétalas da tradição, a serpente na base e o néctar da Lua. "Ver a luz subir" acende uma flor por vez e termina no néctar. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **Desce e sobe:** quatro histórias do líquido que desce e da força que sobe. Índia (Amritasiddhi, século 11), Tibete (a gota branca e a vermelha), China (a pequena órbita) e cristianismo esotérico (Carey e Perry, 1920, lido no próprio livro). A página diz que são parecidas e não iguais, e que a última não é medicina nem ensino das igrejas.
+- **Lua ou Sol?** Por qual narina o ar passa mais, o que a tradição lê nisso e o que a ciência sabe: o nariz se reveza sozinho.
+- **Tantra sem mito:** cinco frases comuns e o que se sabe, com o aviso de que mestre nenhum pode tocar, pedir sexo ou dinheiro.
+- **Com calma:** nenhuma técnica de despertar é ensinada, e a página leva só a práticas suaves que o app já tem. Os sinais de parar, quando procurar médico ou psicólogo, o 192 e o 188 estão escritos.
+- **Pontos:** ler e tocar não paga. A respiração dos Chakras vale como antes. Nada se guarda, sem SQL.
+- **Rascunho do app:** frases, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/kundalini.ts`; `components/altar/PaginaDaKundalini.tsx` e `CorpoSutil.tsx`; `scripts/desenhos/cenas-da-kundalini.mjs` (`desenhar-cenas.mjs --kundalini`, 7 cenas); `tests/altar/kundalini.test.mjs`.
+
 ### 40. A magia natural por dentro (pedido de Matheus em 25/12/2026)
 
 Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Compêndio (Magia natural, Paracelsismo e Bruxaria verde) e nas respostas de O que é magia. A seção 39 fica para a Kundalini.

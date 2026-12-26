@@ -35,6 +35,7 @@ const EXPLORAR = [
   { nome: 'Gnosticismo', texto: 'Sofia, o demiurgo, os sete arcontes e a subida da alma, num mapa', para: '/altar?gnosticismo=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Yoga', texto: 'Oito passos numa montanha, a saudação ao Sol e os tipos de yoga', para: '/altar?yoga=' },
+  { nome: 'Kundalini', texto: 'O corpo sutil: canais, sete flores, a serpente e o néctar', para: '/altar?kundalini=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },
   { nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos, as regras e os deuses, à beira de um rio', para: '/altar?hinduismo=' },

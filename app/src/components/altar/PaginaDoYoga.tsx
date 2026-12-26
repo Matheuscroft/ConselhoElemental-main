@@ -59,7 +59,7 @@ export default function PaginaDoYoga({ aberta }: { aberta: string }) {
       <h2 id="yoga-cuidado" className="ds-titulo-ornado">Com cuidado</h2>
       <p>{TEXTOS_DO_YOGA.estudos}</p>
       <ul className="budismo-acertar">{TEXTOS_DO_YOGA.cuidados.map(item => <li key={item}>{item}</li>)}</ul>
-      <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/treinos?source=yoga">Treinar yoga</Link><Link className="ds-elo" to="/altar?hinduismo=caminhos">Os quatro caminhos</Link><Link className="ds-elo" to="/chakras">Os chakras</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/treinos?source=yoga">Treinar yoga</Link><Link className="ds-elo" to="/altar?hinduismo=caminhos">Os quatro caminhos</Link><Link className="ds-elo" to="/altar?kundalini=">O corpo sutil</Link><Link className="ds-elo" to="/chakras">Os chakras</Link></nav>
     </section>
 
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
