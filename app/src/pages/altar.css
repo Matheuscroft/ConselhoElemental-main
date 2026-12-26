@@ -875,3 +875,15 @@
 .magia-porta:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 @media (min-width: 40rem) { .magia-costumes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .magia-esperar { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .magia-prisma path, .magia-velas button { transition: none; } .magia-olhar article { animation: none; } }
+
+/* A magia popular: a fita que atravessa a tela, com um nó para cada pedido. */
+.popular-rotulo { margin-block: 16px 8px; }
+.popular-cor i { inline-size: 100%; block-size: 10px; border: 1px solid rgb(255 255 255 / .3); border-radius: 3px; background: var(--fita); }
+.popular-fita { display: block; inline-size: 100%; margin-block: 16px 4px; overflow: visible; }
+.popular-fita > path { fill: none; stroke: currentColor; stroke-width: 14; }
+.popular-fita > [data-brilho] { stroke: rgb(255 255 255 / .28); stroke-width: 3; transform: translateY(-4px); }
+.popular-fita g { fill: currentColor; stroke: rgb(20 16 40 / .5); opacity: 0; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.popular-fita g[data-dado] { opacity: 1; }
+.popular-fita [data-vinco] { fill: none; stroke: rgb(20 16 40 / .4); stroke-width: 2; }
+.popular-nos { display: grid; gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .popular-fita g { transition: none; } }
