@@ -766,6 +766,22 @@ Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Co
 - **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
 - **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
 
+### 41. O som, a voz e a palavra (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A palavra" e nas respostas de O que é magia, e na ficha Mantra do Compêndio.
+
+- **O que é:** por que quase toda magia pede voz. A página junta os pontos que Matheus citou: dizer em voz alta o que se quer, a vibração da palavra, palavras positivas e sagradas, a criação pela fala, o som primordial, o Om e os mantras.
+- **O desenho é o índice:** um vale com nove cantos: Por quê, O primeiro som, Instrumentos, Repetir, Dizer, Palavras, O corpo, A areia e Hoje.
+- **Três selos separam o que se diz:** já foi medido, vem do uso e é questão de fé. "O que dizem por aí" responde a seis frases que circulam (tudo vibra, a água de Emoto, 432 Hz, 528 Hz, frase positiva e o som que faz desenhos).
+- **O primeiro som:** Gênesis, o Verbo de João, o Om, Ptah, a palavra-alma dos Guarani, o Popol Vuh e as ondas de som do começo do universo. Estas não provam que tudo começou com um som, e a página diz.
+- **Dizer:** a pessoa monta uma frase com duas partes, o que ela quer e o que depende dela, e a diz três vezes. Um pedido sem a parte da pessoa não fica pronto. O passo pode virar encargo.
+- **O corpo:** seis sons para ouvir e repetir, e marcar onde se sentiu. Usa a mesma voz do app da magia cerimonial.
+- **Instrumentos e areia:** seis sons feitos pelo app, sem gravação de cerimônia, e uma placa em que a areia forma as linhas de Chladni conforme a nota. O som só começa com um toque e para ao sair.
+- **Em outros trechos:** dois rituais novos, "A palavra dita" e "Som e silêncio", que pagam como qualquer ritual. Durante um ritual, os passos de palavra lembram que vale em voz alta, baixinho ou só por dentro.
+- **Fé viva:** nenhuma reza, letra de ponto ou fórmula é copiada, e nenhuma figura sagrada é desenhada. Mantra de iniciação e recitação sufi aparecem como algo que se aprende com quem guarda.
+- **Cuidado:** zumbido e canto não são remédio. Rouquidão por mais de três semanas pede médico, e quem não acha palavra para a dor tem o 188.
+- **Pontos e dados:** a página não paga, não ouve o microfone e não guarda nada do que se diz. Sem regra nova de pontos e sem SQL.
+
 ### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
 
 - **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
