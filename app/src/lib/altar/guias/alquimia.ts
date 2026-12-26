@@ -6,7 +6,7 @@
 import { acharSala, type CenaDeSala, type SalaDeCenas } from './salas';
 import type { Atalho } from './tipos';
 
-export type SalaId = 'fases' | 'operacoes' | 'principios' | 'metais' | 'elementos' | 'simbolos' | 'historia';
+export type SalaId = 'fases' | 'operacoes' | 'principios' | 'metais' | 'elementos' | 'simbolos' | 'espagiria' | 'em-casa' | 'historia';
 export type CenaDaAlquimia = CenaDeSala;
 export type Sala = SalaDeCenas<SalaId>;
 
@@ -139,11 +139,13 @@ export const SALAS: readonly Sala[] = [
   { id: 'simbolos', nome: 'Os símbolos', curto: 'Símbolos', lugar: 'O medalhão', x: 52, y: 30, tema: 'O que os desenhos escondem', uma: 'símbolo', cenas: SIMBOLOS,
     abertura: 'Os alquimistas falavam por imagens, para guardar segredo. O mesmo desenho pode ter mais de um sentido.',
     deOnde: 'As imagens vêm de manuscritos e livros antigos; os daqui foram desenhados para o app. Os exemplos são nossos.' },
+  { id: 'espagiria', nome: 'Espagíria', curto: 'Espagíria', lugar: 'O alambique', x: 34, y: 80, tema: 'A alquimia das plantas', cenas: [], abertura: '' },
+  { id: 'em-casa', nome: 'Laboratório em casa', curto: 'Em casa', lugar: 'A ampulheta', x: 85, y: 84, tema: 'Vinagre, pão, sal e perfume', cenas: [], abertura: '' },
   { id: 'historia', nome: 'A história, sem mito', curto: 'História', lugar: 'O livro', x: 57, y: 84, tema: 'Do Egito à química', cenas: [], abertura: '' },
 ];
 export const salaPorId = (id: string) => SALAS.find(sala => sala.id === id);
 /** Uma cena também abre a sala dela: `?alquimia=ouro`. */
-export const salaDe = (id: string) => acharSala(SALAS, id);
+export const salaDe = (id: string) => id.startsWith('casa-') ? salaPorId('em-casa') : acharSala(SALAS, id);
 
 /** O metal de cada dia, de domingo a sábado. */
 const METAL_DO_DIA = ['ouro', 'prata', 'ferro', 'mercurio', 'estanho', 'cobre', 'chumbo'] as const;
@@ -185,7 +187,7 @@ export const TEXTOS_DA_ALQUIMIA = {
     { nome: 'Era tudo símbolo?', texto: 'Não. Historiadores como Lawrence Principe e William Newman mostram que a maioria trabalhava com matéria de verdade, num laboratório. A ideia de que tudo falava só da alma cresceu com os ocultistas do século XIX e com Jung, no XX.' },
     { nome: 'E aqui no app?', texto: 'Usamos as imagens para pensar na vida. É uma leitura moderna, e vale como tal.' },
   ],
-  aviso: 'Não tente nada disso em casa. Mercúrio, chumbo, antimônio e ácidos intoxicam e queimam.',
+  aviso: 'Não tente fazer com metal, ácido ou forno em casa. Mercúrio, chumbo, antimônio e ácidos intoxicam e queimam. O que dá para fazer na cozinha está em "Laboratório em casa".',
   deOnde: 'História e símbolos vêm das fontes acima. Os exemplos, as perguntas e os gestos são do app, em rascunho, à espera de Matheus e de quem estuda o assunto.',
   modelo: 'dissolver-e-juntar',
   fontes: [
