@@ -800,3 +800,49 @@
 .elemental-hoje:empty { display: none; }
 .elemental-hoje p { margin: 0; text-align: center; }
 .elemental-mundo { gap: 32px; }
+
+/* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
+.magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
+.magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }
+.magia-prisma > img, .magia-velas > img { display: block; inline-size: 100%; block-size: auto; }
+.magia-prisma > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: screen; pointer-events: none; }
+.magia-prisma path { opacity: .34; transition: opacity .45s ease; }
+.magia-prisma path[data-aceso] { opacity: 1; }
+.magia-prisma path[data-quieto] { opacity: .08; }
+.magia-prisma button { position: absolute; inset-inline-end: 6px; display: grid; align-items: center; min-block-size: 44px; padding: 0; translate: 0 -50%; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; }
+.magia-prisma button span { display: flex; align-items: center; gap: 6px; padding: 3px 10px 4px; border: 1px solid transparent; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); line-height: 1.35; white-space: nowrap; }
+.magia-prisma i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--cor); }
+.magia-prisma [aria-pressed='true'] span { border-color: var(--cor); background: rgb(var(--el-canvas)); }
+.magia-prisma button:focus-visible { outline: none; }
+.magia-prisma button:focus-visible span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.magia-olhar article { border-block-start: 3px solid var(--cor); animation: magia-chega .4s ease both; }
+.magia-olhar header { text-align: center; }
+.magia-olhar h3 { margin: 0; font-size: var(--ds-text-title); }
+.magia-olhar header p { margin: 2px 0 0; color: rgb(var(--el-muted)); }
+@keyframes magia-chega { from { opacity: 0; translate: 0 8px; } }
+.magia-costumes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-start: 12px; }
+.magia-costumes button { display: grid; align-content: start; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-size: var(--ds-text-small); line-height: 1.35; text-align: center; cursor: pointer; }
+.magia-costumes img, .magia-costume img { display: block; inline-size: 100%; block-size: auto; border-radius: 14px; }
+.magia-costumes button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; border-radius: 14px; }
+.magia-costume dl { display: grid; gap: 10px; margin: 0; overflow-wrap: anywhere; }
+.magia-costume dt { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+.magia-costume dd { margin: 0; line-height: 1.5; }
+.magia-velas { margin-block: 12px; }
+.magia-velas button { position: absolute; inset-block: 0; inline-size: 25%; padding: 0; border: 3px solid transparent; background: rgb(5 7 20 / .5); cursor: pointer; transition: background .3s ease; }
+.magia-velas button:nth-of-type(1) { inset-inline-start: 0; } .magia-velas button:nth-of-type(2) { inset-inline-start: 25%; } .magia-velas button:nth-of-type(3) { inset-inline-start: 50%; } .magia-velas button:nth-of-type(4) { inset-inline-start: 75%; }
+.magia-velas [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: none; }
+.magia-velas button:focus-visible { outline: 2px solid rgb(var(--el-text)); outline-offset: -7px; }
+.magia-vela { display: grid; gap: 8px; margin-block-end: 12px; }
+.magia-vela p { margin: 0; }
+.magia-vela h3, .magia-esperar h3, .magia-palpites h3 { margin: 0; font-size: var(--ds-text-lead); }
+.magia-esperar { display: grid; gap: 16px; margin-block-start: 12px; text-align: center; }
+.modulo-altar .magia-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.magia-palpites { display: grid; gap: 6px; margin-block-start: 14px; }
+.magia-porta { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; margin-block: 10px; border: 1px solid rgb(var(--el-gold) / .45); border-radius: 16px; background: rgb(var(--el-gold) / .07); color: inherit; text-decoration: none; }
+.magia-porta img { display: block; inline-size: 76px; block-size: 76px; border-radius: 10px; object-fit: cover; }
+.magia-porta strong, .magia-porta small { display: block; }
+.magia-porta strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; }
+.magia-porta small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.magia-porta:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+@media (min-width: 40rem) { .magia-costumes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .magia-esperar { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .magia-prisma path, .magia-velas button { transition: none; } .magia-olhar article { animation: none; } }
