@@ -75,6 +75,7 @@ export const DESTINOS: readonly Destino[] = [
   { id: 'roda', nome: 'Roda do Ano', texto: 'Festas simples, uma a cada estação', para: '/altar?roda=' },
   { id: 'wicca', nome: 'Wicca', texto: 'Um altar, a Lua e um círculo', para: '/altar?wicca=' },
   { id: 'elementos', nome: 'Magia elemental', texto: 'Fogo, água, ar e terra, e qual é o seu', para: '/altar?elemental=' },
+  { id: 'natural', nome: 'Magia natural', texto: 'As forças da natureza, olhadas e testadas', para: '/altar?natural=' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas e a fitinha de três nós', para: '/altar?popular=' },
   { id: 'budismo', nome: 'Budismo', texto: 'Sentar, respirar e olhar a mente', para: '/altar?budismo=' },
   { id: 'taoismo', nome: 'Taoismo', texto: 'Seguir o ritmo das coisas', para: '/altar?taoismo=' },
@@ -98,14 +99,14 @@ export interface PerguntaDeComeco { id: string; pergunta: string; opcoes: readon
 /** A primeira pesa mais: é ela que diz do que a pessoa gosta. */
 export const PERGUNTAS: readonly PerguntaDeComeco[] = [
   { id: 'gosto', pergunta: 'O que mais te chama?', opcoes: [
-    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, wicca: 4 } },
+    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, natural: 5, wicca: 4 } },
     { id: 'deuses', nome: 'Deuses e histórias', para: { grecia: 5, egito: 5, nordica: 5, hinduismo: 5, celta: 4, wicca: 4 } },
     { id: 'simbolos', nome: 'Símbolos e mistérios', para: { arvore: 5, alquimia: 5, hermetismo: 5, cerimonial: 5, teosofia: 5, caos: 4 } },
     { id: 'silencio', nome: 'Silêncio e sabedoria', para: { budismo: 5, taoismo: 5, iching: 5, hinduismo: 4, hermetismo: 4 } },
   ] },
   { id: 'jeito', pergunta: 'De que jeito você aprende?', opcoes: [
-    { id: 'fazendo', nome: 'Fazendo com as mãos', para: { bruxaria: 3, wicca: 2, cerimonial: 3, grecia: 1, budismo: 1, elementos: 2, popular: 3 } },
-    { id: 'lendo', nome: 'Lendo e estudando', para: { arvore: 3, teosofia: 2, egito: 3, nordica: 2, iching: 2, hermetismo: 2, celta: 1 } },
+    { id: 'fazendo', nome: 'Fazendo com as mãos', para: { bruxaria: 3, wicca: 2, cerimonial: 3, grecia: 1, budismo: 1, elementos: 2, popular: 3, natural: 3 } },
+    { id: 'lendo', nome: 'Lendo e estudando', para: { arvore: 3, teosofia: 2, egito: 3, nordica: 2, iching: 2, hermetismo: 2, natural: 2, celta: 1 } },
     { id: 'sentindo', nome: 'Parando para sentir', para: { budismo: 3, taoismo: 3, roda: 2, hinduismo: 2, alquimia: 1, teosofia: 1 } },
     { id: 'inventando', nome: 'Inventando o meu jeito', para: { caos: 5, elementos: 3, alquimia: 2, celta: 2, iching: 1, nordica: 1 } },
   ] },
