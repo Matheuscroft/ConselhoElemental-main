@@ -326,6 +326,19 @@ export const MODELOS: readonly Modelo[] = [
     p('canto', 'Repita o mantra, em voz alta ou por dentro.', { minutos: 5 }),
     p('silencio', 'Fique no silêncio que veio depois.', { minutos: 1 }),
   ] },
+  { id: 'palavra-dita', nome: 'A palavra dita', resumo: 'Uma frase sua, dita três vezes, e o passo que ela pede.', passos: [
+    p('silencio', 'Fique em silêncio até saber o que você quer dizer.', { minutos: 1 }),
+    p('escrita', 'Escreva em uma frase. Só uma.'),
+    p('palavra', 'Diga a frase devagar. Na primeira vez, para fora. Na segunda, ouvindo. Na terceira, com o corpo todo.', { vezes: 3 }),
+    p('silencio', 'Não diga mais nada. Sinta onde ela ficou.', { minutos: 1 }),
+    p('gesto', 'Faça agora, ou marque, o primeiro passo que a frase pede.'),
+  ] },
+  { id: 'som-e-silencio', nome: 'Som e silêncio', resumo: 'Um toque, seis zumbidos e o que sobra depois.', passos: [
+    p('gesto', 'Bata uma palma, um sino ou uma colher num copo. Ouça até sumir.'),
+    p('canto', 'Solte o ar de boca fechada, num zumbido longo.', { vezes: 6 }),
+    p('silencio', 'Fique no silêncio, sem procurar nada.', { minutos: 3 }),
+    p('gesto', 'Bata de novo, uma vez só, para fechar.'),
+  ] },
   { id: 'antepassados', nome: 'Memória de quem veio antes', resumo: 'Uma foto, uma luz, uma lembrança.', intencao: 'Gratidão', passos: [
     p('gesto', 'Ponha à sua frente uma foto ou um objeto de quem você quer lembrar.'),
     p('oferenda', 'Ofereça uma luz, uma flor ou um copo de água.'),

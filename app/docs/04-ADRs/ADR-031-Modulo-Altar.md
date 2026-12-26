@@ -735,6 +735,20 @@ Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem
 - **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
 - **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
 
+### 39. Kundalini e o corpo sutil (aprovado por Matheus em 25/12/2026)
+
+Segunda página do par com o Yoga (seção 37). Mora em `/altar?kundalini=<fio, centro, história, ar, tantra ou cuidado>`.
+
+- **O que é de cada um:** o nome, a cor, a leitura e as práticas dos sete seguem nos Chakras; as posturas, nos Treinos; os tipos de aula, no Yoga. Aqui ficam o mapa do corpo e as histórias. Yoga, Hinduísmo, Taoismo, Chakras e as fichas da Kundalini e do Tantra apontam para cá.
+- **O corpo que se toca:** visto de costas, para a esquerda dele ser a de quem olha. Tem ida (Lua), pingala (Sol) e sushumna, as sete flores com as pétalas da tradição, a serpente na base e o néctar da Lua. "Ver a luz subir" acende uma flor por vez e termina no néctar. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **Desce e sobe:** quatro histórias do líquido que desce e da força que sobe. Índia (Amritasiddhi, século 11), Tibete (a gota branca e a vermelha), China (a pequena órbita) e cristianismo esotérico (Carey e Perry, 1920, lido no próprio livro). A página diz que são parecidas e não iguais, e que a última não é medicina nem ensino das igrejas.
+- **Lua ou Sol?** Por qual narina o ar passa mais, o que a tradição lê nisso e o que a ciência sabe: o nariz se reveza sozinho.
+- **Tantra sem mito:** cinco frases comuns e o que se sabe, com o aviso de que mestre nenhum pode tocar, pedir sexo ou dinheiro.
+- **Com calma:** nenhuma técnica de despertar é ensinada, e a página leva só a práticas suaves que o app já tem. Os sinais de parar, quando procurar médico ou psicólogo, o 192 e o 188 estão escritos.
+- **Pontos:** ler e tocar não paga. A respiração dos Chakras vale como antes. Nada se guarda, sem SQL.
+- **Rascunho do app:** frases, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/kundalini.ts`; `components/altar/PaginaDaKundalini.tsx` e `CorpoSutil.tsx`; `scripts/desenhos/cenas-da-kundalini.mjs` (`desenhar-cenas.mjs --kundalini`, 7 cenas); `tests/altar/kundalini.test.mjs`.
+
 ### 40. A magia natural por dentro (pedido de Matheus em 25/12/2026)
 
 Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Compêndio (Magia natural, Paracelsismo e Bruxaria verde) e nas respostas de O que é magia. A seção 39 fica para a Kundalini.
@@ -752,6 +766,22 @@ Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Co
 - **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
 - **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
 
+### 41. O som, a voz e a palavra (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A palavra" e nas respostas de O que é magia, e na ficha Mantra do Compêndio.
+
+- **O que é:** por que quase toda magia pede voz. A página junta os pontos que Matheus citou: dizer em voz alta o que se quer, a vibração da palavra, palavras positivas e sagradas, a criação pela fala, o som primordial, o Om e os mantras.
+- **O desenho é o índice:** um vale com nove cantos: Por quê, O primeiro som, Instrumentos, Repetir, Dizer, Palavras, O corpo, A areia e Hoje.
+- **Três selos separam o que se diz:** já foi medido, vem do uso e é questão de fé. "O que dizem por aí" responde a seis frases que circulam (tudo vibra, a água de Emoto, 432 Hz, 528 Hz, frase positiva e o som que faz desenhos).
+- **O primeiro som:** Gênesis, o Verbo de João, o Om, Ptah, a palavra-alma dos Guarani, o Popol Vuh e as ondas de som do começo do universo. Estas não provam que tudo começou com um som, e a página diz.
+- **Dizer:** a pessoa monta uma frase com duas partes, o que ela quer e o que depende dela, e a diz três vezes. Um pedido sem a parte da pessoa não fica pronto. O passo pode virar encargo.
+- **O corpo:** seis sons para ouvir e repetir, e marcar onde se sentiu. Usa a mesma voz do app da magia cerimonial.
+- **Instrumentos e areia:** seis sons feitos pelo app, sem gravação de cerimônia, e uma placa em que a areia forma as linhas de Chladni conforme a nota. O som só começa com um toque e para ao sair.
+- **Em outros trechos:** dois rituais novos, "A palavra dita" e "Som e silêncio", que pagam como qualquer ritual. Durante um ritual, os passos de palavra lembram que vale em voz alta, baixinho ou só por dentro.
+- **Fé viva:** nenhuma reza, letra de ponto ou fórmula é copiada, e nenhuma figura sagrada é desenhada. Mantra de iniciação e recitação sufi aparecem como algo que se aprende com quem guarda.
+- **Cuidado:** zumbido e canto não são remédio. Rouquidão por mais de três semanas pede médico, e quem não acha palavra para a dor tem o 188.
+- **Pontos e dados:** a página não paga, não ouve o microfone e não guarda nada do que se diz. Sem regra nova de pontos e sem SQL.
+
 ### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
 
 - **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
@@ -765,6 +795,20 @@ Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Co
 - **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
 - **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
+
+### 43. A geomancia por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?geomancia=<figura, parente ou ler>`, pela aba Caminhos ("Para explorar"), pela ficha nova do Compêndio, por O que é magia, por "Pelo mundo" na Magia elemental e pelo Oráculo.
+- **A bandeja é o índice.** Uma caixa de areia mostra as 16 figuras, e cada uma abre a sua cena, o que os pontos parecem, o que ela diz, para que os antigos a achavam boa, a vida real, uma pergunta, três gestos, o planeta e se ela fica ou passa. As quatro linhas são botões: trocar um ponto leva a outra figura.
+- **Leitura na hora:** a pessoa risca quatro faixas de areia, tocando ou arrastando, sem contar. O app tira os pontos de dois em dois e mostra o que sobra. No teclado, cada Enter é um ponto. "Riscar por mim" sorteia com a mesma chance para as 16.
+- **O escudo:** quatro figuras riscadas geram as outras doze. A resposta vem em quatro lugares: o seu lado, o outro lado, a resposta e o que fica com você. O total de pontos é comparado com 96, como fazia Pedro de Abano. Um teste percorre os 65.536 escudos possíveis e confirma que o juiz só pode ser uma de oito figuras.
+- **Duas geram uma:** a mesma conta em ponto pequeno, para duas pessoas ou dois planos.
+- **No Oráculo:** a geomancia virou uma das outras artes (`arte: 'geomancia'`, com `figuras`, um código ou quatro). Entra no tipo `consulta`, que já existe, e por isso não há SQL. O que se riscou no Altar só é guardado se a pessoa levar para lá.
+- **Pelo mundo:** a ciência da areia, a máquina de 1241, Dante e Chaucer, Sikidy, Ifá, I Ching e o aviso de que feng shui não é isto. Ifá e Sikidy são contados com respeito e não são ensinados.
+- **O que ficou de fora:** o signo e o elemento de cada figura, porque os autores não concordam, e as doze casas astrológicas.
+- **Limites escritos:** não serve para decidir sobre saúde, remédio, dinheiro ou segurança. A Tristeza traz o telefone 188.
+- **Desenhos próprios:** 22 cenas (`scripts/desenhos/cenas-da-geomancia.mjs`), com a opção `--geomancia`. Os pontos de cada figura aparecem no céu da cena.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-a-terra` e `duas-tacas`, valem como qualquer ritual. Testes em `tests/altar/geomancia.test.mjs`.
 
 ## Cobertura das listas
 

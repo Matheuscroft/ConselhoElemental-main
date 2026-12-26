@@ -133,6 +133,7 @@ export function FazerRitual({ ritual, guiado, objeto, grupo, aoConcluir, pergunt
           <p ref={guia} tabIndex={-1} className="altar-guia">{passo.texto}</p>
           {sentido && passo.elemento && <p className="altar-sentido">{ELEMENTS[passo.elemento].name}, para você: {sentido}</p>}
           {!guiado && passo.tipo === 'visualizacao' && <p className="liceu-nota">Não veio imagem? Vale um som, uma sensação ou uma palavra.</p>}
+          {!guiado && passo.tipo === 'palavra' && !/voz|silêncio/i.test(passo.texto) && <p className="liceu-nota">Vale em voz alta, baixinho ou só por dentro.</p>}
           {passo.tipo !== 'escrita' && antes && lembraAFrase(passo.texto) && <blockquote className="altar-frase">{antes}</blockquote>}
           {passo.tipo !== 'escrita' && tracos.length > 0 && lembraODesenho(passo.texto) && <div className="altar-ritual-desenho" role="img" aria-label="O seu desenho"><DesenhoDoSigilo tracos={tracos} /></div>}
           {passo.tipo !== 'escrita' && !tracos.length && ritual.marca && lembraODesenho(passo.texto) && <div className="altar-ritual-desenho altar-ritual-marca"><Marca marca={ritual.marca} /></div>}
