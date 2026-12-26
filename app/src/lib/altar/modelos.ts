@@ -268,6 +268,22 @@ export const MODELOS: readonly Modelo[] = [
     p('respiracao', 'Vire para o oeste. Respire e pense no que é maior do que você.', { minutos: 1 }),
     p('silencio', 'Volte ao norte. Fique quieto e sinta o ar na pele.', { minutos: 1 }),
   ] },
+  { id: 'juntar-faiscas', nome: 'Juntar faíscas', resumo: 'Olhar para algo que quebrou e guardar o que ainda brilha.', materiais: ['papel'], passos: [
+    p('gesto', 'Sente-se com um papel na sua frente. Rasgue-o em cinco pedaços, sem pressa.'),
+    p('escrita', 'Em três pedaços, escreva o que se quebrou nesta semana: um plano, um objeto, uma conversa.', { minutos: 3 }),
+    p('escrita', 'Nos outros dois, escreva o que ainda se aproveita disso.', { minutos: 2 }),
+    p('respiracao', 'Olhe para os cinco. Respire devagar e solte o ar por inteiro.', { minutos: 1 }),
+    p('palavra', 'Escolha um pedaço que está ao seu alcance. Diga em voz alta o que vai consertar.'),
+    p('gesto', 'Junte os cinco pedaços num montinho e guarde. O conserto começa hoje, bem pequeno.'),
+  ] },
+  { id: 'falar-a-sos', nome: 'Falar a sós', resumo: 'Dizer em voz alta, sem plateia, o que está rodando na cabeça.', passos: [
+    p('gesto', 'Vá a um lugar onde ninguém ouça: um quarto, o carro parado, um campo.'),
+    p('respiracao', 'Respire algumas vezes e deixe os ombros descerem.', { minutos: 1 }),
+    p('palavra', 'Comece por um agradecimento, por menor que seja.', { minutos: 1 }),
+    p('palavra', 'Fale do que pesa, com as suas palavras, como a um amigo.', { minutos: 5 }),
+    p('palavra', 'Diga o que você quer e do que precisa.', { minutos: 2 }),
+    p('silencio', 'Pare de falar. Fique ali mais um pouco e escute.', { minutos: 2 }),
+  ] },
   { id: 'cantar-em-silencio', nome: 'Cantar em silêncio', resumo: 'Um canto sem som, como Hermes ensina ao filho.', passos: [
     p('gesto', 'Sente-se com as costas retas. Se quiser, acenda uma luz pequena.'),
     p('silencio', 'Respire devagar. Solte o ar um pouco mais longo do que puxou.', { minutos: 2 }),

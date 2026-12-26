@@ -920,6 +920,20 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 - **Seis caminhos:** de como missionários chamaram Exu de diabo até a Quimbanda de hoje, passando pela Pombagira e pelo Sul.
 - **A fama:** cinco frases que se ouvem por aí, cada uma com a resposta, e o que fazer diante de ameaça, com o 188.
 
+### 52. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?cabala=<sala ou cena>`, pela porta Fé e oração em Explorar, por quatro fichas de cabala do Compêndio e por O que é magia. O guia é `lib/altar/guias/cabala-pomar.ts`; `cabala.ts` continua sendo o da Árvore da Vida.
+- **Quem fica no centro:** a tradição judaica, de onde as outras vieram. A cristã e a hermética têm uma sala cada, do lado de fora do muro. A hermética leva à Árvore da Vida, que continua com a página dela.
+- **O pomar é o índice.** Pardes quer dizer pomar, e é a imagem que a tradição usa para si. São onze lugares: quatro jeitos de ler (5), a luz e os vasos (6), as dez qualidades (10), os andares da alma (5), as 22 letras (7), o que se faz (6), as lendas (5), a cabala cristã (3), a hermética (4), verdade e invenção (6) e a história com as fontes.
+- **Cada cena** conta o que a tradição diz, o que isso quer dizer, um exemplo de hoje, uma pergunta e três gestos.
+- **As dez qualidades** seguem A palmeira de Débora, de Moisés Cordovero, que pergunta como imitar cada uma no trato com os outros. Uma frase do dia a dia leva a uma delas.
+- **As letras** seguem o Sefer Yetzirah, com o valor de cada uma. A pessoa toca numa palavra e vê a soma. É para olhar, não para prever.
+- **Os 49 dias** dão uma pergunta por dia, em qualquer época. Entre a Páscoa judaica e Shavuot, a página abre no dia certo pelo calendário hebraico do aparelho. A bênção da contagem não é ensinada: é preceito do povo judeu. Nada é guardado.
+- **Limites escritos:** o nome de quatro letras não aparece, nem em texto nem em desenho, e um teste confere. A página não ensina a usar nomes sagrados, não prevê nem cura, e diz que a tradição pertence ao povo judeu. O dibuk traz o cuidado com a saúde mental.
+- **Dito com honestidade:** a autoria do Zohar é disputada; o golem de Praga só aparece por escrito no século 19; o fio vermelho, a idade de quarenta anos, os cursos caros e a palavra "cabal", usada contra os judeus, têm cena própria.
+- **Desenhos próprios:** 59 (`scripts/desenhos/cenas-da-cabala.mjs`), com a opção `--cabala`, e a capa em Explorar.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `juntar-faiscas` e `falar-a-sos`, valem como qualquer ritual. Testes em `tests/altar/cabala-ampla.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
