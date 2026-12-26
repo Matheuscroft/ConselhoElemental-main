@@ -17,8 +17,8 @@ const leva = para => {
 };
 const todas = SALAS.flatMap(sala => sala.cenas), por = Object.fromEntries(todas.map(item => [item.id, item])), ELEMENTOS = ['fogo', 'agua', 'ar', 'terra'], mundo = lib.PELO_MUNDO.flatMap(grupo => grupo.itens);
 
-test('são nove salas: quatro caminhos com quatro cenas, cinco nomes do quinto e seis pares', () => {
-  assert.deepEqual(Object.fromEntries(SALAS.map(sala => [sala.id, sala.cenas.length])), { ar: 4, fogo: 4, agua: 4, terra: 4, quinto: 5, combinacoes: 6, espelho: 0, mundo: 0, historia: 0 });
+test('são dez salas: quatro caminhos com quatro cenas, cinco nomes do quinto e seis pares', () => {
+  assert.deepEqual(Object.fromEntries(SALAS.map(sala => [sala.id, sala.cenas.length])), { ar: 4, fogo: 4, agua: 4, terra: 4, quinto: 5, combinacoes: 6, estou: 0, espelho: 0, mundo: 0, historia: 0 });
   const ids = [...SALAS, ...todas].map(item => item.id); assert.equal(new Set(ids).size, ids.length);
   for (const id of ['ilha', 'espelho', 'ficcao', ...ELEMENTOS]) cena(id);
   for (const item of todas) { cena(item.id); assert.ok(item.tema && item.linhas.length >= 3 && item.linhas.every(([nome, texto]) => nome && texto.length > 5), item.id); assert.ok(item.linhas.some(([nome]) => nome === 'Na vida real'), item.id); assert.ok(lib.acharSala(SALAS, item.id).cenas.includes(item)); }

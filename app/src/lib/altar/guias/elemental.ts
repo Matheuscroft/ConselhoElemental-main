@@ -6,7 +6,7 @@
 import type { ElementId } from '@/types';
 import type { CenaDeSala, SalaDeCenas } from './salas';
 
-export type SalaElementalId = ElementId | 'quinto' | 'combinacoes' | 'espelho' | 'mundo' | 'historia';
+export type SalaElementalId = ElementId | 'quinto' | 'combinacoes' | 'estou' | 'espelho' | 'mundo' | 'historia';
 export type SalaElemental = SalaDeCenas<SalaElementalId>;
 
 const FOGO: readonly CenaDeSala[] = [
@@ -57,6 +57,7 @@ export const SALAS_ELEMENTAIS: readonly SalaElemental[] = [
   { id: 'terra', nome: 'O caminho da terra', curto: 'Terra', lugar: 'A horta', x: 50, y: 72, tema: 'Ervas, pedras e plantio', uma: 'prática', cenas: TERRA, abertura: 'Fazer, guardar, sustentar, repetir. É o caminho de quem começa pelas mãos.', deOnde: uso },
   { id: 'quinto', nome: 'O quinto elemento', curto: 'O quinto', lugar: 'A árvore do meio', x: 50, y: 43, tema: 'Cinco nomes para o que une', uma: 'nome', cenas: QUINTO, abertura: 'Muita gente conta mais um, no centro. O nome muda, e o sentido também. São parentes, e não a mesma coisa.', deOnde: `No app, o que une os quatro é você. ${uso}` },
   { id: 'combinacoes', nome: 'As combinações', curto: 'Combinar', lugar: 'A fonte quente', x: 81, y: 57, tema: 'Seis pares, juntos e em briga', uma: 'combinação', cenas: COMBINACOES, abertura: 'Ninguém é um elemento só. Cada par tem um jeito de se ajudar e um jeito de brigar.', deOnde: 'Para Aristóteles, vizinhos dividem uma qualidade: fogo e ar são quentes, água e terra são frias. Fogo e água não dividem nenhuma, e ar e terra também não. As imagens de cada par são do app.' },
+  { id: 'estou', nome: 'Como estou hoje?', curto: 'Hoje', lugar: 'A roda de pedra', x: 50, y: 89, tema: 'Quente, frio, seco e úmido', cenas: [], abertura: 'Para os gregos, cada elemento é feito de duas qualidades. Mudou uma, muda o elemento. Serve também para olhar o seu dia.' },
   { id: 'espelho', nome: 'Qual é o seu elemento?', curto: 'O seu', lugar: 'O lago parado', x: 19, y: 57, tema: 'O que sobra e o que falta em você', cenas: [], abertura: 'Seis perguntas do dia a dia, para ver com qual você mais se parece e qual anda faltando. É um espelho, não um destino. Nada fica guardado.' },
   { id: 'mundo', nome: 'Pelo mundo', curto: 'Pelo mundo', lugar: 'O barco', x: 21, y: 87, tema: 'Quem conta igual e quem conta diferente', cenas: [], abertura: 'Os quatro caminhos seguem uma linha só, para não misturar. Aqui está o que as outras tradições contam, cada uma do jeito dela.' },
   { id: 'historia', nome: 'História e ficção', curto: 'História', lugar: 'A gruta pintada', x: 79, y: 87, tema: 'Do filósofo grego ao mago dos jogos', cenas: [], abertura: '' },

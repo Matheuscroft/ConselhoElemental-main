@@ -5,6 +5,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { ELEMENTOS_DA_ALQUIMIA, PERGUNTAS_DA_FASE, SALAS, SITUACOES_DA_ALQUIMIA, TEXTOS_DA_ALQUIMIA, TROCA_DOS_ELEMENTOS, VASOS, emQueFase, metalDoDia, salaDe, type CenaDaAlquimia, type Sala, type SalaId } from '@/lib/altar/guias/alquimia';
 import { CenasDaSala } from './CenasDaSala';
+import { EmCasa, Espagiria } from './OficinaDaAlquimia';
 import { UsarNaVida } from './UsarNaVida';
 
 const cena = (id: string) => `/compendio/alquimia/cenas/${id}.webp`;
@@ -13,7 +14,7 @@ const OPUS = '/altar?aba=diario';
 const COR: Readonly<Record<string, string>> = { fogo: 'var(--element-fogo)', ar: 'var(--element-ar)', agua: 'var(--element-agua)', terra: 'var(--element-terra)' };
 
 export default function PaginaDaAlquimia({ aberta }: { aberta: string }) {
-  const [usar, setUsar] = useState<CenaDaAlquimia | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), lugar = useRef<HTMLDivElement>(null);
+  const [usar, setUsar] = useState<Pick<CenaDaAlquimia, 'nome' | 'observe' | 'gestos'> | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), lugar = useRef<HTMLDivElement>(null);
   const sala = salaDe(aberta) ?? SALAS[0], abrir = (id: string) => setParams({ alquimia: id }, { replace: true, state: MESMO_LUGAR });
   const entrar = (id: SalaId) => { if (id !== sala.id) abrir(id); lugar.current?.scrollIntoView({ block: 'start' }); };
   // Quem chega de fora com uma sala ou uma cena pedida cai nela; sem pedido, começa no laboratório.
@@ -34,7 +35,7 @@ export default function PaginaDaAlquimia({ aberta }: { aberta: string }) {
     </section>
 
     <div ref={lugar} className="alquimia-sala">
-      {sala.id === 'historia' ? <Historia /> : sala.id === 'elementos' ? <Elementos sala={sala} /> : <Cenas key={sala.id} sala={sala} aberta={aberta} aoAbrir={abrir} aoUsar={setUsar} />}
+      {sala.id === 'historia' ? <Historia /> : sala.id === 'elementos' ? <Elementos sala={sala} /> : sala.id === 'espagiria' ? <Espagiria nome={sala.nome} aoUsar={setUsar} /> : sala.id === 'em-casa' ? <EmCasa nome={sala.nome} aberta={aberta} aoAbrir={abrir} aoUsar={setUsar} /> : <Cenas key={sala.id} sala={sala} aberta={aberta} aoAbrir={abrir} aoUsar={setUsar} />}
     </div>
 
     <section className="ds-moldura" aria-labelledby="alquimia-cuidado">

@@ -7,12 +7,13 @@ import { DISCORDAM, FALTA_HOJE, PELO_MUNDO, PERGUNTAS_DO_ELEMENTO, RETRATOS, SAL
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import type { ElementId } from '@/types';
 import { CenasDaSala } from './CenasDaSala';
+import { ComoEstouHoje } from './ComoEstouHoje';
 import { UsarNaVida } from './UsarNaVida';
 
 const cena = (id: string) => `/compendio/elemental/cenas/${id}.webp`;
 
 export default function PaginaElemental({ aberta }: { aberta: string }) {
-  const [usar, setUsar] = useState<CenaDeSala | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), lugar = useRef<HTMLDivElement>(null);
+  const [usar, setUsar] = useState<Pick<CenaDeSala, 'nome' | 'observe' | 'gestos'> | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), lugar = useRef<HTMLDivElement>(null);
   // Sem pedido, começa pelo fogo.
   const pedida = acharSala(SALAS_ELEMENTAIS, aberta), sala = pedida ?? acharSala(SALAS_ELEMENTAIS, 'fogo')!, retrato = Object.hasOwn(RETRATOS, sala.id) ? RETRATOS[sala.id as ElementId] : undefined;
   const abrir = (id: string) => setParams({ elemental: id }, { replace: true, state: MESMO_LUGAR });
@@ -34,7 +35,7 @@ export default function PaginaElemental({ aberta }: { aberta: string }) {
     </section>
 
     <div ref={lugar} className="alquimia-sala">
-      {sala.id === 'historia' ? <Historia /> : sala.id === 'espelho' ? <Espelho aoAbrir={entrar} aoUsar={setUsar} /> : sala.id === 'mundo' ? <PeloMundo /> : <>
+      {sala.id === 'historia' ? <Historia /> : sala.id === 'espelho' ? <Espelho aoAbrir={entrar} aoUsar={setUsar} /> : sala.id === 'estou' ? <ComoEstouHoje nome={sala.nome} abertura={sala.abertura} aoUsar={setUsar} /> : sala.id === 'mundo' ? <PeloMundo /> : <>
         <CenasDaSala key={sala.id} sala={sala} aberta={aberta} desenho={cena} rotulo="elemental-sala" aoAbrir={abrir} aoUsar={setUsar} />
         {retrato && <Retrato retrato={retrato} />}
       </>}

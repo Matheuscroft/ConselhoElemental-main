@@ -801,6 +801,35 @@
 .elemental-hoje p { margin: 0; text-align: center; }
 .elemental-mundo { gap: 32px; }
 
+/* "Como estou hoje?", o jin do Taoismo e as duas salas novas da Alquimia (ADR-031, seção 36). A roda usa `.wicca-circulo`; a luz gira até o quarto do elemento. */
+.corpo-roda > b { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 90deg, rgb(var(--el-canvas) / .74) 90deg 360deg); rotate: var(--giro); transition: rotate var(--ds-duration-settle) ease; pointer-events: none; }
+.corpo-roda button { inline-size: max-content; translate: -50% -50%; place-content: center; }
+.corpo-roda button span { padding: 5px 12px 6px; border: 1px solid rgb(var(--el-gold) / .55); font-size: var(--ds-text-body); }
+.corpo-roda [aria-pressed='true'] span { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.corpo-roda button:focus-visible span { outline: 3px solid rgb(var(--el-text)); outline-offset: 2px; }
+.modulo-altar .corpo-qualidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.corpo-qualidades [data-acesa] dt { color: rgb(var(--el-gold)); }
+.corpo-gestos { scroll-margin-block-start: 76px; }
+.corpo-minuto { display: grid; gap: 12px; }
+.corpo-minuto :is(h3, header p), .corpo-minuto > p { margin: 0; text-align: center; }
+.modulo-altar .corpo-minuto ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.corpo-minuto li { position: relative; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); padding: 10px 12px; border: 1px solid transparent; border-radius: 12px; overflow: clip; counter-increment: passo; }
+.corpo-minuto li::before { content: counter(passo); color: rgb(var(--el-gold)); }
+.corpo-minuto li[aria-current] { border-color: var(--ds-escolha-fio); background: var(--ds-escolha); color: #fff; }
+.corpo-minuto li[data-feito] { opacity: .7; }
+.corpo-minuto li > i { position: absolute; inset: auto 0 0; block-size: 3px; background: rgb(var(--el-gold)); transform-origin: 0 50%; animation: corpo-passo var(--dura) linear both; }
+@keyframes corpo-passo { from { transform: scaleX(0); } }
+.taoismo-jin { display: grid; gap: 12px; }
+.taoismo-jeito, .alquimia-receita { display: grid; gap: 10px; min-width: 0; }
+.taoismo-jeito > :is(h3, p), .alquimia-receita > header { margin: 0; text-align: center; }
+.alquimia-receita > header :is(h3, p) { margin: 0; }
+.alquimia-receita > header small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.modulo-altar .alquimia-receita h4 { margin: 8px 0 0; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .alquimia-receita :is(ul, ol) { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.4rem; list-style: disc; }
+.modulo-altar .alquimia-receita ol { list-style: decimal; }
+.alquimia-receita > p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .corpo-roda > b { transition: none; } .corpo-minuto li > i { animation: none; } }
+
 /* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
 .magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
 .magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }
