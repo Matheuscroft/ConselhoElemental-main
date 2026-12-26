@@ -11,6 +11,8 @@
  * /intro/som, loaded after the first gesture): a loop that each element's stem joins, and a resolution at the Seal.
  */
 
+import { ARQUIVO_DE_VOZ, FALA, type ArquivoDeVoz, type FalaId } from '@/lib/intro/narracao';
+
 export type CueGrimorio =
   | 'fecho.toque' | 'fecho.giro' | 'capa' | 'luz.sobe' | 'lenda.linha'
   | 'gota.convite' | 'agua.arrasto' | 'agua.solta' | 'terra.segura' | 'terra.firma' | 'ar.levanta' | 'fogo.risco' | 'fogo.assenta' | 'ar.assenta' | 'selo.completo' | 'final.botao' | 'historia.entrada';
@@ -19,9 +21,18 @@ export interface SomGrimorio {
   readonly iniciado: boolean;
   readonly mudo: boolean;
   /** Call inside a user gesture. Safe to call twice. */
-  iniciar(): Promise<void>;
+  iniciar(op?: { semTrilha?: boolean }): Promise<void>;
+  /** Bring the score in later, when the opening began with the narrator alone. */
+  carregarTrilha(): void;
   /** Fire a cue now (+ the scheduling margin). `p` carries cue parameters (duration, pan, intensity). */
   cue(id: CueGrimorio, p?: { dur?: number; pan?: number; forca?: number }): void;
+  /** Bring a voice file near (only after `iniciar`); resolves to whether it can be played. */
+  prepararVoz(arquivo: ArquivoDeVoz): Promise<boolean>;
+  /** Say a line from `de` seconds in; the score steps back while it lasts. False when its file is not here (yet). */
+  falar(id: FalaId, de?: number): boolean;
+  /** Where the narrator is, or null when silent. */
+  posicaoDaFala(): { readonly id: FalaId; readonly t: number } | null;
+  calar(): void;
   definirMudo(mudo: boolean): void;
   suspender(): Promise<void>;
   retomar(): Promise<void>;
@@ -43,6 +54,10 @@ interface Mixer {
   mestre: GainNode;
   efeitos: GainNode;
   cama: GainNode;
+  /** The whole score passes here, so it can step back under the narrator. */
+  sobVoz: GainNode;
+  /** The narrator, dry; the hall is added after it. */
+  voz: GainNode;
   ruido: AudioBuffer;
   trilha: Trilha;
 }
@@ -177,6 +192,28 @@ function criarRuido(ctx: Ctx): AudioBuffer {
   return b;
 }
 
+const GANHO_VOZ = 1.55;
+/** How far the score steps back while the narrator speaks (about -8 dB). */
+const SOB_A_VOZ = 0.4;
+
+/** A stone hall, made here instead of downloaded: noise that dies in 2.2 s and darkens as it goes. */
+function impulsoDoSalao(ctx: Ctx): AudioBuffer {
+  const n = Math.floor(ctx.sampleRate * 2.2), pre = Math.floor(ctx.sampleRate * 0.028);
+  const b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c += 1) {
+    const d = b.getChannelData(c);
+    let filtrado = 0;
+    for (let i = pre; i < n; i += 1) {
+      const k = (i - pre) / (n - pre);
+      // o filtro fecha com o tempo: a cauda escurece como numa sala de pedra
+      const a = 0.42 * (1 - k) ** 1.6 + 0.03;
+      filtrado += a * ((Math.random() * 2 - 1) - filtrado);
+      d[i] = filtrado * Math.exp(-5.2 * k) * (1 - k);
+    }
+  }
+  return b;
+}
+
 export function montarMixer(ctx: Ctx, destino: AudioNode): Mixer {
   const limitador = ctx.createDynamicsCompressor();
   limitador.threshold.value = -6; limitador.knee.value = 0; limitador.ratio.value = 20; limitador.attack.value = 0.002; limitador.release.value = 0.12;
@@ -186,8 +223,14 @@ export function montarMixer(ctx: Ctx, destino: AudioNode): Mixer {
   // o DynamicsCompressor aplica ganho de compensação automático (≈ +3,6 dB com limiar −6 dB): este corte depois dele
   // mantém o pico de saída ≤ −3 dBFS (medido no render offline da cerimônia inteira)
   const corte = ctx.createGain(); corte.gain.value = 0.84;
-  efeitos.connect(mestre); cama.connect(mestre); mestre.connect(limitador); limitador.connect(corte); corte.connect(destino);
-  return { ctx, mestre, efeitos, cama, ruido: criarRuido(ctx), trilha: novaTrilha() };
+  const sobVoz = ctx.createGain(); sobVoz.gain.value = 1;
+  const voz = ctx.createGain(); voz.gain.value = GANHO_VOZ;
+  // o salão: a voz entra seca e o eco nasce aqui (arquivo menor, e a cauda atravessa os cortes sem estalo)
+  const salao = ctx.createConvolver(); salao.buffer = impulsoDoSalao(ctx);
+  const eco = ctx.createGain(); eco.gain.value = 0.3;
+  voz.connect(mestre); voz.connect(salao); salao.connect(eco); eco.connect(mestre);
+  efeitos.connect(mestre); cama.connect(sobVoz); sobVoz.connect(mestre); mestre.connect(limitador); limitador.connect(corte); corte.connect(destino);
+  return { ctx, mestre, efeitos, cama, sobVoz, voz, ruido: criarRuido(ctx), trilha: novaTrilha() };
 }
 
 /* ------------------------------------------------------------------ peças de síntese */
@@ -500,6 +543,21 @@ export function criarSomGrimorio(): SomGrimorio {
   let mixer: Mixer | null = null;
   let mudo = false;
   let encerrado = false;
+  let trilhaPedida = false;
+  /* ---------- a narração ---------- */
+  const falas: Partial<Record<ArquivoDeVoz, AudioBuffer>> = {};
+  const pedidos: Partial<Record<ArquivoDeVoz, Promise<boolean>>> = {};
+  let fala: { id: FalaId; de: number; t0: number; fonte: AudioBufferSourceNode; g: GainNode } | null = null;
+  const recuarTrilha = (sim: boolean) => {
+    if (ctx && mixer) mixer.sobVoz.gain.setTargetAtTime(sim ? SOB_A_VOZ : 1, ctx.currentTime, sim ? 0.18 : 0.7);
+  };
+  const calar = (fade: number) => {
+    const f = fala; fala = null;
+    if (!f || !ctx) return;
+    const t = ctx.currentTime;
+    f.g.gain.cancelScheduledValues(t); f.g.gain.setTargetAtTime(0, t, fade / 3);
+    try { f.fonte.stop(t + fade * 2); } catch { /* já tinha terminado */ }
+  };
   /** Live voices of the gestures. Water: noise in a band that follows the drag speed, plus bubbles.
    *  Earth: a sub and a low rumble that grow with the hold, plus stones scraping at a rate that grows too. */
   interface Voz { g: GainNode; f: BiquadFilterNode; fontes: AudioScheduledSourceNode[]; out: GainNode; grao: number; valor: number; silencio: number }
@@ -541,13 +599,14 @@ export function criarSomGrimorio(): SomGrimorio {
     get iniciado() { return ctx !== null; },
     get mudo() { return mudo; },
     get contexto() { return ctx; },
-    async iniciar() {
+    carregarTrilha() { if (mixer && !encerrado && !trilhaPedida) { trilhaPedida = true; void carregarTrilha(mixer); } },
+    async iniciar({ semTrilha = false } = {}) {
       if (ctx || encerrado) return;
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
       ctx = new Ctor({ latencyHint: 'interactive' });
       mixer = montarMixer(ctx, ctx.destination);
-      void carregarTrilha(mixer);
+      if (!semTrilha) { trilhaPedida = true; void carregarTrilha(mixer); }
       if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
       mixer.mestre.gain.value = mudo ? 0 : 0.7;
     },
@@ -580,6 +639,41 @@ export function criarSomGrimorio(): SomGrimorio {
         v.f.frequency.setTargetAtTime(120 + 220 * v.valor, t, 0.1);
       }
     },
+    prepararVoz(arquivo) {
+      const c = ctx;
+      if (!c || encerrado) return Promise.resolve(false);
+      return pedidos[arquivo] ??= (async () => {
+        try {
+          const r = await fetch(ARQUIVO_DE_VOZ[arquivo]);
+          if (!r.ok) throw new Error(String(r.status));
+          falas[arquivo] = await c.decodeAudioData(await r.arrayBuffer());
+          return true;
+        } catch {
+          // sem a voz, a legenda segue sozinha; um novo pedido tenta outra vez
+          delete pedidos[arquivo];
+          return false;
+        }
+      })();
+    },
+    falar(id, de = 0) {
+      const f = FALA[id], buffer = falas[f.arquivo];
+      if (!ctx || !mixer || encerrado || !buffer) return false;
+      const resta = f.duracao - de;
+      if (resta <= 0.05) return false;
+      calar(0.12);
+      const t = ctx.currentTime + MARGEM;
+      const fonte = ctx.createBufferSource(); fonte.buffer = buffer;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.03);
+      fonte.connect(g).connect(mixer.voz);
+      fonte.start(t, f.inicio + de, resta);
+      const esta = { id, de, t0: t, fonte, g };
+      fala = esta;
+      recuarTrilha(true);
+      fonte.onended = () => { if (fala === esta) fala = null; if (!fala) recuarTrilha(false); };
+      return true;
+    },
+    posicaoDaFala() { return fala && ctx ? { id: fala.id, t: fala.de + Math.max(0, ctx.currentTime - fala.t0) } : null; },
+    calar() { calar(0.25); recuarTrilha(false); },
     definirMudo(m) {
       mudo = m;
       if (!ctx || !mixer) return;

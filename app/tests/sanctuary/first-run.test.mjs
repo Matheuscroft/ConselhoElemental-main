@@ -124,12 +124,11 @@ test('a browser with storage denied still opens, it just starts over', () => {
   }, { denied: true });
 });
 
-test('the opening runs awakening, questions, focus, entry — and is skipped once seen', () => {
+test('the opening runs awakening, questions, entry — and is skipped once seen', () => {
   assert.equal(initialFirstRunStep(false), 'despertar');
   assert.equal(initialFirstRunStep(true), 'entrada');
   assert.equal(nextFirstRunStep('despertar'), 'pesquisa');
-  assert.equal(nextFirstRunStep('pesquisa'), 'foco');
-  assert.equal(nextFirstRunStep('foco'), 'entrada');
+  assert.equal(nextFirstRunStep('pesquisa'), 'entrada');
   assert.equal(nextFirstRunStep('entrada'), 'entrada');
 });
 
@@ -139,14 +138,21 @@ test('each question can be answered or left for later', () => {
     React.createElement(PesquisaInicial, { onConcluir() {}, onPular() {} }),
   );
 
-  assert.ok(markup.includes('Como quer ser chamado?'));
-  assert.ok(markup.includes('De onde você olha o céu?'));
-  assert.ok(markup.includes('Quando você nasceu?'), 'the sign decides the aura colour');
-  assert.ok(markup.includes('Sem data, a aura fica dourada'), 'skipping the date must be answered for');
-  assert.ok(markup.includes('Usar minha localização') && markup.includes('Ou procure a cidade'), 'the place comes from the device or from a search');
-  assert.ok(markup.includes('Recife'), 'the sky in use until then is named');
+  assert.ok(markup.includes('Como o Conselho deve chamar você?'));
+  assert.ok(markup.includes('Pergunta 1 de 4'), 'a screen reader hears where it is');
   assert.ok(markup.includes('Responder depois'), 'the survey must be skippable');
   assert.ok(markup.includes('maxLength="40"') || markup.includes('maxlength="40"'), 'the name field is capped');
+});
+
+test('the narrated questions and the ones on screen are the same four, in the same order', () => {
+  const fonte = readFileSync(resolve(root, 'src/components/entry/PesquisaInicial.tsx'), 'utf8');
+  const falas = [...fonte.matchAll(/fala: '(\w+)', titulo: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(falas, ['nome', 'lugar', 'nascimento', 'foco']);
+  assert.match(fonte, /A data fica neste aparelho/, 'the date says where it is kept');
+  assert.match(fonte, /<EscolhaDoLugar \/>/);
+  const lugar = renderToStaticMarkup(React.createElement(load('src/components/temporal/EscolhaDoLugar.tsx').EscolhaDoLugar));
+  assert.ok(lugar.includes('Usar minha localização') && lugar.includes('Ou procure a cidade'), 'the place comes from the device or from a search');
+  assert.ok(lugar.includes('Recife'), 'the sky in use until then is named');
 });
 
 test('no areas are chosen in the opening any more: a choice left by an older version is only removed', () => {
