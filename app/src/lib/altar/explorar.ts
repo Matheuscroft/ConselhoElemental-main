@@ -14,6 +14,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'alquimia', nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=', tambem: 'espagíria pedra filosofal ouroboros nigredo' },
   { id: 'cerimonial', nome: 'Magia cerimonial', texto: 'Rituais animados, com estrelas, gestos e nomes que soam', para: '/altar?cerimonial=', tambem: 'pentagrama golden dawn thelema abramelin enoquiana templo' },
   { id: 'gnosticismo', nome: 'Gnosticismo', texto: 'Sofia, o demiurgo e a subida da alma, num mapa', para: '/altar?gnosticismo=', tambem: 'arcontes abraxas nag hammadi demiurgo' },
+  { id: 'geomancia', nome: 'Geomancia', texto: 'Risque pontos na areia e leia uma das 16 figuras', para: '/altar?geomancia=', tambem: 'oráculo ifá sikidy dante adivinhação' },
   { id: 'teosofia', nome: 'Teosofia', texto: 'Os sete corpos e os sete raios', para: '/altar?teosofia=', tambem: 'aura blavatsky astral' },
   { id: 'natural', nome: 'Magia natural', texto: 'Ímãs, ervas e testes de cozinha, num horto', para: '/altar?natural=', tambem: 'arruda ímã quente frio seco úmido' },
   { id: 'planetas', nome: 'Planetas', texto: 'Quadrados mágicos, selos e a palavra que vira sigilo', para: '/altar?compendio=planetas', tambem: 'saturno júpiter marte vênus mercúrio sigilo' },
@@ -60,8 +61,8 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Wicca', ids: 'wicca wicca-dianica-feri-e-reclaiming' },
       { nome: 'Paganismo de hoje', ids: 'paganismo paganismo-celta paganismo-romano druidismo-moderno paganismo-nordico-heathenry-asatru helenismo kemetismo fe-nativa-eslava-e-romuva povos-fino-balticos discordianismo' }] },
   { id: 'hermetica', nome: 'Hermética e cerimonial', curto: 'Hermética', x: 51, y: 11, proprio: 'O que está em cima espelha o que está embaixo, e se aprende com estudo, símbolo e grau.', confunda: 'Não é bruxaria: aqui há livro, templo e ordem. E a cabala hermética não é a cabala judaica.',
-    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'goecia'], partes: [
-      { nome: 'Hermetismo e alquimia', ids: 'hermetismo corpus-hermeticum tabua-de-esmeralda caibalion franz-bardon alquimia-ocidental paracelsismo magia-natural magia-planetaria picatrix-e-magia-astral' },
+    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'geomancia', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'goecia'], partes: [
+      { nome: 'Hermetismo e alquimia', ids: 'hermetismo corpus-hermeticum tabua-de-esmeralda caibalion franz-bardon alquimia-ocidental paracelsismo magia-natural magia-planetaria picatrix-e-magia-astral geomancia' },
       { nome: 'Magia cerimonial', ids: 'magia-cerimonial magia-salomonica goetia abramelin magia-enoquiana teurgia cabala-hermetica' },
       { nome: 'Ordens e escolas', ids: 'golden-dawn thelema rosacruz martinismo maconaria teosofia antroposofia quarto-caminho' },
       { nome: 'Gnose', ids: 'gnosticismo gnose-de-samael-aun-weor' },

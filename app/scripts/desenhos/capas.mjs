@@ -8,7 +8,7 @@ import sharp from 'sharp';
 const L = 480, A = 360, DE = 'public/compendio/', PARA = `${DE}capas/`;
 /** `[desenho, onde fica o meio do recorte na altura]`. */
 const CENAS = {
-  magia: ['magia/cenas/prisma', .5], alquimia: ['alquimia/cenas/laboratorio', .5], cerimonial: ['cerimonial/cenas/templo', .5], gnosticismo: ['gnosticismo/cenas/mapa', .3], teosofia: ['teosofia/cenas/corpos', .42], natural: ['natural/cenas/horto', .45],
+  magia: ['magia/cenas/prisma', .5], alquimia: ['alquimia/cenas/laboratorio', .5], cerimonial: ['cerimonial/cenas/templo', .5], geomancia: ['geomancia/cenas/bandeja', .5], gnosticismo: ['gnosticismo/cenas/mapa', .3], teosofia: ['teosofia/cenas/corpos', .42], natural: ['natural/cenas/horto', .45],
   bruxaria: ['bruxaria/cenas/casa', .5], wicca: ['wicca/cenas/altar', .5], elemental: ['elemental/cenas/ilha', .4], budismo: ['budismo/cenas/jardim', .45], hinduismo: ['hinduismo/cenas/rio', .4], yoga: ['yoga/cenas/montanha', .35],
   kundalini: ['kundalini/cenas/corpo', .5], taoismo: ['taoismo/cenas/montanha', .4], iching: ['iching/cenas/baixo-lago', .5], fengshui: ['fengshui/cenas/casa', .5], egito: ['egito/cenas/noite', .45], grecia: ['grecia/cenas/mapa', .3], nordica: ['nordica/cenas/yggdrasil', .35],
   celta: ['celta/cenas/bosque', .45], popular: ['popular/cenas/vila', .4], caos: ['caos/cenas/estrela', .5], som: ['som/cenas/vale', .45], guarda: ['guarda/cenas/anjo-da-guarda', .4], hermetismo: ['alquimia/cenas/ouroboros', .5],
@@ -38,6 +38,11 @@ const montar = async figuras => sharp(Buffer.from(`${fundo}</svg>`)).composite(a
 /** O corpo da Kundalini é só a silhueta: as sete flores vêm da página, e aqui viram sete luzes. */
 const luzes = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}"><path d="M240 24V336" stroke="#f3dfa9" stroke-width="3" opacity=".6"/>${['#c79bff', '#7f8cff', '#5cc8ff', '#5fd68a', '#ffd95c', '#ff9d4d', '#ff6b5e'].map((cor, i) => `<circle cx="240" cy="${30 + i * 50}" r="24" fill="${cor}" opacity=".28"/><circle cx="240" cy="${30 + i * 50}" r="12" fill="${cor}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
 
+/** Na bandeja da geomancia os pontos são da página: aqui, três figuras (uma, duas marcas por linha) furadas na areia. */
+const furos = [[1, 1, 2, 2], [2, 1, 1, 2], [2, 2, 1, 1]].flatMap((figura, f) => figura.flatMap((quantos, i) => (quantos === 1 ? [0] : [-22, 22]).map(dx => [110 + f * 130 + dx, 78 + i * 68])));
+const pontos = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}">${furos.map(([x, y]) => `<circle cx="${x}" cy="${y + 2}" r="15" fill="#fff3d0" opacity=".8"/><circle cx="${x}" cy="${y}" r="13" fill="#7a4d22"/><circle cx="${x}" cy="${y + 3}" r="9" fill="#96632f"/>`).join('')}</svg>`;
+const POR_CIMA = { kundalini: luzes, geomancia: pontos };
+
 const pedidas = process.argv.slice(2), ids = [...Object.keys(CENAS), ...Object.keys(SOLTAS), 'arvore'].filter(id => !pedidas.length || pedidas.includes(id));
 await mkdir(PARA, { recursive: true });
-for (const id of ids) { const capa = id === 'kundalini' ? sharp(await (await recorte(CENAS[id])).png().toBuffer()).composite([{ input: Buffer.from(luzes) }]) : id === 'arvore' ? sharp(Buffer.from(arvore())) : CENAS[id] ? await recorte(CENAS[id]) : await montar(SOLTAS[id]), { size } = await capa.webp({ quality: 76, effort: 6 }).toFile(`${PARA}${id}.webp`); console.log(id, `${(size / 1024).toFixed(1)} KB`); }
+for (const id of ids) { const capa = POR_CIMA[id] ? sharp(await (await recorte(CENAS[id])).png().toBuffer()).composite([{ input: Buffer.from(POR_CIMA[id]) }]) : id === 'arvore' ? sharp(Buffer.from(arvore())) : CENAS[id] ? await recorte(CENAS[id]) : await montar(SOLTAS[id]), { size } = await capa.webp({ quality: 76, effort: 6 }).toFile(`${PARA}${id}.webp`); console.log(id, `${(size / 1024).toFixed(1)} KB`); }
