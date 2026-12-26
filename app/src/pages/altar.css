@@ -801,7 +801,7 @@
 .elemental-hoje p { margin: 0; text-align: center; }
 .elemental-mundo { gap: 32px; }
 
-/* "Como estou hoje?", o jin do Taoismo e as duas salas novas da Alquimia (ADR-031, seção 36). A roda usa `.wicca-circulo`; a luz gira até o quarto do elemento. */
+/* "Como estou hoje?", o jin do Taoismo e as duas salas novas da Alquimia (ADR-031, seção 38). A roda usa `.wicca-circulo`; a luz gira até o quarto do elemento. */
 .corpo-roda > b { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 90deg, rgb(var(--el-canvas) / .74) 90deg 360deg); rotate: var(--giro); transition: rotate var(--ds-duration-settle) ease; pointer-events: none; }
 .corpo-roda button { inline-size: max-content; translate: -50% -50%; place-content: center; }
 .corpo-roda button span { padding: 5px 12px 6px; border: 1px solid rgb(var(--el-gold) / .55); font-size: var(--ds-text-body); }

@@ -1,4 +1,4 @@
-/** "Como estou hoje?" (ADR-031, seção 36): a roda das qualidades, que vira de um elemento para outro, e um minuto de movimento para cada um. Mora numa sala da Magia elemental. Nada é guardado nem vale pontos. */
+/** "Como estou hoje?" (ADR-031, seção 38): a roda das qualidades, que vira de um elemento para outro, e um minuto de movimento para cada um. Mora numa sala da Magia elemental. Nada é guardado nem vale pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ExternalLink, Play, Sparkles, Square } from 'lucide-react';
 import { ELEMENTO_NA_RODA, ESTADOS, GESTOS_DO_CORPO, QUALIDADES, SEGUNDOS_DO_PASSO, TEXTOS_DO_CORPO, comoVirou, elementoDaRoda, escolher, gestoDoCorpo, type Roda } from '@/lib/altar/guias/corpo';

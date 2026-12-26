@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A seção 36 do ADR-031 (Matheus, 25/12/2026): "Como estou hoje?" e os quatro gestos, as três forças do tai chi, a espagíria e o laboratório em casa.
+// A seção 38 do ADR-031 (Matheus, 25/12/2026): "Como estou hoje?" e os quatro gestos, as três forças do tai chi, a espagíria e o laboratório em casa.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/corpo'; export * from './src/lib/altar/guias/jin'; export * from './src/lib/altar/guias/oficina-da-alquimia'; export { RETRATOS } from './src/lib/altar/guias/elemental'; export { TEXTOS_DA_ALQUIMIA } from './src/lib/altar/guias/alquimia'; export { LIMITES } from './src/lib/altar/tipos'; export { LIMITES as DA_LISTA } from './src/lib/listas/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': './src' }, logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

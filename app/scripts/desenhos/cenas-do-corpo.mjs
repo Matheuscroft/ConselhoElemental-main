@@ -1,5 +1,5 @@
 /**
- * As cenas da seção 36 do ADR-031: a roda das qualidades e os quatro gestos do corpo (Magia elemental), as três forças do tai chi (Taoismo), a planta que se
+ * As cenas da seção 38 do ADR-031: a roda das qualidades e os quatro gestos do corpo (Magia elemental), as três forças do tai chi (Taoismo), a planta que se
  * separa em três e as quatro receitas de casa (Alquimia). Usam os ajudantes de `cenas-elementais.mjs`, no mesmo bloco. As pessoas não têm rosto.
  */
 /** Cada cena mora na página dela. */

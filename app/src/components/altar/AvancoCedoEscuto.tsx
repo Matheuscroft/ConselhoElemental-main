@@ -1,4 +1,4 @@
-/** "Avanço, cedo ou escuto?" (ADR-031, seção 36): três forças treinadas do tai chi e quatro perguntas que sugerem uma. Mora na página do Taoismo. Nada é guardado nem vale pontos. */
+/** "Avanço, cedo ou escuto?" (ADR-031, seção 38): três forças treinadas do tai chi e quatro perguntas que sugerem uma. Mora na página do Taoismo. Nada é guardado nem vale pontos. */
 import { useState } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { JEITOS, PERGUNTAS_DO_JEITO, TEXTOS_DO_JIN, jeitoPorId, qualJeito, type Jeito, type JeitoId } from '@/lib/altar/guias/jin';

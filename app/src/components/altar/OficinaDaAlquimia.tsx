@@ -1,4 +1,4 @@
-/** Duas salas da Alquimia (ADR-031, seção 36): a espagíria, com a planta que se separa em três e se junta, e o laboratório em casa, com quatro receitas. O que se escreve aqui não é guardado, e nada vale pontos. */
+/** Duas salas da Alquimia (ADR-031, seção 38): a espagíria, com a planta que se separa em três e se junta, e o laboratório em casa, com quatro receitas. O que se escreve aqui não é guardado, e nada vale pontos. */
 import { useState } from 'react';
 import { ExternalLink, ListPlus, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';

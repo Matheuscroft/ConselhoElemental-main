@@ -372,7 +372,7 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 
 - **Ficha:** nome, tipo, para quê, ingredientes (com ligação às plantas do Jardim), quando fez, até quando guardar e o que achou.
 - **O app registra a receita da pessoa; não receita.** Sem dose, sem indicação e sem promessa de cura.
-- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir. **Exceção aprovada por Matheus em 25/12/2026:** vinagre, fermento de pão e sal de ervas, só como comida, no "Laboratório em casa" (seção 36).
+- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir. **Exceção aprovada por Matheus em 25/12/2026:** vinagre, fermento de pão e sal de ervas, só como comida, no "Laboratório em casa" (seção 38).
 - **Pontos:** cadastrar não paga. Preparar com um ritual paga como ritual, pela regra que já existe.
 
 **Transmutação mental (fase 8, com a Opus).** Levar um estado ao seu oposto, do medo à coragem, pela atenção e pela vontade. É o que o Caibalion ensina, com as leis do Mentalismo, da Vibração e da Polaridade.
@@ -679,7 +679,7 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Rascunho do app:** exemplos, perguntas, gestos, pesos e desenhos. O que é de autores e estudos está nas fontes da página.
 - **Arquivos:** `lib/altar/guias/magia.ts`; `components/altar/PaginaDaMagia.tsx` e `PortaDaMagia.tsx`; `scripts/desenhos/cenas-da-magia.mjs` (`desenhar-cenas.mjs --magia`, 13 cenas); `tests/altar/magia.test.mjs`.
 
-### 36. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
+### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
 
 Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.
 
