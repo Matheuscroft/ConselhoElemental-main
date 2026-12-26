@@ -1,4 +1,4 @@
-/** A Cabala (ADR-031, seção 49): um pomar murado é o desenho e o índice, e cada lugar dele abre uma sala, uma por vez. Mora em `/altar?cabala=…`, com o nome de uma sala ou de uma cena. Ler, tocar nas letras e contar os dias não dão pontos. */
+/** A Cabala (ADR-031, seção 52): um pomar murado é o desenho e o índice, e cada lugar dele abre uma sala, uma por vez. Mora em `/altar?cabala=…`, com o nome de uma sala ou de uma cena. Ler, tocar nas letras e contar os dias não dão pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A Cabala por dentro (ADR-031, seção 49): as salas do pomar, as qualidades, as letras, os 49 dias, os desenhos e os cuidados. A Árvore da Vida tem o teste dela.
+// A Cabala por dentro (ADR-031, seção 52): as salas do pomar, as qualidades, as letras, os 49 dias, os desenhos e os cuidados. A Árvore da Vida tem o teste dela.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/cabala-pomar'; export { acharSala } from './src/lib/altar/guias/salas'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES } from './src/lib/altar/tipos'; export { FICHAS } from './src/lib/altar/compendio'; export { DESTINOS, PERGUNTAS } from './src/lib/altar/guias/magia'; export { PORTAS } from './src/lib/altar/explorar';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': `${process.cwd()}/src` }, loader: { '.json': 'json' } });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

@@ -881,7 +881,7 @@ Responde à pergunta de Matheus: de onde vem o costume de pedir coisas a anjos. 
 - **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-da-mesopotamia.mjs`), com a opção `--mesopotamia`, e a capa em Explorar.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sete-portoes` e `quatro-ventos`, valem como qualquer ritual. Testes em `tests/altar/mesopotamia.test.mjs`.
 
-### 49. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
+### 52. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
 
 - **Onde:** `/altar?cabala=<sala ou cena>`, pela porta Fé e oração em Explorar, por quatro fichas de cabala do Compêndio e por O que é magia. O guia é `lib/altar/guias/cabala-pomar.ts`; `cabala.ts` continua sendo o da Árvore da Vida.
 - **Quem fica no centro:** a tradição judaica, de onde as outras vieram. A cristã e a hermética têm uma sala cada, do lado de fora do muro. A hermética leva à Árvore da Vida, que continua com a página dela.
