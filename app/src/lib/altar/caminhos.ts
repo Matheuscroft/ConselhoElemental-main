@@ -22,7 +22,7 @@ const NOMES: Record<GrupoDeCaminho, readonly string[]> = {
     'Hermetismo', 'Corpus Hermeticum', 'Tábua de Esmeralda', 'Caibalion', 'Alquimia ocidental', 'Paracelsismo', 'Magia natural', 'Teurgia', 'Magia cerimonial',
     'Magia salomônica', 'Goétia', 'Abramelin', 'Magia enoquiana', 'Magia planetária', 'Cabala hermética', 'Golden Dawn', 'Thelema',
     'Rosacruz', 'Martinismo', 'Teosofia', 'Caminhos da mão esquerda e direita', 'Satanismo de LaVey', 'Luciferianismo', 'Satanismo teísta',
-    'Picatrix e magia astral', 'Franz Bardon', 'Maçonaria', 'Gnosticismo', 'Gnose de Samael Aun Weor', 'Quarto Caminho', 'Antroposofia',
+    'Picatrix e magia astral', 'Geomancia', 'Franz Bardon', 'Maçonaria', 'Gnosticismo', 'Gnose de Samael Aun Weor', 'Quarto Caminho', 'Antroposofia',
   ],
   bruxaria: [
     'Paganismo', 'Paganismo celta', 'Paganismo romano',

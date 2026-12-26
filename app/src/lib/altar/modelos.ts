@@ -234,6 +234,23 @@ export const MODELOS: readonly Modelo[] = [
     p('silencio', 'Pare onde chegou. Respire e repare em qual das sete foi mais difícil.', { minutos: 2 }),
     p('escrita', 'Escreva essa voz e a sua resposta, com as suas palavras.'),
   ] },
+  { id: 'pergunta-a-terra', nome: 'Pergunta à terra', resumo: 'Quatro linhas de pontos no papel, e uma figura para pensar.', materiais: ['papel'], passos: [
+    p('silencio', 'Sente-se com os pés no chão. Respire até a pergunta ficar simples.', { minutos: 1 }),
+    p('escrita', 'Escreva a pergunta, em uma frase, sobre algo que você possa fazer.'),
+    p('gesto', 'Risque quatro linhas de pontos, uma embaixo da outra, sem contar.'),
+    p('gesto', 'Em cada linha, ligue os pontos de dois em dois. No fim, sobra um ou sobram dois.'),
+    p('escrita', 'Desenhe ao lado só o que sobrou. É a sua figura.'),
+    p('silencio', 'Olhe para ela. Note se você sentiu alívio ou aperto.', { minutos: 2 }),
+    p('escrita', 'Escreva uma coisa pequena que você vai fazer com isso.'),
+  ] },
+  { id: 'duas-tacas', nome: 'Duas taças', resumo: 'Uma se esvazia e a outra se recebe, como a Perda e o Ganho.', materiais: ['agua'], passos: [
+    p('gesto', 'Encha dois copos com água de beber e ponha um de cada lado.'),
+    p('palavra', 'Segure o primeiro e diga o que você quer deixar ir.'),
+    p('oferenda', 'Vire essa água numa planta ou na terra, devagar.'),
+    p('silencio', 'Fique um instante com o copo vazio na mão.', { minutos: 1 }),
+    p('palavra', 'Segure o segundo e diga o que você quer receber.'),
+    p('gesto', 'Beba devagar, prestando atenção no gosto.'),
+  ] },
   { id: 'cantar-em-silencio', nome: 'Cantar em silêncio', resumo: 'Um canto sem som, como Hermes ensina ao filho.', passos: [
     p('gesto', 'Sente-se com as costas retas. Se quiser, acenda uma luz pequena.'),
     p('silencio', 'Respire devagar. Solte o ar um pouco mais longo do que puxou.', { minutos: 2 }),
