@@ -779,6 +779,12 @@
 .grecia-rios [data-rio='lete'] { stroke: rgb(172 142 220); }
 @media (prefers-reduced-motion: reduce) { .grecia-fio g, .grecia-raizes g, .grecia-esfera, .grecia-rios path { transition: none; } }
 
+/* A magia elemental: o que falta hoje e a lista de tradições, que usam as classes da Bruxaria e do Budismo. */
+.elemental-hoje { display: grid; gap: 12px; margin-block-start: 12px; }
+.elemental-hoje:empty { display: none; }
+.elemental-hoje p { margin: 0; text-align: center; }
+.elemental-mundo { gap: 32px; }
+
 /* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
 .magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
 .magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }

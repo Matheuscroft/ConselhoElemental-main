@@ -27,6 +27,7 @@ const EXPLORAR = [
   { nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica' },
   { nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=' },
   { nome: 'Wicca', texto: 'O altar, a Deusa e o Deus, o círculo e a Rede', para: '/altar?wicca=' },
+  { nome: 'Magia elemental', texto: 'Fogo, água, ar e terra, e qual é o seu', para: '/altar?elemental=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Teosofia', texto: 'Os sete corpos, a forma dos sentimentos e os sete raios', para: '/altar?teosofia=' },
   { nome: 'Budismo', texto: 'As quatro verdades, o caminho e como meditar, num jardim', para: '/altar?budismo=' },

@@ -50,6 +50,10 @@ export const BRUXARIA: Readonly<Record<string, TextoLongo>> = {
     historia: 'É a forma mais livre do paganismo moderno, comum na América do Norte e nas ilhas britânicas. Faz o contrário do reconstrucionismo: em vez de seguir com rigor um povo ou uma época, reúne ideias de vários.',
     crencas: 'Cada pessoa monta o próprio caminho, com crenças, ritos e regras seus. Costumam ficar em comum o respeito aos deuses antigos, a visão mágica do mundo e o cuidado com a Terra.',
   },
+  'magia-elemental': {
+    historia: 'O nome é de hoje. As peças são antigas: as quatro raízes de Empédocles, as qualidades de Aristóteles, os seres de Paracelso e os objetos da magia cerimonial. No século XX, a Wicca levou tudo isso para o círculo, e livros simples de magia natural, como os de Scott Cunningham, para a cozinha e o quintal.',
+    crencas: 'Fogo, água, ar e terra estão na natureza e em cada pessoa. Praticar é se aproximar de cada um com vela, banho, respiração ou plantio, e buscar equilíbrio entre eles. Muita gente conta um quinto, que une os outros. Não há iniciação nem uma lista única de regras.',
+  },
   stregheria: {
     historia: 'Tem raízes italianas e ítalo-americanas. Raven Grimassi ensinou a sua versão, a tradição Aradiana, a partir de 1980. Ela se inspira em Aradia, ou o Evangelho das Bruxas, livro que Charles Leland publicou em 1899. Leland dizia ter encontrado um culto de bruxas que vinha da Toscana medieval, ideia que os historiadores rejeitam. Há estudiosos que veem a Stregheria como um ramo da Wicca, e muitos praticantes discordam.',
     crencas: 'Honra uma Deusa da Lua e um Deus Cornífero, de modo parecido com a Wicca. O nome de Aradia, figura do livro de Leland, batiza a linha de Grimassi.',

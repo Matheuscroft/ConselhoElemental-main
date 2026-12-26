@@ -27,7 +27,7 @@ const NOMES: Record<GrupoDeCaminho, readonly string[]> = {
   bruxaria: [
     'Paganismo', 'Paganismo celta', 'Paganismo romano',
     'Wicca', 'Bruxaria tradicional', 'Bruxaria verde', 'Bruxaria de cozinha', 'Bruxaria lunar', 'Bruxaria do mar', 'Bruxaria de cristais',
-    'Bruxaria hedge (da cerca)', 'Bruxaria eclética', 'Stregheria', 'Druidismo moderno', 'Paganismo nórdico (Heathenry, Ásatrú)',
+    'Bruxaria hedge (da cerca)', 'Bruxaria eclética', 'Magia elemental', 'Stregheria', 'Druidismo moderno', 'Paganismo nórdico (Heathenry, Ásatrú)',
     'Helenismo', 'Kemetismo', 'Feitiçaria', 'Wicca diânica, Feri e Reclaiming', 'Fé nativa eslava e Romuva', 'Povos fino-bálticos',
     'Discordianismo',
   ],
