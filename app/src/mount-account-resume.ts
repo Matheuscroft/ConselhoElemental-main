@@ -42,7 +42,7 @@ export async function mountAccountResume(root: HTMLElement) {
     const title=document.createElement('h1');title.textContent='Confira seu acesso';title.tabIndex=-1;
     const message=document.createElement('p');message.textContent='A retomada não foi concluída. Suas atividades e tentativas pendentes continuam neste navegador. Entre para conferir as versões.';
     const link=document.createElement('a');link.href='/?progresso=conta';link.textContent='Conferir conta e progresso';
-    const forget=document.createElement('button');forget.type='button';forget.textContent='Esquecer acesso salvo';
+    const forget=document.createElement('button');forget.type='button';forget.className='ds-botao';forget.dataset.tipo='secundario';forget.textContent='Esquecer acesso salvo';
     forget.onclick=()=>{
       try{
         // Explicit action: clears this device and this tab. A restore may already have rotated the saved pair.

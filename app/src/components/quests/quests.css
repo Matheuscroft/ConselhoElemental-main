@@ -1,9 +1,8 @@
 /*
  * Trilhas de conquistas (Jornadas, Grandes Obras, QuestHub), na linguagem dos
  * blocos: acento do elemento por --elem-acento, ouro so no conquistado e no
- * unico CTA primario, raios 12/16/50%. Sem hex: tudo vem de --el-*, --element-*,
- * --ds-* e dos tokens do sistema. Os botoes .quest-primary/-secondary/-text-button
- * espelham o ds-botao (sem sombra 3D, sem pilula).
+ * fio, raios 12/16/50%. Sem hex: tudo vem de --el-*, --element-*, --ds-* e dos
+ * tokens do sistema. Os botoes sao os do app (botao-ceu.css e botao-fita.css).
  */
 .quest-hub,.quest-home,.quest-dialog,.quest-catalog { --quest-gold: rgb(var(--el-gold,213 182 111)); --quest-ink: rgb(var(--el-canvas,8 11 18)); --quest-text: rgb(var(--el-text,242 239 231)); --quest-muted: rgb(var(--el-muted,170 180 196)); --quest-ease-out: var(--ds-ease); --quest-press: var(--ds-duration-press); --quest-panel: var(--ds-duration-reveal); color: var(--quest-text); }
 .quest-hub { max-width: 960px; margin-inline: auto; }
@@ -14,17 +13,6 @@
 .quest-section-heading p { color: var(--quest-muted); font-size: var(--ds-text-small); margin-top: 8px; line-height: 1.6; max-width: 52ch; }
 .quest-section-heading>a,.quest-related a,.quest-origin { display: inline-flex; align-items: center; gap: 8px; color: rgb(var(--el-gold) / .8); min-height: 44px; }
 .quest-section-heading>a { flex-shrink: 0; }
-.quest-primary,.quest-secondary,.quest-text-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 10px 16px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--ds-raio-controle); background: none; box-shadow: none; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: transform var(--quest-press) var(--quest-ease-out), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.quest-primary { background: var(--quest-gold); color: var(--quest-ink); }
-.quest-secondary { border-color: color-mix(in srgb, var(--elem-acento) 60%, transparent); color: var(--elem-acento); }
-.quest-text-button { color: var(--quest-muted); }
-.quest-primary:active:not(:disabled),.quest-secondary:active:not(:disabled),.quest-text-button:active:not(:disabled) { transform: scale(.98); }
-.quest-primary:disabled,.quest-secondary:disabled,.quest-text-button:disabled { opacity: .45; cursor: not-allowed; }
-@media (hover:hover) {
-  .quest-primary:hover { background: color-mix(in srgb, var(--quest-gold) 88%, white); }
-  .quest-secondary:hover { background: color-mix(in srgb, var(--elem-acento) 10%, transparent); }
-  .quest-text-button:hover { background: rgb(var(--el-muted) / .08); }
-}
 :is(.quest-hub,.quest-home,.quest-dialog) :is(button,a,input,select,summary):focus-visible,.quest-view-switch a:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .quest-picker,.quest-form>label,.quest-form fieldset,.quest-form label { display: grid; gap: 6px; font-size: var(--ds-text-micro); color: var(--quest-muted); min-width: 0; }
 .quest-picker { margin-bottom: var(--ds-ritmo-cabeca); }
@@ -64,7 +52,7 @@
 .quest-resume :is(button,a) { flex-shrink: 0; }
 .quest-notice,.quest-error { padding: 12px; background: color-mix(in srgb, var(--ds-perigo) 10%, rgb(var(--el-canvas))); border: 1px solid color-mix(in srgb, var(--ds-perigo) 45%, transparent); border-radius: var(--ds-raio-controle); color: var(--ds-perigo); font-size: var(--ds-text-small); line-height: 1.6; margin-bottom: 16px; }
 /* Folha: canvas opaco, sem vidro, no mesmo desenho de .ds-folha. */
-.quest-dialog { width: min(560px,calc(100vw - 24px)); max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 24px; background: rgb(var(--el-canvas)); border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); scroll-padding: 20px; }
+.quest-dialog { width: min(560px,calc(100vw - 24px)); max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 24px; background: rgb(var(--el-canvas)); scroll-padding: 20px; }
 .quest-dialog [data-slot=dialog-header] { padding-right: 26px; text-align: left; }
 .quest-dialog [data-slot=dialog-title] { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-title); line-height: 1.3; color: var(--quest-text); }
 .quest-dialog [data-slot=dialog-description] { color: var(--quest-muted); line-height: 1.65; }
@@ -76,13 +64,14 @@
 .cr-escolhas > .qc-forma { justify-items: center; align-content: center; gap: 4px; min-block-size: 96px; padding: 12px 8px; text-align: center; color: rgb(var(--el-muted)); }
 .qc-forma > svg { color: rgb(var(--el-muted)); transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .qc-forma strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-body); font-weight: 600; color: rgb(var(--el-text)); }
+.cr-escolhas > .qc-forma[aria-pressed='true'] small { color: rgb(255 255 255 / .84); }
 .qc-forma small { font-size: var(--ds-text-micro); line-height: 1.3; color: rgb(var(--el-muted)); }
 .qc-forma[aria-pressed='true'] > svg { color: var(--cr-acento); }
 .qc-capitulo { display: grid; gap: 6px; }
 .qc-capitulo > .cr-subtitulo { margin: 0; }
 .qc-linhas { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .qc-linha { display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
-.qc-linha > .ds-botao { min-block-size: 44px; min-inline-size: 44px; padding: 0; display: grid; place-items: center; }
+.qc-linha > .ds-botao { min-inline-size: 44px; }
 .qc-linha .cr-campo input { min-block-size: 48px; padding-block: 10px; font-size: var(--ds-text-body); }
 .qc-no { position: relative; display: grid; place-items: center; inline-size: 28px; block-size: 28px; }
 .qc-no > i { position: absolute; inset: 4px; box-sizing: border-box; border: 1.5px solid var(--mat-latao); background: rgb(var(--el-canvas)); transform: rotate(45deg); }
@@ -97,7 +86,6 @@
 .quest-home .ds-secao { margin-top: 0; }
 @media(max-width:600px) {
   .quest-section-heading { align-items: stretch; flex-direction: column; gap: 16px; }
-  .quest-section-heading>.quest-primary { align-self: flex-start; }
   .quest-banner { padding: 20px 16px; gap: 14px; align-items: flex-start; }
   .quest-banner-seal { flex-basis: 46px; width: 46px; height: 56px; }
   .quest-banner-seal svg { width: 28px; height: 28px; }
@@ -108,7 +96,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .quest-step:is(:hover,:active) .quest-step-stone { transform: none; }
-  .quest-primary,.quest-secondary,.quest-text-button,.quest-step-chevron,.quest-step-stone,.quest-step-stone::after { transition: none; }
+  .quest-step-chevron, .quest-step-stone, .quest-step-stone::after { transition: none; }
 }
 
 .quest-dialog>[data-slot=dialog-close] { width: 44px; height: 44px; display: grid; place-items: center; top: 10px; right: 10px; }
@@ -155,7 +143,7 @@
 
 /* R12-C: catalog navigation and composition share the trail identity. */
 .quest-catalog { max-width: 960px; margin-inline: auto; }
-.quest-catalog-actions { display: grid; gap: 8px; flex-shrink: 0; }
+.quest-catalog-actions { display: grid; gap: 24px; flex-shrink: 0; }
 .quest-catalog-card { display: grid; gap: 2px; }
 .quest-catalog :is(button,a,input):focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .quest-catalog-rune { width: fit-content; color: var(--quest-gold); margin: 0 auto 16px; padding: 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: var(--ds-raio-runa); background: rgb(var(--el-gold) / .06); }
@@ -196,7 +184,6 @@ details.activity-guide[open] > summary > svg { transform: none; }
 .quest-chapter summary:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 4px; border-radius: var(--ds-raio-controle); }
 details.quest-chapter[open] > summary .ds-runa-chevron { transform: rotate(180deg); }
 .quest-chapter-rune { display: grid; place-items: center; flex: 0 0 auto; color: var(--elem-acento); }
-.quest-chapter-content>.quest-primary { width: 100%; margin-bottom: 12px; }
 .quest-chapter-content>p { color: var(--quest-muted); font-size: var(--ds-text-small); line-height: 1.7; margin-bottom: 12px; }
 .quest-chapter-content ul { display: grid; list-style: none; margin: 0; padding: 0; }
 .quest-chapter-content li strong { font-size: var(--ds-text-small); line-height: 1.5; overflow-wrap: anywhere; font-weight: 500; }
@@ -231,10 +218,9 @@ details.quest-chapter[open] > summary .ds-runa-chevron { transform: rotate(180de
 
 /* Catalogo de Jornadas e Grandes Obras (onda 2F): ritmo entre vitrines e acoes do cabecalho. */
 .quest-catalog-card + .quest-catalog-card { margin-top: var(--ds-ritmo-lista); }
-.ds-cabecalho-acao.quest-catalog-actions { display: grid; gap: 8px; }
+.ds-cabecalho-acao.quest-catalog-actions { display: grid; gap: 24px; }
 .quest-catalog .ds-cifras { margin-bottom: 0; }
 .quest-catalog-detail .ds-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.quest-catalog-detail .ds-botao[href] { text-decoration: none; }
 
 /* Estilo do guia (Jornadas e Grandes Obras): molduras em sequência, convite único, recolhíveis ornados. */
 .quest-catalog > :is(.ds-moldura, .ds-convite) + :is(.ds-moldura, .ds-convite, .quest-catalog-actions, .ds-nota, .ds-grupo) { margin-block-start: var(--ds-ritmo-secao); }

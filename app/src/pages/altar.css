@@ -5,6 +5,8 @@
 .altar-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-block: 10px; min-width: 0; }
 .altar-linha > div:first-child, .altar-linha > .altar-marca + div, .altar-servidor > .altar-sigilo + div { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .altar-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ds-folha .altar-botoes:has(> [data-tipo='primario']) { justify-content: center; }
+.ds-folha .altar-botoes > [data-tipo='primario'] { flex: 1 1 100%; }
 .altar-selos { display: inline-flex; gap: 4px; }
 .altar-selos > i { display: inline-flex; color: var(--elem-acento); }
 .altar-anotado { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
@@ -61,7 +63,6 @@
 /* Fase 2: pontos do dia e repetição nos Ciclos. */
 .modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
 .modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
-.modulo-altar .altar-repetir > .ds-botao { justify-self: start; }
 
 /* Fase 3: objetos consagrados. */
 @media (max-width: 30rem) { .modulo-altar > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; } }
@@ -72,7 +73,8 @@
 .modulo-altar .altar-poderes > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
 .modulo-altar .altar-poder { display: grid; align-content: start; gap: 2px; min-block-size: 44px; padding: 10px 12px; text-align: start; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; overflow-wrap: anywhere; }
 .modulo-altar .altar-poder small { color: rgb(var(--el-muted)); }
-.modulo-altar .altar-poder[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); }
+.modulo-altar :is(.altar-poder, .altar-marcas button, .altar-pistas button, .cenas-gestos button)[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.modulo-altar :is(.altar-poder, .altar-pistas button, .cenas-gestos button)[aria-pressed='true'] small { color: rgb(255 255 255 / .84); }
 .modulo-altar .altar-poder:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-foto { display: block; max-inline-size: 100%; max-block-size: 40dvh; margin-inline: auto; border-radius: 12px; object-fit: contain; }
 
@@ -87,9 +89,8 @@
 .modulo-altar .altar-com-marca { display: flex; align-items: center; gap: 12px; }
 .modulo-altar .altar-com-marca > .altar-pratica { flex: 1; min-inline-size: 0; }
 .modulo-altar .altar-marcas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 8px; }
-.modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: 10px; background: none; }
+.modulo-altar .altar-marcas button { display: block; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: none; }
 .modulo-altar .altar-marcas button .altar-sigilo { stroke-width: 28; }
-.modulo-altar .altar-marcas button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
 .modulo-altar .altar-marcas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-sigilo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .modulo-altar .altar-letras { letter-spacing: .2em; overflow-wrap: anywhere; }
@@ -113,7 +114,6 @@
 .modulo-altar .altar-sombra[data-integrada] { border-inline-start-color: var(--elem-acento, rgb(var(--el-gold))); }
 .modulo-altar .altar-pistas { display: grid; gap: 8px; max-block-size: 20rem; margin: 0; padding: 2px; overflow-y: auto; list-style: none; }
 .modulo-altar .altar-pistas button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
-.modulo-altar .altar-pistas button[aria-pressed='true'] { border-color: var(--elem-acento, rgb(var(--el-gold))); background: color-mix(in srgb, var(--elem-acento, rgb(var(--el-gold))) 14%, transparent); }
 .modulo-altar .altar-pistas button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .modulo-altar .altar-pistas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 
@@ -141,6 +141,7 @@
 @media (prefers-reduced-motion: reduce) { .modulo-altar .altar-pedra { transition: none; } }
 
 /* Compêndio (fase 8). */
+.compendio-listas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; --botao-letra: var(--ds-text-small); --botao-lado: 10px; }
 .compendio-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow-wrap: anywhere; }
 .compendio-ficha p { margin: 0; line-height: 1.6; }
 .compendio-ficha dl { display: grid; gap: 16px; margin: 0; }
@@ -214,7 +215,7 @@
 .altar-ritual-nome > h2 { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-display); line-height: 1.2; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
 .altar-ritual .altar-guia { font-size: var(--ds-text-title); line-height: 1.45; text-wrap: balance; }
 .altar-ritual .altar-feito { font-family: var(--ds-font-heading); font-size: var(--ds-text-display); color: rgb(var(--el-gold)); }
-.altar-ritual .altar-pe > .ds-botao { flex: none; padding-inline: 14px; white-space: nowrap; }
+.altar-ritual .altar-pe > .ds-botao { --botao-folga: 14px; flex: none; white-space: nowrap; }
 .altar-ritual .altar-pe { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); }
 .altar-escrita { display: grid; gap: 10px; min-width: 0; }
 .altar-escrita > .ds-elo { justify-self: center; }
@@ -281,7 +282,6 @@
 @keyframes cena-pendulo { from { rotate: 24deg; } to { rotate: -24deg; } }
 .modulo-altar .cenas-gestos { display: grid; gap: 8px; }
 .modulo-altar .cenas-gestos button { min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; text-align: start; overflow-wrap: anywhere; }
-.modulo-altar .cenas-gestos button[aria-pressed="true"] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
 .modulo-altar .cenas-gestos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 
 /* O altar para ver. x e y dos objetos vão de 0 a 100 sobre o pano; quem está mais à frente aparece um pouco maior. */
@@ -332,7 +332,7 @@
 .altar-materiais button { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; inline-size: 100%; block-size: 100%; padding: 8px 4px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 12px; background: rgb(255 255 255 / .03); color: rgb(var(--el-text)); font-size: var(--ds-text-small); line-height: 1.25; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
 .altar-materiais button > img { inline-size: 56px; block-size: 56px; object-fit: contain; }
 .altar-materiais button > svg { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; color: rgb(var(--el-gold)); }
-.altar-materiais button[aria-pressed='true'] { border-color: rgb(var(--el-gold) / .85); background: rgb(var(--el-gold) / .1); }
+.altar-materiais button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .altar-materiais button:disabled { cursor: default; }
 .altar-catalogo { display: grid; gap: 12px; min-inline-size: 0; }
 .altar-catalogo .altar-materiais { margin-block-start: 8px; }
@@ -473,8 +473,8 @@
 .bruxaria-usa small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .modulo-altar .bruxaria-fazer h4 { margin: 0 0 4px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
 .bruxaria-indice { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.bruxaria-indice button { display: grid; place-items: center; min-block-size: 48px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; opacity: .6; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
-.bruxaria-indice img { inline-size: 100%; block-size: 44px; object-fit: cover; border-radius: 10px; }
+.bruxaria-indice button { display: grid; place-items: center; min-block-size: 48px; padding: 0; border: 0; border-radius: var(--ds-raio-controle); background: none; cursor: pointer; opacity: .6; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.bruxaria-indice img { inline-size: 100%; block-size: 44px; object-fit: cover; border-radius: var(--ds-raio-controle); }
 .bruxaria-indice [aria-current] { opacity: 1; }
 .bruxaria-indice [aria-current] img { box-shadow: 0 0 0 2px rgb(var(--el-gold)); }
 .bruxaria-indice button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
@@ -507,7 +507,8 @@
 .runas-usadas small, .runas-composta small, .runas-grade small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .runas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 8px; }
 .runas-grade button { display: grid; justify-items: center; gap: 4px; min-block-size: 76px; padding: 8px 2px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; }
-.runas-grade button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.runas-grade button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.runas-grade button[aria-pressed='true'] small { color: rgb(255 255 255 / .84); }
 .runas-grade button:disabled { opacity: .45; }
 .runas-grade button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .runas-composta { display: grid; justify-items: center; gap: 8px; text-align: center; }
@@ -613,7 +614,7 @@
 /* Planetas (ADR-031, seção 21): o traço passa por trás dos números. */
 .planetas-escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: 8px; }
 .planetas-escolha button { display: grid; justify-items: center; gap: 6px; min-block-size: 76px; padding: 10px 2px 8px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; font-size: var(--ds-text-small); }
-.planetas-escolha button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
+.planetas-escolha button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .planetas-escolha button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 .planetas-escolha img { inline-size: 36px; block-size: 36px; object-fit: contain; }
 .planetas-selos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-block: 8px; }
@@ -638,15 +639,14 @@
 .taoismo-fio { fill: none; stroke: rgb(var(--el-gold)); stroke-width: 2; }
 .taoismo-gira { transition: rotate var(--ds-duration-reveal) var(--ds-ease); }
 .taoismo-passos, .taoismo-ordens { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.modulo-altar :is(.taoismo-passos, .taoismo-ordens) button { min-inline-size: 48px; min-block-size: 44px; padding: 4px 12px; border: 1px solid var(--ds-fio); border-radius: 999px; background: none; color: inherit; }
-.modulo-altar :is(.taoismo-passos, .taoismo-ordens) [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
+.modulo-altar :is(.taoismo-passos, .taoismo-ordens) button { min-inline-size: 48px; min-block-size: 44px; padding: 4px 12px; border: 1px solid var(--ds-fio); border-radius: var(--ds-raio-controle); background: none; color: inherit; }
+.modulo-altar :is(.taoismo-passos, .taoismo-ordens, .taoismo-bagua) [aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .modulo-altar :is(.taoismo-passos, .taoismo-ordens, .taoismo-montar, .taoismo-bagua) button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 .taoismo-hora { display: grid; gap: 4px; justify-items: center; font-size: var(--ds-text-lead); }
 .taoismo-hora input { inline-size: min(100%, 24rem); block-size: 44px; accent-color: rgb(var(--el-gold)); }
 .taoismo-bagua { position: relative; inline-size: min(100%, 24rem); aspect-ratio: 1; margin: 12px auto; }
 .taoismo-bagua > svg { position: absolute; inset: 29%; inline-size: 42%; block-size: 42%; }
 .modulo-altar .taoismo-bagua button { position: absolute; display: grid; justify-items: center; align-content: center; gap: 2px; inline-size: 72px; min-block-size: 54px; padding: 4px 0; translate: -50% -50%; white-space: nowrap; border: 1px solid transparent; border-radius: 12px; background: none; color: rgb(var(--el-text)); font-size: var(--ds-text-small); }
-.modulo-altar .taoismo-bagua [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .16); }
 .taoismo-bagua button svg { inline-size: 32px; block-size: 27px; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 5; }
 .taoismo-montar { display: grid; justify-items: center; gap: 0; }
 .modulo-altar .taoismo-montar button { display: grid; align-items: center; inline-size: min(100%, 12rem); min-block-size: 44px; padding: 0; border: 0; background: none; }

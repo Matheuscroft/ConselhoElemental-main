@@ -630,14 +630,13 @@ export const Rituais: React.FC = () => {
         <CapaDeAba capa="rituais" variante="difusa" titulo={rota.label} subtitulo={`${rota.description}.`} acao={
           <button
             type="button"
-            className="rit-novo"
+            className="ds-botao rit-novo"
             data-tipo="primario"
+            data-forma="fita"
+            data-curta=""
             onClick={() => { setQuickElement(filterElement ?? 'terra'); setShowQuickCreate(true); }}
           >
-            <span className="rit-novo-placa">
-              <span className="rit-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>
-              Novo encargo
-            </span>
+            <ArcaneIcon name="criar" size={18} />Novo encargo
           </button>
         } />
       )}
@@ -920,7 +919,7 @@ export const Rituais: React.FC = () => {
             {editingTaskId && <CampoDaIntencao intencao={intencaoDoEditado} />}
             {editArea === 'none' && !isAggregatorLocked && <RitualElementChoice value={editElement} onChange={setEditElement} />}
             {/* Área Primária e Subárea Primária */}
-            <div className="grid grid-cols-2 gap-3 pb-4">
+            <div className="grid gap-3 pb-4">
               <div className="ds-campo">
                 <span>Área Primária</span>
                 <Select 
@@ -1012,7 +1011,7 @@ export const Rituais: React.FC = () => {
               </div>
 
               {enableSecondary && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3">
                   <div className="ds-campo">
                     <span>Área Secundária</span>
                     <Select 
@@ -1107,7 +1106,7 @@ export const Rituais: React.FC = () => {
               </div>
 
               {enableTertiary && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3">
                   <div className="ds-campo">
                     <span>Área Terciária</span>
                     <Select 
@@ -1287,13 +1286,11 @@ const EmptyState: React.FC<EmptyStateProps> = ({ type, onCreate, filtered, onCle
 
 /** Explicit selection, independent of optional life-area categorization. */
 function RitualElementChoice({ value, onChange }: { value: ElementId; onChange: (element: ElementId) => void }) {
-  return <fieldset className="space-y-2">
-    <legend className="ds-nota">Elemento do encargo</legend>
-    <div className="grid grid-cols-4 gap-2">
-      {(Object.keys(ELEMENTS) as ElementId[]).map(id => <button key={id} type="button"
-        className="ds-botao h-auto flex-col gap-1 px-1 py-2" data-element={id} data-tipo={value === id ? 'secundario' : 'fantasma'}
-        aria-pressed={value === id} onClick={() => onChange(id)}>
-        <ElementIcon element={id} size={24} /><span>{ELEMENTS[id].name}</span>
+  return <fieldset className="ds-campo">
+    <legend>Elemento do encargo</legend>
+    <div className="ds-fichas rit-elementos">
+      {(Object.keys(ELEMENTS) as ElementId[]).map(id => <button key={id} type="button" data-element={id} aria-pressed={value === id} onClick={() => onChange(id)}>
+        <ElementIcon element={id} size={24} />{ELEMENTS[id].name}
       </button>)}
     </div>
   </fieldset>;

@@ -13,7 +13,7 @@
 .orb-astros { position: relative; display: flex; gap: 4px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .orb-astros::-webkit-scrollbar { display: none; }
 .orb-astros button { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; color: rgb(var(--el-muted)); }
-.orb button[aria-pressed="true"] { color: var(--latao); background: rgb(var(--el-gold) / .1); border-color: rgb(var(--el-gold) / .4); }
+.orb button[aria-pressed="true"] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 
 .orb-mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .orb-palco { margin: 0 -8px; min-height: 280px; }
@@ -47,15 +47,11 @@
 .orb-faixa i { position: absolute; top: 0; bottom: 0; background: var(--orb-retro); }
 .orb-pontas { display: flex; justify-content: space-between; gap: 12px; margin: 0 8px; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .orb-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.orb-linha > button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--fio); border-radius: 12px; font-size: var(--ds-text-small); font-weight: 600; }
-.orb-linha > button:disabled { opacity: .45; }
-.orb-linha > .orb-mover { justify-content: center; color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: transparent; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45); }
 /* Passo do tempo: − 1 dia | Mover o tempo | + 1 dia, numa linha só, com o central ocupando o meio. */
 .orb-linha.orb-passo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-.orb-linha.orb-passo > button { justify-content: center; white-space: nowrap; }
+.orb-linha.orb-passo > button { white-space: nowrap; }
 /* A data ocupa a linha; Agora fica ao lado, discreto. */
 .orb-linha.orb-data { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.orb-linha.orb-data > button:not(.seletor-ficha) { border-color: transparent; color: rgb(var(--el-gold)); background: transparent; }
 .orb .orb-tempo input[type="date"] { width: auto; min-height: 44px; padding: 0 10px; border: 1px solid var(--fio); }
 
 .orb-leitura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; font-variant-numeric: tabular-nums; }

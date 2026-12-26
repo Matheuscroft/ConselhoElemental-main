@@ -26,6 +26,7 @@ import { nivelAtual } from '@/lib/atelie/plano';
 import { NIVEIS, SITUACOES_DA_ARTE, midiasDe, obrasDe, proximoEvento, tipoDe, topicosDe } from '@/lib/atelie/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import './liceu.css';
 import './atelie.css';
 
@@ -46,6 +47,7 @@ export function AtelieArte() {
   const descartar = useDescartarFotosDoAtelie();
   const itens = useAppStore(state => state.atelieItens), registros = useAppStore(state => state.atelieRegistros);
   const [editar, setEditar] = useState(false), [aba, setAba] = useState<Aba>('hoje');
+  const [pedir, confirmacao] = useConfirmar();
   // A obra escolhida na página dela: para a sessão que vai começar ou para as fotos que vão abrir.
   const [obraDaSessao, setObraDaSessao] = useState(''), [obraDasFotos, setObraDasFotos] = useState(''), [todas, setTodas] = useState(false);
   const navigate = useNavigate(), aberto = useRelogios()[chaveDoRelogio('sessao', arteId)], emAberto = !!aberto && (aberto.desde !== null || aberto.antes > 0);
@@ -122,13 +124,15 @@ export function AtelieArte() {
       </Tabs>
 
       <div className="atelie-rodape">
-        <button type="button" className="ds-elo" onClick={() => {
-          if (window.confirm(`Tirar "${arte.nome}"? As sessões já feitas continuam valendo.`)) { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); esquecerRelogios(arte.id); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); }
-        }}>Tirar do Ateliê</button>
+        <button type="button" className="ds-elo" onClick={() => pedir({
+          titulo: `Tirar "${arte.nome}"?`, texto: 'As obras, as fotos e o plano dela saem junto. As sessões já feitas continuam valendo.', acao: 'Tirar do Ateliê',
+          aoConfirmar: () => { descartar([...midiasDe(itens, arte.id), ...obras.flatMap(obra => midiasDe(itens, obra.id))]); esquecerRelogios(arte.id); useAppStore.getState().removerArte(arte.id); navigate('/atelie'); },
+        })}>Tirar do Ateliê</button>
       </div>
     </div>
     <JanelaDaArte aberta={editar} arte={arte} aoFechar={() => setEditar(false)} aoSalvar={() => setEditar(false)} />
     {sessao && <FolhaDaSessao arte={arte} aberta rodarAoAbrir={!emAberto} obraInicial={obraDaSessao || undefined} aoFechar={fecharSessao} />}
+    {confirmacao}
   </AppLayout>;
 }
 

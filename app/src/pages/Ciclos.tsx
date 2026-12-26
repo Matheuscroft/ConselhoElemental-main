@@ -151,6 +151,7 @@ import { oficioEmFolga } from '@/stores/app/oficio';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { Habit, SemanticType } from '@/types';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 type ChildExecutionType = SemanticType;
 type HabitSemanticMetadata = Habit & {
@@ -314,6 +315,7 @@ export const Ciclos: React.FC = () => {
   // Nada é apagado em um toque: o menu só abre a pergunta.
   const [exclusao, setExclusao] = useState<{ nome: string; aviso: string; excluir: () => void } | null>(null);
   const pedirExclusao = (nome: string, aviso: string, excluir: () => void) => setExclusao({ nome, aviso, excluir });
+  const [pedir, confirmacao] = useConfirmar();
   const [sequenceNameDraft, setSequenceNameDraft] = useState('');
   const [sequenceDraftDaysOfWeek, setSequenceDraftDaysOfWeek] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [sequenceDraftMemberIds, setSequenceDraftMemberIds] = useState<string[]>([]);
@@ -760,6 +762,11 @@ export const Ciclos: React.FC = () => {
     resetExecutionTracking();
   }, [resetExecutionTracking]);
 
+  const pedirParada = () => pedir({
+    titulo: 'Cancelar a execução deste ciclo?', texto: 'Os itens já feitos continuam marcados. O tempo da etapa atual não é registrado.', acao: 'Cancelar a execução', manter: 'Continuar',
+    aoConfirmar: () => { stopTimer(); closeExecutionMode(); },
+  });
+
   const handleExecutionModalChange = (open: boolean) => {
     if (open) {
       setShowExecutionMode(true);
@@ -771,11 +778,7 @@ export const Ciclos: React.FC = () => {
       return;
     }
 
-    const shouldCancel = window.confirm('Cancelar a execução deste ciclo?');
-    if (!shouldCancel) return;
-
-    stopTimer();
-    closeExecutionMode();
+    pedirParada();
   };
 
   const finalizeExecutionCycle = useCallback((medidoAntes?: unknown) => {
@@ -884,11 +887,7 @@ export const Ciclos: React.FC = () => {
   const handleExecutionCancel = () => {
     if (!activeHabit) return;
 
-    const shouldCancel = window.confirm('Cancelar a execução deste ciclo?');
-    if (!shouldCancel) return;
-
-    stopTimer();
-    closeExecutionMode();
+    pedirParada();
   };
 
   const handleTimerModalChange = (open: boolean) => {
@@ -954,10 +953,13 @@ export const Ciclos: React.FC = () => {
     const item = itemDaBotica(habit);
     if (!item) return;
     const cedo = item.horarios.filter((h) => doseAindaNaoChegou(selectedDate, h.hora, new Date())).map((h) => h.hora);
-    if (marcar && cedo.length && !window.confirm(`Marcar também o que ainda não chegou (${cedo.join(', ')})?`)) return;
-    const { takeBoticaDose, undoBoticaDose } = useAppStore.getState();
-    try { item.horarios.forEach((h) => { if (marcar) takeBoticaDose(item.id, h.id, selectedDate); else undoBoticaDose(item.id, h.id, selectedDate); }); }
-    catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível marcar.'); }
+    const aplicar = () => {
+      const { takeBoticaDose, undoBoticaDose } = useAppStore.getState();
+      try { item.horarios.forEach((h) => { if (marcar) takeBoticaDose(item.id, h.id, selectedDate); else undoBoticaDose(item.id, h.id, selectedDate); }); }
+      catch (error) { toast.error(error instanceof Error ? error.message : 'Não foi possível marcar.'); }
+    };
+    if (marcar && cedo.length) pedir({ titulo: 'Marcar todas as doses do dia?', texto: `${cedo.length === 1 ? 'Uma ainda não chegou' : 'Algumas ainda não chegaram'}: ${cedo.join(', ')}.`, acao: 'Marcar todas', tipo: 'primario', aoConfirmar: aplicar });
+    else aplicar();
   };
 
   // O ciclo da Maré conclui pelo registro do dia: o checkbox abre o registro em vez de marcar por conta própria.
@@ -1002,8 +1004,9 @@ export const Ciclos: React.FC = () => {
       const { items } = dailyQuantity(habit.dailyEntries ?? [], selectedDate, UNIDADE_AGUA);
       const { mlBebidos } = registrosAoDesmarcar(items, metaDaAgua(habit, selectedDate));
       // Goles registrados à mão só saem com um sim.
-      if (mlBebidos > 0 && !window.confirm(`Desmarcar apaga ${mlBebidos.toLocaleString('pt-BR')} ml dos últimos registros de água. Continuar?`)) return;
-      useAppStore.getState().uncheckHydrationDay(selectedDate);
+      const desmarcar = () => useAppStore.getState().uncheckHydrationDay(selectedDate);
+      if (mlBebidos > 0) pedir({ titulo: 'Desmarcar a água do dia?', texto: `Isso apaga ${mlBebidos.toLocaleString('pt-BR')} ml dos últimos registros de água.`, acao: 'Desmarcar', aoConfirmar: desmarcar });
+      else desmarcar();
     });
   };
 
@@ -1909,8 +1912,8 @@ export const Ciclos: React.FC = () => {
       <MotionConfig reducedMotion="user">
       <div ref={cenaRef} className="cycles-workspace" data-entrada={entrada} style={luzDaSemana}>
       <CapaDeAba capa="ciclos" variante="difusa" titulo={rota.label} subtitulo="Hábitos nos dias da sua recorrência" acao={
-        <button ref={newCycleTriggerRef} type="button" className="cyc-novo" data-tipo="primario" onClick={() => setShowQuickCreateCycle(true)}>
-          <span className="cyc-novo-placa"><span className="cyc-novo-gema" aria-hidden="true"><ArcaneIcon name="criar" size={14} /></span>Novo ciclo</span>
+        <button ref={newCycleTriggerRef} type="button" className="ds-botao cyc-novo" data-tipo="primario" data-forma="fita" data-curta="" onClick={() => setShowQuickCreateCycle(true)}>
+          <ArcaneIcon name="criar" size={18} />Novo ciclo
         </button>
       } />
       <section className="ds-moldura ciclos-resumo" aria-label="Pontuação e maestria">
@@ -1927,7 +1930,7 @@ export const Ciclos: React.FC = () => {
       <div className="cycle-day-altar">
       <div className="cycle-day-luz" aria-hidden="true" />
       <section className="cycle-day-panel ds-moldura" aria-label="Dia da rotina">
-        <CycleCalendarNavigation selectedDate={selectedDate} onPrevious={goToPreviousDay} onNext={goToNextDay} onToday={goToToday}
+        <CycleCalendarNavigation selectedDate={selectedDate} emHoje={isSameDay(selectedDate, new Date()) && isSameDay(visibleDaysCenterDate, new Date())} onPrevious={goToPreviousDay} onNext={goToNextDay} onToday={goToToday}
           onSelect={date => selectCalendarDate(date)} />
 
         <div ref={reelBlocoRef}>
@@ -2347,7 +2350,7 @@ export const Ciclos: React.FC = () => {
               })()}
             </div>
           ) : (
-            displayedMixedCards.length > 0 ? <div className="ds-convite cycle-filter-empty cycle-empty" data-compact="true"><SigilDiamond /><h3>Nenhum ciclo corresponde aos filtros</h3><p>Altere a busca ou veja todos os itens desta data.</p><button type="button" onClick={() => setCycleFilters({ query: '', element: 'all', status: 'all' })}>Ver todos os ciclos do dia</button></div> : <EmptyState onCreate={() => setShowQuickCreateCycle(true)} />
+            displayedMixedCards.length > 0 ? <div className="ds-convite cycle-filter-empty cycle-empty" data-compact="true"><SigilDiamond /><h3>Nenhum ciclo corresponde aos filtros</h3><p>Altere a busca ou veja todos os itens desta data.</p><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setCycleFilters({ query: '', element: 'all', status: 'all' })}>Ver todos os ciclos do dia</button></div> : <EmptyState onCreate={() => setShowQuickCreateCycle(true)} />
           )}
         </AnimatePresence>
       </motion.div>
@@ -2366,11 +2369,10 @@ export const Ciclos: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            className="h-8"
             ref={newSequenceTriggerRef}
             onClick={() => { setSequenceQuery(''); setShowQuickCreateSequence((prev) => !prev); }}
           >
-            <Plus className="w-3 h-3 mr-1" />
+            <Plus aria-hidden="true" />
             Nova Sequência
           </Button>
         </div>
@@ -2386,9 +2388,9 @@ export const Ciclos: React.FC = () => {
 
         {sequenceSummaries.length > 0 && <><label className="ds-campo cycle-search mb-4" data-tipo="busca"><Search size={18} aria-hidden="true" /><span className="sr-only">Buscar sequências</span><input type="search" value={sequenceQuery} onChange={event => setSequenceQuery(event.target.value)} placeholder="Buscar sequência ou ciclo atual" /></label>
         <p className="cycle-library-count" role="status">{visibleSequenceSummaries.length} de {sequenceSummaries.length} sequências</p></>}
-        {sequenceSummaries.length > 0 && visibleSequenceSummaries.length === 0 && <div className="cycle-filter-empty"><p>Nenhuma sequência encontrada.</p><button type="button" onClick={() => setSequenceQuery('')}>Limpar busca</button></div>}
+        {sequenceSummaries.length > 0 && visibleSequenceSummaries.length === 0 && <div className="cycle-filter-empty"><p>Nenhuma sequência encontrada.</p><button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setSequenceQuery('')}>Limpar busca</button></div>}
         {sequenceSummaries.length === 0 ? (
-          <div className="ds-convite cycle-welcome-showcase"><span className="cycle-welcome-art seq-cadeia" aria-hidden="true"><i /><i /><i /></span><div><h3>Um passo leva ao próximo</h3><p>Reúna seus ciclos em uma sequência e acompanhe qual está na vez.</p><Button onClick={() => setShowQuickCreateSequence(true)} className="cycle-primary"><Plus size={18} aria-hidden="true" />Criar sequência</Button></div></div>
+          <div className="ds-convite cycle-welcome-showcase"><span className="cycle-welcome-art seq-cadeia" aria-hidden="true"><i /><i /><i /></span><div><h3>Um passo leva ao próximo</h3><p>Reúna seus ciclos em uma sequência e acompanhe qual está na vez.</p><Button onClick={() => setShowQuickCreateSequence(true)}><Plus size={18} aria-hidden="true" />Criar sequência</Button></div></div>
         ) : (
           <div className="space-y-2">
             <p className="text-xs text-white/45">Abra uma sequência para ver os passos e gerenciar sua execução. A ordem da rotina é ajustada na aba Rotina.</p>
@@ -2400,10 +2402,10 @@ export const Ciclos: React.FC = () => {
                   return { id: membership.id, name: member?.title || member?.title || 'Ciclo indisponível', current: member?.id === item.currentHabit?.id };
                 })}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-fitness-primary hover:bg-white/5 disabled:opacity-30"><SkipForward size={15} /></button>
-                  <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => toggleCycleSequenceActive(item.sequence.id)}>{item.sequence.status === 'ACTIVE' ? 'Pausar' : 'Retomar'}</Button>
-                  <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => resetCycleSequenceToStart(item.sequence.id)}>Reiniciar</Button>
-                  <Button size="sm" variant="outline" className="h-8 rounded-lg border-white/10 px-2.5 text-xs" onClick={() => item.sequence.memberRestriction === 'WORKOUT' || item.currentHabit?.sourceModule === 'modulo_treino' ? navigate(`/fitness?sequence=${encodeURIComponent(item.sequence.id)}`) : openCycleSequenceEditor(item.sequence.id)}>Detalhes</Button>
+                  <button type="button" title="Pular a vez" aria-label={`Pular a vez de ${item.sequence.name}`} disabled={!canSkipSequence(item.sequence)} onClick={() => handleSkipSequence(item.sequence.id)} className="ds-botao" data-tipo="secundario" data-icone=""><SkipForward aria-hidden="true" /></button>
+                  <Button size="sm" variant="outline" onClick={() => toggleCycleSequenceActive(item.sequence.id)}>{item.sequence.status === 'ACTIVE' ? 'Pausar' : 'Retomar'}</Button>
+                  <Button size="sm" variant="outline" onClick={() => resetCycleSequenceToStart(item.sequence.id)}>Reiniciar</Button>
+                  <Button size="sm" variant="outline" onClick={() => item.sequence.memberRestriction === 'WORKOUT' || item.currentHabit?.sourceModule === 'modulo_treino' ? navigate(`/fitness?sequence=${encodeURIComponent(item.sequence.id)}`) : openCycleSequenceEditor(item.sequence.id)}>Detalhes</Button>
                 </div>
               </CycleSequenceShowcase>
             ))}
@@ -2515,7 +2517,7 @@ export const Ciclos: React.FC = () => {
             {editingHabitIsChild && (
               <fieldset className="space-y-2">
                 <legend className="text-sm text-white/70">Tipo de subitem</legend>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="rec-par" data-colunas="1">
                   {([
                     { type: 'valuable', title: 'Pontuável', description: 'Área e recompensa' },
                     { type: 'structural', title: 'Checklist', description: 'Concluir sem pontuação' },
@@ -2528,13 +2530,9 @@ export const Ciclos: React.FC = () => {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => handleSelectEditChildType(type)}
-                        className={`rounded-lg border p-3 text-left transition-colors ${selected
-                          ? 'border-mystic-arcane bg-mystic-arcane/20 text-white'
-                          : 'border-white/10 bg-white/[0.03] text-white/70 hover:border-white/25 hover:bg-white/[0.07]'
-                        }`}
                       >
-                        <span className="block text-sm font-medium">{title}</span>
-                        <span className="mt-1 block text-xs text-white/50">{description}</span>
+                        <strong>{title}</strong>
+                        <small>{description}</small>
                       </button>
                     );
                   })}
@@ -2637,13 +2635,13 @@ export const Ciclos: React.FC = () => {
                 <button type="button" aria-label="Diminuir pontuação" title="Diminuir pontuação"
                   onClick={() => setEditPoints((value) => Math.max(1, value - 1))}
                   disabled={isEditAggregatorLocked || editPoints <= 1}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/15 text-white/75 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">
+                  className="ds-botao" data-tipo="secundario" data-icone="">
                   <ArrowDown size={16} aria-hidden="true" />
                 </button>
                 <button type="button" aria-label="Aumentar pontuação" title="Aumentar pontuação"
                   onClick={() => setEditPoints((value) => Math.min(100, value + 1))}
                   disabled={isEditAggregatorLocked || editPoints >= 100}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/15 text-white/75 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">
+                  className="ds-botao" data-tipo="secundario" data-icone="">
                   <ArrowUp size={16} aria-hidden="true" />
                 </button>
               </div>
@@ -2703,19 +2701,11 @@ export const Ciclos: React.FC = () => {
               )}
             </div>}
 
-            <div className="flex gap-3 pt-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowQuickEdit(false)}
-                className="flex-1 border-white/20"
-              >
+            <div className="cycle-editor-acoes">
+              <Button variant="link" onClick={() => setShowQuickEdit(false)}>
                 Cancelar
               </Button>
-              <Button
-                onClick={handleSaveEdit}
-                disabled={!editName.trim()}
-                className="flex-1 bg-mystic-arcane hover:bg-mystic-arcane/80"
-              >
+              <Button onClick={handleSaveEdit} disabled={!editName.trim()}>
                 Salvar
               </Button>
             </div>
@@ -2760,7 +2750,7 @@ export const Ciclos: React.FC = () => {
 
               <div className="rounded-xl border border-white/10 p-3 bg-black/20">
                 <p className="text-xs text-white/60 mb-2">Dias da semana da sequência</p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="cycle-dias">
                   {WEEKDAYS_SHORT.map((label, dayIndex) => {
                     const selectedDays = sequenceDraftDaysOfWeek;
                     const active = selectedDays.includes(dayIndex);
@@ -2776,11 +2766,6 @@ export const Ciclos: React.FC = () => {
 
                           setSequenceDraftDaysOfWeek(nextDays);
                         }}
-                        className={`px-2 py-1 rounded-md text-xs border transition-colors ${
-                          active
-                            ? 'bg-mystic-gold/20 border-mystic-gold/50 text-mystic-gold'
-                            : 'bg-white/5 border-white/15 text-white/60 hover:bg-white/10'
-                        }`}
                         aria-pressed={active} aria-label={WEEKDAYS[dayIndex]} title={WEEKDAYS[dayIndex]}
                       >
                         {label}
@@ -2806,6 +2791,7 @@ export const Ciclos: React.FC = () => {
                   </Select>
                   <Button
                     size="sm"
+                    variant="outline"
                     onClick={() => {
                       if (sequenceHabitToAdd === 'none') return;
                       setSequenceDraftMemberIds((current) => [...current, sequenceHabitToAdd]);
@@ -2849,28 +2835,25 @@ export const Ciclos: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-1">
                           <Button
-                            size="sm"
+                            size="icon"
                             variant="outline"
-                            className="h-7 px-2"
                             aria-label={`Mover ${habit?.title || 'ciclo'} para cima`} onClick={() => moveDraftSequenceMember(membership.habitId, 'up')}
                           >
-                            <ArrowUp className="w-3 h-3" />
+                            <ArrowUp aria-hidden="true" />
                           </Button>
                           <Button
-                            size="sm"
+                            size="icon"
                             variant="outline"
-                            className="h-7 px-2"
                             aria-label={`Mover ${habit?.title || 'ciclo'} para baixo`} onClick={() => moveDraftSequenceMember(membership.habitId, 'down')}
                           >
-                            <ArrowDown className="w-3 h-3" />
+                            <ArrowDown aria-hidden="true" />
                           </Button>
                           <Button
-                            size="sm"
+                            size="icon"
                             variant="outline"
-                            className="h-7 px-2 text-red-300"
                             aria-label={`Remover ${habit?.title || 'ciclo'} da sequência`} onClick={() => setSequenceDraftMemberIds((current) => current.filter((id) => id !== membership.habitId))}
                           >
-                            <X className="w-3 h-3" />
+                            <X aria-hidden="true" />
                           </Button>
                         </div>
                       </div>
@@ -2879,20 +2862,9 @@ export const Ciclos: React.FC = () => {
                 )}
               </div>
 
-              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div className="cycle-editor-acoes border-t border-white/10">
                 <Button
-                  variant="outline"
-                  className="border-red-400/40 text-red-300 hover:bg-red-500/10"
-                  onClick={() => {
-                    const { id, name } = selectedSequenceSummary.sequence;
-                    pedirExclusao(name, 'Só a sequência é apagada; os ciclos dela continuam na rotina.', () => { deleteCycleSequence(id); setSelectedSequenceId(null); });
-                  }}
-                >
-                  Excluir sequência
-                </Button>
-
-                <Button
-                  variant="outline"
+                  variant="link"
                   onClick={() => {
                     setSelectedSequenceId(null);
                     setSequenceHabitToAdd('none');
@@ -2902,6 +2874,15 @@ export const Ciclos: React.FC = () => {
                 </Button>
                 <Button type="button" disabled={!sequenceNameDraft.trim()} onClick={handleSaveCycleSequenceDraft}>
                   Salvar alterações
+                </Button>
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    const { id, name } = selectedSequenceSummary.sequence;
+                    pedirExclusao(name, 'Só a sequência é apagada; os ciclos dela continuam na rotina.', () => { deleteCycleSequence(id); setSelectedSequenceId(null); });
+                  }}
+                >
+                  <Trash2 size={16} aria-hidden="true" />Excluir sequência
                 </Button>
               </div>
             </div>
@@ -2932,17 +2913,18 @@ export const Ciclos: React.FC = () => {
       </div>
       </MotionConfig>
       <AlertDialog open={!!exclusao} onOpenChange={(aberto) => { if (!aberto) setExclusao(null); }}>
-        <AlertDialogContent className="cycle-dialog">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="break-words">Excluir {exclusao?.nome}?</AlertDialogTitle>
             <AlertDialogDescription>{exclusao?.aviso} Não dá para desfazer.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Manter</AlertDialogCancel>
-            <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => exclusao?.excluir()}>Excluir</AlertDialogAction>
+            <AlertDialogAction data-tipo="perigo" onClick={() => exclusao?.excluir()}>Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {confirmacao}
     </AppLayout>
   );
 };

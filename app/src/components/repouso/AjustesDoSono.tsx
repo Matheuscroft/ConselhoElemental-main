@@ -34,9 +34,9 @@ export function AjustesDoSono({ aberta, aoFechar, meta, faixa, idade, aoMudarMet
       <section className="ajuste" aria-labelledby="ajuste-meta">
         <h3 id="ajuste-meta">Meta por noite</h3>
         <div className="repouso-meta">
-          <button type="button" className="ds-elo" aria-label="Diminuir 15 minutos" disabled={meta <= faixa.minimo} onClick={() => aoMudarMeta(meta - PASSO_DA_META)}><Minus size={20} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Diminuir 15 minutos" disabled={meta <= faixa.minimo} onClick={() => aoMudarMeta(meta - PASSO_DA_META)}><Minus size={20} aria-hidden="true" /></button>
           <output aria-live="polite"><b>{duracao(meta)}</b></output>
-          <button type="button" className="ds-elo" aria-label="Aumentar 15 minutos" disabled={meta >= faixa.maximo} onClick={() => aoMudarMeta(meta + PASSO_DA_META)}><Plus size={20} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label="Aumentar 15 minutos" disabled={meta >= faixa.maximo} onClick={() => aoMudarMeta(meta + PASSO_DA_META)}><Plus size={20} aria-hidden="true" /></button>
         </div>
         <div className="ajuste-faixa" aria-hidden="true"><span className="repouso-trilho"><i style={{ inlineSize: `${parte}%` }} /></span></div>
         <p className="ajuste-limites"><span>{duracao(faixa.minimo)}</span><span>recomendado {idade === null ? 'para adultos' : faixa.rotulo}</span><span>{duracao(faixa.maximo)}</span></p>

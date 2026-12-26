@@ -31,8 +31,8 @@ export function DialogoAlerta({ open, onOpenChange, titulo, descricao, cancelar,
       </DialogoCabeca>
       <AlertDialogFooter className="dg-pe">
         <div className="dg-pe-acoes">
-          <AlertDialogCancel className="dg-btn" data-tipo="secundario">{cancelar}</AlertDialogCancel>
-          <AlertDialogAction className="dg-btn" data-tipo={perigo ? 'perigo' : 'primario'} onClick={onConfirm}>{confirmar}</AlertDialogAction>
+          <AlertDialogCancel>{cancelar}</AlertDialogCancel>
+          <AlertDialogAction data-tipo={perigo ? 'perigo' : 'primario'} onClick={onConfirm}>{confirmar}</AlertDialogAction>
         </div>
       </AlertDialogFooter>
     </AlertDialogContent>

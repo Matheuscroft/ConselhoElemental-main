@@ -106,12 +106,12 @@ export function FocoInicial({ despertou = false, aoConcluir, aoVoltar }: {
         </div>
 
         <div className="pesquisa-acoes">
-          <button type="button" className="pesquisa-primaria" onClick={aoConcluir}>
+          <button type="button" className="ds-botao pesquisa-primaria" data-tipo="primario" onClick={aoConcluir}>
             <span>Continuar</span>
             <ArrowRight size={20} aria-hidden="true" />
           </button>
           <div className="pesquisa-extra">
-            <button type="button" className="pesquisa-secundaria" onClick={aoVoltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
+            <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoVoltar}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
           </div>
         </div>
       </div>

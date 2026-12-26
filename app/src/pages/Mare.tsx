@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MoreHorizontal, PencilLine, Plus, Settings2, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
-import { AguaDoHumor } from '@/components/mare/AguaDoHumor';
+import { AguaDoHumor, corViva } from '@/components/mare/AguaDoHumor';
 import { AjustesDaMare } from '@/components/mare/AjustesDaMare';
 import { CalendarioDaMare } from '@/components/mare/CalendarioDaMare';
 import { DiasDaMare } from '@/components/mare/DiasDaMare';
@@ -22,6 +22,7 @@ import { mareNosCiclos } from '@/stores/app/mare';
 import { useAppStore } from '@/stores/appStore';
 import './repouso.css';
 import '@/styles/folha-de-ajustes.css';
+import '@/styles/botao-mare.css';
 import './mare.css';
 
 type Aba = 'dia' | 'calendario' | 'padroes';
@@ -69,14 +70,14 @@ export function Mare() {
     <div className="elemental-system mare">
       <nav aria-label="Navegação da Maré" className="ds-trilha mare-trilha">
         <Link className="ds-elo" to={areaHref('agua', AREA_EMOCOES)}><ArrowLeft size={16} aria-hidden="true" />Emoções &amp; Saúde Mental</Link>
-        <button type="button" className="repouso-engrenagem" aria-label="Ajustes da Maré" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
+        <button type="button" className="mare-engrenagem" aria-label="Ajustes da Maré" onClick={() => setAjustes(true)}><Settings2 size={20} aria-hidden="true" /></button>
       </nav>
       <header className="ds-topo-guia"><h1>Maré</h1><p>Seus sentimentos, dia a dia.</p></header>
       <Abas base={id} rotulo="Seções da Maré" ativa={aba} aoMudar={nova => irPara(selecionado, nova)} abas={ABAS} />
 
       {aba === 'dia' && <div role="tabpanel" aria-labelledby={`${id}-aba-dia`}>
         <DiasDaMare registros={mares} hoje={hoje} selecionado={selecionado} pausada={aberto} energia={energiaDoDia(mares, selecionado)} aoEscolher={dia => irPara(dia)} aoTocar={() => setRegistrando(true)} />
-        <div className="mare-resumo" key={`${selecionado}-${valor}`}>
+        <div className="mare-resumo" key={`${selecionado}-${valor}`} style={valor === null ? undefined : { '--mare-viva': corViva(valor) } as CSSProperties}>
           <p className="mare-degrau"><strong>{valor === null ? (selecionado === hoje ? 'Como você está?' : 'Sem registro') : degrauDe(valor).nome}</strong></p>
           <p className="mare-dica">{valor === null ? (selecionado === hoje ? 'Um gesto já basta.' : 'Dá para registrar este dia agora.') : doDia.length > 1 ? `Pela média de ${doDia.length} registros` : nomes(doDia[0]?.emocoes ?? [], EMOCOES) || 'O humor do dia'}</p>
           <button type="button" className="ds-botao" data-tipo={valor === null ? 'primario' : 'secundario'} data-element="agua" onClick={() => setRegistrando(true)}><Plus size={16} aria-hidden="true" />{valor === null ? 'Registrar' : 'Outro registro'}</button>
@@ -116,8 +117,8 @@ export function Mare() {
       <AlertDialogContent>
         <AlertDialogHeader><AlertDialogTitle>Apagar todos os registros da Maré?</AlertDialogTitle>
           <AlertDialogDescription>Todos os registros de humor, emoções, motivos e notas saem deste aparelho e da sua conta, e os pontos desses dias saem junto. Não dá para desfazer.</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { removeAllMares(); setAjustes(false); toast('Todos os registros foram apagados.'); }}>Apagar</AlertDialogAction></AlertDialogFooter>
+        <AlertDialogFooter><AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { removeAllMares(); setAjustes(false); toast('Todos os registros foram apagados.'); }}>Apagar</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   </AppLayout>;

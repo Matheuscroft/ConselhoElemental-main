@@ -114,18 +114,7 @@
   text-shadow: var(--sombra-1);
 }
 .noticia__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.noticia__ver {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0 0.875rem;
-  border-radius: 12px;
-  font-size: var(--ds-text-micro);
-  font-weight: 600;
-  color: rgb(var(--el-text));
-  background: rgb(255 255 255 / 10%);
-  border: 1px solid var(--noticia-acento);
-  cursor: pointer;
-}
+.noticia__ver { flex: none; }
 .noticia__fechar {
   flex: none;
   display: grid;
@@ -140,7 +129,7 @@
   border: 0;
   cursor: pointer;
 }
-.noticia__fechar:focus-visible, .noticia__ver:focus-visible { outline: 2px solid var(--noticia-acento); outline-offset: 2px; }
+.noticia__fechar:focus-visible { outline: 2px solid var(--noticia-acento); outline-offset: 2px; }
 
 /* The time left: a hairline that empties along the bottom edge, paused with the timer. */
 .noticia__tempo {

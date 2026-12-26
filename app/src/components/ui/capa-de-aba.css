@@ -108,8 +108,6 @@
   text-shadow: 1px 2px 0 rgb(0 0 0 / .5);
 }
 .capa-acao { flex: 0 0 auto; margin-inline-start: auto; }
-/* Os botões principais das abas pedem a largura da coluna; no pé da capa ficam do tamanho da placa. */
-.capa-aba .capa-acao > button { inline-size: 176px; }
 
 @media (prefers-reduced-motion: reduce) {
   .capa-imagem { animation: none; transition: none; }
@@ -120,7 +118,7 @@
 
 /*
  * Variante difusa em vidro líquido: cartão baixo, a arte da aba de borda a borda e, flutuando sobre ela, uma lente de
- * vidro com o título (e outra com a ação). O vidro desfoca e satura o que está atrás; a borda pega a luz do alto à
+ * vidro com o título. O vidro desfoca e satura o que está atrás; a borda pega a luz do alto à
  * esquerda. Raios concêntricos (cartão 28 = lente 20 + respiro 8). Sem desfoque no navegador, ou com "reduzir
  * transparência" ligado, a lente vira uma placa quase opaca.
  */
@@ -175,8 +173,7 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .1);
 }
 
-.capa-difusa .capa-texto,
-.capa-difusa .capa-acao > :not([data-tipo="primario"]) {
+.capa-difusa .capa-texto {
   position: relative;
   border: 0;
   background:
@@ -190,10 +187,10 @@
     inset 0 0 14px rgb(255 255 255 / .08), 0 8px 22px rgb(0 0 0 / .34);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .capa-difusa .capa-texto, .capa-difusa .capa-acao > :not([data-tipo="primario"]) { background: rgb(14 22 44 / .9); }
+  .capa-difusa .capa-texto { background: rgb(14 22 44 / .9); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .capa-difusa .capa-texto, .capa-difusa .capa-acao > :not([data-tipo="primario"]) { background: rgb(14 22 44 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .capa-difusa .capa-texto { background: rgb(14 22 44 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .capa-difusa .capa-texto { grid-area: texto; justify-self: start; align-self: end; display: grid; max-inline-size: 100%; padding: 10px 18px 12px; border-radius: 20px; }
@@ -220,7 +217,7 @@
 /* A ação vai no alto à direita e o título no pé: assim nenhuma das duas lentes espreme a outra. */
 .capa-difusa .capa-acao { grid-area: acao; align-self: start; justify-self: end; margin: 0; }
 /* As placas de latão pintam o conteúdo em camada absoluta: sem largura própria, o botão fica com zero. */
-.capa-aba.capa-difusa .capa-acao > button[data-tipo="primario"] { inline-size: min(208px, 72cqi); }
+.capa-difusa .capa-acao > [data-tipo="primario"] { inline-size: min(208px, 72cqi); }
 @media (min-width: 768px) {
   .capa-difusa { --capa-alto-difusa: 152px; margin: 0 0 18px; }
 }
@@ -324,13 +321,3 @@
   --m1: rgb(226 168 92 / .28); --m2: rgb(80 110 186 / .6); --m3: rgb(28 44 100 / .92); --m4: rgb(150 140 200 / .3);
   --capa-base: rgb(11 16 36); --capa-claro: rgb(232 224 210);
 }
-
-/* A ação é uma cápsula do mesmo vidro, com alvo de 44 px. */
-.capa-difusa .capa-acao > :not([data-tipo="primario"]) {
-  inline-size: auto; min-block-size: 44px;
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 0 16px; border-radius: 999px;
-  font-size: var(--ds-text-small); font-weight: 600; line-height: 1;
-  text-decoration: none; white-space: nowrap;
-}
-.capa-difusa .capa-acao > :is(a, button):is(:link, :visited, :enabled, :hover, :active) { color: rgb(246 230 188); }

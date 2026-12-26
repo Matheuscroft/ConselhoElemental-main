@@ -17,7 +17,7 @@ export function ForgeDraftCard({ draft, recem = false, onClassify, onEdit, onDel
       </summary>
       <div className="forge-draft-notes">{draft.notes || 'Você pode acrescentar detalhes em Editar ideia.'}</div>
     </details>
-    <div className="forge-draft-actions">
+    <div className="forge-draft-actions" data-curto="">
       <button className="ds-botao" data-tipo="fantasma" type="button" onClick={() => onClassify(draft.id)} aria-label={`Classificar ${draft.title}`}><ArcaneIcon name="forja" size={20} />Classificar ideia</button>
       <DropdownMenu><DropdownMenuTrigger asChild><button className="ds-botao" data-icone="" data-tipo="fantasma" type="button" id={`forge-options-${draft.id}`} aria-label={`Opções de ${draft.title}`}><ArcaneIcon name="mais" size={20} /></button></DropdownMenuTrigger>
         <DropdownMenuContent className="ds-menu forge-menu" align="end">

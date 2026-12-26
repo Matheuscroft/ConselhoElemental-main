@@ -100,5 +100,5 @@ function Resultado({ idioma, banco, curso, lingua, aoFechar }: { idioma: Idioma;
     {erros.length > 0 && <section><h3>O que você errou</h3><ul className="idi-erros">{erros.map(pergunta => { const dada = curso.respostas[pergunta.id]; return <li key={pergunta.id}>
       <strong>{noIdioma(pergunta.enunciado, lingua)}</strong><p>Certa: <b>{noIdioma(pergunta.opcoes[pergunta.certa], lingua)}</b> · você: {dada === NAO_SEI ? 'não sei' : noIdioma(pergunta.opcoes[dada], lingua)}</p><small>{pergunta.explicacao} ({nomes.get(pergunta.topicoId) ?? pergunta.topicoId})</small></li>; })}</ul></section>}
   </div>
-    <footer className="idi-cheia-pe"><div className="idi-par"><button type="button" className="ds-botao" data-tipo="secundario" onClick={descartar}>Descartar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={guardar}>Guardar</button></div></footer></div>;
+    <footer className="idi-cheia-pe"><div className="idi-par"><button type="button" className="ds-botao" data-tipo="fantasma" onClick={descartar}>Descartar</button><button type="button" className="ds-botao" data-tipo="primario" onClick={guardar}>Guardar</button></div></footer></div>;
 }

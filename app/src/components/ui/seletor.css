@@ -19,12 +19,12 @@
 @container (max-width: 190px) { .data-ficha .data-longa { display: none; } .data-ficha .data-numerica { display: inline; } }
 @container (max-width: 150px) { .data-ficha > svg:first-child { display: none; } }
 
-/* Trilho: poucas opções curtas lado a lado, a escolhida em latão. */
-.seletor-trilho { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 3px; padding: 4px; min-inline-size: 0;
+/* Trilho: poucas opções curtas lado a lado, a escolhida acesa. */
+.seletor-trilho { display: grid; grid-auto-columns: minmax(min-content, 1fr); grid-auto-flow: column; gap: 3px; padding: 4px; min-inline-size: 0;
   border: 1px solid rgb(var(--el-muted) / .22); border-radius: 16px; background: rgb(var(--el-canvas) / .45); }
 .seletor-trilho button { min-block-size: 40px; min-inline-size: 0; padding: 6px 8px; cursor: pointer; border: 1px solid transparent; border-radius: 12px; background: none;
   color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); font-weight: 600; overflow-wrap: break-word; }
-.seletor-trilho button[aria-checked='true'] { color: #1b1508; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.seletor-trilho button[aria-checked='true'] { color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .seletor-trilho button:disabled { opacity: .5; cursor: not-allowed; }
 
 /* A folha. */
@@ -55,12 +55,12 @@
 .data-grade button { aspect-ratio: 1; min-block-size: 40px; display: grid; place-items: center; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-variant-numeric: tabular-nums;
   background: none; border: 1px solid transparent; border-radius: 50%; }
 .data-grade button[aria-current='date'] { border-color: rgb(var(--el-gold) / .55); color: rgb(var(--el-gold)); }
-.data-grade button[aria-pressed='true'] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.data-grade button[aria-pressed='true'] { font-weight: 700; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .data-grade button:disabled { opacity: .25; cursor: default; }
 @media (hover: hover) { .data-grade button:hover:not(:disabled):not([aria-pressed='true']) { background: rgb(var(--el-muted) / .1); } }
 .data-anos { max-block-size: 300px; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px; overscroll-behavior: contain; }
 .data-anos button { min-block-size: 44px; cursor: pointer; color: rgb(var(--el-text)); font: inherit; font-variant-numeric: tabular-nums; background: rgb(var(--el-canvas) / .4); border: 1px solid rgb(var(--el-muted) / .18); border-radius: 12px; }
-.data-anos button[aria-pressed='true'] { color: #1b1508; font-weight: 700; background: linear-gradient(180deg, #f3dc97, #c59a46); border-color: #f3dc97; }
+.data-anos button[aria-pressed='true'] { font-weight: 700; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 /* Os doze meses do CampoDeMes: a mesma pedra dos anos, sem rolagem. */
 .data-meses { max-block-size: none; overflow: visible; }
 .data-meses button { text-transform: capitalize; }

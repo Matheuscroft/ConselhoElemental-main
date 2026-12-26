@@ -176,7 +176,7 @@ export function ContaDoCiclo({ modelo, pecas, acoes, aberta, onAlternar, idCorpo
     <div className="cycle-main-row">
       <div className="cycle-main-content flex-1 min-w-0">
         <div className="cyc-aberta-topo">
-          {!completed && <button type="button" className="cyc-concluir-agora" onClick={acoes.onMarcar}>Concluir agora</button>}
+          {!completed && <button type="button" className="ds-botao cyc-concluir-agora" data-tipo="secundario" data-curto="" onClick={acoes.onMarcar}>Concluir agora</button>}
           {m.subitens.total > 0 && acoes.onAlternarSubitens && <button type="button" className="cycle-children-disclosure" aria-expanded={!!habit.isExpanded}
                 aria-label={`${habit.isExpanded ? 'Recolher' : 'Mostrar'} subitens de ${habit.title}`}
                 onClick={(event) => { event.stopPropagation(); acoes.onAlternarSubitens?.(); }}>

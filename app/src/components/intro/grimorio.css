@@ -16,7 +16,6 @@
   --intro-lua: #f2ecff;
   --grimorio-texto: #f2efe7;
   --grimorio-apoio: #cbbeae;
-  --grimorio-labio: color-mix(in srgb, var(--mat-ouro) 48%, #000);
 
   position: fixed;
   inset: 0;
@@ -181,24 +180,10 @@
 }
 .grimorio-instrucao { margin: 0; font: 400 16px/1.4 var(--ds-font-body, Inter, system-ui, sans-serif); text-shadow: 0 1px 10px rgb(0 0 0 / 0.85); }
 .grimorio-alternativa { margin: 0; font: 400 14px/1.4 var(--ds-font-body, Inter, system-ui, sans-serif); color: var(--grimorio-apoio); text-shadow: 0 1px 8px rgb(0 0 0 / 0.8); }
-.grimorio-comecar {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 420px;
-  min-height: 52px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--mat-ouro);
-  color: #110f0f;
-  font: 600 17px/1 var(--ds-font-body, Inter, system-ui, sans-serif);
-  box-shadow: 0 4px 0 var(--grimorio-labio), inset 0 1px 0 rgb(255 255 255 / 0.38);
-  transition: transform var(--ds-duration-press, 120ms) var(--ds-ease, ease), box-shadow var(--ds-duration-press, 120ms) var(--ds-ease, ease);
-}
-.grimorio-comecar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--grimorio-labio), inset 0 1px 0 rgb(255 255 255 / 0.38); }
-.grimorio-comecar:focus-visible { outline: 2px solid #f6ede0; outline-offset: 3px; }
+.grimorio-comecar { --botao-altura: 54px; pointer-events: auto; width: 100%; max-width: 420px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .grimorio, .grimorio-poster, .grimorio-oracao, .grimorio-comecar { transition-duration: var(--ds-duration-reduced, 0.01ms); }
+  .grimorio, .grimorio-poster, .grimorio-oracao { transition-duration: var(--ds-duration-reduced, 0.01ms); }
   .grimorio-oracao[data-visivel='false'] { translate: none; }
   .grimorio-legenda-som { animation: none; }
   .grimorio-alvo::after { animation: none; opacity: 0.8; }

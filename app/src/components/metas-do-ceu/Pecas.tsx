@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Folha } from '@/components/ui/Folha';
 import { tocarSelo, vibrarDeLeve } from '@/lib/audio';
@@ -64,14 +64,14 @@ export function Escrever({ rotulo, pergunta, exemplos = [], inicial = '', limite
       {apagando && aoApagar ? (
         <div className="mc-acoes" role="group" aria-label={`Apagar ${rotulo}`}>
           <p className="mc-aviso">Apagar de vez, em todos os aparelhos?</p>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setApagando(false)}>Manter</button>
           <button type="button" className="ds-botao" data-tipo="perigo" onClick={aoApagar}>Apagar</button>
-          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setApagando(false)}>Voltar</button>
         </div>
       ) : (
         <div className="mc-acoes">
           <button type="submit" className="ds-botao" data-tipo="primario">{guardar}</button>
           {aoCancelar ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Cancelar</button> : null}
-          {aoApagar ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setApagando(true)}>Apagar</button> : null}
+          {aoApagar ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setApagando(true)}><Trash2 size={16} aria-hidden="true" />Apagar</button> : null}
         </div>
       )}
     </form>
@@ -247,8 +247,8 @@ export function Anteriores({ metas, tipos, hoje, titulo }: { readonly metas: rea
                 {apagando === item.id ? (
                   <div className="mc-acoes">
                     <p className="mc-aviso">Apagar de vez, em todos os aparelhos?</p>
+                    <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setApagando(null)}>Manter</button>
                     <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => { removerMeta(item.id); setApagando(null); }}>Apagar</button>
-                    <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => setApagando(null)}>Voltar</button>
                   </div>
                 ) : (
                   <div className="mc-acoes">

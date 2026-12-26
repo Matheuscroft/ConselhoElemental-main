@@ -37,12 +37,13 @@ export function Trabalhos() {
       <ChevronRight size={18} aria-hidden="true" /></Link></li>;
   };
   const grupo = (id: string, titulo: string, itens: TrabalhoFeito[]) => itens.length > 0 && <section className="ds-moldura" aria-labelledby={id}><h2 id={id} className="ds-titulo-ornado">{titulo}</h2><ul className="liceu-lista liceu-fios">{itens.map(linha)}</ul></section>;
+  const novoTrabalho = <button type="button" className="ds-botao" data-tipo={conversa.length + andamento.length + esperando.length ? 'secundario' : 'primario'} onClick={() => setNovo(true)}><Plus size={18} aria-hidden="true" />Novo trabalho</button>;
   return <>
     {(aReceber > 0 || noMes > 0) && <dl className="neg-numeros" aria-label="Dinheiro dos trabalhos"><div><dt>A receber</dt><dd>{reais(aReceber)}</dd></div><div><dt>Recebido este mês</dt><dd>{reais(noMes)}</dd></div></dl>}
     {!algum && <section className="ds-moldura" aria-label="Trabalhos"><div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Store size={26} /></i>
-      <h2>O que você faz por conta própria</h2><p>Uma encomenda, uma aula, um projeto. Monte a proposta, mande ao cliente e acompanhe até receber.</p></div></section>}
+      <h2>O que você faz por conta própria</h2><p>Uma encomenda, uma aula, um projeto. Monte a proposta, mande ao cliente e acompanhe até receber.</p>{novoTrabalho}</div></section>}
     {grupo('neg-andamento', 'Em andamento', andamento)}{grupo('neg-esperando', 'Falta receber', esperando)}{grupo('neg-conversa', 'Em conversa', conversa)}
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setNovo(true)}><Plus size={18} aria-hidden="true" />Novo trabalho</button></div>
+    {algum && <div className="liceu-acoes liceu-acoes-centro">{novoTrabalho}</div>}
     {encerrados.length > 0 && <details className="ds-moldura carr-guardadas"><summary>Encerrados ({encerrados.length})</summary><ul className="liceu-lista liceu-fios">{encerrados.map(linha)}</ul></details>}
     {novo && <FolhaDoTrabalho aoFechar={() => setNovo(false)} aoGuardar={trabalho => navegar(rotaDoTrabalho(trabalho.id))} />}
   </>;
@@ -78,8 +79,8 @@ export function FichaDoTrabalho({ trabalho, aoSair }: { trabalho: TrabalhoFeito;
       {linhas.length ? <><ul className="liceu-lista liceu-fios">{linhas.map(item => <li key={item.id}><button type="button" className="carr-linha" aria-haspopup="dialog" onClick={() => setJanela({ tipo: 'linha', linha: item })}>
         <span><strong>{item.texto}</strong>{item.quantidade !== 1 && <small>{quantidadeFalada(item.quantidade)} × {reais(item.valor)}</small>}</span><b className="neg-valor">{reais(totalDaLinha(item))}</b></button></li>)}</ul>
         <p className="neg-total"><span>Total</span><strong>{reais(total)}</strong></p></> : <p className="liceu-nota">Ponha cada parte com o preço. O total e a proposta saem daqui.</p>}
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo={linhas.length ? 'secundario' : 'primario'} onClick={() => setJanela({ tipo: 'linha' })}><Plus size={18} aria-hidden="true" />Acrescentar</button>
-        {linhas.length > 0 && <button type="button" className="ds-botao" data-tipo={etapa === 'proposta' ? 'primario' : 'secundario'} onClick={() => setJanela({ tipo: 'proposta' })}><FileText size={16} aria-hidden="true" />Ver a proposta</button>}</div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo={linhas.length ? 'secundario' : 'primario'} data-curto={linhas.length ? '' : undefined} onClick={() => setJanela({ tipo: 'linha' })}><Plus size={18} aria-hidden="true" />Acrescentar</button>
+        {linhas.length > 0 && <button type="button" className="ds-botao" data-tipo={etapa === 'proposta' ? 'primario' : 'secundario'} data-curto="" onClick={() => setJanela({ tipo: 'proposta' })}><FileText size={16} aria-hidden="true" />Ver a proposta</button>}</div>
     </section>
     {(recebidos.length > 0 || etapa === 'andamento' || etapa === 'entregue') && <section className="ds-moldura" aria-labelledby="neg-recebido">
       <h2 id="neg-recebido" className="ds-titulo-ornado">Pagamentos</h2>

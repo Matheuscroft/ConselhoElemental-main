@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, PencilLine, Play } from 'lucide-react';
+import { ArrowLeft, PencilLine, Play, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppLayout } from '@/components/layout';
 import { BlocoDaDisciplina, Colar } from '@/components/liceu/BlocoDaDisciplina';
@@ -21,6 +21,7 @@ import { SITUACOES_DA_DISCIPLINA, SITUACOES_DO_CURSO, cursosDe, disciplinasDe, p
 import { useAppStore } from '@/stores/appStore';
 import './liceu.css';
 import { CampoDeData } from '@/components/ui/CampoDeData';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 /**
  * A página de um curso, do que importa hoje para o que se mexe pouco: onde a pessoa está, estudar, a semana, as disciplinas
@@ -31,7 +32,7 @@ export function LiceuCurso() {
   const { cursoId } = useParams();
   const itens = useAppStore(state => state.liceuItens);
   const curso = itens.find((item): item is Curso => item.kind === 'curso' && item.id === cursoId);
-  const [editando, setEditando] = useState(false), [estudar, setEstudar] = useState<{ chave: string; disciplinaId: string } | null>(null);
+  const [editando, setEditando] = useState(false), [estudar, setEstudar] = useState<{ chave: string; disciplinaId: string } | null>(null), [pedir, confirmacao] = useConfirmar();
   const navigate = useNavigate(), { key } = useLocation(), [params, setParams] = useSearchParams();
   const descartarFotos = useDescartarFotos();
   const loja = useAppStore.getState();
@@ -124,15 +125,14 @@ export function LiceuCurso() {
           <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEditando(true)}><PencilLine size={16} aria-hidden="true" />Editar o curso</button>
           {concluido
             ? <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { loja.reabrirCurso(curso.id); toast('Curso reaberto.'); }}>Reabrir</button>
-            : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => {
-              if (!window.confirm(`Concluir ${curso.nome}?`)) return;
-              const pontos = loja.concluirCurso(curso.id);
-              toast(pontos ? `Curso concluído: +${pontos.toLocaleString('pt-BR')} em Terra.` : 'Curso concluído.');
-            }}>Concluir curso</button>}
-          <button type="button" className="ds-elo" onClick={() => {
-            if (!window.confirm(`Apagar ${curso.nome}, as disciplinas e a grade? Os pontos já ganhos ficam e os encargos continuam na lista.`)) return;
-            loja.removerCurso(curso.id); descartarFotos(curso.documentos ?? []); navigate('/liceu');
-          }}>Apagar o curso</button>
+            : <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({
+              titulo: `Concluir ${curso.nome}?`, texto: 'Dá para reabrir depois, mas isso tira o bônus de Terra, e ele não entra de novo.', acao: 'Concluir curso', tipo: 'primario',
+              aoConfirmar: () => { const pontos = loja.concluirCurso(curso.id); toast(pontos ? `Curso concluído: +${pontos.toLocaleString('pt-BR')} em Terra.` : 'Curso concluído.'); },
+            })}>Concluir curso</button>}
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({
+            titulo: `Apagar ${curso.nome}?`, texto: 'As disciplinas e a grade saem junto. Os pontos já ganhos ficam e os encargos continuam na lista.', acao: 'Apagar o curso',
+            aoConfirmar: () => { loja.removerCurso(curso.id); descartarFotos(curso.documentos ?? []); navigate('/liceu'); },
+          })}><Trash2 size={16} aria-hidden="true" />Apagar o curso</button>
         </div>
       </section>
     </div>
@@ -144,12 +144,13 @@ export function LiceuCurso() {
       </div>
     </Folha>}
     <JanelaDoCurso aberta={editando} curso={curso} aoFechar={() => setEditando(false)} aoSalvar={() => setEditando(false)} />
+    {confirmacao}
   </AppLayout>;
 }
 
 /** O nome e as datas de um período, e apagar. */
 function AjustesDoPeriodo({ periodo }: { periodo: Periodo }) {
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), [pedir, confirmacao] = useConfirmar();
   const loja = useAppStore.getState();
   const datas = (inicio: string, fim: string) => setErro(tentar(() => loja.datasDoPeriodo(periodo.id, inicio, fim)));
   return <div className="liceu-form">
@@ -164,7 +165,8 @@ function AjustesDoPeriodo({ periodo }: { periodo: Periodo }) {
       <label className="ds-campo"><span>Termina</span><CampoDeData rotulo="Termina" value={periodo.fim ?? ''} onChange={valor => { if (valor !== (periodo.fim ?? '')) datas(periodo.inicio ?? '', valor); }} /></label>
     </div>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-    <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${periodo.nome}? As disciplinas ficam no curso.`)) loja.removerPeriodo(periodo.id); }}>Apagar {periodo.nome}</button>
+    <button type="button" className="ds-elo" onClick={() => pedir({ titulo: `Apagar ${periodo.nome}?`, texto: 'As disciplinas ficam no curso.', acao: 'Apagar período', aoConfirmar: () => loja.removerPeriodo(periodo.id) })}>Apagar {periodo.nome}</button>
+    {confirmacao}
   </div>;
 }
 

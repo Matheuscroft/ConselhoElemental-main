@@ -30,26 +30,19 @@
 .agua-leitura span { font-size: var(--ds-text-small); color: rgb(234 247 255 / .78); }
 .agua-leitura em { margin-inline-start: auto; font-style: normal; font-size: var(--ds-text-micro); color: #a9ddff; }
 
-.agua-goles { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; }
-.agua-gole { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0 4px; cursor: pointer;
-  border: 1px solid rgb(150 214 255 / .28); border-radius: 10px 10px 16px 16px; background: rgb(8 22 44 / .62); color: #eaf7ff;
-  transition: scale var(--ds-duration-press, 120ms) var(--ds-ease, ease), border-color 150ms ease, background-color 150ms ease; }
-.agua-gole strong { font-size: var(--ds-text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
-.agua-gole > svg { color: #7fd0ff; }
-.agua-gole:active { scale: .95; }
-.agua-gole[aria-expanded="true"] { border-color: #7fd0ff; }
-@media (hover: hover) { .agua-gole:hover { border-color: rgb(150 214 255 / .7); background: rgb(14 40 74 / .78); } }
+.agua-goles { --botao-folga: 4px; --botao-icone: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; font-variant-numeric: tabular-nums; }
+/* Quatro janelas numa linha só: no celular comum, o número fala sozinho. */
+@media (max-width: 419px) { .agua-goles svg { display: none; } }
 
 .agua-outro { display: flex; gap: 6px; }
 .agua-outro label { flex: 1; min-width: 0; }
 .agua-outro input { box-sizing: border-box; inline-size: 100%; min-height: 44px; padding: 0 12px; font-size: var(--ds-text-body); border: 1px solid rgb(150 214 255 / .35); border-radius: 12px; background: rgb(8 22 44 / .8); color: #eaf7ff; }
-.agua-outro button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #7fd0ff; color: #06182c; font-weight: 600; cursor: pointer; }
 
 .agua-alerta { margin: 0; font-size: var(--ds-text-micro); color: #ffd9a0; }
 .agua-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-block: -6px -10px; }
 .agua-elo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: rgb(234 247 255 / .82); font-size: var(--ds-text-micro); cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .agua-elo:hover { color: #fff; text-decoration: underline; } }
-.agua-gole:focus-visible, .agua-elo:focus-visible, .agua-outro input:focus-visible, .agua-outro button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.agua-elo:focus-visible, .agua-outro input:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .agua-massa { transition: none; }

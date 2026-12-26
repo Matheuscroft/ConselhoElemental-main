@@ -85,7 +85,7 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
     </TreinoCena>
 
     <TreinoBarraAcao onHeightChange={setAlturaBarra}>
-      <button type="button" className="treino-acao treino-acao--principal treino-acao--concluir-resumo w-full" onClick={onSave}>Concluir</button>
+      <button type="button" className="ds-botao treino-resumo-concluir w-full" data-tipo="primario" data-element="terra" onClick={onSave}>Concluir</button>
     </TreinoBarraAcao>
   </FitnessPageShell>
   );

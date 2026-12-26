@@ -36,7 +36,9 @@ import {
   TemporalYearPage,
   TemporalCalendarPage,
 } from '@/pages';
+import { retryImages } from '@/lib/offline/retry-images';
 import './App.css';
+import { HorizonteDoModulo } from '@/components/layout/HorizonteDoModulo';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { FimDaTransicao } from '@/components/motion/TransicaoDePagina';
 import { ProvedorDeProgresso } from '@/components/feedback/ProvedorDeProgresso';
@@ -130,10 +132,14 @@ function PublicAuthRoute() {
   return <AccountEntryRedirect />;
 }
 
+// Uma imagem que falhou é pedida de novo, em vez de ficar quebrada. Aqui, e não em `main.tsx`: a abertura só carrega o que a conta e a restauração pedem.
+retryImages();
+
 function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <HorizonteDoModulo />
       <FimDaTransicao />
       <ProvedorDeProgresso />
       <AplicarFocoInicial />

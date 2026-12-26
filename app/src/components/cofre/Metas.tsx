@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PencilLine, Plus } from 'lucide-react';
+import { PencilLine, Plus, Trash2 } from 'lucide-react';
 import { dataDe } from '@/lib/cofre/datas';
 import { emReais, paraCampo } from '@/lib/cofre/dinheiro';
 import { LIMITE_DO_NOME, validarItem, type EntradaDeItem } from '@/lib/cofre/itens';
@@ -78,7 +78,7 @@ function JanelaDaMeta({ meta, reserva, fixo, oculto, aoFechar, aoApagar }: { met
   };
   return <Janela titulo={meta ? `Editar ${meta.nome}` : reserva ? 'Reserva de emergência' : 'Nova meta'} aoFechar={aoFechar}>
     <Formulario frase={frase} acao={meta ? 'Salvar' : 'Criar'} aoFechar={aoFechar} aoSalvar={salvar}
-      extra={meta && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { aoFechar(); aoApagar(meta); }}>Apagar</button>}>
+      extra={meta && <button type="button" className="ds-botao cofre-apagar" data-tipo="fantasma" onClick={() => { aoFechar(); aoApagar(meta); }}><Trash2 size={16} aria-hidden="true" />Apagar</button>}>
       <CampoDeValor destaque rotulo="Quanto quer juntar" valor={alvo} aoMudar={setAlvo} />
       {reserva && fixo > 0 && <div className="cofre-acoes" role="group" aria-label="Preencher pelos gastos fixos">
         <span className="cofre-nota">Seus gastos fixos são cerca de {emReais(fixo, oculto)} por mês. Preencher com:</span>

@@ -11,6 +11,7 @@ import { MonthShowcase } from '@/components/temporal/MonthShowcase';
 import { MapaDoAno } from '@/components/temporal/MapaDoAno';
 import { useDirecao } from '@/components/temporal/useDirecao';
 import { TituloDoPeriodo } from '@/components/temporal/TituloDoPeriodo';
+import { VoltaAoAgora } from '@/components/temporal/VoltaAoAgora';
 import { calor } from '@/components/temporal/elementos-dos-dias';
 import { Contagem } from '@/components/motion/Contagem';
 import { ChevronLeft, ChevronRight, CalendarHeart } from 'lucide-react';
@@ -212,14 +213,14 @@ export const TemporalYearPage: React.FC = () => {
     >
       <section className="temporal-ano-heroi ds-moldura" aria-label={`Resumo de ${year}`}>
           <div className="temporal-year-selector">
-            <button type="button" aria-label="Ano anterior" onClick={() => setYear(year - 1)} className="temporal-icon-button">
+            <button type="button" aria-label="Ano anterior" onClick={() => setYear(year - 1)} className="ds-botao" data-tipo="secundario" data-icone="">
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <div>
               <TituloDoPeriodo como="p" chave={String(year)} className="temporal-year-number">{year}</TituloDoPeriodo>
-              <button type="button" onClick={() => setYear(new Date().getFullYear())} className="temporal-year-today">Voltar ao ano atual</button>
+              <VoltaAoAgora agora={year === new Date().getFullYear()} texto="Este ano" aoVoltar={() => setYear(new Date().getFullYear())} />
             </div>
-            <button type="button" aria-label="Próximo ano" onClick={() => setYear(year + 1)} className="temporal-icon-button">
+            <button type="button" aria-label="Próximo ano" onClick={() => setYear(year + 1)} className="ds-botao" data-tipo="secundario" data-icone="">
               <ChevronRight size={20} aria-hidden="true" />
             </button>
           </div>
@@ -242,17 +243,17 @@ export const TemporalYearPage: React.FC = () => {
       <section className="temporal-painel ds-moldura" aria-labelledby="temporal-anuais-titulo">
         <h2 id="temporal-anuais-titulo" className="ds-titulo-ornado">Tarefas anuais e aniversários</h2>
 
-        <div className="temporal-painel-acoes">
+        {annualTasks.length + annualAgenda.length > 0 && <div className="temporal-painel-acoes">
           <DialogTrigger asChild><button
             type="button"
             onClick={openCreateModal}
             aria-label="Adicionar entrada anual"
             className="ds-botao"
-            data-tipo={annualTasks.length + annualAgenda.length > 0 ? 'primario' : 'secundario'}
+            data-tipo="secundario"
           >
             Criar entrada anual
           </button></DialogTrigger>
-        </div>
+        </div>}
 
         {annualAgenda.length > 0 && <ul className="temporal-lista-cartoes" aria-label={`Agenda anual de ${year}`}>
           {annualAgenda.map(item => {
@@ -275,14 +276,14 @@ export const TemporalYearPage: React.FC = () => {
               <span className="ds-convite-medalhao" aria-hidden="true"><CalendarHeart /></span>
               <h3>Nenhuma entrada anual cadastrada para {year}</h3>
               <p>Crie ciclos anuais e lembretes de aniversário para organizar o ano.</p>
-              <button
+              <DialogTrigger asChild><button
                 type="button"
                 onClick={openCreateModal}
                 className="ds-botao"
                 data-tipo="primario"
               >
                 Criar primeira entrada
-              </button>
+              </button></DialogTrigger>
             </div>
           ) : (
             annualTasks.map((task) => {

@@ -2,7 +2,16 @@
  * A noite do Oráculo: roxo só aqui (Fábio, 14/12/2026). Enquanto o céu está na tela, a página inteira troca de
  * cor; ao sair, o azul-marinho do app volta sozinho.
  */
-:root:has(.orac-cosmos) { --el-canvas: 24 17 54; --el-surface: 31 26 59; --el-raised: 46 38 86; --el-muted: 163 160 188; --el-gold: 239 197 118; }
+:root:has(.orac-cosmos) {
+  --el-canvas: 24 17 54; --el-surface: 31 26 59; --el-raised: 46 38 86; --el-muted: 163 160 188; --el-gold: 239 197 118;
+  /* a Janela do céu com a noite daqui: as mesmas molduras de botao-ceu.css */
+  --botao-luz: #a98bff; --botao-aurora: #a24fe8; --escolha-noite: linear-gradient(#1b1242, #3a2686);
+  --ceu-noite-base: #110a2c, #281a66 40%, #4a30a6; --ceu-pedra-base: #271d50, #160f33; --ceu-acesa-base: #1b1242, #3a2686;
+  --ceu-noite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.35' stop-color='%23d9bc80'/%3E%3Cstop offset='0.7' stop-color='%23a5854a'/%3E%3Cstop offset='1' stop-color='%237a5d2e'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23110a2c'/%3E%3Cstop offset='0.4' stop-color='%23281a66'/%3E%3Cstop offset='1' stop-color='%234a30a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.5'/%3E%3Cpath d='M13.6 4.6H82.4A9 9 0 0 0 91.4 13.6V42.4A9 9 0 0 0 82.4 51.4H13.6A9 9 0 0 0 4.6 42.4V13.6A9 9 0 0 0 13.6 4.6Z' fill='none' stroke='%23f0dca8' stroke-opacity='.42' stroke-width='.7'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  --ceu-pedra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bfb088'/%3E%3Cstop offset='1' stop-color='%236c6146'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23271d50'/%3E%3Cstop offset='1' stop-color='%23160f33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.15'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23a5976f'/%3E%3C/svg%3E");
+  --ceu-acesa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e8c0'/%3E%3Cstop offset='0.35' stop-color='%23d9bc80'/%3E%3Cstop offset='0.7' stop-color='%23a5854a'/%3E%3Cstop offset='1' stop-color='%237a5d2e'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231b1242'/%3E%3Cstop offset='1' stop-color='%233a2686'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.4'/%3E%3Cpath d='M3.6 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 0.9l2.7 2.7-2.7 2.7-2.7-2.7ZM3.6 49.7l2.7 2.7-2.7 2.7-2.7-2.7ZM92.4 49.7l2.7 2.7-2.7 2.7-2.7-2.7Z' fill='%23e3c98f'/%3E%3C/svg%3E");
+  --ceu-apagada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cdefs%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23474e62'/%3E%3Cstop offset='1' stop-color='%2330364a'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231d163c' stop-opacity='0.6'/%3E%3Cstop offset='1' stop-color='%23130e2b' stop-opacity='0.6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 1H86A9 9 0 0 0 95 10V46A9 9 0 0 0 86 55H10A9 9 0 0 0 1 46V10A9 9 0 0 0 10 1Z' fill='url(%23p)' stroke='url(%23f)' stroke-width='1.1'/%3E%3C/svg%3E");
+}
 
 /* O céu é filho do body: o app sobe um degrau para ficar na frente dele. */
 :root:has(.orac-cosmos) #root { position: relative; z-index: 1; }
@@ -13,8 +22,6 @@
 .orac {
   --ds-font-heading: 'Cormorant Garamond', Cinzel, Georgia, serif;
   --ds-font-body: 'DM Sans', Inter, 'Inter Fallback', system-ui, sans-serif;
-  --botao-fonte: var(--ds-font-body);
-  --ouro: linear-gradient(90deg, #4f2b0a, #594028 27%, #efc575 55%, #8c6743 86%);
   font-family: var(--ds-font-body);
 }
 .orac-voltar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
@@ -31,15 +38,8 @@
 .orac-entrada .orac-titulo { margin-bottom: 8px; }
 .orac-entrada-botoes { display: grid; justify-items: center; gap: 16px; width: 100%; }
 
-/* A moldura dupla: um segundo fio de ouro em volta da pílula, com um losango em cada ponta. */
-.orac-moldura { position: relative; display: block; width: min(100%, 280px); padding: 5px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .35); }
-.orac-moldura::before, .orac-moldura::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; rotate: 45deg; border: 1px solid rgb(var(--el-gold) / .7); background: rgb(var(--el-canvas)); }
-.orac-moldura::before { left: -5px; }
-.orac-moldura::after { right: -5px; }
-/* Os cinco [class] vencem a receita de botões do app, que usa o mesmo recurso (elemental-profundidade.css). */
-.orac [class][class][class][class][class].ds-botao.orac-cta { width: 100%; min-height: 52px; border-radius: 999px; }
-.orac [class][class][class][class][class].ds-botao.orac-cta[data-tipo="primario"] { background: linear-gradient(90deg, rgb(249 175 107 / .89), #f5c867); color: #1a1539; }
-.orac [class][class][class][class][class].ds-botao.orac-cta[data-tipo="secundario"] { background: linear-gradient(#1f1a3b, #161433); color: rgb(var(--el-text)); }
+/* A ação de cada tela do Oráculo tem a mesma largura e fica no meio. */
+.orac-cta { inline-size: min(100%, 280px); justify-self: center; margin-inline: auto; }
 
 /* ---------- Velas ---------- */
 .orac-velas { width: 100%; max-width: 360px; height: auto; overflow: visible; }
@@ -85,7 +85,7 @@
 /* ---------- A revelação ---------- */
 .orac-revelacao { display: grid; justify-items: center; gap: 14px; overflow: clip; margin: 0 -16px; padding: 0 16px; }
 .orac-etiqueta { display: flex; align-items: center; gap: 10px; font: 500 var(--ds-text-hero)/1.1 var(--ds-font-heading); color: rgb(var(--el-text)); animation: orac-entrar .4s cubic-bezier(.05, .7, .1, 1) both; }
-.orac-etiqueta span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 600 var(--ds-text-small)/1 var(--ds-font-body); color: #1a1539; background: linear-gradient(90deg, #f0ae78, #f5c867); }
+.orac-etiqueta span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 600 var(--ds-text-small)/1 var(--ds-font-body); color: #fff; border: 1px solid var(--ds-escolha-fio); background: var(--ds-escolha); }
 .orac-palco { position: relative; display: grid; justify-items: center; width: 100%; padding: 6px 0; }
 .orac-vira { position: relative; z-index: 1; width: 164px; padding: 0; background: none; border: 0; perspective: 1200px; animation: orac-chegar .7s cubic-bezier(.05, .7, .1, 1) both; }
 .orac-vira-miolo { display: grid; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3, 0, .2, 1); }
@@ -111,11 +111,7 @@
 
 /* ---------- O baralho fechado ---------- */
 .orac-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 16px 14px; border: 1px solid rgb(var(--el-gold) / .2); border-radius: 24px; }
-.orac-filtros .orac-moldura { width: 100%; padding: 4px; }
-.orac-filtros .orac-moldura:first-child { grid-column: 1 / -1; }
-.orac-filtros button { width: 100%; }
-.orac-filtros button, .orac-pilula { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 22px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .1); background: linear-gradient(#1f1a3b, #161433); font: 500 var(--ds-text-small)/1 var(--ds-font-body); color: rgb(var(--el-text)); }
-.orac-filtros button[aria-pressed="true"] { color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107 / .89), #f5c867); }
+.orac-filtros > :first-child { grid-column: 1 / -1; }
 .orac-grade[data-versos] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
 .orac-grade[data-versos] h3 { justify-content: center; font-size: var(--ds-text-display); }
 .orac-grade[data-versos] li button { padding: 0 8px; }
@@ -127,7 +123,6 @@
 .orac.orac-ficha > * { max-width: 100%; }
 .orac-ficha .orac-titulo { margin: 0; }
 .orac .orac-ficha-titulo { font: 500 var(--ds-text-hero)/1.1 var(--ds-font-heading); text-align: center; }
-.orac-ficha-voltar { width: auto; }
 .orac-ficha .orac-ficha-carta { width: 204px; margin: 12px auto 8px; perspective: 1200px; }
 .orac-ficha-carta > * { transform: rotateY(-9deg) rotateZ(2.5deg); border-radius: 16px; animation: orac-flutuar 6s ease-in-out infinite; box-shadow: 0 0 0 5px #0d0a1f, 0 22px 34px rgb(0 0 0 / .55); }
 .orac-ficha-carta > [data-invertida] { rotate: 180deg; transform: rotateY(9deg) rotateZ(-2.5deg); animation: none; }
@@ -195,30 +190,27 @@
 .orac-resultado :is(.orac-lua-orbita, .orac-pupila) { fill: rgb(var(--el-gold)); stroke: none; }
 .orac .orac-textos[data-resultado] { gap: 56px; }
 .orac .orac-textos[data-resultado] > section { justify-items: center; gap: 12px; padding-top: 8px; border-top: 0; text-align: center; }
-.orac-textos[data-resultado] .orac-posicao { justify-content: center; min-height: 40px; padding: 0 24px; border-radius: 999px; font-weight: 600; color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107 / .89), #f5c867); outline: 1px solid rgb(var(--el-gold) / .35); outline-offset: 5px; margin-bottom: 8px; }
+.orac-textos[data-resultado] .orac-posicao { justify-content: center; min-height: 40px; padding: 0 24px; font-weight: 600; background: linear-gradient(90deg, transparent, rgb(var(--el-gold) / .6), transparent) 50% 100% / 100% 1px no-repeat; margin-bottom: 8px; }
 .orac-textos[data-resultado] .orac-posicao > span { display: none; }
 .orac .orac-textos[data-resultado] h3 { font-size: var(--ds-text-hero); line-height: 1.1; }
 .orac-resultado-carta { width: 204px; margin: 8px 0 12px; rotate: -2deg; }
 .orac-resultado-carta > * { border-radius: 14px; box-shadow: 0 0 0 5px #0d0a1f, 0 0 34px rgb(249 178 107 / .3), 0 22px 34px rgb(0 0 0 / .5); }
 .orac-textos[data-resultado] :is(.orac-texto, .orac-campo, .orac-minha-nota) { justify-self: stretch; text-align: left; }
 .orac-textos[data-resultado] .orac-palavras { text-align: center; color: rgb(var(--el-gold)); }
-.orac-leitura footer .orac-moldura { margin: 0 auto; }
 .orac-leitura footer { justify-content: center; }
 @supports (animation-timeline: view()) {
   .orac-textos[data-resultado] > section > :is(.orac-posicao, h3, .orac-resultado-carta, .orac-texto) { animation: orac-surgir linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
 }
 @keyframes orac-surgir { from { opacity: .15; filter: blur(6px); translate: 0 16px; } to { opacity: 1; filter: none; translate: 0; } }
 .orac.orac-atalhos { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; margin: 0 auto; padding: 0 16px; min-height: 48px; pointer-events: none; }
-.orac-atalhos button { pointer-events: auto; border-radius: 999px; color: #1a1539; background: linear-gradient(90deg, rgb(249 175 107), #f5c867); box-shadow: 0 8px 20px rgb(0 0 0 / .5); }
-.orac-atalho-proxima { min-height: 44px; padding: 0 26px; font: 600 var(--ds-text-small)/1 var(--ds-font-body); }
-.orac-atalho-alto { position: absolute; right: 16px; display: grid; place-items: center; width: 48px; height: 48px; }
+.orac-atalhos > .ds-botao { pointer-events: auto; }
+.orac-atalho-alto { position: absolute; right: 16px; }
 
 /* ---------- A pergunta ---------- */
 .orac-pergunta-moldura { display: block; padding: 5px; border-radius: 30px; border: 1px solid rgb(var(--el-gold) / .35); }
 .orac [class][class][class][class].orac-pergunta-moldura textarea[rows][maxlength] { display: block; width: 100%; box-sizing: border-box; resize: none; padding: 16px 20px; border-radius: 24px; border: 1px solid rgb(var(--el-gold) / .5); background: rgb(31 26 59 / .8); font: 400 var(--ds-text-body)/1.5 var(--ds-font-body); color: rgb(var(--el-text)); text-align: center; field-sizing: content; min-height: 76px; }
-.orac .orac-nova > [type="submit"] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .orac-sugestoes { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
-.orac-sugestoes button { flex-shrink: 0; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .1); background: rgb(46 38 86 / .7); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.orac-sugestoes button { flex-shrink: 0; min-height: 40px; padding: 0 18px; border-radius: var(--ds-raio-controle); border: 1px solid rgb(255 255 255 / .1); background: rgb(46 38 86 / .7); font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .orac-mais summary { display: grid; justify-items: center; gap: 2px; min-height: 48px; align-content: center; cursor: pointer; list-style: none; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .orac-mais summary::-webkit-details-marker { display: none; }
 .orac-mais summary small { color: rgb(var(--el-muted)); }
@@ -232,7 +224,6 @@
 .orac-lua-de-hoje { justify-content: center; margin-top: 24px; font-size: var(--ds-text-small); }
 .orac-modos li > .ds-elo { margin: 4px 0 0 8px; }
 .orac-modos + .orac-entrada-botoes { margin-top: 32px; }
-.orac-entrada-botoes .orac-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 /* A entrada cabe na primeira dobra do celular. */
 .orac-entrada { gap: 12px; }
 .orac-entrada .orac-titulo { margin: 0; }
@@ -240,4 +231,3 @@
 .orac-mesa-cartas > span { width: 68px; }
 /* Os atalhos do resultado ganham um véu, para não brigar com o texto de baixo. */
 .orac.orac-atalhos::before { content: ''; position: absolute; inset: -18px 0 -14px; z-index: -1; background: linear-gradient(transparent, rgb(24 17 54 / .9) 55%, transparent); }
-.orac [class][class][class][class][class].ds-botao:is(.orac-cuidado form > .ds-botao, .orac-editor [type="submit"]) { min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid rgb(var(--el-gold) / .5); background: linear-gradient(#1f1a3b, #161433); color: rgb(var(--el-text)); }

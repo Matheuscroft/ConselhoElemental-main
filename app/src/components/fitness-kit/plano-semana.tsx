@@ -106,7 +106,7 @@ export function PlanoSemana({ onExplorar }: PlanoSemanaProps) {
           <div><dt>Minutos ativos</dt><dd><NumeroQueConta texto={String(resumo.minutosAtivos)} /> min</dd></div>
           <div><dt>Treinos feitos</dt><dd><NumeroQueConta texto={String(resumo.feitos)} /></dd></div>
         </dl>
-        {semPlano && <button type="button" className="pl-acao pl-acao-sutil" onClick={templates.length ? planejar : onExplorar}><CalendarPlus size={18} aria-hidden="true" /><span>Planejar a semana</span></button>}
+        {semPlano && <button type="button" className="pl-acao ds-botao" data-tipo="secundario" onClick={templates.length ? planejar : onExplorar}><CalendarPlus size={18} aria-hidden="true" /><span>Planejar a semana</span></button>}
       </div>}
 
     <div className="pl-faixa" style={{ '--pl-i': indice } as CSSProperties}>

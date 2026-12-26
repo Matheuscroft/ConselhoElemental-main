@@ -22,7 +22,7 @@ export function NovaCitacao({ livro }: { livro: Livro }) {
   }}>
     <label>Citação<textarea rows={3} maxLength={1000} value={texto} onChange={event => setTexto(event.target.value)} /></label>
     <label>Página (opcional)<input type="number" inputMode="numeric" min={1} max={livro.paginas} value={pagina} onChange={event => setPagina(event.target.value)} /></label>
-    <button type="submit" className="ds-elo" disabled={!texto.trim()}>Guardar citação</button>
+    <button type="submit" className="ds-botao" data-tipo="secundario" data-curto="" disabled={!texto.trim()}>Guardar citação</button>
     {erro && <p className="biblioteca-erro" role="alert">{erro}</p>}
   </form>;
 }
@@ -51,7 +51,7 @@ export function CitacoesEEmprestimo({ livro }: { livro: Livro }) {
         setQuem('');
       }}>
         <label>Emprestei para<input maxLength={80} value={quem} onChange={event => setQuem(event.target.value)} /></label>
-        <button type="submit" className="ds-elo" disabled={!quem.trim()}>Anotar</button>
+        <button type="submit" className="ds-botao" data-tipo="secundario" data-curto="" disabled={!quem.trim()}>Anotar</button>
       </form>}
   </details>;
 }

@@ -18,7 +18,6 @@
 .cofre-linhas b { font-weight: 500; white-space: nowrap; }
 .cofre-linhas b[data-sentido='in'] { color: var(--element-terra); }
 .cofre-linha-acoes { display: flex; gap: 12px; margin-inline-start: auto; }
-.cofre-linha-acoes .ds-botao { min-height: 44px; }
 
 .cofre-abas { margin-top: 0; }
 .cofre-abas .ds-abas-guia { overflow-x: auto; scrollbar-width: none; }
@@ -32,7 +31,7 @@
 .cofre-item:first-child, .cofre-abas [role='tabpanel'] > .ds-convite + .cofre-item { border-block-start: 0; }
 .cofre-metas > .cofre-acoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }
 .cofre-metas > .cofre-acoes:first-child { border-block-start: 0; }
-.cofre-metas > .cofre-acoes .ds-botao { inline-size: 100%; white-space: nowrap; padding-inline: 8px; }
+.cofre-metas > .cofre-acoes .ds-botao { inline-size: 100%; white-space: nowrap; --botao-folga: 8px; }
 .cofre-item[data-inativa] { opacity: .65; }
 .cofre-item-topo { display: flex; align-items: start; justify-content: space-between; gap: 8px; width: 100%; }
 .cofre-item-topo > div { min-width: 0; overflow-wrap: anywhere; }
@@ -50,6 +49,7 @@
 .cofre-simulador thead th { font-weight: 400; color: rgb(var(--el-muted)); }
 
 .cofre-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cofre-nota + .cofre-acoes { margin-block-start: 12px; }
 .cofre-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); cursor: pointer; }
 .cofre-marcar input { width: 20px; height: 20px; flex: none; accent-color: var(--element-terra); }
 .cofre-apagar { margin-inline-start: auto; }

@@ -46,10 +46,7 @@
 .arc-limite .arc-corda { margin: 4px 8px 2px 0; }
 .arc-limite small { font-variant-numeric: tabular-nums; }
 
-.arc-quanto { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; margin-block-end: 12px; }
+.arc-quanto { --botao-lado: 52px; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; margin-block-end: 12px; }
 .arc-quanto output { text-align: center; font-size: var(--ds-text-hero); line-height: 1.2; font-weight: 300; font-variant-numeric: tabular-nums; }
-.arc-quanto button { display: grid; place-items: center; inline-size: 52px; block-size: 52px; padding: 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 50%; background: rgb(var(--el-gold) / .08); color: rgb(var(--el-gold)); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease); -webkit-tap-highlight-color: transparent; }
-.arc-quanto button:active { scale: .92; }
-.arc-quanto button:disabled { opacity: .4; }
 .arcadia .arc-sugestoes { justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .arc-corda i, .arc-quanto button, .arc-altura :is(i, b) { transition: none; } .arc-faixa { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .arc-corda i, .arc-altura :is(i, b) { transition: none; } .arc-faixa { animation: none; } }

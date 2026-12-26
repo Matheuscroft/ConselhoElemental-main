@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { proximaData } from '@/lib/cofre/datas';
 import { situacaoDaDivida } from '@/lib/cofre/dividas';
 import { emReais, paraCampo } from '@/lib/cofre/dinheiro';
@@ -78,7 +79,7 @@ export function JanelaDoItem({ kind, item, aoFechar, aoApagar }: { kind: TipoDaJ
   return <Janela titulo={item ? NOME_DO_TIPO[kind].editar : NOME_DO_TIPO[kind].novo} aoFechar={aoFechar}
     descricao={item && kind !== 'debt' ? 'O que você mudar vale de hoje em diante.' : undefined}>
     <Formulario frase={frase} acao={item ? 'Salvar' : 'Adicionar'} aoSalvar={salvar} aoFechar={aoFechar}
-      extra={item && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { aoFechar(); aoApagar(); }}>Apagar</button>}>
+      extra={item && <button type="button" className="ds-botao cofre-apagar" data-tipo="fantasma" onClick={() => { aoFechar(); aoApagar(); }}><Trash2 size={16} aria-hidden="true" />Apagar</button>}>
       {kind === 'debt' && <Seletor forma="trilho" rotulo="Como ela é" value={r.tipo} onChange={valor => mudar('tipo', valor as typeof r.tipo)}
         opcoes={[{ valor: 'parcelada', rotulo: 'Parcelada' }, { valor: 'saldo', rotulo: 'Saldo devedor' }]} />}
       {kind === 'debt' && r.tipo === 'saldo' && <CampoDeValor destaque nome="saldo" rotulo="Quanto você deve hoje" valor={r.saldo} aoMudar={valor => mudar('saldo', valor)} />}

@@ -2,9 +2,7 @@
 .app-update-notice > svg { color: #d5b66f; margin-top: 3px; flex-shrink: 0; }
 .app-update-notice strong { font-size: var(--ds-text-body); }
 .app-update-notice p { margin-block: 6px 12px; color: #b4c0ce; font-size: var(--ds-text-micro); }
-.app-update-notice button { min-height: 44px; padding: 10px 14px; border-radius: 10px; background: #d5b66f; color: #10131a; font-weight: 600; }
-.app-update-notice .app-update-later { background: transparent; color: #b4c0ce; min-width: 44px; margin: -6px -8px 0 0; padding: 10px; }
+.app-update-notice .app-update-later { background: transparent; color: #b4c0ce; min-width: 44px; min-height: 44px; margin: -6px -8px 0 0; padding: 10px; }
 .app-update-notice button:focus-visible { outline: 2px solid #f0eee8; outline-offset: 3px; }
-.app-update-notice button:disabled { opacity: .6; }
 /* A release never competes with an open dialog/sheet or its modal focus lock. */
 body:has([role="dialog"][data-state="open"]) .app-update-notice { visibility: hidden; pointer-events: none; }

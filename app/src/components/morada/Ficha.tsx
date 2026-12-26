@@ -11,6 +11,7 @@ import { lerNumero } from '@/lib/morada/numeros';
 import type { Bem } from '@/lib/morada/tipos';
 import type { ClienteDeArquivos } from '@/lib/leitura/capa-foto';
 import { useAppStore } from '@/stores/appStore';
+import { useConfirmar } from './useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/morada.css';
 
@@ -79,7 +80,7 @@ function FolhaDaFicha({ bem, aoFechar }: { bem: Bem; aoFechar: () => void }) {
 function NotasFiscais({ bem }: { bem: Bem }) {
   const conta = useContext(AccountConnectionContext), descartar = useDescartarNotas();
   const atual = useAppStore(state => state.moradaItens.find((item): item is Bem => item.kind === 'bem' && item.id === bem.id)), arquivos = atual?.ficha?.notas ?? [];
-  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberto, setAberto] = useState<{ arquivo: string; url: string } | null>(null);
+  const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState(''), [aberto, setAberto] = useState<{ arquivo: string; url: string } | null>(null), [pedir, confirmacao] = useConfirmar();
   const juntar = async (arquivo: File | undefined) => {
     if (!arquivo || !conta) return;
     if (arquivos.length >= NOTAS_MAX) return setErro(`Junte até ${NOTAS_MAX} arquivos.`);
@@ -103,8 +104,9 @@ function NotasFiscais({ bem }: { bem: Bem }) {
     } catch (e) { setErro(erroDe(e)); }
   };
   const tirar = (arquivo: string, nome: string) => {
-    if (!window.confirm(`Tirar ${nome}? O arquivo é apagado.`)) return;
-    try { useAppStore.getState().arquivosDaNotaDoBem(bem.id, arquivos.filter(item => item !== arquivo)); descartar([arquivo]); setAberto(null); } catch (e) { setErro(erroDe(e)); }
+    pedir({ titulo: `Tirar ${nome}?`, texto: 'O arquivo é apagado. Não dá para desfazer.', acao: 'Tirar', aoConfirmar: () => {
+      try { useAppStore.getState().arquivosDaNotaDoBem(bem.id, arquivos.filter(item => item !== arquivo)); descartar([arquivo]); setAberto(null); } catch (e) { setErro(erroDe(e)); }
+    } });
   };
   return <fieldset className="morada-notas">
     <legend>Nota fiscal</legend>
@@ -125,5 +127,6 @@ function NotasFiscais({ bem }: { bem: Bem }) {
     </label> : <p className="liceu-nota">Para juntar a nota, entre na sua conta.</p>}
     <small>Ficam num espaço privado da sua conta, até 5 MB cada, até {NOTAS_MAX}. A exportação e a cópia de segurança não levam os arquivos.</small>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    {confirmacao}
   </fieldset>;
 }

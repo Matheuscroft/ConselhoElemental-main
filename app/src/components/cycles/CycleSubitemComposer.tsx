@@ -14,6 +14,6 @@ export function CycleSubitemComposer({ name, points, minutes, onName, onPoints, 
     <label htmlFor={`${id}-name`}>O que você vai fazer?<input id={`${id}-name`} autoFocus value={name} onChange={event => onName(event.target.value)} placeholder="Ex.: Preparar o material" required /></label>
     <p className="text-xs text-white/60">Esta etapa volta nos dias do ciclo. Para somar repetições ou quantidades da atividade, use o contador do cartão.</p>
     <div className="cycle-composer-values"><label htmlFor={`${id}-points`}>Pontos previstos<input id={`${id}-points`} type="number" min={1} value={points} onChange={event => onPoints(Number(event.target.value))} /></label><label htmlFor={`${id}-minutes`}>Minutos previstos<input id={`${id}-minutes`} type="number" min={0} value={minutes} onChange={event => onMinutes(event.target.value)} placeholder="Opcional" /></label></div>
-    <button className="cycle-composer-submit" type="submit" disabled={!name.trim()}><Plus size={18} />Adicionar subitem</button>
+    <button className="ds-botao" data-tipo="primario" data-curto="" type="submit" disabled={!name.trim()}><Plus size={18} />Adicionar subitem</button>
   </form>;
 }

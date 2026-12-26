@@ -134,8 +134,8 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tir
         <div className="orac-mesa-cartas" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span key={i}><VersoDaCarta /></span>)}</div>
       </div>
       <div className="orac-entrada-botoes">
-        <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => modos.current?.scrollIntoView({ behavior: parado ? 'auto' : 'smooth', block: 'start' })}>Escolher uma leitura</button></span>
-        <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => doDia ? aoAbrir(doDia.id) : tirar('virtual')}>{doDia ? 'Ver a carta do dia' : 'Tirar a carta do dia'}</button></span>
+        <button type="button" className="ds-botao orac-cta" data-tipo="primario" onClick={() => modos.current?.scrollIntoView({ behavior: parado ? 'auto' : 'smooth', block: 'start' })}>Escolher uma leitura</button>
+        <button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => doDia ? aoAbrir(doDia.id) : tirar('virtual')}>{doDia ? 'Ver a carta do dia' : 'Tirar a carta do dia'}</button>
         {!doDia && <button type="button" className="ds-elo" onClick={() => tirar('fisica')}>Já tirei do meu baralho</button>}
       </div>
     </section>
@@ -180,7 +180,7 @@ function Ler({ leituras, hoje, aoAbrir, aoComecar, aoPerguntar, aoVerDiario, tir
       })}
     </ul>
     <div className="orac-entrada-botoes">
-      <span className="orac-moldura"><button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => aoEditar('nova')}><Plus size={16} aria-hidden="true" />Criar uma tiragem</button></span>
+      <button type="button" className="ds-botao orac-cta" data-tipo="secundario" onClick={() => aoEditar('nova')}><Plus size={16} aria-hidden="true" />Criar uma tiragem</button>
     </div>
     <section className="ds-moldura orac-estudar" aria-label="Outras artes">
       <p><strong>Outras artes</strong> Runas, I Ching, números, pêndulo, borra de café e mais.</p>

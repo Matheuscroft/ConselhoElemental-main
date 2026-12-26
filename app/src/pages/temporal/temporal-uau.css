@@ -121,32 +121,16 @@
 .temporal-ceu > a[aria-current='page'] { color: rgb(var(--el-gold)); }
 .temporal-ceu > a[aria-current='page']::after { content: ""; position: absolute; inset-inline: 20%; bottom: 0; block-size: 2px; background: var(--mat-latao-grad); }
 
-/* ---------- Period controls: two round keys and a title that turns with the period ---------- */
-.temporal-period-controls > button {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  border-radius: 12px;
-  border-color: var(--ds-fio);
-  background: transparent;
-  box-shadow: none;
-  color: rgb(var(--el-gold));
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), border-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.temporal-period-controls > button:hover { border-color: rgb(var(--el-gold) / .5); }
-.temporal-period-controls > button:active { scale: .9; transition-duration: var(--ds-duration-press); }
-.temporal-period-controls > div { overflow: hidden; }
+/* ---------- Period controls: two stone keys (ds-botao) and a title that turns with the period ---------- */
+.temporal-period-controls > div { overflow: hidden; overflow: clip visible; }
+/* A linha de baixo: "Esta semana", ou o botão que volta. A altura não muda, e o alvo do botão passa dela para os dois lados. */
+.temporal-agora { display: flex; align-items: center; justify-content: center; gap: 12px; min-block-size: 28px; font-size: var(--ds-text-small); line-height: 1.4; white-space: nowrap; color: rgb(var(--el-muted)); outline: none; }
+.temporal-agora > .ds-botao { margin-block: -8px; }
+@media (max-width: 359px) { .temporal-agora > span:not(:only-child) { display: none; } }
 .temporal-period-controls strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); font-variant-caps: small-caps; letter-spacing: .04em; }
 .temporal-period-controls strong::first-letter { text-transform: uppercase; }
 .temporal-periodo { display: block; font-variant-numeric: tabular-nums; }
 
-.temporal-action {
-  gap: 8px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgb(var(--el-gold)), color-mix(in srgb, rgb(var(--el-gold)) 82%, #000));
-  box-shadow: 0 6px 18px rgb(var(--el-gold) / .2), inset 0 1px 0 rgb(255 255 255 / 28%);
-  transition: scale var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-feedback) var(--ds-ease);
-}
-.temporal-action:active { scale: .95; transition-duration: var(--ds-duration-press); }
 .temporal-week-options select { border-radius: 12px; font-size: var(--ds-text-small); }
 /* O botão e o seletor da mesma linha têm a mesma altura. */
 .temporal-week-options :is(.temporal-action, select) { min-block-size: 48px; box-sizing: border-box; }
@@ -202,11 +186,11 @@
 .temporal-week-days .temporal-fio-numero { font-family: var(--ds-font-heading); font-size: var(--ds-text-small); font-weight: 500; line-height: 1; color: rgb(var(--el-text)); }
 .temporal-week-days > button > small { min-block-size: 1.2em; font-size: var(--ds-text-micro); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .temporal-week-days > button[aria-current='date'] > .temporal-fio-dia { color: rgb(var(--el-gold)); }
-/* The day in focus: a framed thread, lit from within by the week's colour. */
+/* The day in focus: a framed thread, lit by the sky of the button. */
 .temporal-week-days > button[aria-pressed='true'] {
-  color: rgb(var(--el-text));
-  border-color: color-mix(in srgb, var(--semana-acento) 60%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 14%, transparent), transparent 80%);
+  color: #fff;
+  border-color: var(--ds-escolha-fio);
+  background: var(--ds-escolha);
 }
 .temporal-week-days > button[aria-pressed='true']:active { scale: 1; }
 
@@ -316,16 +300,14 @@
 }
 .temporal-month-days > button:active { scale: .92; transition-duration: var(--ds-duration-press); }
 .temporal-month-days strong { font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
-.temporal-month-days > button[aria-current='date'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .3), rgb(var(--el-gold) / .12)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); }
+.temporal-month-days > button[aria-current='date'] { border-color: rgb(var(--el-gold) / .7); }
 .temporal-month-days > button[aria-current='date'] strong { color: rgb(var(--el-gold)); font-weight: 700; }
 .temporal-month-days > button[aria-pressed='true'] {
   scale: 1.06;
-  border-color: color-mix(in srgb, var(--semana-acento) 75%, transparent);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 26%, transparent), transparent 90%),
-    rgb(var(--el-surface) / 85%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
+  border-color: var(--ds-escolha-fio);
+  background: var(--ds-escolha);
 }
+.temporal-month-days > button[aria-pressed='true'] strong { color: #fff; }
 .temporal-month-days > button[aria-pressed='true']:active { scale: 1; }
 
 /* Marks under a day: a ring for what is on the agenda, a dot in each element's own colour for what was finished. */
@@ -345,8 +327,8 @@
 
 /* ---------- Ano: a hero in glass and a map of twelve lamps ---------- */
 .temporal-ano-heroi .temporal-year-selector { padding: 0 0 8px; }
+.temporal-year-selector > div { flex: 1; }
 .temporal-year-number { font-size: var(--ds-text-hero); line-height: var(--ds-leading-tight); font-variant-numeric: tabular-nums; text-shadow: var(--sombra-1); }
-.temporal-year-today { border-radius: 12px; }
 .temporal-ano-heroi .temporal-entry-status { text-align: center; }
 .temporal-ano-heroi .temporal-year-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 0 0; border-block: 0; }
 .temporal-year-stats > .temporal-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
@@ -401,8 +383,9 @@
 .temporal-painel > .temporal-nota:first-of-type { margin-top: 0; }
 .temporal-painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .temporal-painel-topo > .temporal-nota { flex: 1 1 200px; margin: 0; }
+.temporal-painel-topo > .ds-botao { margin-inline: auto; }
 .temporal-painel-titulo { margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 500; line-height: var(--ds-leading-snug); }
-.temporal-painel-acoes { display: flex; justify-content: flex-end; margin-top: 12px; }
+.temporal-painel-acoes { display: flex; justify-content: center; margin-top: 12px; }
 .temporal-lista-cartoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
 .temporal-lista-cartoes > .temporal-cartao + .temporal-cartao { border-top: 1px solid var(--ds-fio); }
 .temporal-cartao { padding: 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -458,9 +441,10 @@
 .temporal-cal-dia:active { scale: .94; transition-duration: var(--ds-duration-press); }
 .temporal-cal-dia > strong { font-size: var(--ds-text-small); font-weight: 500; }
 .temporal-cal-dia[data-fora='true'] { opacity: .45; }
-.temporal-cal-dia[aria-current='date'] { border-color: rgb(var(--el-gold)); background: linear-gradient(180deg, rgb(var(--el-gold) / .3), rgb(var(--el-gold) / .12)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); }
+.temporal-cal-dia[aria-current='date'] { border-color: rgb(var(--el-gold) / .7); }
 .temporal-cal-dia[aria-current='date'] > strong { color: rgb(var(--el-gold)); font-weight: 700; }
-.temporal-cal-dia[aria-pressed='true'] { border-color: color-mix(in srgb, var(--semana-acento) 75%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--semana-acento) 24%, transparent), transparent 90%), rgb(var(--el-surface) / 85%); }
+.temporal-cal-dia[aria-pressed='true'], .temporal-cal-dia[aria-pressed='true'] > strong { color: #fff; }
+.temporal-cal-dia[aria-pressed='true'] { border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .temporal-cal-ceu { display: flex; justify-content: center; gap: 2px; font-size: var(--ds-text-small); line-height: 1.2; }
 
 /* ---------- The day's dialog: the one glass of Calendário (and the day of Mês), lit by the week ---------- */
@@ -543,13 +527,12 @@
 
 /* ---------- Estilo do guia: a semana na moldura, abas de início e filtros ---------- */
 .temporal-semana-fios > * + * { margin-top: 12px; }
-.temporal-semana-fios .temporal-week-options { align-items: center; justify-content: space-between; gap: 8px 16px; }
+.temporal-semana-fios .temporal-week-options { align-items: center; justify-content: center; gap: 12px 16px; }
 .temporal-semana-fios .temporal-filtro { flex: 1 1 240px; flex-wrap: wrap; justify-content: space-between; }
 .temporal-semana-fios .temporal-filtro .abas-pagina { flex: 1 1 200px; margin-block: 0; }
 .temporal-semana-fios .temporal-legenda { margin-block: 0; }
 .temporal-gaveta .temporal-painel-topo { margin-top: 8px; }
 .temporal-gaveta .temporal-painel-titulo { font-size: var(--ds-text-body); }
-.temporal-commitment-actions .ds-botao { min-height: 44px; }
 .temporal-painel .temporal-convite { padding-block: 16px 8px; }
 .temporal-painel .temporal-convite h3 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-lead); line-height: 1.3; }
 .temporal-painel .temporal-convite p { margin: 0; }

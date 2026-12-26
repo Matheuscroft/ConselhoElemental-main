@@ -24,9 +24,9 @@ function Passos({ rotulo, valor, passo, maximo, unidade, aoMudar }: { rotulo: st
   return <div className="repouso-passos" role="group" aria-label={rotulo}>
     <span>{rotulo}</span>
     <div>
-      <button type="button" aria-label={`Menos ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(-1)} disabled={atual === null}><Minus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Menos ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(-1)} disabled={atual === null}><Minus size={18} aria-hidden="true" /></button>
       <output aria-live="polite">{atual === null ? <><span aria-hidden="true">–</span><span className="sr-only">não informado</span></> : <><b>{atual}</b> <small>{unidade}</small></>}</output>
-      <button type="button" aria-label={`Mais ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(1)} disabled={atual !== null && atual >= maximo}><Plus size={18} aria-hidden="true" /></button>
+      <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Mais ${passo} em ${rotulo.toLowerCase()}`} onClick={() => mudar(1)} disabled={atual !== null && atual >= maximo}><Plus size={18} aria-hidden="true" /></button>
     </div>
   </div>;
 }
@@ -104,6 +104,6 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
     </details>
 
     {erro && <p className="repouso-erro" role="alert">{erro}</p>}
-    <button type="submit" className="ds-botao" data-tipo="primario">Salvar</button>
+    <div className="ds-pe-fixo"><button type="submit" className="ds-botao" data-tipo="primario">Salvar</button></div>
   </form>;
 }

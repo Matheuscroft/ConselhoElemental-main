@@ -3,9 +3,8 @@ import { ArcaneIcon, ElementIcon } from '@/components/elemental/ArcaneIcon';
 import { FundoSantuario } from '@/components/entry/FundoSantuario';
 import { ORDEM_DO_ALTAR } from '@/lib/sanctuary/altar';
 import type { ElementId } from '@/types';
-// This path loads the foundation but not the motion tokens nor the button that debuts in the entry.
+// This path loads the foundation and the button, but not the motion tokens.
 import '@/styles/elemental-motion.css';
-import '@/styles/botao-ceu.css';
 import './entry.css';
 import './cena-de-entrada.css';
 
@@ -26,7 +25,7 @@ export function CenaDeEntrada({ modo, abrindo = false, children }: { modo: strin
     return () => window.clearInterval(relogio);
   }, [abrindo]);
   const elemento = ORDEM_DO_ALTAR[vez % ORDEM_DO_ALTAR.length];
-  return <div className="entrada" data-botao="ceu" data-modo={modo} data-abrindo={abrindo || undefined} ref={cenaRef}>
+  return <div className="entrada" data-modo={modo} data-abrindo={abrindo || undefined} ref={cenaRef}>
     <FundoSantuario cenaRef={cenaRef} enquadre="alto" chegada={false} foco={abrindo ? elemento : null} />
     {children}
   </div>;

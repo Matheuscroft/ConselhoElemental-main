@@ -10,6 +10,7 @@ import { PilulaIcone } from './PilulaIcone';
 import { BoticaCycleLink } from './BoticaCycleLink';
 import './doses-do-ciclo.css';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
@@ -21,6 +22,7 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
   const botica = useAppStore(state => state.user.botica);
   const take = useAppStore(state => state.takeBoticaDose), undo = useAppStore(state => state.undoBoticaDose);
   const [erro, setErro] = useState('');
+  const [pedir, confirmacao] = useConfirmar();
   const settings = readBoticaSettings(botica);
   const item = settings.itens.find(entry => entry.id === habit.sourceRefId);
   if (!item) return <BoticaCycleLink habit={habit} date={date} />;
@@ -45,8 +47,9 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
         const rotulo = registro ? `${verbo.passado} ${hora(registro.recordedAt)}` : pulada ? 'pulada' : cedo ? 'mais tarde' : verbo.infinitivo;
         const marcar = () => {
           if (registro) { agir(() => undo(item.id, horario.id, date)); return; }
-          if (doseAindaNaoChegou(date, horario.hora, new Date()) && !window.confirm(`Ainda não são ${horario.hora}. Marcar essa dose agora?`)) return;
-          agir(() => { take(item.id, horario.id, date); });
+          const tomar = () => agir(() => { take(item.id, horario.id, date); });
+          if (doseAindaNaoChegou(date, horario.hora, new Date())) pedir({ titulo: `Ainda não são ${horario.hora}`, texto: 'Quer marcar essa dose agora?', acao: 'Marcar agora', tipo: 'primario', aoConfirmar: tomar });
+          else tomar();
         };
         const quantidade = `${horario.dose.toLocaleString('pt-BR')} ${unidadeDe(item.forma, horario.dose)}`;
         return <li key={horario.id}>
@@ -65,5 +68,6 @@ export function DosesDoCiclo({ habit, date }: { habit: Habit; date: Date }) {
       <span>{legenda}</span>
       <Link className="doses-elo" to="/botica" aria-label={`Abrir ${NOME_DA_BOTICA}`}>{NOME_DA_BOTICA}<ArrowUpRight size={14} aria-hidden="true" /></Link>
     </div>
+    {confirmacao}
   </div>;
 }

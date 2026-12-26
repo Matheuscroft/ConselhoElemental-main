@@ -21,11 +21,10 @@ export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; 
       <h2 id="altar-meus" className="ds-titulo-ornado">Seus rituais</h2>
       {!ativos.length && <p className="liceu-nota altar-quieto">Nenhum ainda. Use um modelo abaixo ou crie do zero.</p>}
       {ativos.length > 0 && <ul className="liceu-lista liceu-fios">{ativos.map(ritual => <li key={ritual.id} className="altar-linha">
-        <Marca marca={ritual.marca} /><div><strong>{ritual.nome}</strong><small>{[`${ritual.passos.length} ${ritual.passos.length === 1 ? 'passo' : 'passos'}`, ritual.intencao].filter(Boolean).join(' · ')}</small>{ritual.associacoes && <small>{ritual.associacoes.join(', ')}</small>}</div>
-        <SelosDosElementos elementos={elementosDosPassos(ritual.passos)} />
+        <Marca marca={ritual.marca} /><div><strong>{ritual.nome}</strong><small>{[`${ritual.passos.length} ${ritual.passos.length === 1 ? 'passo' : 'passos'}`, ritual.intencao].filter(Boolean).join(' · ')}</small>{ritual.associacoes && <small>{ritual.associacoes.join(', ')}</small>}<SelosDosElementos elementos={elementosDosPassos(ritual.passos)} /></div>
         <div className="altar-botoes">
-          <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar: ${ritual.nome}`} onClick={() => aoEditar({ ritual })}><Pencil size={16} aria-hidden="true" /></button>
-          <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Fazer: ${ritual.nome}`} onClick={() => aoFazer(ritual.id)}><Play size={16} aria-hidden="true" />Fazer</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-icone="" aria-label={`Editar: ${ritual.nome}`} onClick={() => aoEditar({ ritual })}><Pencil size={16} aria-hidden="true" /></button>
+          <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" aria-label={`Fazer: ${ritual.nome}`} onClick={() => aoFazer(ritual.id)}><Play size={16} aria-hidden="true" />Fazer</button>
         </div>
       </li>)}</ul>}
       {guardados.length > 0 && <details className="altar-grupo"><summary>Guardados <small>{guardados.length}</small></summary><ul className="liceu-lista liceu-fios">{guardados.map(ritual => <li key={ritual.id} className="altar-linha">
@@ -43,9 +42,8 @@ export function Rituais({ aoFazer, aoEditar }: { aoFazer: (id: string) => void; 
     <section className="ds-moldura" aria-labelledby="altar-modelos">
       <h2 id="altar-modelos" className="ds-titulo-ornado">Modelos</h2>
       <ul className="liceu-lista liceu-fios">{modelos.map(modelo => <li key={modelo.id} className="altar-linha">
-        <div><strong>{modelo.nome}</strong><small>{modelo.resumo}</small></div>
-        <SelosDosElementos elementos={elementosDosPassos(modelo.passos)} />
-        <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Usar o modelo ${modelo.nome}`} onClick={() => aoEditar({ modelo })}>Usar</button>
+        <div><strong>{modelo.nome}</strong><small>{modelo.resumo}</small><SelosDosElementos elementos={elementosDosPassos(modelo.passos)} /></div>
+        <button type="button" className="ds-botao" data-tipo="secundario" data-curto="" aria-label={`Usar o modelo ${modelo.nome}`} onClick={() => aoEditar({ modelo })}>Usar</button>
       </li>)}</ul>
       {sugeridos.length < MODELOS.length && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-elo" onClick={() => setTodos(!todos)}>{todos ? 'Só os dos seus caminhos' : 'Ver todos os modelos'}</button></div>}
     </section>

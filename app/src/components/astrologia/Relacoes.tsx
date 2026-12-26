@@ -138,8 +138,8 @@ function VistaDaPessoa({ pessoa, onVoltar, onEditar }: { pessoa: Pessoa; onVolta
           <AlertDialogDescription>Os dados de nascimento dessa pessoa saem deste aparelho e da sua conta. Não dá para desfazer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { onVoltar(); useAppStore.getState().apagarPessoa(pessoa.id); }}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => { onVoltar(); useAppStore.getState().apagarPessoa(pessoa.id); }}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -23,9 +23,9 @@ export function PalcoDoTempo({ palco, fundo, titulo, children, maos, nomeDaPeca,
       <div ref={palco} className="tp-lugar">{maos && <button type="button" tabIndex={-1} aria-label={`Mexer n${nomeDaPeca}`} {...maos} />}</div>
       {titulo}
     </div>
-    <div className="tp-tempo" data-embutido={embutido || undefined}>
+    <div className="tp-tempo" data-embutido={embutido || undefined} style={estilo}>
       <div><p className="tp-digitos" role="timer" aria-label={`Tempo: ${formatTime(Math.floor(segundos))}`} aria-live="off"><Digitos time={formatTime(Math.floor(segundos))} /></p><small>{legenda}</small></div>
-      {aoAlternar && <button type="button" className="tp-pausar" data-parado={!correndo || undefined} onClick={aoAlternar} aria-label={`${correndo ? 'Pausar' : comecou ? 'Continuar' : 'Começar'} ${coisa}`}><Icone size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" /></button>}
+      {aoAlternar && <button type="button" className="ds-botao" data-tipo={correndo ? 'secundario' : 'primario'} data-forma="roda" onClick={aoAlternar} aria-label={`${correndo ? 'Pausar' : comecou ? 'Continuar' : 'Começar'} ${coisa}`}><Icone size={24} fill="currentColor" strokeWidth={0} aria-hidden="true" /></button>}
     </div>
   </>;
 }

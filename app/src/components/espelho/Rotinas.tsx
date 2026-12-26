@@ -80,7 +80,7 @@ export function Rotinas({ ajustes }: { ajustes: AjustesDoEspelho }) {
 
   return <>
     {atual && passo ? <section className="ev-principal" aria-labelledby="espelho-passo">
-      {deHoje.length > 1 && <div className="ev-de-hoje" role="group" aria-label="Rotinas de hoje">{deHoje.map(item => <button key={item.rotina.id} type="button" aria-pressed={item === atual} onClick={() => trocar(item.rotina.id)}>
+      {deHoje.length > 1 && <div className="ds-fichas ds-fichas--linha ev-de-hoje" role="group" aria-label="Rotinas de hoje">{deHoje.map(item => <button key={item.rotina.id} type="button" aria-pressed={item === atual} onClick={() => trocar(item.rotina.id)}>
         {item.feitos === item.passos.length ? <Check size={16} aria-label="Feita:" /> : null}{item.rotina.titulo}</button>)}</div>}
       <EspelhoVivo ferramenta={passo.ferramenta} fracao={atual.feitos / passos.length} nevoa={passo.feito ? 0 : .5} viradas={viradas} feitos={feitos} rotulo={passo.titulo} oQue="passo"
         aoPassar={passos.length > 1 ? passar : undefined} aoTocar={() => abrir({ tipo: 'ficha', id: atual.rotina.id })} />

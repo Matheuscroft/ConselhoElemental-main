@@ -135,32 +135,10 @@
 }
 
 /* ---------- Acoes e cartoes respondem com mola ---------- */
-.tr-botao {
-  min-height: 44px;
-  transition:
-    transform var(--ds-duration-settle) var(--ds-ease-conjure),
-    filter var(--ds-duration-feedback) var(--ds-ease),
-    background-color var(--ds-duration-feedback) var(--ds-ease),
-    box-shadow var(--ds-duration-feedback) var(--ds-ease),
-    opacity var(--ds-duration-feedback) var(--ds-ease);
-}
-.tr-botao:active:not(:disabled) { transform: scale(.95); transition-duration: var(--ds-duration-press); }
-.tr-botao[data-variante="primary"]:not(:disabled) {
-  position: relative;
-  overflow: hidden;
-  background-image: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  box-shadow: 0 8px 24px rgb(var(--el-gold) / .26), inset 0 1px 0 rgb(255 255 255 / .5);
-}
-@media (hover: hover) {
-  .tr-botao[data-variante="primary"]:hover:not(:disabled), .tr-botao[data-variante="coral"]:hover:not(:disabled) { filter: brightness(1.06); }
-}
+/* The way to a new workout floats above the navigation. */
+.tr-fab { --botao-lado: 56px; --botao-icone: 28px; position: fixed; z-index: 40; inset-block-end: calc(5.75rem + env(safe-area-inset-bottom)); inset-inline-end: calc(1.25rem + max(0px, calc((100% - var(--app-largura, 480px)) / 2))); }
 .tr-cartao-vivo { transition: border-color var(--ds-duration-feedback) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease-conjure); }
 .tr-cartao-vivo:active, button:active > .tr-cartao-vivo { transform: scale(.985); transition-duration: var(--ds-duration-press); }
-.tr-fab { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), box-shadow var(--ds-duration-feedback) var(--ds-ease); box-shadow: 0 10px 28px rgb(var(--el-gold) / .32); }
-.tr-fab:active { transform: scale(.92); transition-duration: var(--ds-duration-press); }
-@media (hover: hover) {
-  .tr-fab:hover { transform: scale(1.06); }
-}
 
 /* The light that follows the finger across a card: a glow under the content and a one-pixel rim. */
 :is(.fitness-elemental-card, .fitness-catalog-group)[data-luz] { position: relative; isolation: isolate; }
@@ -313,39 +291,6 @@
 /* ---------- Meus treinos ---------- */
 .tr-meus-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .tr-meus-contagem { margin-left: 8px; font-family: var(--ds-font-body); font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
-.tr-novo {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1px solid rgb(var(--el-gold) / .55);
-  border-radius: var(--ds-raio-controle);
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  box-shadow: 0 8px 24px rgb(var(--el-gold) / .26), inset 0 1px 0 rgb(255 255 255 / .5);
-  color: rgb(var(--el-canvas));
-  font-size: var(--ds-text-small);
-  font-weight: 600;
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), filter var(--ds-duration-feedback) var(--ds-ease);
-}
-.tr-novo:active { transform: scale(.94); transition-duration: var(--ds-duration-press); }
-.tr-novo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
-@media (hover: hover) {
-  .tr-novo:hover { filter: brightness(1.06); }
-}
-/* One pass of light over the main action, after the scene has arrived. */
-.tr-cena[data-entrada="plena"] :is(.tr-novo, .tr-vazio .tr-botao[data-variante="primary"])::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: tr-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
 .tr-meus { animation: tr-chegar var(--ds-duration-settle) var(--ds-ease) var(--tr-base, calc(var(--ds-stagger) * 0)) backwards; }
 .tr-meus-busca { background: var(--ds-surface-raised); }
 
@@ -381,7 +326,6 @@
 .tr-vazio[data-compacto="true"] .tr-vazio-sigilo { width: 56px; height: 56px; }
 .tr-vazio-titulo { margin: 0; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); line-height: 1.4; color: rgb(var(--el-text)); text-wrap: balance; }
 .tr-vazio-texto { max-width: 36ch; margin: 0; font-size: var(--ds-text-small); line-height: 1.6; color: rgb(var(--el-muted)); text-wrap: pretty; }
-.tr-vazio .tr-botao { min-height: 48px; margin-top: 4px; }
 
 /* ---------- A chegada, uma vez por abertura do app ---------- */
 .tr-cena[data-entrada="plena"] .tr-luz { animation: tr-aparecer var(--ds-duration-conjure) var(--ds-ease) backwards; }
@@ -394,9 +338,7 @@
 @keyframes tr-aparecer { from { opacity: 0; } }
 @keyframes tr-subir { from { opacity: 0; transform: translateY(14px); } }
 @keyframes tr-chegar { from { opacity: 0; transform: translateY(16px) scale(.98); } }
-@keyframes tr-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 @keyframes tr-girar { to { transform: rotate(360deg); } }
-@keyframes tr-respirar { from { transform: scale(.94); opacity: .7; } to { transform: scale(1.06); opacity: 1; } }
 
 /* ---------- Preferencias do sistema ---------- */
 @media (prefers-reduced-transparency: reduce) {
@@ -408,7 +350,6 @@
   .tr-luz, .tr-sigilo { translate: none; }
   .tr-sigilo::before, .tr-runa[data-luz-acesa] .tr-sigilo::before { animation: none; }
   .tr-grade > .tr-runa, .tr-vazio, .tr-meus, .tr-cena[data-entrada] .tr-luz, .tr-cena[data-entrada] .tr-cabecalho > *, .tr-cena[data-entrada] .tr-abas { animation: none; }
-  .tr-cena[data-entrada] :is(.tr-novo, .tr-vazio .tr-botao)::after { display: none; }
   .tr-abas-indicador { transition: none; }
 }
 @media (forced-colors: active) {
@@ -456,7 +397,3 @@
   .tr-titulo { font-size: var(--ds-fluid-title); }
   .tr-subtitulo { margin-top: 2px; }
 }
-
-/* Depth for the main buttons: a lip, a top highlight, and a sink when pressed. */
-.tr-novo { box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }
-.tr-novo:active { translate: 0 4px; box-shadow: 0 0 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38); }

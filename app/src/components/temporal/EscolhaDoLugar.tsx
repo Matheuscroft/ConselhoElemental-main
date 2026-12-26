@@ -21,7 +21,7 @@ export function EscolhaDoLugar() {
   const onde = [city.name, city.region].filter(Boolean).join(', ');
   return <div className="lugar">
     <p className="lugar-atual" role="status">{origem === 'padrao' ? <>Por enquanto, o céu é o de <strong>{city.name}</strong>.</> : <><strong>{onde}</strong> <small>{origem === 'localizacao' ? 'pela sua localização' : 'escolhida por você'}</small></>}</p>
-    <button type="button" className="lugar-botao" data-foco="" disabled={procurando} onClick={() => void localizar()}><LocateFixed size={18} aria-hidden="true" />{procurando ? 'Procurando…' : 'Usar minha localização'}</button>
+    <button type="button" className="ds-botao" data-tipo="secundario" data-foco="" disabled={procurando} onClick={() => void localizar()}><LocateFixed size={18} aria-hidden="true" />{procurando ? 'Procurando…' : 'Usar minha localização'}</button>
     <label className="lugar-busca" htmlFor={id}><span>Ou procure a cidade</span>
       <input id={id} type="search" autoComplete="off" enterKeyHint="search" value={busca} placeholder="Belo Horizonte" onChange={evento => setBusca(evento.target.value)} onKeyDown={evento => { if (evento.key === 'Enter') evento.preventDefault(); }} /></label>
     {achadas.length > 0 && <ul className="lugar-achadas" aria-label="Cidades encontradas">{achadas.map(item => <li key={`${item.nome}:${item.latitude}:${item.longitude}`}>

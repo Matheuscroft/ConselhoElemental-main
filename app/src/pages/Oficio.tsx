@@ -75,7 +75,7 @@ function NovaExcecao({ oficioId, aoFechar }: { oficioId: string; aoFechar: () =>
       <small className="oficio-dica">Só a categoria fica guardada, nunca diagnóstico. Ela não vai para a IA nem para exportações sem você marcar.</small></label>}
     <p className="oficio-dica" id={`${id}-nota`}>Exceção nunca conta como falha: o ciclo não fica pendente e nada quebra. Também não pontua, porque não houve trabalho.</p>
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
-    <div className="oficio-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button><button type="button" className="ds-elo" onClick={aoFechar}>Cancelar</button></div>
+    <div className="oficio-acoes"><button type="submit" className="ds-botao" data-tipo="primario">Adicionar</button><button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoFechar}>Cancelar</button></div>
   </form>;
 }
 
@@ -257,8 +257,8 @@ export function PaginaOficio() {
       <AlertDialog open={apagar} onOpenChange={setApagar}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Apagar este ofício?</AlertDialogTitle>
           <AlertDialogDescription>Os turnos e as exceções dele são apagados e o ciclo sai dos Ciclos. Os pontos que já entraram ficam.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (escolhido) store().removeOficio(escolhido.id); setApagar(false); setMensagem('Ofício apagado.'); }}>Apagar</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+          <AlertDialogFooter><AlertDialogCancel>Manter</AlertDialogCancel>
+            <AlertDialogAction data-tipo="perigo" onClick={() => { if (escolhido) store().removeOficio(escolhido.id); setApagar(false); setMensagem('Ofício apagado.'); }}>Apagar</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
       </AlertDialog>
     </div>
   </AppLayout>;

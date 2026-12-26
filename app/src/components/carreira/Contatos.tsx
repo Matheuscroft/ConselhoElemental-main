@@ -22,10 +22,11 @@ export function Contatos() {
   const procura = todos.length >= PEDE_BUSCA ? simples(busca.trim()) : '', achados = todos.filter(({ contato, nome }) => !procura || simples([nome, contato.carreira.empresa, contato.carreira.papel, contato.nota].join(' ')).includes(procura));
   const falei = ({ id, carreira }: Contato) => { loja().faleiComContato(id, hoje); toast('Anotado: vocês se falaram hoje.', { action: { label: 'Desfazer', onClick: () => loja().faleiComContato(id, carreira.ultima ?? null) } }); };
   const apagar = (contato: Contato) => pedir({ titulo: `Apagar ${nomeDoContato(contato, lacos)}?`, acao: 'Apagar', texto: `Sai dos contatos da Carreira${contato.carreira.pessoaId ? '; no Laços, continua' : ''}. Não dá para desfazer.`, aoConfirmar: () => { loja().removerDaCarreira(contato.id); setJanela(null); } });
+  const novo = <button type="button" className="ds-botao" data-tipo={todos.length ? 'secundario' : 'primario'} onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo contato</button>;
   return <>
     {todos.length >= PEDE_BUSCA && <label className="ds-campo"><span>Buscar</span><input type="search" value={busca} autoComplete="off" placeholder="Nome, empresa ou função" onChange={evento => setBusca(evento.target.value)} /></label>}
     <section className="ds-moldura" aria-label="Contatos">
-      {!todos.length ? <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Handshake size={28} /></i><h2>Quem você conhece do trabalho</h2><p>Colegas, chefes, clientes, quem indicou uma vaga. Para lembrar de onde se conhecem e como chamar.</p></div>
+      {!todos.length ? <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Handshake size={28} /></i><h2>Quem você conhece do trabalho</h2><p>Colegas, chefes, clientes, quem indicou uma vaga. Para lembrar de onde se conhecem e como chamar.</p>{novo}</div>
         : !achados.length ? <p className="liceu-nota">Ninguém com essa busca.</p>
           : <ul className="liceu-lista liceu-fios">{achados.map(({ contato, nome }) => <li key={contato.id} className="carr-contato">
             <button type="button" className="carr-linha" aria-haspopup="dialog" onClick={() => setJanela({ contato })}><span><strong>{nome}</strong>
@@ -34,7 +35,7 @@ export function Contatos() {
               {contato.carreira.ultima && <small>Última conversa: {contato.carreira.ultima === hoje ? 'hoje' : dataCurta(contato.carreira.ultima)}</small>}</span></button>
             {contato.carreira.ultima !== hoje && <button type="button" className="ds-elo" aria-label={`Falei hoje com ${nome}`} onClick={() => falei(contato)}>Falei hoje</button>}</li>)}</ul>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo contato</button></div>
+    {todos.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{novo}</div>}
     {janela && <FolhaDoContato contato={janela.contato} aoFechar={() => setJanela(null)} aoApagar={apagar} />}
     {confirmacao}
   </>;

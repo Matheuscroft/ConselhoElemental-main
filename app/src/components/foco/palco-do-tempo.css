@@ -14,13 +14,11 @@
 .tp-tempo > div { display: grid; gap: 4px; }
 .tp-tempo small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); font-variant-numeric: tabular-nums; }
 .tp-digitos { margin: 0; font-size: var(--ds-text-hero); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; }
-.tp-pausar { display: grid; place-items: center; inline-size: 60px; block-size: 60px; padding: 0; border: 0; border-radius: 50%; color: rgb(var(--el-canvas)); background: rgb(var(--el-text)); cursor: pointer; transition: scale var(--ds-duration-press) var(--ds-ease), background-color var(--ds-duration-settle) var(--ds-ease); }
-.tp-pausar[data-parado] { background: rgb(var(--el-gold)); }
-.tp-pausar:active { scale: .92; }
+/* A pausa: em pedra enquanto corre; parada, a janela abre com a luz da peça. */
+.tp-tempo > .ds-botao { --botao-lado: 60px; --botao-luz: rgb(var(--tp-luz, 255 160 70)); --botao-aurora: initial; }
 .tp-fundo { position: absolute; inset: 0; z-index: -2; transition: opacity var(--ds-duration-conjure) var(--ds-ease); }
 /* Dentro de uma página: moldura própria e menos altura. */
 .tp-palco[data-embutido] { margin-inline: 0; block-size: clamp(240px, 36dvh, 320px); border: 1px solid rgb(var(--el-gold) / .35); border-radius: 16px; }
 .tp-palco[data-embutido] .tp-lugar { inset: 12px 0; }
 .tp-tempo[data-embutido] { position: static; margin: 0; padding: 0; background: none; }
-.tp-pausar:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .tp-fundo, .tp-pausar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-fundo { transition: none; } }

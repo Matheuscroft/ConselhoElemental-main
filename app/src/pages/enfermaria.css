@@ -48,7 +48,8 @@
 /* Dia e horário em linhas próprias: lado a lado, a hora aparecia cortada em 375 px. */
 .enf-duas:has(.campo-hora) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .enf-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.enf .ds-botao { padding-inline: 10px; }
+.enf .ds-botao { --botao-folga: 14px; }
+.enf :is(.enf-duas, .enf-tres, .enf-quatro, .boca-acoes) > .ds-botao { --botao-folga: 10px; }
 .enf .enf-somar { justify-self: center; min-inline-size: min(100%, 200px); padding-inline: 16px; margin-block-start: 4px; }
 .enf .enf-curto { flex: none; min-block-size: 44px; font-size: var(--ds-text-small); }
 .enf .enf-quando { color: rgb(var(--el-gold)); }
@@ -73,9 +74,6 @@
 .enf-marcar { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); cursor: pointer; }
 .enf-marcar input { width: 22px; height: 22px; flex: none; accent-color: var(--enf); }
 
-.enf-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
-.enf-fichas[data-centro] { justify-content: center; }
-.enf-ficha { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: inherit; font: inherit; font-size: var(--ds-text-small); background: none; border: 1px solid rgb(var(--el-muted) / .35); border-radius: var(--ds-radius-control, 12px); cursor: pointer; }
 .enf-vizinhas { display: grid; gap: 6px; }
 
 /* O corpo */
@@ -113,7 +111,7 @@
 .enf-ficha-da-parte strong { font-weight: 600; }
 .enf-ficha-da-parte small { display: flex; align-items: center; gap: 6px; }
 .enf-ficha-da-parte > div { display: flex; gap: 8px; }
-.enf .enf-ficha-da-parte .ds-botao { min-block-size: 44px; min-inline-size: 0; padding-inline: 10px; font-size: var(--ds-text-small); }
+.enf .enf-ficha-da-parte .ds-botao { --botao-folga: 10px; min-inline-size: 0; }
 .enf-outros { display: grid; gap: 10px; width: 100%; padding-block-start: 12px; border-block-start: 1px solid var(--ds-fio); }
 .enf-outros > .ds-fichas { justify-content: center; }
 .enf-lados { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; justify-content: space-between; font-size: var(--ds-text-micro, 11px); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); pointer-events: none; }
@@ -129,7 +127,7 @@
 .enf-no-corpo li:first-child { margin-inline-start: auto; }
 .enf-no-corpo li:last-child { margin-inline-end: auto; }
 .enf-no-corpo button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgb(var(--el-gold) / .22); border-radius: 12px; background: rgb(var(--el-canvas) / .5); color: rgb(var(--el-text)); font-size: var(--ds-text-small); white-space: nowrap; }
-.enf-no-corpo button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .12); }
+.enf-no-corpo button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
 .enf-no-corpo button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .65); outline-offset: 1px; }
 /* As cinco situações em duas colunas iguais: lê como lista, não como sobra de botões. */
 .enf-como-esta .ds-fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

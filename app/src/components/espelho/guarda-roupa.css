@@ -34,7 +34,6 @@
 
 /* Listas. */
 .ev-lista.gr-paradas > li { grid-template-columns: minmax(0, 1fr) auto; }
-.gr-paradas .ds-botao { min-block-size: 44px; }
 .gr-paradas div.ev-abrir { cursor: default; }
 .ds-fichas.ev-escolha.ev-escolha strong { font-weight: 600; font-size: var(--ds-text-small); }
 .liceu .ds-fichas.ev-escolha small { font-size: var(--ds-text-micro); line-height: 1.35; color: rgb(var(--el-text) / .78); }

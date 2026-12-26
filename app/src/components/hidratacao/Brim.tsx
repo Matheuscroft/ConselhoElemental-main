@@ -327,6 +327,6 @@ function Digitar({ capacidade, onUsar }: { capacidade: number; onUsar: (volume: 
   return <form className="brim-digitar" onSubmit={enviar}>
     <label htmlFor="brim-ml">Quanto, em ml</label>
     <input id="brim-ml" required autoFocus type="number" inputMode="numeric" min={LIMITES.volumeMinMl} max={capacidade} step={1} value={texto} onChange={event => setTexto(event.target.value)} />
-    <button type="submit">Usar</button>
+    <button type="submit" className="ds-botao" data-tipo="secundario" data-curto="">Usar</button>
   </form>;
 }

@@ -85,8 +85,8 @@ export function MeuMapa() {
         </AlertDialogHeader>
         <label className="astro-marcar"><input type="checkbox" checked={tambemAData} onChange={event => setTambemAData(event.target.checked)} />Apagar também a data de nascimento (o app deixa de saber seu signo e sua idade)</label>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => apagar(tambemAData)}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => apagar(tambemAData)}>Apagar</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

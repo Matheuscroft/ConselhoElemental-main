@@ -15,13 +15,14 @@ export function Servicos() {
   const registros = useAppStore(state => state.listasItens), loja = useAppStore.getState, dados = dadosDoNegocio(registros), todos = servicosDe(registros), ativos = todos.filter(item => !item.negocio.parado), parados = todos.filter(item => item.negocio.parado);
   const [janela, setJanela] = useState<{ servico?: Servico } | 'dados' | null>(null), [pedir, confirmacao] = useConfirmar(), fechar = () => setJanela(null);
   const apagar = (servico: Servico) => pedir({ titulo: `Apagar "${servico.nome}"?`, acao: 'Apagar', texto: 'Sai da lista. Os trabalhos que já o usaram ficam como estão. Não dá para desfazer.', aoConfirmar: () => { loja().removerDoNegocio(servico.id); fechar(); } });
+  const novo = <button type="button" className="ds-botao" data-tipo={ativos.length ? 'secundario' : 'primario'} onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo serviço ou produto</button>;
   return <>
     <section className="ds-moldura" aria-label="Serviços e produtos">
       {ativos.length ? <ul className="liceu-lista liceu-fios">{ativos.map(servico => <li key={servico.id}><button type="button" className="carr-linha" aria-haspopup="dialog" onClick={() => setJanela({ servico })}>
         <span><strong>{servico.nome}</strong><small>{precoFalado(servico)}</small>{servico.negocio.sobre && <small>{servico.negocio.sobre}</small>}</span><ChevronRight size={18} aria-hidden="true" /></button></li>)}</ul>
-        : <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Tag size={26} /></i><h2>{parados.length ? 'Nada à venda agora' : 'O que você oferece'}</h2><p>Serviços ou produtos, com o preço. Na hora da proposta, é só escolher.</p></div>}
+        : <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Tag size={26} /></i><h2>{parados.length ? 'Nada à venda agora' : 'O que você oferece'}</h2><p>Serviços ou produtos, com o preço. Na hora da proposta, é só escolher.</p>{novo}</div>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo serviço ou produto</button></div>
+    {ativos.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{novo}</div>}
     {parados.length > 0 && <details className="ds-moldura carr-guardadas"><summary>Fora de oferta ({parados.length})</summary><ul className="liceu-lista liceu-fios">{parados.map(servico => <li key={servico.id} className="carr-fechada"><span><strong>{servico.nome}</strong><small>{precoFalado(servico)}</small></span>
       <span className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => loja().pararServico(servico.id, false)}>Voltar a oferecer</button><button type="button" className="ds-elo" aria-label={`Apagar ${servico.nome}`} onClick={() => apagar(servico)}>Apagar</button></span></li>)}</ul></details>}
     <section className="ds-moldura" aria-labelledby="neg-dados"><h2 id="neg-dados" className="ds-titulo-ornado">Dados do negócio</h2>

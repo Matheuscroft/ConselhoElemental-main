@@ -52,6 +52,6 @@ function Conteudo({ tempo, aoTirar, aoAbrir }: { tempo: TempoEmAndamento; aoTira
       {(correndo || sempre) && <ChevronUp className="foco-mini-expandir" size={20} aria-hidden="true" />}
     </Link>
     {!correndo && !sempre && <button type="button" className="foco-mini-tirar" aria-label={`Tirar ${nome} da barra; o tempo fica guardado`} onClick={() => aoTirar(tempo.chave)}><X size={18} aria-hidden="true" /></button>}
-    <button type="button" className="foco-mini-pausar" aria-label={`${correndo ? 'Pausar' : 'Retomar'} ${deFoco ? 'cronômetro atual' : nome}`} onClick={tempo.alternar}>{correndo ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
+    <button type="button" className="ds-botao foco-mini-pausar" data-tipo={correndo ? 'secundario' : 'primario'} data-forma="roda" aria-label={`${correndo ? 'Pausar' : 'Retomar'} ${deFoco ? 'cronômetro atual' : nome}`} onClick={tempo.alternar}>{correndo ? <Pause size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={22} fill="currentColor" strokeWidth={0} aria-hidden="true" />}</button>
   </>;
 }

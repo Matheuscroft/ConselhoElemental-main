@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CreditCard, Eye, EyeOff, Landmark, Paperclip, PencilLine, Plus, Repeat, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, Eye, EyeOff, Landmark, Paperclip, PencilLine, Plus, Repeat, RotateCcw, Trash2, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
@@ -105,11 +105,11 @@ export function Cofre() {
     <span><small>{v.pagamento ? `Paga em ${data(v.pagamento.dia, hoje)}` : v.vencimento < hoje ? `Atrasada, venceu ${data(v.vencimento, hoje)}` : v.vencimento === hoje ? 'Vence hoje' : `Vence ${data(v.vencimento, hoje)}`}</small></span>
     <b>{v.item.estimado && !v.pagamento ? 'cerca de ' : ''}{reais(v.pagamento?.valor ?? v.valor)}</b>
     {v.pagamento
-      ? <span className="cofre-linha-acoes">{anexo(v)}
+      ? <span className="cofre-linha-acoes" data-curto="">{anexo(v)}
         <button type="button" className="ds-elo" aria-label={`Editar o pagamento de ${v.item.nome}`} onClick={() => setAberta({ tipo: 'pagar', itemId: v.item.id, periodo: v.periodo })}>Editar</button>
         <button type="button" className="ds-elo" aria-label={`Desfazer o pagamento de ${v.item.nome}`} onClick={() => tentar(() => useAppStore.getState().desfazerPagamento(v.item.id, v.periodo))}>Desfazer</button>
       </span>
-      : <span className="cofre-linha-acoes">{anexo(v)}<button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Paguei ${v.item.nome}, ${data(v.vencimento, hoje)}`} onClick={() => paguei(v)}>
+      : <span className="cofre-linha-acoes" data-curto="">{anexo(v)}<button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Paguei ${v.item.nome}, ${data(v.vencimento, hoje)}`} onClick={() => paguei(v)}>
         <Check size={16} aria-hidden="true" />{adiantado ? 'Pagar adiantado' : 'Paguei'}</button></span>}
   </li>;
 
@@ -281,17 +281,17 @@ export function Cofre() {
         valorInicial={pago?.valor ?? v?.valor ?? item.valor} diaInicial={pago?.dia ?? hoje} aoFechar={fechar}
         aoSalvar={(valor, dia) => { useAppStore.getState().pagarNoCofre(janela.itemId, janela.periodo, { valor, dia }); }}
         extra={<>{botaoDosPapeis(v ? alvoDo(v) : { id: pago?.id ?? idDoPeriodo(janela.itemId, janela.periodo), nome: item.nome, dia: pago?.dia ?? hoje, itemId: janela.itemId, periodo: janela.periodo })}
-          {pago && <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => { useAppStore.getState().desfazerPagamento(janela.itemId, janela.periodo); fechar(); }}>Desfazer pagamento</button>}</>} />;
+          {pago && <button type="button" className="ds-botao cofre-apagar" data-tipo="fantasma" onClick={() => { useAppStore.getState().desfazerPagamento(janela.itemId, janela.periodo); fechar(); }}><RotateCcw size={16} aria-hidden="true" />Desfazer pagamento</button>}</>} />;
     })()}
     {janela?.tipo === 'ajustar' && <JanelaValorEDia titulo={janela.movimento.descricao} descricao="Entrou ou saiu sozinho. Corrija se veio diferente." valorInicial={janela.movimento.valor} diaInicial={janela.movimento.dia} aoFechar={fechar}
       aoSalvar={(valor, dia) => { useAppStore.getState().ajustarAutomatico(janela.movimento.itemId!, janela.movimento.periodo!, { valor, dia }); }}
-      extra={<>{botaoDosPapeis({ id: janela.movimento.id, nome: janela.movimento.descricao, dia: janela.movimento.dia, itemId: janela.movimento.itemId, periodo: janela.movimento.periodo, ...(janela.movimento.kind === 'in' ? { entrada: true as const } : {}) })}<button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => {
+      extra={<>{botaoDosPapeis({ id: janela.movimento.id, nome: janela.movimento.descricao, dia: janela.movimento.dia, itemId: janela.movimento.itemId, periodo: janela.movimento.periodo, ...(janela.movimento.kind === 'in' ? { entrada: true as const } : {}) })}<button type="button" className="ds-botao cofre-apagar" data-tipo="fantasma" onClick={() => {
         const m = janela.movimento; useAppStore.getState().ajustarAutomatico(m.itemId!, m.periodo!, { valor: m.valor, dia: m.dia, naoAconteceu: true }); fechar();
       }}>Não aconteceu</button></>} />}
     {janela?.tipo === 'lancamento' && <JanelaValorEDia titulo={janela.lancamento.descricao || (janela.lancamento.kind === 'in' ? 'Entrada' : 'Saída')} valorInicial={janela.lancamento.valor} diaInicial={janela.lancamento.dia} aoFechar={fechar}
       aoSalvar={(valor, dia) => { useAppStore.getState().mudarLancamento(janela.lancamento.id, { valor, dia, descricao: janela.lancamento.descricao }); }}
       extra={<>{botaoDosPapeis({ id: janela.lancamento.id, nome: janela.lancamento.descricao || (janela.lancamento.kind === 'in' ? 'Entrada' : 'Saída'), dia: janela.lancamento.dia, ...(janela.lancamento.kind === 'in' ? { entrada: true as const } : {}) })}
-        <button type="button" className="ds-botao cofre-apagar" data-tipo="perigo" onClick={() => apagarAvulso(janela.lancamento)}>Apagar</button></>} />}
+        <button type="button" className="ds-botao cofre-apagar" data-tipo="fantasma" onClick={() => apagarAvulso(janela.lancamento)}><Trash2 size={16} aria-hidden="true" />Apagar</button></>} />}
     {janela?.tipo === 'papeis' && <JanelaDosPapeis alvo={janela.alvo} aoFechar={fechar} />}
     {janela?.tipo === 'comprovantes' && <JanelaDosComprovantes oculto={oculto} aoFechar={fechar} />}
     {confirmacao}
@@ -307,8 +307,8 @@ export function Cofre() {
               : 'O cadastro é apagado. O que já entrou e saiu continua no histórico e no saldo, e as faturas e os comprovantes ficam guardados. Não dá para desfazer.'}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => {
+          <AlertDialogCancel>Manter</AlertDialogCancel>
+          <AlertDialogAction data-tipo="perigo" onClick={() => {
             const acoes = useAppStore.getState();
             if (aApagar === 'tudo') { const arquivos = comprovantesDe(acoes.listasItens).flatMap(arquivosDoComprovante); acoes.apagarCofre(); descartar(arquivos); } else if (aApagar && itens.some(item => item.id === aApagar.id)) acoes.removeItemDoCofre(aApagar.id);
             setAApagar(null);
@@ -354,7 +354,7 @@ function JanelaDoCiclo({ conta, aoFechar }: { conta: ItemDoCofre; aoFechar: () =
     descricao={ciclo ? `Marcar "${ciclo.title}" debita a conta, e pagar aqui marca o ciclo.` : 'Vira um ciclo de período: marcar lá debita aqui. Vale 5 pontos, como um ciclo comum.'}>
     <div className="cofre-form">
       {ciclo ? <div className="cofre-acoes">
-        <button type="button" className="ds-botao" data-tipo="perigo" onClick={() => fazer(() => useAppStore.getState().tirarContaDosCiclos(conta.id))}>Tirar dos Ciclos</button>
+        <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => fazer(() => useAppStore.getState().tirarContaDosCiclos(conta.id))}>Tirar dos Ciclos</button>
       </div> : <>
         <div className="cofre-acoes"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => fazer(() => useAppStore.getState().colocarContaNosCiclos(conta.id))}>
           {cicloDoCofre(habits, conta.id) ? 'Voltar para os Ciclos' : 'Criar o ciclo'}</button></div>

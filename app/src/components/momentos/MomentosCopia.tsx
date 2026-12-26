@@ -44,9 +44,9 @@ export function MomentosCopia() {
 
   return <div className="momentos-copia">
     <p>As fotos dos seus dias ficam só neste aparelho. Se você apagar o app, elas se perdem. Guarde uma cópia em arquivo e traga de volta quando precisar.</p>
-    <div className="momentos-copia__acoes">
-      <button type="button" disabled={ocupado} onClick={() => void guardar()}><Download size={18} aria-hidden="true" />Guardar meus momentos</button>
-      <button type="button" disabled={ocupado} onClick={() => campo.current?.click()}><Upload size={18} aria-hidden="true" />Trazer momentos</button>
+    <div className="momentos-copia__acoes" data-curto="">
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={ocupado} onClick={() => void guardar()}><Download size={18} aria-hidden="true" />Guardar meus momentos</button>
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={ocupado} onClick={() => campo.current?.click()}><Upload size={18} aria-hidden="true" />Trazer momentos</button>
     </div>
     <input ref={campo} type="file" accept="application/json,.json" hidden aria-label="Arquivo de momentos" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void trazer(f); }} />
     <p role="status" aria-live="polite" className="momentos-copia__aviso">{aviso}</p>

@@ -1,5 +1,5 @@
 /** O caderno das sessões de um cuidado que se repete (ADR-020): o que levar, o que ficou e o combinado. Não paga. */
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -49,10 +49,10 @@ export function FormDaSessao({ pedido, aoSalvar }: { pedido: Extract<PedidoDeJan
     <label className="ds-campo"><span>Combinado até a próxima (opcional)</span><textarea rows={2} value={combinado} maxLength={COMBINADO_MAX} onChange={e => { setCombinado(e.target.value); setErro(''); }} /></label>
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antiga && <button type="button" className="ds-elo" onClick={() => abrir({
+    {antiga && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => abrir({
       tipo: 'confirmar', titulo: 'Apagar a anotação?', rotulo: 'Apagar', texto: 'O que ficou e o combinado deste dia saem. A ida e os pontos continuam. Não dá para desfazer.',
       aoConfirmar: () => loja().apagarNotaDaEnfermaria(idDaSessao(atendimentoId, antiga.dia)),
-    })}>Apagar anotação</button>}
+    })}><Trash2 size={16} aria-hidden="true" />Apagar anotação</button>}
   </form>;
 }
 

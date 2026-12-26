@@ -47,7 +47,7 @@ export function CycleCategoryPicker({ areas, areaId, onArea, subareas = [], suba
           </button>
         ))}
       </div>
-      <div className="ap-areas" role="group" aria-label={`Áreas de ${ELEMENTS[filtro].name}`}>
+      <div className="ap-areas" data-element={filtro} role="group" aria-label={`Áreas de ${ELEMENTS[filtro].name}`}>
         {doFiltro.map((area, i) => (
           <button key={area.id} type="button" aria-pressed={areaId === area.id} style={{ '--i': i } as CSSProperties} onClick={() => onArea(areaId === area.id ? null : area)}>
             <GlifoArea areaId={area.id} style={{ marginInlineEnd: 6 }} />{area.name}
@@ -55,7 +55,7 @@ export function CycleCategoryPicker({ areas, areaId, onArea, subareas = [], suba
         ))}
       </div>
       {escolhida && onSubarea && subareas.length > 0 ? (
-        <div className="ap-sub" style={{ '--acento': ACENTO[escolhida.elementId] } as CSSProperties}>
+        <div className="ap-sub" data-element={escolhida.elementId} style={{ '--acento': ACENTO[escolhida.elementId] } as CSSProperties}>
           <h4>Subárea de {escolhida.name} <small>opcional</small></h4>
           <div className="ap-areas" role="group" aria-label={`Subáreas de ${escolhida.name}`}>
             {subareas.map((sub, i) => (

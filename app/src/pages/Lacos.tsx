@@ -1,4 +1,4 @@
-import { ArrowLeft, Cake, HeartHandshake, Star, Users } from 'lucide-react';
+import { ArrowLeft, Cake, HeartHandshake, Star, Trash2, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { areaHref } from '@/components/elemental/navigation';
@@ -173,7 +173,7 @@ function Ideias() {
       <div className="lacos-tres">
         <button type="button" className="ds-botao" data-tipo="secundario" aria-label={`Combinar: ${i.titulo}`} onClick={() => abrir({ tipo: 'role', ideiaId: i.id, pessoas: i.pessoas })}>Combinar</button>
         <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar: ${i.titulo}`} onClick={() => abrir({ tipo: 'ideia', id: i.id })}>Editar</button>
-        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Apagar: ${i.titulo}`} onClick={() => apagar(i.id, i.titulo)}>Apagar</button>
+        <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Apagar: ${i.titulo}`} onClick={() => apagar(i.id, i.titulo)}><Trash2 size={16} aria-hidden="true" />Apagar</button>
       </div>
     </li>)}</ul>
   </section>;

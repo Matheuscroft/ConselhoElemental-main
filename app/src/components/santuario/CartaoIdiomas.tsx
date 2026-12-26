@@ -34,7 +34,7 @@ export function CartaoIdiomas({ tamanho }: { tamanho: TamanhoCartao }) {
   </header>;
   const selo = <span className="sp-idi-torre" data-feito={feito ? '' : undefined} aria-hidden="true"><TorreSimples andares={andares.length ? andares.map(item => item.janelas) : SEM_JANELAS} />{feito && <Check size={14} />}</span>;
   const texto = <div className="sp-treino-texto"><strong>{nome}</strong>{situacao && <small>{situacao}</small>}</div>;
-  const botao = idioma && hoje && !feito && <Link className="ds-elo sp-marcar sp-treino-botao" to="/ciclos">Estudar</Link>;
+  const botao = idioma && hoje && !feito && <Link className="ds-botao sp-marcar sp-treino-botao" data-tipo="secundario" data-curto="" to="/ciclos">Estudar</Link>;
 
   if (tamanho === '1x1') return <div className="sp-corpo" data-tamanho={tamanho} data-vazio={vazio ? '' : undefined}>{cabeca}
     <span className="sp-canto-baixo">{selo}</span>

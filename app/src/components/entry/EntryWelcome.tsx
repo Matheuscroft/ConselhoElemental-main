@@ -9,7 +9,6 @@ import type { ElementId } from '@/types';
 // The welcome path loads the foundation but not the motion tokens, and every
 // beat below is one of them. The bundler keeps a single copy of the file.
 import '@/styles/elemental-motion.css';
-import '@/styles/botao-ceu.css';
 import './boas-vindas.css';
 
 interface Elemento {
@@ -72,7 +71,7 @@ export function EntryWelcome({ direto = false }: { /** A página abriu já aqui,
 
   return (
     <div
-      className="boas" data-botao="ceu" data-acesa={acesa || undefined} data-foco={foco ?? undefined} ref={cenaRef} onClick={aoTocarFora} onKeyDown={aoTeclar}
+      className="boas" data-acesa={acesa || undefined} data-foco={foco ?? undefined} ref={cenaRef} onClick={aoTocarFora} onKeyDown={aoTeclar}
       style={atual ? ({ '--botao-luz': `var(--element-${atual.id})` } as CSSProperties) : undefined}
     >
       <main className="boas-corpo" aria-labelledby="boas-titulo">

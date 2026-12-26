@@ -15,6 +15,7 @@ import './index.css'
 import './styles/elemental-fundacao.css'
 import './styles/coluna-mobile.css'
 import './styles/elemental-blocos.css'
+import './styles/botao-ceu.css'
 import { mountApp } from './bootstrap-app'
 
 if (import.meta.env.DEV !== true) {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AREAS_WITH_SUBAREAS } from '@/constants/areas-with-subareas';
 import { SITUACOES_DA_DISCIPLINA, horariosDe, periodosDe, type Curso, type Disciplina, type Esforco, type Horario, type Licao, type SituacaoDaDisciplina } from '@/lib/liceu/tipos';
@@ -18,6 +19,7 @@ import { Adicionar } from './Adicionar';
 import { Campo, type Falha } from './Campo';
 import { Bibliografia } from './Formacao';
 import { Fichas } from './Titulo';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import './carteirinha.css';
 
 const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as const;
@@ -26,7 +28,7 @@ const ELEMENTOS = { ar: 'Ar', terra: 'Terra', agua: 'Água', fogo: 'Fogo' } as c
 export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; disciplina: Disciplina }) {
   const itens = useAppStore(state => state.liceuItens), tarefas = useAppStore(state => state.tasks);
   const idiomas = useAppStore(state => state.idiomas), habits = useAppStore(state => state.habits);
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(''), [pedir, confirmacao] = useConfirmar();
   const rodar = (acao: () => unknown) => setErro(tentar(acao));
   const loja = useAppStore.getState();
   const horarios = horariosDe(itens, disciplina.id), periodos = periodosDe(itens, curso.id);
@@ -115,7 +117,8 @@ export function BlocoDaDisciplina({ curso, disciplina }: { curso: Curso; discipl
       </div>
     </details>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
-    {!disciplina.oculta && <button type="button" className="ds-elo" onClick={() => { if (window.confirm(`Apagar ${disciplina.nome}? As aulas já marcadas continuam valendo.`)) loja.removerDisciplina(disciplina.id); }}>Apagar a disciplina</button>}
+    {!disciplina.oculta && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => pedir({ titulo: `Apagar ${disciplina.nome}?`, texto: 'As aulas já marcadas continuam valendo.', acao: 'Apagar a disciplina', aoConfirmar: () => loja.removerDisciplina(disciplina.id) })}><Trash2 size={16} aria-hidden="true" />Apagar a disciplina</button>}
+    {confirmacao}
   </div>;
 }
 
@@ -146,7 +149,7 @@ function FormDeHorario({ inicial, aoSalvar, aoCancelar }: { inicial?: Horario; a
     <label className="ds-campo"><span>Sala (opcional)</span><input value={sala} onChange={e => setSala(e.target.value)} maxLength={60} autoComplete="off" /></label>
     {!inicial && <p className="liceu-nota" role="status">{dias.length > 0 && inicio && fim ? `${lista(escolhidos.map((dia, i) => i ? DIAS[dia].toLowerCase() : DIAS[dia]))}, das ${inicio} às ${fim}.` : ''}</p>}
     <button type="submit" className="ds-botao" data-tipo="primario">{inicial ? 'Salvar horário' : dias.length > 1 ? `Adicionar ${dias.length} aulas` : 'Adicionar aula'}</button>
-    {aoCancelar && <button type="button" className="ds-elo" onClick={aoCancelar}>Cancelar</button>}
+    {aoCancelar && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoCancelar}>Cancelar</button>}
   </form>;
 }
 

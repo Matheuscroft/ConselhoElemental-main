@@ -55,7 +55,7 @@ function PanoramaWorkspace() {
 
   return <>
   <CapaDeAba capa="panorama" variante="difusa" titulo={rota.label} subtitulo="Constância e equilíbrio dos elementos" acao={
-    <Link className="ds-botao" data-tipo="secundario" to="/grimorio#grimoire-history">Abrir histórico<ArcaneIcon name="arquivo" size={18} /></Link>
+    <Link className="ds-botao" data-tipo="secundario" data-curto="" to="/grimorio#grimoire-history">Abrir histórico<ArcaneIcon name="arquivo" size={18} /></Link>
   } />
   <CenaPanorama>
 

@@ -7,6 +7,7 @@ import { useAppStore } from '@/stores/appStore';
 import { Seletor } from '@/components/ui/Seletor';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { CarrosselDeHora } from '@/components/ui/CarrosselDeHora';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 import '@/pages/liceu.css';
 import '@/pages/atelie.css';
 
@@ -20,6 +21,7 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
   const quests = useAppStore(state => state.quests), projetos = useAppStore(state => state.projects);
   const hoje = dailyDateKey(new Date());
   const [erro, setErro] = useState(''), [editando, setEditando] = useState<string | null>(null), [oficioEscolhido, setOficioEscolhido] = useState('');
+  const [pedir, confirmacao] = useConfirmar();
   const [titulo, setTitulo] = useState(''), [tipo, setTipo] = useState<TipoDeEvento>('apresentacao'), [dia, setDia] = useState(hoje), [hora, setHora] = useState('');
   const [local, setLocal] = useState(''), [papel, setPapel] = useState<PapelNoEvento>('solo'), [minutos, setMinutos] = useState('60'), [esforco, setEsforco] = useState(String(arte.esforco));
   const [obras, setObras] = useState<ReadonlySet<string>>(new Set()), [projetoId, setProjetoId] = useState(''), [foiTrabalho, setFoiTrabalho] = useState(false);
@@ -67,12 +69,12 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
           {feito && <small> · concluído</small>}
           {!feito && !item.foiTrabalho && passou && <small> · passou, falta concluir</small>}
         </span>
-        <div className="liceu-marcas">
-          {!item.foiTrabalho && !feito && item.encargoId && <button type="button" onClick={() => setErro(tentar(() => loja.completeTask(item.encargoId!, item.minutos)))}>Concluir</button>}
-          {!item.foiTrabalho && feito && item.encargoId && <button type="button" onClick={() => loja.uncompleteTask(item.encargoId!)}>Desfazer</button>}
-          {item.foiTrabalho && !noOficio && ativos.length > 0 && <button type="button" onClick={() => setErro(tentar(() => loja.lancarEventoNoOficio(item.id, oficioDoLancamento.id)))}>Lançar no Ofício</button>}
-          {!feito && !noOficio && <button type="button" onClick={() => editar(item)}>Editar</button>}
-          <button type="button" aria-label={`Apagar ${item.titulo}`} onClick={() => { if (window.confirm(`Apagar "${item.titulo}"?`)) setErro(tentar(() => loja.removerEvento(item.id))); }}>Apagar</button>
+        <div className="liceu-acoes" data-curto="">
+          {!item.foiTrabalho && !feito && item.encargoId && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setErro(tentar(() => loja.completeTask(item.encargoId!, item.minutos)))}>Concluir</button>}
+          {!item.foiTrabalho && feito && item.encargoId && <button type="button" className="ds-elo" onClick={() => loja.uncompleteTask(item.encargoId!)}>Desfazer</button>}
+          {item.foiTrabalho && !noOficio && ativos.length > 0 && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setErro(tentar(() => loja.lancarEventoNoOficio(item.id, oficioDoLancamento.id)))}>Lançar no Ofício</button>}
+          {!feito && !noOficio && <button type="button" className="ds-elo" onClick={() => editar(item)}>Editar</button>}
+          <button type="button" className="ds-elo" aria-label={`Apagar ${item.titulo}`} onClick={() => pedir({ titulo: `Apagar "${item.titulo}"?`, texto: item.encargoId ? 'O encargo dele sai junto. Não dá para desfazer.' : 'Não dá para desfazer.', acao: 'Apagar', aoConfirmar: () => setErro(tentar(() => loja.removerEvento(item.id))) })}>Apagar</button>
         </div>
       </li>;
     })}</ul>
@@ -104,5 +106,6 @@ export function PalcoDaArte({ arte }: { arte: Arte }) {
       </div>
     </form>
     {erro && <p className="liceu-erro" role="alert">{erro}</p>}
+    {confirmacao}
   </div>;
 }

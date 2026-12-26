@@ -189,15 +189,15 @@ export function FocoTimer({
 
     <div className="foco-comandos">
       {etapas?.aoVoltar && <button type="button" className="foco-icone" onClick={etapas.aoVoltar} aria-label="Voltar uma etapa"><SkipBack size={20} aria-hidden="true" /></button>}
-      <button ref={botaoPausar} type="button" className="foco-pausar" data-pausado={!running} onClick={alternar}>
+      <button ref={botaoPausar} type="button" className="ds-botao foco-pausar" data-tipo={running ? 'secundario' : 'primario'} data-forma="roda" onClick={alternar}>
         <span key={String(running)} className="foco-pausar-icone" aria-hidden="true">{running ? <Pause size={26} fill="currentColor" strokeWidth={0} /> : <Play size={26} fill="currentColor" strokeWidth={0} />}</span>
         <span className="sr-only">{running ? 'Pausar' : 'Retomar'}</span>
       </button>
       {etapas ? <button type="button" className="ds-botao foco-etapa-feita" data-tipo="primario" onClick={() => { vibrar([12, 30, 12]); onComplete(); }}><Check size={20} aria-hidden="true" />Concluir etapa</button>
-        : <button ref={barra} type="button" className="foco-concluir" data-segurando={segurando}
+        : <button ref={barra} type="button" className="ds-botao foco-concluir" data-tipo="secundario" data-segurando={segurando} style={{ touchAction: 'none' }}
           onPointerDown={comecarASegurar} onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar}
           onContextMenu={(evento) => evento.preventDefault()} onClick={aoAtivar}>
-          <span className="foco-concluir-fio" aria-hidden="true" />
+          <span className="ds-botao-brasa" aria-hidden="true"><span className="foco-concluir-fio" /></span>
           <span className="foco-concluir-texto"><span className="foco-concluir-rotulo">Concluir</span><small key={dica} className={dica ? 'foco-dica' : undefined}>Segure para concluir</small></span>
         </button>}
     </div>

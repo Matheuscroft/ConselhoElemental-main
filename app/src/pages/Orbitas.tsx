@@ -169,12 +169,12 @@ function Palco() {
         })}</div>}
         {temFaixa && <p className="sr-only">Períodos retrógrados na barra: {faixa.length ? faixa.map(t => `de ${diaLongo(t.de)} a ${diaLongo(t.ate)}`).join('; ') : 'nenhum'}.</p>}
         <div className="orb-pontas"><span>{ponta(de)}</span>{temFaixa && <span className="orb-retro">laranja: retrógrado</span>}<span>{ponta(de + vao)}</span></div>
-        <div className="orb-linha orb-passo">
-          <button type="button" aria-label="Voltar um dia" disabled={quando <= DATA_MINIMA} onClick={() => vai(quando - DIA_MS)}>− 1 dia</button>
-          <button type="button" className="orb-mover" onClick={() => tocando ? pausar() : setTocando(true)}>
+        <div className="orb-linha orb-passo" data-curto="">
+          <button type="button" className="ds-botao" data-tipo="secundario" aria-label="Voltar um dia" disabled={quando <= DATA_MINIMA} onClick={() => vai(quando - DIA_MS)}>− 1 dia</button>
+          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => tocando ? pausar() : setTocando(true)}>
             {tocando ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{tocando ? 'Pausar' : 'Mover o tempo'}
           </button>
-          <button type="button" aria-label="Avançar um dia" disabled={quando >= DATA_MAXIMA} onClick={() => vai(quando + DIA_MS)}>+ 1 dia</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" aria-label="Avançar um dia" disabled={quando >= DATA_MAXIMA} onClick={() => vai(quando + DIA_MS)}>+ 1 dia</button>
         </div>
         <div className="orb-linha orb-data">
           <CampoDeData rotulo="Ir para a data" required min="1800-01-02" max="2200-12-30" value={paraCampo(quando)}
@@ -185,7 +185,7 @@ function Palco() {
               const antes = new Date(quando);
               vai(new Date(a, m - 1, d, antes.getHours(), antes.getMinutes()).getTime());
             }} />
-          <button type="button" onClick={() => { const agora = instanteDoCeu(new Date()).getTime(); setAncora(agora); vai(agora); }}>Agora</button>
+          <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => { const agora = instanteDoCeu(new Date()).getTime(); setAncora(agora); vai(agora); }}>Agora</button>
         </div>
         <div className="orb-linha">
           {periodos.length > 1 && <div className="orb-seg" role="group" aria-label="Período da barra">

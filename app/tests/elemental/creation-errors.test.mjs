@@ -286,7 +286,7 @@ test('Forja cancelling edit, deletion or classification performs no command and 
     const f=fixture('Forja'); f.state.drafts=[{id:'existing',title:'Título salvo',notes:'Notas salvas'}];f.render();f.open(action);
     if(action==='onEdit') f.input('forge-edit-title','Não salvar');
     if(action==='onClassify'){f.find(n=>n.props?.value==='QUEST').onChange();f.render();}
-    f.click('Cancelar');assert.equal(f.calls.length,0);assert.equal(f.find(n=>n.type==='Dialog').open,false);f.open(action);
+    f.click(action==='onDelete'?'Manter':'Cancelar');assert.equal(f.calls.length,0);assert.equal(f.find(n=>n.type==='Dialog').open,false);f.open(action);
     if(action==='onEdit') assert.equal(inputValue(f,'forge-edit-title'),'Título salvo');
     if(action==='onClassify') assert.equal(f.find(n=>n.props?.value==='QUEST').checked,false);
     f.find(n=>n.type==='Dialog').onOpenChange(false);f.render();assert.equal(f.calls.length,0);f.unmount();

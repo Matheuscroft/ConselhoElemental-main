@@ -78,7 +78,7 @@ export function FolhaDeConquista({ initialKind, onCreated, onClose, etapaInicial
             <span className="qc-no" aria-hidden="true"><i /><b>{index + 1}</b></span>
             <label className="cr-campo"><span className="sr-only">Etapa {index + 1}</span>
               <input required value={step} onChange={e => trocarEtapa(index, e.target.value)} placeholder={`Etapa ${index + 1}`} /></label>
-            <button type="button" className="ds-botao" data-tipo="fantasma" disabled={steps.length === 1} aria-label={`Remover etapa ${index + 1}`} onClick={() => setBase({ ...base, steps: steps.filter((_, i) => i !== index) })}><ArcaneIcon name="excluir" size={18} /></button>
+            <button type="button" className="ds-botao" data-tipo="fantasma" data-icone="" disabled={steps.length === 1} aria-label={`Remover etapa ${index + 1}`} onClick={() => setBase({ ...base, steps: steps.filter((_, i) => i !== index) })}><ArcaneIcon name="excluir" size={18} /></button>
           </li>)}
         </ol>
         <button type="button" className="ds-elo qc-mais" onClick={() => setBase({ ...base, steps: [...steps, ''] })}><ArcaneIcon name="criar" size={17} />Adicionar etapa</button>
@@ -101,7 +101,7 @@ export function FolhaDeConquista({ initialKind, onCreated, onClose, etapaInicial
 export function QuestComposer({ onCreated, initialKind = 'quest', triggerLabel = 'Organizar conquista' }: { onCreated: (key: string) => void; initialKind?: QuestPlan['kind']; triggerLabel?: string }) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger asChild><button type="button" className="quest-primary"><ArcaneIcon name="criar" size={18} />{triggerLabel}</button></DialogTrigger>
+    <DialogTrigger asChild><button type="button" className="ds-botao" data-tipo="primario" data-forma="fita" data-curta=""><ArcaneIcon name="criar" size={18} />{triggerLabel}</button></DialogTrigger>
     <DialogContent className="cycle-dialog cycle-composer-dialog cr-dialogo" aria-labelledby="quest-create-title" aria-describedby="quest-create-description">
       <DialogHeader><DialogTitle id="quest-create-title">Nova conquista: jornada ou grande obra</DialogTitle><DialogDescription id="quest-create-description">Transforme uma intenção em etapas que você pode realizar.</DialogDescription></DialogHeader>
       <FolhaDeConquista initialKind={initialKind} onCreated={onCreated} onClose={() => setOpen(false)} />

@@ -1,0 +1,43 @@
+/*
+ * O botão das Marés, o único do app que não é a Janela do céu. Fábio pediu que ficasse como era (25/12/2026): a Maré é o
+ * ponto alto do desenho. Metal claro no principal, pedra com fio no secundário, só a palavra no fantasma.
+ *
+ * O polimento sai do tema do módulo: embaixo do botão há uma claridade com a cor da maré da vez (`--mare-viva`, a mesma da
+ * flor) e, ao soltar, dois anéis se abrem nele, como gota na água. Vale dentro de `.mare`; a pergunta de apagar tudo é a
+ * janela do app e segue botao-ceu.css. O `#ceu` não existe na página: só empresta o peso de um id, como na outra receita.
+ */
+:is(.mare, #ceu) :is(.ds-botao, #ceu) {
+  --mare-luz: var(--mare-viva, #7cc3da);
+  min-block-size: 48px; padding: 8px 18px; border: 1px solid transparent; border-radius: 13px; background: none; box-shadow: none;
+  color: rgb(var(--el-text)); font-size: var(--ds-text-small); line-height: 1.2; text-shadow: none;
+  transition: translate var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease), color var(--ds-duration-feedback) var(--ds-ease);
+}
+:is(.mare, #ceu) :is(.ds-botao, #ceu)::before { content: none; }
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="primario"] {
+  border-color: #cdb478 #a68d57 #846a3c; background: linear-gradient(var(--luz-angulo), #f3e2b4, #e0c586 42%, #c9a55e); color: #1c1409; text-shadow: 0 1px 0 rgb(255 244 214 / .45);
+  box-shadow: 0 3px 0 #6e5730, 0 15px 26px -10px color-mix(in srgb, var(--mare-luz) 62%, transparent), 3px 6px 10px -2px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 248 224 / .75);
+}
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="secundario"] {
+  border-color: color-mix(in srgb, var(--mare-luz) 26%, color-mix(in srgb, var(--mat-latao) 55%, transparent)); background: linear-gradient(rgb(255 255 255 / .07), transparent 60%), rgb(var(--el-surface));
+  box-shadow: 0 3px 0 #18140e, 0 14px 24px -12px color-mix(in srgb, var(--mare-luz) 40%, transparent), 1px 2px 2px rgb(0 0 0 / .45), var(--mat-pedra-bisel);
+}
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="fantasma"] { min-block-size: 44px; padding-inline: 12px; color: var(--botao-foco); letter-spacing: .01em; text-decoration: none; }
+
+/* Apertar afunda no lábio; ao soltar, a gota: os anéis saem do meio e somem na borda. */
+:is(.mare, #ceu) :is(.ds-botao, #ceu)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 12px; opacity: 0; animation: none; -webkit-mask: none; mask: none;
+  background: radial-gradient(circle closest-side, transparent 56%, var(--mare-anel, rgb(255 255 255 / .34)) 63%, transparent 70%, transparent 84%, var(--mare-anel, rgb(255 255 255 / .34)) 91%, transparent) 50% 50% / 300px 300px no-repeat;
+  transition: background-size calc(var(--ds-duration-conjure) * 1.6) ease-out, opacity calc(var(--ds-duration-conjure) * 1.6) ease-in;
+}
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="primario"] { --mare-anel: rgb(255 253 244 / .62); }
+:is(.mare, #ceu) :is(.ds-botao, #ceu):active:not(:disabled, [aria-disabled="true"]) { translate: 0 2px; }
+:is(.mare, #ceu) :is(.ds-botao, #ceu):active:not(:disabled, [aria-disabled="true"])::after { background-size: 0 0; opacity: 1; transition: none; }
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="primario"]:active:not(:disabled, [aria-disabled="true"]) { box-shadow: 0 1px 0 #6e5730, 0 8px 20px -6px color-mix(in srgb, var(--mare-luz) 80%, transparent), 1px 2px 2px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 248 224 / .75); }
+:is(.mare, #ceu) :is(.ds-botao, #ceu)[data-tipo="secundario"]:active:not(:disabled, [aria-disabled="true"]) { box-shadow: 0 1px 0 #18140e, 0 8px 18px -8px color-mix(in srgb, var(--mare-luz) 60%, transparent), inset 0 2px 5px rgb(0 0 0 / .3); }
+
+:is(.mare, #ceu) :is(.ds-botao, #ceu):is(:disabled, [aria-disabled="true"]) { border-color: rgb(var(--el-muted) / .22); background: rgb(var(--el-surface)); box-shadow: none; color: rgb(var(--el-text) / .5); text-shadow: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.mare, #ceu) :is(.ds-botao, #ceu) { transition: none; }
+  :is(.mare, #ceu) :is(.ds-botao, #ceu):active:not(:disabled, [aria-disabled="true"]) { translate: none; }
+  :is(.mare, #ceu) :is(.ds-botao, #ceu)::after { content: none; }
+}

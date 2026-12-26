@@ -38,35 +38,7 @@
 .dg-exercicio-nome > small { font-variant-numeric: tabular-nums; }
 
 .dg-acoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.dg-acao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: var(--ds-raio-controle);
-  background: var(--ds-surface-sunken);
-  color: rgb(var(--el-text));
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-text-micro);
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease), background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.dg-acao > svg { flex: none; color: var(--dg-acento); }
-.dg-acao:active:not(:disabled) { transform: scale(.96); transition-duration: var(--ds-duration-press); }
-.dg-acao:focus-visible { outline: 2px solid rgb(var(--el-gold) / .85); outline-offset: 2px; }
-.dg-acao:disabled { opacity: .35; cursor: not-allowed; }
-.dg-acao[data-tipo="perigo"] { color: var(--ds-perigo); }
-.dg-acao[data-tipo="perigo"] > svg { color: currentcolor; }
-@media (hover: hover) {
-  .dg-acao:hover:not(:disabled) { border-color: color-mix(in srgb, var(--dg-acento) 55%, transparent); }
-  .dg-acao[data-tipo="perigo"]:hover:not(:disabled) { border-color: var(--ds-perigo); background: color-mix(in srgb, var(--ds-perigo) 12%, transparent); }
-}
+.dg-acoes > .ds-botao { --botao-folga: 6px; min-inline-size: 0; }
 
 /* Series: compact rows; the summary chips are always visible, the fields open below. */
 .dg-series { display: grid; gap: 8px; }
@@ -237,7 +209,7 @@
 /* ==========================================================================
    Montador no padrao do modal "Nova area": uma folha com uma unica luz (a do
    topo), titulo Cinzel balanceado, X de 44px, rodape com Cancelar e Salvar da
-   mesma altura, latao com sombra direcional e sem halo. Escopo so no montador.
+   mesma altura. Escopo so no montador.
    ========================================================================== */
 .dialogo-treino.dialogo-treino.dg-montador {
   background: linear-gradient(180deg, color-mix(in srgb, var(--dg-aura) 9%, transparent), transparent 22%), rgb(var(--el-surface));
@@ -249,12 +221,4 @@
 .dg-montador .dg-fechar:focus-visible { outline: 2px solid rgb(var(--el-gold) / .9); outline-offset: 2px; }
 .dg-montador .dg-pe { background: rgb(var(--el-surface)); border-top: 1px solid rgb(255 255 255 / 9%); }
 .dg-montador .dg-pe-acoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: stretch; }
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn { min-height: 48px; height: 48px; padding-block: 0; }
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="fantasma"] { border-color: rgb(255 255 255 / 18%); color: rgb(var(--el-text)); box-shadow: 0 3px 0 rgb(0 0 0 / 38%); }
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"] { border-color: transparent; box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 40%, #000), inset 0 1px 0 rgb(255 255 255 / 40%); color: rgb(0 0 0); }
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 40%); }
-/* Desativado: plano e legivel (texto claro sobre fundo neutro, nao um dourado apagado). */
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"]:disabled { opacity: 1; filter: none; border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 8%); background-image: none; color: rgb(var(--el-text) / 80%); box-shadow: none; }
-.dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn[data-tipo="primario"]:not(:disabled)::after { content: none; }
 .dg-montador .dg-pe .dg-resumo { margin: 0; }
-@media (prefers-reduced-motion: reduce) { .dialogo-treino.dg-montador .dg-pe .dg-btn.dg-btn:active:not(:disabled) { transform: none; } }

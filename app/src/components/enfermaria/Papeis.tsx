@@ -4,7 +4,7 @@
  */
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { useContext, useMemo, useState } from 'react';
-import { FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2 } from 'lucide-react';
+import { FileText, Image as ImagemIcone, Paperclip, Pill, Repeat2, Trash2 } from 'lucide-react';
 import { resumoDaAgenda } from '@/components/cycles/RecurrenceEditor';
 import { Link, useNavigate } from 'react-router-dom';
 import { AccountConnectionContext } from '@/lib/backup/account-connection-context';
@@ -27,6 +27,7 @@ import { Erro, Escolha, IconeDoTipo, Secao } from './Pecas';
 import { Pergaminho } from './Pergaminho';
 import { ReciboDoMedico } from './ReciboDoMedico';
 import { Vacinas } from './Vacinas';
+import { useConfirmar } from '@/components/morada/useConfirmar';
 
 const loja = () => useAppStore.getState();
 const novoId = () => crypto.randomUUID();
@@ -42,7 +43,7 @@ function useItensDaBotica() {
 export function Arquivos({ registroId, arquivos }: { registroId: string; arquivos: readonly string[] }) {
   const conta = useContext(AccountConnectionContext), descartar = useDescartarArquivos();
   const [ocupado, setOcupado] = useState(false), [erro, setErro] = useState('');
-  const [aberto, setAberto] = useState<{ arquivo: string; url: string } | null>(null);
+  const [aberto, setAberto] = useState<{ arquivo: string; url: string } | null>(null), [pedir, confirmacao] = useConfirmar();
 
   const juntar = async (arquivo: File | undefined) => {
     if (!arquivo || !conta) return;
@@ -68,8 +69,9 @@ export function Arquivos({ registroId, arquivos }: { registroId: string; arquivo
     } catch (e) { setErro(erroDe(e)); }
   };
   const tirar = (arquivo: string, nome: string) => {
-    if (!window.confirm(`Tirar ${nome}? O arquivo é apagado.`)) return;
-    try { loja().arquivosDoRegistro(registroId, arquivos.filter(a => a !== arquivo)); descartar([arquivo]); setAberto(null); } catch (e) { setErro(erroDe(e)); }
+    pedir({ titulo: `Tirar ${nome}?`, texto: 'O arquivo é apagado. Não dá para desfazer.', acao: 'Tirar', aoConfirmar: () => {
+      try { loja().arquivosDoRegistro(registroId, arquivos.filter(a => a !== arquivo)); descartar([arquivo]); setAberto(null); } catch (e) { setErro(erroDe(e)); }
+    } });
   };
 
   return <fieldset className="enf-arquivos">
@@ -90,6 +92,7 @@ export function Arquivos({ registroId, arquivos }: { registroId: string; arquivo
     </label> : <p className="enf-nota">Para juntar fotos e PDF, entre na sua conta.</p>}
     <small>Ficam num espaço privado da sua conta, até 5 MB cada. A exportação e a cópia de segurança não levam os arquivos.</small>
     <Erro texto={erro} />
+    {confirmacao}
   </fieldset>;
 }
 
@@ -145,7 +148,7 @@ export function FormDeReceita({ id, problemaId, aoSalvar }: { id?: string; probl
     {atual ? <Arquivos registroId={atual.id} arquivos={atual.arquivos ?? []} /> : <p className="enf-nota">Depois de guardar, dá para juntar a foto ou o PDF da receita.</p>}
     <Erro texto={erro} />
     <button type="submit" className="ds-botao" data-tipo="primario">Guardar</button>
-    {antiga && <button type="button" className="ds-elo" onClick={apagar}>Apagar receita</button>}
+    {antiga && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={apagar}><Trash2 size={16} aria-hidden="true" />Apagar receita</button>}
   </form>;
 }
 

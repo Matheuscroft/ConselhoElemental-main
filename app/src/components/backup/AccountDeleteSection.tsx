@@ -26,16 +26,16 @@ export function AccountDeleteSection({ sync, wipe = () => wipeThisDevice({ local
     try { await wipe(); } catch { /* the next step still leaves the account screen */ }
     leave();
   }
-  if (!open) return <button type="button" className="account-delete-open" onClick={() => setOpen(true)}><Trash2 size={16} aria-hidden="true" />Excluir minha conta</button>;
+  if (!open) return <button type="button" className="ds-botao account-delete-open" data-tipo="fantasma" onClick={() => setOpen(true)}><Trash2 size={16} aria-hidden="true" />Excluir minha conta</button>;
   return <section className="account-delete" aria-labelledby="account-delete-title">
     <h3 id="account-delete-title">Excluir minha conta</h3>
     <p>Apaga para sempre a sua conta, todo o progresso salvo nela e o que está guardado neste aparelho (atividades, XP, treinos e fotos). Não dá para desfazer.</p>
     <p>Nos outros aparelhos o app deixa de sincronizar e pede para entrar de novo.</p>
     <label className="account-delete-consent"><input type="checkbox" checked={understood} disabled={busy} onChange={event => setUnderstood(event.target.checked)} />Entendo que tudo será apagado, sem volta.</label>
     {error && <p role="alert" className="account-delete-error">{error}</p>}
-    <div className="account-delete-actions">
-      <button type="button" className="account-delete-confirm" disabled={!understood || busy} onClick={() => void remove()}>{busy ? 'Excluindo…' : 'Excluir para sempre'}</button>
-      <button type="button" className="account-delete-cancel" disabled={busy} onClick={() => { setOpen(false); setUnderstood(false); setError(''); }}>Cancelar</button>
+    <div className="account-delete-actions" data-curto="">
+      <button type="button" className="ds-botao" data-tipo="secundario" disabled={busy} onClick={() => { setOpen(false); setUnderstood(false); setError(''); }}>Manter a conta</button>
+      <button type="button" className="ds-botao" data-tipo="perigo" disabled={!understood || busy} onClick={() => void remove()}>{busy ? 'Excluindo…' : 'Excluir para sempre'}</button>
     </div>
   </section>;
 }

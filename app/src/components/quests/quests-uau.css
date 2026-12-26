@@ -46,28 +46,6 @@
 
 /* ---------- Heading and actions ---------- */
 .cq-cena .ds-cabecalho > h1 { font-size: var(--ds-fluid-display); letter-spacing: .02em; text-shadow: var(--sombra-1); }
-.cq-cena .quest-catalog-actions .quest-primary {
-  position: relative;
-  overflow: hidden;
-  min-height: 52px;
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  box-shadow: 0 8px 24px rgb(var(--el-gold) / .26), inset 0 1px 0 rgb(255 255 255 / .5);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.cq-cena .quest-catalog-actions .quest-primary:active:not(:disabled) { transform: scale(.94); transition-duration: var(--ds-duration-press); }
-.cq-cena .quest-catalog-actions .ds-botao { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease); }
-.cq-cena .quest-catalog-actions .ds-botao:active:not(:disabled) { transform: scale(.94); transition-duration: var(--ds-duration-press); }
-/* One pass of light over the main action, after the scene has arrived. */
-.cq-cena[data-entrada="plena"] .quest-catalog-actions .quest-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: cq-lampejo var(--ds-duration-conjure) var(--ds-ease) calc(var(--ds-duration-conjure) * 2) both;
-}
-@keyframes cq-lampejo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 
 /* ---------- The summary: the one pane of glass ---------- */
 .cq-resumo { position: relative; margin: 0 0 var(--ds-ritmo-secao); }
@@ -165,8 +143,6 @@
 .cq-cena .vitrine[data-viva] > summary { transition: scale var(--ds-duration-settle) var(--ds-ease-conjure); }
 .cq-cena .vitrine[data-viva] > summary:active { scale: .985; transition-duration: var(--ds-duration-press); }
 .cq-cena .vitrine[data-viva] .ds-runa-chevron { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure); }
-.cq-cena .vitrine[data-viva] .vitrine-content > .ds-botao { transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
-.cq-cena .vitrine[data-viva] .vitrine-content > .ds-botao:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
 .cq-cena .vitrine[data-conquistada] { border-color: rgb(var(--el-gold) / .4); }
 
 /* "Abrir trilha": the way into the map, tinted by the element, the arrow leaning forward. */
@@ -251,12 +227,6 @@
 .quest-catalog-detail .cq-folha-corpo > :nth-child(7) { --n: 7; }
 .quest-catalog-detail .cq-folha-corpo > :nth-child(n+8) { --n: 8; }
 .quest-catalog-detail .cq-folha-corpo .ds-cifra { text-shadow: 0 0 20px color-mix(in srgb, var(--elem-aura, rgb(var(--el-gold))) 34%, transparent); }
-.quest-catalog-detail .cq-folha-corpo > .ds-botao[data-tipo="primario"] {
-  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--el-gold)) 76%, white), rgb(var(--el-gold)));
-  box-shadow: 0 8px 24px rgb(var(--el-gold) / .26), inset 0 1px 0 rgb(255 255 255 / .5);
-  transition: transform var(--ds-duration-settle) var(--ds-ease-conjure), background-color var(--ds-duration-feedback) var(--ds-ease);
-}
-.quest-catalog-detail .cq-folha-corpo > .ds-botao[data-tipo="primario"]:active { transform: scale(.96); transition-duration: var(--ds-duration-press); }
 
 /* ---------- Chapters: they arrive in a cascade and carry their own progress ---------- */
 .quest-chapters > .quest-chapter { animation: cq-chegar var(--ds-duration-settle) var(--ds-ease) calc(var(--ds-duration-reveal) + var(--i, 0) * var(--ds-stagger)) backwards; }
@@ -324,26 +294,11 @@
   .achievement-reward-result, .cq-celebra *, .quest-chapters > .quest-chapter, .quest-chapter-content > ul > li { animation: none !important; }
   .cq-celebra i, .cq-celebra-anel { display: none; }
   .cq-corrente-no { animation: none; }
-  .cq-cena .quest-catalog-actions :is(.quest-primary, .ds-botao),
-  .cq-painel::before, .cq-painel::after,
-  :is(.cq-cena, .quest-catalog-detail) .ds-medidor[data-forma="fio"]::after,
-  .cq-cena .vitrine[data-viva] > summary, .cq-cena .vitrine[data-viva] .ds-runa-chevron, .cq-cena .vitrine[data-viva] .vitrine-content > .ds-botao,
-  .cq-cena .quest-catalog-card > .ds-elo, .cq-cena .quest-catalog-card > .ds-elo > svg,
-  .quest-chapter .ds-runa-chevron, .quest-chapter > summary,
-  .quest-catalog-detail .cq-folha-corpo > .ds-botao[data-tipo="primario"] { transition: none; }
+  .cq-painel::before, .cq-painel::after, :is(.cq-cena, .quest-catalog-detail) .ds-medidor[data-forma="fio"]::after, .cq-cena .vitrine[data-viva] > summary, .cq-cena .vitrine[data-viva] .ds-runa-chevron, .cq-cena .vitrine[data-viva] .vitrine-content > .ds-botao, .cq-cena .quest-catalog-card > .ds-elo, .cq-cena .quest-catalog-card > .ds-elo > svg, .quest-chapter .ds-runa-chevron, .quest-chapter > summary, .quest-catalog-detail .cq-folha-corpo > .ds-botao[data-tipo="primario"] { transition: none; }
 }
 
 /* Number and its suffix stay one item, so a grid parent (.ds-cifra) never drops the % to its own row. */
 .cq-numero { white-space: nowrap; }
-
-/* Primary buttons everywhere get the same lip and press. */
-.ds-botao[data-tipo="primario"], .quest-primary {
-  box-shadow: 0 4px 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
-  transition: transform var(--ds-duration-press) var(--ds-ease), box-shadow var(--ds-duration-press) var(--ds-ease);
-}
-.ds-botao[data-tipo="primario"]:active:not(:disabled), .quest-primary:active:not(:disabled) {
-  transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, rgb(var(--el-gold)) 48%, #000), inset 0 1px 0 rgb(255 255 255 / .38);
-}
 
 /* The grain is shared by the board (trilha.css) and the detail bubble. */
 .quest-board, .quest-map {

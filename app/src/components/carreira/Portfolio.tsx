@@ -16,6 +16,7 @@ export function Portfolio() {
   const registros = useAppStore(state => state.listasItens), projetos = useAppStore(state => state.projects), atelie = useAppStore(state => state.atelieItens), loja = useAppStore.getState;
   const [janela, setJanela] = useState<{ trabalho?: Trabalho; sugestao?: Sugestao } | null>(null), [pedir, confirmacao] = useConfirmar(), trabalhos = trabalhosDe(registros), sugestoes = sugestoesDoPortfolio(registros, projetos, atelie);
   const apagar = (trabalho: Trabalho) => pedir({ titulo: `Apagar "${trabalho.nome}"?`, acao: 'Apagar', texto: `Sai do portfólio e do currículo${trabalho.carreira.de ? '. O original continua no lugar dele' : ''}. Não dá para desfazer.`, aoConfirmar: () => { loja().removerDaCarreira(trabalho.id); setJanela(null); } });
+  const novo = <button type="button" className="ds-botao" data-tipo={trabalhos.length ? 'secundario' : 'primario'} onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo trabalho</button>;
   return <>
     <header className="ds-topo-guia"><h1>Portfólio</h1><p>Os trabalhos que você quer mostrar.</p></header>
     <section className="ds-moldura" aria-label="Trabalhos">
@@ -24,9 +25,9 @@ export function Portfolio() {
         {texto && <p className="carr-texto">{texto}</p>}
         <div className="liceu-acoes">{link && <a className="ds-elo" href={link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />Abrir</a>}
           <button type="button" className="ds-elo" aria-label={`Ajustar ${trabalho.nome}`} onClick={() => setJanela({ trabalho })}><Pencil size={16} aria-hidden="true" />Ajustar</button></div></li>; })}</ul>
-        : <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Images size={26} /></i><h2>O que você já fez</h2><p>Um projeto, um site, uma peça, um texto. Com o link, dá para abrir daqui.</p></div>}
+        : <div className="ds-convite"><i className="ds-convite-medalhao" aria-hidden="true"><Images size={26} /></i><h2>O que você já fez</h2><p>Um projeto, um site, uma peça, um texto. Com o link, dá para abrir daqui.</p>{novo}</div>}
     </section>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setJanela({})}><Plus size={18} aria-hidden="true" />Novo trabalho</button></div>
+    {trabalhos.length > 0 && <div className="liceu-acoes liceu-acoes-centro">{novo}</div>}
     {sugestoes.length > 0 && <section className="ds-moldura" aria-labelledby="carr-prontos"><h2 id="carr-prontos" className="ds-titulo-ornado">Já prontos no app</h2>
       <ul className="liceu-lista liceu-fios">{sugestoes.map(sugestao => <li key={`${sugestao.de.modulo}:${sugestao.de.id}`} className="carr-fechada"><span><strong>{sugestao.nome}</strong><small>{sugestao.onde}</small></span>
         <button type="button" className="ds-elo" aria-label={`Trazer ${sugestao.nome} para o portfólio`} onClick={() => setJanela({ sugestao })}>Trazer</button></li>)}</ul></section>}

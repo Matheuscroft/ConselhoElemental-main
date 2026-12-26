@@ -171,7 +171,7 @@ export function Boneco({ problemas, aoAbrir, aoRegistrar, ausentes = SEM_AUSENTE
     {abertos.length > 0 && <ul className="enf-no-corpo" aria-label="Mostrar no corpo">{abertos.map(p => <li key={p.id}>
       <button type="button" aria-pressed={seguido === p.id} aria-label={`${p.nome}, ${nomeDaSituacao(p.situacao).toLowerCase()}: mostrar no corpo`} onClick={e => { e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); seguir(p); }}><Amostra situacao={p.situacao} />{p.nome}</button>
     </li>)}</ul>}
-    <div className="enf-ficha-da-parte" aria-live="polite" data-vazia={(!escolhida && !problema) || undefined}>
+    <div className="enf-ficha-da-parte" data-curto="" aria-live="polite" data-vazia={(!escolhida && !problema) || undefined}>
       {problema ? <>
         <p><strong>{problema.nome}</strong><small>{nomeDoLocal(problema.local)} · {nomeDaSituacao(problema.situacao).toLowerCase()}</small></p>
         <div><Link className="ds-botao" data-tipo="primario" to={enderecoDoProblema(problema.id)}>Abrir</Link></div>

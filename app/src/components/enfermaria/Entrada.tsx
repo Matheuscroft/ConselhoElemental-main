@@ -24,7 +24,7 @@ export function Aviso({ sair }: { sair: string }) {
     <TextoDePrivacidade />
     <p className="enf-nota">Nada é gravado até você concordar. Você pode exportar ou apagar tudo quando quiser, em Privacidade e dados.</p>
     <button type="button" className="ds-botao" data-tipo="primario" onClick={marcarAvisoLido}>Concordo, começar</button>
-    <Link className="ds-elo" to={sair}>Agora não</Link>
+    <Link className="ds-botao" data-tipo="fantasma" to={sair}>Agora não</Link>
   </section>;
 }
 
@@ -37,7 +37,7 @@ function FizeramAlgo({ atendimento: a, aoSair }: { atendimento: Atendimento; aoS
     <FeitosPorDente dentes={dentes} feitos={feitos} aoMudar={setFeitos} />
     <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="primario" disabled={!algum} onClick={anotar}>Anotar</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoSair}>Nada desta vez</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Nada desta vez</button>
     </div>
   </section>;
 }
@@ -49,7 +49,7 @@ function ComoFoi({ atendimento: a, dia, aoSair }: { atendimento: Atendimento; di
     <p><strong>Quer anotar como foi?</strong><small>{titulo}, {quando(dia, hoje)}: o que ficou e o combinado até a próxima. Não muda os pontos.</small></p>
     <div className="enf-duas">
       <button type="button" className="ds-botao" data-tipo="primario" onClick={() => { aoSair(); abrir({ tipo: 'sessao', atendimentoId: a.id, dia, diaFixo: true }); }}>Anotar</button>
-      <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoSair}>Agora não</button>
+      <button type="button" className="ds-botao" data-tipo="fantasma" onClick={aoSair}>Agora não</button>
     </div>
   </section>;
 }

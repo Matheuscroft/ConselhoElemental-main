@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
 import { OBRA_RECOMPENSA_MAX, OBRA_TEXTO_MAX, OBRA_TITULO_MAX, conferirObra, diaDoPrazo, podeApagar, podeArquivar } from '@/lib/obra';
@@ -14,14 +15,14 @@ export function AjustarObra({ obra, trilha, aoApagar }: { obra: Project; trilha:
     <div className="cq-ajustes">
       <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setAberto(true)}>Ajustar</button>
       {podeArquivar(trilha) && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => confirmar({
-        titulo: 'Arquivar esta obra?', acao: 'Arquivar', texto: 'Ela sai das ativas e vai para Arquivadas. Os encargos e ciclos dela continuam onde estão, e você pode retomar quando quiser.',
+        titulo: 'Arquivar esta obra?', acao: 'Arquivar', tipo: 'primario', texto: 'Ela sai das ativas e vai para Arquivadas. Os encargos e ciclos dela continuam onde estão, e você pode retomar quando quiser.',
         aoConfirmar: () => loja().updateProject(obra.id, { status: 'archived' }),
       })}>Arquivar</button>}
       {trilha.archived && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => loja().updateProject(obra.id, { status: 'active' })}>Retomar a obra</button>}
       {podeApagar(obra, trilha) && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={() => confirmar({
         titulo: 'Apagar esta obra?', acao: 'Apagar', texto: obra.missions.length ? 'Os capítulos vazios dela saem junto. Não dá para desfazer.' : 'Ela ainda não tem nada dentro. Não dá para desfazer.',
         aoConfirmar: () => { loja().deleteProject(obra.id); aoApagar(); },
-      })}>Apagar</button>}
+      })}><Trash2 size={16} aria-hidden="true" />Apagar</button>}
     </div>
     {janela}
   </>;

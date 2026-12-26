@@ -8,11 +8,11 @@
 .pr-meta { margin: 0; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
 .pr-texto { margin: 0; font-size: var(--ds-text-body); line-height: 1.4; color: rgb(var(--el-text)); overflow-wrap: anywhere; text-wrap: pretty; }
 .pr-detalhe { margin: 0; font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.pr-acoes { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
-.pr-acoes[data-um] { grid-template-columns: minmax(0, 1fr); }
-.pr-acoes > .ds-botao, .pr-acoes > .ds-elo { min-height: 44px; justify-content: center; text-align: center; }
-.pr-proximo .pr-acoes { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.pr-agora-nao { justify-self: center; min-height: 40px; }
+/* A ação principal ocupa a linha inteira; as outras dividem a de baixo, e a saída desce quando a tela é estreita. */
+.pr-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.pr-acoes > [data-tipo="primario"] { flex: 1 0 100%; }
+.pr-acoes > [data-tipo="secundario"] { flex: 1 1 auto; }
+.pr-acoes > [data-tipo="fantasma"] { --botao-folga: 8px; }
 
 /* Com o cartão no ar, o bloco sobe acima do personagem: a 390x844 o cartão inteiro cabe acima do dock, sem rolar. */
 .ep-cena[data-primeiro] { display: flex; flex-direction: column; }

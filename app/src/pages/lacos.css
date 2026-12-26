@@ -43,7 +43,8 @@
 .lacos-duas, .lacos-tres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; min-width: 0; }
 .lacos-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lacos-toda { grid-column: 1 / -1; }
-.lacos .ds-botao { padding-inline: 10px; }
+.lacos .ds-botao { --botao-folga: 14px; }
+.lacos :is(.lacos-duas, .lacos-tres) > .ds-botao { --botao-folga: 10px; }
 .lacos-somar { display: flex; gap: 8px; min-width: 0; }
 .lacos-somar input { flex: 1; }
 .lacos-somar .ds-botao { flex: none; }
@@ -110,7 +111,6 @@
 .leque .leque-relacao, .leque .leque-quando { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
 .leque .leque-quando { font-size: var(--ds-text-micro); color: var(--cor); }
 .leque-controle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-.leque-controle .ds-botao { min-block-size: 44px; }
 .leque-pontos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .leque-pontos i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: rgb(var(--el-muted) / .45); }
 .leque-pontos i[data-atual] { background: rgb(var(--el-gold)); }

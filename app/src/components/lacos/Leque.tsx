@@ -91,7 +91,7 @@ export function Leque({ pessoas }: { pessoas: Pessoa[] }) {
         </article>;
       })}
     </div>
-    <div className="leque-controle">
+    <div className="leque-controle" data-curto="">
       <button type="button" className="ds-botao" data-tipo="fantasma" disabled={total < 2} onClick={() => ir(-1)}>Anterior</button>
       <p className="leque-pontos" aria-hidden="true">{pessoas.map((p, i) => <i key={p.id} data-atual={i === posicao ? '' : undefined} />)}<small>{posicao + 1} de {total}</small></p>
       <button type="button" className="ds-botao" data-tipo="fantasma" disabled={total < 2} onClick={() => ir(1)}>Próxima</button>
