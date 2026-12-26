@@ -132,6 +132,7 @@ function Gnose() {
     <h3 className="wicca-sub">Experimente agora</h3>
     <p className="altar-quieto">{caminho.passo.texto}</p>
     <Tempo key={id} passo={caminho.passo} />
+    <nav className="compendio-ligacoes" aria-label="Mais sobre a palavra gnose"><Link className="ds-elo" to="/altar?gnosticismo=gnoses">Uma palavra, várias gnoses</Link></nav>
   </section>;
 }
 
