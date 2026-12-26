@@ -251,6 +251,23 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Segure o segundo e diga o que você quer receber.'),
     p('gesto', 'Beba devagar, prestando atenção no gosto.'),
   ] },
+  { id: 'sete-portoes', nome: 'Sete portões', resumo: 'Deixar sete coisas, uma por vez, e pegar de volta só o que serve.', materiais: ['papel'], passos: [
+    p('escrita', 'Escreva, em sete papéis, sete coisas que você carrega: um cargo, uma pressa, um medo.', { minutos: 3 }),
+    p('gesto', 'Ponha os papéis em fila no chão, como sete portas.'),
+    p('movimento', 'Ande devagar por eles. Em cada um, pare, leia e deixe para trás.', { minutos: 3 }),
+    p('silencio', 'No fim da fila, sente-se. Note como é estar sem nada daquilo.', { minutos: 2 }),
+    p('palavra', 'Diga o nome de alguém que iria buscar você.'),
+    p('movimento', 'Volte pela mesma fila. Pegue só os papéis que ainda servem.'),
+    p('gesto', 'Rasgue os que ficaram.'),
+  ] },
+  { id: 'quatro-ventos', nome: 'Quatro ventos', resumo: 'Uma volta completa no lugar, com um fôlego para cada lado.', passos: [
+    p('gesto', 'Fique de pé, com espaço em volta. Se puder, abra uma janela.'),
+    p('respiracao', 'De frente para o norte, respire devagar e pense no que é constante na sua vida.', { minutos: 1 }),
+    p('respiracao', 'Vire para o leste. Respire e pense no que precisa de chuva.', { minutos: 1 }),
+    p('respiracao', 'Vire para o sul. Solte o ar bem devagar e deixe uma raiva baixar.', { minutos: 1 }),
+    p('respiracao', 'Vire para o oeste. Respire e pense no que é maior do que você.', { minutos: 1 }),
+    p('silencio', 'Volte ao norte. Fique quieto e sinta o ar na pele.', { minutos: 1 }),
+  ] },
   { id: 'cantar-em-silencio', nome: 'Cantar em silêncio', resumo: 'Um canto sem som, como Hermes ensina ao filho.', passos: [
     p('gesto', 'Sente-se com as costas retas. Se quiser, acenda uma luz pequena.'),
     p('silencio', 'Respire devagar. Solte o ar um pouco mais longo do que puxou.', { minutos: 2 }),
