@@ -65,7 +65,8 @@
 .modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
 
 /* Fase 3: objetos consagrados. */
-@media (max-width: 30rem) { .modulo-altar > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; } }
+/* São seis: no celular, duas fileiras de três. */
+@media (max-width: 30rem) { .modulo-altar > .abas-pagina { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .modulo-altar > .abas-pagina > button:nth-child(4)::before { content: none; } }
 .modulo-altar .altar-comigo { min-width: 0; padding-block-end: 10px; }
 .modulo-altar .altar-efeito { display: grid; justify-items: start; gap: 8px; min-width: 0; padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); overflow-wrap: anywhere; }
 .modulo-altar .altar-efeito p { margin: 0; }
@@ -1066,7 +1067,67 @@
 .kund-calmas a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
 @media (min-width: 40rem) { .kund-calmas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .modulo-altar .kund-lados { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .kund-corpo * { animation: none !important; transition: none !important; } .kund-gota { translate: 0 calc(20px + var(--n) * 50px); } }
-/* ADR-031, seção 43: a Goécia. */
+
+/* A aba Explorar (AJ.53): nove portas, pontes e o céu que as liga. */
+.modulo-altar [data-porta] { --porta: 213 182 111; }
+.modulo-altar [data-porta='bruxaria'] { --porta: 127 196 154; }
+.modulo-altar [data-porta='asiatica'] { --porta: 240 163 181; }
+.modulo-altar [data-porta='antiga'] { --porta: 232 178 124; }
+.modulo-altar [data-porta='popular'] { --porta: 242 207 91; }
+.modulo-altar [data-porta='afro'] { --porta: 240 138 107; }
+.modulo-altar [data-porta='indigena'] { --porta: 143 199 184; }
+.modulo-altar [data-porta='crista'] { --porta: 169 196 255; }
+.modulo-altar [data-porta='moderna'] { --porta: 195 162 245; }
+.porta-desenho { display: block; inline-size: 55%; block-size: auto; aspect-ratio: 1; fill: none; stroke: rgb(var(--porta, var(--el-gold))); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.porta-medalha { display: grid; place-items: center; flex: none; inline-size: 84px; aspect-ratio: 1; border: 1.5px solid rgb(var(--porta)); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(var(--porta) / .24), rgb(var(--el-canvas)) 78%); box-shadow: inset 0 0 0 4px rgb(var(--el-canvas)), inset 0 0 0 5px rgb(var(--porta) / .4); transition: scale var(--ds-duration-press) ease-out; }
+.portas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; margin-block-start: 14px; }
+.porta { display: grid; justify-items: center; align-content: start; gap: 5px; min-inline-size: 0; color: inherit; text-align: center; text-decoration: none; }
+.porta strong { font-size: var(--ds-text-small); font-weight: 500; line-height: 1.25; }
+.porta small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.porta:active .porta-medalha { scale: .95; }
+.porta:focus-visible { outline: none; }
+.porta:focus-visible .porta-medalha { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.pontes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 14px 4px; }
+.pontes a { display: flex; align-items: center; gap: 10px; min-block-size: 54px; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 14px; background: rgb(var(--el-gold) / .06); color: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; }
+.pontes .porta-desenho { flex: none; inline-size: 28px; }
+.modulo-altar .capas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 14px 0 4px; padding: 0; list-style: none; }
+/* Sobrando uma, a primeira ocupa a linha. */
+@media (max-width: 39.99rem) { .capas > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .capas > li:first-child:nth-last-child(odd) img { aspect-ratio: 2 / 1; } }
+.capas a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.capas img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; margin-block-end: 4px; border-radius: 14px; object-fit: cover; }
+.capas strong { font-weight: 500; line-height: 1.25; }
+.capas small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+:is(.pontes, .capas, .porta-parte, .ponte-vozes) a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.porta-aberta { display: contents; }
+.porta-aberta > header .porta-medalha { margin: 0 auto 10px; }
+.modulo-altar .porta-dizeres { display: grid; gap: 14px; margin: 0; }
+.porta-dizeres dt { font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+.porta-dizeres dd { margin: 2px 0 0; line-height: 1.55; }
+.porta-parte { margin-block-start: 18px; }
+.porta-parte h3 { margin: 0 0 8px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .porta-parte ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.porta-parte a { display: inline-flex; align-items: center; min-block-size: 44px; padding: 4px 14px; border: 1px solid rgb(var(--porta) / .35); border-radius: 22px; color: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-decoration: none; }
+.porta-parte a[data-meu] { background: rgb(var(--porta) / .2); border-color: rgb(var(--porta)); }
+.ceu-pontes { position: relative; block-size: 400px; inline-size: min(100%, 30rem); margin: 0 auto 12px; }
+.ceu-pontes > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: rgb(255 255 255 / .55); }
+.ceu-pontes line { stroke: rgb(var(--el-gold) / .22); stroke-width: 1; }
+.ceu-pontes line[data-aceso] { stroke: rgb(var(--el-gold)); stroke-width: 2; stroke-dasharray: 400; animation: ceu-fio 900ms ease-out both; }
+.ceu-pontes .porta { position: absolute; inline-size: 88px; translate: -50% -32px; gap: 2px; transition: opacity 200ms ease-out; }
+.ceu-pontes .porta-medalha { inline-size: 60px; background-color: rgb(var(--el-canvas)); }
+.ceu-pontes .porta strong { padding: 0 7px; border-radius: 9px; background: rgb(var(--el-canvas) / .85); }
+.ceu-pontes .porta[data-apagada] .porta-medalha { opacity: .35; }
+.ceu-pontes .porta[data-apagada] strong { color: rgb(var(--el-muted)); }
+@keyframes ceu-fio { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.modulo-altar .ponte-vozes { display: grid; margin: 0; padding: 0; list-style: none; }
+.ponte-vozes a { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding-block: 12px; color: inherit; text-decoration: none; }
+.ponte-vozes li + li a { border-block-start: 1px solid var(--ds-fio); }
+.ponte-vozes .porta-medalha { inline-size: 52px; }
+.ponte-vozes a > span:last-child { display: grid; gap: 2px; line-height: 1.45; }
+.ponte-vozes strong { font-weight: 600; color: rgb(var(--porta)); }
+.ponte-vozes small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+@media (min-width: 40rem) { .modulo-altar .capas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pontes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .porta-medalha, .ceu-pontes .porta { transition: none; } .ceu-pontes line[data-aceso] { animation: none; } }
+/* ADR-031, seção 45: a Goécia. */
 .goe-abertura { display: grid; gap: 12px; justify-items: center; text-align: center; }
 .goe-vaso { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
 .goe-vaso > img { display: block; inline-size: 100%; block-size: auto; }
@@ -1116,7 +1177,7 @@
 .goe-seu > span { position: absolute; inset-inline: 12%; inset-block-start: 4%; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; animation: goe-guarda 1.1s ease-in; }
 @keyframes goe-guarda { 0%, 25% { opacity: 1; } 100% { opacity: 0; translate: 0 74px; scale: .1; } }
 @media (prefers-reduced-motion: reduce) { .goe-vaso * { animation: none !important; transition: none !important; } }
-/* ADR-031, seção 44: a Teurgia. */
+/* ADR-031, seção 46: a Teurgia. */
 .teu-pavio { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
 .teu-pavio > img, .teu-jardim > img, .teu-escada > img, .teu-luz > img { display: block; inline-size: 100%; block-size: auto; }
 .teu-pavio svg, .teu-jardim svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }

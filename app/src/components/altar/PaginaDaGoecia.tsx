@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarPlus, ExternalLink, Lock } from 'lucide-react';
+import { CalendarPlus, ExternalLink, Lock } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { HORA_MARCADA, JEITOS, LENDA, TEXTOS_DA_GOECIA, cenaDaLenda, parteDe, rostoDe } from '@/lib/altar/guias/goecia';
 import { CenasDaSala } from './CenasDaSala';
 import { DesenhoNoChao, Mascara, VasoDeBronze } from './DesenhosDaGoecia';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/goecia/cenas/${id}.webp`, MESMO_LUGAR = { mesmoLugar: true }, SECOES = ['hoje', 'vaso'];
 
@@ -20,7 +21,7 @@ export default function PaginaDaGoecia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Goécia"><Link className="ds-elo" to="/altar?aba=caminhos"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Goécia"><VoltaDaPagina pagina="goecia" /></nav>
     <header className="ds-topo-guia"><h1>Goécia</h1><p>{TEXTOS_DA_GOECIA.abertura}</p></header>
     <p className="altar-nota altar-aviso">{TEXTOS_DA_GOECIA.aviso}</p>
 

@@ -1,5 +1,5 @@
 /**
- * As cenas da Goécia (ADR-031, seção 43), pintadas em código: o vaso de bronze fechado e aberto, as cinco cenas da lenda de Salomão, quem os
+ * As cenas da Goécia (ADR-031, seção 45), pintadas em código: o vaso de bronze fechado e aberto, as cinco cenas da lenda de Salomão, quem os
  * espíritos eram antes de virar demônios, o chão do círculo e a mesa de hoje. As luzes que fogem do vaso e o traço do círculo são da página,
  * por cima. Usa as pessoas e o ouro do Egito e da Grécia, no mesmo bloco. Nenhuma arte de terceiros.
  */

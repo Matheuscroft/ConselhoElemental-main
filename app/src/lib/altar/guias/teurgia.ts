@@ -1,5 +1,5 @@
 /**
- * A Teurgia por dentro (ADR-031, seção 44; Matheus, 26/12/2026): o pavio de Proclo, a escada das seis luzes de Jâmblico, a corrente do Sol, a
+ * A Teurgia por dentro (ADR-031, seção 46; Matheus, 26/12/2026): o pavio de Proclo, a escada das seis luzes de Jâmblico, a corrente do Sol, a
  * oração em três tempos, cinco histórias e o que a separa da Goécia. É o par de `goecia.ts`.
  * O que os antigos dizem foi lido nos textos: Jâmblico, "Sobre os mistérios" (Taylor, em domínio público), Proclo, "Sobre a arte sagrada", e
  * Eunápio, "Vidas dos filósofos". A oração de hoje, as perguntas e os gestos são do app, em rascunho. Puro: nada se guarda.

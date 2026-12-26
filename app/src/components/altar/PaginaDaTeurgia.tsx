@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { DEPOIS_DA_ORACAO, HISTORIAS, TEXTOS_DA_TEURGIA, eloDe, historiaDe, luzDe } from '@/lib/altar/guias/teurgia';
 import { CenasDaSala } from './CenasDaSala';
 import { EscadaDasLuzes, JardimDoSol, OracaoEmTresTempos, Pavio } from './DesenhosDaTeurgia';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/teurgia/cenas/${id}.webp`, MESMO_LUGAR = { mesmoLugar: true }, SECOES = ['oracao', 'goecia', 'historia'];
 
@@ -20,7 +21,7 @@ export default function PaginaDaTeurgia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Teurgia"><Link className="ds-elo" to="/altar?aba=caminhos"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Teurgia"><VoltaDaPagina pagina="teurgia" /></nav>
     <header className="ds-topo-guia"><h1>Teurgia</h1><p>{TEXTOS_DA_TEURGIA.abertura}</p></header>
 
     <Pavio desenho={cena} />

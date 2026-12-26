@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A Goécia por dentro (ADR-031, seção 43; Matheus, 26/12/2026): a lenda, quem os espíritos eram antes, o círculo, quem trabalha com eles hoje e "O seu vaso".
+// A Goécia por dentro (ADR-031, seção 45; Matheus, 26/12/2026): a lenda, quem os espíritos eram antes, o círculo, quem trabalha com eles hoje e "O seu vaso".
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/goecia'; export { ESPIRITOS } from './src/lib/altar/espiritos'; export { LIMITES } from './src/lib/altar/tipos'; export { DESTINOS } from './src/lib/altar/guias/magia';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json', logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -49,7 +49,7 @@ test('nada se guarda, nada paga e nada toca sozinho', () => {
 test('todo atalho existe, e a página abre pelo endereço e aparece onde se procura', () => {
   const links = [...cenas.flatMap(item => item.atalho?.para ?? []), ...[...pagina.matchAll(/to="(\/[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [rota, resto] = para.split('?'); assert.equal(rota, '/altar', para); const nome = resto.split('=')[0]; assert.ok(nome === 'aba' || altar.includes(`params.get('${nome}')`), para); }
-  assert.match(altar, /goecia !== null/); for (const arquivo of ['Caminhos', 'Espiritos']) assert.match(ler(`src/components/altar/${arquivo}.tsx`), /\/altar\?goecia=/, arquivo);
+  assert.match(altar, /goecia !== null/); for (const arquivo of ['src/lib/altar/explorar.ts', 'src/components/altar/Espiritos.tsx']) assert.match(ler(arquivo), /\/altar\?goecia=/, arquivo);
   assert.match(ler('src/lib/altar/guias/cerimonial.ts'), /\/altar\?goecia=/); assert.match(ler('src/lib/altar/compendio.ts'), /goetia: \[GOECIA, OS_72\], |goetia: \[GOECIA, OS_72, TEURGIA\]/);
 });
 

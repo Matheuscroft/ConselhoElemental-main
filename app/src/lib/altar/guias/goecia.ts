@@ -1,5 +1,5 @@
 /**
- * A Goécia por dentro (ADR-031, seção 43; Matheus, 26/12/2026): a lenda do vaso de bronze, quem os espíritos eram antes de virar demônios, o
+ * A Goécia por dentro (ADR-031, seção 45; Matheus, 26/12/2026): a lenda do vaso de bronze, quem os espíritos eram antes de virar demônios, o
  * desenho do círculo, de onde vem o livro e quem trabalha com eles hoje. Completa a lista dos 72, que mora em `lib/altar/espiritos`.
  * É história: não ensina evocação (sem palavras, hora, medida, material ou modo de usar o selo). O que o livro conta foi lido na edição de 1904;
  * as perguntas, os gestos e "O seu vaso" são do app, em rascunho. Puro: nada se guarda.

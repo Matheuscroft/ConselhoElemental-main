@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// A Teurgia por dentro (ADR-031, seção 44; Matheus, 26/12/2026): o pavio, a escada das seis luzes, a corrente do Sol, a oração em três tempos e as histórias.
+// A Teurgia por dentro (ADR-031, seção 46; Matheus, 26/12/2026): o pavio, a escada das seis luzes, a corrente do Sol, a oração em três tempos e as histórias.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/teurgia'; export { LIMITES } from './src/lib/altar/tipos'; export { DESTINOS } from './src/lib/altar/guias/magia';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', tsconfig: 'tsconfig.app.json', logLevel: 'silent' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
@@ -48,7 +48,7 @@ test('nada se guarda, nada paga e nada toca sozinho', () => {
 test('todo atalho existe, e a página e a Goécia apontam uma para a outra', () => {
   const links = [...cenas.flatMap(item => item.atalho?.para ?? []), ...[...pagina.matchAll(/to="(\/[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [rota, resto] = para.split('?'); assert.equal(rota, '/altar', para); const nome = resto.split('=')[0]; assert.ok(nome === 'aba' || altar.includes(`params.get('${nome}')`), para); }
-  assert.match(pagina, /\/altar\?goecia=/); for (const arquivo of ['PaginaDaGoecia', 'Caminhos']) assert.match(ler(`src/components/altar/${arquivo}.tsx`), /\/altar\?teurgia=/, arquivo);
+  assert.match(pagina, /\/altar\?goecia=/); for (const arquivo of ['src/components/altar/PaginaDaGoecia.tsx', 'src/lib/altar/explorar.ts']) assert.match(ler(arquivo), /\/altar\?teurgia=/, arquivo);
   assert.match(altar, /teurgia !== null/); assert.match(ler('src/lib/altar/compendio.ts'), /teurgia: \[TEURGIA, /); assert.ok(lib.DESTINOS.some(item => item.id === 'teurgia'));
 });
 

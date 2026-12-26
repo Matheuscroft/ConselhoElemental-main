@@ -54,11 +54,11 @@ test('os oito tipos vão do mais parado ao mais forte', () => {
 test('todo atalho existe, e a página abre pelo endereço e aparece onde se procura', () => {
   const links = [...cenas.flatMap(item => item.atalho?.para ?? []), ...[...pagina.matchAll(/to="(\/[^"]*)"/g)].map(achado => achado[1])];
   for (const para of links) { const [rota, resto] = para.split('?'); assert.ok(['/altar', '/treinos', '/chakras'].includes(rota), para); if (rota === '/altar') assert.ok(altar.includes(`params.get('${resto.split('=')[0]}')`), para); }
-  assert.match(altar, /yoga !== null/); for (const arquivo of ['altar/Caminhos', 'altar/PaginaDoHinduismo', 'chakras/Praticas']) assert.match(ler(`src/components/${arquivo}.tsx`), /\/altar\?yoga=/, arquivo);
+  assert.match(altar, /yoga !== null/); for (const arquivo of ['lib/altar/explorar.ts', 'components/altar/PaginaDoHinduismo.tsx', 'components/chakras/Praticas.tsx']) assert.match(ler(`src/${arquivo}`), /\/altar\?yoga=/, arquivo);
 });
 
-test('os anjos, a Goécia, os planetas e as runas também estão à vista em Caminhos', () => {
-  const caminhos = ler('src/components/altar/Caminhos.tsx'), compendio = ler('src/components/altar/Compendio.tsx');
+test('os anjos, a Goécia, os planetas e as runas também estão à vista em Explorar', () => {
+  const caminhos = ler('src/lib/altar/explorar.ts'), compendio = ler('src/components/altar/Compendio.tsx');
   for (const id of ['espiritos', 'anjos', 'guarda', 'planetas', 'runas']) { assert.ok(caminhos.includes(`para: '/altar?compendio=${id}'`), id); assert.match(compendio, new RegExp(`PAGINAS.*${id}:`)); }
 });
 

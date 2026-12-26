@@ -1,12 +1,13 @@
 /** A Teosofia (ADR-031, seção 22): os sete corpos são o desenho e o índice, cada um é uma cena que passa de lado, e depois vêm as formas dos sentimentos, os planos, os raios, a viagem, o emblema, as práticas e a história. Mora em `/altar?teosofia=…`. Ler não dá pontos e nada do que se toca aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { CORPOS_DA_TEOSOFIA, EMBLEMA, FORMAS, PLANOS, PRATICAS, RAIOS, SUASTICA, TEXTOS_DA_TEOSOFIA, TEXTO_DOS_RAIOS, VIAGEM, type CorpoSutilId } from '@/lib/altar/guias/teosofia';
 import type { Cena } from '@/lib/altar/guias/tipos';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = CORPOS_DA_TEOSOFIA.map(corpo => corpo.id);
 const cena = (id: string) => `/compendio/teosofia/cenas/${id}.webp`;
@@ -22,7 +23,7 @@ export default function PaginaDaTeosofia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Teosofia"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Teosofia"><VoltaDaPagina pagina="teosofia" /></nav>
     <header className="ds-topo-guia"><h1>Teosofia</h1><p>{TEXTOS_DA_TEOSOFIA.abertura}</p></header>
 
     <section aria-labelledby="teosofia-corpos">

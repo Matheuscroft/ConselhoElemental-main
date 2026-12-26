@@ -1,5 +1,5 @@
 /**
- * As cenas da Teurgia (ADR-031, seção 44), pintadas em código: a lamparina da abertura, a escada das seis luzes de Jâmblico, uma luz de cada vez,
+ * As cenas da Teurgia (ADR-031, seção 46), pintadas em código: a lamparina da abertura, a escada das seis luzes de Jâmblico, uma luz de cada vez,
  * o jardim da corrente do Sol e cinco histórias. A vela da abertura, o Sol, o lótus e o heliotrópio que se movem são da página, por cima.
  * Usa as pessoas e o ouro do Egito e da Grécia e a asa de luz da página da guarda, no mesmo bloco. Nenhuma arte de terceiros.
  */

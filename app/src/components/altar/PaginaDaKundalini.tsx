@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { HISTORIAS, LADOS_DO_AR, TEXTOS_DA_KUNDALINI, fioDe, historiaDe, ladoDe, type LadoId } from '@/lib/altar/guias/kundalini';
 import type { CenaDeSala } from '@/lib/altar/guias/salas';
@@ -7,6 +7,7 @@ import { chakraPorId } from '@/lib/chakras/chakras';
 import { CenasDaSala } from './CenasDaSala';
 import { CorpoSutil } from './CorpoSutil';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/kundalini/cenas/${id}.webp`, MESMO_LUGAR = { mesmoLugar: true }, SECOES = ['ar', 'tantra', 'cuidado'];
 
@@ -22,7 +23,7 @@ export default function PaginaDaKundalini({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Kundalini"><Link className="ds-elo" to="/altar?aba=caminhos"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Kundalini"><VoltaDaPagina pagina="kundalini" /></nav>
     <header className="ds-topo-guia"><h1>Kundalini</h1><p>{TEXTOS_DA_KUNDALINI.abertura}</p></header>
 
     <div ref={corpo}><CorpoSutil aberta={aberta} desenho={cena('corpo')} aoAbrir={abrir} /></div>
