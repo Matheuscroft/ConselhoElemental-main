@@ -31,5 +31,5 @@ export const escritosNaNota = (passos: readonly Pick<Passo, 'id'>[], escritos: R
 
 /** Um passo que fala da frase ou do papel mostra o que foi escrito antes; um que fala do símbolo, o desenho. */
 export const lembraAFrase = (texto: string) => /\b(frase|papel|leia)\b/.test(simples(texto));
-export const lembraODesenho = (texto: string) => /\b(simbolo|sigilo|desenho)\b/.test(simples(texto));
+export const lembraODesenho = (texto: string) => /\b(simbolo|sigilo|desenho|selo)\b/.test(simples(texto));
 export const pedeDesenho = (texto: string) => /\b(desenhe|desenho|simbolo|sigilo)\b/.test(simples(texto));
