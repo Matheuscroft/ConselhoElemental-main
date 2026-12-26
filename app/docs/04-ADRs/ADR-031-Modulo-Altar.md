@@ -372,7 +372,7 @@ Pedido de Matheus: poções, garrafadas, espagíria, banhos e a alquimia da ment
 
 - **Ficha:** nome, tipo, para quê, ingredientes (com ligação às plantas do Jardim), quando fez, até quando guardar e o que achou.
 - **O app registra a receita da pessoa; não receita.** Sem dose, sem indicação e sem promessa de cura.
-- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir.
+- **O que é de beber** leva um aviso próprio: planta tóxica, remédio em uso (Botica), gravidez e álcool. Os modelos do app seguem sem nada para ingerir. **Exceção aprovada por Matheus em 25/12/2026:** vinagre, fermento de pão e sal de ervas, só como comida, no "Laboratório em casa" (seção 38).
 - **Pontos:** cadastrar não paga. Preparar com um ritual paga como ritual, pela regra que já existe.
 
 **Transmutação mental (fase 8, com a Opus).** Levar um estado ao seu oposto, do medo à coragem, pela atenção e pela vontade. É o que o Caibalion ensina, com as leis do Mentalismo, da Vibração e da Polaridade.
@@ -692,6 +692,19 @@ Mora em `/altar?magia=<resposta ou peça>`.
 - **Desenhos próprios:** 8 peças em 3D (`scripts/desenhos/popular.mjs`) e 41 cenas (`cenas-populares.mjs`), com a opção `--popular`.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `tres-nos` e `sete-ondas`, valem como qualquer ritual. Testes em `tests/altar/popular.test.mjs`.
 - **Rascunho:** exemplos, perguntas e gestos são de Astro Boy, à espera de Matheus, de Fábio e de quem benze.
+
+### 38. O corpo, o jin e o laboratório em casa (aprovado por Matheus em 25/12/2026)
+
+Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem SQL.
+
+- **Como estou hoje?** (`/altar?elemental=estou`): uma sala nova na ilha da Magia elemental. A roda tem as quatro qualidades de Aristóteles (quente, frio, seco e úmido); uma de cada par dá o elemento. Trocar uma só mostra um elemento virando outro. A página diz o elemento de frente, que equilibra, e avisa que, se está bom assim, não precisa mudar. Não é diagnóstico.
+- **Um minuto no corpo:** um gesto por elemento, em quatro passos de quinze segundos: moldar (terra), fluir (água), voar (ar) e irradiar (fogo). A base é real: sentir vem da meditação budista dos quatro elementos; mover, das qualidades de movimento de Michael Chekhov. Juntar os dois é ideia do app, e a página diz isso. **Decisão de Matheus:** a ficção não serve de base para os gestos; ela segue só na parte de ficção.
+- **Avanço, cedo ou escuto?** (na página do Taoismo): três forças treinadas do tai chi, fa jin, hua jin e ting jin, para pensar uma conversa ou uma escolha. Quatro perguntas de sim ou não sugerem uma: sem ouvir ou sem calma, escutar; com prazo ou limite, avançar; sem eles, ceder. O aviso diz que ameaça e violência não são caso de ceder nem de escutar (190 e 180). A página separa jin, a força, de jing, a essência.
+- **Espagíria** (`/altar?alquimia=espagiria`): a planta que se separa em alma, espírito e corpo e se junta de novo, sem receita de remédio. O mesmo caminho serve para um nó do dia: o fato, o que senti, o que pensei. O que se escreve some ao sair.
+- **Laboratório em casa** (`/altar?alquimia=em-casa`): vinagre de maçã, fermento natural, sal de ervas e óleo perfumado. Cada receita diz quando está pronta, quando jogar fora e o cuidado. O óleo é só para perfume e pele: erva em óleo pode criar a toxina do botulismo. Os ingredientes vão para a lista de mercado.
+- **Só contado, sem ensinar:** destilar álcool, tirar sal da cinza, óleo essencial puro e tintura de beber.
+- **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
+- **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
 
 ## Cobertura das listas
 

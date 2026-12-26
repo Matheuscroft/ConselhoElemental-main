@@ -6,11 +6,12 @@ import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { anguloDoTrigrama, CONTAS, GERACAO, IMORTAIS, LUGARES, momentoDoDia, ORDENS_DOS_TRIGRAMAS, partedeYang, PRATICAS_DO_TAO, PRECEITOS, TESOUROS, TEXTOS_DO_TAOISMO, trigramaDe, TRIGRAMAS, type LugarId, type OrdemDosTrigramas } from '@/lib/altar/guias/taoismo';
 import type { Cena } from '@/lib/altar/guias/tipos';
+import { AvancoCedoEscuto } from './AvancoCedoEscuto';
 import { UsarNaVida } from './UsarNaVida';
 
 const IDS = LUGARES.map(lugar => lugar.id);
 const cena = (id: string) => `/compendio/taoismo/cenas/${id}.webp`;
-type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos' | 'atalho'>;
+type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos'> & Partial<Pick<Cena, 'atalho'>>;
 const no = (x: number, y: number) => ({ insetInlineStart: `${x}%`, insetBlockStart: `${y}%` }) as CSSProperties;
 
 export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
@@ -54,6 +55,7 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
 
     <Geracao />
     <Dia />
+    <AvancoCedoEscuto aoUsar={setUsar} />
     <Trigramas />
 
     <section className="ds-moldura" aria-labelledby="taoismo-tesouros">
