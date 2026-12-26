@@ -40,9 +40,13 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'nordica', nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=', tambem: 'odin thor freyja yggdrasil valhalla' },
   { id: 'celta', nome: 'Tradição celta', texto: 'As árvores do ogham e as cinco direções, num bosque', para: '/altar?celta=', tambem: 'druida ogham brigid' },
   { id: 'runas', nome: 'Runas', texto: 'Os alfabetos nórdicos e o que cada runa quer dizer', para: '/altar?compendio=runas' },
+  { id: 'umbanda', nome: 'Umbanda', texto: 'Uma gira do começo ao fim, os guias e a primeira visita', para: '/altar?umbanda=', tambem: 'terreiro caboclo preto-velho erê exu pombagira zé pelintra ponto passe zélio' },
+  { id: 'candomble', nome: 'Candomblé', texto: 'Doze orixás numa paisagem que se toca, as nações e a casa', para: '/altar?candomble=', tambem: 'orixá axé ogum oxóssi xangô iansã oxum iemanjá oxalá nanã búzios vodum inquice terreiro ketu jeje angola' },
+  { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
+  { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
   { id: 'guarda', nome: 'Anjo da guarda', texto: 'O daimon grego, o gênio romano e o anjo que acompanha', para: '/altar?compendio=guarda', tambem: 'espírito protetor daimon' },
   { id: 'som', nome: 'O som, a voz e a palavra', texto: 'O primeiro som, mantras e a areia que dança, num vale com eco', para: '/altar?som=', tambem: 'mantra om voz canto tambor sino oração' },
   { id: 'pedras', nome: 'Pedras', texto: 'O que cada tradição vê em cada uma', para: '/altar?compendio=pedras', tambem: 'cristal ametista quartzo' },
@@ -89,7 +93,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'No Brasil', ids: 'benzimento simpatias sao-cipriano mau-olhado-e-figa carranca promessa-e-ex-voto fitinha-cirio-e-lavagem banho-de-ervas defumacao curandeirismo' },
       { nome: 'De outros lugares', ids: 'hoodoo braucherei cunning-folk tradicoes-ciganas-romani' }] },
   { id: 'afro', nome: 'Afro-brasileira e diáspora', curto: 'Afro', x: 19, y: 77, proprio: 'Casa, linhagem e tambor: se vive em comunidade.', confunda: 'Candomblé e umbanda são religiões diferentes, e as duas são religião, não tipo de feitiço. O que pede iniciação se aprende na casa.',
-    paginas: [], partes: [
+    paginas: ['umbanda', 'candomble', 'quimbanda'], partes: [
       { nome: 'No Brasil', ids: 'candomble umbanda quimbanda batuque tambor-de-mina tereco xango-do-nordeste encantaria catimbo-e-jurema-sagrada umbandaime' },
       { nome: 'Caribe e Américas', ids: 'santeria-lucumi palo vodu-haitiano voodoo-da-louisiana rastafari obeah-winti-e-orisha-de-trinidad maria-lionza espiritismo-latino-e-caribenho' },
       { nome: 'África', ids: 'ifa ioruba-e-outras-religioes-africanas vodum-da-africa-ocidental akan-gana-e-costa-do-marfim curadores-do-sul-da-africa' }] },
@@ -101,7 +105,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Norte e leste da Ásia, e o Ártico', ids: 'tengrismo coreana-musok inuite-e-sami' },
       { nome: 'Ideias gerais', ids: 'xamanismo neoxamanismo animismo' }] },
   { id: 'crista', nome: 'Fé e oração', curto: 'Fé e oração', x: 83, y: 19, proprio: 'Cristã, judaica, islâmica, espírita e outras: o centro é Deus, a prece e o cuidado.', confunda: 'Religião não é tipo de magia, e muita gente daqui não aceita essa palavra. Está aqui porque também tem rito, bênção e objeto consagrado.',
-    paginas: ['anjos', 'guarda'], partes: [
+    paginas: ['cabala', 'anjos', 'guarda'], partes: [
       { nome: 'Cristã', ids: 'cristianismo catolica-popular sacramentais uncao-dos-enfermos imposicao-das-maos jejum hesicasmo mistica-e-oracao-contemplativa via-sacra-adoracao-romaria pentecostal-e-carismatica cabala-crista santos-dos-ultimos-dias-mormons santa-muerte' },
       { nome: 'Judaica', ids: 'judaismo cabala-judaica cabala-pratica' },
       { nome: 'Islâmica', ids: 'isla dhikr ruqyah marabuto-e-zar amuleto-escrito-islamico-ta-wiz' },
@@ -135,6 +139,7 @@ export const PONTES: readonly Ponte[] = [
   { id: 'som', nome: 'Som e palavra', parece: 'Dizer em voz alta já é parte do ato, e repetir acalma e firma.', muda: 'Num lugar a palavra é segredo. No outro, todos respondem juntos.', tema: 'sons', mais: ['som'], vozes: [
     { porta: 'asiatica', quem: 'Índia', texto: 'O mantra: uma sílaba, um nome ou um verso que se repete.', para: '/altar?som=mantras' },
     { porta: 'crista', quem: 'Cristãos', texto: 'O terço, com a ave-maria e os dedos andando nas contas.', para: '/altar?som=contas' },
+    { porta: 'crista', quem: 'Judaísmo', texto: 'O nigun: uma melodia sem letra, cantada em roda.', para: '/altar?cabala=cantar' },
     { porta: 'crista', quem: 'Islã', texto: 'O dhikr, que quer dizer lembrança: nomes e louvores de Deus, em voz alta ou em silêncio.', para: '/altar?som=dhikr' },
     { porta: 'afro', quem: 'Umbanda e candomblé', texto: 'O canto e o tambor são parte da cerimônia, e toca quem foi preparado.', para: '/altar?som=ponto' },
     { porta: 'indigena', quem: 'Guarani', texto: 'A palavra é sagrada: vem de Nhanderu e passa pela boca de quem fala.', para: '/altar?compendio=guarani' },
@@ -161,16 +166,17 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'hermetica', quem: 'Teurgia', texto: 'Uma escada de luzes: deuses, arcanjos, anjos, daimons, heróis e almas.', para: '/altar?teurgia=daimons' },
     { porta: 'hermetica', quem: 'Goécia', texto: 'Uma lista de 72 espíritos com selo, num livro do século XVII. No app é só leitura.', para: '/altar?compendio=espiritos' },
     { porta: 'indigena', quem: 'Pankararu', texto: 'O Toré, dança e rito, se liga ao culto dos Encantados.', para: '/altar?compendio=tore' },
-    { porta: 'afro', quem: 'Umbanda', texto: 'As entidades chegam na gira, para aconselhar. Quem ensina é o terreiro.', para: '/altar?compendio=umbanda' }] },
+    { porta: 'afro', quem: 'Umbanda', texto: 'As entidades chegam na gira, para aconselhar. Quem ensina é o terreiro.', para: '/altar?umbanda=' }] },
   { id: 'ervas', nome: 'Ervas e pedras', parece: 'A planta e a pedra guardam uma força, e servem de lembrete na mão.', muda: 'A mesma erva tem uso, nome e dono diferentes em cada casa. E a força é crença: remédio é outra coisa.', mais: ['ervas', 'pedras'], vozes: [
     { porta: 'popular', quem: 'No Brasil', texto: 'O vaso de sete ervas na entrada da casa, contra a inveja.', para: '/altar?popular=ervas' },
     { porta: 'bruxaria', quem: 'Bruxaria verde e de cozinha', texto: 'A horta e o fogão: a erva entra no vaso, no pão e no banho.', para: '/altar?bruxaria=bruxaria-verde' },
     { porta: 'bruxaria', quem: 'Bruxaria de cristais', texto: 'Cada pedra com um sentido, na mão ou na mesa.', para: '/altar?bruxaria=bruxaria-de-cristais' },
     { porta: 'hermetica', quem: 'Magia natural', texto: 'As assinaturas: a forma da planta seria um recado do que ela cura. Como remédio, errou muito.', para: '/altar?natural=assinaturas' },
     { porta: 'antiga', quem: 'Celtas', texto: 'As árvores do ogham, o alfabeto de traços.', para: '/altar?celta=arvores' },
-    { porta: 'afro', quem: 'Candomblé', texto: 'As folhas são sagradas, e quem as conhece aprendeu na casa.', para: '/altar?compendio=candomble' }] },
+    { porta: 'afro', quem: 'Candomblé', texto: 'As folhas são sagradas, e quem as conhece aprendeu na casa.', para: '/altar?candomble=ossaim' }] },
   { id: 'selos', nome: 'Símbolos e selos', parece: 'Um risco pequeno guarda uma ideia grande.', muda: 'Runa é letra. Selo é a assinatura de alguém. Sigilo é seu, e ninguém mais precisa entender.', tema: 'simbolos', mais: [], vozes: [
     { porta: 'antiga', quem: 'Povos do norte', texto: 'As runas: letras de verdade, com nome e som.', para: '/altar?compendio=runas' },
+    { porta: 'crista', quem: 'Judaísmo', texto: 'As 22 letras: com elas, diz um livro antigo, o mundo foi feito.', para: '/altar?cabala=letras' },
     { porta: 'hermetica', quem: 'Planetas', texto: 'Selos tirados de quadrados de números.', para: '/altar?compendio=planetas' },
     { porta: 'moderna', quem: 'Magia do caos', texto: 'O sigilo: um desejo seu, que vira desenho.', para: '/altar?caos=sigilos' },
     { porta: 'asiatica', quem: 'China', texto: 'Linhas inteiras e partidas formam os 64 hexagramas do I Ching.', para: '/altar?iching=' },

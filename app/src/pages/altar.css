@@ -1259,3 +1259,30 @@
 @media (max-width: 22rem) { .ang-folha > span > b { -webkit-line-clamp: 3; } }
 @media (min-width: 34rem) { .ang-folha > span { font-size: var(--ds-text-body); } }
 @media (prefers-reduced-motion: reduce) { .ang-viajante *, .ang-rosto > img, .ang-folha > i { animation: none !important; transition: none !important; } .ang-janela[data-entregue] .ang-folha { animation: none; opacity: 0; } }
+/* ADR-031, seções 49 a 51: Umbanda, Candomblé e Quimbanda. */
+.terr-passos, .terr-paisagem { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.terr-passos > img, .terr-paisagem > img, .terr-quadro > img { display: block; inline-size: 100%; block-size: auto; }
+.terr-passos > img + img { position: absolute; inset: 0; opacity: 0; }
+.terr-passos > img[data-visto] { opacity: 1; transition: opacity 1.1s ease-in-out; }
+/* Com nove cenas ou mais, o índice quebra em duas linhas no celular: cada miniatura continua do tamanho do dedo. */
+@media (max-width: 22rem) { .alquimia-indice { gap: 4px; } }
+@media (max-width: 40rem) { .alquimia-indice:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(12)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } }
+.terr-paisagem { inline-size: min(100%, 27rem); }
+.terr-paisagem > button { position: absolute; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; }
+.terr-paisagem i { inline-size: 18px; block-size: 18px; border: 3px solid #fff; border-radius: 50%; background: rgb(255 214 110 / .9); box-shadow: 0 0 0 2px rgb(20 14 50 / .55), 0 0 16px 4px rgb(255 236 170 / .8); }
+.terr-paisagem > button[aria-pressed='true'] i { inline-size: 30px; block-size: 30px; background: rgb(255 255 255 / .28); box-shadow: 0 0 0 3px rgb(20 14 50 / .7), 0 0 26px 10px rgb(255 240 180 / .95); }
+.terr-paisagem > button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.terr-lugar { min-block-size: 6.5rem; margin: 0; }
+.terr-quadro { margin-block: 14px; }
+.terr-resposta { min-block-size: 0; }
+.terr-resposta:empty { margin: 0; }
+.modulo-altar .terr-frases { margin-block-start: 12px; }
+.terr-lado { inline-size: 100%; margin-block: 14px; border-collapse: collapse; table-layout: fixed; font-size: var(--ds-text-small); }
+.terr-lado :is(th, td) { padding: 10px 6px; border-block-end: 1px solid var(--ds-fio); text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.terr-lado thead > tr > :first-child { inline-size: 29%; }
+.terr-lado tr > :first-child { padding-inline: 0 4px; }
+.terr-lado th { font-weight: 600; }
+.terr-lado tbody > tr:last-child > * { border-block-end: 0; }
+:is([id^='umbanda-'], [id^='candomble-'], [id^='quimbanda-']) { scroll-margin-block-start: 84px; }
+@media (min-width: 34rem) { .terr-lado { font-size: var(--ds-text-body); } }
+@media (prefers-reduced-motion: reduce) { .terr-passos > img[data-visto] { transition: none; } }
