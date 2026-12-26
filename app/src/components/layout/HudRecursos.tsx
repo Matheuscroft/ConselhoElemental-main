@@ -1,12 +1,19 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { ArcaneIcon, type ArcaneIconName } from '@/components/elemental/ArcaneIcon';
 import { Contagem } from '@/components/motion/Contagem';
 import { Conjurar } from '@/components/motion/Conjurar';
 import { ACENTO } from '@/lib/design/palette';
+import { usePrana } from '@/components/prana/use-prana';
+import { PRANA_MAXIMO, encheuAnotado } from '@/lib/prana/prana';
 import { HP_BASE, HP_MAXIMO, hpDoDia } from '@/lib/recursos/vitalidade';
 import { useAppStore } from '@/stores/appStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
+
+const PranaDoDia = lazy(() => import('@/components/prana/PranaDoDia'));
+/** Quanto tempo o "+3 Prana" fica na tela. */
+const TEMPO_DO_GANHO = 2600;
 
 type RecursoId = 'ofensiva' | 'vida' | 'stamina' | 'prana';
 type Estado = 'base' | 'cheio' | 'normal' | 'baixo' | 'esgotado' | 'ativo' | 'repouso';
@@ -57,7 +64,7 @@ function estadoDeReserva(valor: number): Estado {
  * or scrolling away.
  */
 export function HudRecursos() {
-  const { getLevelProgress, getStreak, getCompletedHabitsToday } = useAppStore();
+  const { getLevelProgress, getStreak, getCompletedHabitsToday, user } = useAppStore();
   const { getResourceSnapshot } = useWorkoutStore();
   const { pathname } = useLocation();
   const [aberto, setAberto] = useState(false);
@@ -66,6 +73,9 @@ export function HudRecursos() {
   const mascara = `hud-anel-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [assinatura, setAssinatura] = useState<string | null>(null);
   const [pulsos, setPulsos] = useState(0);
+  const [verPrana, setVerPrana] = useState(false);
+  const [ganho, setGanho] = useState(0);
+  const [encheu, setEncheu] = useState<{ de: string; anotado: number; total: number } | null>(null);
 
   // A new route always starts closed; adjusted during render, not in an effect.
   if (rota !== pathname) {
@@ -93,12 +103,19 @@ export function HudRecursos() {
     };
   }, [aberto]);
 
+  useEffect(() => {
+    if (!ganho) return;
+    const relogio = window.setTimeout(() => setGanho(0), TEMPO_DO_GANHO);
+    return () => window.clearTimeout(relogio);
+  }, [ganho]);
+
+  const diasDePrana = usePrana(), pranaDeHoje = diasDePrana.at(-1);
   const nivel = getLevelProgress();
   const recursos = getResourceSnapshot();
   const ofensiva = getStreak();
   const hp = hpDoDia({ habitosHoje: getCompletedHabitsToday(), ofensiva });
   const stamina = Math.round(recursos.currentStamina);
-  const prana = Math.round(recursos.currentPrana);
+  const prana = Math.round(pranaDeHoje?.valor ?? PRANA_MAXIMO);
   const xpNoNivel = nivel.xpTotal - nivel.xpAtLevelStart;
   const faltam = Math.max(0, nivel.xpToNextLevel - xpNoNivel);
   const porcento = Math.max(0, Math.min(100, Math.round(nivel.progressFraction * 100)));
@@ -111,11 +128,21 @@ export function HudRecursos() {
     if (assinatura !== null) setPulsos((atual) => atual + 1);
   }
 
+  // O que a pessoa acabou de anotar e encheu o Prana. Trocar um dia suposto pelo registro dele não é ganho: valem os dois lados.
+  const leituraDoPrana = { de: `${user.id}|${pranaDeHoje?.dia ?? ''}`, anotado: encheuAnotado(pranaDeHoje), total: pranaDeHoje?.enche.reduce((soma, item) => soma + item.valor, 0) ?? 0 };
+  if (encheu?.de !== leituraDoPrana.de || encheu.anotado !== leituraDoPrana.anotado || encheu.total !== leituraDoPrana.total) {
+    setEncheu(leituraDoPrana);
+    if (encheu?.de === leituraDoPrana.de) {
+      const subiu = Math.min(leituraDoPrana.anotado - encheu.anotado, leituraDoPrana.total - encheu.total);
+      if (subiu >= 0.5) setGanho(Math.round(subiu));
+    }
+  }
+
   const contas: readonly Conta[] = [
     { id: 'ofensiva', nome: 'Ofensiva', valor: ofensiva, estado: ofensiva > 0 ? 'ativo' : 'repouso', medida: null, cor: ACENTO.fogo, dica: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', regra: ofensiva === 1 ? 'dia seguido' : 'dias seguidos', segmentos: Math.min(ofensiva, DIAS_DA_ESCADA) },
     { id: 'vida', nome: 'Vida', valor: hp, estado: hp >= HP_MAXIMO ? 'cheio' : hp > HP_BASE ? 'normal' : 'base', medida: limitar(hp), cor: ACENTO.terra, dica: '+5 por ciclo hoje', regra: '+5 por ciclo hoje', segmentos: segmentosDe(hp) },
     { id: 'stamina', nome: 'Stamina', valor: stamina, estado: stamina >= 100 ? 'cheio' : estadoDeReserva(stamina), medida: limitar(stamina), cor: ACENTO.agua, dica: '+8 por encargo', regra: '+8 por encargo hoje; treinos gastam', segmentos: segmentosDe(stamina) },
-    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'ainda não muda', regra: 'ainda não sobe nem desce', segmentos: segmentosDe(prana) },
+    { id: 'prana', nome: 'Prana', valor: prana, estado: estadoDeReserva(prana), medida: limitar(prana), cor: ACENTO.ar, dica: 'ver o dia', regra: 'enche com sono, comida, água, respiração e lazer; gasta com o tempo e o esforço', segmentos: segmentosDe(prana) },
   ];
 
   const nomeAcessivel = `Nível ${nivel.level}, ${xpNoNivel} de ${nivel.xpToNextLevel} XP. Ofensiva ${ofensiva} ${ofensiva === 1 ? 'dia' : 'dias'}, vida ${hp} de 100, stamina ${stamina} de 100, prana ${prana} de 100. ${aberto ? 'Ocultar' : 'Mostrar'} detalhes`;
@@ -209,7 +236,9 @@ export function HudRecursos() {
                     <span className="hud-segmentos" aria-hidden="true" data-total={conta.medida === null ? DIAS_DA_ESCADA : SEGMENTOS}>
                       {Array.from({ length: conta.medida === null ? DIAS_DA_ESCADA : SEGMENTOS }, (_, i) => <i key={i} data-cheio={i < conta.segmentos} />)}
                     </span>
-                    <small>{conta.dica}</small>
+                    {conta.id === 'prana'
+                      ? <button type="button" className="hud-item-abrir" aria-haspopup="dialog" aria-label="Prana de hoje: ver o que encheu e o que gastou" onClick={() => { setAberto(false); setVerPrana(true); }}>{conta.dica}</button>
+                      : <small>{conta.dica}</small>}
                   </dd>
                 </div>
               ))}
@@ -217,6 +246,10 @@ export function HudRecursos() {
           </div>
         </div>
       </div>
+      <span className="sr-only" role="status">{ganho > 0 ? `Prana, mais ${ganho}` : ''}</span>
+      {/* Fora do cabeçalho e abaixo do aviso de XP, que cobre a barra na mesma hora. */}
+      {ganho > 0 && createPortal(<span className="hud-ganho" aria-hidden="true" style={{ '--hud-cor': ACENTO.ar } as CSSProperties}><ArcaneIcon name="prana" size={16} ativo />+{ganho} Prana</span>, document.body)}
+      {verPrana && <Suspense fallback={null}><PranaDoDia dias={diasDePrana} aoFechar={() => setVerPrana(false)} /></Suspense>}
     </div>
   );
 }
