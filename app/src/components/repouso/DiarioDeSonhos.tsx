@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CloudMoon, EyeOff, PencilLine, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { lunarSnapshot } from '@/components/temporal/celestial/lunar-presentation';
 import { luaDaNoite } from '@/lib/repouso/padroes';
@@ -65,6 +66,7 @@ export function DiarioDeSonhos({ registros, selecionado, hoje, noCiclo, aoEscolh
         {doDia.length === 0 && !tentativa && <button type="button" className="ds-botao" data-tipo="secundario" onClick={aoNaoLembro}><EyeOff size={16} aria-hidden="true" />Não lembro</button>}
       </div>}
       {pode && <p className="repouso-dica">Sonho lúcido ou projeção, a viagem astral? Marque o selo ao anotar.</p>}
+      <nav className="repouso-dica" aria-label="Entender os sonhos"><Link className="ds-elo" to="/altar?sonhos=">Entender os sonhos, no Altar</Link></nav>
       <p className="repouso-dica">{noCiclo ? `Cada dia com sonho anotado soma +${BASE_DO_SONHO} de Água. “Não lembro” fica registrado, mas não soma.` : 'Fora dos Ciclos: anotar não soma pontos. Dá para ligar nos ajustes.'}</p>
     </section>
 

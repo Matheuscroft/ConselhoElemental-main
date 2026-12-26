@@ -1,0 +1,12 @@
+/* Sonhos e viagem astral: o campo e as salas usam o que já existe; aqui, só a curva da noite, os sinais e as figuras. */
+.sonhos-noite { inline-size: 100%; block-size: auto; overflow: visible; }
+.sonhos-chao { fill: rgb(var(--el-gold) / .1); }
+.sonhos-linha { fill: none; stroke: rgb(var(--el-gold) / .85); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sonhos-noite line { stroke: rgb(var(--el-gold) / .5); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.sonhos-noite circle { fill: #fff; stroke: rgb(var(--el-gold)); stroke-width: 3; }
+.sonhos-hora { inline-size: 100%; min-block-size: 48px; accent-color: rgb(var(--el-gold)); }
+.sonhos-agora { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.sonhos-agora p { margin: 0; }
+.sonhos-sinais { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sonhos-sinais li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 48px; padding: 8px 14px; border: 1px solid var(--ds-fio); border-radius: 12px; }
+.modulo-altar .sonhos-figuras { grid-template-columns: repeat(2, minmax(0, 1fr)); }

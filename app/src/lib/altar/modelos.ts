@@ -268,6 +268,22 @@ export const MODELOS: readonly Modelo[] = [
     p('respiracao', 'Vire para o oeste. Respire e pense no que é maior do que você.', { minutos: 1 }),
     p('silencio', 'Volte ao norte. Fique quieto e sinta o ar na pele.', { minutos: 1 }),
   ] },
+  { id: 'pergunta-ao-sonho', nome: 'Pergunta ao sonho', resumo: 'Preparar a noite e levar uma pergunta só para a cama.', materiais: ['papel'], passos: [
+    p('gesto', 'Arrume a cama e deixe papel e caneta ao alcance da mão.'),
+    p('gesto', 'Lave o rosto e as mãos com calma, ou tome um banho morno.', { minutos: 3 }),
+    p('escrita', 'Escreva a pergunta em uma frase. Prefira "o que eu preciso ver?" a "vai dar certo?".', { minutos: 2 }),
+    p('respiracao', 'Deite e solte o ar mais devagar do que puxou.', { minutos: 2 }),
+    p('palavra', 'Diga baixinho: "Quando acordar, vou lembrar do que sonhei".'),
+    p('silencio', 'Deixe a pergunta de lado e durma. De manhã, fique um minuto parado e anote o que vier.', { minutos: 1 }),
+  ] },
+  { id: 'partir-e-voltar', nome: 'Partir e voltar', resumo: 'Uma viagem só na imaginação, com o caminho de volta marcado antes.', passos: [
+    p('gesto', 'Escolha um objeto da casa e ponha ao seu lado. Ele marca o lugar para onde você volta.'),
+    p('respiracao', 'Deite de costas. Solte o corpo dos pés à cabeça.', { minutos: 3 }),
+    p('respiracao', 'Imagine uma onda que sobe quando você puxa o ar e desce quando solta.', { minutos: 2 }),
+    p('silencio', 'Na imaginação, levante-se e ande pela casa. Olhe um cômodo por vez, sem pressa.', { minutos: 4 }),
+    p('gesto', 'Volte para o quarto, na imaginação, e deite de novo. Mexa os dedos dos pés e das mãos.', { minutos: 1 }),
+    p('gesto', 'Pegue o objeto. Diga o seu nome, onde está e que dia é hoje. Beba água.'),
+  ] },
   { id: 'juntar-faiscas', nome: 'Juntar faíscas', resumo: 'Olhar para algo que quebrou e guardar o que ainda brilha.', materiais: ['papel'], passos: [
     p('gesto', 'Sente-se com um papel na sua frente. Rasgue-o em cinco pedaços, sem pressa.'),
     p('escrita', 'Em três pedaços, escreva o que se quebrou nesta semana: um plano, um objeto, uma conversa.', { minutos: 3 }),

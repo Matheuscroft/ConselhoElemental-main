@@ -45,6 +45,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
+  { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung ego sombra inconsciente arquétipo persona cordão de prata desdobramento conscienciologia experiência fora do corpo' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
   { id: 'guarda', nome: 'Quem caminha comigo', texto: 'Anjo da guarda, mentor, guias, ancestrais, Exu e até quem pesa, numa roda', para: '/altar?compendio=guarda', tambem: 'anjo da guarda espírito protetor daimon gênio mentor espiritual guia ancestral qarin jinn encosto obsessor dibuk eu superior' },
@@ -56,7 +57,7 @@ export type PaginaId = typeof PAGINAS_DO_ALTAR[number]['id'];
 export const paginaDoAltar = (id: PaginaId): PaginaDoAltar => PAGINAS_DO_ALTAR.find(item => item.id === id)!;
 export const capaDaPagina = (id: PaginaId) => `/compendio/capas/${id}.webp`;
 
-export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao';
+export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos';
 /** `ids`: os do catálogo, separados por espaço. */
 export interface ParteDaPorta { nome: string; ids: string }
 export interface Porta { id: GrupoDeCaminho; nome: string; curto: string; /** O que é próprio daqui. */ proprio: string; confunda: string; paginas: readonly PaginaId[]; partes: readonly ParteDaPorta[]; /** No céu das pontes, em cem partes. */ x: number; y: number }
@@ -112,7 +113,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Espírita e brasileira', ids: 'espiritismo passe-espirita mediunidade-e-psicografia racionalismo-cristao cultura-racional vale-do-amanhecer' },
       { nome: 'Outras', ids: 'fe-baha-i zoroastrismo samaritanos-drusos-iazidis-e-mandeus' }] },
   { id: 'moderna', nome: 'Moderna e mental', curto: 'Moderna', x: 86, y: 49, proprio: 'O foco é a mente: imaginar, testar e anotar o que aconteceu.', confunda: 'É nova: quase tudo aqui nasceu do século XIX para cá, mesmo quando se apresenta como antigo.',
-    paginas: ['caos'], partes: [
+    paginas: ['caos', 'sonhos'], partes: [
       { nome: 'Magia do caos', ids: 'magia-do-caos sigilos servidores tulpa egregora tecnomagia-e-tecnopaganismo' },
       { nome: 'Pensamento e imaginação', ids: 'novo-pensamento lei-da-atracao visualizacao-criativa psiquica-e-intuitiva' },
       { nome: 'Nova Era', ids: 'nova-era mestres-ascensos-e-chama-violeta registros-akashicos eckankar unitario-universalismo' },
@@ -188,6 +189,13 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'bruxaria', quem: 'Wicca', texto: 'O círculo: um lugar marcado antes de começar, e desfeito no fim.', para: '/altar?wicca=' },
     { porta: 'hermetica', quem: 'Magia cerimonial', texto: 'O ritual do pentagrama, que limpa os quatro lados.', para: '/altar?cerimonial=pentagrama' },
     { porta: 'crista', quem: 'Católicos', texto: 'Água benta, medalha e escapulário lembram um compromisso. A força é de Deus, e não do objeto.', para: '/altar?compendio=sacramentais' }] },
+  { id: 'sonhos', nome: 'Sonhos', parece: 'Em quase todo lugar, o sonho é levado a sério e contado a alguém.', muda: 'Para uns, ele vem de fora: um deus, um parente, um espírito. Para outros, vem de dentro.', tema: 'corpos', mais: [], vozes: [
+    { porta: 'moderna', quem: 'Jung', texto: 'O sonho põe na balança o que faltou de dia.', para: '/altar?sonhos=jung' },
+    { porta: 'moderna', quem: 'Viagem astral', texto: 'O corpo dorme, e a pessoa conta que saiu dele.', para: '/altar?sonhos=viagem' },
+    { porta: 'asiatica', quem: 'Tibete', texto: 'Perceber que é sonho, para ver que o medo também é feito de mente.', para: '/altar?sonhos=ioga-dos-sonhos' },
+    { porta: 'antiga', quem: 'Grécia', texto: 'Dormir no templo de Asclépio à espera de um sonho que cuida.', para: '/altar?sonhos=templo-de-asclepio' },
+    { porta: 'indigena', quem: 'Yanomami', texto: 'Sonhar é ir longe e encontrar os outros, que sentem a sua falta.', para: '/altar?sonhos=yanomami' },
+    { porta: 'crista', quem: 'Judeus e cristãos', texto: 'José ouve o sonho do faraó e diz o que fazer com ele.', para: '/altar?sonhos=jose-e-jaco' }] },
 ];
 export const pontePorId = (id: string | null | undefined) => PONTES.find(ponte => ponte.id === id);
 export const pontesDaPorta = (id: GrupoDeCaminho) => PONTES.filter(ponte => ponte.vozes.some(voz => voz.porta === id));
