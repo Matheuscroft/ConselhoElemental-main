@@ -61,6 +61,8 @@
 .sopro-guia > * { position: relative; min-inline-size: 0; }
 .sopro-guia > .sopro-cena { position: absolute; inset: calc(64px + env(safe-area-inset-top)) 0 auto; inline-size: 100%; block-size: calc(100% - 274px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); mask-image: linear-gradient(transparent, #000 7%, #000 86%, transparent); }
 .sopro-barra { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; padding: max(10px, env(safe-area-inset-top)) 10px 0; text-align: center; }
+/* A janela reserva 40px à direita do título para o fechar; aqui o fechar fica à esquerda e o título, no centro. */
+.sopro-guia.sopro-guia :is(.sopro-barra, .sopro-fim) > h2 { padding-inline: 0; }
 .sopro-barra > h2 { margin: 0; padding: 0; text-align: center; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); line-height: 1.25; }
 .sopro-tempo { font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; color: rgb(var(--el-text) / .8); }
 .sopro-redondo { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--el-text) / .85); cursor: pointer; }
