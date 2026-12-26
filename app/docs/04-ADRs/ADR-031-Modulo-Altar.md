@@ -934,6 +934,26 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 - **Desenhos próprios:** 59 (`scripts/desenhos/cenas-da-cabala.mjs`), com a opção `--cabala`, e a capa em Explorar.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `juntar-faiscas` e `falar-a-sos`, valem como qualquer ritual. Testes em `tests/altar/cabala-ampla.test.mjs`.
 
+### 54. Quem caminha comigo (aprovado por Matheus em 26/12/2026)
+
+É a página do anjo da guarda (seção 21), que cresceu. O endereço não mudou: `/altar?compendio=guarda&item=<companhia>`.
+
+- **A roda:** quem lê está no meio, com vinte luzes em volta. A luz tocada mostra o desenho da companhia e uma frase, e leva à cena dela. Dá para acender um grupo inteiro.
+- **Seis grupos:** vem com você, já foi gente, família e casa, abre o caminho, é parte de você e quem pesa. As oito companhias antigas continuam, com os mesmos nomes no endereço.
+- **Lado a lado:** duas quaisquer, com as mesmas perguntas (de onde, já foi gente, é só seu, o que faz, pode ser mau), e cinco pares que muita gente confunde.
+- **Se algo pesa:** quatro respostas, com o cuidado de saúde na frente.
+- **O outro olho:** o poema atribuído a Rumi, resumido por nós. O texto não é copiado, porque a versão conhecida tem autor recente.
+
+**Regras:**
+
+- O app não diz quem acompanha alguém, nem que alguém tem encosto ou obsessor.
+- Cansaço, tristeza, voz e medo que dura pedem médico ou psicólogo; a página traz o 192 e o 188.
+- Cobrar com ameaça para "tirar" é golpe. Chamar a religião dos outros de encosto é ofensa, com o Disque 100.
+- Exu e orixá não são encosto, Exu não é o diabo, e jinn não quer dizer demônio.
+- Não se ensina a chamar nem a mandar embora ninguém. Só leitura: não vale ponto e nada se guarda.
+
+As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
