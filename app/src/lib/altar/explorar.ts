@@ -19,6 +19,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'natural', nome: 'Magia natural', texto: 'Ímãs, ervas e testes de cozinha, num horto', para: '/altar?natural=', tambem: 'arruda ímã quente frio seco úmido' },
   { id: 'planetas', nome: 'Planetas', texto: 'Quadrados mágicos, selos e a palavra que vira sigilo', para: '/altar?compendio=planetas', tambem: 'saturno júpiter marte vênus mercúrio sigilo' },
   { id: 'teurgia', nome: 'Teurgia', texto: 'A escada das seis luzes, a corrente do Sol e uma oração em três tempos', para: '/altar?teurgia=', tambem: 'jâmblico proclo oráculos caldeus daimon oração hécate' },
+  { id: 'angelica', nome: 'Magia angelical', texto: 'De onde vem pedir coisas a anjos, e um pedido simples', para: '/altar?angelica=', tambem: 'anjo cabalístico enoquiana john dee raziel ars notoria oração pedir cartas de anjos' },
   { id: 'goecia', nome: 'Goécia', texto: 'O vaso de Salomão, quem os demônios eram antes e o círculo', para: '/altar?goecia=', tambem: 'demônio salomão lemegeton evocação gênio' },
   { id: 'espiritos', nome: 'Os 72 da Goécia', texto: 'Os selos e a história de cada um. Só leitura', para: '/altar?compendio=espiritos', tambem: 'demônio daimon lemegeton' },
   { id: 'bruxaria', nome: 'Bruxaria', texto: 'Sete jeitos, um em cada parte da casa', para: '/altar?bruxaria=', tambem: 'cozinha lunar cristais mar verde' },
@@ -63,7 +64,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Wicca', ids: 'wicca wicca-dianica-feri-e-reclaiming' },
       { nome: 'Paganismo de hoje', ids: 'paganismo paganismo-celta paganismo-romano druidismo-moderno paganismo-nordico-heathenry-asatru helenismo kemetismo fe-nativa-eslava-e-romuva povos-fino-balticos discordianismo' }] },
   { id: 'hermetica', nome: 'Hermética e cerimonial', curto: 'Hermética', x: 51, y: 11, proprio: 'O que está em cima espelha o que está embaixo, e se aprende com estudo, símbolo e grau.', confunda: 'Não é bruxaria: aqui há livro, templo e ordem. E a cabala hermética não é a cabala judaica.',
-    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'geomancia', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'teurgia', 'goecia', 'espiritos'], partes: [
+    paginas: ['hermetismo', 'arvore', 'alquimia', 'cerimonial', 'geomancia', 'gnosticismo', 'teosofia', 'natural', 'planetas', 'teurgia', 'angelica', 'goecia', 'espiritos'], partes: [
       { nome: 'Hermetismo e alquimia', ids: 'hermetismo corpus-hermeticum tabua-de-esmeralda caibalion franz-bardon alquimia-ocidental paracelsismo magia-natural magia-planetaria picatrix-e-magia-astral geomancia' },
       { nome: 'Magia cerimonial', ids: 'magia-cerimonial magia-salomonica goetia abramelin magia-enoquiana teurgia cabala-hermetica' },
       { nome: 'Ordens e escolas', ids: 'golden-dawn thelema rosacruz martinismo maconaria teosofia antroposofia quarto-caminho' },
@@ -155,6 +156,7 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'crista', quem: 'Espiritismo', texto: 'Espíritos são pessoas que já viveram e continuam aprendendo.', para: '/altar?compendio=espiritismo' },
     { porta: 'antiga', quem: 'Grécia', texto: 'O daimon fica entre os deuses e as pessoas. O de Sócrates só dizia "não faça".', para: '/altar?compendio=guarda&item=daimon' },
     { porta: 'antiga', quem: 'Roma', texto: 'O gênio nasce com cada um, e o dia dele é o aniversário.', para: '/altar?compendio=guarda&item=genio' },
+    { porta: 'hermetica', quem: 'Magia angelical', texto: 'Livros antigos que pedem coisas aos anjos, pelo nome.', para: '/altar?angelica=razim' },
     { porta: 'hermetica', quem: 'Teurgia', texto: 'Uma escada de luzes: deuses, arcanjos, anjos, daimons, heróis e almas.', para: '/altar?teurgia=daimons' },
     { porta: 'hermetica', quem: 'Goécia', texto: 'Uma lista de 72 espíritos com selo, num livro do século XVII. No app é só leitura.', para: '/altar?compendio=espiritos' },
     { porta: 'indigena', quem: 'Pankararu', texto: 'O Toré, dança e rito, se liga ao culto dos Encantados.', para: '/altar?compendio=tore' },

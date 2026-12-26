@@ -32,7 +32,7 @@ export default function PaginaDaTeurgia({ aberta }: { aberta: string }) {
       <EscadaDasLuzes aberta={aberta} desenho={cena} aoAbrir={abrir} />
       <p className="altar-frase">{TEXTOS_DA_TEURGIA.medida}</p>
       <p className="liceu-nota">{TEXTOS_DA_TEURGIA.daimon}</p>
-      <nav className="compendio-ligacoes" aria-label="Quem mora na escada"><Link className="ds-elo" to="/altar?compendio=guarda">O daimon e o anjo da guarda</Link><Link className="ds-elo" to="/altar?compendio=anjos">Os anjos</Link><Link className="ds-elo" to="/altar?gnosticismo=">Os arcontes</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="Quem mora na escada"><Link className="ds-elo" to="/altar?compendio=guarda">O daimon e o anjo da guarda</Link><Link className="ds-elo" to="/altar?angelica=">A magia angelical</Link><Link className="ds-elo" to="/altar?gnosticismo=">Os arcontes</Link></nav>
     </section>
 
     <section className="ds-moldura" aria-labelledby="teurgia-corrente">

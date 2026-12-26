@@ -1231,3 +1231,31 @@
 [id^='teurgia-'] { scroll-margin-block-start: 84px; }
 @media (min-width: 34rem) { .teu-lados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .teu-pavio *, .teu-luz > img, .teu-tempos i::before { animation: none !important; transition: none !important; } }
+/* ADR-031, seção 47: Magia angelical. */
+.ang-viajante, .ang-janela { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.ang-viajante > img, .ang-janela > img { display: block; inline-size: 100%; block-size: auto; }
+.ang-viajante > img + img { position: absolute; inset: 0; clip-path: circle(0% at 50% 58%); }
+.ang-viajante[data-alado] > img + img { clip-path: circle(84% at 50% 58%); transition: clip-path 2.2s ease-in-out; }
+.ang-rosto { margin-block-start: 14px; }
+.ang-rosto > img { animation: teu-cheia 1.2s ease-out both; }
+.ang-jeito:empty { min-block-size: 0; margin: 0; }
+.ang-janela { margin-block: 14px; }
+.ang-folha { position: absolute; inset-inline-start: 50%; inset-block-end: 6%; inline-size: 34%; aspect-ratio: 1.24; translate: -50% 0; opacity: .96; }
+.ang-folha > span { position: absolute; inset: 0; display: grid; align-content: center; padding: 6% 8%; overflow: hidden; border-radius: 4px; background: linear-gradient(160deg, #fffaf0, #ead6b0); box-shadow: 0 6px 16px rgb(10 6 30 / .45); color: #3c2a3c; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.ang-folha > span > b { display: -webkit-box; overflow: hidden; font-weight: 400; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.ang-form { display: grid; gap: 14px; }
+.ang-form > * { margin-block: 0; }
+.ang-folha > i { position: absolute; inset-block-start: 14%; inline-size: 62%; block-size: 78%; background: linear-gradient(200deg, #fffdf2, #f0c878); clip-path: polygon(0 62%, 18% 22%, 60% 0, 100% 4%, 84% 24%, 92% 34%, 70% 44%, 74% 56%, 48% 62%, 48% 74%, 22% 78%); opacity: 0; scale: .2; }
+.ang-folha > i:first-child { inset-inline-start: 88%; transform-origin: 0 60%; }
+.ang-folha > i:nth-child(2) { inset-inline-end: 88%; transform-origin: 100% 60%; clip-path: polygon(100% 62%, 82% 22%, 40% 0, 0 4%, 16% 24%, 8% 34%, 30% 44%, 26% 56%, 52% 62%, 52% 74%, 78% 78%); }
+.ang-janela[data-entregue] .ang-folha { animation: ang-sobe 4.6s ease-in-out both; }
+.ang-janela[data-entregue] .ang-folha > i { animation: ang-abre 1s .5s ease-out both; }
+@keyframes ang-abre { to { opacity: .95; scale: 1; } }
+@keyframes ang-sobe { 0%, 30% { translate: -50% 0; scale: 1; opacity: 1; } 45% { translate: -52% -40%; scale: .8; } 75% { translate: -26% -110%; scale: .4; opacity: 1; } 100% { translate: -12% -152%; scale: .06; opacity: 0; } }
+.ang-resposta { display: grid; justify-items: center; gap: 12px; margin-block: 14px; padding: 14px 16px; border: 1px solid var(--ds-fio); border-radius: 16px; text-align: center; }
+.ang-resposta > p { margin: 0; }
+.ang-resposta:not([data-resposta='nada']) { border-color: rgb(var(--el-gold)); }
+[id^='angelica-'] { scroll-margin-block-start: 84px; }
+@media (max-width: 22rem) { .ang-folha > span > b { -webkit-line-clamp: 3; } }
+@media (min-width: 34rem) { .ang-folha > span { font-size: var(--ds-text-body); } }
+@media (prefers-reduced-motion: reduce) { .ang-viajante *, .ang-rosto > img, .ang-folha > i { animation: none !important; transition: none !important; } .ang-janela[data-entregue] .ang-folha { animation: none; opacity: 0; } }
