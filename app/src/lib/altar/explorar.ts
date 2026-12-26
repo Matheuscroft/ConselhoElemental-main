@@ -32,6 +32,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'fengshui', nome: 'Feng shui', texto: 'A casa cômodo por cômodo e a sua planta', para: '/altar?fengshui=', tambem: 'baguá casa' },
   { id: 'fases', nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: '/altar?compendio=yin-yang-e-cinco-fases-wuxing', tambem: 'wuxing yin yang' },
   { id: 'egito', nome: 'Egito', texto: 'As doze horas da noite e a balança do coração', para: '/altar?egito=', tambem: 'ísis osíris anúbis ankh hórus' },
+  { id: 'mesopotamia', nome: 'Mesopotâmia', texto: 'Os sete portões de Inanna, Gilgamesh e os quatro ventos', para: '/altar?mesopotamia=', tambem: 'suméria babilônia assíria acádia enlil inanna ishtar anunnaki pazuzu lamassu respiração vento zigurate' },
   { id: 'grecia', nome: 'Grécia e Roma', texto: 'O Olimpo, o fio das Moiras e a data de hoje em Roma', para: '/altar?grecia=', tambem: 'zeus hécate delfos' },
   { id: 'nordica', nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=', tambem: 'odin thor freyja yggdrasil valhalla' },
   { id: 'celta', nome: 'Tradição celta', texto: 'As árvores do ogham e as cinco direções, num bosque', para: '/altar?celta=', tambem: 'druida ogham brigid' },
@@ -75,7 +76,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Japão', ids: 'reiki xintoismo-omamori-e-ofuda onmyodo kuji-in shugendo johrei-igreja-messianica seicho-no-ie soka-gakkai tenrikyo-mahikari-e-perfect-liberty' },
       { nome: 'Sudeste da Ásia', ids: 'sak-yant caodaismo-e-ao-mau nats-de-mianmar' }] },
   { id: 'antiga', nome: 'Povos antigos', curto: 'Antigos', x: 50, y: 46, proprio: 'Deuses de um lugar, com festa, oferenda e destino.', confunda: 'Boa parte se perdeu no caminho. O que se pratica hoje em nome deles é reconstrução, e mora em Bruxaria e paganismo.',
-    paginas: ['egito', 'grecia', 'nordica', 'celta', 'runas'], partes: [
+    paginas: ['egito', 'mesopotamia', 'grecia', 'nordica', 'celta', 'runas'], partes: [
       { nome: 'Egito e Oriente Próximo', ids: 'egipcia-heka mesopotamica merkabah' },
       { nome: 'Grécia e Roma', ids: 'greco-romana papiros-magicos-gregos romana-etrusca-e-celta-antigas' },
       { nome: 'Norte e oeste da Europa', ids: 'magia-runica sei-r galdr bastoes-magicos-islandeses druidas-antigos' },
