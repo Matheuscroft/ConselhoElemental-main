@@ -1,7 +1,7 @@
-/** Outras artes do Oráculo (ADR-031, fase 9). Runas, I Ching e números o app ajuda a tirar; as demais a pessoa faz e só registra. Não dá pontos. */
+/** Outras artes do Oráculo (ADR-031, fase 9). Runas, I Ching, geomancia e números o app ajuda a tirar; as demais a pessoa faz e só registra. Não dá pontos. */
 import { Suspense, lazy, useState } from 'react';
 import { BookOpen, Dices, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAstrologia } from '@/components/astrologia/useAstrologia';
 import { useConfirmar } from '@/components/morada/useConfirmar';
@@ -9,12 +9,14 @@ import {
   ARTES, LIMITES_DA_CONSULTA, POSICOES_DAS_RUNAS, RESPOSTAS_DO_PENDULO, SENTIDO_DO_NUMERO, anoPessoal, artePorId, caminhoDeVida, jogarMoedas, lerLinhas, montarConsulta, numeroDoNome, resumoDaConsulta, tirarRunas,
   type Arte, type Consulta, type Numeros, type RespostaDoPendulo, type RunaTirada,
 } from '@/lib/oraculo/outras-artes';
+import { codigosValidos } from '@/lib/oraculo/figuras-da-terra';
 import { RUNAS, runaPorId } from '@/lib/oraculo/runas-e-hexagramas';
 import { diaPorExtenso } from './datas';
 import { guardarRunasInvertidas, lerRunasInvertidas } from './preferencias';
 import './outras-artes.css';
 
 const FolhaDoHexagrama = lazy(() => import('@/components/altar/Hexagrama'));
+const Geomancia = lazy(() => import('./GeomanciaNoOraculo'));
 const LINHAS = [{ valor: 7, nome: 'Inteira' }, { valor: 8, nome: 'Partida' }, { valor: 9, nome: 'Inteira que muda' }, { valor: 6, nome: 'Partida que muda' }] as const;
 const maiuscula = (texto: string) => texto[0].toUpperCase() + texto.slice(1);
 const curto = (texto: string) => texto.length > 60 ? `${texto.slice(0, 57).trimEnd()}…` : texto;
@@ -23,10 +25,12 @@ export function OutrasArtes({ arte: pedida, hoje, consultas, aoEscolher, aoGuard
   arte: string; hoje: string; consultas: readonly Consulta[]; aoEscolher: (id: string) => void; aoGuardar: (consulta: Consulta) => void; aoApagar: (id: string) => void;
 }) {
   const arte = artePorId(pedida) ?? ARTES[0], daqui = consultas.filter(item => item.arte === arte.id), [vez, setVez] = useState(0), [pedir, confirmacao] = useConfirmar();
+  /** O que se riscou na página da geomancia chega pronto para guardar, uma vez só. */
+  const { state } = useLocation(), vindas = !vez && arte.id === 'geomancia' && codigosValidos(state?.figuras) ? state.figuras as string[] : undefined;
   return <div className="orac-artes">
     <header className="orac-titulo"><h1>{arte.nome}</h1><p>{arte.oQue}</p></header>
     <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Outras artes">{ARTES.map(item => <button key={item.id} type="button" aria-pressed={item.id === arte.id} onClick={() => aoEscolher(item.id)}>{item.nome}</button>)}</div>
-    <NovaConsulta key={`${arte.id}-${vez}`} arte={arte} hoje={hoje} aoGuardar={consulta => { aoGuardar(consulta); setVez(vez + 1); toast('Consulta guardada.'); }} />
+    <NovaConsulta key={`${arte.id}-${vez}`} arte={arte} hoje={hoje} vindas={vindas} aoGuardar={consulta => { aoGuardar(consulta); setVez(vez + 1); if (vindas) aoEscolher(arte.id); toast('Consulta guardada.'); }} />
     {daqui.length > 0 && <section className="ds-moldura" aria-labelledby="orac-consultas">
       <h2 id="orac-consultas" className="ds-titulo-ornado">Suas consultas</h2>
       <ul className="orac-linhas">{daqui.map(item => <li key={item.id}><details className="orac-consulta">
@@ -34,6 +38,7 @@ export function OutrasArtes({ arte: pedida, hoje, consultas, aoEscolher, aoGuard
         <div>
           {item.runas && <PedrasDasRunas runas={item.runas} />}
           {item.linhas && <Hexagrama linhas={item.linhas} />}
+          {item.figuras && <Suspense fallback={null}><Geomancia figuras={item.figuras} /></Suspense>}
           {item.numeros && <ListaDeNumeros numeros={item.numeros} />}
           {item.onde && item.visto && <p>{item.visto}</p>}
           {!item.onde && item.visto && item.visto.length > 60 && <p>{item.visto}</p>}
@@ -47,19 +52,19 @@ export function OutrasArtes({ arte: pedida, hoje, consultas, aoEscolher, aoGuard
   </div>;
 }
 
-function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoGuardar: (consulta: Consulta) => void }) {
+function NovaConsulta({ arte, hoje, vindas, aoGuardar }: { arte: Arte; hoje: string; vindas?: string[]; aoGuardar: (consulta: Consulta) => void }) {
   const { nascimento } = useAstrologia();
-  const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [noApp, setNoApp] = useState(false), [erro, setErro] = useState('');
+  const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [noApp, setNoApp] = useState(!!vindas), [figuras, setFiguras] = useState(vindas ?? []), [erro, setErro] = useState('');
   const [runas, setRunas] = useState<RunaTirada[]>([]), [quantas, setQuantas] = useState<1 | 3>(1), [invertidas, setInvertidas] = useState(lerRunasInvertidas), [linhas, setLinhas] = useState<number[]>([]);
   const [data, setData] = useState(nascimento ?? ''), [nome, setNome] = useState(''), [resposta, setResposta] = useState<RespostaDoPendulo>(), [onde, setOnde] = useState(''), [visto, setVisto] = useState(''), [anotacao, setAnotacao] = useState('');
   const numeros: Numeros = Object.fromEntries(Object.entries({ caminho: caminhoDeVida(data), ano: anoPessoal(data, Number(hoje.slice(0, 4))), nome: numeroDoNome(nome) }).filter(([, valor]) => valor !== undefined));
-  const deTirar = arte.id === 'runas' || arte.id === 'iching', pronta = arte.id === 'runas' ? runas.length === quantas : arte.id === 'iching' ? linhas.length === 6 : true, aberta = deTirar && noApp && pronta;
+  const deTirar = arte.id === 'runas' || arte.id === 'iching' || arte.id === 'geomancia', pronta = arte.id === 'runas' ? runas.length === quantas : arte.id === 'iching' ? linhas.length === 6 : arte.id === 'geomancia' ? figuras.length > 0 : true, aberta = deTirar && noApp && pronta;
   const guardar = () => {
-    try { aoGuardar(montarConsulta({ arte: arte.id, dia, pergunta, noApp: deTirar && noApp || undefined, runas, linhas, numeros, resposta, onde, visto, anotacao }, { id: crypto.randomUUID(), agora: new Date(), hoje })); }
+    try { aoGuardar(montarConsulta({ arte: arte.id, dia, pergunta, noApp: deTirar && noApp || undefined, runas, linhas, figuras, numeros, resposta, onde, visto, anotacao }, { id: crypto.randomUUID(), agora: new Date(), hoje })); }
     catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não deu para guardar.'); }
   };
   const alternarRuna = (id: string) => setRunas(runas.some(item => item.runa === id) ? runas.filter(item => item.runa !== id) : runas.length < quantas ? [...runas, { runa: id, invertida: false }] : runas);
-  const recomecar = () => { setRunas([]); setLinhas([]); setNoApp(false); setErro(''); };
+  const recomecar = () => { setRunas([]); setLinhas([]); setFiguras([]); setNoApp(false); setErro(''); };
 
   return <form className="ds-moldura orac-nova-consulta" noValidate onSubmit={evento => { evento.preventDefault(); guardar(); }}>
     {arte.aviso && <p className="orac-nota">{arte.aviso}</p>}
@@ -86,6 +91,12 @@ function NovaConsulta({ arte, hoje, aoGuardar }: { arte: Arte; hoje: string; aoG
       </details>}
       {linhas.length === 6 && <Hexagrama linhas={linhas} />}
       {!linhas.length && <Link className="ds-elo" to="/altar?iching=">Ver os 64 hexagramas</Link>}
+    </>}
+
+    {arte.id === 'geomancia' && <>
+      <Suspense fallback={<p className="orac-nota">Alisando a areia…</p>}><Geomancia figuras={figuras} aoTerminar={(saidas, riscadas) => { setFiguras(saidas); setNoApp(riscadas); }} /></Suspense>
+      {!noApp && figuras.length > 0 && <button type="button" className="ds-elo" onClick={recomecar}>Marcar de novo</button>}
+      {!figuras.length && <Link className="ds-elo" to="/altar?geomancia=">Ver as 16 figuras</Link>}
     </>}
 
     {arte.id === 'numeros' && <>

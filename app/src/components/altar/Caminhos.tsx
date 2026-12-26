@@ -33,6 +33,7 @@ const EXPLORAR = [
   { nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa, promessa e a fitinha de três nós, numa vila', para: '/altar?popular=' },
   { nome: 'Feng shui', texto: 'A casa cômodo por cômodo, as nove áreas e a sua planta', para: '/altar?fengshui=' },
   { nome: 'Gnosticismo', texto: 'Sofia, o demiurgo, os sete arcontes e a subida da alma, num mapa', para: '/altar?gnosticismo=' },
+  { nome: 'Geomancia', texto: 'Risque pontos na areia e leia uma das 16 figuras, na hora', para: '/altar?geomancia=' },
   { nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=' },
   { nome: 'Yoga', texto: 'Oito passos numa montanha, a saudação ao Sol e os tipos de yoga', para: '/altar?yoga=' },
   { nome: 'Kundalini', texto: 'O corpo sutil: canais, sete flores, a serpente e o néctar', para: '/altar?kundalini=' },

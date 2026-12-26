@@ -307,6 +307,22 @@
    ]
   },
   {
+   "nome": "Geomancia",
+   "texto": "Oráculo dos pontos riscados na areia, vindo do mundo árabe para a Europa no século XII; dezesseis figuras de quatro linhas",
+   "praticas": "Riscar sem contar, ler a figura, montar o escudo",
+   "nivel": "M",
+   "fontes": [
+    {
+     "nome": "Geomancy",
+     "url": "https://en.wikipedia.org/wiki/Geomancy"
+    },
+    {
+     "nome": "Geomantic figures",
+     "url": "https://en.wikipedia.org/wiki/Geomantic_figures"
+    }
+   ]
+  },
+  {
    "nome": "Franz Bardon",
    "texto": "Hermetista tcheco do século XX",
    "praticas": "Treino em dez passos para corpo, alma e espírito; trabalho com os elementos",

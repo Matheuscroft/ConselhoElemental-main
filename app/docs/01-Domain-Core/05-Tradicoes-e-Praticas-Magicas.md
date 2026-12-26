@@ -52,6 +52,7 @@ Em qualquer nível, a pessoa pode anotar a própria prática e criar o próprio 
 | Luciferianismo | Venera Lúcifer como portador da luz ou princípio de libertação | Estudo, invocação | F | [Luciferianism](https://en.wikipedia.org/wiki/Luciferianism) |
 | Satanismo teísta | Correntes que creem em Satã como ser; diferente do de LaVey | — | F | [Theistic Satanism](https://en.wikipedia.org/wiki/Theistic_Satanism) |
 | Picatrix e magia astral | Grande manual árabe de magia dos astros, depois traduzido na Europa | Talismã feito na hora certa | F | [Picatrix](https://en.wikipedia.org/wiki/Picatrix) |
+| Geomancia | Oráculo dos pontos riscados na areia, vindo do mundo árabe para a Europa no século XII; dezesseis figuras de quatro linhas | Riscar sem contar, ler a figura, montar o escudo | M | [Geomancy](https://en.wikipedia.org/wiki/Geomancy), [Geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures) |
 | Franz Bardon | Hermetista tcheco do século XX | Treino em dez passos para corpo, alma e espírito; trabalho com os elementos | F | [Franz Bardon](https://en.wikipedia.org/wiki/Franz_Bardon) |
 | Maçonaria | Fraternidade iniciática ligada, na origem, aos pedreiros medievais; não é religião nem magia, mas influenciou as ordens | — | R | [Freemasonry](https://en.wikipedia.org/wiki/Freemasonry) |
 | Gnosticismo | Correntes religiosas dos primeiros séculos; salvação pelo conhecimento | Estudo | F | [Gnosticism](https://en.wikipedia.org/wiki/Gnosticism) |
@@ -418,7 +419,7 @@ O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre D
 | [Pêndulo e radiestesia](https://en.wikipedia.org/wiki/Dowsing) | Movimento do pêndulo ou da vara | Oráculo, fase 9 | M |
 | [Borra de café e folhas de chá](https://en.wikipedia.org/wiki/Tasseography) | Desenhos na xícara | Oráculo, fase 9 | M |
 | [Quiromancia](https://en.wikipedia.org/wiki/Palmistry) | Linhas da mão | Oráculo, fase 9 | M |
-| [Geomancia](https://en.wikipedia.org/wiki/Geomancy) | Marcas na terra | Oráculo, fase 9 | F |
+| [Geomancia](https://en.wikipedia.org/wiki/Geomancy) | Marcas na terra | Página própria no Altar e arte no Oráculo ([ADR-031](../04-ADRs/ADR-031-Modulo-Altar.md), seção 43) | M |
 | [Bibliomancia](https://en.wikipedia.org/wiki/Bibliomancy) | Abrir um livro ao acaso | Oráculo, fase 9 | M |
 | [Espelho, água e cristal](https://en.wikipedia.org/wiki/Scrying) | Olhar fixo numa superfície | Oráculo, fase 9 | F |
 | [Búzios](https://pt.wikipedia.org/wiki/Jogo_de_b%C3%BAzios) | Oráculo das religiões de matriz africana, feito por sacerdote | Registro da consulta | R |

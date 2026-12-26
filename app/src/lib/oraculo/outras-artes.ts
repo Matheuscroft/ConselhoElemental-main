@@ -4,14 +4,16 @@
  * `consulta`). Conteúdo íntimo: nada vai para recado, painel ou Santuário. Puro.
  */
 import { acasoDoAparelho, inteiroAte, type Acaso } from './baralho';
+import { codigosValidos, escudoDe, figuraPorCodigo } from './figuras-da-terra';
 import { RUNAS, hexagramaDe, runaPorId, type Hexagrama } from './runas-e-hexagramas';
 
-export type ArteId = 'runas' | 'iching' | 'numeros' | 'pendulo' | 'cartas' | 'borra' | 'mao' | 'livro' | 'espelho' | 'buzios';
+export type ArteId = 'runas' | 'iching' | 'geomancia' | 'numeros' | 'pendulo' | 'cartas' | 'borra' | 'mao' | 'livro' | 'espelho' | 'buzios';
 export interface Arte { id: ArteId; nome: string; oQue: string; /** O que se escreve, nas artes que só se registram. */ visto?: string; aviso?: string }
 /** Textos em rascunho; as fontes estão no levantamento, seção 14. */
 export const ARTES: readonly Arte[] = [
   { id: 'runas', nome: 'Runas', oQue: 'Letras dos povos germânicos. O uso como oráculo é em boa parte moderno.' },
   { id: 'iching', nome: 'I Ching', oQue: 'O livro chinês das mutações: três moedas, seis vezes, formam um de 64 hexagramas.' },
+  { id: 'geomancia', nome: 'Geomancia', oQue: 'Pontos riscados sem contar, na areia ou no papel, formam uma de 16 figuras. Veio do mundo árabe.', aviso: 'Não use para decidir sobre saúde, remédio ou dinheiro.' },
   { id: 'numeros', nome: 'Números', oQue: 'A numerologia soma datas e letras. Aqui, na conta chamada de pitagórica.' },
   { id: 'pendulo', nome: 'Pêndulo', oQue: 'Um peso num fio. A mão se move sem a gente notar: pode ser um jeito de ouvir o que você já sente.', aviso: 'Não use para decidir sobre saúde, remédio ou dinheiro.' },
   { id: 'cartas', nome: 'Baralho comum e Lenormand', oQue: 'Outras cartas, fora do tarô.', visto: 'Que cartas saíram e o que você viu nelas?' },
@@ -30,7 +32,7 @@ export interface Numeros { caminho?: number; ano?: number; nome?: number }
 export interface Consulta {
   id: string; arte: ArteId; /** `YYYY-MM-DD`. */ dia: string; registradaEm: string; pergunta?: string;
   /** Tirada no app; sem ela, a pessoa jogou e anotou. */ noApp?: true;
-  runas?: RunaTirada[]; /** Seis, de baixo para cima: 6 e 9 mudam, 7 e 8 não. */ linhas?: number[]; /** Só o resultado: a data e o nome não ficam. */ numeros?: Numeros;
+  runas?: RunaTirada[]; /** Seis, de baixo para cima: 6 e 9 mudam, 7 e 8 não. */ linhas?: number[]; /** Uma figura da geomancia, ou as quatro mães do escudo, em código. */ figuras?: string[]; /** Só o resultado: a data e o nome não ficam. */ numeros?: Numeros;
   resposta?: RespostaDoPendulo; /** O livro ou a superfície. */ onde?: string; visto?: string; anotacao?: string;
 }
 export type EntradaDeConsulta = Pick<Consulta, 'arte' | 'dia'> & Partial<Omit<Consulta, 'id' | 'arte' | 'dia' | 'registradaEm'>>;
@@ -82,6 +84,7 @@ function falta(entrada: Omit<EntradaDeConsulta, 'arte'> & { arte: unknown }): st
   if (!arte) return 'Escolha uma arte.';
   if (arte.id === 'runas') return runasValidas(entrada.runas) ? '' : 'Escolha uma ou três runas, sem repetir.';
   if (arte.id === 'iching') return Array.isArray(entrada.linhas) && entrada.linhas.length === 6 && entrada.linhas.every(valor => [6, 7, 8, 9].includes(valor)) ? '' : 'Marque as seis linhas.';
+  if (arte.id === 'geomancia') return codigosValidos(entrada.figuras) ? '' : 'Risque uma figura, ou as quatro do escudo.';
   if (arte.id === 'numeros') return numerosValidos(entrada.numeros) ? '' : 'Informe a data ou o nome.';
   if (arte.id === 'pendulo') return RESPOSTAS_DO_PENDULO.some(item => item.id === entrada.resposta) ? '' : 'Marque a resposta.';
   return entrada.visto?.trim() ? '' : 'Escreva o que apareceu.';
@@ -94,7 +97,7 @@ export function montarConsulta(entrada: EntradaDeConsulta, { id, agora, hoje }: 
   const texto = (valor: string | undefined, limite: number) => valor?.trim().slice(0, limite) || undefined, { arte } = entrada;
   const nova: Consulta = {
     id, arte, dia: entrada.dia, registradaEm: agora.toISOString(), pergunta: arte === 'numeros' ? undefined : texto(entrada.pergunta, LIMITES_DA_CONSULTA.pergunta), noApp: entrada.noApp || undefined,
-    runas: arte === 'runas' ? entrada.runas : undefined, linhas: arte === 'iching' ? entrada.linhas : undefined, numeros: arte === 'numeros' ? entrada.numeros : undefined, resposta: arte === 'pendulo' ? entrada.resposta : undefined,
+    runas: arte === 'runas' ? entrada.runas : undefined, linhas: arte === 'iching' ? entrada.linhas : undefined, figuras: arte === 'geomancia' ? entrada.figuras : undefined, numeros: arte === 'numeros' ? entrada.numeros : undefined, resposta: arte === 'pendulo' ? entrada.resposta : undefined,
     onde: arte === 'livro' || arte === 'espelho' ? texto(entrada.onde, LIMITES_DA_CONSULTA.onde) : undefined, visto: artePorId(arte)!.visto ? texto(entrada.visto, LIMITES_DA_CONSULTA.texto) : undefined, anotacao: texto(entrada.anotacao, LIMITES_DA_CONSULTA.texto),
   };
   return Object.fromEntries(Object.entries(nova).filter(([, valor]) => valor !== undefined)) as unknown as Consulta;
@@ -112,6 +115,7 @@ export function lerConsultas(bruto: unknown): Consulta[] {
 export function resumoDaConsulta(consulta: Consulta): string {
   if (consulta.runas) return consulta.runas.map(item => `${runaPorId(item.runa)!.nome}${item.invertida ? ' invertida' : ''}`).join(', ');
   if (consulta.linhas) { const { hexagrama, seguinte } = lerLinhas(consulta.linhas); return `${hexagrama.numero}. ${hexagrama.nome}${seguinte ? `, rumo a ${seguinte.numero}. ${seguinte.nome}` : ''}`; }
+  if (consulta.figuras) { const { figuras } = consulta, nome = (codigo: string) => figuraPorCodigo(codigo)!.nome; return figuras.length === 1 ? nome(figuras[0]) : `Escudo: ${nome(escudoDe(figuras).juiz)}`; }
   if (consulta.numeros) return ([['caminho', 'Caminho de vida'], ['ano', 'Ano pessoal'], ['nome', 'Nome']] as const).flatMap(([chave, rotulo]) => consulta.numeros![chave] ? [`${rotulo} ${consulta.numeros![chave]}`] : []).join(', ');
   if (consulta.resposta) return RESPOSTAS_DO_PENDULO.find(item => item.id === consulta.resposta)!.nome;
   return consulta.onde ?? consulta.visto ?? '';
