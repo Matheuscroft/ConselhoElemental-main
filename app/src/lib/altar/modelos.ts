@@ -206,6 +206,22 @@ export const MODELOS: readonly Modelo[] = [
     p('gesto', 'Passe a mão em algo com textura. Sinta também os pés no chão.', { minutos: 1 }),
     p('escrita', 'Anote qual sentido estava dormindo.'),
   ] },
+  { id: 'tres-nos', nome: 'Três nós', resumo: 'Uma fita, três pedidos e um passo seu.', passos: [
+    p('gesto', 'Separe uma fita ou um barbante do tamanho do seu antebraço.'),
+    p('palavra', 'Dê o primeiro nó. Peça, em silêncio, uma coisa para você.', { minutos: 1 }),
+    p('palavra', 'Dê o segundo. Peça uma coisa boa para alguém.', { minutos: 1 }),
+    p('palavra', 'Dê o terceiro. Peça uma coisa para a sua casa ou para a sua rua.', { minutos: 1 }),
+    p('escrita', 'Escolha um dos três e escreva o passo que depende de você.'),
+    p('gesto', 'Amarre no pulso, sem apertar, ou num lugar que você vê todo dia.'),
+  ] },
+  { id: 'sete-ondas', nome: 'Sete ondas', resumo: 'Sete pulos ou sete passos, para virar uma página.', passos: [
+    p('escrita', 'Escreva o que fica para trás, em uma linha.'),
+    p('gesto', 'Escolha o lugar: a beira do mar, de dia e com companhia, ou uma linha no chão de casa.'),
+    p('gesto', 'Pule ou dê um passo por vez, sete ao todo. Em cada um, um pedido curto.', { minutos: 3 }),
+    p('silencio', 'Pare no sétimo. Fique com ele um instante.', { minutos: 1 }),
+    p('escrita', 'Escreva o sétimo pedido e o primeiro passo dele, com dia marcado.'),
+    p('gesto', 'Lave as mãos ou os pés. A página virou.'),
+  ] },
   { id: 'sentar-e-esquecer', nome: 'Sentar e esquecer', resumo: 'Soltar uma coisa de cada vez, até sobrar o silêncio.', passos: [
     p('gesto', 'Sente-se com as costas soltas e as mãos na barriga.', { minutos: 1 }),
     p('respiracao', 'Deixe o ar entrar e sair no ritmo dele. Sinta a barriga mexer.', { minutos: 2 }),
