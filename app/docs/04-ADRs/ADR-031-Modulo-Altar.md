@@ -881,6 +881,45 @@ Responde à pergunta de Matheus: de onde vem o costume de pedir coisas a anjos. 
 - **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-da-mesopotamia.mjs`), com a opção `--mesopotamia`, e a capa em Explorar.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `sete-portoes` e `quatro-ventos`, valem como qualquer ritual. Testes em `tests/altar/mesopotamia.test.mjs`.
 
+### 49. Umbanda por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?umbanda=<guia, época ou pergunta>`. As três páginas desta leva são religiões vivas e diferentes entre si, e cada uma tem o próprio endereço.
+
+- **A gira:** um encontro do começo ao fim, em cinco passos que mudam o desenho no toque. É dado como exemplo, porque cada casa faz do seu jeito.
+- **Quem chega:** nove grupos de guias, mostrados pelo que trazem na mão, sem rosto.
+- **As linhas:** a página diz que a lista muda de casa para casa, e compara Umbanda e Candomblé lado a lado.
+- **De onde vem:** a raiz africana e indígena, a história de 1908 e o que se discute nela, e as muitas umbandas de hoje.
+- **Primeira visita:** seis perguntas de quem nunca foi.
+
+**Regras comuns às três páginas:**
+
+- Orixás e guias aparecem por sinais, nunca com rosto.
+- O app não diz o orixá de ninguém e não faz teste para isso. Elas também ficam fora do "Por onde começar".
+- Nada de ensinar oferenda, ponto riscado, incorporação ou fundamento. Cantos e rezas não são copiados.
+- Exu não é o diabo, e isso está escrito nas três.
+- Amor não se amarra. Ameaça e cobrança para "desfazer trabalho" são golpe.
+- Racismo religioso é nomeado, com o Disque 100.
+- Ler e tocar não paga pontos e não guarda nada. Só o gesto levado para os Encargos segue a regra que já existe.
+- Os textos são rascunho do app e pedem a leitura de alguém de dentro de cada religião.
+
+### 50. Candomblé por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?candomble=<orixá, nação, cargo, época ou pergunta>`.
+
+- **A natureza:** uma paisagem com doze pontos que se tocam. Cada lugar leva ao orixá que cuida dele.
+- **Doze orixás:** do que cuida, uma história e uma pergunta. As histórias vêm como "Conta-se" e têm várias versões.
+- **As nações e quem é quem:** Ketu, Jeje e Angola, e os cargos da casa.
+- **De onde vem e perguntas:** as três fundadoras, a licença da polícia, o acervo devolvido, e respostas curtas sobre visita, iniciação e sacrifício.
+- **Orixá não é santo:** a dupla com o santo católico muda entre o Rio e a Bahia.
+
+### 51. Quimbanda por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?quimbanda=<caminho ou frase>`.
+
+- **Três Exus:** a encruzilhada se acende e separa o orixá, o guia da Umbanda e o povo da rua.
+- **Seis caminhos:** de como missionários chamaram Exu de diabo até a Quimbanda de hoje, passando pela Pombagira e pelo Sul.
+- **A fama:** cinco frases que se ouvem por aí, cada uma com a resposta, e o que fazer diante de ameaça, com o 188.
+
 ### 52. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
 
 - **Onde:** `/altar?cabala=<sala ou cena>`, pela porta Fé e oração em Explorar, por quatro fichas de cabala do Compêndio e por O que é magia. O guia é `lib/altar/guias/cabala-pomar.ts`; `cabala.ts` continua sendo o da Árvore da Vida.
