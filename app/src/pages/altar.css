@@ -277,7 +277,12 @@
 .arvore > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: rgb(var(--el-gold) / .3); stroke-width: .8; }
 .arvore line { transition: stroke var(--ds-duration-reveal) var(--ds-ease); }
 .arvore line[data-aceso] { stroke: rgb(var(--sefira)); stroke-width: 1.6; }
-.arvore > svg circle { stroke-dasharray: 2 3; fill: rgb(var(--el-canvas)); }
+/* A Daath fica no desenho, sem número e sem cor: não é uma das dez. */
+.arvore-daath { position: absolute; display: grid; justify-items: center; inline-size: 60px; min-block-size: 48px; translate: -50% -17px; color: rgb(var(--el-muted)); text-decoration: none; }
+.arvore-daath i { inline-size: 32px; block-size: 32px; border: 2px dotted rgb(var(--el-gold) / .75); border-radius: 50%; background: rgb(var(--el-canvas)); }
+.arvore-daath span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .7); font-size: var(--ds-text-small); font-style: italic; line-height: 1.25; }
+.arvore-daath:focus-visible { outline: none; }
+.arvore-daath:focus-visible i { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .arvore button { position: absolute; display: grid; justify-items: center; inline-size: 76px; padding: 0; translate: -50% -23px; border: 0; background: none; color: rgb(var(--sefira)); cursor: pointer; }
 .arvore i { display: grid; place-items: center; inline-size: 46px; block-size: 46px; border: 1px solid rgb(var(--sefira) / .7); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(var(--sefira) / .3), rgb(var(--sefira) / .08)), rgb(var(--el-canvas)); transition: box-shadow var(--ds-duration-reveal) var(--ds-ease); }
 .arvore button > span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .7); font-size: var(--ds-text-small); line-height: 1.25; color: rgb(var(--el-muted)); }
@@ -1316,6 +1321,14 @@
 .escada button svg { flex: none; color: rgb(var(--el-gold)); }
 .escada [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .18); color: rgb(var(--el-text)); }
 
+/* O canto da Daath: a ideia e o entendimento se encontram no vão. */
+.daath { scroll-margin-block-start: 76px; }
+.daath-encontro { display: block; inline-size: min(100%, 17.5rem); margin: 4px auto 10px; fill: none; stroke: rgb(var(--el-gold) / .5); stroke-width: 1; }
+.daath-encontro [data-de='binah'] { fill: rgb(158 144 196 / .3); stroke: rgb(158 144 196); }
+.daath-encontro [data-de='chokmah'] { fill: rgb(176 182 194 / .3); stroke: rgb(176 182 194); }
+.daath-vao { stroke-dasharray: 3 4; }
+.daath-luz { fill: rgb(var(--el-gold) / .85); stroke: none; filter: drop-shadow(0 0 8px rgb(var(--el-gold))); }
+.daath-encontro text { fill: rgb(var(--el-muted)); stroke: none; font-size: var(--ds-text-small); text-anchor: middle; }
 /* As cascas (Árvore da Vida): a árvore de cabeça para baixo, sem cor, e a escolhida se abre. */
 .cascas-arvore { position: relative; inline-size: min(100%, 16rem); aspect-ratio: 200 / 300; margin: 24px auto 30px; }
 .cascas-arvore > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: rgb(var(--el-muted) / .28); stroke-width: .8; stroke-dasharray: 3 3; }
