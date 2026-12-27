@@ -1380,6 +1380,15 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** dezenove cenas e a capa (`scripts/desenhos/cenas-guaranis.mjs`, com a opção `--guarani`).
 - **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/guarani.test.mjs`.
 
+### 72. Yanomami (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?yanomami=<passo do céu, parte do corpo, xapiri, história, círculo ou olhar>`, e também `roca`, `cesto` e `luta`. Chega-se pela porta dos povos indígenas em Explorar e pela página dos sonhos. É a terceira das páginas dos povos do Brasil. O guia é `lib/altar/guias/yanomami.ts`.
+- **Nove partes:** o céu que adoece e sara em cinco passos; a terra como um corpo que se toca; a roça que nasce planta por planta, chamada pelo nome; os xapiri; quatro histórias; a floresta vista de cima, em círculos; o fio preto dos cestos; o que Davi Kopenawa vê em nós; e a linha do tempo da terra e da luta.
+- **Quem conta:** Davi Kopenawa, em falas publicadas com o nome dele, com Joseca Yanomami e as mulheres da associação Kumirãyõma. Bruce Albert entra nos círculos da floresta e no massacre de Haximu. Os números são da Sesai (2023) e da Casa de Governo (janeiro de 2026).
+- **Respeito:** os cantos, o estudo dos xamãs e o que eles usam ficam de fora, e a página diz isso. A parte dos xapiri não tem "Usar na minha vida", de propósito: um teste confere. Os desenhos são nossos e não copiam os de Joseca Yanomami.
+- **Desenhos próprios:** vinte e duas cenas e a capa (`scripts/desenhos/cenas-yanomamis.mjs`, com a opção `--yanomami`).
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/yanomami.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
