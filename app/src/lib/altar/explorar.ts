@@ -40,6 +40,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'nordica', nome: 'Tradição nórdica', texto: 'Os nove mundos, os deuses e os conselhos, numa árvore', para: '/altar?nordica=', tambem: 'odin thor freyja yggdrasil valhalla' },
   { id: 'celta', nome: 'Tradição celta', texto: 'As árvores do ogham e as cinco direções, num bosque', para: '/altar?celta=', tambem: 'druida ogham brigid' },
   { id: 'runas', nome: 'Runas', texto: 'Os alfabetos nórdicos e o que cada runa quer dizer', para: '/altar?compendio=runas' },
+  { id: 'cristianismo', nome: 'Cristianismo', texto: 'Um labirinto para andar, histórias, gente teimosa e as feridas', para: '/altar?cristianismo=', tambem: 'cristã jesus bíblia igreja católica evangélica parábola santo santa mística são francisco teresa hildegarda beguina perdão lectio exame chartres' },
   { id: 'espiritismo', nome: 'Espiritismo', texto: 'Uma noite no centro, a viagem do espírito, o obsessor e Chico Xavier', para: '/altar?espiritismo=', tambem: 'espírita kardecismo kardec passe psicografia médium mediunidade reencarnação obsessão desobsessão bezerra de menezes centro' },
   { id: 'umbanda', nome: 'Umbanda', texto: 'Uma gira do começo ao fim, os guias e a primeira visita', para: '/altar?umbanda=', tambem: 'terreiro caboclo preto-velho erê exu pombagira zé pelintra ponto passe zélio' },
   { id: 'candomble', nome: 'Candomblé', texto: 'Doze orixás numa paisagem que se toca, as nações e a casa', para: '/altar?candomble=', tambem: 'orixá axé ogum oxóssi xangô iansã oxum iemanjá oxalá nanã búzios vodum inquice terreiro ketu jeje angola' },
@@ -108,7 +109,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Norte e leste da Ásia, e o Ártico', ids: 'tengrismo coreana-musok inuite-e-sami' },
       { nome: 'Ideias gerais', ids: 'xamanismo neoxamanismo animismo' }] },
   { id: 'crista', nome: 'Fé e oração', curto: 'Fé e oração', x: 83, y: 19, proprio: 'Cristã, judaica, islâmica, espírita e outras: o centro é Deus, a prece e o cuidado.', confunda: 'Religião não é tipo de magia, e muita gente daqui não aceita essa palavra. Está aqui porque também tem rito, bênção e objeto consagrado.',
-    paginas: ['cabala', 'espiritismo', 'anjos', 'guarda'], partes: [
+    paginas: ['cristianismo', 'cabala', 'espiritismo', 'anjos', 'guarda'], partes: [
       { nome: 'Cristã', ids: 'cristianismo catolica-popular sacramentais uncao-dos-enfermos imposicao-das-maos jejum hesicasmo mistica-e-oracao-contemplativa via-sacra-adoracao-romaria pentecostal-e-carismatica cabala-crista santos-dos-ultimos-dias-mormons santa-muerte' },
       { nome: 'Judaica', ids: 'judaismo cabala-judaica cabala-pratica' },
       { nome: 'Islâmica', ids: 'isla dhikr ruqyah marabuto-e-zar amuleto-escrito-islamico-ta-wiz' },
