@@ -139,6 +139,8 @@ import { EspelhoDoCiclo } from '@/components/espelho/EspelhoDoCiclo';
 import { MareDoCiclo } from '@/components/mare/MareDoCiclo';
 import { BestiarioDoCiclo } from '@/components/bestiario/BestiarioDoCiclo';
 import { ehCicloDaRotina } from '@/stores/app/bestiario';
+import { GuiaDoCiclo } from '@/components/sopro/GuiaDoCiclo';
+import { LIGACOES, guiaDoCiclo } from '@/lib/sopro/ligacoes';
 import { RepousoDoCiclo } from '@/components/repouso/RepousoDoCiclo';
 import { SonhoDoCiclo } from '@/components/repouso/SonhoDoCiclo';
 import { CaldeiraoDoCiclo } from '@/components/caldeirao/CaldeiraoDoCiclo';
@@ -2053,7 +2055,8 @@ export const Ciclos: React.FC = () => {
                       : habit.sourceModule === 'modulo_sono' ? <RepousoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_sonhos' ? <SonhoDoCiclo date={selectedDate} />
                       : habit.sourceModule === 'modulo_alimentacao' ? <CaldeiraoDoCiclo date={selectedDate} />
-                      : habit.sourceModule === 'modulo_oficio' ? <OficioDoCiclo habit={habit} date={selectedDate} /> : null,
+                      : habit.sourceModule === 'modulo_oficio' ? <OficioDoCiclo habit={habit} date={selectedDate} />
+                      : !completed && guiaDoCiclo(habit) && chaveDoDia(selectedDate) === chaveDoDia(new Date()) ? <GuiaDoCiclo para={guiaDoCiclo(habit)!} /> : null,
                     compositor: isAddTargetForHabit(habit.id) ? <CycleSubitemComposer name={newChildHabitName} points={newChildHabitPoints} minutes={newChildHabitMinutes}
                       onName={setNewChildHabitName} onPoints={setNewChildHabitPoints} onMinutes={setNewChildHabitMinutes}
                       onAdd={() => handleAddChildHabit(habit.id)} onCancel={() => setActiveAddHabitTarget(null)} /> : null,
@@ -2447,6 +2450,7 @@ export const Ciclos: React.FC = () => {
               onToggle={alternarCronometro}
               onComplete={handleStopAndComplete}
               onMinimize={() => handleTimerModalChange(false)}
+              pausaCom={LIGACOES.foco.de}
             />}
         </DialogContent>
       </Dialog>

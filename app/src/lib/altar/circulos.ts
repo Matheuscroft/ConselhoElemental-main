@@ -4,6 +4,7 @@
  *
  * O que chega veio de outra pessoa: `lerCirculos` só deixa passar o que tem a forma certa.
  */
+import { guiaDoPasso } from '@/lib/sopro/ligacoes';
 import type { ElementId } from '@/types';
 import { LIMITES, TIPOS_DE_PASSO, type Passo, type Ritual } from './tipos';
 
@@ -27,7 +28,8 @@ const limpo = <T extends object>(item: T): T => Object.fromEntries(Object.entrie
 function lerPasso(bruto: unknown, ordem: number): Passo[] {
   const passo = objeto(bruto), tipo = TIPOS_DE_PASSO.find(item => item.id === passo.tipo)?.id, frase = texto(passo.texto, LIMITES.texto);
   if (!tipo || !frase) return [];
-  return [limpo<Passo>({ id: `passo-${ordem}`, tipo, texto: frase, elemento: (['agua', 'fogo', 'ar', 'terra'] as const).find(id => id === passo.elemento) as ElementId | undefined, minutos: inteiro(passo.minutos, 1, LIMITES.minutos), vezes: inteiro(passo.vezes, 2, LIMITES.vezes) })];
+  const guia = guiaDoPasso({ tipo, guia: texto(passo.guia, 30) })?.id;
+  return [limpo<Passo>({ id: `passo-${ordem}`, tipo, texto: frase, elemento: (['agua', 'fogo', 'ar', 'terra'] as const).find(id => id === passo.elemento) as ElementId | undefined, minutos: inteiro(passo.minutos, 1, LIMITES.minutos), vezes: inteiro(passo.vezes, 2, LIMITES.vezes), guia })];
 }
 
 function lerEncontro(bruto: unknown): Encontro[] {
@@ -49,7 +51,7 @@ export const lerCirculos = (bruto: unknown): Circulo[] => lista(bruto).flatMap(v
 });
 
 /** O que do ritual vai para o grupo. Ciclo, plantas, caminho, símbolo e associações ficam no aparelho. */
-export const ritualParaOGrupo = ({ id, nome, intencao, passos }: Ritual) => limpo({ id, nome, intencao, passos: passos.map(({ tipo, texto: frase, elemento, minutos, vezes }) => limpo({ tipo, texto: frase, elemento, minutos, vezes })) });
+export const ritualParaOGrupo = ({ id, nome, intencao, passos }: Ritual) => limpo({ id, nome, intencao, passos: passos.map(({ tipo, texto: frase, elemento, minutos, vezes, guia }) => limpo({ tipo, texto: frase, elemento, minutos, vezes, guia })) });
 
 const HORA = 3_600_000, DIA = 24 * HORA;
 export type EstadoDoEncontro = 'marcado' | 'aberto' | 'passou';

@@ -30,6 +30,7 @@ import {
   AREA_DO_ALTAR, LIMITES, RESPOSTAS, SENTIRES, TIPOS_DE_PASSO, elementosDosPassos, idDoCaminho, rodaDe,
   type Caminho, type Comigo, type Consagrado, type Feito, type Intencao, type ItemDoAltar, type LugarNaMesa, type Material, type Observancia, type Palpite, type Passo, type PoderId, type Preparo, type Presenca, type RegistroDoAltar, type Resposta, type Ritual, type Sentir, type Servidor,
   type FaseDaOpus, type Opus, type PortaDaSombra, type Sigilo, type Sombra, type TipoDeObjeto, type TipoDePreparo, type TipoDePresenca, type EstadoDoSigilo, type ResultadoDoSigilo } from '@/lib/altar/tipos';
+import { guiaDoPasso } from '@/lib/sopro/ligacoes';
 import { praticaDoSopro } from '@/lib/sopro/praticas';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { applyCycleXpDelta } from '@/lib/cycles/reward-ledger';
@@ -96,7 +97,7 @@ export function createAltarSlice(set: StoreSet, get: StoreGet) {
       if (passo.elemento && !ELEMENTOS.includes(passo.elemento)) throw new Error('Escolha o elemento do passo.');
       if (passo.minutos !== undefined && !(Number.isInteger(passo.minutos) && passo.minutos >= 1 && passo.minutos <= LIMITES.minutos)) throw new Error(`O tempo de um passo vai de 1 a ${LIMITES.minutos} minutos.`);
       if (passo.vezes !== undefined && !(Number.isInteger(passo.vezes) && passo.vezes >= 2 && passo.vezes <= LIMITES.vezes)) throw new Error(`Um passo se repete de 2 a ${LIMITES.vezes} vezes.`);
-      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes, cicloId: get().habits.some(habit => habit.id === passo.cicloId && podeLigar(habit, hoje())) ? passo.cicloId : undefined })];
+      return [limpo<Passo>({ id: passo.id ?? crypto.randomUUID(), tipo: passo.tipo, texto: linha, elemento: passo.elemento, minutos: passo.minutos, vezes: passo.vezes, guia: guiaDoPasso(passo)?.id, cicloId: get().habits.some(habit => habit.id === passo.cicloId && podeLigar(habit, hoje())) ? passo.cicloId : undefined })];
     });
     if (!passos.length) throw new Error('Escreva ao menos um passo.');
     if (passos.length > LIMITES.passos) throw new Error(`Um ${entrada.feitico ? 'feitiço' : 'ritual'} tem até ${LIMITES.passos} passos.`);
