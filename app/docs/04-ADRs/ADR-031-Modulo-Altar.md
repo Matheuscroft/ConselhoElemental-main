@@ -1294,7 +1294,18 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-videncia.mjs`), com a opção `--videncia`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `olhar-na-agua` e `uma-boa-pergunta`, valem como qualquer ritual. Testes em `tests/altar/videncia-por-dentro.test.mjs`.
 
-### 65. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
+### 64. As práticas por elemento (pedido de Matheus em 27/12/2026)
+
+- **Onde mora:** uma troca no topo de Explorar, "Por tradição" e "Por elemento" (`?aba=explorar&por=elemento`), e uma página por elemento em `/altar?elemento=ar|fogo|agua|terra|centro`. Dados em `src/lib/altar/por-elemento.ts`, tela em `src/components/altar/PorElemento.tsx`.
+- **A regra:** 1) o que está no centro do gesto (vela é Fogo, banho é Água, incenso é Ar, erva e pedra são Terra); 2) sem material, o que se faz (dizer e respirar é Ar; querer e mudar é Fogo; sentir e imaginar é Água; tocar, andar e guardar é Terra); 3) se os livros discordam, a prática fica num lugar só e o cartão avisa o outro elemento.
+- **Pontos não mudam.** É só um jeito de achar. O que já era `sobre` um elemento em `praticas.ts` fica no mesmo elemento, e o teste confere.
+- **Respostas às dúvidas dele:** queimar ervas e calcinar são Fogo (a fumaça da erva é Ar); plantar e cuidar é Terra; yoga nidra é Água e toca a Terra; meditar no som é Ar. Meditar em silêncio fica no centro, com o éter, e com foco muda de lugar.
+- **Nada sobra:** toda prática, guia do Sopro, modelo de ritual e feitiço está num elemento só. Quem criar um novo escolhe o lugar, ou o teste falha. Passe, celebração e transe ficam fora, porque dependem de quem conduz.
+- **Base:** as quatro adivinhações dos elementos estão em Tomás de Aquino e em Agrippa. Starhawk dá os quatro elementos a um saquinho de ervas com sopro, chama, água e sal. A visualização aparece no Ar em listas da bruxaria de hoje; aqui fica na Água, e o cartão avisa. A divisão exata é escolha do app.
+- **Pontes:** a da proteção ganhou a Umbanda, os Exus e a bolsa de mandinga. A da energia do mundo ganhou a Wicca e a bruxaria de hoje, que levam a uma parte nova da página da Wicca, "A força que se junta" (`?wicca=forca`): juntar, dirigir e devolver. Na versão do app, a erva fica longe da chama.
+- **Testes:** `tests/altar/por-elemento.test.mjs`, `tests/altar/explorar.test.mjs` e `tests/altar/wicca.test.mjs`.
+
+### 66. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
 
 - **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
 - **A oficina é o índice**, com treze lugares: as velas (6), as cores (5), o fogo com cuidado (4), os nós (6), os fios e fitas (5), os talismãs pelo mundo (6), as coisas da sorte (5), do que se faz (6), os sinais (5), a bancada (5), depois de pronto (5), funciona? (6) e o caderno, com a história e as fontes.

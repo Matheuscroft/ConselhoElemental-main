@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Velas, nós e talismãs por dentro (ADR-031, seção 65): os lugares da oficina, o talismã montado em toda combinação, os desenhos, os cuidados e as ligações.
+// Velas, nós e talismãs por dentro (ADR-031, seção 66): os lugares da oficina, o talismã montado em toda combinação, os desenhos, os cuidados e as ligações.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/talismas'; export { acharSala } from './src/lib/altar/guias/salas'; export { SALAS_DA_PROTECAO } from './src/lib/altar/guias/protecao'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES } from './src/lib/altar/tipos'; export { FICHAS, LIGACOES } from './src/lib/altar/compendio'; export { DESTINOS, PERGUNTAS } from './src/lib/altar/guias/magia'; export { PORTAS, PAGINAS_DO_ALTAR, PONTES } from './src/lib/altar/explorar';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': `${process.cwd()}/src` }, loader: { '.json': 'json' } });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
