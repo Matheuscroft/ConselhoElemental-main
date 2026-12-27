@@ -1360,6 +1360,26 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** quatro cenas e a capa (`scripts/desenhos/cenas-do-ceu.mjs`, com a opção `--ceu`), e as figuras em `ceu-figuras.ts`.
 - **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/ceu.test.mjs`, que conferem cada estrela com o motor de astronomia do app.
 
+### 70. A roda do samsara (pergunta de Matheus em 27/12/2026)
+
+- **Onde mora:** `/altar?budismo=roda`, a nona sala do Budismo, numa pintura pendurada no jardim. Cada cena tem endereço próprio (`?budismo=elo-sede`). Textos e contas em `src/lib/altar/guias/samsara.ts`, tela em `src/components/altar/RodaDoSamsara.tsx`, desenhos em `scripts/desenhos/cenas-do-samsara.mjs` (`--samsara`).
+- **Por que no Budismo:** o samsara é da Índia antiga e está também no hinduísmo, no jainismo e no siquismo; a roda pintada (Bhavachakra) é budista. A sala diz isso, conta o que muda em cada religião e liga com o Hinduísmo.
+- **A pintura é o índice:** toca-se em qualquer ponto dela, e a cena que está debaixo do dedo abre. São cinco partes e vinte e cinco cenas: os três venenos, as duas metades, os seis mundos, os doze elos e o que fica fora (Yama e a lua). A parte aberta fica acesa. Cada casa da pintura é a própria cena, em miniatura.
+- **Na vida real:** exemplo de hoje, pergunta e três gestos em cada cena. Nos mundos, "Em qual mundo você está hoje?". Nos elos, "Onde a corrente se quebra": quatro hábitos comuns em cinco elos, com a pausa depois da sensação. Os gestos levam aos Encargos sem palavra de crença.
+- **O que é leitura moderna:** os seis mundos como estados da mente. A tela diz, e lembra que para muitos budistas são lugares de verdade.
+- **Limites:** carma não serve para culpar quem sofre; Yama não é o diabo; os infernos levam ao 188 e ao 192, e os fantasmas famintos, ao CAPS e à página de Vícios. O Buda não aparece: fica o assento vazio, como no resto da página.
+- **Sem pontos,** e nada fica guardado. Testes em `tests/altar/budismo.test.mjs`.
+
+### 71. Guarani (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?guarani=<passo da noite, morada, palavra, passo do ano, história ou povo>`, pela porta dos povos indígenas em Explorar, pela ficha dos Guarani, pela página do céu e pela ponte do som. É a segunda das páginas dos povos do Brasil. O guia é `lib/altar/guias/guarani.ts`.
+- **Oito partes que se tocam:** a noite que se acende em seis passos; as quatro moradas de onde vêm os espíritos; o nhe'ẽ, a sombra e o que fica por onde se passa, com a chegada do nome; o ano em dois tempos, com o passo de hoje e três milhos; quatro histórias; os bichinhos de madeira; a aldeia em camadas, que se tiram para ver o que vai embora; e os três povos, com as reservas e as retomadas.
+- **Quem conta:** autores guaranis, citados pelo nome (Geraldo e Wanderley Moreira, Sandra Benites, Timóteo Verá Tupã Popygua, Ronaldo Barbosa, Maria Cecília Barbosa, Samuel de Souza, Adelino Gonçalves). Os números dos povos são do Instituto Socioambiental, de 2008.
+- **"Palavra-alma" não:** Sandra Benites diz que essa tradução, comum nos livros, é um engano. A página usa espírito-nome. A ficha do Compêndio perdeu a história de Tupã com a deusa Arasy, que não vinha desses autores.
+- **Respeito:** cantos, rezas, cachimbo e o que se faz na casa de reza ficam de fora, e a página diz isso. O nome não se escolhe numa lista: não há sorteio nem teste de nome.
+- **Desenhos próprios:** dezenove cenas e a capa (`scripts/desenhos/cenas-guaranis.mjs`, com a opção `--guarani`).
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/guarani.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.

@@ -1,11 +1,12 @@
 /**
- * O Budismo por dentro (Matheus, 25/12/2026): um jardim de templo em que cada parte abre uma sala. As listas saem dos textos antigos citados no
+ * O Budismo por dentro (Matheus, 25/12/2026): um jardim de templo em que cada parte abre uma sala. A roda do samsara tem os textos em `samsara.ts`. As listas saem dos textos antigos citados no
  * fim do arquivo; os exemplos, as perguntas, os gestos e "Antes de falar" são do app, em rascunho. É uma religião viva: a página apresenta,
  * não ensina rito de escola nem fala em nome dela, e o Buda aparece como na arte mais antiga, pela árvore e pelo assento vazio. Puro.
  */
 import type { SalaDeCenas, CenaDeSala } from './salas';
+import { ANEIS_DA_RODA } from './samsara';
 
-export type SalaDoJardimId = 'verdades' | 'caminho' | 'preceitos' | 'coracao' | 'obstaculos' | 'joias' | 'meditar' | 'historia';
+export type SalaDoJardimId = 'verdades' | 'caminho' | 'preceitos' | 'coracao' | 'obstaculos' | 'joias' | 'meditar' | 'historia' | 'roda';
 export type SalaDoJardim = SalaDeCenas<SalaDoJardimId>;
 
 const VERDADES: readonly CenaDeSala[] = [
@@ -91,6 +92,7 @@ export const SALAS_DO_JARDIM: readonly SalaDoJardim[] = [
   { id: 'joias', nome: 'As três joias', curto: 'Joias', lugar: 'A árvore', x: 21, y: 25, tema: 'Onde se busca abrigo', uma: 'joia', cenas: JOIAS,
     abertura: 'Tornar-se budista costuma ser dizer: busco abrigo no Buda, no Darma e na Sanga. Dá para conhecer as três sem mudar de religião.', deOnde: 'A fórmula das três joias é comum a quase todas as escolas. O que cada uma entende por Buda e por Sanga varia.' },
   { id: 'historia', nome: 'Escolas e história', curto: 'História', lugar: 'O templo', x: 68, y: 24, tema: 'Da Índia ao Brasil', cenas: [], abertura: '' },
+  { id: 'roda', nome: 'A roda do samsara', curto: 'Samsara', lugar: 'A pintura', x: 88, y: 37, tema: 'O ciclo, e a saída', cenas: ANEIS_DA_RODA.flatMap(anel => anel.cenas), abertura: '' },
   { id: 'caminho', nome: 'O caminho de oito partes', curto: 'Caminho', lugar: 'A roda de pedra', x: 49, y: 42, tema: 'Uma roda com oito raios', uma: 'parte', cenas: CAMINHO,
     abertura: 'As oito andam juntas, como os raios de uma roda. Não é uma escada. Duas são de sabedoria, três de ética e três de treino da mente.', deOnde: 'As oito partes vêm da primeira fala do Buda, segundo a tradição, e são explicadas uma a uma em outro texto antigo. "Correto" traduz samma, que também quer dizer completo.' },
   { id: 'preceitos', nome: 'Os cinco preceitos', curto: 'Preceitos', lugar: 'As cinco lanternas', x: 18, y: 48, tema: 'Cinco cuidados', uma: 'preceito', cenas: PRECEITOS,
