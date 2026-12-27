@@ -1,4 +1,4 @@
-// O Espiritismo por dentro (ADR-031, seção 55; Matheus, 26/12/2026).
+// O Espiritismo por dentro (ADR-031, seção 56; Matheus, 26/12/2026).
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';

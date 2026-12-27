@@ -1,5 +1,5 @@
 /**
- * Espiritismo (ADR-031, seção 55; Matheus, 26/12/2026): uma noite no centro, a viagem do espírito, de onde vem, o obsessor e a mediunidade.
+ * Espiritismo (ADR-031, seção 56; Matheus, 26/12/2026): uma noite no centro, a viagem do espírito, de onde vem, o obsessor e a mediunidade.
  * É religião viva: a página conta o que ela ensina e diz de quem é a crença. Nada aqui ensina a receber espírito, a escrever por ele ou a dar
  * passe, e o app não diz que alguém é médium ou tem obsessor. Kardec, Bezerra e Chico aparecem pelos objetos, sem rosto. As perguntas e os
  * gestos são do app, em rascunho, até alguém de dentro ler. Puro: nada se guarda.

@@ -1,5 +1,5 @@
 /**
- * As cenas do Espiritismo (ADR-031, seção 55), pintadas em código: uma noite no centro, a viagem do espírito e a história.
+ * As cenas do Espiritismo (ADR-031, seção 56), pintadas em código: uma noite no centro, a viagem do espírito e a história.
  * Ninguém tem rosto. Kardec, Bezerra e Chico aparecem pelos objetos (a mesa e o livro, a maleta e o anel, o lápis e a pilha de papel).
  * Usa a gente, as casas e os vultos de luz das cenas que já existem, no mesmo bloco. Nenhuma arte de terceiros.
  */

@@ -968,7 +968,7 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 
 As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
 
-### 55. O Espiritismo por dentro (aprovado por Matheus em 26/12/2026)
+### 56. O Espiritismo por dentro (aprovado por Matheus em 26/12/2026)
 
 Endereço: `/altar?espiritismo=`, vazio, com uma época, um ponto da viagem, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
 
