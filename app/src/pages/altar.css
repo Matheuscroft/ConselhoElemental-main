@@ -1263,7 +1263,7 @@
 .terr-passos > img[data-visto] { opacity: 1; transition: opacity 1.1s ease-in-out; }
 /* Com nove cenas ou mais, o índice quebra em duas linhas no celular: cada miniatura continua do tamanho do dedo. */
 @media (max-width: 22rem) { .alquimia-indice { gap: 4px; } }
-@media (max-width: 40rem) { .alquimia-indice:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(12)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } }
+@media (max-width: 40rem) { .alquimia-indice:has(> :nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(12)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } }
 .terr-paisagem { inline-size: min(100%, 27rem); }
 .terr-paisagem > button { position: absolute; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; }
 .terr-paisagem i { inline-size: 18px; block-size: 18px; border: 3px solid #fff; border-radius: 50%; background: rgb(255 214 110 / .9); box-shadow: 0 0 0 2px rgb(20 14 50 / .55), 0 0 16px 4px rgb(255 236 170 / .8); }
@@ -1334,3 +1334,25 @@
 .crista-ponto { stroke: #fff; stroke-width: 19; stroke-dasharray: 0 2000; stroke-dashoffset: var(--passo); filter: drop-shadow(0 0 7px #ffb84a) drop-shadow(0 0 3px #b04a10); }
 [id^='cristianismo-'] { scroll-margin-block-start: 84px; }
 @media (prefers-reduced-motion: reduce) { .crista-luz, .crista-ponto { transition: none; } }
+
+/* O padrão de oito pontas (ADR-031, seção 61): a lente começa perto da estrela do meio e se afasta no último traço. */
+.isla-padrao { inline-size: min(100%, 24rem); block-size: auto; border-radius: 18px; }
+.isla-fundo { fill: #17335c; }
+.isla-lente { transform-origin: 50% 50%; transform: scale(3.7); transition: transform 2.4s ease-in-out; }
+.isla-padrao[data-passo='4'] .isla-lente { transform: none; }
+.isla-estrela { opacity: 0; transition: opacity .7s ease-out; }
+.isla-padrao[data-passo='3'] .isla-estrela[data-meio], .isla-padrao[data-passo='4'] .isla-estrela { opacity: 1; }
+.isla-padrao[data-passo='4'] .isla-estrela { transition-delay: calc(var(--onda) * .55s); }
+.isla-pontas { fill: #e8b653; stroke: #fff3d6; stroke-width: 1.6; }
+.isla-pontas[data-par] { fill: #38a39c; }
+.isla-miolo { fill: #17335c; stroke: #fff3d6; stroke-width: 1.2; }
+.isla-guia { transition: opacity .8s; }
+.isla-padrao[data-passo='4'] .isla-guia { opacity: 0; }
+.isla-circulo, .isla-quadrado { fill: none; stroke-linecap: round; stroke: #ffe3a3; stroke-width: 1; stroke-dasharray: 100; animation: isla-traco 1.4s ease-in-out both; animation-delay: calc(var(--onda, 0) * .7s); }
+.isla-quadrado { stroke: #fff; stroke-width: 1.3; }
+.isla-centro, .isla-ponta { fill: #fff3d6; }
+.isla-ponta { animation: isla-surge .4s ease-out both; animation-delay: calc(var(--onda) * .1s); }
+@keyframes isla-traco { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes isla-surge { from { opacity: 0; } to { opacity: 1; } }
+[id^='isla-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .isla-lente, .isla-estrela, .isla-guia { transition: none; } .isla-circulo, .isla-quadrado, .isla-ponta { animation: none; } }
