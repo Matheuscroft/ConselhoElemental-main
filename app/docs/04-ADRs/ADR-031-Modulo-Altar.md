@@ -948,6 +948,41 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 - **Desenhos próprios:** 60 (`scripts/desenhos/cenas-dos-sonhos.mjs`), com a opção `--sonhos`, e a capa em Explorar. Nenhum imita a arte de um povo nem mostra profeta.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-ao-sonho` e `partir-e-voltar`, valem como qualquer ritual. Testes em `tests/altar/sonhos-por-dentro.test.mjs`.
 
+### 54. Quem caminha comigo (aprovado por Matheus em 26/12/2026)
+
+É a página do anjo da guarda (seção 21), que cresceu. O endereço não mudou: `/altar?compendio=guarda&item=<companhia>`.
+
+- **A roda:** quem lê está no meio, com vinte luzes em volta. A luz tocada mostra o desenho da companhia e uma frase, e leva à cena dela. Dá para acender um grupo inteiro.
+- **Seis grupos:** vem com você, já foi gente, família e casa, abre o caminho, é parte de você e quem pesa. As oito companhias antigas continuam, com os mesmos nomes no endereço.
+- **Lado a lado:** duas quaisquer, com as mesmas perguntas (de onde, já foi gente, é só seu, o que faz, pode ser mau), e cinco pares que muita gente confunde.
+- **Se algo pesa:** quatro respostas, com o cuidado de saúde na frente.
+- **O outro olho:** o poema atribuído a Rumi, resumido por nós. O texto não é copiado, porque a versão conhecida tem autor recente.
+
+**Regras:**
+
+- O app não diz quem acompanha alguém, nem que alguém tem encosto ou obsessor.
+- Cansaço, tristeza, voz e medo que dura pedem médico ou psicólogo; a página traz o 192 e o 188.
+- Cobrar com ameaça para "tirar" é golpe. Chamar a religião dos outros de encosto é ofensa, com o Disque 100.
+- Exu e orixá não são encosto, Exu não é o diabo, e jinn não quer dizer demônio.
+- Não se ensina a chamar nem a mandar embora ninguém. Só leitura: não vale ponto e nada se guarda.
+
+As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
+
+### 55. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?jung=<lugar ou cena>`, pela porta Moderna e mental em Explorar, pelas Sombras, por Sonhos, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/jung.ts`.
+- **A ilha é o índice**, com onze lugares. Fora da água: o eu (5), a máscara (4), a sombra (6), os jeitos de ver o mundo (6), a verdade e a invenção (7) e a cabana com a história e as fontes. Embaixo: os nós (6), o outro de dentro (4), as figuras do fundo (8), os jeitos de mergulhar (6) e o caminho de ficar inteiro (6).
+- **Cada cena** traz o que é, o que Jung dizia, um exemplo de hoje, uma pergunta e três gestos.
+- **É psicologia, e não religião**, e a página diz isso no começo. Está no Altar porque a sombra, os símbolos e a imaginação ativa já moravam nele.
+- **O jogo das palavras** lembra o teste de 1904. Compara a pessoa só com ela mesma, mostra no máximo três palavras e diz que a demora pode não ser nada. Não é teste nem diagnóstico.
+- **Quem me irrita:** a pessoa escolhe o que incomoda e recebe uma pergunta e um dom possível. O texto lembra que às vezes o outro está mesmo errado.
+- **Riscar o meu círculo:** o traço do dedo se repete em 6, 8 ou 12 voltas. Quem não puder riscar tem o traço de sorte.
+- **Nada é guardado** nos três. O que vira registro vai para as Sombras, o Meu diário ou um ritual, por escolha da pessoa.
+- **Dito com honestidade:** não há prova aceita do inconsciente coletivo; os doze arquétipos das marcas não são de Jung; o teste das 16 letras veio depois dele; o outro de dentro carrega preconceito da época. Também entram a revista sob controle nazista, as frases racistas e o caso com Sabina Spielrein, que foi abuso de confiança. Nise da Silveira tem cena própria.
+- **Limites escritos:** o app não diz o tipo nem o arquétipo de ninguém e não substitui a terapia. As cenas mais fundas dizem quando parar e onde pedir ajuda.
+- **Desenhos próprios:** 60 (`scripts/desenhos/cenas-de-jung.mjs`), com a opção `--jung`, e a capa em Explorar. A sombra é uma silhueta de luz roxa, nunca uma pessoa de pele escura. O Livro Vermelho não é copiado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `conversar-com-a-imagem` e `circulo-do-dia`, valem como qualquer ritual. Testes em `tests/altar/jung-por-dentro.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
