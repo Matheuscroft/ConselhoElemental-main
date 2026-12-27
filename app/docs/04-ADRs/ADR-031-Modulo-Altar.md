@@ -1305,6 +1305,18 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Pontes:** a da proteção ganhou a Umbanda, os Exus e a bolsa de mandinga. A da energia do mundo ganhou a Wicca e a bruxaria de hoje, que levam a uma parte nova da página da Wicca, "A força que se junta" (`?wicca=forca`): juntar, dirigir e devolver. Na versão do app, a erva fica longe da chama.
 - **Testes:** `tests/altar/por-elemento.test.mjs`, `tests/altar/explorar.test.mjs` e `tests/altar/wicca.test.mjs`.
 
+### 65. Jing, qi e shen (pedido de Matheus em 27/12/2026)
+
+- **Onde:** na página do Taoismo, logo depois dos três tesouros do Tao Te Ching, com endereço próprio: `/altar?taoismo=jing`. A ficha da alquimia interna leva direto.
+- **Os três:** jing, a essência; qi, o sopro; e shen, o espírito. Cada um traz a palavra, o que é, onde fica, o que gasta, um exemplo de hoje, uma pergunta, três gestos e uma cena: a semente, o vapor do arroz e o lago que reflete a Lua.
+- **A lamparina de hoje:** o óleo, a chama e a luz mudam com três respostas. A sugestão cuida do mais baixo; no empate, primeiro o óleo. É imagem do app, e o texto diz isso.
+- **O caminho de volta:** os quatro passos da alquimia interna num desenho sentado. O app conta, mas não ensina a prática.
+- **Não confunda:** os tesouros do capítulo 67, os lugares do corpo, a falta de prova, o sexo sem culpa e o jin do tai chi.
+- **Onde as fontes discordam, o texto diz:** os lugares do corpo mudam de escola para escola, e há quem conte três passos, e não quatro.
+- **Limites:** não mede saúde nem trata doença. Cansaço de semanas pede consulta, e a tristeza que pesa leva ao 188.
+- **Pontos e dados:** nada muda e nada é guardado. Um gesto pode ir para os Encargos, como nas outras páginas.
+- **Arquivos:** `lib/altar/guias/tesouros-do-corpo.ts`, `components/altar/TesourosDoCorpo.tsx`, três cenas em `scripts/desenhos/cenas-do-taoismo.mjs` (`--taoismo`), `tests/altar/tesouros-do-corpo.test.mjs`.
+
 ### 66. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
 
 - **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
