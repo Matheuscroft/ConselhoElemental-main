@@ -12,6 +12,7 @@ import { caminhosDe, idDoCaminho } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import Achados from './Achados';
 import { AsCascas } from './AsCascas';
+import { CantoDaDaath } from './CantoDaDaath';
 import { Cenas } from './Cenas';
 import { DesenhoSagrado } from './DesenhoSagrado';
 import { EscadaDasCoisas } from './EscadaDasCoisas';
@@ -61,6 +62,7 @@ function FichaAberta({ ficha }: { ficha: Ficha }) {
     {!GUIAS[ficha.id] && SEQUENCIAS[ficha.id] && <Cenas ficha={ficha.id} sequencia={SEQUENCIAS[ficha.id]} />}
     {ficha.id === 'corpus-hermeticum' && <PalavrasDoCorpus />}
     {ficha.id === 'hermetismo' && <EscadaDasCoisas />}
+    {ficha.id === 'cabala-hermetica' && <CantoDaDaath />}
     {ficha.id === 'cabala-hermetica' && <AsCascas cenas={SEQUENCIAS[ficha.id].cenas} />}
     {ficha.id === 'mudra' && <Mudras />}
     <div className="ds-moldura">
