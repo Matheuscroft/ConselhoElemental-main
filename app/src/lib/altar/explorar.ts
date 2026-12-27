@@ -50,6 +50,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
   { id: 'protecao', nome: 'Proteção e limpeza', texto: 'Água, porta, círculo, som, fumaça e amuletos de muitos povos, num castelo', para: '/altar?protecao=', tambem: 'banho descarrego energia ruim inveja olho gordo olho turco hamsá mezuzá omamori misogi água benta incenso sálvia salmo 91 são jorge patuá mandinga escudo círculo de proteção limite golpe vidente amarração trabalho feito casa carregada' },
+  { id: 'pocoes', nome: 'Poções', texto: 'As que curavam, encantavam ou matavam, numa estante de frascos', para: '/altar?pocoes=', tambem: 'garrafada elixir filtro de amor tônico veneno caldeirão circe ceridwen triaga hidromel amrita tristão tofana unguento banho de cheiro água de florida boticária raizeiro farmácia' },
   { id: 'talismas', nome: 'Velas, nós e talismãs', texto: 'Uma oficina para fazer o seu talismã, com velas, cores, nós, fios e sinais', para: '/altar?talismas=', tambem: 'talisma amuleto patuá fazer talismã oficina vela velas cor das velas vela de sete dias nó nós magia dos nós cordão fita fio vermelho pulseira ferradura trevo gato da sorte maneki-neko moeda sorte azar abracadabra escaravelho ex-voto promessa milagres quipo nó górdio desatadora dos nós martenitsa quadrado mágico lo shu símbolo sinal' },
   { id: 'videncia', nome: 'Adivinhação e vidência', texto: 'Água, espelho, bola de cristal, borra, mão, pêndulo e cartas, numa sala à noite', para: '/altar?videncia=', tambem: 'oráculo prever futuro sorte adivinhar scrying espelho negro bola de cristal borra de café folhas de chá quiromancia leitura das mãos radiestesia forquilha ouija jogo do copo tabuleiro cartomancia lenormand baralho cigano tarô búzios bibliomancia nostradamus pítia áugure presságio sinal intuição palpite vidente leitura fria dom clarividência' },
   { id: 'jung', nome: 'Jung e o inconsciente', texto: 'A máscara, a sombra, os nós e as figuras do fundo, numa ilha', para: '/altar?jung=', tambem: 'psicologia ego eu persona sombra anima animus arquétipo complexo inconsciente coletivo si-mesmo self individuação sincronicidade mandala introvertido extrovertido mbti nise da silveira sabina spielrein imaginação ativa livro vermelho' },
@@ -66,7 +67,7 @@ export type PaginaId = typeof PAGINAS_DO_ALTAR[number]['id'];
 export const paginaDoAltar = (id: PaginaId): PaginaDoAltar => PAGINAS_DO_ALTAR.find(item => item.id === id)!;
 export const capaDaPagina = (id: PaginaId) => `/compendio/capas/${id}.webp`;
 
-export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos' | 'energia' | 'sopro';
+export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos' | 'energia' | 'sopro' | 'pocoes';
 /** `ids`: os do catálogo, separados por espaço. */
 export interface ParteDaPorta { nome: string; ids: string }
 export interface Porta { id: GrupoDeCaminho; nome: string; curto: string; /** O que é próprio daqui. */ proprio: string; confunda: string; paginas: readonly PaginaId[]; partes: readonly ParteDaPorta[]; /** No céu das pontes, em cem partes. */ x: number; y: number }
@@ -99,7 +100,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Norte e oeste da Europa', ids: 'magia-runica sei-r galdr bastoes-magicos-islandeses druidas-antigos' },
       { nome: 'Em muitos povos', ids: 'culto-aos-antepassados necromancia' }] },
   { id: 'popular', nome: 'Magia do povo', curto: 'Popular', x: 14, y: 45, proprio: 'Passa de avó para neto, com erva, fita e reza baixa.', confunda: 'Não tem templo nem grau. Quase sempre anda junto de uma fé, e quem benze costuma se dizer pessoa de religião.',
-    paginas: ['popular', 'protecao', 'talismas', 'videncia'], partes: [
+    paginas: ['popular', 'pocoes', 'protecao', 'talismas', 'videncia'], partes: [
       { nome: 'No Brasil', ids: 'benzimento simpatias sao-cipriano mau-olhado-e-figa carranca promessa-e-ex-voto fitinha-cirio-e-lavagem banho-de-ervas defumacao curandeirismo' },
       { nome: 'De outros lugares', ids: 'hoodoo braucherei cunning-folk tradicoes-ciganas-romani' }] },
   { id: 'afro', nome: 'Afro-brasileira e diáspora', curto: 'Afro', x: 19, y: 77, proprio: 'Casa, linhagem e tambor: se vive em comunidade.', confunda: 'Candomblé e umbanda são religiões diferentes, e as duas são religião, não tipo de feitiço. O que pede iniciação se aprende na casa.',
@@ -228,6 +229,18 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'hermetica', quem: 'Hermetismo', texto: 'A alma do mundo: o universo inteiro como um bicho vivo.', para: '/altar?energia=alma-do-mundo' },
     { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' },
     { porta: 'bruxaria', quem: 'Wicca e bruxaria de hoje', texto: 'Juntar a força do corpo, da Lua, das ervas e dos quatro elementos, dar um rumo a ela e devolver o resto ao chão.', para: '/altar?wicca=forca' }] },
+  { id: 'pocoes', nome: 'A bebida que muda', parece: 'Quem bebe daquele copo não volta o mesmo: fica sábio, curado, apaixonado ou perdido.', muda: 'Para uns é história. Para outros é remédio de casa. E há quem beba dentro da fé, com regra e com companhia.', mais: ['pocoes'], vozes: [
+    { porta: 'antiga', quem: 'Gales', texto: 'Três gotas do caldeirão de Ceridwen dão sabedoria. O resto é veneno.', para: '/altar?pocoes=tres-gotas' },
+    { porta: 'antiga', quem: 'Povos do norte', texto: 'O hidromel da poesia, que Odin roubou voando.', para: '/altar?pocoes=hidromel' },
+    { porta: 'antiga', quem: 'Gregos', texto: 'Cevada na taça de Elêusis, e cevada na mesa de Circe.', para: '/altar?pocoes=kykeon' },
+    { porta: 'asiatica', quem: 'Índia', texto: 'Deuses e demônios batem o mar juntos para tirar a amrita.', para: '/altar?pocoes=mar-batido' },
+    { porta: 'asiatica', quem: 'China', texto: 'O elixir para viver sempre, que matou imperadores.', para: '/altar?pocoes=imperadores' },
+    { porta: 'hermetica', quem: 'Alquimistas', texto: 'A pedra que daria o elixir da vida. Ninguém provou ter feito.', para: '/altar?alquimia=pedra' },
+    { porta: 'popular', quem: 'No Brasil', texto: 'A garrafada do raizeiro: raiz, casca e folha no vinho ou na cachaça.', para: '/altar?pocoes=garrafada' },
+    { porta: 'bruxaria', quem: 'Wicca', texto: 'O caldeirão é o lugar onde as coisas mudam.', para: '/altar?wicca=caldeirao' },
+    { porta: 'afro', quem: 'Candomblé', texto: 'Folha, água e canto, com quem conhece. Quem ensina é a casa.', para: '/altar?candomble=ossaim' },
+    { porta: 'indigena', quem: 'Santo Daime', texto: 'A bebida é sacramento: só dentro do rito, e com quem cuida.', para: '/altar?compendio=santo-daime' },
+    { porta: 'crista', quem: 'Cristãos', texto: 'O pão e o vinho da ceia. Não é poção: é mesa, memória e fé.', para: '/altar?cristianismo=' }] },
   { id: 'sopro', nome: 'O sopro da vida', parece: 'Quem respira está vivo. Por isso, em muitas línguas, ar e alma dividem a mesma palavra.', muda: 'Para uns, o sopro vem de um deus. Para outros, é o próprio corpo, e basta prestar atenção nele.', mais: [], fazer: { rotulo: 'Respirar com guia, no Sopro', para: '/sopro' }, vozes: [
     { porta: 'antiga', quem: 'Mesopotâmia', texto: 'Zi, em sumério, quer dizer vida, sopro e garganta, tudo junto.', para: '/altar?mesopotamia=zi' },
     { porta: 'antiga', quem: 'Egito', texto: 'O ka, a força que separa o vivo do morto. O deus Khnum moldava cada um no torno.', para: '/altar?egito=ka' },

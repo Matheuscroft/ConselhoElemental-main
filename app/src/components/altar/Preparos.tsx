@@ -1,6 +1,7 @@
 /** Preparos: banho, óleo, sachê, garrafada (ADR-031, seção 14). A receita é da pessoa: o app não receita, não dá dose nem promete cura. */
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { dataCurta, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { CampoDeData } from '@/components/ui/CampoDeData';
@@ -24,6 +25,7 @@ export function Preparos({ hoje }: { hoje: string }) {
     {ativos.length > 0 ? <ul className="liceu-lista liceu-fios">{ativos.map(linha)}</ul> : <p className="liceu-nota altar-quieto">Banhos, óleos, sachês e garrafadas que você faz, com a sua receita.</p>}
     {guardados.length > 0 && <details className="altar-grupo"><summary>Acabaram <small>{guardados.length}</small></summary><ul className="liceu-lista liceu-fios">{guardados.map(linha)}</ul></details>}
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Novo preparo</button></div>
+    <nav className="compendio-ligacoes" aria-label="Para ler"><Link className="ds-elo" to="/altar?pocoes=">A história das poções</Link></nav>
     {folha && <FolhaDoPreparo preparo={folha.preparo} hoje={hoje} aoFechar={() => setFolha(null)} />}
   </section>;
 }
