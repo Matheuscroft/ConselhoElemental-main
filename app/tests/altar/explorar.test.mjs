@@ -31,12 +31,12 @@ test('toda página do Altar está em Explorar, com capa, e no máximo numa porta
   // Página nova em `Altar.tsx` entra aqui: `compendio`, círculos, livro, porta e ponte não são páginas de tradição.
   for (const [, chave] of altar.matchAll(/if \((\w+) !== null\)/g)) if (!['compendio', 'grupo', 'livro', 'porta', 'ponte'].includes(chave)) assert.ok(lib.PAGINAS_DO_ALTAR.some(pagina => pagina.para === `/altar?${chave}=`), chave);
   const nas = lib.PORTAS.flatMap(porta => porta.paginas); assert.equal(new Set(nas).size, nas.length);
-  assert.deepEqual(ids.filter(id => !nas.includes(id)).sort(), ['ervas', 'magia', 'opostos', 'pedras', 'som']);
-  for (const id of ['som', 'opostos', 'pedras', 'ervas']) assert.ok(peca('Explorar').includes(`'${id}'`), id); assert.match(peca('Explorar'), /<PortaDaMagia \/>/);
+  assert.deepEqual(ids.filter(id => !nas.includes(id)).sort(), ['energia', 'ervas', 'magia', 'opostos', 'pedras', 'som']);
+  for (const id of ['som', 'energia', 'opostos', 'pedras', 'ervas']) assert.ok(peca('Explorar').includes(`'${id}'`), id); assert.match(peca('Explorar'), /<PortaDaMagia \/>/);
 });
 
 test('as pontes ligam duas portas ou mais, e cada voz abre no lugar certo', () => {
-  assert.equal(lib.PONTES.length, 10);
+  assert.equal(lib.PONTES.length, 11);
   for (const ponte of lib.PONTES) {
     const portas = lib.portasDaPonte(ponte); assert.ok(portas.length >= 2 && ponte.vozes.length >= 4 && ponte.parece && ponte.muda, ponte.id); assert.equal(lib.fiosDaPonte(ponte).length, portas.length - 1);
     for (const voz of ponte.vozes) { assert.ok(lib.portaPorId(voz.porta), voz.quem); abre(voz.para); } if (ponte.tema) assert.ok(lib.temaPorId(ponte.tema), ponte.tema);
