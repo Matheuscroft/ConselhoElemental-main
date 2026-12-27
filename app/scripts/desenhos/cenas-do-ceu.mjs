@@ -1,5 +1,5 @@
 /**
- * As quatro cenas de O céu dos povos daqui (ADR-031, seção 68): o Caminho da Anta, a Onça atrás do Sol e da Lua, a mulher da Lua e o enxame.
+ * As quatro cenas de O céu dos povos daqui (ADR-031, seção 69): o Caminho da Anta, a Onça atrás do Sol e da Lua, a mulher da Lua e o enxame.
  * São histórias contadas em voz alta, e aqui viram paisagem: ninguém aparece de rosto, e nenhum rito é mostrado. Nenhuma arte de terceiros.
  */
 /** Uma forma macia que passa pelos pontos. */

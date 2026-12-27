@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 import * as Astronomia from 'astronomy-engine';
 
-// "O céu dos povos daqui" (ADR-031, seção 68; Matheus, 27/12/2026): quatro figuras em cima de estrelas de verdade, a cruz, as histórias e o ano do rio.
+// "O céu dos povos daqui" (ADR-031, seção 69; Matheus, 27/12/2026): quatro figuras em cima de estrelas de verdade, a cruz, as histórias e o ano do rio.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/ceu'; export * from './src/lib/altar/guias/ceu-estrelas'; export * from './src/lib/altar/guias/ceu-figuras'; export { LIMITES } from './src/lib/altar/tipos'; export { fichaPorId } from './src/lib/altar/compendio';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': './src' }, external: ['react'] });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

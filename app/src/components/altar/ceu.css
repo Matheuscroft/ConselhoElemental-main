@@ -1,4 +1,4 @@
-/* O céu dos povos daqui (ADR-031, seção 68). As seções, os jeitos e as cartas são as de `opostos.css`; aqui, o céu redondo, as figuras em pé, o Cruzeiro e a roda do rio. */
+/* O céu dos povos daqui (ADR-031, seção 69). As seções, os jeitos e as cartas são as de `opostos.css`; aqui, o céu redondo, as figuras em pé, o Cruzeiro e a roda do rio. */
 .povos-tela { display: block; inline-size: min(100%, 32rem); aspect-ratio: 1; margin-inline: auto; font-family: var(--ds-font-heading); }
 .povos-comandos { display: grid; gap: 10px; inline-size: min(100%, 32rem); margin-inline: auto; }
 .povos-comandos .ds-campo > span { text-align: center; color: rgb(var(--el-gold)); font-family: var(--ds-font-heading); }

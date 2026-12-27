@@ -1,4 +1,4 @@
-/** O céu dos povos daqui (ADR-031, seção 68): o céu que gira com as quatro figuras, o Cruzeiro que diz a estação, as histórias, o ano do rio e outros três jeitos de olhar. Mora em `/altar?ceu=…`, com o nome de uma das partes. Nada daqui dá pontos nem fica guardado. */
+/** O céu dos povos daqui (ADR-031, seção 69): o céu que gira com as quatro figuras, o Cruzeiro que diz a estação, as histórias, o ano do rio e outros três jeitos de olhar. Mora em `/altar?ceu=…`, com o nome de uma das partes. Nada daqui dá pontos nem fica guardado. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ExternalLink, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

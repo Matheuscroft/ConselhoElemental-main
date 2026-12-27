@@ -34,10 +34,11 @@ test('ScrollToTop effect does not issue a top reset when opening or changing a d
   const source = readFileSync('src/components/layout/ScrollToTop.tsx', 'utf8');
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   const module = { exports: {} };
-  const require = name => name === 'react' ? react : name === 'react-router-dom' ? { useLocation: () => location } : loadComponent(name.startsWith('@/') ? `src/${name.slice(2)}.ts` : 'src/components/layout/discovery-scroll.ts');
+  const require = name => name === 'react' ? react : name === 'react-router-dom' ? { useLocation: () => location, useNavigationType: () => 'PUSH' } : loadComponent(name.startsWith('@/') ? `src/${name.slice(2)}.ts` : `src/components/layout/${name.slice(2)}.ts`);
   new Function('require', 'module', 'exports', output)(require, module, module.exports);
-  const originalWindow = globalThis.window;
-  globalThis.window = { history: { scrollRestoration: 'auto' }, scrollTo: value => calls.push(value) };
+  const originalWindow = globalThis.window, originalDocument = globalThis.document, escuta = { addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { ...escuta };
+  globalThis.window = { history: { scrollRestoration: 'auto' }, scrollTo: value => calls.push(value), ...escuta };
   const render = next => { location = next; refIndex = 0; effectIndex = 0; module.exports.ScrollToTop(); };
   try {
     render({ key: 'entry', pathname: '/mapa', search: '', state: null });
@@ -50,6 +51,7 @@ test('ScrollToTop effect does not issue a top reset when opening or changing a d
     for (const effect of effects) effect.cleanup?.();
     assert.equal(globalThis.window.history.scrollRestoration, 'auto');
     if (originalWindow === undefined) delete globalThis.window; else globalThis.window = originalWindow;
+    if (originalDocument === undefined) delete globalThis.document; else globalThis.document = originalDocument;
   }
 });
 

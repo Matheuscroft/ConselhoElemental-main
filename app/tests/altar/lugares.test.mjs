@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 // Assuntos postos em páginas que já existiam (ADR-031, seção 55; Matheus, 26/12/2026): a escada, as cascas, os mudras, as pedras pela cor e as dimensões.
-const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/escada'; export * from './src/lib/altar/mudras'; export * from './src/lib/chakras/pela-cor'; export { CHAKRAS } from './src/lib/chakras/chakras'; export { ARVORE, TEXTOS_DAS_CASCAS } from './src/lib/altar/guias/cabala'; export { SEQUENCIAS } from './src/lib/altar/guias'; export { acervoPorId, fichaPorId, temaPorId } from './src/lib/altar/compendio';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', external: ['react'] });
+const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/escada'; export * from './src/lib/altar/mudras'; export * from './src/lib/chakras/pela-cor'; export { CHAKRAS } from './src/lib/chakras/chakras'; export { ARVORE, TEXTOS_DAS_CASCAS, TEXTOS_DA_DAATH } from './src/lib/altar/guias/cabala'; export { SEQUENCIAS } from './src/lib/altar/guias'; export { acervoPorId, fichaPorId, temaPorId } from './src/lib/altar/compendio';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', external: ['react'] });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));
 const lib = mod.exports, compendio = readFileSync('src/components/altar/Compendio.tsx', 'utf8');
@@ -14,6 +14,14 @@ test('a escada vai de Deus às pedras e diz que não é nota de ninguém', () =>
   for (const item of lib.DEGRAUS) assert.ok(item.diziam && item.emVoce && /\?$/.test(item.observe), item.id);
   assert.match(lib.TEXTOS_DA_ESCADA.cuidado, /não é valer mais/); assert.match(lib.TEXTOS_DA_ESCADA.fora, /não são degraus/);
   assert.ok(lib.fichaPorId('hermetismo') && compendio.includes("ficha.id === 'hermetismo' && <EscadaDasCoisas"));
+});
+
+test('a Daath tem um canto só dela e não entra na conta nem na lista das dez', () => {
+  const esferas = lib.SEQUENCIAS['cabala-hermetica'].cenas, t = lib.TEXTOS_DA_DAATH; assert.equal(esferas.length, 10); assert.ok(!esferas.some(item => /da[’']?ath?/i.test(item.id + item.nome))); assert.ok(!lib.ARVORE.daath);
+  assert.match(JSON.stringify(t.linhas), /dez, e não onze/); assert.match(t.deOnde, /leitura do app/);
+  for (const { id, frases, gesto } of t.assuntos) { assert.equal(frases.length, t.degraus.length, id); assert.ok(gesto.length <= 80 && !/daath|árvore|sefir|cabala/i.test(gesto), id); }
+  const arvore = readFileSync('src/components/altar/ArvoreDaVida.tsx', 'utf8'), pagina = readFileSync('src/components/altar/Compendio.tsx', 'utf8');
+  assert.match(arvore, /fora da conta das dez/); assert.match(pagina, /'cabala-hermetica' && <CantoDaDaath/);
 });
 
 test('as cascas usam as dez esferas, levam às Sombras e não trazem nome de demônio nem rito', () => {

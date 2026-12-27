@@ -1,5 +1,5 @@
 /**
- * O céu dos povos daqui (ADR-031, seção 68; Matheus, 27/12/2026): a primeira das páginas dos povos indígenas do Brasil.
+ * O céu dos povos daqui (ADR-031, seção 69; Matheus, 27/12/2026): a primeira das páginas dos povos indígenas do Brasil.
  * Tudo aqui diz de que povo é e quem contou. Só entra o céu do dia a dia: o dos espíritos é dos pajés, e fica de fora de propósito.
  * Nada daqui dá pontos nem fica guardado. Falta a leitura de alguém de cada povo.
  */
