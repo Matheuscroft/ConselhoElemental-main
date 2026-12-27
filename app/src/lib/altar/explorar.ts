@@ -193,6 +193,9 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'crista', quem: 'Anjos', texto: 'Nomes e selos dos anjos dos dias, em livros antigos.', para: '/altar?compendio=anjos&parte=selos' }] },
   { id: 'protecao', nome: 'Proteção e limpeza', parece: 'Quase todo mundo começa pela porta de casa, e limpar vem antes de pedir.', muda: 'Uns afastam o que faz mal. Outros arrumam o lugar para o que é bom entrar.', tema: 'objetos', mais: ['protecao'], vozes: [
     { porta: 'popular', quem: 'No Brasil', texto: 'A figa, a arruda e o sal grosso atrás da porta.', para: '/altar?popular=figa' },
+    { porta: 'afro', quem: 'Umbanda', texto: 'Antes da gira, a fumaça das ervas passa pela casa e por cada pessoa.', para: '/altar?umbanda=' },
+    { porta: 'afro', quem: 'Exus, na Umbanda', texto: 'Guardam a porta e a rua, protegem e aconselham.', para: '/altar?quimbanda=' },
+    { porta: 'afro', quem: 'Africanos no Brasil e em Portugal', texto: 'A bolsa de mandinga: um saquinho com orações, ervas e conchas, contra a faca e o azar.', para: '/altar?protecao=bolsa-de-mandinga' },
     { porta: 'asiatica', quem: 'Feng shui', texto: 'Quatro guardiões em volta da casa, e a entrada livre e clara.', para: '/altar?fengshui=guardioes' },
     { porta: 'bruxaria', quem: 'Wicca', texto: 'O círculo: um lugar marcado antes de começar, e desfeito no fim.', para: '/altar?wicca=' },
     { porta: 'hermetica', quem: 'Magia cerimonial', texto: 'O ritual do pentagrama, que limpa os quatro lados.', para: '/altar?cerimonial=pentagrama' },

@@ -42,6 +42,7 @@ test('as pontes ligam duas portas ou mais, e cada voz abre no lugar certo', () =
     for (const voz of ponte.vozes) { assert.ok(lib.portaPorId(voz.porta), voz.quem); abre(voz.para); } if (ponte.tema) assert.ok(lib.temaPorId(ponte.tema), ponte.tema);
   }
   for (const porta of lib.PORTAS) assert.ok(lib.pontesDaPorta(porta.id).length, porta.id);
+  assert.ok(lib.pontePorId('protecao').vozes.some(voz => voz.porta === 'afro'), 'a proteção afro-brasileira aparece na ponte (Matheus, 27/12/2026)');
 });
 
 test('a busca acha página, porta, ponte e runa, sem acento', () => {
