@@ -1294,6 +1294,19 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-videncia.mjs`), com a opção `--videncia`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `olhar-na-agua` e `uma-boa-pergunta`, valem como qualquer ritual. Testes em `tests/altar/videncia-por-dentro.test.mjs`.
 
+### 64. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
+- **A oficina é o índice**, com treze lugares: as velas (6), as cores (5), o fogo com cuidado (4), os nós (6), os fios e fitas (5), os talismãs pelo mundo (6), as coisas da sorte (5), do que se faz (6), os sinais (5), a bancada (5), depois de pronto (5), funciona? (6) e o caderno, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou como se faz, um exemplo de hoje, uma pergunta e três gestos.
+- **A bancada ensina a fazer** (pergunta de Matheus: "vai ensinar a fazer talismas?"): oito fins, sete materiais, nove cores, sete sinais e uma frase. O fim já sugere o resto, a pessoa troca o que quiser e a peça desenhada muda junto. Sai uma receita: o que separar, os passos, onde ele fica e um combinado de "se eu tocar nele, então faço isto". As combinações são sugestões do app, e a página diz isso.
+- **Levar ao Altar:** abre a folha Novo objeto que já existe, com nome, tipo, para quê, compromisso e frase preenchidos. Só fica guardado o que a pessoa salva ali. O gesto também pode virar encargo, sem o assunto da página.
+- **O talismã é um lembrete.** A página conta o estudo da bola da sorte, de 2010, e a repetição maior de 2014, que não achou o efeito; e o que se mediu dos planos de "se, então".
+- **Limites escritos:** não protege de acidente, doença ou violência, não traz sorte garantida e não muda a vontade de outra pessoa. Avisa sobre vela sem ninguém por perto, oxigênio, chumbo, cordão em bebê, símbolo que é de outro povo, medo de ficar sem e quem vende medo, e aponta 193, 180, 190, 192, 188 e o CAPS.
+- **Desenhos próprios:** 66 (`scripts/desenhos/cenas-dos-talismas.mjs`), com a opção `--talismas`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
+- **Os opostos** (seção 60) passam a citar os dois pilares da Cabala, Misericórdia e Severidade, com o do meio que equilibra, e levam à Árvore da Vida, porque Matheus reparou que eram o mesmo assunto.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-um-talisma` e `uma-vela-com-hora`, valem como qualquer ritual, e a peça vale como qualquer objeto. Testes em `tests/altar/talismas-por-dentro.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
