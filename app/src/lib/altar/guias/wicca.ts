@@ -120,6 +120,23 @@ export const CIRCULO = {
   deOnde: 'A ordem segue o costume mais comum. Cada linha tem a sua, e as palavras de iniciação dos covens não são públicas. A coluna do dia a dia é do app.',
 } as const;
 
+/** A energia da natureza e dos elementos, na bruxaria de hoje (Matheus, 27/12/2026). Mora em `/altar?wicca=forca`. */
+export const FORCA = {
+  id: 'forca', nome: 'A força que se junta',
+  abertura: 'Na bruxaria de hoje, a natureza é viva e tem uma força que dá para sentir. Ela está no corpo, na Lua, nas ervas, nas pedras e nos quatro elementos. O rito junta essa força, aponta para um pedido e devolve o que sobrou.',
+  passos: [
+    { nome: 'Juntar', noRito: 'Respirar junto, cantar, bater palma ou dançar em roda, cada vez mais forte.', naVida: 'Ponha uma música e mexa o corpo até esquentar.' },
+    { nome: 'Dirigir', noRito: 'No ponto mais alto, todos pensam na mesma coisa. Chamam isso de cone de poder.', naVida: 'Escolha uma coisa só e diga em voz alta.' },
+    { nome: 'Devolver', noRito: 'Pôr as mãos no chão, relaxar e deixar a força voltar para a terra.', naVida: 'Sente no chão, solte os ombros e beba água.' },
+  ],
+  chamada: 'Firmar algo com os quatro', comoUsar: 'A autora Starhawk ensina a dar os quatro elementos a um saquinho de ervas. Serve também para uma pedra ou um anel.',
+  elementos: [
+    { id: 'ar', nome: 'Ar', cena: 'respiracao', gesto: 'Sopre devagar.' }, { id: 'fogo', nome: 'Fogo', cena: 'vela', gesto: 'Erga diante da vela, sem chegar perto da chama.' },
+    { id: 'agua', nome: 'Água', cena: 'agua', gesto: 'Respingue uma gota.' }, { id: 'terra', nome: 'Terra', cena: 'pedras', gesto: 'Encoste no sal ou numa pedra.' },
+  ],
+  deOnde: 'Vem de "The Spiral Dance", livro de Starhawk, publicado em 1979. Ela passa o saquinho pela chama. Aqui ele fica longe, porque erva seca pega fogo. Falar de tudo isso como energia é um jeito moderno. Nenhum aparelho mediu essa força, e muita gente a sente.',
+} as const;
+
 export const REDE = {
   frase: 'Sem prejudicar ninguém, faça o que quiser.',
   abertura: 'É o conselho mais conhecido da Wicca, chamado de Rede. A palavra é antiga e quer dizer "conselho", e não "lei".',
@@ -181,6 +198,7 @@ export const TEXTOS_DA_WICCA = {
     { nome: 'O círculo no Hemisfério Sul (relato de praticantes)', url: 'https://templedarkmoon.blogspot.com/p/circling-in-southern-hemisphere.html' },
     { nome: 'A Rede', url: 'https://en.wikipedia.org/wiki/Wiccan_Rede' },
     { nome: 'O retorno triplo', url: 'https://en.wikipedia.org/wiki/Rule_of_Three_(Wicca)' },
+    { nome: 'Starhawk, The Spiral Dance: a força, o cone e a terra', url: 'https://theanarchistlibrary.org/library/starhawk-the-spiral-dance' },
     { nome: 'Doreen Valiente', url: 'https://en.wikipedia.org/wiki/Doreen_Valiente' },
   ],
 } as const;

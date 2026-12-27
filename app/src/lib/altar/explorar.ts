@@ -224,7 +224,8 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'indigena', quem: 'Ilhas do Pacífico', texto: 'O mana, que é força e também respeito.', para: '/altar?energia=mana' },
     { porta: 'afro', quem: 'Iorubás e Candomblé', texto: 'O axé, que se junta, se perde e se passa. Quem cuida é a casa.', para: '/altar?energia=axe' },
     { porta: 'hermetica', quem: 'Hermetismo', texto: 'A alma do mundo: o universo inteiro como um bicho vivo.', para: '/altar?energia=alma-do-mundo' },
-    { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' }] },
+    { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' },
+    { porta: 'bruxaria', quem: 'Wicca e bruxaria de hoje', texto: 'Juntar a força do corpo, da Lua, das ervas e dos quatro elementos, dar um rumo a ela e devolver o resto ao chão.', para: '/altar?wicca=forca' }] },
   { id: 'sopro', nome: 'O sopro da vida', parece: 'Quem respira está vivo. Por isso, em muitas línguas, ar e alma dividem a mesma palavra.', muda: 'Para uns, o sopro vem de um deus. Para outros, é o próprio corpo, e basta prestar atenção nele.', mais: [], fazer: { rotulo: 'Respirar com guia, no Sopro', para: '/sopro' }, vozes: [
     { porta: 'antiga', quem: 'Mesopotâmia', texto: 'Zi, em sumério, quer dizer vida, sopro e garganta, tudo junto.', para: '/altar?mesopotamia=zi' },
     { porta: 'antiga', quem: 'Egito', texto: 'O ka, a força que separa o vivo do morto. O deus Khnum moldava cada um no torno.', para: '/altar?egito=ka' },
