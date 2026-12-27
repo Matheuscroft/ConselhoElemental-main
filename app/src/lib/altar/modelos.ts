@@ -61,6 +61,22 @@ export const MODELOS: readonly Modelo[] = [
     p('palavra', 'Diga o que pode sair e o que é bem-vindo.'),
     p('palavra', 'Agradeça à casa.'),
   ] },
+  { id: 'limpar-guardar-fechar', nome: 'Limpar, guardar e fechar', resumo: 'Os três tempos de uma limpeza, em poucos minutos.', intencao: 'Limpeza', materiais: ['agua'], passos: [
+    p('gesto', 'Abra uma janela e lave as mãos, devagar.'),
+    p('respiracao', 'Solte o ar pela boca, como quem apaga o dia.', { minutos: 1 }),
+    p('movimento', 'Sacuda os braços e as pernas. Se quiser, passe por cada canto do cômodo batendo palmas.', { minutos: 2 }),
+    p('palavra', 'Diga em voz alta o que pode sair daqui.'),
+    p('palavra', 'Com a mão na porta ou no peito, diga o que é bem-vindo.'),
+    p('gesto', 'Feche a janela, agradeça e beba água. Uma vez basta.'),
+  ] },
+  { id: 'fechar-o-portao', nome: 'Fechar o portão', resumo: 'Escolher um limite e treinar a frase que o diz.', intencao: 'Proteção', materiais: ['papel'], passos: [
+    p('gesto', 'Sente-se de costas para uma parede e sinta onde ela encosta em você.'),
+    p('respiracao', 'Respire e pense no que anda entrando sem convite.', { minutos: 2 }),
+    p('escrita', 'Escreva uma frase curta que diga até onde vai. Sem explicação e sem desculpa.', { minutos: 3 }),
+    p('palavra', 'Diga a frase em voz alta três vezes, até ela sair calma.'),
+    p('escrita', 'Escreva quando você vai dizê-la, ou a quem vai pedir ajuda.'),
+    p('gesto', 'Junte as duas mãos, como um portão que fecha. Depois abra: ele também abre para quem é bem-vindo.'),
+  ] },
   { id: 'bencao-casa', nome: 'Bênção da casa', resumo: 'Pedir ou desejar o bem para quem mora e quem chega.', intencao: 'Proteção', passos: [
     p('gesto', 'Comece pela porta de entrada. Ponha a mão nela.'),
     p('palavra', 'Diga o que você deseja para quem entra e para quem sai, com as suas palavras ou uma oração.'),

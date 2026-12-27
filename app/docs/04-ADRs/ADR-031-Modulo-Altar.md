@@ -1072,6 +1072,24 @@ Matheus pediu o Islã depois do Cristianismo e perguntou se existe um Islã esot
 Os pontos dos vales têm 44 px de espaço num celular de 320 px, e o teste confere. A fila de miniaturas com oito cenas passou a ter quatro por linha no celular, aqui e nas outras páginas do Altar. Os textos estão em `src/lib/altar/guias/isla.ts` e os dezenove desenhos em `scripts/desenhos/cenas-do-isla.mjs` (`--isla`).
 
 
+### 59. Proteção e limpeza por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?protecao=<lugar ou cena>`, pela porta Magia do povo e pela ponte Proteção e limpeza em Explorar, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/protecao.ts`.
+- **O castelo é o índice**, com onze lugares: a água (6), a porta (6), o círculo e o limite (6), o som (5), fogo e fumaça (5), os objetos (7), as palavras (6), o olhar dos outros (5), o que está pesando (7), quem vende medo (7) e a casa do guarda, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou o que se sabe, um exemplo de hoje, uma pergunta e três gestos.
+- **Não repete a vila:** figa, arruda, sal grosso, carranca e benzimento continuam na Magia popular. As cenas levam até lá.
+- **O que está pesando:** sete frases levam a sete motivos, do sono ao gás da casa. Para quem crê, o app não diz que é nem que não é espiritual.
+- **Quem vende medo:** as frases comuns em golpes, como sair e como é quem cuida de verdade, para não culpar terreiro, igreja nem benzedeira.
+- **A minha limpeza:** tempo e o que se tem à mão viram três passos, sempre limpar, guardar e fechar. O texto diz que uma vez basta.
+- **Fechar o portão:** seis situações, com uma frase gentil e uma firme. Com quem dá medo, a segurança vem antes da frase.
+- **Os quatro lados:** quatro toques fecham um círculo. É gesto do app, e não ritual de uma tradição.
+- **Isso é golpe?:** sete sinais para marcar. Pedir para largar remédio ou dizer que parar é pior já basta para a página dizer "pare".
+- **Nada é guardado** nos quatro.
+- **Limites escritos:** o app não diz que alguém está sob ataque, não prevê nem cura. Diz o que não tem prova, avisa sobre fumaça, brasa, vela, gás e água fria, e aponta 180, 190, 192, 193, 188 e Disque 100. Fala também de quando a proteção vira repetição sem fim.
+- **De quem é:** a mezuzá é mandamento, e não amuleto; povos indígenas pedem que outros não usem a sálvia branca; as suras, o paritta e o salmo são contados, sem copiar o texto.
+- **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-protecao.mjs`), com a opção `--protecao`, e a capa em Explorar. Nenhum mostra profeta, orixá ou rosto de santo, nem a letra de um texto sagrado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `limpar-guardar-fechar` e `fechar-o-portao`, valem como qualquer ritual. Testes em `tests/altar/protecao-por-dentro.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
