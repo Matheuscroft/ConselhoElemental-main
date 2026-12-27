@@ -1026,6 +1026,28 @@ Os pontos da viagem têm 44 px de espaço num celular de 320 px, e o teste confe
 - **Limites escritos:** o app não diz o tipo nem o arquétipo de ninguém e não substitui a terapia. As cenas mais fundas dizem quando parar e onde pedir ajuda.
 - **Desenhos próprios:** 60 (`scripts/desenhos/cenas-de-jung.mjs`), com a opção `--jung`, e a capa em Explorar. A sombra é uma silhueta de luz roxa, nunca uma pessoa de pele escura. O Livro Vermelho não é copiado.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `conversar-com-a-imagem` e `circulo-do-dia`, valem como qualquer ritual. Testes em `tests/altar/jung-por-dentro.test.mjs`.
+### 58. O Cristianismo por dentro (pedido de Matheus em 26/12/2026)
+
+Matheus pediu que não fosse "extremamente crente com preconceitos" e perguntou o que dá para aproveitar. Endereço: `/altar?cristianismo=`, vazio, com uma história, uma pessoa, um ponto do rio, uma pergunta ou o nome de uma seção. É a primeira página da porta Fé e oração.
+
+- **O labirinto:** o da catedral de Chartres, calculado em `src/lib/altar/guias/labirinto.ts` (onze voltas, quatro quartos, um caminho só). A luz anda e para em cinco lugares, cada um com uma pergunta. Logo no começo ela passa perto do centro, e quase no fim volta à beirada: isso é do desenho de verdade.
+- **Para levar:** oito práticas que servem também a quem não crê (silêncio, ler devagar, rever o dia, um dia de parar, andar, mais um prato, cuidar e perdoar), com o módulo em que cada uma cabe.
+- **As histórias:** seis dos evangelhos, com a virada e um exemplo de hoje.
+- **Muitos braços:** um rio em pé com oito pontos, da Judeia à Etiópia, aos quakers, às irmandades do Rosário e aos pentecostais.
+- **Gente assim:** nove pessoas, das mães do deserto a Nhá Chica e Irmã Dulce.
+- **As feridas e as dúvidas:** fogueiras, escravidão, ódio aos judeus, ataque a terreiros, o lugar das mulheres e abuso; e ser gay, misturar com o Altar, pecado, inferno, Natal e se Jesus existiu.
+
+**Regras:**
+
+- O app conta e não prega: não diz no que crer, não chama ninguém de pecador e não ataca outra religião.
+- Perdoar nunca é voltar para quem machucou nem deixar de denunciar.
+- Lenda aparece como lenda, e o que os estudiosos discutem aparece como discussão.
+- Ninguém tem rosto, e Jesus não aparece desenhado.
+- "Noite escura" não é diagnóstico, e a página traz o 188 e o Disque 100.
+- Só leitura: não vale ponto e nada se guarda. A luz do labirinto só anda com o toque e pula direto quando a pessoa pede menos movimento.
+
+Os pontos do rio têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/cristianismo.ts` e os dezoito desenhos em `scripts/desenhos/cenas-do-cristianismo.mjs` (`--cristianismo`).
+
 
 ### 59. Proteção e limpeza por dentro (pedido de Matheus em 26/12/2026)
 
