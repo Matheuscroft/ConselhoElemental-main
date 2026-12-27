@@ -57,8 +57,10 @@
 .altar-relogio { font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
 .altar-sopro { inline-size: 72px; block-size: 72px; border-radius: 50%; border: 1px solid var(--elem-acento); background: radial-gradient(circle, var(--elem-acento), transparent 70%); opacity: .55; scale: .7; transition: scale var(--altar-passo) linear; }
 .altar-sopro[data-fase='inspirar'] { scale: 1.15; }
+.altar-sopro[data-guia] { scale: var(--altar-ate); }
+.altar-fala { min-block-size: 3em; text-align: center; text-wrap: balance; }
 .altar-pe { display: flex; justify-content: space-between; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { .altar-sopro { transition: none; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .altar-sopro, .altar-sopro[data-guia] { transition: none; scale: 1; } }
 
 /* Fase 2: pontos do dia e repetição nos Ciclos. */
 .modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }

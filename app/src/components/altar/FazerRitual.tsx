@@ -16,6 +16,8 @@ import { ciclosDoRitual } from '@/lib/altar/ciclos';
 import { LIMITES_DO_CIRCULO } from '@/lib/altar/circulos';
 import { LIMITES, caminhosDe, minutosDosPassos, nomeDoPasso, type Passo, type Ritual, type Sentir } from '@/lib/altar/tipos';
 import { RITMOS, faseDaRespiracao } from '@/lib/chakras/praticas';
+import { guiaDoPasso } from '@/lib/sopro/ligacoes';
+import { falaEm, noAr, ritmoDe, totalDe } from '@/lib/sopro/sessao';
 import { useAppStore } from '@/stores/appStore';
 import { CenaDoRitual } from './CenaDoRitual';
 import { CampoDeMinutos, EscolhaDoSentir } from './comum';
@@ -45,25 +47,29 @@ function Contador({ vezes }: { vezes: number }) {
 /**
  * O tempo de um passo, pelo relógio do aparelho. É só companhia: a pessoa segue quando quiser. O ritmo do ar é o suave dos Chakras, e
  * uma respiração sem minutos segue até a pessoa parar. No ritual, o som é escolhido uma vez só (`som`) e a cena acompanha o ar.
+ * Com um guia do Sopro no passo (ADR-039), valem o ritmo ou as falas dele, e a respiração termina soltando o ar.
  */
-export function Tempo({ passo, som, aoRespirar }: { passo: Pick<Passo, 'tipo' | 'minutos'>; som?: boolean; aoRespirar?: (sopro: number) => void }) {
-  const respirar = passo.tipo === 'respiracao', livre = respirar && !passo.minutos, total = livre ? Infinity : (passo.minutos ?? 0) * 60;
+export function Tempo({ passo, som, aoRespirar }: { passo: Pick<Passo, 'tipo' | 'minutos' | 'guia' | 'elemento'>; som?: boolean; aoRespirar?: (sopro: number) => void }) {
+  const guia = guiaDoPasso(passo), doGuia = guia && ritmoDe(guia, passo.elemento ?? 'ar'), falas = doGuia ? undefined : guia?.falas, minutos = passo.minutos ?? (falas ? guia!.min[0] : 0);
+  const respirar = !!doGuia || passo.tipo === 'respiracao', livre = respirar && !minutos, total = livre ? Infinity : doGuia ? totalDe(minutos, doGuia) : minutos * 60;
   const [desde, setDesde] = useState<number | null>(null), [agora, setAgora] = useState(0), { preparar, tocar } = useSino(), [meuSino, setMeuSino] = useState(lerSino), sino = som ?? meuSino;
-  const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, ritmo = RITMOS[0], ar = faseDaRespiracao(ritmo, segundos);
+  const segundos = desde === null ? 0 : Math.min(total, (agora - desde) / 1000), fim = desde !== null && segundos >= total, correndo = desde !== null && !fim, ritmo = RITMOS[0], ar = faseDaRespiracao(ritmo, segundos), arDoGuia = doGuia && noAr(doGuia, segundos), sobe = arDoGuia ? arDoGuia.sobe : ar.fase === 'inspirar';
   useEffect(() => { if (!correndo) return; const bater = window.setInterval(() => setAgora(Date.now()), 250); return () => window.clearInterval(bater); }, [correndo]);
   // Só no instante em que o tempo acaba: trocar o sino depois não toca de novo.
   const avisar = useRef(() => {});
   useEffect(() => { avisar.current = () => { if (sino) tocar(396, 3, .28); }; });
   useEffect(() => { if (fim) avisar.current(); }, [fim]);
-  const sopro = !respirar || !correndo ? 0 : ar.fase === 'inspirar' ? 1 : -1;
+  const sopro = !respirar || !correndo ? 0 : sobe ? 1 : -1;
   useEffect(() => { aoRespirar?.(sopro); return () => aoRespirar?.(0); }, [aoRespirar, sopro]);
   if (!total) return null;
   return <div className="altar-tempo">
-    {respirar && <i className="altar-sopro" data-fase={correndo ? ar.fase : 'parada'} style={{ '--altar-passo': `${ritmo.inspirar}s` } as CSSProperties} aria-hidden="true" />}
-    {respirar && correndo && <p aria-live="polite">{ar.fase === 'inspirar' ? 'Inspire' : 'Solte'}</p>}
+    {respirar && <i className="altar-sopro" data-guia={doGuia ? '' : undefined} data-fase={correndo ? sobe ? 'inspirar' : 'soltar' : 'parada'} style={{ '--altar-passo': `${doGuia && arDoGuia ? doGuia[arDoGuia.fase].segundos : ritmo.inspirar}s`, '--altar-ate': correndo && doGuia && arDoGuia ? .7 + doGuia[arDoGuia.fase].ar * .45 : .7 } as CSSProperties} aria-hidden="true" />}
+    {respirar && correndo && <p aria-live="polite">{arDoGuia ? arDoGuia.texto : sobe ? 'Inspire' : 'Solte'}</p>}
+    {falas && correndo && <p className="altar-fala" aria-live="polite">{falas[falaEm(falas.length, segundos, total)]}</p>}
+    {guia && desde === null && <p className="liceu-nota">{[`${guia.nome}, no Sopro.`, guia.como, guia.cuidado].filter(Boolean).join(' ')}</p>}
     {fim ? <p role="status">O tempo passou. Siga quando quiser.</p>
       : correndo ? livre ? <button type="button" className="ds-elo" onClick={() => setDesde(null)}>Parar</button> : <p className="altar-relogio" role="timer">{formatTime(Math.ceil(total - segundos))}</p>
-        : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const inicio = Date.now(); if (sino) { preparar(); window.setTimeout(() => tocar(528, 2.4, .24), 60); } setAgora(inicio); setDesde(inicio); }}>{livre ? 'Respirar junto' : `Contar ${passo.minutos} min`}</button>}
+        : <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => { const inicio = Date.now(); if (sino) { preparar(); window.setTimeout(() => tocar(528, 2.4, .24), 60); } setAgora(inicio); setDesde(inicio); }}>{livre ? 'Respirar junto' : guia ? `Começar, ${minutos} min` : `Contar ${minutos} min`}</button>}
     {som === undefined && !fim && <button type="button" className="ds-elo" aria-pressed={sino} onClick={() => { guardarSino(!sino); if (!sino) preparar(); setMeuSino(!sino); }}>{sino ? <Bell size={16} aria-hidden="true" /> : <BellOff size={16} aria-hidden="true" />}{sino ? 'Com sino' : 'Sem sino'}</button>}
   </div>;
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, Wind } from 'lucide-react';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
 import { numero, tentar } from '@/components/liceu/comum';
@@ -11,15 +11,16 @@ import { PODE_TER_AYAHUASCA } from '@/lib/altar/camada';
 import { QUEM_FAZ, elementosDaPratica, type Pratica } from '@/lib/altar/praticas';
 import { chaveDaPratica, jaFoiPaga } from '@/lib/altar/pontos';
 import { LIMITES, type Sentir } from '@/lib/altar/tipos';
+import { guiaDaPratica } from '@/lib/sopro/ligacoes';
 import { useAppStore } from '@/stores/appStore';
 import { AvisoDaAyahuasca } from './AvisoDaAyahuasca';
 import { ApoioDoCvv, CampoDeMinutos, EscolhaDoSentir, SelosDosElementos } from './comum';
 import { RepetirNosCiclos } from './RepetirNosCiclos';
 
-/** Uma prática do catálogo: o que é, quem faz, o cuidado e o registro. A respiração e a meditação com guia são as dos Chakras. */
+/** Uma prática do catálogo: o que é, quem faz, o cuidado e o registro. As que têm guia são conduzidas no Sopro, que anota no mesmo diário. */
 export function FolhaDaPratica({ pratica, aoFechar }: { pratica: Pratica; aoFechar: () => void }) {
   const [intencao, setIntencao] = useState(''), [nota, setNota] = useState(''), [sentir, setSentir] = useState<Sentir>(), [erro, setErro] = useState(''), [dia, setDia] = useState(() => dailyDateKey(new Date())), [minutos, setMinutos] = useState('');
-  const elementos = elementosDaPratica(pratica), ehHoje = dia === dailyDateKey(new Date());
+  const guia = guiaDaPratica(pratica.id), elementos = elementosDaPratica(pratica), ehHoje = dia === dailyDateKey(new Date());
   const repetida = useAppStore(state => jaFoiPaga(state.altarRegistros, state.leiturasDosChakras, chaveDaPratica(pratica.id), dia));
   const salvar = () => { const falha = tentar(() => useAppStore.getState().registrarPratica(pratica.id, { dia, intencao, nota, sentir, minutos: numero(minutos) })); setErro(falha); if (!falha) { toast('Anotado no diário.'); aoFechar(); } };
   return <Sheet open onOpenChange={aberto => { if (!aberto) aoFechar(); }}>
@@ -30,7 +31,7 @@ export function FolhaDaPratica({ pratica, aoFechar }: { pratica: Pratica; aoFech
         {pratica.aviso && <p className="liceu-nota altar-aviso">{pratica.aviso}</p>}
         {PODE_TER_AYAHUASCA.includes(pratica.id) && <AvisoDaAyahuasca />}
         {pratica.id === 'sombra' && <><ApoioDoCvv /><Link className="ds-elo" to="/altar?aba=diario" onClick={aoFechar}>Seguir os quatro passos, em Sombras</Link></>}
-        {(pratica.id === 'respiracao' || pratica.id === 'meditacao') && <Link className="ds-elo" to="/chakras">Praticar com guia, nos Chakras</Link>}
+        {guia && <><Link className="ds-botao" data-tipo="secundario" to={guia} state={{ de: { para: '/altar', nome: 'Altar' } }}><Wind size={18} aria-hidden="true" />Fazer com o guia</Link><p className="liceu-nota">O guia abre no Sopro e anota aqui, no mesmo diário. Se já fez, preencha abaixo.</p></>}
         <label className="ds-campo"><span>Dia</span><CampoDeData rotulo="Dia" required max={dailyDateKey(new Date())} value={dia} onChange={setDia} /></label>
         {repetida && <p className="liceu-nota" role="status">{pratica.semTempo ? 'Já anotada neste dia. Anotar de novo não paga outra vez.' : 'Já anotada neste dia. Anotar de novo soma o tempo, mas não paga outra vez.'}</p>}
         {!pratica.semTempo && <CampoDeMinutos valor={minutos} aoMudar={setMinutos} />}

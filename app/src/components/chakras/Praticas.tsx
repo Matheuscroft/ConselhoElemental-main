@@ -10,6 +10,7 @@ import { chakraPorId, type ChakraId } from '@/lib/chakras/chakras';
 import { MINUTOS_DA_MEDITACAO, MINUTOS_DA_RESPIRACAO, POSES, PRATICAS, RITMOS, refDoCiclo, type Ritmo, type TipoDePratica } from '@/lib/chakras/praticas';
 import { comecarSessao, guardarSino, pausarSessao, sinoLigado, totalDaSessao, type SessaoDePratica } from '@/lib/chakras/sessao';
 import { chaveDoDia } from '@/lib/mare/registros';
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { useAppStore } from '@/stores/appStore';
 import { JanelaDaPratica, useSegundos } from './JanelaDaPratica';
 import { Rosacea } from './Rosacea';
@@ -100,6 +101,7 @@ export function Praticas({ chakra, sessao, aoMudar, aoVoltar }: { chakra: Chakra
       {([...tipos, 'yoga', 'maos'] as const).map(tipo => <button key={tipo} type="button" aria-pressed={modo === tipo} onClick={() => setModo(tipo)}>{tipo === 'yoga' ? 'Yoga' : tipo === 'maos' ? 'Mãos' : PRATICAS[tipo]}</button>)}
     </div>
     {modo === 'yoga' ? <Poses chakra={chakra} /> : modo === 'maos' ? <Mudras /> : <Preparar key={`${chakra}-${modo}`} chakra={chakra} pratica={modo} aoComecar={escolhida => { aoMudar(comecarSessao(escolhida, Date.now())); setAberta(true); }} />}
+    {modo !== 'yoga' && modo !== 'maos' && <ConviteDoSopro id="chakras" />}
     {modo !== 'yoga' && modo !== 'maos' && <NosCiclos key={modo} chakra={chakra} pratica={modo} />}
     <JanelaDaPratica sessao={sessao} aberta={aberta} aoMudar={aoMudar} aoAnotar={anotar} aoFechar={() => { if (sessao) aoMudar(pausarSessao(sessao, Date.now())); setAberta(false); }} aoEncerrar={() => { setAberta(false); aoMudar(null); }} />
   </div>;

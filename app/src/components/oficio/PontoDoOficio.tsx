@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { LogIn, LogOut, Pause, Play } from 'lucide-react';
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { entradaEscrita, saidaDoEsquecido, saidaEscrita, sugerirEntrada, sugerirSaida, turnoEsquecido, type Esquecido, type Sugestao } from '@/lib/oficio/ponto';
 import { useNaTela } from '@/components/foco/na-tela';
 import { useAppStore } from '@/stores/appStore';
@@ -137,6 +138,7 @@ export function PontoDoOficio({ oficioId, registradoHoje = 0, previstoHoje = 0, 
         {aberto && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => tocar('sair')}><LogOut size={16} aria-hidden="true" />Sair</button>}
       </div>}
     {aviso && <p className="oficio-dica" role="status">{aviso}</p>}
+    {aberto && pausado && !pergunta && <ConviteDoSopro id="oficio" de={vivo ? undefined : { para: '/ciclos', nome: 'Ciclos' }} />}
     {aberto && <p className="oficio-dica">A pausa não desconta: o turno vale da entrada até a saída.</p>}
     {aberto && !aberto.pausas.length && decorrido > 6 * 3600 && <p className="oficio-dica" role="status">Já são mais de 6 h sem pausa registrada. Quando der, descanse um pouco.</p>}
     {erro && <p className="oficio-erro" role="alert">{erro}</p>}
