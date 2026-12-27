@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MoreHorizontal, PencilLine, Plus, Settings2, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { AguaDoHumor, corViva } from '@/components/mare/AguaDoHumor';
@@ -97,6 +98,8 @@ export function Mare() {
             <DropdownMenuContent align="end" className="mare-menu"><DropdownMenuItem onSelect={() => setEditando(registro)}><PencilLine aria-hidden="true" />Editar</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => apagar(registro)}><Trash2 aria-hidden="true" />Apagar</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
         </li>)}</ul></section>}
+
+        {selecionado === hoje && valor !== null && valor < 0 && <ConviteDoSopro id="mare" />}
 
         {apoio && <aside className="mare-apoio" aria-label="Um cuidado">
           <p><strong>Tem sido um período difícil.</strong> Os últimos {DIAS_PARA_APOIO} dias ou mais foram pesados. Conversar com alguém pode ajudar, e você não precisa passar por isso sozinho.</p>

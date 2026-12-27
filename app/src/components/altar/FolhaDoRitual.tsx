@@ -11,6 +11,7 @@ import { PARA_QUE } from '@/lib/altar/feiticos';
 import type { Modelo } from '@/lib/altar/modelos';
 import { chaveDoRitual } from '@/lib/altar/pontos';
 import { INTENCOES, LIMITES, TIPOS_DE_PASSO, caminhosDe, minutosDosPassos, type Passo, type Ritual, type TipoDePasso } from '@/lib/altar/tipos';
+import { GUIAS_DO_PASSO, guiaDoPasso } from '@/lib/sopro/ligacoes';
 import { useAppStore } from '@/stores/appStore';
 import { EscolhaDasPlantas } from './EscolhaDasPlantas';
 import { EscolhaDaMarca } from './Marca';
@@ -20,7 +21,7 @@ import type { ElementId } from '@/types';
 
 export interface Rascunho { ritual?: Ritual; modelo?: Modelo; /** Para o livro de feitiços: o mesmo formulário. */ feitico?: boolean; /** Um ritual novo que já começa com eles, vindo do Compêndio. */ materiais?: readonly string[]; /** O selo que o ritual novo já traz, vindo de Anjos ou Planetas. */ marca?: string }
 type Linha = Omit<Passo, 'minutos' | 'vezes'> & { minutos: string; vezes: string };
-const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, cicloId: passo?.cicloId, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
+const linha = (passo?: Omit<Passo, 'id'> & { id?: string }): Linha => ({ id: passo?.id ?? crypto.randomUUID(), tipo: passo?.tipo ?? 'gesto', texto: passo?.texto ?? '', elemento: passo?.elemento, guia: passo?.guia, cicloId: passo?.cicloId, minutos: passo?.minutos ? String(passo.minutos) : '', vezes: passo?.vezes ? String(passo.vezes) : '' });
 const OPCOES_DE_TIPO = TIPOS_DE_PASSO.map(tipo => ({ valor: tipo.id, rotulo: tipo.nome }));
 const NENHUM = 'nenhum';
 const OPCOES_DE_ELEMENTO = [{ valor: NENHUM, rotulo: 'Nenhum' }, ...(['fogo', 'ar', 'agua', 'terra'] as const).map(id => ({ valor: id, rotulo: ELEMENTS[id].name }))];
@@ -63,6 +64,7 @@ export function FolhaDoRitual({ rascunho: { ritual, modelo, feitico: novoFeitico
               <label className="ds-campo"><span>Minutos</span><input inputMode="numeric" value={passo.minutos} placeholder="Livre" onChange={e => mudar(passo.id, { minutos: e.target.value })} /></label>
               <label className="ds-campo"><span>Repetir</span><input inputMode="numeric" value={passo.vezes} placeholder="Uma vez" aria-label={`Quantas vezes repetir o passo ${i + 1}`} onChange={e => mudar(passo.id, { vezes: e.target.value })} /></label>
             </div>
+            {GUIAS_DO_PASSO[passo.tipo] && <div className="ds-campo"><span>Guia do Sopro</span><Seletor rotulo={`Guia do passo ${i + 1}`} opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...GUIAS_DO_PASSO[passo.tipo].map(guia => ({ valor: guia.id, rotulo: guia.nome }))]} value={guiaDoPasso(passo)?.id ?? NENHUM} onChange={valor => mudar(passo.id, { guia: valor === NENHUM ? undefined : valor })} /></div>}
             {ciclos.length > 0 && <div className="ds-campo"><span>Também é o ciclo</span><Seletor rotulo={`Ciclo do passo ${i + 1}`} opcoes={[{ valor: NENHUM, rotulo: 'Nenhum' }, ...ciclos]} value={ciclos.some(ciclo => ciclo.valor === passo.cicloId) ? passo.cicloId! : NENHUM} onChange={valor => mudar(passo.id, { cicloId: valor === NENHUM ? undefined : valor })} /></div>}
           </li>)}</ol>
           {passos.length < LIMITES.passos && <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setPassos([...passos, linha()])}><Plus size={16} aria-hidden="true" />Novo passo</button>}

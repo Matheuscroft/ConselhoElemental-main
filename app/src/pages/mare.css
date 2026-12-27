@@ -37,7 +37,7 @@
 .mare-dias[data-indo] ~ .mare-registros { opacity: .25; pointer-events: none; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
 .mare-resumo > .ds-botao { margin-block-start: 12px; min-inline-size: 200px; }
 
-.mare-registros-moldura { margin-block-start: var(--ds-ritmo-secao); }
+.mare-registros-moldura, .mare-registros-moldura + .sopro-convite { margin-block-start: var(--ds-ritmo-secao); }
 .mare-registros { list-style: none; margin: 0; padding: 0; display: grid; }
 .mare-registros > li:first-child { border-block-start: 0; padding-block-start: 0; }
 .mare-registros > li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 44px; gap: 12px; align-items: start; padding-block: 14px; border-block-start: 1px solid rgb(var(--el-text) / .1); }

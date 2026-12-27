@@ -1,6 +1,6 @@
 /** O céu das pontes (`/altar?ponte=…`): as nove portas como estrelas. Com uma ponte aberta, o fio liga as que falam dela, e embaixo vem o que cada uma diz. */
 import { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Wind } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PONTES, PORTAS, fiosDaPonte, pontePorId, portaPorId, portasDaPonte } from '@/lib/altar/explorar';
 import { DesenhoDaPorta } from './DesenhoDaPorta';
@@ -23,7 +23,8 @@ export default function CeuDasPontes({ aberta }: { aberta: string }) {
       <div className="ds-moldura"><dl className="porta-dizeres"><div><dt>O que se parece</dt><dd>{ponte.parece}</dd></div><div><dt>O que muda</dt><dd>{ponte.muda}</dd></div></dl></div>
       <section className="ds-moldura" aria-labelledby="ponte-vozes"><h2 id="ponte-vozes" className="ds-titulo-ornado">O que cada uma diz</h2>
         <ul className="ponte-vozes">{ponte.vozes.map(voz => <li key={`${voz.porta}-${voz.quem}`} data-porta={voz.porta}><Link to={voz.para}><span className="porta-medalha"><DesenhoDaPorta id={voz.porta} /></span><span><strong>{voz.quem}</strong><span>{voz.texto}</span><small>{portaPorId(voz.porta)!.nome}</small></span></Link></li>)}</ul>
-        {ponte.tema && <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to={`/altar?compendio=tema-${ponte.tema}`}>Ler o tema inteiro, no Compêndio</Link></p>}</section>
+        {ponte.tema && <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to={`/altar?compendio=tema-${ponte.tema}`}>Ler o tema inteiro, no Compêndio</Link></p>}
+        {ponte.fazer && <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-botao" data-tipo="secundario" to={ponte.fazer.para} state={{ de: { para: `/altar?ponte=${ponte.id}`, nome: ponte.nome } }}><Wind size={18} aria-hidden="true" />{ponte.fazer.rotulo}</Link></p>}</section>
       {ponte.mais.length > 0 && <section className="ds-moldura" aria-labelledby="ponte-mais"><h2 id="ponte-mais" className="ds-titulo-ornado">Só sobre isto</h2><Capas ids={ponte.mais} /></section>}
     </>}
     <section className={ponte && 'ds-moldura'} aria-labelledby={ponte && 'ponte-outras'} aria-label={ponte ? undefined : 'Pontes'}>{ponte && <h2 id="ponte-outras" className="ds-titulo-ornado">Outras pontes</h2>}<Pontes pontes={PONTES.filter(item => item !== ponte)} rotulo="Escolher a ponte" /></section>

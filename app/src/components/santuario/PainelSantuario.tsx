@@ -17,6 +17,7 @@ import { cicloLigado } from '@/lib/enfermaria/ciclo-menstrual';
 import { CartaoAtelie } from './CartaoAtelie';
 import { CartaoJardim } from './CartaoJardim';
 import { CartaoAltar } from './CartaoAltar';
+import { CartaoSopro } from './CartaoSopro';
 import { CartaoBestiario } from './CartaoBestiario';
 import { CartaoMorada } from './CartaoMorada';
 import { CartaoArcadia } from './CartaoArcadia';
@@ -35,7 +36,7 @@ import { CartaoTreino } from './CartaoTreino';
 import { horizonteDoModulo } from '@/lib/horizonte';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu, lacos: CartaoLacos, enfermaria: CartaoEnfermaria, ciclo: CartaoCiclo, atelie: CartaoAtelie, morada: CartaoMorada, espelho: CartaoEspelho, arcadia: CartaoArcadia, listas: CartaoListas, jardim: CartaoJardim, bestiario: CartaoBestiario, altar: CartaoAltar };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu, lacos: CartaoLacos, enfermaria: CartaoEnfermaria, ciclo: CartaoCiclo, atelie: CartaoAtelie, morada: CartaoMorada, espelho: CartaoEspelho, arcadia: CartaoArcadia, listas: CartaoListas, jardim: CartaoJardim, bestiario: CartaoBestiario, altar: CartaoAltar, sopro: CartaoSopro };
 /** O cartão acende os botões na cor do seu módulo; estes quatro têm no painel um nome diferente do endereço. */
 const MODULO: Partial<Record<CartaoId, string>> = { alimentacao: 'caldeirao', leitura: 'biblioteca', treino: 'treinos', ciclo: 'enfermaria' };
 /** A arte de fundo de cada cartão: um recorte pequeno (384 px) da capa do próprio módulo. Os outros desenham a sua. */
@@ -192,7 +193,7 @@ export function PainelSantuario() {
     if (proximo !== atual) { const agora = posicaoDe(cartao.id, proximo); mudar(proximo, `${titulo}: coluna ${(agora?.col ?? 0) + 1}, linha ${(agora?.linha ?? 0) + 1}.`); }
   };
 
-  const ausentes = cartoesAusentes(atual, comCiclo ? ['ciclo'] : []);
+  const ausentes = cartoesAusentes(atual, comCiclo ? ['sopro', 'ciclo'] : ['sopro']);
   const linhas = linhasUsadas(atual) + (editando ? 1 : 0);
   // Organizando, as células livres aparecem tracejadas: é onde um cartão pode cair.
   const vagas: Array<[number, number]> = [];
