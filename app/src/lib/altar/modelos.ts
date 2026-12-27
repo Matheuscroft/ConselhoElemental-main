@@ -284,6 +284,21 @@ export const MODELOS: readonly Modelo[] = [
     p('gesto', 'Volte para o quarto, na imaginação, e deite de novo. Mexa os dedos dos pés e das mãos.', { minutos: 1 }),
     p('gesto', 'Pegue o objeto. Diga o seu nome, onde está e que dia é hoje. Beba água.'),
   ] },
+  { id: 'conversar-com-a-imagem', nome: 'Conversar com uma imagem', resumo: 'Deixar aparecer uma figura e trocar umas palavras com ela, acordado.', materiais: ['papel'], passos: [
+    p('gesto', 'Sente-se com papel e caneta perto. Olhe em volta e escolha um objeto que marque a volta.'),
+    p('respiracao', 'Solte o ar mais devagar do que puxou.', { minutos: 2 }),
+    p('silencio', 'Pense em algo que você sente nestes dias. Espere até que ele ganhe forma: um bicho, uma pessoa, um lugar.', { minutos: 3 }),
+    p('escrita', 'Pergunte: "O que você quer me mostrar?". Escreva a pergunta e o que vier, como numa conversa.', { minutos: 5 }),
+    p('escrita', 'Responda como você mesmo. Você pode discordar, combinar algo ou dizer que hoje não.', { minutos: 3 }),
+    p('gesto', 'Agradeça e feche o papel. Pegue o objeto, diga o seu nome e que dia é hoje. Beba água.'),
+  ] },
+  { id: 'circulo-do-dia', nome: 'O círculo do dia', resumo: 'Riscar um círculo para ver como você está hoje.', materiais: ['papel'], passos: [
+    p('gesto', 'Pegue um papel e o que tiver para riscar. Desenhe um círculo grande. Pode sair torto.'),
+    p('respiracao', 'Respire e olhe para o meio, vazio.', { minutos: 1 }),
+    p('gesto', 'Faça um ponto no centro e vá abrindo em volta, sem planejar.', { minutos: 8 }),
+    p('silencio', 'Pare quando sentir que fechou. Olhe de longe, sem julgar.', { minutos: 1 }),
+    p('escrita', 'Escreva a data e uma palavra que combine com ele.'),
+  ] },
   { id: 'juntar-faiscas', nome: 'Juntar faíscas', resumo: 'Olhar para algo que quebrou e guardar o que ainda brilha.', materiais: ['papel'], passos: [
     p('gesto', 'Sente-se com um papel na sua frente. Rasgue-o em cinco pedaços, sem pressa.'),
     p('escrita', 'Em três pedaços, escreva o que se quebrou nesta semana: um plano, um objeto, uma conversa.', { minutos: 3 }),
