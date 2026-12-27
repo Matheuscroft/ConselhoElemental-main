@@ -121,7 +121,7 @@ export const PERGUNTAS: readonly PerguntaDeComeco[] = [
   ] },
   { id: 'jeito', pergunta: 'De que jeito você aprende?', opcoes: [
     { id: 'fazendo', nome: 'Fazendo com as mãos', para: { bruxaria: 3, wicca: 2, cerimonial: 3, grecia: 1, budismo: 1, elementos: 2, popular: 3, natural: 3, protecao: 3, pocoes: 2, videncia: 3, geomancia: 3, fengshui: 2, yoga: 2 } },
-    { id: 'lendo', nome: 'Lendo e estudando', para: { arvore: 3, cabala: 3, teosofia: 2, egito: 3, mesopotamia: 3, nordica: 2, iching: 2, hermetismo: 2, gnosticismo: 3, angelica: 3, natural: 2, celta: 1 } },
+    { id: 'lendo', nome: 'Lendo e estudando', para: { arvore: 3, cabala: 3, teosofia: 2, egito: 3, mesopotamia: 3, nordica: 2, iching: 2, hermetismo: 2, gnosticismo: 3, angelica: 3, pocoes: 3, natural: 2, celta: 1 } },
     { id: 'sentindo', nome: 'Parando para sentir', para: { budismo: 3, taoismo: 3, yoga: 3, kundalini: 3, sonhos: 3, teurgia: 2, roda: 2, hinduismo: 2, alquimia: 1, teosofia: 2, som: 3 } },
     { id: 'inventando', nome: 'Inventando o meu jeito', para: { caos: 5, elementos: 3, jung: 3, alquimia: 2, celta: 2, iching: 1, nordica: 1 } },
   ] },
