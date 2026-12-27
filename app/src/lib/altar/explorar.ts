@@ -48,6 +48,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'ceu', nome: 'O céu dos povos daqui', texto: 'A Ema, o Homem Velho e o ano do rio, num céu que gira', para: '/altar?ceu=', tambem: 'indígena índio tupi guarani tupinambá desana tukano kaingang tembé constelação estrelas astronomia via láctea cruzeiro do sul plêiades três marias eclipse anta veado onça' },
   { id: 'guarani', nome: 'Guarani', texto: 'O mundo que se acende, o espírito que é nome, o milho e as histórias', para: '/altar?guarani=', tambem: 'indígena índio mbya mbyá kaiowá nhandeva ñandeva nhanderu nhamandu tupã jakaira karai opy tekoa aldeia milho beija-flor coruja ipê tangará urutau tatu quati terra sem mal batismo nome-alma bem viver ayvu rapyta sandra benites' },
+  { id: 'yanomami', nome: 'Yanomami', texto: 'O céu que se segura, a terra que é um corpo e a roça chamada pelo nome', para: '/altar?yanomami=', tambem: 'indígena índio davi kopenawa a queda do céu xapiri xapiripë omama yoasi xawara garimpo ouro floresta urihi hutukara në ropë koyori saúva roça mandioca xamã pajé roraima amazonas watoriki joseca bruce albert cesto fungo përɨsɨ haximu' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
@@ -111,7 +112,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Caribe e Américas', ids: 'santeria-lucumi palo vodu-haitiano voodoo-da-louisiana rastafari obeah-winti-e-orisha-de-trinidad maria-lionza espiritismo-latino-e-caribenho' },
       { nome: 'África', ids: 'ifa ioruba-e-outras-religioes-africanas vodum-da-africa-ocidental akan-gana-e-costa-do-marfim curadores-do-sul-da-africa' }] },
   { id: 'indigena', nome: 'Povos indígenas e xamânica', curto: 'Indígena', x: 84, y: 79, proprio: 'A terra, os bichos e os antepassados são parentes.', confunda: 'Cada povo tem o seu caminho. "Xamã" é palavra da Sibéria, que virou nome geral para coisas bem diferentes.',
-    paginas: ['ceu', 'guarani'], partes: [
+    paginas: ['ceu', 'guarani', 'yanomami'], partes: [
       { nome: 'No Brasil', ids: 'pajelanca guarani tore santo-daime uniao-do-vegetal barquinha' },
       { nome: 'Nas Américas', ids: 'andina mapuche-machi asteca-e-maia povos-da-america-do-norte igreja-nativa-americana' },
       { nome: 'Oceania e Sudeste da Ásia', ids: 'havaiana-ho-oponopono maori-tohunga aborigene-australiana filipina-babaylan-e-indonesia-dukun javanesa-kejawen-e-hinduismo-de-bali' },
