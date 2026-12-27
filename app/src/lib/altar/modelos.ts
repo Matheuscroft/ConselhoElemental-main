@@ -77,6 +77,22 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Escreva quando você vai dizê-la, ou a quem vai pedir ajuda.'),
     p('gesto', 'Junte as duas mãos, como um portão que fecha. Depois abra: ele também abre para quem é bem-vindo.'),
   ] },
+  { id: 'fazer-um-talisma', nome: 'Fazer um talismã', resumo: 'Um papel dobrado, uma frase e um combinado com você.', intencao: 'Abertura', materiais: ['papel', 'fita'], passos: [
+    p('respiracao', 'Segure o papel e pense em uma coisa só que você quer lembrar.', { minutos: 1 }),
+    p('escrita', 'Escreva a frase que você precisa ouvir na hora difícil. Curta, e sobre você.', { minutos: 3 }),
+    p('gesto', 'Dobre três vezes, na sua direção. Por fora, faça um desenho de três traços.'),
+    p('palavra', 'Dê duas voltas de fita. Enquanto aperta o nó, diga a frase em voz alta.'),
+    p('escrita', 'Complete: se eu tocar nele, então eu vou…', { minutos: 2 }),
+    p('gesto', 'Ponha onde a sua mão vai encontrar. Faça hoje, uma vez, o que você escreveu.'),
+  ] },
+  { id: 'uma-vela-com-hora', nome: 'Uma vela com hora', resumo: 'Meia hora de luz para uma coisa só.', intencao: 'Clareza', materiais: ['vela'], passos: [
+    p('gesto', 'Ponha a vela num prato firme, a três palmos de pano e papel. Se não puder ter fogo, use um abajur.'),
+    p('palavra', 'Diga em voz alta para que é esta meia hora e quando ela termina.'),
+    p('gesto', 'Acenda e deixe o celular em outro cômodo.'),
+    p('silencio', 'Faça só o que você disse, sem sair de perto. Se terminar antes, fique olhando a luz.', { minutos: 30 }),
+    p('escrita', 'Escreva em uma linha o que ficou pronto.', { minutos: 1 }),
+    p('gesto', 'Apague com uma tampa ou um sopro devagar. Confira se não ficou brasa no pavio.'),
+  ] },
   { id: 'olhar-na-agua', nome: 'Olhar na água', resumo: 'Poucos minutos diante de uma tigela escura, sem procurar nada.', intencao: 'Clareza', passos: [
     p('gesto', 'Ponha água numa tigela escura, sobre um pano. Deixe a luz do quarto fraca e atrás de você.'),
     p('respiracao', 'Respire devagar e diga, em pensamento, o assunto que trouxe você aqui.', { minutos: 1 }),

@@ -1,0 +1,35 @@
+/* Velas, nós e talismãs: a oficina usa o que já existe; aqui, só a peça que muda, as cores e a lista de passos. As frases em par vêm de `protecao.css`. */
+.talisma-desenho { display: block; inline-size: min(100%, 260px); margin-inline: auto; }
+.talisma-desenho * { vector-effect: non-scaling-stroke; }
+.talisma-corpo { fill: #fff3dc; stroke: #d9b98a; stroke-width: 2; }
+.talisma-dobra { fill: none; stroke: #e2c79c; stroke-width: 2; }
+.talisma-linha { fill: none; stroke: rgb(var(--tinta)); stroke-width: 4; stroke-linecap: round; }
+.talisma-cor { fill: rgb(var(--tinta)); stroke: rgb(255 255 255 / .4); stroke-width: 2; }
+[data-material='pano'] .talisma-linha { stroke: #fff3dc; }
+.talisma-barro { fill: #d58a5c; stroke: #a85f38; stroke-width: 3; }
+.talisma-furo { fill: #4a2440; }
+.talisma-casca { fill: #7a4a34; }
+.talisma-madeira { fill: #ecc792; }
+.talisma-anel { fill: none; stroke: rgb(140 86 48 / .4); stroke-width: 2; }
+.talisma-metal { fill: #d8dcec; stroke: #9aa2c4; stroke-width: 4; }
+.talisma-argola { fill: none; stroke: #9aa2c4; stroke-width: 6; }
+.talisma-pedra { fill: #a9b0cc; stroke: #7f88ac; stroke-width: 3; }
+.talisma-tranca { fill: none; stroke: rgb(var(--tinta)); stroke-width: 12; stroke-linecap: round; }
+.talisma-no { fill: rgb(var(--tinta)); stroke: rgb(255 255 255 / .5); stroke-width: 2; }
+.talisma-sinal :is(path, circle) { fill: none; stroke: rgb(var(--tinta)); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; }
+.talisma-sinal text { fill: rgb(var(--tinta)); font-family: Georgia, serif; font-weight: 700; text-anchor: middle; }
+.talisma-sinal .talisma-ponto { fill: rgb(var(--tinta)); }
+/* No pano, a cor é o tecido: o sinal fica claro para aparecer. */
+[data-material='pano'] .talisma-sinal :is(path, circle) { stroke: #fff3dc; }
+[data-material='pano'] .talisma-sinal text { fill: #fff3dc; }
+.talisma-cores { display: flex; flex-wrap: wrap; gap: 4px; }
+.talisma-cores button { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 2px solid transparent; border-radius: 50%; }
+.talisma-cores button[aria-pressed='true'] { border-color: rgb(var(--el-gold)); }
+.talisma-cores i { inline-size: 32px; block-size: 32px; border: 1px solid rgb(255 255 255 / .45); border-radius: 50%; background: rgb(var(--tinta)); }
+.talisma-receita { display: grid; gap: 12px; }
+.talisma-receita ul { padding-inline-start: 1.2em; list-style: disc; }
+.talisma-passos { display: grid; gap: 4px; padding: 0; list-style: none; }
+.talisma-passos button { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; inline-size: 100%; min-block-size: 48px; text-align: start; }
+.talisma-passos i { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; font-style: normal; }
+.talisma-passos button[aria-pressed='true'] i { background: rgb(var(--el-gold)); color: #1b1240; }
+.talisma-passos button[aria-pressed='true'] span { opacity: .7; }
