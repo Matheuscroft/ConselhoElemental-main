@@ -21,6 +21,7 @@ const TRACOS: Readonly<Record<GrupoDeCaminho | PonteId, ReactNode>> = {
   ervas: <path d="M10 38C8 20 18 9 39 9c1 20-9 31-25 28M10 40 30 19" />,
   selos: <><circle cx="24" cy="24" r="17" /><path d="M15 30l9-16 9 16zM24 14v20" /></>,
   protecao: <path d="M24 6l15 5c0 15-5 25-15 31C14 36 9 26 9 11z" />,
+  opostos: <path d="M24 5l16 28H8zM24 43 8 15h32z" />,
   sonhos: <><path d="M7 40V24M7 35h34v5M41 35c0-6-4-8-10-8H17v8" /><circle cx="12" cy="30" r="2.6" /><path d="M36 6a8 8 0 1 0 5 13 9 9 0 0 1-5-13zM20 21h.1M23 15h.1" /></>,
 };
 export const DesenhoDaPorta = ({ id }: { id: GrupoDeCaminho | PonteId }) => <svg className="porta-desenho" viewBox="0 0 48 48" aria-hidden="true">{TRACOS[id]}</svg>;

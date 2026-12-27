@@ -54,6 +54,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
   { id: 'guarda', nome: 'Quem caminha comigo', texto: 'Anjo da guarda, mentor, guias, ancestrais, Exu e até quem pesa, numa roda', para: '/altar?compendio=guarda', tambem: 'anjo da guarda espírito protetor daimon gênio mentor espiritual guia ancestral qarin jinn encosto obsessor dibuk eu superior' },
   { id: 'som', nome: 'O som, a voz e a palavra', texto: 'O primeiro som, mantras e a areia que dança, num vale com eco', para: '/altar?som=', tambem: 'mantra om voz canto tambor sino oração' },
+  { id: 'opostos', nome: 'Os opostos', texto: 'Dois triângulos, o caduceu, o Bafomé e uma balança para os seus dois lados', para: '/altar?opostos=', tambem: 'baphomet bafomé caduceu hexagrama estrela de davi selo de salomão rebis jano yin yang shiva shakti dualidade polaridade equilíbrio caminho do meio solve coagula éliphas lévi' },
   { id: 'pedras', nome: 'Pedras', texto: 'O que cada tradição vê em cada uma', para: '/altar?compendio=pedras', tambem: 'cristal ametista quartzo' },
   { id: 'ervas', nome: 'Ervas', texto: 'Banho, defumação, proteção e os cuidados', para: '/altar?compendio=ervas', tambem: 'arruda alecrim banho' },
 ] as const satisfies readonly PaginaDoAltar[];
@@ -61,7 +62,7 @@ export type PaginaId = typeof PAGINAS_DO_ALTAR[number]['id'];
 export const paginaDoAltar = (id: PaginaId): PaginaDoAltar => PAGINAS_DO_ALTAR.find(item => item.id === id)!;
 export const capaDaPagina = (id: PaginaId) => `/compendio/capas/${id}.webp`;
 
-export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos';
+export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos';
 /** `ids`: os do catálogo, separados por espaço. */
 export interface ParteDaPorta { nome: string; ids: string }
 export interface Porta { id: GrupoDeCaminho; nome: string; curto: string; /** O que é próprio daqui. */ proprio: string; confunda: string; paginas: readonly PaginaId[]; partes: readonly ParteDaPorta[]; /** No céu das pontes, em cem partes. */ x: number; y: number }
@@ -200,6 +201,15 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'antiga', quem: 'Grécia', texto: 'Dormir no templo de Asclépio à espera de um sonho que cuida.', para: '/altar?sonhos=templo-de-asclepio' },
     { porta: 'indigena', quem: 'Yanomami', texto: 'Sonhar é ir longe e encontrar os outros, que sentem a sua falta.', para: '/altar?sonhos=yanomami' },
     { porta: 'crista', quem: 'Judeus e cristãos', texto: 'José ouve o sonho do faraó e diz o que fazer com ele.', para: '/altar?sonhos=jose-e-jaco' }] },
+  { id: 'opostos', nome: 'Os opostos', parece: 'O mundo se move entre dois lados, e um precisa do outro.', muda: 'Uns juntam os dois. Outros deixam cada um ter a sua hora. E há quem saia dos dois.', mais: ['opostos'], vozes: [
+    { porta: 'asiatica', quem: 'China', texto: 'O yin recolhe, o yang expande, e cada um guarda a semente do outro.', para: '/altar?opostos=yin-e-yang' },
+    { porta: 'asiatica', quem: 'Budismo', texto: 'O caminho do meio: nem o luxo, nem o castigo do corpo.', para: '/altar?opostos=sair-dos-dois' },
+    { porta: 'asiatica', quem: 'Índia', texto: 'Shiva e Parvati num corpo só, metade de cada um.', para: '/altar?opostos=shiva-e-parvati' },
+    { porta: 'hermetica', quem: 'Hermetismo', texto: 'A lei da polaridade: quente e frio são graus da mesma coisa.', para: '/altar?compendio=hermetismo' },
+    { porta: 'hermetica', quem: 'Alquimia', texto: 'Separar, limpar e depois casar o Sol com a Lua.', para: '/altar?alquimia=juntar' },
+    { porta: 'antiga', quem: 'Grécia', texto: 'Hermes pôs a vara entre duas serpentes que brigavam, e elas pararam.', para: '/altar?opostos=caduceu' },
+    { porta: 'antiga', quem: 'Roma', texto: 'Jano, o deus das portas, com um rosto para cada lado.', para: '/altar?opostos=jano' },
+    { porta: 'moderna', quem: 'Jung', texto: 'O que a pessoa não aceita em si vira sombra. O trabalho é olhar para os dois lados.', para: '/altar?jung=' }] },
 ];
 export const pontePorId = (id: string | null | undefined) => PONTES.find(ponte => ponte.id === id);
 export const pontesDaPorta = (id: GrupoDeCaminho) => PONTES.filter(ponte => ponte.vozes.some(voz => voz.porta === id));

@@ -1235,6 +1235,19 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
 
+### 60. Os opostos (pedido de Matheus em 26/12/2026)
+
+Pedido dele: a estrela de seis pontas, os triângulos para cima e para baixo da capa do "Dogma e Ritual da Alta Magia", o caduceu, o Bafomé e o caminho do meio. Mora em `/altar?opostos=<símbolo, par ou jeito>` e não é de nenhuma porta: fica em Explorar, ao lado do som, e tem uma ponte própria, a décima.
+
+- **Dois triângulos:** uma régua aproxima o fogo que sobe e a água que desce, até virarem uma estrela. Embaixo, quem usa a figura. O texto diz que a Estrela de Davi não é um símbolo de magia.
+- **Dois lados numa figura:** caduceu, Bafomé de Lévi, os dois anciãos da capa, yin e yang, Rebis, Ardhanarishvara e Jano. Cada parte do desenho se toca. Todos trazem "Não confunda" e "Na vida real".
+- **A sua balança:** seis pares do dia a dia, em cinco posições. Fora do meio, o convite é um passo para o outro lado, que pode ir para os Encargos.
+- **O que fazer com dois lados:** juntar, alternar, achar a medida, sair dos dois e escolher um. Nenhum serve para tudo.
+
+**Regras:** não paga, não mede e não guarda. As partes do Bafomé e dos anciãos vêm do texto de Lévi (tradução de Waite, 1896). O Bafomé é contado como símbolo, com a origem do nome e a diferença para o satanismo, e desenhado vestido. Ardhanarishvara é tratado como deus de religião viva. O aviso diz que violência não se equilibra, com o 180 e o 190.
+
+Textos em `src/lib/altar/guias/opostos.ts`, tela em `src/components/altar/PaginaDosOpostos.tsx`, desenhos em `scripts/desenhos/cenas-dos-opostos.mjs` (`--opostos`), testes em `tests/altar/opostos.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.

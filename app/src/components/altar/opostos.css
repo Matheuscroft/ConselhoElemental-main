@@ -1,0 +1,49 @@
+/* Os opostos (ADR-031, seção 60). A prateleira é a do som (`.som-prateleira`); aqui, a estrela, os pontos das figuras, a balança e os jeitos. As cores do fogo e da água da estrela são as dos elementos do app. */
+.opostos-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; scroll-margin-block-start: 76px; }
+.modulo-altar .opostos-secao p { margin: 0; }
+.opostos-secao > .elemental-hoje { margin-block-start: 0; }
+
+.opostos-estrela, .opostos-figura { position: relative; inline-size: min(100%, 28rem); margin-inline: auto; }
+.opostos-estrela > img, .opostos-figura > img { display: block; inline-size: 100%; block-size: auto; border-radius: 18px; }
+.opostos-estrela > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.opostos-estrela polygon { stroke-width: 12; stroke-linejoin: round; mix-blend-mode: screen; }
+.opostos-fogo { fill: rgb(255 138 74 / .34); stroke: #ffc08a; }
+.opostos-agua { fill: rgb(74 148 255 / .34); stroke: #a8d4ff; }
+.opostos-centro { fill: #fff3cf; opacity: 0; filter: blur(34px); transition: opacity .5s ease; }
+.opostos-estrela[data-juntos] .opostos-centro { opacity: .8; }
+
+.modulo-altar .opostos-prateleira { display: flex; flex-wrap: wrap; justify-content: center; margin-block: 0; }
+.opostos-prateleira > button { flex: 0 1 calc((100% - 16px) / 3); align-content: start; }
+.opostos-simbolo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.opostos-simbolo > header { text-align: center; }
+.modulo-altar .opostos-simbolo h3, .modulo-altar .opostos-jeito h3 { margin: 0; }
+.opostos-simbolo > header p { color: rgb(var(--el-gold)); }
+
+.opostos-figura button { position: absolute; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; translate: -50% -50%; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.opostos-figura i { inline-size: 20px; block-size: 20px; border: 2px solid #fff6da; border-radius: 50%; box-shadow: 0 0 0 2px rgb(20 14 44 / .6), inset 0 0 0 2px rgb(20 14 44 / .45), 0 0 12px rgb(255 226 150 / .7); }
+.opostos-figura [aria-pressed='true'] i { inline-size: 28px; block-size: 30px; border-width: 4px; border-color: rgb(var(--el-gold)); box-shadow: 0 0 0 2px rgb(20 14 44 / .7), inset 0 0 0 2px rgb(20 14 44 / .5), 0 0 18px 4px rgb(255 226 150 / .8); }
+.opostos-figura button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; }
+.opostos-parte { display: grid; gap: 4px; min-block-size: 6.4rem; align-content: start; padding: 12px 16px; border-inline-start: 2px solid rgb(var(--el-gold) / .7); }
+.opostos-parte strong { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+
+.opostos-balanca { display: block; inline-size: min(100%, 22rem); margin-inline: auto; overflow: visible; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 2.5; stroke-linecap: round; }
+.opostos-balanca .cheio { fill: rgb(var(--el-gold) / .3); }
+.opostos-balanca .opostos-trave { stroke-width: 6; transform-origin: 160px 40px; }
+.opostos-balanca g, .opostos-balanca .opostos-trave { transition: transform .45s ease; }
+.opostos-balanca circle { transition: r .45s ease; }
+.opostos-peso-a { fill: #ffb27a; stroke: none; }
+.opostos-peso-b { fill: #9ccbff; stroke: none; }
+.opostos-regua > div { display: flex; justify-content: space-between; gap: 12px; font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+.opostos-regua input { inline-size: 100%; min-block-size: 44px; }
+
+.opostos-jeitos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.opostos-jeitos button { display: grid; justify-items: center; align-content: start; gap: 6px; flex: 0 1 calc((100% - 16px) / 3); min-inline-size: 76px; padding: 12px 4px 10px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.opostos-jeitos svg { inline-size: 56px; block-size: auto; fill: none; stroke: rgb(var(--el-gold)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.opostos-jeitos svg .cheio { fill: rgb(var(--el-gold) / .75); }
+.opostos-jeitos button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.opostos-jeitos button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.opostos-jeito { display: grid; gap: 12px; }
+.opostos-jeito > :is(h3, small) { text-align: center; }
+.opostos-jeito > small { margin-block-start: -8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+
+@media (prefers-reduced-motion: reduce) { .opostos-centro, .opostos-balanca :is(g, .opostos-trave, circle) { transition: none; } }
