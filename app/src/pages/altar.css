@@ -676,7 +676,23 @@
 .taoismo-sinal { font-size: var(--ds-text-hero); line-height: 1.1; color: rgb(var(--el-gold)); text-align: center; }
 .taoismo-contas b { margin-inline-end: 8px; font-size: var(--ds-text-title); font-weight: 500; }
 .taoismo-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (prefers-reduced-motion: reduce) { .taoismo-gira { transition: none; } }
+.taoismo-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.taoismo-lamparina { overflow: visible; }
+.taoismo-luz-da-lamparina, .taoismo-chama, .taoismo-oleo { transition: scale var(--ds-duration-reveal) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease), translate var(--ds-duration-reveal) var(--ds-ease); }
+.taoismo-luz-da-lamparina { transform-origin: 120px 104px; }
+.taoismo-luz-da-lamparina[data-nivel='0'] { scale: .5; opacity: .45; }
+.taoismo-luz-da-lamparina[data-nivel='1'] { scale: .8; opacity: .75; }
+.taoismo-chama { transform-origin: 120px 138px; }
+.taoismo-chama[data-nivel='0'] { scale: .45; }
+.taoismo-chama[data-nivel='1'] { scale: .75; }
+.taoismo-gente { fill: rgb(38 62 88); stroke: rgb(var(--el-gold) / .7); stroke-width: 2; }
+.taoismo-chao { fill: rgb(var(--el-gold) / .7); }
+.taoismo-sobe { fill: none; stroke: rgb(255 246 214 / .75); stroke-width: 2.5; stroke-linecap: round; }
+.taoismo-pe { fill: rgb(96 66 30); stroke: rgb(var(--el-gold)); stroke-width: 2; }
+.taoismo-ponto { fill: rgb(20 32 52); stroke: rgb(var(--el-gold)); stroke-width: 2; }
+.taoismo-ponto[data-aceso] { fill: rgb(255 246 214); }
+.taoismo-aberto .taoismo-fio { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .taoismo-gira, .taoismo-luz-da-lamparina, .taoismo-chama, .taoismo-oleo { transition: none; } }
 
 /* A Magia do Caos (ADR-031, seção 25): a estrela usa `.casa-bruxa`, e a roda das cores, `.wicca-circulo`. */
 .caos-frase { margin: 0; text-align: center; }
