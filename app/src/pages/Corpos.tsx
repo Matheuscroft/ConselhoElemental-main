@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { Aura } from '@/components/corpos/Aura';
 import { CorposDoMago } from '@/components/corpos/CorposDoMago';
+import { EuPorInteiro } from '@/components/corpos/EuPorInteiro';
 import { areaHref } from '@/components/elemental/navigation';
 import { AppLayout } from '@/components/layout';
 import { useCalendarioLocal } from '@/components/oficio/useCalendarioLocal';
@@ -37,7 +38,16 @@ export function Corpos() {
   const manchas = useMemo(() => ver.manchas ? manchasDe({ habits, sombras: sombrasDe(itens), mares, saude, soltos: ver.soltos }, hoje, dailyDateKey) : [], [ver.manchas, ver.soltos, habits, itens, mares, saude, hoje]);
   const soltar = ({ id, ultima }: Mancha) => mudarVer({ soltos: { ...ver.soltos, [id]: ultima! } });
   const mudarVer = (parte: Partial<Ver>) => { const novo = { ...ver, ...parte }; setVer(novo); try { localStorage.setItem(CHAVE, JSON.stringify(novo)); } catch { /* vale só nesta visita */ } };
+  const [params] = useSearchParams(), eu = params.get('eu');
   const trocar = (id: SistemaId) => { setSistemaId(id); setAberta(null); };
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [eu]);
+  if (eu !== null) return <AppLayout>
+    <div className="elemental-system liceu modulo-altar modulo-corpos">
+      <nav className="ds-trilha" aria-label="Navegação de Eu por inteiro"><Link className="ds-elo" to="/corpos"><ArrowLeft size={16} aria-hidden="true" />Corpos</Link></nav>
+      <EuPorInteiro key={eu} pedido={eu} leituras={leituras} />
+    </div>
+  </AppLayout>;
 
   return <AppLayout>
     <div className="elemental-system liceu modulo-corpos">
@@ -51,6 +61,7 @@ export function Corpos() {
         <button type="button" aria-pressed={ver.manchas} onClick={() => mudarVer({ manchas: !ver.manchas })}>Manchas</button>
         {integradas.length > 0 && <button type="button" aria-pressed={ver.marcas} onClick={() => mudarVer({ marcas: !ver.marcas })}>Marcas das sombras</button>}
       </div>
+      <Link className="eu-entrada" to="/corpos?eu="><Sparkles size={22} aria-hidden="true" /><span><strong>Eu por inteiro</strong><small>Eu penso, sinto, quero, faço e sou, cada um no seu corpo</small></span><ChevronRight size={18} aria-hidden="true" /></Link>
       <section className="ds-moldura" aria-labelledby="corpos-lista">
         <h2 id="corpos-lista" className="ds-titulo-ornado">{sistema.nome === 'Quatro' ? 'Quatro corpos' : `${sistema.nome} corpos`}</h2>
         <p className="liceu-nota corpos-origem">{sistema.origem}{sistema.id === 'sete' && <><br /><Link className="ds-elo" to="/altar?teosofia=">Conhecer a Teosofia</Link></>}</p>

@@ -30,7 +30,7 @@ export default function PaginaDosOpostos({ aberta }: { aberta: string }) {
     <section className="ds-moldura opostos-secao" aria-labelledby="opostos-cuidado">
       <h2 id="opostos-cuidado" className="ds-titulo-ornado">Com cuidado</h2>
       <p>{TEXTOS.aviso}</p>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=hermetismo">A lei da polaridade, no Hermetismo</Link><Link className="ds-elo" to="/altar?ponte=opostos">Quem mais fala de opostos</Link><Link className="ds-elo" to="/altar?sonhos=jung">Jung e os sonhos</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=hermetismo">A lei da polaridade, no Hermetismo</Link><Link className="ds-elo" to="/altar?ponte=opostos">Quem mais fala de opostos</Link><Link className="ds-elo" to="/altar?jung=">Jung e o inconsciente</Link></nav>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS.deOnde}</p>
     </section>

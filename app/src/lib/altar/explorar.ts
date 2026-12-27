@@ -46,7 +46,8 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
-  { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung ego sombra inconsciente arquétipo persona cordão de prata desdobramento conscienciologia experiência fora do corpo' },
+  { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
+  { id: 'jung', nome: 'Jung e o inconsciente', texto: 'A máscara, a sombra, os nós e as figuras do fundo, numa ilha', para: '/altar?jung=', tambem: 'psicologia ego eu persona sombra anima animus arquétipo complexo inconsciente coletivo si-mesmo self individuação sincronicidade mandala introvertido extrovertido mbti nise da silveira sabina spielrein imaginação ativa livro vermelho' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
   { id: 'guarda', nome: 'Quem caminha comigo', texto: 'Anjo da guarda, mentor, guias, ancestrais, Exu e até quem pesa, numa roda', para: '/altar?compendio=guarda', tambem: 'anjo da guarda espírito protetor daimon gênio mentor espiritual guia ancestral qarin jinn encosto obsessor dibuk eu superior' },
@@ -115,7 +116,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Espírita e brasileira', ids: 'espiritismo passe-espirita mediunidade-e-psicografia racionalismo-cristao cultura-racional vale-do-amanhecer' },
       { nome: 'Outras', ids: 'fe-baha-i zoroastrismo samaritanos-drusos-iazidis-e-mandeus' }] },
   { id: 'moderna', nome: 'Moderna e mental', curto: 'Moderna', x: 86, y: 49, proprio: 'O foco é a mente: imaginar, testar e anotar o que aconteceu.', confunda: 'É nova: quase tudo aqui nasceu do século XIX para cá, mesmo quando se apresenta como antigo.',
-    paginas: ['caos', 'sonhos'], partes: [
+    paginas: ['caos', 'sonhos', 'jung'], partes: [
       { nome: 'Magia do caos', ids: 'magia-do-caos sigilos servidores tulpa egregora tecnomagia-e-tecnopaganismo' },
       { nome: 'Pensamento e imaginação', ids: 'novo-pensamento lei-da-atracao visualizacao-criativa psiquica-e-intuitiva' },
       { nome: 'Nova Era', ids: 'nova-era mestres-ascensos-e-chama-violeta registros-akashicos eckankar unitario-universalismo' },
@@ -206,7 +207,7 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'hermetica', quem: 'Alquimia', texto: 'Separar, limpar e depois casar o Sol com a Lua.', para: '/altar?alquimia=juntar' },
     { porta: 'antiga', quem: 'Grécia', texto: 'Hermes pôs a vara entre duas serpentes que brigavam, e elas pararam.', para: '/altar?opostos=caduceu' },
     { porta: 'antiga', quem: 'Roma', texto: 'Jano, o deus das portas, com um rosto para cada lado.', para: '/altar?opostos=jano' },
-    { porta: 'moderna', quem: 'Jung', texto: 'O que se esconde de dia aparece no sonho, para equilibrar.', para: '/altar?sonhos=jung' }] },
+    { porta: 'moderna', quem: 'Jung', texto: 'O que a pessoa não aceita em si vira sombra. O trabalho é olhar para os dois lados.', para: '/altar?jung=' }] },
 ];
 export const pontePorId = (id: string | null | undefined) => PONTES.find(ponte => ponte.id === id);
 export const pontesDaPorta = (id: GrupoDeCaminho) => PONTES.filter(ponte => ponte.vozes.some(voz => voz.porta === id));
