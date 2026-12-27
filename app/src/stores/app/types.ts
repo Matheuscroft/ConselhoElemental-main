@@ -370,6 +370,14 @@ export interface AppState {
   desligarCicloMenstrual: () => void;
   guardarDiaMenstrual: (dia: string, entrada: import('@/lib/enfermaria/ciclo-menstrual').EntradaDoDia) => void;
   apagarCicloMenstrual: () => void;
+  // Vícios (ADR-041).
+  acompanharVicio: (tipo: import('@/lib/enfermaria/tipos').TipoDeVicio, entrada: import('@/lib/enfermaria/vicios').EntradaDoVicio) => string;
+  mudarVicio: (id: string, entrada: import('@/lib/enfermaria/vicios').EntradaDoVicio) => void;
+  ligarVicio: (id: string, ligado: boolean) => void;
+  planejarVicio: (id: string, puxou: string, saida: string) => void;
+  guardarDiaDoVicio: (id: string, dia: string, entrada?: Omit<import('@/lib/enfermaria/tipos').DiaDoVicio, 'id' | 'kind' | 'vicio' | 'de' | 'dia'>) => void;
+  apagarVicio: (id: string) => void;
+  mostrarOnda: (mostrar: boolean) => void;
   // A boca na Enfermaria (ADR-027).
   ligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId, meta: number) => void;
   desligarCuidadoDaBoca: (id: import('@/lib/enfermaria/rotina-da-boca').CuidadoDaBocaId) => void;

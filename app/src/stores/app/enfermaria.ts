@@ -18,6 +18,7 @@ import { conferirParaLevar, conferirSessao, idDaSessao, paraLevar } from '@/lib/
 import {
   atendimentosDe, donoDoCaderno, ehDiaDoCiclo, ehDoCaderno, idDoDiaDoCiclo, problemasDe,
   receitasDe, type Atendimento, type DiaDoCiclo, type ItemDaEnfermaria, type Nota, type NotaDaSessao, type Receita, type RegistroDaEnfermaria,
+  type AjustesDoVicio, type DiaDoVicio, type TipoDeVicio,
 } from '@/lib/enfermaria/tipos';
 import { arquivosDoSorriso } from '@/lib/enfermaria/sorriso';
 import type { Local } from '@/lib/enfermaria/corpo';
@@ -25,7 +26,8 @@ import { CICLO_DA_LUZ, NOME_DA_LUZ, PONTOS_DA_LUZ, REF_DA_LUZ, cicloDaLuz } from
 import { idDaParteDoCorpo, prepararParteDoCorpo, type DadosDaParteDoCorpo } from '@/lib/enfermaria/corpo-de-cada-um';
 import { conferirVacina, vacinasDe, type EntradaDeVacina } from '@/lib/enfermaria/vacinas';
 import { ID_DOS_AJUSTES, ajustesDoCiclo, cicloLigado, conferirCostume, conferirDiaMenstrual, diasMenstruaisDe, ehDoCicloMenstrual, idDoDiaMenstrual, type EntradaDoDia } from '@/lib/enfermaria/ciclo-menstrual';
-import { adicionarCartao, lerPainel, paraGravar } from '@/lib/santuario/painel';
+import { conferirDiaDoVicio, conferirVicio, diasDoVicio, idDoDiaDoVicio, idDoVicio, vicioPorId, type EntradaDoVicio } from '@/lib/enfermaria/vicios';
+import { adicionarCartao, lerPainel, paraGravar, removerCartao } from '@/lib/santuario/painel';
 import type { Habit, RecurrenceConfig, RecurrenceType } from '@/types';
 import type { StoreGet, StoreSet } from './types';
 
@@ -269,6 +271,39 @@ export function createEnfermariaSlice(set: StoreSet, get: StoreGet) {
       if (registro) guardarRegistro(registro); else tirarRegistros(new Set([idDoDiaMenstrual(dia)]));
     },
     apagarCicloMenstrual: () => set(state => ({ saudeRegistros: state.saudeRegistros.filter(r => !ehDoCicloMenstrual(r)) })),
+
+    /** Vícios (ADR-041). Começa a acompanhar, ou volta a um desligado sem perder o que já tinha. Não paga. */
+    acompanharVicio: (tipo: TipoDeVicio, entrada: EntradaDoVicio): string => {
+      const certo = conferirVicio(tipo, entrada), id = idDoVicio(tipo === 'outro' ? `outro:${crypto.randomUUID()}` : tipo), antes = vicioPorId(get().saudeRegistros, id);
+      guardarRegistro({ id, kind: 'nota', vicio: 'ajustes', tipo, ...certo, planos: antes?.planos, desde: antes?.desde ?? hoje(), criadoEm: antes?.criadoEm ?? new Date().toISOString(), ligado: true });
+      return id;
+    },
+    mudarVicio: (id: string, entrada: EntradaDoVicio) => {
+      const antes = vicioPorId(get().saudeRegistros, id);
+      if (antes) guardarRegistro({ ...antes, ...conferirVicio(antes.tipo, entrada) });
+    },
+    /** Desligar esconde e guarda; ligar de novo traz tudo de volta. */
+    ligarVicio: (id: string, ligado: boolean) => {
+      const antes = vicioPorId(get().saudeRegistros, id);
+      if (antes) guardarRegistro({ ...antes, ligado });
+    },
+    planejarVicio: (id: string, puxou: string, saida: string) => {
+      const antes = vicioPorId(get().saudeRegistros, id);
+      if (antes) guardarRegistro({ ...antes, planos: { ...antes.planos, [puxou]: saida } });
+    },
+    /** Grava o dia inteiro. `undefined` ou nada anotado tira o dia. */
+    guardarDiaDoVicio: (id: string, dia: string, entrada?: Omit<DiaDoVicio, 'id' | 'kind' | 'vicio' | 'de' | 'dia'>) => {
+      const vicio: AjustesDoVicio | undefined = vicioPorId(get().saudeRegistros, id);
+      if (!vicio?.ligado) throw new Error('Isto não está mais sendo acompanhado.');
+      const registro = entrada ? conferirDiaDoVicio(vicio, dia, entrada, hoje()) : null;
+      if (registro) guardarRegistro(registro); else tirarRegistros(new Set([idDoDiaDoVicio(id, dia)]));
+    },
+    apagarVicio: (id: string) => tirarRegistros(new Set([id, ...diasDoVicio(get().saudeRegistros, id).map(d => d.id)])),
+    /** O cartão "A onda" só entra no Santuário quando a pessoa pede. */
+    mostrarOnda: (mostrar: boolean) => {
+      const painel = lerPainel(get().user.painelSantuario);
+      get().updateUser({ painelSantuario: paraGravar(mostrar ? adicionarCartao(painel, 'onda') : removerCartao(painel, 'onda')) });
+    },
 
     anotarParaLevar: (atendimentoId: string, texto: string) => {
       if (!atendimento(atendimentoId)) throw new Error('Este atendimento não existe mais.');
