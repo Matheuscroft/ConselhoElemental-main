@@ -1317,6 +1317,30 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Pontos e dados:** nada muda e nada é guardado. Um gesto pode ir para os Encargos, como nas outras páginas.
 - **Arquivos:** `lib/altar/guias/tesouros-do-corpo.ts`, `components/altar/TesourosDoCorpo.tsx`, três cenas em `scripts/desenhos/cenas-do-taoismo.mjs` (`--taoismo`), `tests/altar/tesouros-do-corpo.test.mjs`.
 
+### 66. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
+- **A oficina é o índice**, com treze lugares: as velas (6), as cores (5), o fogo com cuidado (4), os nós (6), os fios e fitas (5), os talismãs pelo mundo (6), as coisas da sorte (5), do que se faz (6), os sinais (5), a bancada (5), depois de pronto (5), funciona? (6) e o caderno, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou como se faz, um exemplo de hoje, uma pergunta e três gestos.
+- **A bancada ensina a fazer** (pergunta de Matheus: "vai ensinar a fazer talismas?"): oito fins, sete materiais, nove cores, sete sinais e uma frase. O fim já sugere o resto, a pessoa troca o que quiser e a peça desenhada muda junto. Sai uma receita: o que separar, os passos, onde ele fica e um combinado de "se eu tocar nele, então faço isto". As combinações são sugestões do app, e a página diz isso.
+- **Levar ao Altar:** abre a folha Novo objeto que já existe, com nome, tipo, para quê, compromisso e frase preenchidos. Só fica guardado o que a pessoa salva ali. O gesto também pode virar encargo, sem o assunto da página.
+- **O talismã é um lembrete.** A página conta o estudo da bola da sorte, de 2010, e a repetição maior de 2014, que não achou o efeito; e o que se mediu dos planos de "se, então".
+- **Limites escritos:** não protege de acidente, doença ou violência, não traz sorte garantida e não muda a vontade de outra pessoa. Avisa sobre vela sem ninguém por perto, oxigênio, chumbo, cordão em bebê, símbolo que é de outro povo, medo de ficar sem e quem vende medo, e aponta 193, 180, 190, 192, 188 e o CAPS.
+- **Desenhos próprios:** 66 (`scripts/desenhos/cenas-dos-talismas.mjs`), com a opção `--talismas`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
+- **Os opostos** (seção 60) passam a citar os dois pilares da Cabala, Misericórdia e Severidade, com o do meio que equilibra, e levam à Árvore da Vida, porque Matheus reparou que eram o mesmo assunto.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-um-talisma` e `uma-vela-com-hora`, valem como qualquer ritual, e a peça vale como qualquer objeto. Testes em `tests/altar/talismas-por-dentro.test.mjs`.
+
+### 68. O céu dos povos daqui (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?ceu=<figura, estação da cruz, história, passo do rio ou povo>`, pela porta dos povos indígenas em Explorar e pela ponte do céu. É a primeira das páginas dos povos do Brasil; depois vêm Guarani, Yanomami e Encantados, Toré e Jurema. O guia é `lib/altar/guias/ceu.ts`.
+- **O céu que gira:** o céu das oito da noite, visto de quem deita no chão, com 222 estrelas em seus lugares de verdade, a Via Láctea e as manchas escuras. A pessoa muda a época do ano e escolhe entre o sul e o norte, ou toca numa figura e o céu gira até ela. "Chegar perto" aumenta a figura. As contas ficam em `ceu-estrelas.ts`, sem internet nem localização.
+- **Quatro figuras** do céu tupi-guarani: o Homem Velho, o Veado, a Ema e a Anta do Norte, uma para cada estação. Cada uma traz o nome em guarani, as estrelas numeradas, o que avisa no sul e no norte, a história, quem contou e como achar.
+- **Mais quatro partes:** o Cruzeiro do Sul como ponteiro das estações; quatro histórias (o Caminho da Anta, a Onça, a mulher da Lua e o enxame); o ano do povo Desana, em dez passos de chuva, peixe, inseto e roça; e um pouco dos Kaingang, Tukano, Guarani e Tupinambá.
+- **Respeito:** cada coisa diz de que povo é e quem contou, com autores indígenas citados pelo nome. O céu dos espíritos, que é dos pajés, fica de fora, e a página diz isso. Não ensina rito, canto de cura nem medicina.
+- **O que é escolha nossa:** o contorno das figuras é desenho do app, feito em cima das estrelas que as fontes citam, e elas nem sempre concordam. As fontes estão no fim da página.
+- **Desenhos próprios:** quatro cenas e a capa (`scripts/desenhos/cenas-do-ceu.mjs`, com a opção `--ceu`), e as figuras em `ceu-figuras.ts`.
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/ceu.test.mjs`, que conferem cada estrela com o motor de astronomia do app.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.

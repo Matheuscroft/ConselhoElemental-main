@@ -5,7 +5,8 @@
 .povos-comandos input { inline-size: 100%; min-block-size: 44px; }
 .povos-lugar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-.povos-escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.povos-escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .povos-escolha { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .povos-escolha button, .povos-estacoes button { border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
 .povos-escolha button { display: grid; justify-items: center; align-content: space-between; gap: 8px; padding: 12px 6px 10px; }
 .povos-escolha svg { inline-size: 72px; block-size: 64px; }
