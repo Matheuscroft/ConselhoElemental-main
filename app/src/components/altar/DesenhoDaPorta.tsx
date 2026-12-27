@@ -21,6 +21,7 @@ const TRACOS: Readonly<Record<GrupoDeCaminho | PonteId, ReactNode>> = {
   ervas: <path d="M10 38C8 20 18 9 39 9c1 20-9 31-25 28M10 40 30 19" />,
   selos: <><circle cx="24" cy="24" r="17" /><path d="M15 30l9-16 9 16zM24 14v20" /></>,
   protecao: <path d="M24 6l15 5c0 15-5 25-15 31C14 36 9 26 9 11z" />,
+  pocoes: <><path d="M19 6h10M21 6v11L10 36a4 4 0 0 0 4 6h20a4 4 0 0 0 4-6L27 17V6M14 30h20" /><circle cx="21" cy="36" r="1.6" /><circle cx="28" cy="35" r="1.6" /></>,
   energia: <><circle cx="24" cy="24" r="5" /><path d="M24 12a12 12 0 0 1 12 12M36 24a12 12 0 0 1-12 12M24 36a12 12 0 0 1-12-12M24 4a20 20 0 0 1 20 20M24 44A20 20 0 0 1 4 24" /></>,
   sopro: <path d="M6 18h23a6 6 0 1 0-6-6M6 26h32a6 6 0 1 1-6 6M6 34h15a5 5 0 1 1-5 5" />,
   opostos: <path d="M24 5l16 28H8zM24 43 8 15h32z" />,

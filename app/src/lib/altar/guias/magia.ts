@@ -96,6 +96,7 @@ export const DESTINOS: readonly Destino[] = [
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'Um campo à noite para lembrar, perceber e entender o sonho', para: '/altar?sonhos=' },
   { id: 'videncia', nome: 'Adivinhação e vidência', texto: 'Uma sala com água, espelho, xícara, mão, fio e cartas', para: '/altar?videncia=' },
   { id: 'protecao', nome: 'Proteção e limpeza', texto: 'Um castelo para limpar, guardar e saber o que pesa', para: '/altar?protecao=' },
+  { id: 'pocoes', nome: 'Poções', texto: 'Uma estante de frascos, cada um com a sua história', para: '/altar?pocoes=' },
   { id: 'jung', nome: 'Jung e o inconsciente', texto: 'Uma ilha para olhar a máscara, a sombra e o que mora embaixo', para: '/altar?jung=' },
   { id: 'cabala', nome: 'Cabala', texto: 'Um pomar para ler, reparar e tratar bem os outros', para: '/altar?cabala=' },
   { id: 'mesopotamia', nome: 'Mesopotâmia', texto: 'Sete portões, quatro ventos e um rei que perde o amigo', para: '/altar?mesopotamia=' },
@@ -113,13 +114,13 @@ export interface PerguntaDeComeco { id: string; pergunta: string; opcoes: readon
 /** A primeira pesa mais: é ela que diz do que a pessoa gosta. */
 export const PERGUNTAS: readonly PerguntaDeComeco[] = [
   { id: 'gosto', pergunta: 'O que mais te chama?', opcoes: [
-    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, fengshui: 5, natural: 5, protecao: 5, wicca: 4 } },
+    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, fengshui: 5, natural: 5, protecao: 5, pocoes: 5, wicca: 4 } },
     { id: 'deuses', nome: 'Deuses e histórias', para: { grecia: 5, egito: 5, mesopotamia: 5, nordica: 5, hinduismo: 5, celta: 4, wicca: 4 } },
     { id: 'simbolos', nome: 'Símbolos e mistérios', para: { arvore: 5, cabala: 5, sonhos: 5, jung: 5, videncia: 5, alquimia: 5, hermetismo: 5, cerimonial: 5, teosofia: 5, gnosticismo: 5, geomancia: 5, teurgia: 5, angelica: 5, kundalini: 4, caos: 4 } },
     { id: 'silencio', nome: 'Silêncio e sabedoria', para: { budismo: 5, taoismo: 5, iching: 5, yoga: 5, hinduismo: 4, hermetismo: 4, som: 5 } },
   ] },
   { id: 'jeito', pergunta: 'De que jeito você aprende?', opcoes: [
-    { id: 'fazendo', nome: 'Fazendo com as mãos', para: { bruxaria: 3, wicca: 2, cerimonial: 3, grecia: 1, budismo: 1, elementos: 2, popular: 3, natural: 3, protecao: 3, videncia: 3, geomancia: 3, fengshui: 2, yoga: 2 } },
+    { id: 'fazendo', nome: 'Fazendo com as mãos', para: { bruxaria: 3, wicca: 2, cerimonial: 3, grecia: 1, budismo: 1, elementos: 2, popular: 3, natural: 3, protecao: 3, pocoes: 2, videncia: 3, geomancia: 3, fengshui: 2, yoga: 2 } },
     { id: 'lendo', nome: 'Lendo e estudando', para: { arvore: 3, cabala: 3, teosofia: 2, egito: 3, mesopotamia: 3, nordica: 2, iching: 2, hermetismo: 2, gnosticismo: 3, angelica: 3, natural: 2, celta: 1 } },
     { id: 'sentindo', nome: 'Parando para sentir', para: { budismo: 3, taoismo: 3, yoga: 3, kundalini: 3, sonhos: 3, teurgia: 2, roda: 2, hinduismo: 2, alquimia: 1, teosofia: 2, som: 3 } },
     { id: 'inventando', nome: 'Inventando o meu jeito', para: { caos: 5, elementos: 3, jung: 3, alquimia: 2, celta: 2, iching: 1, nordica: 1 } },
