@@ -46,6 +46,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'umbanda', nome: 'Umbanda', texto: 'Uma gira do começo ao fim, os guias e a primeira visita', para: '/altar?umbanda=', tambem: 'terreiro caboclo preto-velho erê exu pombagira zé pelintra ponto passe zélio' },
   { id: 'candomble', nome: 'Candomblé', texto: 'Doze orixás numa paisagem que se toca, as nações e a casa', para: '/altar?candomble=', tambem: 'orixá axé ogum oxóssi xangô iansã oxum iemanjá oxalá nanã búzios vodum inquice terreiro ketu jeje angola' },
   { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
+  { id: 'ceu', nome: 'O céu dos povos daqui', texto: 'A Ema, o Homem Velho e o ano do rio, num céu que gira', para: '/altar?ceu=', tambem: 'indígena índio tupi guarani tupinambá desana tukano kaingang tembé constelação estrelas astronomia via láctea cruzeiro do sul plêiades três marias eclipse anta veado onça' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
@@ -107,7 +108,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Caribe e Américas', ids: 'santeria-lucumi palo vodu-haitiano voodoo-da-louisiana rastafari obeah-winti-e-orisha-de-trinidad maria-lionza espiritismo-latino-e-caribenho' },
       { nome: 'África', ids: 'ifa ioruba-e-outras-religioes-africanas vodum-da-africa-ocidental akan-gana-e-costa-do-marfim curadores-do-sul-da-africa' }] },
   { id: 'indigena', nome: 'Povos indígenas e xamânica', curto: 'Indígena', x: 84, y: 79, proprio: 'A terra, os bichos e os antepassados são parentes.', confunda: 'Cada povo tem o seu caminho. "Xamã" é palavra da Sibéria, que virou nome geral para coisas bem diferentes.',
-    paginas: [], partes: [
+    paginas: ['ceu'], partes: [
       { nome: 'No Brasil', ids: 'pajelanca guarani tore santo-daime uniao-do-vegetal barquinha' },
       { nome: 'Nas Américas', ids: 'andina mapuche-machi asteca-e-maia povos-da-america-do-norte igreja-nativa-americana' },
       { nome: 'Oceania e Sudeste da Ásia', ids: 'havaiana-ho-oponopono maori-tohunga aborigene-australiana filipina-babaylan-e-indonesia-dukun javanesa-kejawen-e-hinduismo-de-bali' },
@@ -165,7 +166,9 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'hermetica', quem: 'Magia dos planetas', texto: 'Cada planeta tem um dia, um metal, um quadrado de números e um selo.', para: '/altar?compendio=planetas' },
     { porta: 'hermetica', quem: 'Gnosticismo', texto: 'Aqui o céu é barreira: sete guardas que a alma precisa passar.', para: '/altar?gnosticismo=' },
     { porta: 'antiga', quem: 'Egito', texto: 'O Sol atravessa doze horas de noite e renasce de manhã.', para: '/altar?egito=' },
-    { porta: 'antiga', quem: 'Roma', texto: 'Um calendário cheio de festas, com um deus para cada data.', para: '/altar?grecia=' }] },
+    { porta: 'antiga', quem: 'Roma', texto: 'Um calendário cheio de festas, com um deus para cada data.', para: '/altar?grecia=' },
+    { porta: 'indigena', quem: 'Guaranis', texto: 'Uma Ema feita de estrelas e de manchas escuras avisa que o inverno chegou.', para: '/altar?ceu=ema' },
+    { porta: 'indigena', quem: 'Desanas, no Rio Negro', texto: 'A chuva leva o nome da constelação que está se pondo, e o peixe sobe com ela.', para: '/altar?ceu=jararaca' }] },
   { id: 'espiritos', nome: 'Anjos e espíritos', parece: 'Alguém que não se vê acompanha, avisa ou protege.', muda: 'Anjo, daimon, gênio, guia e espírito de grimório não são a mesma figura com outro nome.', tema: 'anjos', mais: [], vozes: [
     { porta: 'crista', quem: 'Judaísmo e cristianismo', texto: 'Anjos em ordens, enviados por Deus. Um deles anda ao lado de cada pessoa.', para: '/altar?compendio=anjos' },
     { porta: 'crista', quem: 'Espiritismo', texto: 'Espíritos são pessoas que já viveram e continuam aprendendo. Um deles cuida de cada um.', para: '/altar?compendio=guarda&item=mentor' },
