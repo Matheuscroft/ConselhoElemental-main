@@ -66,7 +66,7 @@ export default function PaginaDaWicca({ aberta }: { aberta: string }) {
     <DeusaEDeus aoUsar={setUsar} />
     <Circulo />
 
-    <section ref={forca} className="ds-moldura" aria-labelledby="wicca-forca">
+    <section ref={forca} className="ds-moldura wicca-forca" aria-labelledby="wicca-forca">
       <h2 id="wicca-forca" className="ds-titulo-ornado">{FORCA.nome}</h2>
       <p>{FORCA.abertura}</p>
       <ol className="wicca-passos">{FORCA.passos.map(passo => <li key={passo.nome}><strong>{passo.nome}</strong><p>{passo.noRito}</p><small>No dia a dia: {passo.naVida[0].toLowerCase() + passo.naVida.slice(1)}</small></li>)}</ol>
