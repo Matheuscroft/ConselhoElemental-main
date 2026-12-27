@@ -47,6 +47,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'candomble', nome: 'Candomblé', texto: 'Doze orixás numa paisagem que se toca, as nações e a casa', para: '/altar?candomble=', tambem: 'orixá axé ogum oxóssi xangô iansã oxum iemanjá oxalá nanã búzios vodum inquice terreiro ketu jeje angola' },
   { id: 'quimbanda', nome: 'Quimbanda', texto: 'Três Exus na encruzilhada, a Pombagira e a fama', para: '/altar?quimbanda=', tambem: 'exu pombagira esquerda povo da rua maria padilha tranca-ruas kimbanda macumba' },
   { id: 'ceu', nome: 'O céu dos povos daqui', texto: 'A Ema, o Homem Velho e o ano do rio, num céu que gira', para: '/altar?ceu=', tambem: 'indígena índio tupi guarani tupinambá desana tukano kaingang tembé constelação estrelas astronomia via láctea cruzeiro do sul plêiades três marias eclipse anta veado onça' },
+  { id: 'guarani', nome: 'Guarani', texto: 'O mundo que se acende, o espírito que é nome, o milho e as histórias', para: '/altar?guarani=', tambem: 'indígena índio mbya mbyá kaiowá nhandeva ñandeva nhanderu nhamandu tupã jakaira karai opy tekoa aldeia milho beija-flor coruja ipê tangará urutau tatu quati terra sem mal batismo nome-alma bem viver ayvu rapyta sandra benites' },
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
@@ -110,7 +111,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Caribe e Américas', ids: 'santeria-lucumi palo vodu-haitiano voodoo-da-louisiana rastafari obeah-winti-e-orisha-de-trinidad maria-lionza espiritismo-latino-e-caribenho' },
       { nome: 'África', ids: 'ifa ioruba-e-outras-religioes-africanas vodum-da-africa-ocidental akan-gana-e-costa-do-marfim curadores-do-sul-da-africa' }] },
   { id: 'indigena', nome: 'Povos indígenas e xamânica', curto: 'Indígena', x: 84, y: 79, proprio: 'A terra, os bichos e os antepassados são parentes.', confunda: 'Cada povo tem o seu caminho. "Xamã" é palavra da Sibéria, que virou nome geral para coisas bem diferentes.',
-    paginas: ['ceu'], partes: [
+    paginas: ['ceu', 'guarani'], partes: [
       { nome: 'No Brasil', ids: 'pajelanca guarani tore santo-daime uniao-do-vegetal barquinha' },
       { nome: 'Nas Américas', ids: 'andina mapuche-machi asteca-e-maia povos-da-america-do-norte igreja-nativa-americana' },
       { nome: 'Oceania e Sudeste da Ásia', ids: 'havaiana-ho-oponopono maori-tohunga aborigene-australiana filipina-babaylan-e-indonesia-dukun javanesa-kejawen-e-hinduismo-de-bali' },
@@ -154,7 +155,7 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'crista', quem: 'Judaísmo', texto: 'O nigun: uma melodia sem letra, cantada em roda.', para: '/altar?cabala=cantar' },
     { porta: 'crista', quem: 'Islã', texto: 'O dhikr, que quer dizer lembrança: nomes e louvores de Deus, em voz alta ou em silêncio.', para: '/altar?som=dhikr' },
     { porta: 'afro', quem: 'Umbanda e candomblé', texto: 'O canto e o tambor são parte da cerimônia, e toca quem foi preparado.', para: '/altar?som=ponto' },
-    { porta: 'indigena', quem: 'Guarani', texto: 'A palavra é sagrada: vem de Nhanderu e passa pela boca de quem fala.', para: '/altar?compendio=guarani' },
+    { porta: 'indigena', quem: 'Guarani', texto: 'O espírito é também nome. Por isso se fala baixo, e antes de falar se escuta.', para: '/altar?guarani=nhee' },
     { porta: 'antiga', quem: 'Egito', texto: 'Ísis só cura Rá quando ele diz o nome secreto.', para: '/altar?som=nome-secreto' },
     { porta: 'popular', quem: 'Quem benze', texto: 'Uma reza baixinha, só para quem está ali.', para: '/altar?popular=benzimento' }] },
   { id: 'corpo', nome: 'Corpo e respiração', parece: 'O sopro liga o corpo ao que não se vê, e há um caminho por dentro.', muda: 'Os mapas não se encaixam. Chakra, campo de cinábrio e corpo astral vêm de lugares diferentes.', tema: 'corpos', mais: [], vozes: [

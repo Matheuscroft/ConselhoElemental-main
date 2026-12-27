@@ -73,7 +73,7 @@ export const INDIGENA: Readonly<Record<string, TextoLongo>> = {
   },
   guarani: {
     historia: 'Os Guarani vivem no Brasil, no Paraguai, na Argentina e na Bolívia. Mantêm língua, canto e reza apesar de séculos de violência e de perda de terra.',
-    crencas: 'A palavra é sagrada: vem de Nhanderu, o pai verdadeiro, e passa pela boca de quem fala. Em muitas histórias de criação, Tupã desce à terra com a ajuda da deusa Arasy e cria o que existe.',
+    crencas: 'O primeiro pai, Nhanderu, cria a si mesmo no escuro e depois cria a palavra, o amor e a humildade. Cada criança recebe um espírito que é também nome, vindo de uma das quatro moradas do céu. O milho, o canto e a casa de reza marcam o ano.',
   },
   'inuite-e-sami': {
     historia: 'São povos do extremo norte. Os inuítes vivem no Alasca, no Canadá, na Groenlândia e na Rússia. Os sámi, no norte da Escandinávia e da Rússia. As tradições mudam bastante de lugar para lugar.',
