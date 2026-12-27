@@ -563,6 +563,8 @@ Não há um significado único: cada tradição tem o seu.
 
 | Número | Sentidos | Fonte |
 |---|---|---|
+| 1 | Para os pitagóricos, a mônada: o começo de tudo, desenhada como um ponto dentro de um círculo | [Monad](https://en.wikipedia.org/wiki/Monad_(philosophy)) |
+| 2 | A díade pitagórica: o outro, o que já não é um só. Numênio, no século II, dizia que o um é Deus e o dois é a matéria | [Dyad](https://en.wikipedia.org/wiki/Dyad_(philosophy)) |
 | 3 | Trindade cristã; Trimurti; os três corpos do Buda; deidades tríplices em muitas mitologias | [Triple deity](https://en.wikipedia.org/wiki/Triple_deity), [Trinity](https://en.wikipedia.org/wiki/Trinity), [Trimurti](https://en.wikipedia.org/wiki/Trimurti), [Trikaya](https://en.wikipedia.org/wiki/Trikaya) |
 | 4 | Os quatro elementos, que os pitagóricos também liam na tetractys; azar em muitas culturas do Leste Asiático | [Tetractys](https://en.wikipedia.org/wiki/Tetractys), [Classical element](https://en.wikipedia.org/wiki/Classical_element), [4](https://en.wikipedia.org/wiki/4) |
 | 7 | Os sete planetas clássicos e os dias da semana. Para os pitagóricos, 3 do espírito com 4 da matéria | [7](https://en.wikipedia.org/wiki/7) |

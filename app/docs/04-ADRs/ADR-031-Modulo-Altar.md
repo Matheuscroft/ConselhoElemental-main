@@ -968,7 +968,31 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 
 As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
 
-### 55. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
+### 55. Assuntos novos em páginas que já existiam (pedido de Matheus em 26/12/2026)
+
+Matheus trouxe uma lista grande de símbolos e pediu para começar pelos lugares que já existem, sem juntar tudo numa página só. Nada daqui vale ponto nem se guarda.
+
+| Onde | O que entrou |
+|---|---|
+| Compêndio, Números | o 1 e o 2, dos pitagóricos |
+| Compêndio, Dimensões e consciência crística | tema novo: o que é dimensão na matemática, "5D" como crença, consciência crística e Cristo cósmico |
+| Hermetismo, A escada das coisas | seis degraus que se tocam, da pedra a Deus: o que se dizia, o que há daquilo na pessoa e uma pergunta (`&degrau=plantas`) |
+| Árvore da Vida, A árvore ao contrário | as cascas (*qlippoth*, a "árvore da morte"): cada esfera mostra a qualidade que passou da medida e leva às Sombras |
+| Magia elemental, caminho do Fogo | O fogo que limpa: a fogueira do Irã, os zoroastristas e Beltane, com três gestos de casa |
+| Mudra e práticas dos Chakras | oito gestos das mãos desenhados |
+| Chakras, Os sete | pedras e comidas pela cor, fechadas, com o aviso |
+
+**Regras:**
+
+- A escada é um mapa antigo. Nenhum degrau vira nível, nota ou valor de alguém, e a página conta que ela serviu para defender que cada um ficasse no seu lugar.
+- As cascas não trazem nome de demônio, chamado nem rito.
+- "5D" e consciência crística aparecem como crença, com a origem. O app não mede a consciência de ninguém.
+- Nenhuma fonte lida liga mudra ou pedra a um chakra. Os mudras valem para os sete, e as pedras aparecem só pela cor. As comidas são escolha do app.
+- Não se ensina a pular fogueira.
+
+Textos em `src/lib/altar/guias/escada.ts`, `src/lib/altar/mudras.ts`, `src/lib/chakras/pela-cor.ts` e no fim de `guias/cabala.ts`. O desenho do fogo está em `scripts/desenhos/cenas-do-corpo.mjs`.
+
+### 57. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
 
 - **Onde:** `/altar?jung=<lugar ou cena>`, pela porta Moderna e mental em Explorar, pelas Sombras, por Sonhos, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/jung.ts`.
 - **A ilha é o índice**, com onze lugares. Fora da água: o eu (5), a máscara (4), a sombra (6), os jeitos de ver o mundo (6), a verdade e a invenção (7) e a cabana com a história e as fontes. Embaixo: os nós (6), o outro de dentro (4), as figuras do fundo (8), os jeitos de mergulhar (6) e o caminho de ficar inteiro (6).

@@ -1,4 +1,4 @@
-/** Jung e o inconsciente (ADR-031, seção 55): uma ilha no mar é o desenho e o índice, e cada lugar dela abre uma sala, uma por vez. Mora em `/altar?jung=…`, com o nome de uma sala ou de uma cena. O jogo das palavras, a pergunta e o círculo não guardam nada. Ler e tocar não dão pontos. */
+/** Jung e o inconsciente (ADR-031, seção 57): uma ilha no mar é o desenho e o índice, e cada lugar dela abre uma sala, uma por vez. Mora em `/altar?jung=…`, com o nome de uma sala ou de uma cena. O jogo das palavras, a pergunta e o círculo não guardam nada. Ler e tocar não dão pontos. */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

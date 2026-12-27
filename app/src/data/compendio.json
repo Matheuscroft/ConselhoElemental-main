@@ -3131,6 +3131,26 @@
   ],
   "numeros": [
    {
+    "nome": "1",
+    "texto": "Para os pitagóricos, a mônada: o começo de tudo, desenhada como um ponto dentro de um círculo",
+    "fontes": [
+     {
+      "nome": "Monad",
+      "url": "https://en.wikipedia.org/wiki/Monad_(philosophy)"
+     }
+    ]
+   },
+   {
+    "nome": "2",
+    "texto": "A díade pitagórica: o outro, o que já não é um só. Numênio, no século II, dizia que o um é Deus e o dois é a matéria",
+    "fontes": [
+     {
+      "nome": "Dyad",
+      "url": "https://en.wikipedia.org/wiki/Dyad_(philosophy)"
+     }
+    ]
+   },
+   {
     "nome": "3",
     "texto": "Trindade cristã; Trimurti; os três corpos do Buda; deidades tríplices em muitas mitologias",
     "fontes": [

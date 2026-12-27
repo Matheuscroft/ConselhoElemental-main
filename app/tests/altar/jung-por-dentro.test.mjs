@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Jung e o inconsciente por dentro (ADR-031, seção 55): os lugares da ilha, o jogo das palavras, o círculo, os desenhos, os cuidados e as ligações com as Sombras.
+// Jung e o inconsciente por dentro (ADR-031, seção 57): os lugares da ilha, o jogo das palavras, o círculo, os desenhos, os cuidados e as ligações com as Sombras.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/jung'; export { acharSala } from './src/lib/altar/guias/salas'; export { SALAS_DOS_SONHOS } from './src/lib/altar/guias/sonhos'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES } from './src/lib/altar/tipos'; export { FICHAS } from './src/lib/altar/compendio'; export { DESTINOS, PERGUNTAS } from './src/lib/altar/guias/magia'; export { PORTAS } from './src/lib/altar/explorar';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': `${process.cwd()}/src` }, loader: { '.json': 'json' } });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

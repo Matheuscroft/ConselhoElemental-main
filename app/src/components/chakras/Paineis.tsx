@@ -131,6 +131,7 @@ export function Sobre() {
     <h1 tabIndex={-1}>Sobre os chakras</h1>
     <p>Os chakras vêm de tradições indianas de ioga e tantra. O sistema mais conhecido no Ocidente, com sete centros, se formou entre o fim do século XIX e o século XX.</p>
     <p>As cores do arco-íris e os temas psicológicos, como segurança ou expressão, são uma leitura ocidental moderna. Elas não estão nas fontes indianas. <Link className="ds-elo" to="/altar?kundalini=">Os canais e a serpente, no Altar</Link></p>
+    <p>Pedras e comidas de cada chakra também são de hoje. As listas não concordam entre si, e por isso o app só mostra as que têm a cor dele.</p>
     <p>O elemento de cada um aparece só como tradição e não muda nada nas áreas do app.</p>
     <h2 className="ds-titulo-ornado">O que a leitura é</h2>
     <p>Um retrato das suas respostas sobre as últimas duas semanas, para você se observar. Os critérios são uma regra deste app, não uma medida validada.</p>
