@@ -48,6 +48,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'popular', nome: 'Magia popular brasileira', texto: 'Benzimento, ervas, figa e a fitinha de três nós, numa vila', para: '/altar?popular=', tambem: 'arruda benzedeira mau-olhado simpatia promessa carranca sal grosso' },
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
+  { id: 'protecao', nome: 'Proteção e limpeza', texto: 'Água, porta, círculo, som, fumaça e amuletos de muitos povos, num castelo', para: '/altar?protecao=', tambem: 'banho descarrego energia ruim inveja olho gordo olho turco hamsá mezuzá omamori misogi água benta incenso sálvia salmo 91 são jorge patuá mandinga escudo círculo de proteção limite golpe vidente amarração trabalho feito casa carregada' },
   { id: 'jung', nome: 'Jung e o inconsciente', texto: 'A máscara, a sombra, os nós e as figuras do fundo, numa ilha', para: '/altar?jung=', tambem: 'psicologia ego eu persona sombra anima animus arquétipo complexo inconsciente coletivo si-mesmo self individuação sincronicidade mandala introvertido extrovertido mbti nise da silveira sabina spielrein imaginação ativa livro vermelho' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
@@ -95,7 +96,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Norte e oeste da Europa', ids: 'magia-runica sei-r galdr bastoes-magicos-islandeses druidas-antigos' },
       { nome: 'Em muitos povos', ids: 'culto-aos-antepassados necromancia' }] },
   { id: 'popular', nome: 'Magia do povo', curto: 'Popular', x: 14, y: 45, proprio: 'Passa de avó para neto, com erva, fita e reza baixa.', confunda: 'Não tem templo nem grau. Quase sempre anda junto de uma fé, e quem benze costuma se dizer pessoa de religião.',
-    paginas: ['popular'], partes: [
+    paginas: ['popular', 'protecao'], partes: [
       { nome: 'No Brasil', ids: 'benzimento simpatias sao-cipriano mau-olhado-e-figa carranca promessa-e-ex-voto fitinha-cirio-e-lavagem banho-de-ervas defumacao curandeirismo' },
       { nome: 'De outros lugares', ids: 'hoodoo braucherei cunning-folk tradicoes-ciganas-romani' }] },
   { id: 'afro', nome: 'Afro-brasileira e diáspora', curto: 'Afro', x: 19, y: 77, proprio: 'Casa, linhagem e tambor: se vive em comunidade.', confunda: 'Candomblé e umbanda são religiões diferentes, e as duas são religião, não tipo de feitiço. O que pede iniciação se aprende na casa.',
@@ -188,7 +189,7 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'moderna', quem: 'Magia do caos', texto: 'O sigilo: um desejo seu, que vira desenho.', para: '/altar?caos=sigilos' },
     { porta: 'asiatica', quem: 'China', texto: 'Linhas inteiras e partidas formam os 64 hexagramas do I Ching.', para: '/altar?iching=' },
     { porta: 'crista', quem: 'Anjos', texto: 'Nomes e selos dos anjos dos dias, em livros antigos.', para: '/altar?compendio=anjos&parte=selos' }] },
-  { id: 'protecao', nome: 'Proteção e limpeza', parece: 'Quase todo mundo começa pela porta de casa, e limpar vem antes de pedir.', muda: 'Uns afastam o que faz mal. Outros arrumam o lugar para o que é bom entrar.', tema: 'objetos', mais: [], vozes: [
+  { id: 'protecao', nome: 'Proteção e limpeza', parece: 'Quase todo mundo começa pela porta de casa, e limpar vem antes de pedir.', muda: 'Uns afastam o que faz mal. Outros arrumam o lugar para o que é bom entrar.', tema: 'objetos', mais: ['protecao'], vozes: [
     { porta: 'popular', quem: 'No Brasil', texto: 'A figa, a arruda e o sal grosso atrás da porta.', para: '/altar?popular=figa' },
     { porta: 'asiatica', quem: 'Feng shui', texto: 'Quatro guardiões em volta da casa, e a entrada livre e clara.', para: '/altar?fengshui=guardioes' },
     { porta: 'bruxaria', quem: 'Wicca', texto: 'O círculo: um lugar marcado antes de começar, e desfeito no fim.', para: '/altar?wicca=' },
