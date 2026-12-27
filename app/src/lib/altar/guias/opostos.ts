@@ -56,7 +56,7 @@ export const SIMBOLOS: readonly SimboloDosOpostos[] = [
       { id: 'anciao-escuro', nome: 'O ancião de baixo', texto: 'Está na sombra, no triângulo que desce. É o Deus dos reflexos, a justiça que cobra. O nome é Microprosopo, "o rosto pequeno".', x: 50, y: 61 },
       { id: 'linha-dagua', nome: 'O encontro', texto: 'O de baixo é o reflexo do de cima, como num lago. É a frase "o que está em cima é como o que está embaixo" virando desenho.', x: 82, y: 51 }],
     confunda: 'O escuro ali não é o diabo. São dois rostos do mesmo Deus, um que perdoa e outro que cobra. E a leitura é de Lévi, um francês do século XIX: o judaísmo tem a sua.',
-    naVida: 'Com um filho, com um amigo ou com você: só perdão deixa solto, só cobrança machuca. "Eu entendo, e mesmo assim precisa arrumar."', atalho: { rotulo: 'A misericórdia e o rigor, na Árvore da Vida', para: '/altar?compendio=cabala-hermetica' } },
+    naVida: 'Com um filho, com um amigo ou com você: só perdão deixa solto, só cobrança machuca. A Cabala põe a Misericórdia e a Severidade em dois pilares, e o Equilíbrio no do meio. "Eu entendo, e mesmo assim precisa arrumar."', atalho: { rotulo: 'Os dois pilares, na Árvore da Vida', para: '/altar?compendio=cabala-hermetica' } },
   { id: 'yin-e-yang', nome: 'O yin e o yang', curto: 'Yin e yang', lados: ['O yin, que recolhe', 'O yang, que expande'],
     abertura: 'Na China, são os dois movimentos de tudo. O yin é a sombra, o frio, o parar. O yang é o sol, o calor, o agir. Um cresce enquanto o outro diminui, como o dia e a noite.',
     partes: [

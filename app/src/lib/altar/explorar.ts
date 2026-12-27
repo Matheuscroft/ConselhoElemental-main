@@ -50,6 +50,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'caos', nome: 'Magia do caos', texto: 'Uma estrela de oito setas, com sigilos e servidores', para: '/altar?caos=', tambem: 'sigilo egrégora' },
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung cordão de prata desdobramento conscienciologia experiência fora do corpo' },
   { id: 'protecao', nome: 'Proteção e limpeza', texto: 'Água, porta, círculo, som, fumaça e amuletos de muitos povos, num castelo', para: '/altar?protecao=', tambem: 'banho descarrego energia ruim inveja olho gordo olho turco hamsá mezuzá omamori misogi água benta incenso sálvia salmo 91 são jorge patuá mandinga escudo círculo de proteção limite golpe vidente amarração trabalho feito casa carregada' },
+  { id: 'talismas', nome: 'Velas, nós e talismãs', texto: 'Uma oficina para fazer o seu talismã, com velas, cores, nós, fios e sinais', para: '/altar?talismas=', tambem: 'talisma amuleto patuá fazer talismã oficina vela velas cor das velas vela de sete dias nó nós magia dos nós cordão fita fio vermelho pulseira ferradura trevo gato da sorte maneki-neko moeda sorte azar abracadabra escaravelho ex-voto promessa milagres quipo nó górdio desatadora dos nós martenitsa quadrado mágico lo shu símbolo sinal' },
   { id: 'videncia', nome: 'Adivinhação e vidência', texto: 'Água, espelho, bola de cristal, borra, mão, pêndulo e cartas, numa sala à noite', para: '/altar?videncia=', tambem: 'oráculo prever futuro sorte adivinhar scrying espelho negro bola de cristal borra de café folhas de chá quiromancia leitura das mãos radiestesia forquilha ouija jogo do copo tabuleiro cartomancia lenormand baralho cigano tarô búzios bibliomancia nostradamus pítia áugure presságio sinal intuição palpite vidente leitura fria dom clarividência' },
   { id: 'jung', nome: 'Jung e o inconsciente', texto: 'A máscara, a sombra, os nós e as figuras do fundo, numa ilha', para: '/altar?jung=', tambem: 'psicologia ego eu persona sombra anima animus arquétipo complexo inconsciente coletivo si-mesmo self individuação sincronicidade mandala introvertido extrovertido mbti nise da silveira sabina spielrein imaginação ativa livro vermelho' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
@@ -98,7 +99,7 @@ export const PORTAS: readonly Porta[] = [
       { nome: 'Norte e oeste da Europa', ids: 'magia-runica sei-r galdr bastoes-magicos-islandeses druidas-antigos' },
       { nome: 'Em muitos povos', ids: 'culto-aos-antepassados necromancia' }] },
   { id: 'popular', nome: 'Magia do povo', curto: 'Popular', x: 14, y: 45, proprio: 'Passa de avó para neto, com erva, fita e reza baixa.', confunda: 'Não tem templo nem grau. Quase sempre anda junto de uma fé, e quem benze costuma se dizer pessoa de religião.',
-    paginas: ['popular', 'protecao', 'videncia'], partes: [
+    paginas: ['popular', 'protecao', 'talismas', 'videncia'], partes: [
       { nome: 'No Brasil', ids: 'benzimento simpatias sao-cipriano mau-olhado-e-figa carranca promessa-e-ex-voto fitinha-cirio-e-lavagem banho-de-ervas defumacao curandeirismo' },
       { nome: 'De outros lugares', ids: 'hoodoo braucherei cunning-folk tradicoes-ciganas-romani' }] },
   { id: 'afro', nome: 'Afro-brasileira e diáspora', curto: 'Afro', x: 19, y: 77, proprio: 'Casa, linhagem e tambor: se vive em comunidade.', confunda: 'Candomblé e umbanda são religiões diferentes, e as duas são religião, não tipo de feitiço. O que pede iniciação se aprende na casa.',
@@ -212,6 +213,7 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'asiatica', quem: 'Budismo', texto: 'O caminho do meio: nem o luxo, nem o castigo do corpo.', para: '/altar?opostos=sair-dos-dois' },
     { porta: 'asiatica', quem: 'Índia', texto: 'Shiva e Parvati num corpo só, metade de cada um.', para: '/altar?opostos=shiva-e-parvati' },
     { porta: 'hermetica', quem: 'Hermetismo', texto: 'A lei da polaridade: quente e frio são graus da mesma coisa.', para: '/altar?compendio=hermetismo' },
+    { porta: 'hermetica', quem: 'Árvore da Vida', texto: 'Dois pilares opostos, a Misericórdia e a Severidade, e um no meio que equilibra.', para: '/altar?compendio=cabala-hermetica' },
     { porta: 'hermetica', quem: 'Alquimia', texto: 'Separar, limpar e depois casar o Sol com a Lua.', para: '/altar?alquimia=juntar' },
     { porta: 'antiga', quem: 'Grécia', texto: 'Hermes pôs a vara entre duas serpentes que brigavam, e elas pararam.', para: '/altar?opostos=caduceu' },
     { porta: 'antiga', quem: 'Roma', texto: 'Jano, o deus das portas, com um rosto para cada lado.', para: '/altar?opostos=jano' },
