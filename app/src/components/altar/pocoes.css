@@ -12,7 +12,7 @@
 .pocoes-bolha { fill: var(--b); stroke: rgb(255 255 255 / .75); stroke-width: 1.2; animation: pocoes-sobe 2.6s ease-in infinite; }
 @keyframes pocoes-sobe { 0% { opacity: 0; transform: translateY(16px); } 30% { opacity: .95; } 100% { opacity: 0; transform: translateY(-22px); } }
 .pocoes-medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.pocoes-medidas button { display: grid; justify-items: center; align-content: start; gap: 6px; min-block-size: 72px; padding: 10px 6px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; cursor: pointer; touch-action: manipulation; }
+.pocoes-medidas button { display: grid; justify-items: center; align-content: start; gap: 6px; min-block-size: 72px; padding: 10px 2px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; cursor: pointer; touch-action: manipulation; }
 .pocoes-medidas i { inline-size: 24px; block-size: 24px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 34% 34%, #fff 0 8%, var(--cor) 34% 100%); box-shadow: 0 0 12px var(--cor); }
 .pocoes-medidas [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .14); }
 .pocoes-pronta { display: grid; gap: 12px; }

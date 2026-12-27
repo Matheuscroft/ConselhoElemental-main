@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// Poções (ADR-031, seção 65): as prateleiras, as cenas, a conferência do rótulo, a poção feita de gestos, os cuidados, os desenhos e as ligações. A página não ensina nada para beber.
+// Poções (ADR-031, seção 68): as prateleiras, as cenas, a conferência do rótulo, a poção feita de gestos, os cuidados, os desenhos e as ligações. A página não ensina nada para beber.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/pocoes'; export { acharSala } from './src/lib/altar/guias/salas'; export { MODELOS } from './src/lib/altar/modelos'; export { LIMITES } from './src/lib/altar/tipos'; export { DESTINOS, PERGUNTAS } from './src/lib/altar/guias/magia'; export { PORTAS, PONTES, PAGINAS_DO_ALTAR } from './src/lib/altar/explorar';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', alias: { '@': `${process.cwd()}/src` }, loader: { '.json': 'json' } });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

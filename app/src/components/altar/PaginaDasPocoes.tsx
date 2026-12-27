@@ -1,4 +1,4 @@
-/** Poções (ADR-031, seção 65): uma estante é o desenho e o índice, e cada frasco abre uma prateleira. Mora em `/altar?pocoes=…`, com o nome de uma prateleira ou de uma cena. Não ensina nada para beber. A conferência do rótulo e o caldeirão não guardam nada, e ler, marcar e misturar não dão pontos. */
+/** Poções (ADR-031, seção 68): uma estante é o desenho e o índice, e cada frasco abre uma prateleira. Mora em `/altar?pocoes=…`, com o nome de uma prateleira ou de uma cena. Não ensina nada para beber. A conferência do rótulo e o caldeirão não guardam nada, e ler, marcar e misturar não dão pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

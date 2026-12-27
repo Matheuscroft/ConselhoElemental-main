@@ -1317,6 +1317,17 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Pontos e dados:** nada muda e nada é guardado. Um gesto pode ir para os Encargos, como nas outras páginas.
 - **Arquivos:** `lib/altar/guias/tesouros-do-corpo.ts`, `components/altar/TesourosDoCorpo.tsx`, três cenas em `scripts/desenhos/cenas-do-taoismo.mjs` (`--taoismo`), `tests/altar/tesouros-do-corpo.test.mjs`.
 
+### 68. As poções (pedido de Matheus em 27/12/2026)
+
+- **Onde mora:** `/altar?pocoes=…`, dentro da porta "Magia do povo". Textos em `src/lib/altar/guias/pocoes.ts`, tela em `src/components/altar/PaginaDasPocoes.tsx`, desenhos em `public/compendio/pocoes/cenas` (programa `desenhar-cenas.mjs --pocoes`).
+- **A estante:** oito lugares que se tocam. Seis prateleiras com três histórias cada (as que curavam, as que dão saber, as que não deixam morrer, as que mandam no outro, as que matam e as que ficam só por fora), o caldeirão e o livro.
+- **Limite:** a página conta história. Não ensina nada para beber, não dá dose e não promete cura. Os nomes das plantas perigosas do unguento de voar ficam de fora. Filtro de amor aparece só com a história e o consentimento.
+- **Antes de beber:** cinco perguntas para quem ganhou uma garrafada. Marcar tudo não vira aprovação. O Disque-Intoxicação (0800 722 6001) e o 192 ficam à vista.
+- **A poção de hoje:** três medidas (base, o que falta, um toque) mudam a cor do caldeirão e viram três gestos comuns, que podem ir para os Encargos. São 54 misturas. Nada fica guardado.
+- **Sem pontos.** Ler, marcar e misturar não pagam nada.
+- **Ligações:** ponte nova "A bebida que muda", com oito das nove portas; fichas de curandeirismo e banho de ervas; o acervo "Poções, garrafadas e banhos"; os Preparos do Altar. Na ponte, o Santo Daime e a ceia cristã entram como sacramento, e não como poção.
+- **Testes:** `tests/altar/pocoes.test.mjs` e `tests/altar/explorar.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.

@@ -55,8 +55,8 @@ export const SALAS_DAS_POCOES: readonly SalaDasPocoes[] = [
   { id: 'encanto', nome: 'As que mandam no outro', curto: 'Encantar', lugar: 'O frasco rosa', x: 71, y: 46, tema: 'Filtros', uma: 'frasco', abertura: 'Poções que mudam a vontade de alguém. As histórias são lindas, e quase todas acabam mal.', cenas: ENCANTO },
   { id: 'veneno', nome: 'As que matam', curto: 'Matar', lugar: 'O frasco roxo', x: 29, y: 67.5, tema: 'Veneno', uma: 'frasco', abertura: 'A mesma palavra já serviu para remédio e veneno. Esta prateleira é para ler, e não para abrir.', cenas: VENENO },
   { id: 'fora', nome: 'Só por fora', curto: 'Por fora', lugar: 'O frasco laranja', x: 71, y: 67.5, tema: 'Banho, cheiro e olhar', uma: 'frasco', abertura: 'As que dá para fazer em casa. Nenhuma se bebe.', cenas: FORA },
-  { id: 'caldeirao', nome: 'A poção de hoje', curto: 'Misturar', lugar: 'O caldeirão', x: 32, y: 91, tema: 'Uma poção de gestos', abertura: 'Esta não se bebe: se faz. Escolha três medidas e veja o que sai do caldeirão.', cenas: [] },
-  { id: 'livro', nome: 'O livro da boticária', curto: 'Livro', lugar: 'O livro aberto', x: 75, y: 91, tema: 'Palavras, história e fontes', abertura: 'O que cada nome quer dizer, por onde a poção passou e onde ler mais.', cenas: [] },
+  { id: 'caldeirao', nome: 'A poção de hoje', curto: 'Misturar', lugar: 'O caldeirão', x: 32, y: 87.5, tema: 'Uma poção de gestos', abertura: 'Esta não se bebe: se faz. Escolha três medidas e veja o que sai do caldeirão.', cenas: [] },
+  { id: 'livro', nome: 'O livro da boticária', curto: 'Livro', lugar: 'O livro aberto', x: 75, y: 87.5, tema: 'Palavras, história e fontes', abertura: 'O que cada nome quer dizer, por onde a poção passou e onde ler mais.', cenas: [] },
 ];
 
 /** O que se confere antes de beber algo que alguém preparou. */
