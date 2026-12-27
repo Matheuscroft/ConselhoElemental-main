@@ -48,7 +48,7 @@ function Ordens() {
     <Moldura id="dez" titulo="As dez ordens judaicas"><p>Na lista de Maimônides, do século XII, os mais altos são os Chayot e os últimos são os Ishim, os que falam com os profetas.</p>
       <ol className="anjos-dez">{DEZ_ORDENS.map(ordem => <li key={ordem}>{ordem}</li>)}</ol></Moldura>
     <Moldura id="guarda" titulo="O anjo da guarda"><p>A ideia de um anjo que acompanha cada pessoa aparece no judaísmo, no cristianismo e no islã. Na Igreja Católica, o dia dele é 2 de outubro, e a orientação é não dar nome a ele.</p>
-      <Link className="ds-elo selo-usar" to="/altar?compendio=guarda&item=anjo-da-guarda">Daimon, gênio e anjo da guarda</Link></Moldura>
+      <Link className="ds-elo selo-usar" to="/altar?compendio=guarda&item=anjo-da-guarda">Quem caminha comigo</Link></Moldura>
   </>;
 }
 

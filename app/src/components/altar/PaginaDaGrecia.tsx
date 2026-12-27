@@ -85,7 +85,7 @@ export default function PaginaDaGrecia({ aberta }: { aberta: string }) {
       <dl>{TEXTOS_DA_GRECIA.historia.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}</dl>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS_DA_GRECIA.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS_DA_GRECIA.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS_DA_GRECIA.deOnde}</p>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=greco-romana">A magia greco-romana</Link><Link className="ds-elo" to="/altar?compendio=helenismo">A ficha do Helenismo</Link><Link className="ds-elo" to="/altar?compendio=paganismo-romano">A do Paganismo romano</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=greco-romana">A magia greco-romana</Link><Link className="ds-elo" to="/altar?compendio=helenismo">A ficha do Helenismo</Link><Link className="ds-elo" to="/altar?compendio=paganismo-romano">A do Paganismo romano</Link><Link className="ds-elo" to="/altar?compendio=guarda">Quem caminha comigo</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;

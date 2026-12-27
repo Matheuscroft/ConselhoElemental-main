@@ -48,7 +48,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'sonhos', nome: 'Sonhos e viagem astral', texto: 'O sono por dentro, o sonho lúcido, sair do corpo e a casa de Jung', para: '/altar?sonhos=', tambem: 'projeção astral sonho lúcido pesadelo paralisia do sono pisadeira jung ego sombra inconsciente arquétipo persona cordão de prata desdobramento conscienciologia experiência fora do corpo' },
   { id: 'anjos', nome: 'Anjos', texto: 'As ordens, os 72 nomes e os selos', para: '/altar?compendio=anjos', tambem: 'miguel gabriel rafael arcanjo' },
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
-  { id: 'guarda', nome: 'Anjo da guarda', texto: 'O daimon grego, o gênio romano e o anjo que acompanha', para: '/altar?compendio=guarda', tambem: 'espírito protetor daimon' },
+  { id: 'guarda', nome: 'Quem caminha comigo', texto: 'Anjo da guarda, mentor, guias, ancestrais, Exu e até quem pesa, numa roda', para: '/altar?compendio=guarda', tambem: 'anjo da guarda espírito protetor daimon gênio mentor espiritual guia ancestral qarin jinn encosto obsessor dibuk eu superior' },
   { id: 'som', nome: 'O som, a voz e a palavra', texto: 'O primeiro som, mantras e a areia que dança, num vale com eco', para: '/altar?som=', tambem: 'mantra om voz canto tambor sino oração' },
   { id: 'pedras', nome: 'Pedras', texto: 'O que cada tradição vê em cada uma', para: '/altar?compendio=pedras', tambem: 'cristal ametista quartzo' },
   { id: 'ervas', nome: 'Ervas', texto: 'Banho, defumação, proteção e os cuidados', para: '/altar?compendio=ervas', tambem: 'arruda alecrim banho' },
@@ -160,7 +160,8 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'antiga', quem: 'Roma', texto: 'Um calendário cheio de festas, com um deus para cada data.', para: '/altar?grecia=' }] },
   { id: 'espiritos', nome: 'Anjos e espíritos', parece: 'Alguém que não se vê acompanha, avisa ou protege.', muda: 'Anjo, daimon, gênio, guia e espírito de grimório não são a mesma figura com outro nome.', tema: 'anjos', mais: [], vozes: [
     { porta: 'crista', quem: 'Judaísmo e cristianismo', texto: 'Anjos em ordens, enviados por Deus. Um deles anda ao lado de cada pessoa.', para: '/altar?compendio=anjos' },
-    { porta: 'crista', quem: 'Espiritismo', texto: 'Espíritos são pessoas que já viveram e continuam aprendendo.', para: '/altar?compendio=espiritismo' },
+    { porta: 'crista', quem: 'Espiritismo', texto: 'Espíritos são pessoas que já viveram e continuam aprendendo. Um deles cuida de cada um.', para: '/altar?compendio=guarda&item=mentor' },
+    { porta: 'crista', quem: 'Islã', texto: 'Anjos guardam e anotam. E há o qarin, que sussurra.', para: '/altar?compendio=guarda&item=qarin' },
     { porta: 'antiga', quem: 'Grécia', texto: 'O daimon fica entre os deuses e as pessoas. O de Sócrates só dizia "não faça".', para: '/altar?compendio=guarda&item=daimon' },
     { porta: 'antiga', quem: 'Roma', texto: 'O gênio nasce com cada um, e o dia dele é o aniversário.', para: '/altar?compendio=guarda&item=genio' },
     { porta: 'hermetica', quem: 'Magia angelical', texto: 'Livros antigos que pedem coisas aos anjos, pelo nome.', para: '/altar?angelica=razim' },
