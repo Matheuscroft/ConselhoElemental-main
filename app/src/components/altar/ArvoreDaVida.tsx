@@ -22,11 +22,11 @@ export function ArvoreDaVida({ cenas, atual, aoEscolher }: { cenas: readonly Cen
   return <nav className="arvore" aria-label="Escolher a sefirá" style={corDaSefira(escolhida)}>
     <svg viewBox={`0 0 ${L} ${A}`} aria-hidden="true">
       {CAMINHOS_DA_ARVORE.map(({ carta, de, ate }) => { const a = ARVORE[de], b = ARVORE[ate]; return <line key={carta} x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-aceso={de === escolhida || ate === escolhida || undefined} />; })}
-      <circle cx={DAATH.x} cy={DAATH.y} r={11} />
     </svg>
     {cenas.map((cena, i) => { const { x, y } = ARVORE[cena.id as SefiraId]; return <button key={cena.id} type="button" aria-current={i === atual || undefined} style={{ ...corDaSefira(cena.id), insetInlineStart: `${x / L * 100}%`, insetBlockStart: `${y / A * 100}%` }} onClick={() => aoEscolher(i)}>
       <i aria-hidden="true"><Sinal id={cena.id as SefiraId} /></i><span>{cena.nome}</span>
     </button>; })}
+    <a className="arvore-daath" href="#daath" aria-label="Daath, fora da conta das dez: ver o canto dela" style={{ insetInlineStart: `${DAATH.x / L * 100}%`, insetBlockStart: `${DAATH.y / A * 100}%` }} onClick={evento => { evento.preventDefault(); document.getElementById('daath')?.scrollIntoView({ block: 'start' }); }}><i aria-hidden="true" /><span>Daath</span></a>
   </nav>;
 }
 
