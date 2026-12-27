@@ -6,7 +6,7 @@
  */
 export type TamanhoCartao = '1x1' | '2x1' | '1x2' | '2x2';
 import { NOME_DA_BOTICA } from '@/lib/botica/nome';
-export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'ciclo' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario' | 'altar';
+export type CartaoId = 'botica' | 'treino' | 'hidratacao' | 'leitura' | 'mare' | 'oficio' | 'repouso' | 'alimentacao' | 'idiomas' | 'oraculo' | 'metas' | 'astrolabio' | 'cofre' | 'chakras' | 'liceu' | 'lacos' | 'enfermaria' | 'ciclo' | 'onda' | 'atelie' | 'morada' | 'espelho' | 'arcadia' | 'listas' | 'jardim' | 'bestiario' | 'altar';
 
 export const COLUNAS = 2;
 
@@ -51,6 +51,7 @@ export const CARTOES: ReadonlyArray<CartaoInfo> = [
 /** Só entram no painel quando a pessoa liga o módulo: não vêm no painel padrão nem se oferecem a quem não ligou. */
 export const CARTOES_A_PEDIR: ReadonlyArray<CartaoInfo> = [
   { id: 'ciclo', titulo: 'Meu ciclo', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
+  { id: 'onda', titulo: 'A onda', tamanhos: ['1x1', '2x1', '1x2', '2x2'], padrao: '1x1', colunaPadrao: 1 },
 ];
 const TODOS: ReadonlyArray<CartaoInfo> = [...CARTOES, ...CARTOES_A_PEDIR];
 

@@ -1,0 +1,89 @@
+/* Vícios (ADR-041): o arco dos dias, as barras da semana e a onda em tela cheia. O resto vem da Enfermaria. */
+.enf.vicios { --onda: #9CC4E8; --barra: #6F9FD8; }
+.vicios > .ds-topo-guia p { margin-inline: auto; }
+.vicios .vicio-centro { justify-content: center; text-align: center; }
+.vicios .enf-nota.enf-vazio-curto { justify-self: center; }
+
+.vicio-tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vicio-tipos > button { display: grid; justify-items: center; align-content: center; gap: 8px; min-block-size: 112px; padding: 14px 8px; font: inherit; text-align: center; color: var(--onda); background: radial-gradient(80% 70% at 50% 35%, color-mix(in srgb, var(--onda) 20%, transparent), transparent), rgb(var(--el-canvas) / .6); border: 1px solid color-mix(in srgb, var(--onda) 32%, transparent); border-radius: 16px; cursor: pointer; }
+.vicio-tipos strong { font-weight: 600; font-size: var(--ds-text-small); color: rgb(var(--el-text)); }
+.vicio-metas { display: grid; gap: 9px; }
+.vicio-metas > button { display: grid; gap: 2px; padding: 11px 14px; font: inherit; text-align: start; color: rgb(var(--el-text)); background: none; border: 1px solid rgb(var(--el-text) / .18); border-radius: 13px; cursor: pointer; }
+.vicio-metas strong { font-weight: 600; }
+:is(.vicio-tipos, .vicio-metas) > button[aria-pressed='true'] { color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
+:is(.vicio-tipos, .vicio-metas) > button[aria-pressed='true'] small { color: rgb(var(--el-text) / .86); }
+.vicio-contador { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vicio-contador > span:last-child { display: flex; align-items: center; gap: 10px; }
+.vicio-contador output { min-inline-size: 32px; text-align: center; font-size: var(--ds-text-lead); font-weight: 600; }
+.vicio-contador button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; color: rgb(var(--el-text)); background: none; border: 1px solid rgb(var(--el-text) / .25); border-radius: 50%; cursor: pointer; }
+.vicio-contador button:disabled { opacity: .4; cursor: default; }
+.vicio-aviso { display: grid; gap: 3px; padding: 12px 14px; border-inline-start: 3px solid #E39A5C; border-radius: 0 var(--ds-radius-control, 12px) var(--ds-radius-control, 12px) 0; background: rgb(227 154 92 / .1); font-size: var(--ds-text-small); line-height: 1.55; }
+.vicio-aviso strong { color: #F2BD8C; }
+
+.vicio-ceu { position: relative; }
+.vicio-ceu > canvas { display: block; inline-size: 100%; block-size: 280px; border-radius: 16px; }
+.vicio-ceu > p { position: absolute; inset: 88px 0 auto; display: grid; text-align: center; text-shadow: 0 2px 14px #0b1230; pointer-events: none; }
+.vicio-ceu strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: 52px; line-height: 1; color: #FFEEC8; }
+.vicio-ceu [data-comeco] strong { font-size: 36px; line-height: 1.25; }
+.vicio-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; padding-block-start: 10px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.vicio-legenda span { display: inline-flex; align-items: center; gap: 7px; }
+.vicio-legenda i { inline-size: 10px; block-size: 10px; border-radius: 50%; }
+.vicio-legenda [data-dia='sem'] { background: #FFE2A6; box-shadow: 0 0 8px #FFD88F; }
+.vicio-legenda [data-dia='com'] { background: #5D6BA3; }
+.vicio-legenda [data-dia='vago'] { border: 1.4px dashed #A9B4D8; }
+
+.vicio-barras { --altura: 132px; position: relative; }
+.vicio-barras > ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(36px, 1fr); align-items: end; block-size: calc(var(--altura) + 50px); }
+.vicio-barras > .vicio-limite + ul { padding-inline-end: 54px; }
+.vicio-barras li { display: grid; justify-items: center; align-content: end; }
+.vicio-barras b { font-weight: 600; font-size: var(--ds-text-small); line-height: 22px; }
+.vicio-barras li > i { inline-size: 18px; border-radius: 4px 4px 0 0; background: var(--barra); }
+.vicio-barras li > small { line-height: 24px; }
+.vicio-limite { position: absolute; inset-inline: 0; block-size: 0; border-block-start: 1.5px dashed rgb(var(--el-gold) / .75); }
+.vicio-limite em { position: absolute; inset-block-end: 2px; inset-inline-end: 0; font-style: normal; font-size: var(--ds-text-micro); line-height: 18px; color: rgb(var(--el-gold)); }
+
+.vicio-ontem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 14px; background: rgb(var(--el-gold) / .08); }
+.vicio-ontem strong { flex: 1; font-weight: 600; white-space: nowrap; }
+.vicio-vontade { display: flex; align-items: center; gap: 16px; inline-size: 100%; min-block-size: 84px; padding: 16px 20px; font: inherit; text-align: start; color: #DCEBFA; background: linear-gradient(110deg, #23447F, #132650); border: 1px solid var(--onda); border-radius: 18px; box-shadow: 0 6px 26px rgb(60 110 200 / .25); cursor: pointer; }
+.vicio-vontade svg { flex: none; }
+.vicio-vontade strong { display: block; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-lead); color: #fff; }
+.enf .vicio-vontade small { color: #C4D6EC; }
+.vicio-hoje { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-block-size: 44px; color: rgb(var(--el-muted)); }
+.enf .vicio-hoje > .ds-elo { justify-self: auto; min-block-size: 44px; }
+.vicio-poupado { display: grid; justify-items: center; text-align: center; }
+.vicio-poupado strong { font-family: var(--ds-font-heading); font-weight: 500; font-size: 32px; line-height: 1.3; color: #F3E2B4; }
+.vicio-puxa { display: grid; gap: 12px; }
+.vicio-puxa li { display: grid; grid-template-columns: 108px minmax(0, 1fr) 26px; align-items: center; gap: 10px; font-size: var(--ds-text-small); line-height: 1.3; }
+.vicio-puxa i { display: block; block-size: 12px; }
+.vicio-puxa i > i { border-radius: 0 4px 4px 0; background: var(--barra); }
+.vicio-puxa b { font-weight: 600; text-align: end; }
+.vicio-porque { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.5; text-align: center; text-wrap: balance; color: rgb(var(--el-gold)); overflow-wrap: anywhere; }
+.vicio-caminhos .enf-item + .enf-item { border-block-start: 1px solid var(--ds-fio); border-radius: 0; }
+.vicio-ajuda { display: grid; gap: 18px; }
+.vicio-ajuda > li { display: grid; gap: 6px; padding-inline-start: 14px; border-inline-start: 2px solid var(--onda); }
+.vicio-ajuda > li[data-urgente] { border-color: #E39A5C; }
+.vicio-ajuda p { font-size: var(--ds-text-small); line-height: 1.6; }
+.vicio-ajuda .ds-botao { justify-self: start; }
+.vicio-fontes a { display: flex; align-items: center; min-block-size: 44px; font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
+.vicios h3 + .ds-fichas { margin-block-start: 8px; }
+.vicios .ds-fichas + .enf-nota { margin-block-start: 10px; }
+.vicio-onda .enf-nota { text-wrap: balance; }
+
+/* A onda em tela cheia. O seletor dobrado vence as medidas do diálogo comum. */
+.vicio-onda.vicio-onda[data-slot] { inset: 0; translate: none; transform: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; inline-size: 100%; max-inline-size: var(--app-largura, 480px); block-size: 100dvh; max-block-size: none; margin: 0 auto; padding: 0; overflow: hidden; color: rgb(var(--el-text)); background: #05070d; border: 0; border-radius: 0; }
+.vicio-onda > * { position: relative; min-inline-size: 0; }
+.vicio-onda p { margin: 0; }
+.vicio-onda > .vicio-onda-cena { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; -webkit-mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .35) 80%, transparent); mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .35) 80%, transparent); }
+.vicio-onda-barra { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; padding: max(10px, env(safe-area-inset-top)) 10px 0; }
+.vicio-onda.vicio-onda .vicio-onda-barra > h2 { margin: 0; padding: 0; text-align: center; font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); }
+.vicio-onda-barra > button { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; color: rgb(var(--el-text) / .85); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.vicio-onda :is(button):focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.vicio-onda-fala { align-self: end; display: grid; gap: 6px; padding: 0 26px 16px; text-align: center; font-size: var(--ds-text-small); text-shadow: 0 1px 10px #05070d; text-wrap: balance; overflow-wrap: anywhere; }
+.vicio-onda-diz { display: grid; align-items: end; min-block-size: 2.7em; font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.35; }
+.vicio-onda-pe { display: grid; gap: 12px; padding: 0 20px max(20px, env(safe-area-inset-bottom)); text-align: center; }
+.vicio-onda-ar { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); line-height: 1.4; color: #C9DEF2; }
+.vicio-onda-anda { block-size: 3px; overflow: hidden; border-radius: 9px; background: rgb(var(--el-text) / .16); }
+.vicio-onda-anda > i { display: block; block-size: 100%; background: #9CC4E8; }
+.vicio-onda-saidas { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.vicio-onda-saidas > .ds-botao { --botao-folga: 10px; }
+.vicio-onda-pe > :last-child:is(.ds-elo, .enf-nota) { justify-self: center; min-block-size: 44px; display: grid; place-items: center; }

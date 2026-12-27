@@ -323,7 +323,35 @@ export interface AjustesDoCiclo {
 }
 /** Um dia anotado, com id `ciclo:dia:<AAAA-MM-DD>`, igual em todos os aparelhos. */
 export interface DiaMenstrual { id: string; kind: 'nota'; ciclo: 'dia'; dia: string; fluxo?: Fluxo; sintomas?: string[]; nota?: string }
-export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | AjustesDoCiclo | DiaMenstrual | Receita;
+/** Vícios (ADR-041). Também são `nota`, para caber na tabela de hoje. Só existem para quem escolheu acompanhar. */
+export type TipoDeVicio = 'cigarro' | 'vape' | 'bebida' | 'redes' | 'apostas' | 'outro';
+export type MetaDoVicio = 'observar' | 'diminuir' | 'parar';
+/** Um por tipo, com id `vicio:<tipo>`, igual em todos os aparelhos; "outro" pode ter vários. */
+export interface AjustesDoVicio {
+  id: string;
+  kind: 'nota';
+  vicio: 'ajustes';
+  tipo: TipoDeVicio;
+  /** Só em "outro": o nome que a pessoa deu. */
+  nome?: string;
+  meta: MetaDoVicio;
+  /** Por dia, para quem quer diminuir. */
+  limite?: number;
+  /** Quantos por dia antes, e o preço de um em centavos. Servem só para a conta do dinheiro. */
+  costume?: number;
+  preco?: number;
+  porque?: string;
+  /** O que puxa: o que fazer da próxima vez. */
+  planos?: Record<string, string>;
+  /** AAAA-MM-DD em que começou a acompanhar. */
+  desde: string;
+  criadoEm: string;
+  /** Desligar esconde; o que foi anotado fica. */
+  ligado: boolean;
+}
+/** Um dia anotado, com id `<vício>:<AAAA-MM-DD>`. `quantos` zero é "foi sem"; sem `quantos`, só houve vontade. */
+export interface DiaDoVicio { id: string; kind: 'nota'; vicio: 'dia'; de: string; dia: string; quantos?: number; vontades?: number; passaram?: number; puxou?: Record<string, number>; /** Madrugada, manhã, tarde e noite. */ horas?: number[] }
+export type RegistroDaEnfermaria = Atendimento | DiaDoCiclo | Nota | NotaDaSessao | ParaLevar | Vacina | AjustesDoCiclo | DiaMenstrual | AjustesDoVicio | DiaDoVicio | Receita;
 
 export const problemasDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Problema => item.kind === 'problema');
 export const profissionaisDe = (itens: readonly ItemDaEnfermaria[]) => itens.filter((item): item is Profissional => item.kind === 'profissional');
@@ -337,7 +365,7 @@ export const atendimentosDe = (registros: readonly RegistroDaEnfermaria[]) =>
   registros.filter((item): item is Atendimento => item.kind === 'atendimento' && !('de' in item));
 export const diasDoCicloDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter(ehDiaDoCiclo);
 export const notasDe = (registros: readonly RegistroDaEnfermaria[]) => registros.filter((item): item is Nota => item.kind === 'nota' && 'problemaId' in item);
-export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro) && !('ciclo' in registro);
+export const ehDoCaderno = (registro: RegistroDaEnfermaria): registro is NotaDaSessao | ParaLevar => registro.kind === 'nota' && !('problemaId' in registro) && !('vacina' in registro) && !('ciclo' in registro) && !('vicio' in registro);
 export const ehVacina = (registro: RegistroDaEnfermaria): registro is Vacina => registro.kind === 'nota' && 'vacina' in registro;
 /** De qual atendimento é a anotação do caderno. */
 export const donoDoCaderno = (registro: NotaDaSessao | ParaLevar) => 'sessaoDe' in registro ? registro.sessaoDe : registro.levarPara;
