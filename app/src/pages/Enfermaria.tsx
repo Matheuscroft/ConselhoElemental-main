@@ -11,6 +11,7 @@ import { Janelas } from '@/components/enfermaria/Janelas';
 import { Papeis } from '@/components/enfermaria/Papeis';
 import { LuzDaManha } from '@/components/enfermaria/LuzDaManha';
 import { PortaDoCiclo } from '@/components/enfermaria/CicloMenstrual';
+import { PortaDosVicios } from '@/components/enfermaria/PortaDosVicios';
 import { Cadernos } from '@/components/enfermaria/Caderno';
 import { Convite, ItemDeAtendimento, Secao } from '@/components/enfermaria/Pecas';
 import { useAbrirJanela, useEnfermaria } from '@/components/enfermaria/comum';
@@ -41,6 +42,7 @@ function Corpo() {
     <SeuCorpo />
     <LuzDaManha />
     <PortaDoCiclo />
+    <PortaDosVicios />
     {resolvidos.length > 0 && <details className="ds-moldura enf-secao"><summary>Resolvidos ({resolvidos.length})</summary>
       <ul className="enf-lista">{resolvidos.map(p => <LinhaDeProblema key={p.id} problema={p} />)}</ul>
     </details>}

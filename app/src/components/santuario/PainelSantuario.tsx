@@ -13,7 +13,9 @@ import { CartaoIdiomas } from './CartaoIdiomas';
 import { CartaoLacos } from './CartaoLacos';
 import { CartaoEnfermaria } from './CartaoEnfermaria';
 import { CartaoCiclo } from './CartaoCiclo';
+import { CartaoOnda } from './CartaoOnda';
 import { cicloLigado } from '@/lib/enfermaria/ciclo-menstrual';
+import { temVicioLigado } from '@/lib/enfermaria/vicios';
 import { CartaoAtelie } from './CartaoAtelie';
 import { CartaoJardim } from './CartaoJardim';
 import { CartaoAltar } from './CartaoAltar';
@@ -36,7 +38,7 @@ import { CartaoTreino } from './CartaoTreino';
 import { horizonteDoModulo } from '@/lib/horizonte';
 import './painel-santuario.css';
 
-const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu, lacos: CartaoLacos, enfermaria: CartaoEnfermaria, ciclo: CartaoCiclo, atelie: CartaoAtelie, morada: CartaoMorada, espelho: CartaoEspelho, arcadia: CartaoArcadia, listas: CartaoListas, jardim: CartaoJardim, bestiario: CartaoBestiario, altar: CartaoAltar, sopro: CartaoSopro };
+const CORPOS: Record<CartaoId, (props: { tamanho: TamanhoCartao }) => ReactElement> = { botica: CartaoBotica, treino: CartaoTreino, hidratacao: CartaoHidratacao, leitura: CartaoLeitura, mare: CartaoMare, oficio: CartaoOficio, repouso: CartaoRepouso, alimentacao: CartaoCaldeirao, idiomas: CartaoIdiomas, oraculo: CartaoOraculo, metas: CartaoMetas, astrolabio: CartaoAstrolabio, cofre: CartaoCofre, chakras: CartaoChakras, liceu: CartaoLiceu, lacos: CartaoLacos, enfermaria: CartaoEnfermaria, ciclo: CartaoCiclo, onda: CartaoOnda, atelie: CartaoAtelie, morada: CartaoMorada, espelho: CartaoEspelho, arcadia: CartaoArcadia, listas: CartaoListas, jardim: CartaoJardim, bestiario: CartaoBestiario, altar: CartaoAltar, sopro: CartaoSopro };
 /** O cartão acende os botões na cor do seu módulo; estes quatro têm no painel um nome diferente do endereço. */
 const MODULO: Partial<Record<CartaoId, string>> = { alimentacao: 'caldeirao', leitura: 'biblioteca', treino: 'treinos', ciclo: 'enfermaria' };
 /** A arte de fundo de cada cartão: um recorte pequeno (384 px) da capa do próprio módulo. Os outros desenham a sua. */
@@ -58,9 +60,9 @@ interface Gesto {
  */
 export function PainelSantuario() {
   const gravado = useAppStore(state => state.user.painelSantuario), updateUser = useAppStore(state => state.updateUser);
-  // O cartão do ciclo só aparece com ele ligado, mesmo que o painel gravado ainda o tenha.
-  const comCiclo = useAppStore(state => cicloLigado(state.saudeRegistros));
-  const painel = useMemo(() => { const lido = lerPainel(gravado); return comCiclo ? lido : removerCartao(lido, 'ciclo'); }, [gravado, comCiclo]);
+  // O cartão do ciclo e o da onda só aparecem com eles ligados, mesmo que o painel gravado ainda os tenha.
+  const comCiclo = useAppStore(state => cicloLigado(state.saudeRegistros)), comOnda = useAppStore(state => temVicioLigado(state.saudeRegistros));
+  const painel = useMemo(() => { const lido = lerPainel(gravado), semCiclo = comCiclo ? lido : removerCartao(lido, 'ciclo'); return comOnda ? semCiclo : removerCartao(semCiclo, 'onda'); }, [gravado, comCiclo, comOnda]);
   const [rascunho, setRascunho] = useState<Painel | null>(null);
   const [gesto, setGesto] = useState<Gesto | null>(null);
   const [anuncio, setAnuncio] = useState('');
@@ -193,7 +195,7 @@ export function PainelSantuario() {
     if (proximo !== atual) { const agora = posicaoDe(cartao.id, proximo); mudar(proximo, `${titulo}: coluna ${(agora?.col ?? 0) + 1}, linha ${(agora?.linha ?? 0) + 1}.`); }
   };
 
-  const ausentes = cartoesAusentes(atual, comCiclo ? ['sopro', 'ciclo'] : ['sopro']);
+  const ausentes = cartoesAusentes(atual, ['sopro', ...(comCiclo ? ['ciclo' as const] : []), ...(comOnda ? ['onda' as const] : [])]);
   const linhas = linhasUsadas(atual) + (editando ? 1 : 0);
   // Organizando, as células livres aparecem tracejadas: é onde um cartão pode cair.
   const vagas: Array<[number, number]> = [];
