@@ -8,7 +8,7 @@ import sharp from 'sharp';
 const L = 480, A = 360, DE = 'public/compendio/', PARA = `${DE}capas/`;
 /** `[desenho, onde fica o meio do recorte na altura]`. */
 const CENAS = {
-  magia: ['magia/cenas/prisma', .5], alquimia: ['alquimia/cenas/laboratorio', .5], cerimonial: ['cerimonial/cenas/templo', .5], geomancia: ['geomancia/cenas/bandeja', .5], gnosticismo: ['gnosticismo/cenas/mapa', .3], teosofia: ['teosofia/cenas/corpos', .42], natural: ['natural/cenas/horto', .45],
+  magia: ['magia/cenas/prisma', .5], opostos: ['opostos/cenas/estrela', .5], alquimia: ['alquimia/cenas/laboratorio', .5], cerimonial: ['cerimonial/cenas/templo', .5], geomancia: ['geomancia/cenas/bandeja', .5], gnosticismo: ['gnosticismo/cenas/mapa', .3], teosofia: ['teosofia/cenas/corpos', .42], natural: ['natural/cenas/horto', .45],
   bruxaria: ['bruxaria/cenas/casa', .5], wicca: ['wicca/cenas/altar', .5], elemental: ['elemental/cenas/ilha', .4], budismo: ['budismo/cenas/jardim', .45], hinduismo: ['hinduismo/cenas/rio', .4], yoga: ['yoga/cenas/montanha', .35],
   kundalini: ['kundalini/cenas/corpo', .5], goecia: ['goecia/cenas/vaso', .5], teurgia: ['teurgia/cenas/jardim', .4], angelica: ['angelica/cenas/viajante-asas', .4], taoismo: ['taoismo/cenas/montanha', .4], iching: ['iching/cenas/baixo-lago', .5], fengshui: ['fengshui/cenas/casa', .5], egito: ['egito/cenas/noite', .45], mesopotamia: ['mesopotamia/cenas/cidade', .28], cabala: ['cabala/cenas/pomar', .3], sonhos: ['sonhos/cenas/campo', .3], grecia: ['grecia/cenas/mapa', .3], nordica: ['nordica/cenas/yggdrasil', .35],
   celta: ['celta/cenas/bosque', .45], popular: ['popular/cenas/vila', .4], espiritismo: ['espiritismo/cenas/centro-chegada', .5], umbanda: ['umbanda/cenas/gira-canto', .5], candomble: ['candomble/cenas/paisagem', .34], quimbanda: ['quimbanda/cenas/encruza-3', .5], caos: ['caos/cenas/estrela', .5], som: ['som/cenas/vale', .45], guarda: ['guarda/cenas/roda', .5], hermetismo: ['alquimia/cenas/ouroboros', .5],
@@ -41,7 +41,10 @@ const luzes = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}
 /** Na bandeja da geomancia os pontos são da página: aqui, três figuras (uma, duas marcas por linha) furadas na areia. */
 const furos = [[1, 1, 2, 2], [2, 1, 1, 2], [2, 2, 1, 1]].flatMap((figura, f) => figura.flatMap((quantos, i) => (quantos === 1 ? [0] : [-22, 22]).map(dx => [110 + f * 130 + dx, 78 + i * 68])));
 const pontos = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}">${furos.map(([x, y]) => `<circle cx="${x}" cy="${y + 2}" r="15" fill="#fff3d0" opacity=".8"/><circle cx="${x}" cy="${y}" r="13" fill="#7a4d22"/><circle cx="${x}" cy="${y + 3}" r="9" fill="#96632f"/>`).join('')}</svg>`;
-const POR_CIMA = { kundalini: luzes, geomancia: pontos };
+
+/** Os dois triângulos dos opostos são da página: aqui, já juntos. */
+const estrela = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}"><defs><radialGradient id="e"><stop offset="0" stop-color="#fff3cf" stop-opacity=".85"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient></defs><circle cx="240" cy="180" r="110" fill="url(#e)"/>${[[1, '#ffc08a', '#ff8a4a'], [-1, '#a8d4ff', '#4a94ff']].map(([s, fio, cor]) => `<polygon points="240,${180 - s * 140} ${240 + 121},${180 + s * 70} ${240 - 121},${180 + s * 70}" fill="${cor}" fill-opacity=".32" stroke="${fio}" stroke-width="7" stroke-linejoin="round"/>`).join('')}</svg>`;
+const POR_CIMA = { kundalini: luzes, geomancia: pontos, opostos: estrela };
 
 const pedidas = process.argv.slice(2), ids = [...Object.keys(CENAS), ...Object.keys(SOLTAS), 'arvore'].filter(id => !pedidas.length || pedidas.includes(id));
 await mkdir(PARA, { recursive: true });

@@ -29,7 +29,7 @@ export function Explorar() {
       </section>
       <section className="ds-moldura" aria-labelledby="explorar-listas">
         <h2 id="explorar-listas" className="ds-titulo-ornado">De todas as portas</h2>
-        <Capas ids={['som', 'pedras', 'ervas']} />
+        <Capas ids={['som', 'opostos', 'pedras', 'ervas']} />
         <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?compendio"><BookOpen size={16} aria-hidden="true" />Ler por tema, no Compêndio</Link></p>
       </section>
     </>}
