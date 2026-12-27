@@ -9,8 +9,8 @@ export interface PaginaDoAltar { id: string; nome: string; texto: string; para: 
 /** Toda página do Altar com desenho. `capa` é `public/compendio/capas/<id>.webp`, feita por `scripts/desenhos/capas.mjs`. */
 export const PAGINAS_DO_ALTAR = [
   { id: 'magia', nome: 'O que é magia', texto: 'Cinco respostas e três perguntas para começar', para: '/altar?magia=' },
-  { id: 'hermetismo', nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo', tambem: 'caibalion corpus hermeticum tábua de esmeralda' },
-  { id: 'arvore', nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica', tambem: 'cabala sefirot sephiroth' },
+  { id: 'hermetismo', nome: 'Hermetismo', texto: 'As sete leis e as sete esferas', para: '/altar?compendio=hermetismo', tambem: 'caibalion corpus hermeticum tábua de esmeralda escada cadeia do ser mineral' },
+  { id: 'arvore', nome: 'Árvore da Vida', texto: 'Dez sefirot e 22 caminhos', para: '/altar?compendio=cabala-hermetica', tambem: 'cabala sefirot sephiroth árvore da morte qliphoth qlippoth cascas' },
   { id: 'alquimia', nome: 'Alquimia', texto: 'As fases, os metais e os símbolos, num laboratório', para: '/altar?alquimia=', tambem: 'espagíria pedra filosofal ouroboros nigredo' },
   { id: 'cerimonial', nome: 'Magia cerimonial', texto: 'Rituais animados, com estrelas, gestos e nomes que soam', para: '/altar?cerimonial=', tambem: 'pentagrama golden dawn thelema abramelin enoquiana templo' },
   { id: 'gnosticismo', nome: 'Gnosticismo', texto: 'Sofia, o demiurgo e a subida da alma, num mapa', para: '/altar?gnosticismo=', tambem: 'arcontes abraxas nag hammadi demiurgo' },

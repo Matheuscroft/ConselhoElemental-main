@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { formatTime } from '@/constants';
+import { Mudras } from '@/components/altar/Mudras';
 import { RepetirNosCiclos } from '@/components/altar/RepetirNosCiclos';
 import { chaveDaPratica } from '@/lib/altar/pontos';
 import { YOGA_POSES } from '@/constants/yoga-poses';
@@ -80,7 +81,7 @@ export function Praticas({ chakra, sessao, aoMudar, aoVoltar }: { chakra: Chakra
   const { nome, tema, cor } = chakraPorId(chakra)!;
   const titulo = useRef<HTMLHeadingElement>(null), daqui = sessao?.chakra === chakra;
   // Quem volta para uma prática aberta já a encontra na tela.
-  const [aberta, setAberta] = useState(daqui), [modo, setModo] = useState<TipoDePratica | 'yoga'>(daqui && sessao ? sessao.pratica : 'respiracao');
+  const [aberta, setAberta] = useState(daqui), [modo, setModo] = useState<TipoDePratica | 'yoga' | 'maos'>(daqui && sessao ? sessao.pratica : 'respiracao');
   useEffect(() => { titulo.current?.focus(); window.scrollTo({ top: 0 }); }, [chakra]);
   const anotar = () => {
     if (!sessao) return;
@@ -96,10 +97,10 @@ export function Praticas({ chakra, sessao, aoMudar, aoVoltar }: { chakra: Chakra
     </header>
     {sessao && !aberta && <PraticaAberta sessao={sessao} aoVoltar={() => setAberta(true)} />}
     <div className="chak-modos" role="group" aria-label="Escolher a prática">
-      {([...tipos, 'yoga'] as const).map(tipo => <button key={tipo} type="button" aria-pressed={modo === tipo} onClick={() => setModo(tipo)}>{tipo === 'yoga' ? 'Yoga' : PRATICAS[tipo]}</button>)}
+      {([...tipos, 'yoga', 'maos'] as const).map(tipo => <button key={tipo} type="button" aria-pressed={modo === tipo} onClick={() => setModo(tipo)}>{tipo === 'yoga' ? 'Yoga' : tipo === 'maos' ? 'Mãos' : PRATICAS[tipo]}</button>)}
     </div>
-    {modo === 'yoga' ? <Poses chakra={chakra} /> : <Preparar key={`${chakra}-${modo}`} chakra={chakra} pratica={modo} aoComecar={escolhida => { aoMudar(comecarSessao(escolhida, Date.now())); setAberta(true); }} />}
-    {modo !== 'yoga' && <NosCiclos key={modo} chakra={chakra} pratica={modo} />}
+    {modo === 'yoga' ? <Poses chakra={chakra} /> : modo === 'maos' ? <Mudras /> : <Preparar key={`${chakra}-${modo}`} chakra={chakra} pratica={modo} aoComecar={escolhida => { aoMudar(comecarSessao(escolhida, Date.now())); setAberta(true); }} />}
+    {modo !== 'yoga' && modo !== 'maos' && <NosCiclos key={modo} chakra={chakra} pratica={modo} />}
     <JanelaDaPratica sessao={sessao} aberta={aberta} aoMudar={aoMudar} aoAnotar={anotar} aoFechar={() => { if (sessao) aoMudar(pausarSessao(sessao, Date.now())); setAberta(false); }} aoEncerrar={() => { setAberta(false); aoMudar(null); }} />
   </div>;
 }
