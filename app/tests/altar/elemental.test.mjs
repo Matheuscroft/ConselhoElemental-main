@@ -17,8 +17,8 @@ const leva = para => {
 };
 const todas = SALAS.flatMap(sala => sala.cenas), por = Object.fromEntries(todas.map(item => [item.id, item])), ELEMENTOS = ['fogo', 'agua', 'ar', 'terra'], mundo = lib.PELO_MUNDO.flatMap(grupo => grupo.itens);
 
-test('são dez salas: quatro caminhos com quatro cenas, cinco nomes do quinto e seis pares', () => {
-  assert.deepEqual(Object.fromEntries(SALAS.map(sala => [sala.id, sala.cenas.length])), { ar: 4, fogo: 4, agua: 4, terra: 4, quinto: 5, combinacoes: 6, estou: 0, espelho: 0, mundo: 0, historia: 0 });
+test('são dez salas: quatro caminhos com quatro cenas (o fogo tem mais uma, a que limpa), cinco nomes do quinto e seis pares', () => {
+  assert.deepEqual(Object.fromEntries(SALAS.map(sala => [sala.id, sala.cenas.length])), { ar: 4, fogo: 5, agua: 4, terra: 4, quinto: 5, combinacoes: 6, estou: 0, espelho: 0, mundo: 0, historia: 0 });
   const ids = [...SALAS, ...todas].map(item => item.id); assert.equal(new Set(ids).size, ids.length);
   for (const id of ['ilha', 'espelho', 'ficcao', ...ELEMENTOS]) cena(id);
   for (const item of todas) { cena(item.id); assert.ok(item.tema && item.linhas.length >= 3 && item.linhas.every(([nome, texto]) => nome && texto.length > 5), item.id); assert.ok(item.linhas.some(([nome]) => nome === 'Na vida real'), item.id); assert.ok(lib.acharSala(SALAS, item.id).cenas.includes(item)); }
@@ -71,7 +71,7 @@ test('os limites estão escritos: não é religião antiga, não é diagnóstico
   const historia = textos.historia.map(item => item.texto).join(' '), tudo = JSON.stringify([SALAS, textos, lib.RETRATOS]);
   assert.match(textos.deOnde, /não é uma religião antiga/); assert.match(textos.aviso, /não são diagnóstico/); assert.match(textos.aviso, /substitui tratamento/); assert.match(textos.aviso, /188/); assert.match(textos.ficcao.map(item => item.texto).join(' '), /Ninguém comanda o elemento/);
   assert.match(historia, /1566/); assert.match(historia, /1956/); assert.match(historia, /1983/); assert.match(historia, /a ciência a deixou de lado/); assert.match(historia, /A divisão é nossa/);
-  assert.match(por.vela.cuidado, /criança e bicho/); assert.match(por.transformacao.cuidado, /água por perto/); assert.match(por.coragem.cuidado, /180/); assert.match(por.emocoes.cuidado, /188/); assert.match(por.incenso.cuidado, /asma/); assert.match(por.respiracao.cuidado, /192/); assert.match(por.ervas.cuidado, /venenosas/); assert.match(por.pedras.cuidado, /não cura/); assert.match(por.banho.cuidado, /nada para beber/);
+  assert.match(por.vela.cuidado, /criança e bicho/); assert.match(por.transformacao.cuidado, /água por perto/); assert.match(por.coragem.cuidado, /180/); assert.match(por.purificacao.cuidado, /Não pule fogueira/); assert.match(por.emocoes.cuidado, /188/); assert.match(por.incenso.cuidado, /asma/); assert.match(por.respiracao.cuidado, /192/); assert.match(por.ervas.cuidado, /venenosas/); assert.match(por.pedras.cuidado, /não cura/); assert.match(por.banho.cuidado, /nada para beber/);
   assert.doesNotMatch(tudo, /comprovad|garante|cura tudo/i);
   assert.ok(textos.fontes.length >= 20 && textos.fontes.every(fonte => fonte.url.startsWith('https://'))); assert.equal(new Set(textos.fontes.map(fonte => fonte.url)).size, textos.fontes.length);
   assert.doesNotMatch(tela, /localStorage|addAltar|registrar/);

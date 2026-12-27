@@ -1286,3 +1286,19 @@
 :is([id^='umbanda-'], [id^='candomble-'], [id^='quimbanda-']) { scroll-margin-block-start: 84px; }
 @media (min-width: 34rem) { .terr-lado { font-size: var(--ds-text-body); } }
 @media (prefers-reduced-motion: reduce) { .terr-passos > img[data-visto] { transition: none; } }
+
+/* A escada das coisas (Hermetismo): cada degrau é mais largo que o de cima. */
+.escada { display: grid; justify-items: center; gap: 4px; margin-block: 4px 8px; }
+.escada button { display: flex; align-items: center; justify-content: center; gap: 10px; inline-size: calc(50% + var(--degrau) * 10%); min-block-size: 46px; padding: 0 10px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 6px; background: linear-gradient(rgb(var(--el-gold) / calc(.2 - var(--degrau) * .03)), transparent); color: rgb(var(--el-muted)); font: inherit; cursor: pointer; }
+.escada button svg { flex: none; color: rgb(var(--el-gold)); }
+.escada [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .18); color: rgb(var(--el-text)); }
+
+/* As cascas (Árvore da Vida): a árvore de cabeça para baixo, sem cor, e a escolhida se abre. */
+.cascas-arvore { position: relative; inline-size: min(100%, 16rem); aspect-ratio: 200 / 300; margin: 24px auto 30px; }
+.cascas-arvore > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: rgb(var(--el-muted) / .28); stroke-width: .8; stroke-dasharray: 3 3; }
+.cascas-arvore line[data-aceso] { stroke: rgb(var(--el-gold) / .8); }
+.cascas-arvore button { position: absolute; display: grid; justify-items: center; inline-size: 76px; min-block-size: 44px; padding: 0; translate: -50% -20px; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; }
+.cascas-arvore i { inline-size: 38px; block-size: 38px; border: 1px dashed rgb(var(--el-muted) / .7); border-radius: 50%; background: radial-gradient(circle at 50% 60%, #05070f 30%, #1c2338); }
+.cascas-arvore span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .8); }
+.cascas-arvore [aria-pressed='true'] { color: rgb(var(--el-text)); }
+.cascas-arvore [aria-pressed='true'] i { border: 1px solid rgb(var(--el-gold)); background: radial-gradient(circle, rgb(var(--el-gold) / .8) 12%, #1c1a24 46%, #05070f); }
