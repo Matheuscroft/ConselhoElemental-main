@@ -1,0 +1,53 @@
+/* O céu dos povos daqui (ADR-031, seção 69). As seções, os jeitos e as cartas são as de `opostos.css`; aqui, o céu redondo, as figuras em pé, o Cruzeiro e a roda do rio. */
+.povos-tela { display: block; inline-size: min(100%, 32rem); aspect-ratio: 1; margin-inline: auto; font-family: var(--ds-font-heading); }
+.povos-comandos { display: grid; gap: 10px; inline-size: min(100%, 32rem); margin-inline: auto; }
+.povos-comandos .ds-campo > span { text-align: center; color: rgb(var(--el-gold)); font-family: var(--ds-font-heading); }
+.povos-comandos input { inline-size: 100%; min-block-size: 44px; }
+.povos-lugar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.povos-escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .povos-escolha { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.povos-escolha button, .povos-estacoes button { border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.povos-escolha button { display: grid; justify-items: center; align-content: space-between; gap: 8px; padding: 12px 6px 10px; }
+.povos-escolha svg { inline-size: 72px; block-size: 64px; }
+.povos-estacoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.povos-estacoes button { min-block-size: 44px; padding: 8px; }
+:is(.povos-escolha, .povos-estacoes) button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+:is(.povos-escolha, .povos-estacoes, .povos-rio) button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+
+.povos-contorno { fill: none; stroke: #ffe6a8; stroke-width: 1.5; stroke-linejoin: round; }
+.povos-cheio { fill: #7a5236; stroke: none; }
+.povos-traco { fill: none; stroke: #ffe6a8; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; }
+.povos-retrato { display: grid; gap: 14px; }
+.povos-retrato > svg { inline-size: min(100%, 20rem); max-block-size: 20rem; margin-inline: auto; border-radius: 18px; background: radial-gradient(circle at 50% 40%, #26307a, #0a1034 75%); }
+.povos-marco circle { fill: #fffbe8; stroke: #0a1034; stroke-width: .4; }
+.povos-marco text { fill: #1a1440; font: 700 2.8px var(--ds-font-body, sans-serif); text-anchor: middle; }
+.modulo-altar .povos-retrato ol { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.6em; list-style: decimal; }
+.povos-retrato strong { font-weight: 500; color: rgb(var(--el-gold)); }
+
+.povos-cruz { display: block; inline-size: min(100%, 28rem); margin-inline: auto; }
+.povos-volta { fill: none; stroke: #ffe6a8; stroke-opacity: .4; stroke-width: 1.4; stroke-dasharray: 2 6; }
+.povos-gira { transform-origin: 160px 128px; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.povos-gira path { fill: none; stroke: #ffe6a8; stroke-opacity: .7; stroke-width: 1.6; }
+.povos-gira circle { fill: #fff; filter: drop-shadow(0 0 4px #bcd0ff); }
+.povos-mata { fill: #0b1720; }
+.povos-cruz text { fill: #ffe6a8; font: 500 13px var(--ds-font-heading); }
+
+.povos-historias button { flex-basis: calc((100% - 8px) / 2); }
+.povos-cena { display: block; inline-size: min(100%, 34rem); block-size: auto; margin-inline: auto; border-radius: 18px; }
+
+.povos-rio { position: relative; inline-size: min(100%, 26rem); aspect-ratio: 1; margin-inline: auto; }
+.povos-rio > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; }
+.povos-rio > svg circle { stroke: #1d5a80; stroke-width: 13; }
+.povos-rio > svg circle + circle { stroke: #2f86a8; stroke-width: 9; }
+.povos-rio > svg circle + circle + circle { stroke: #a8e4f0; stroke-width: .5; stroke-dasharray: 5 3 1 4; opacity: .7; }
+.povos-rio > button { position: absolute; display: grid; place-items: center; inline-size: 50px; block-size: 50px; padding: 0; translate: -50% -50%; border: 1.5px solid rgb(255 236 180 / .55); border-radius: 50%; background: #0c1440; color: #ffe6a8; cursor: pointer; }
+.povos-rio button svg { inline-size: 34px; block-size: 34px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.povos-rio button svg circle { fill: currentColor; stroke: none; }
+.povos-rio button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); box-shadow: 0 0 18px 4px rgb(168 228 240 / .55); }
+.modulo-altar .povos-rio > p { position: absolute; inset: 27%; display: grid; place-content: center; gap: 6px; text-align: center; line-height: 1.25; }
+.povos-rio > p strong { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .povos-sinais { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.povos-sinais li { padding: 5px 12px; border: 1px solid rgb(168 228 240 / .5); border-radius: 999px; font-size: var(--ds-text-small); }
+
+@media (prefers-reduced-motion: reduce) { .povos-gira { transition: none; } }
