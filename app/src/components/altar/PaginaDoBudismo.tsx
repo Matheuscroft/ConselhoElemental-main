@@ -6,6 +6,7 @@ import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { ANTES_DE_FALAR, SALAS_DO_JARDIM, SITUACOES_DO_BUDISMO, TEXTOS_DO_BUDISMO, possoFalar, type SalaDoJardimId } from '@/lib/altar/guias/budismo';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
+import { RodaDoSamsara } from './RodaDoSamsara';
 import { UsarNaVida } from './UsarNaVida';
 import { VoltaDaPagina } from './VoltaDaPagina';
 
@@ -33,7 +34,7 @@ export default function PaginaDoBudismo({ aberta }: { aberta: string }) {
     </section>
 
     <div ref={lugar} className="alquimia-sala">
-      {sala.id === 'historia' ? <Historia /> : <CenasDaSala key={sala.id} sala={sala} aberta={aberta} desenho={cena} rotulo="budismo-sala" aoAbrir={abrir} aoUsar={setUsar}
+      {sala.id === 'historia' ? <Historia /> : sala.id === 'roda' ? <RodaDoSamsara aberta={aberta} desenho={cena} aoAbrir={abrir} aoUsar={setUsar} /> : <CenasDaSala key={sala.id} sala={sala} aberta={aberta} desenho={cena} rotulo="budismo-sala" aoAbrir={abrir} aoUsar={setUsar}
         frases={sala.id === 'obstaculos' ? { titulo: TEXTOS_DO_BUDISMO.trava, itens: SITUACOES_DO_BUDISMO } : undefined} Depois={sala.id === 'caminho' ? AntesDeFalar : undefined} />}
     </div>
 

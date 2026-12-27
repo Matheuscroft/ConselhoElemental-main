@@ -1360,6 +1360,16 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** quatro cenas e a capa (`scripts/desenhos/cenas-do-ceu.mjs`, com a opção `--ceu`), e as figuras em `ceu-figuras.ts`.
 - **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/ceu.test.mjs`, que conferem cada estrela com o motor de astronomia do app.
 
+### 70. A roda do samsara (pergunta de Matheus em 27/12/2026)
+
+- **Onde mora:** `/altar?budismo=roda`, a nona sala do Budismo, numa pintura pendurada no jardim. Cada cena tem endereço próprio (`?budismo=elo-sede`). Textos e contas em `src/lib/altar/guias/samsara.ts`, tela em `src/components/altar/RodaDoSamsara.tsx`, desenhos em `scripts/desenhos/cenas-do-samsara.mjs` (`--samsara`).
+- **Por que no Budismo:** o samsara é da Índia antiga e está também no hinduísmo, no jainismo e no siquismo; a roda pintada (Bhavachakra) é budista. A sala diz isso, conta o que muda em cada religião e liga com o Hinduísmo.
+- **A pintura é o índice:** toca-se em qualquer ponto dela, e a cena que está debaixo do dedo abre. São cinco partes e vinte e cinco cenas: os três venenos, as duas metades, os seis mundos, os doze elos e o que fica fora (Yama e a lua). A parte aberta fica acesa. Cada casa da pintura é a própria cena, em miniatura.
+- **Na vida real:** exemplo de hoje, pergunta e três gestos em cada cena. Nos mundos, "Em qual mundo você está hoje?". Nos elos, "Onde a corrente se quebra": quatro hábitos comuns em cinco elos, com a pausa depois da sensação. Os gestos levam aos Encargos sem palavra de crença.
+- **O que é leitura moderna:** os seis mundos como estados da mente. A tela diz, e lembra que para muitos budistas são lugares de verdade.
+- **Limites:** carma não serve para culpar quem sofre; Yama não é o diabo; os infernos levam ao 188 e ao 192, e os fantasmas famintos, ao CAPS e à página de Vícios. O Buda não aparece: fica o assento vazio, como no resto da página.
+- **Sem pontos,** e nada fica guardado. Testes em `tests/altar/budismo.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.

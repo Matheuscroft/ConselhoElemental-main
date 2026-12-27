@@ -532,6 +532,21 @@
 .runas-guardada { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .runas-guardada > svg { flex: none; color: rgb(var(--el-gold)); }
 
+/* A roda do samsara, no Budismo: toca-se na pintura inteira, e a parte aberta fica acesa. */
+.samsara-roda { margin-block-start: 14px; cursor: pointer; }
+.samsara-roda ~ .ds-fichas { justify-content: center; }
+.samsara-roda > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 20px; fill: rgb(var(--el-canvas) / .5); pointer-events: none; }
+.samsara-roda button { min-inline-size: 44px; min-block-size: 44px; translate: -50% -50%; border: 1.5px solid rgb(255 255 255 / .55); border-radius: 50%; }
+.samsara-roda [aria-current] { border: 3px solid rgb(var(--el-gold)); box-shadow: 0 0 16px rgb(var(--el-gold) / .8), inset 0 0 10px rgb(var(--el-gold) / .5); }
+.samsara-roda button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.samsara-agora { display: grid; gap: 2px; margin-block: 12px 14px; text-align: center; }
+.samsara-agora span { color: rgb(var(--el-muted)); }
+.samsara-corrente { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
+.samsara-corrente li { position: relative; display: grid; gap: 2px; padding: 10px 14px 10px 42px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 14px; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.samsara-corrente li::before { content: ''; position: absolute; inset-inline-start: 14px; inset-block: 12px -22px; inline-size: 12px; border: 2.5px solid rgb(var(--el-gold) / .75); border-radius: 999px; }
+.samsara-corrente li:last-child::before { inset-block-end: 12px; }
+.samsara-corrente [data-apagado] { opacity: .42; }
+.samsara-corrente[data-solto] li:nth-child(2)::before { inset-block-end: 12px; box-shadow: 0 0 12px rgb(var(--el-gold)); }
 /* A Wicca: o altar usa `.casa-bruxa`; aqui, o que é só dela. */
 .wicca-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wicca-oito img { block-size: 56px; }
