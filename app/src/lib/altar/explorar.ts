@@ -54,6 +54,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'cabala', nome: 'Cabala', texto: 'O pomar da mística judaica: quatro leituras, dez qualidades e 22 letras', para: '/altar?cabala=', tambem: 'kabbalah qabalah zohar sefirot luria tikun golem judaica cristã hermética guematria letras hebraicas shabat omer fio vermelho' },
   { id: 'guarda', nome: 'Quem caminha comigo', texto: 'Anjo da guarda, mentor, guias, ancestrais, Exu e até quem pesa, numa roda', para: '/altar?compendio=guarda', tambem: 'anjo da guarda espírito protetor daimon gênio mentor espiritual guia ancestral qarin jinn encosto obsessor dibuk eu superior' },
   { id: 'som', nome: 'O som, a voz e a palavra', texto: 'O primeiro som, mantras e a areia que dança, num vale com eco', para: '/altar?som=', tambem: 'mantra om voz canto tambor sino oração' },
+  { id: 'energia', nome: 'A energia do mundo', texto: 'Qi, prana, axé, mana e a alma do mundo, numa paisagem que se toca', para: '/altar?energia=', tambem: 'ki chi pneuma ruach anima mundi luz astral energia cósmica universal vital reiki orgônio magnetismo mesmer od éter' },
   { id: 'opostos', nome: 'Os opostos', texto: 'Dois triângulos, o caduceu, o Bafomé e uma balança para os seus dois lados', para: '/altar?opostos=', tambem: 'baphomet bafomé caduceu hexagrama estrela de davi selo de salomão rebis jano yin yang shiva shakti dualidade polaridade equilíbrio caminho do meio solve coagula éliphas lévi' },
   { id: 'pedras', nome: 'Pedras', texto: 'O que cada tradição vê em cada uma', para: '/altar?compendio=pedras', tambem: 'cristal ametista quartzo' },
   { id: 'ervas', nome: 'Ervas', texto: 'Banho, defumação, proteção e os cuidados', para: '/altar?compendio=ervas', tambem: 'arruda alecrim banho' },
@@ -62,7 +63,7 @@ export type PaginaId = typeof PAGINAS_DO_ALTAR[number]['id'];
 export const paginaDoAltar = (id: PaginaId): PaginaDoAltar => PAGINAS_DO_ALTAR.find(item => item.id === id)!;
 export const capaDaPagina = (id: PaginaId) => `/compendio/capas/${id}.webp`;
 
-export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos';
+export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos' | 'energia';
 /** `ids`: os do catálogo, separados por espaço. */
 export interface ParteDaPorta { nome: string; ids: string }
 export interface Porta { id: GrupoDeCaminho; nome: string; curto: string; /** O que é próprio daqui. */ proprio: string; confunda: string; paginas: readonly PaginaId[]; partes: readonly ParteDaPorta[]; /** No céu das pontes, em cem partes. */ x: number; y: number }
@@ -210,6 +211,15 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'antiga', quem: 'Grécia', texto: 'Hermes pôs a vara entre duas serpentes que brigavam, e elas pararam.', para: '/altar?opostos=caduceu' },
     { porta: 'antiga', quem: 'Roma', texto: 'Jano, o deus das portas, com um rosto para cada lado.', para: '/altar?opostos=jano' },
     { porta: 'moderna', quem: 'Jung', texto: 'O que a pessoa não aceita em si vira sombra. O trabalho é olhar para os dois lados.', para: '/altar?jung=' }] },
+  { id: 'energia', nome: 'A energia do mundo', parece: 'Algo que não se vê move a vida e passa por tudo.', muda: 'Para uns é sopro. Para outros é trovão, respeito ou palavra. Chamar tudo de "energia" apaga o que cada povo diz.', mais: ['energia'], vozes: [
+    { porta: 'asiatica', quem: 'China', texto: 'O qi, ar e vapor: junto, é vida; espalhado, é morte.', para: '/altar?energia=qi' },
+    { porta: 'asiatica', quem: 'Índia', texto: 'O prana, o sopro que se divide em cinco ventos no corpo.', para: '/altar?energia=prana' },
+    { porta: 'antiga', quem: 'Grécia', texto: 'O pneuma, um sopro de ar e fogo que mantém cada coisa inteira.', para: '/altar?energia=pneuma' },
+    { porta: 'crista', quem: 'Povo judeu', texto: 'Ruach: a mesma palavra para vento e espírito.', para: '/altar?energia=ruach' },
+    { porta: 'indigena', quem: 'Ilhas do Pacífico', texto: 'O mana, que é força e também respeito.', para: '/altar?energia=mana' },
+    { porta: 'afro', quem: 'Iorubás e Candomblé', texto: 'O axé, que se junta, se perde e se passa. Quem cuida é a casa.', para: '/altar?energia=axe' },
+    { porta: 'hermetica', quem: 'Hermetismo', texto: 'A alma do mundo: o universo inteiro como um bicho vivo.', para: '/altar?energia=alma-do-mundo' },
+    { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' }] },
 ];
 export const pontePorId = (id: string | null | undefined) => PONTES.find(ponte => ponte.id === id);
 export const pontesDaPorta = (id: GrupoDeCaminho) => PONTES.filter(ponte => ponte.vozes.some(voz => voz.porta === id));

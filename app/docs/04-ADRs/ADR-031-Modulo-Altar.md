@@ -1243,6 +1243,19 @@ Pedido dele: a estrela de seis pontas, os triângulos para cima e para baixo da 
 
 Textos em `src/lib/altar/guias/opostos.ts`, tela em `src/components/altar/PaginaDosOpostos.tsx`, desenhos em `scripts/desenhos/cenas-dos-opostos.mjs` (`--opostos`), testes em `tests/altar/opostos.test.mjs`.
 
+### 61. A energia do mundo (pedido de Matheus em 26/12/2026)
+
+Pedido dele: anima mundi, qi, ki, prana, mana e energia cósmica, com a pergunta se o app explica essa força. Mora em `/altar?energia=<nome, pergunta, época ou parada>` e não é de nenhuma porta: fica em Explorar, ao lado do som, e tem uma ponte própria, a décima primeira.
+
+- **Nove nomes:** qi, ki, prana, pneuma, ruach, mana, axé, alma do mundo e luz astral, numa paisagem que se toca. Cada um fica no que deu origem à palavra: vapor, tempo e ânimo, respiração, ar, vento, trovão, palavra, planetas e eletricidade. Todos trazem "Sinta agora" e um gesto que pode ir para os Encargos.
+- **É tudo a mesma coisa?** Cinco perguntas acendem os nomes. Só acende o que uma fonte lida diz; apagado quer dizer "não achamos", e não "não".
+- **Quem tentou medir:** Mesmer, Reichenbach, Lévi, o éter da física, Usui e Reich, com o que cada um disse e o que deu.
+- **A luz que dá para seguir:** do Sol à folha, à comida, ao corpo e ao passo.
+
+**Regras:** não paga, não guarda e não mexe no Prana do app, que é regra do jogo ([ADR-040](ADR-040-Prana.md)). A página diz que nenhum aparelho mediu qi, prana ou luz astral, sem desfazer do que a pessoa sente. Reiki, passe e reza nunca ficam no lugar de tratamento. Mana e axé são de povos e casas de hoje: vai só o começo, com a crítica a quem juntou tudo numa palavra só.
+
+Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/PaginaDaEnergia.tsx`, desenhos em `scripts/desenhos/cenas-da-energia.mjs` (`--energia`), testes em `tests/altar/energia.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
