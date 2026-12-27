@@ -23,6 +23,7 @@ Este documento consolida requisitos transversais de apresentação e fluxos de U
 
 - Fluxos essenciais devem ser operáveis por teclado, com foco visível, rótulos acessíveis e ordem de foco previsível.
 - Alvos de toque devem ter pelo menos 44 × 44 CSS px, salvo controles compactos com alternativa acessível equivalente.
+- Página nova abre no topo; voltar, pelo aparelho ou por um elo com a seta para a esquerda, reabre na altura em que estava, no botão que foi tocado (`components/layout/voltar-ao-lugar.ts`). Todo elo de voltar usa essa seta.
 - Respeitar `prefers-reduced-motion`; animação não pode ser a única forma de comunicar estado.
 - Layouts devem acomodar telas móveis, tablets e desktop, texto longo, zoom e safe areas. Navegação fixa não pode cobrir conteúdo, ações ou elementos focados.
 - Gráficos devem ter rótulos/legendas ou alternativa textual; a cor isolada não pode ser a única codificação de dados.

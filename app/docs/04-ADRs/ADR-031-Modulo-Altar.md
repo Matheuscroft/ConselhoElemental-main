@@ -1318,6 +1318,14 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Os opostos** (seção 60) passam a citar os dois pilares da Cabala, Misericórdia e Severidade, com o do meio que equilibra, e levam à Árvore da Vida, porque Matheus reparou que eram o mesmo assunto.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-um-talisma` e `uma-vela-com-hora`, valem como qualquer ritual, e a peça vale como qualquer objeto. Testes em `tests/altar/talismas-por-dentro.test.mjs`.
 
+### 67. A Daath, fora da conta (pedido de Matheus em 27/12/2026)
+
+- **Onde:** na ficha da Árvore da Vida. No desenho, o círculo pontilhado ganha o nome e, ao toque, leva ao canto dela, mais abaixo na página. Tela em `components/altar/CantoDaDaath.tsx`, textos em `TEXTOS_DA_DAATH`, no guia `cabala.ts`.
+- **Ela não é uma das dez.** Matheus pediu que ficasse claro: não entra na lista, na conta, no "olhar hoje" nem nas situações, e no desenho não tem número, planeta nem cor.
+- **O canto conta** por que ela não soma, o que é na cabala judaica e o que é na magia ocidental, com as fontes na tela.
+- **Na vida real:** "Do saber ao viver" mostra um assunto em três passos (eu sei, eu entendo, eu vivo) e leva um gesto aos Encargos, sem o assunto da página. É leitura do app, e a tela diz.
+- **Pontos e dados:** nada muda. Teste em `tests/altar/lugares.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
