@@ -1048,6 +1048,29 @@ Matheus pediu que não fosse "extremamente crente com preconceitos" e perguntou 
 
 Os pontos do rio têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/cristianismo.ts` e os dezoito desenhos em `scripts/desenhos/cenas-do-cristianismo.mjs` (`--cristianismo`).
 
+### 62. O Islã por dentro (pedido de Matheus em 26/12/2026)
+
+Matheus pediu o Islã depois do Cristianismo e perguntou se existe um Islã esotérico. Existe, e a página responde isso com uma seção própria. Endereço: `/altar?isla=`, vazio, com uma história, uma vida, um vale, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
+
+- **O padrão:** o desenho geométrico das mesquitas, calculado em `src/lib/altar/guias/padrao-de-estrelas.ts`. Cada toque dá um traço: o círculo, os oito pontos, os dois quadrados, a estrela e a parede inteira, cada um com uma pergunta.
+- **O essencial:** Deus único, Maomé e o Alcorão, Jesus no Islã, as orações, dar uma parte, o Ramadã e Meca.
+- **O lado de dentro:** sufismo, o que aparece e o que está escondido, mestre e ordem, o giro, os centros sutis, as letras, os ismaelitas e quem não aceita nada disso.
+- **Os sete vales:** a viagem dos pássaros, do poema de Attar (1177), num desenho em pé com nove pontos.
+- **Para levar:** oito costumes que servem também a quem não crê, com o módulo em que cabem.
+- **As histórias e quem viveu:** seis contos (Nasrudin, o elefante no escuro, a formiga de Salomão) e oito vidas, de Khadija aos malês de Salvador.
+- **Os jinns, as feridas e as dúvidas:** o gênio da lâmpada, jinn ou doença; escravidão, grupos armados, leis que castigam, mulheres e islamofobia; Alá, sunitas e xiitas, jihad, ser gay e a imagem de Maomé.
+
+**Regras:**
+
+- O app conta e não prega, e não trata o sufismo como coisa separada da religião.
+- Maomé, os outros profetas e as pessoas próximas dele não aparecem desenhados, só as coisas delas. Um teste confere Khadija e Bilal.
+- Nenhum verso do Alcorão nem letra árabe de enfeite nos desenhos.
+- O app não ensina a chamar jinn, e ouvir vozes ou ter crise pede médico.
+- Lenda aparece como lenda: a tocha e a água de Rabia, e a dúvida dos historiadores sobre Fátima al-Fihri.
+- Só leitura: não vale ponto e nada se guarda. O desenho só anda com o toque e pula direto quando a pessoa pede menos movimento.
+
+Os pontos dos vales têm 44 px de espaço num celular de 320 px, e o teste confere. A fila de miniaturas com oito cenas passou a ter quatro por linha no celular, aqui e nas outras páginas do Altar. Os textos estão em `src/lib/altar/guias/isla.ts` e os dezenove desenhos em `scripts/desenhos/cenas-do-isla.mjs` (`--isla`).
+
 
 ### 59. Proteção e limpeza por dentro (pedido de Matheus em 26/12/2026)
 

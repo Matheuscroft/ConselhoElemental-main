@@ -77,7 +77,7 @@ export const QUEM_ACOMPANHA: readonly QuemAcompanha[] = [
     conta: 'Uma tradição fala de dois sussurros: um puxa para o mal, e o outro, de um anjo, puxa para o bem. O qarin do próprio Profeta teria se rendido e só lhe dizia coisa boa. No folclore do Egito, ele vira quase um duplo da pessoa. No Alcorão, a palavra aparece apenas como companheiro.',
     naoE: 'Não é um anjo da guarda. E jinn não quer dizer demônio: no Islã há jinns bons e maus. O desenho mostra só a sombra.',
     naVida: 'Nem todo pensamento que passa pela cabeça precisa de resposta.', observe: 'Que desculpa volta sempre com a mesma voz?',
-    gestos: ['Contar até dez antes de responder', 'Trocar uma desculpa por cinco minutos de ação', 'Escrever o pensamento que insiste e reler depois'], atalho: { rotulo: 'O Islã no Compêndio', para: '/altar?compendio=isla' } },
+    gestos: ['Contar até dez antes de responder', 'Trocar uma desculpa por cinco minutos de ação', 'Escrever o pensamento que insiste e reler depois'], atalho: { rotulo: 'Os jinns, no Islã por dentro', para: '/altar?isla=invisiveis' } },
   { id: 'mentor', nome: 'Mentor espiritual', grupo: 'gente', frase: 'Aconselha como pai, e deixa você escolher.', ficha: ['Sim', 'Cuida de você, e pode cuidar de outros', 'Orienta, consola e dá coragem', 'Não'], de: 'Espiritismo',
     quem: 'Um espírito mais adiantado que cuida de alguém. Kardec o chama de espírito protetor ou bom gênio.',
     conta: 'Em O Livro dos Espíritos, ele cuida como um pai cuida dos filhos: mostra o bom caminho, consola e sustenta a coragem. Fica do nascimento até a morte, e muitas vezes depois dela. "Mentor" é o nome que mais se ouve hoje nos centros.',
