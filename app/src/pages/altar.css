@@ -1322,3 +1322,15 @@
 .cascas-arvore span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .8); }
 .cascas-arvore [aria-pressed='true'] { color: rgb(var(--el-text)); }
 .cascas-arvore [aria-pressed='true'] i { border: 1px solid rgb(var(--el-gold)); background: radial-gradient(circle, rgb(var(--el-gold) / .8) 12%, #1c1a24 46%, #05070f); }
+
+/* O labirinto de Chartres (ADR-031, seção 58): a luz anda pelo caminho, medido em mil partes. */
+.crista-labirinto { inline-size: min(100%, 25rem); block-size: auto; fill: none; }
+.crista-borda { stroke: rgb(var(--el-gold) / .5); stroke-width: 9; stroke-dasharray: 9 7; }
+.crista-chao { fill: #2a2f52; }
+.crista-trilha { stroke: #c9bfae; }
+.crista-petala { fill: #c9bfae; stroke: #2a2f52; stroke-width: 2.5; }
+.crista-luz, .crista-ponto { stroke-linecap: round; transition: stroke-dashoffset 3.2s ease-in-out; }
+.crista-luz { stroke: #e0762c; stroke-width: 7; stroke-dasharray: 1000 1000; stroke-dashoffset: var(--resta); }
+.crista-ponto { stroke: #fff; stroke-width: 19; stroke-dasharray: 0 2000; stroke-dashoffset: var(--passo); filter: drop-shadow(0 0 7px #ffb84a) drop-shadow(0 0 3px #b04a10); }
+[id^='cristianismo-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .crista-luz, .crista-ponto { transition: none; } }
