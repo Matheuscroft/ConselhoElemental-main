@@ -13,12 +13,14 @@ export function OficinaDoTalisma() {
   const pronto = montarTalisma(escolha), cor = CORES_DO_TALISMA.find(item => item.id === escolha.cor)!, sinal = SINAIS_DO_TALISMA.find(item => item.id === escolha.sinal)!;
   // Trocar o material troca os passos: as marcas de "feito" recomeçam.
   const mudar = (parte: Partial<typeof escolha>) => { setEscolha({ ...escolha, ...parte }); if (parte.material) setFeitos([]); setGuardou(false); };
-  const escolhas = (lista: readonly { id: string; nome: string }[], campo: 'material' | 'sinal', rotulo: string) => <div className="ds-campo"><span>{rotulo}</span><div className="ds-fichas" role="group" aria-label={rotulo}>{lista.map(item => <button key={item.id} type="button" aria-pressed={escolha[campo] === item.id} onClick={() => mudar({ [campo]: item.id })}>{item.nome}</button>)}</div></div>;
+  // Quem já escreveu a própria frase não a perde ao trocar o fim.
+  const trocarFim = (id: string) => { const nova = sugestaoPara(id), minha = escolha.frase.trim() && escolha.frase !== sugestaoPara(escolha.fim).frase; mudar(minha ? { ...nova, frase: escolha.frase } : nova); };
+  const escolhas = (lista: readonly { id: string; nome: string }[], campo: 'material' | 'sinal', rotulo: string) => <div className="ds-campo"><span>{rotulo}</span><div className="ds-fichas ds-fichas--linha" role="group" aria-label={rotulo}>{lista.map(item => <button key={item.id} type="button" aria-pressed={escolha[campo] === item.id} onClick={() => mudar({ [campo]: item.id })}>{item.nome}</button>)}</div></div>;
 
   return <section className="ds-moldura talisma-oficina" aria-labelledby="talisma-oficina">
     <h2 id="talisma-oficina" className="ds-titulo-ornado">Faça o seu talismã</h2>
     <p>{TEXTOS_DOS_TALISMAS.oficina}</p>
-    <div className="ds-campo"><span>Para quê</span><div className="ds-fichas" role="group" aria-label="Para quê">{FINS_DO_TALISMA.map(item => <button key={item.id} type="button" aria-pressed={escolha.fim === item.id} onClick={() => mudar(sugestaoPara(item.id))}>{item.nome}</button>)}</div></div>
+    <div className="ds-campo"><span>Para quê</span><div className="ds-fichas ds-fichas--linha" role="group" aria-label="Para quê">{FINS_DO_TALISMA.map(item => <button key={item.id} type="button" aria-pressed={escolha.fim === item.id} onClick={() => trocarFim(item.id)}>{item.nome}</button>)}</div></div>
     <DesenhoDoTalisma material={escolha.material} cor={escolha.cor} sinal={escolha.sinal} letras={letras} rotulo={`O seu talismã: ${pronto.feito}`} />
     <p className="altar-frase" role="status">“{pronto.frase}”</p>
     {escolhas(MATERIAIS_DO_TALISMA, 'material', 'De quê')}

@@ -114,7 +114,7 @@ export interface PerguntaDeComeco { id: string; pergunta: string; opcoes: readon
 /** A primeira pesa mais: é ela que diz do que a pessoa gosta. */
 export const PERGUNTAS: readonly PerguntaDeComeco[] = [
   { id: 'gosto', pergunta: 'O que mais te chama?', opcoes: [
-    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, fengshui: 5, natural: 5, protecao: 5, wicca: 4 } },
+    { id: 'natureza', nome: 'A natureza e a casa', para: { bruxaria: 5, roda: 5, elementos: 5, celta: 5, popular: 5, fengshui: 5, natural: 5, protecao: 5, talismas: 5, wicca: 4 } },
     { id: 'deuses', nome: 'Deuses e histórias', para: { grecia: 5, egito: 5, mesopotamia: 5, nordica: 5, hinduismo: 5, celta: 4, wicca: 4 } },
     { id: 'simbolos', nome: 'Símbolos e mistérios', para: { arvore: 5, cabala: 5, sonhos: 5, jung: 5, videncia: 5, alquimia: 5, hermetismo: 5, cerimonial: 5, teosofia: 5, gnosticismo: 5, geomancia: 5, teurgia: 5, angelica: 5, kundalini: 4, caos: 4 } },
     { id: 'silencio', nome: 'Silêncio e sabedoria', para: { budismo: 5, taoismo: 5, iching: 5, yoga: 5, hinduismo: 4, hermetismo: 4, som: 5 } },
@@ -128,7 +128,7 @@ export const PERGUNTAS: readonly PerguntaDeComeco[] = [
   { id: 'busca', pergunta: 'O que você quer agora?', opcoes: [
     { id: 'calma', nome: 'Um pouco de calma', para: { budismo: 2, taoismo: 2, fengshui: 3, protecao: 3, yoga: 2, bruxaria: 1, roda: 1, hinduismo: 1, som: 1, teosofia: 2 } },
     { id: 'conhecer', nome: 'Me conhecer melhor', para: { alquimia: 2, sonhos: 3, jung: 3, videncia: 2, arvore: 2, teosofia: 1, egito: 2, mesopotamia: 2, iching: 2, gnosticismo: 2, geomancia: 2, kundalini: 2, grecia: 1, elementos: 1 } },
-    { id: 'mudar', nome: 'Mudar alguma coisa', para: { caos: 2, cabala: 2, cerimonial: 2, hermetismo: 2, elementos: 2, nordica: 2, yoga: 2, alquimia: 1 } },
+    { id: 'mudar', nome: 'Mudar alguma coisa', para: { caos: 2, talismas: 2, cabala: 2, cerimonial: 2, hermetismo: 2, elementos: 2, nordica: 2, yoga: 2, alquimia: 1 } },
     { id: 'celebrar', nome: 'Celebrar e agradecer', para: { roda: 2, wicca: 2, grecia: 2, celta: 2, hinduismo: 2, popular: 2, teurgia: 2, angelica: 2, egito: 1 } },
   ] },
 ];
