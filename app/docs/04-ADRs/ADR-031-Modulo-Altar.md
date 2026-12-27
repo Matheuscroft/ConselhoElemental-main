@@ -1279,6 +1279,21 @@ Pedido dele: anima mundi, qi, ki, prana, mana e energia cósmica, com a pergunta
 
 Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/PaginaDaEnergia.tsx`, desenhos em `scripts/desenhos/cenas-da-energia.mjs` (`--energia`), testes em `tests/altar/energia.test.mjs`.
 
+### 63. Adivinhação e vidência por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?videncia=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia, pela ficha Psíquica e intuitiva e pelas artes do Oráculo (espelho, borra, mão, pêndulo, cartas e livro). O guia é `lib/altar/guias/videncia.ts`.
+- **A sala é o índice**, com treze lugares: a água (5), o espelho (5), a bola (4), a chama e a fumaça (4), a xícara (5), a mão (5), o que se mexe sozinho (5), as cartas (5), o livro (5), os sinais (5), quem vê (6), antes de perguntar (6) e a estante, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou o que se sabe, um exemplo de hoje, uma pergunta e três gestos.
+- **Não repete o Oráculo:** tirar cartas, runas, moedas e pontos continua lá. A página conta de onde vem cada arte, como se olha e o que já se testou, e leva até ele. Runas, I Ching e geomancia têm página própria.
+- **Olhar a água:** uma tigela na tela, por 1, 3 ou 5 minutos. Acaba com a pessoa olhando em volta. Quem já teve psicose é avisado para pular.
+- **O que você vê?:** o app sorteia manchas numa xícara e só pergunta. Ele não diz o que é.
+- **O símbolo que lê você:** quatro símbolos e um texto só. Depois da resposta, a página conta isso (teste de Forer, de 1949).
+- **Outra pergunta:** seis perguntas que só esperam viram perguntas com a pessoa na frase, e um passo.
+- **Nada é guardado** nos quatro. Quem quer registrar vai ao Oráculo.
+- **Limites escritos:** o app não prevê, não diz quem tem dom e não joga búzios. Diz que nenhuma destas artes mostrou, em teste controlado, que adivinha. Avisa sobre vela, fumaça, cera, metal derretido, bola de vidro ao sol, tabuleiro no luto, consulta sem fim, previsão de morte e voz que manda, e aponta 188, 192 e o CAPS.
+- **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-videncia.mjs`), com a opção `--videncia`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `olhar-na-agua` e `uma-boa-pergunta`, valem como qualquer ritual. Testes em `tests/altar/videncia-por-dentro.test.mjs`.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
