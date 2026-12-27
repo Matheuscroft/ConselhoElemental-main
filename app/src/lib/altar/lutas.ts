@@ -31,7 +31,7 @@ const ESPIRITUAL: Divisao = {
 };
 export const divisaoDaLuta = ({ elementId, espiritual }: Pick<PraticaDaLuta, 'elementId' | 'espiritual'>) => (espiritual ? ESPIRITUAL : COM_ELEMENTO)[elementId];
 
-const LUTAS: Record<ElementId, readonly string[]> = {
+export const LUTAS_POR_ELEMENTO: Readonly<Record<ElementId, readonly string[]>> = {
   agua: ['Tai chi', 'Aikido', 'Judô', 'Jiu-jitsu', 'Jiu-jitsu tradicional', 'Hapkido'],
   terra: ['Hung Gar', 'Sumô', 'Luta olímpica', 'Luta greco-romana', 'Luta livre', 'Sambo'],
   fogo: ['Shaolin do Norte', 'Karatê', 'Boxe', 'Muay Thai', 'Kickboxing', 'Sanda', 'Lethwei', 'Krav Maga'],
@@ -40,7 +40,7 @@ const LUTAS: Record<ElementId, readonly string[]> = {
 /** Sem elemento sugerido: a pessoa escolhe. */
 export const LUTAS_SEM_SUGESTAO: readonly string[] = ['MMA', 'Kung fu / Wushu', 'Pencak Silat', 'Kendo', 'Xingyiquan'];
 
-const ELEMENTO_POR_LUTA = new Map((Object.keys(LUTAS) as ElementId[]).flatMap(id => LUTAS[id].map(nome => [nome, id] as const)));
+const ELEMENTO_POR_LUTA = new Map((Object.keys(LUTAS_POR_ELEMENTO) as ElementId[]).flatMap(id => LUTAS_POR_ELEMENTO[id].map(nome => [nome, id] as const)));
 
 /** Aceita o nome da luta ou o do exercício do catálogo ("Boxe · prática técnica"). */
 export const elementoDaLuta = (nome: string | undefined): ElementId | undefined => ELEMENTO_POR_LUTA.get((nome ?? '').split(' · ')[0].trim());

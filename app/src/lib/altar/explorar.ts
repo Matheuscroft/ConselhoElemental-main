@@ -30,7 +30,7 @@ export const PAGINAS_DO_ALTAR = [
   { id: 'hinduismo', nome: 'Hinduísmo', texto: 'Os objetivos, os caminhos e os deuses, à beira de um rio', para: '/altar?hinduismo=', tambem: 'ganesha shiva vishnu karma dharma' },
   { id: 'yoga', nome: 'Yoga', texto: 'Oito passos numa montanha e a saudação ao Sol', para: '/altar?yoga=', tambem: 'pranayama respiração meditação' },
   { id: 'kundalini', nome: 'Kundalini', texto: 'O corpo sutil: canais, sete flores, a serpente e o néctar', para: '/altar?kundalini=', tambem: 'chakra prana serpente tantra' },
-  { id: 'taoismo', nome: 'Taoismo', texto: 'O corpo como paisagem e os oito imortais', para: '/altar?taoismo=', tambem: 'tao qi chi yin yang jin' },
+  { id: 'taoismo', nome: 'Taoismo', texto: 'O corpo como paisagem e os oito imortais', para: '/altar?taoismo=', tambem: 'tao qi chi yin yang jin jing shen essência' },
   { id: 'iching', nome: 'I Ching', texto: 'Os 64 hexagramas, as linhas que mudam e como perguntar', para: '/altar?iching=', tambem: 'trigrama oráculo' },
   { id: 'fengshui', nome: 'Feng shui', texto: 'A casa cômodo por cômodo e a sua planta', para: '/altar?fengshui=', tambem: 'baguá casa' },
   { id: 'fases', nome: 'Cinco elementos chineses', texto: 'Madeira, fogo, terra, metal e água', para: '/altar?compendio=yin-yang-e-cinco-fases-wuxing', tambem: 'wuxing yin yang' },
@@ -193,6 +193,9 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'crista', quem: 'Anjos', texto: 'Nomes e selos dos anjos dos dias, em livros antigos.', para: '/altar?compendio=anjos&parte=selos' }] },
   { id: 'protecao', nome: 'Proteção e limpeza', parece: 'Quase todo mundo começa pela porta de casa, e limpar vem antes de pedir.', muda: 'Uns afastam o que faz mal. Outros arrumam o lugar para o que é bom entrar.', tema: 'objetos', mais: ['protecao'], vozes: [
     { porta: 'popular', quem: 'No Brasil', texto: 'A figa, a arruda e o sal grosso atrás da porta.', para: '/altar?popular=figa' },
+    { porta: 'afro', quem: 'Umbanda', texto: 'Antes da gira, a fumaça das ervas passa pela casa e por cada pessoa.', para: '/altar?umbanda=' },
+    { porta: 'afro', quem: 'Exus, na Umbanda', texto: 'Guardam a porta e a rua, protegem e aconselham.', para: '/altar?quimbanda=' },
+    { porta: 'afro', quem: 'Africanos no Brasil e em Portugal', texto: 'A bolsa de mandinga: um saquinho com orações, ervas e conchas, contra a faca e o azar.', para: '/altar?protecao=bolsa-de-mandinga' },
     { porta: 'asiatica', quem: 'Feng shui', texto: 'Quatro guardiões em volta da casa, e a entrada livre e clara.', para: '/altar?fengshui=guardioes' },
     { porta: 'bruxaria', quem: 'Wicca', texto: 'O círculo: um lugar marcado antes de começar, e desfeito no fim.', para: '/altar?wicca=' },
     { porta: 'hermetica', quem: 'Magia cerimonial', texto: 'O ritual do pentagrama, que limpa os quatro lados.', para: '/altar?cerimonial=pentagrama' },
@@ -221,7 +224,8 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'indigena', quem: 'Ilhas do Pacífico', texto: 'O mana, que é força e também respeito.', para: '/altar?energia=mana' },
     { porta: 'afro', quem: 'Iorubás e Candomblé', texto: 'O axé, que se junta, se perde e se passa. Quem cuida é a casa.', para: '/altar?energia=axe' },
     { porta: 'hermetica', quem: 'Hermetismo', texto: 'A alma do mundo: o universo inteiro como um bicho vivo.', para: '/altar?energia=alma-do-mundo' },
-    { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' }] },
+    { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' },
+    { porta: 'bruxaria', quem: 'Wicca e bruxaria de hoje', texto: 'Juntar a força do corpo, da Lua, das ervas e dos quatro elementos, dar um rumo a ela e devolver o resto ao chão.', para: '/altar?wicca=forca' }] },
   { id: 'sopro', nome: 'O sopro da vida', parece: 'Quem respira está vivo. Por isso, em muitas línguas, ar e alma dividem a mesma palavra.', muda: 'Para uns, o sopro vem de um deus. Para outros, é o próprio corpo, e basta prestar atenção nele.', mais: [], fazer: { rotulo: 'Respirar com guia, no Sopro', para: '/sopro' }, vozes: [
     { porta: 'antiga', quem: 'Mesopotâmia', texto: 'Zi, em sumério, quer dizer vida, sopro e garganta, tudo junto.', para: '/altar?mesopotamia=zi' },
     { porta: 'antiga', quem: 'Egito', texto: 'O ka, a força que separa o vivo do morto. O deus Khnum moldava cada um no torno.', para: '/altar?egito=ka' },

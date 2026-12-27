@@ -897,6 +897,7 @@
 @media (prefers-reduced-motion: reduce) { .corpo-roda > b { transition: none; } .corpo-minuto li > i { animation: none; } }
 
 /* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
+.wicca-forca { scroll-margin-block-start: 76px; }
 .magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
 .magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }
 .magia-prisma > img, .magia-velas > img { display: block; inline-size: 100%; block-size: auto; }

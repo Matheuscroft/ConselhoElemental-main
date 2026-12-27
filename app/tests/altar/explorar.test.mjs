@@ -28,8 +28,8 @@ test('as nove portas são os nove grupos, e as partes somam o catálogo inteiro 
 test('toda página do Altar está em Explorar, com capa, e no máximo numa porta', () => {
   const ids = lib.PAGINAS_DO_ALTAR.map(pagina => pagina.id); assert.equal(new Set(ids).size, ids.length);
   for (const pagina of lib.PAGINAS_DO_ALTAR) { abre(pagina.para); const capa = `public${lib.capaDaPagina(pagina.id)}`; assert.ok(existsSync(capa) && statSync(capa).size > 3_000 && statSync(capa).size < 40_000, capa); }
-  // Página nova em `Altar.tsx` entra aqui: `compendio`, círculos, livro, porta e ponte não são páginas de tradição.
-  for (const [, chave] of altar.matchAll(/if \((\w+) !== null\)/g)) if (!['compendio', 'grupo', 'livro', 'porta', 'ponte'].includes(chave)) assert.ok(lib.PAGINAS_DO_ALTAR.some(pagina => pagina.para === `/altar?${chave}=`), chave);
+  // Página nova em `Altar.tsx` entra aqui: `compendio`, círculos, livro, porta, ponte e elemento não são páginas de tradição.
+  for (const [, chave] of altar.matchAll(/if \((\w+) !== null\)/g)) if (!['compendio', 'grupo', 'livro', 'porta', 'ponte', 'elemento'].includes(chave)) assert.ok(lib.PAGINAS_DO_ALTAR.some(pagina => pagina.para === `/altar?${chave}=`), chave);
   const nas = lib.PORTAS.flatMap(porta => porta.paginas); assert.equal(new Set(nas).size, nas.length);
   assert.deepEqual(ids.filter(id => !nas.includes(id)).sort(), ['energia', 'ervas', 'magia', 'opostos', 'pedras', 'som']);
   for (const id of ['som', 'energia', 'opostos', 'pedras', 'ervas']) assert.ok(peca('Explorar').includes(`'${id}'`), id); assert.match(peca('Explorar'), /<PortaDaMagia \/>/);
@@ -42,6 +42,8 @@ test('as pontes ligam duas portas ou mais, e cada voz abre no lugar certo', () =
     for (const voz of ponte.vozes) { assert.ok(lib.portaPorId(voz.porta), voz.quem); abre(voz.para); } if (ponte.tema) assert.ok(lib.temaPorId(ponte.tema), ponte.tema);
   }
   for (const porta of lib.PORTAS) assert.ok(lib.pontesDaPorta(porta.id).length, porta.id);
+  assert.ok(lib.pontePorId('protecao').vozes.some(voz => voz.porta === 'afro'), 'a proteção afro-brasileira aparece na ponte (Matheus, 27/12/2026)');
+  assert.ok(lib.pontePorId('energia').vozes.some(voz => voz.porta === 'bruxaria'), 'a bruxaria usa a energia da natureza (Matheus, 27/12/2026)');
 });
 
 test('a busca acha página, porta, ponte e runa, sem acento', () => {

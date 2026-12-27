@@ -57,3 +57,9 @@ test('os limites estão escritos: fogo, lâmina, remédio, consentimento, grupos
   assert.ok(lib.TEXTOS_DA_WICCA.fontes.every(fonte => fonte.url.startsWith('https://')));
   assert.doesNotMatch(tela, /localStorage|addAltar|registrar/);
 });
+
+test('a força se junta, se dirige e se devolve, com os quatro elementos e o fogo longe da erva', () => {
+  assert.deepEqual(lib.FORCA.passos.map(passo => passo.nome), ['Juntar', 'Dirigir', 'Devolver']); assert.deepEqual(lib.FORCA.elementos.map(item => item.id).sort(), ['agua', 'ar', 'fogo', 'terra']);
+  for (const item of lib.FORCA.elementos) assert.ok(existsSync(`public/compendio/elemental/cenas/${item.cena}.webp`), item.cena);
+  assert.match(lib.FORCA.elementos.find(item => item.id === 'fogo').gesto, /sem chegar perto/); assert.match(lib.FORCA.deOnde, /jeito moderno/); assert.ok(tela.includes('aberta === FORCA.id'));
+});
