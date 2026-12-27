@@ -54,10 +54,10 @@ export default function PaginaDeJung({ aberta }: { aberta: string }) {
 
 /** O teste de 1904, como brincadeira. A primeira palavra é só aquecimento e não entra na conta. */
 function JogoDasPalavras() {
-  const [vez, setVez] = useState(-1), tempos = useRef<number[]>([]), desde = useRef(0), fim = vez >= PALAVRAS_DO_JOGO.length;
-  const comecar = () => { tempos.current = []; desde.current = performance.now(); setVez(0); };
-  const proxima = () => { const agora = performance.now(); tempos.current.push(agora - desde.current); desde.current = agora; setVez(vez + 1); };
-  const lentas = fim ? asQueDemoraram(tempos.current.slice(1), PALAVRAS_DO_JOGO.slice(1)) : [];
+  const [vez, setVez] = useState(-1), [tempos, setTempos] = useState<number[]>([]), desde = useRef(0), fim = vez >= PALAVRAS_DO_JOGO.length;
+  const comecar = () => { setTempos([]); desde.current = performance.now(); setVez(0); };
+  const proxima = () => { const agora = performance.now(); const demora = agora - desde.current; setTempos(antes => [...antes, demora]); desde.current = agora; setVez(vez + 1); };
+  const lentas = fim ? asQueDemoraram(tempos.slice(1), PALAVRAS_DO_JOGO.slice(1)) : [];
   return <section className="ds-moldura" aria-labelledby="jung-palavras">
     <h2 id="jung-palavras" className="ds-titulo-ornado">O jogo das palavras</h2>
     {!fim && <p>{TEXTOS_DE_JUNG.jogo}</p>}
