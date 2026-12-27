@@ -1012,6 +1012,42 @@ Endereço: `/altar?espiritismo=`, vazio, com uma época, um ponto da viagem, uma
 
 Os pontos da viagem têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/espiritismo.ts` e os catorze desenhos em `scripts/desenhos/cenas-do-espiritismo.mjs` (`--espiritismo`).
 
+### 57. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?jung=<lugar ou cena>`, pela porta Moderna e mental em Explorar, pelas Sombras, por Sonhos, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/jung.ts`.
+- **A ilha é o índice**, com onze lugares. Fora da água: o eu (5), a máscara (4), a sombra (6), os jeitos de ver o mundo (6), a verdade e a invenção (7) e a cabana com a história e as fontes. Embaixo: os nós (6), o outro de dentro (4), as figuras do fundo (8), os jeitos de mergulhar (6) e o caminho de ficar inteiro (6).
+- **Cada cena** traz o que é, o que Jung dizia, um exemplo de hoje, uma pergunta e três gestos.
+- **É psicologia, e não religião**, e a página diz isso no começo. Está no Altar porque a sombra, os símbolos e a imaginação ativa já moravam nele.
+- **O jogo das palavras** lembra o teste de 1904. Compara a pessoa só com ela mesma, mostra no máximo três palavras e diz que a demora pode não ser nada. Não é teste nem diagnóstico.
+- **Quem me irrita:** a pessoa escolhe o que incomoda e recebe uma pergunta e um dom possível. O texto lembra que às vezes o outro está mesmo errado.
+- **Riscar o meu círculo:** o traço do dedo se repete em 6, 8 ou 12 voltas. Quem não puder riscar tem o traço de sorte.
+- **Nada é guardado** nos três. O que vira registro vai para as Sombras, o Meu diário ou um ritual, por escolha da pessoa.
+- **Dito com honestidade:** não há prova aceita do inconsciente coletivo; os doze arquétipos das marcas não são de Jung; o teste das 16 letras veio depois dele; o outro de dentro carrega preconceito da época. Também entram a revista sob controle nazista, as frases racistas e o caso com Sabina Spielrein, que foi abuso de confiança. Nise da Silveira tem cena própria.
+- **Limites escritos:** o app não diz o tipo nem o arquétipo de ninguém e não substitui a terapia. As cenas mais fundas dizem quando parar e onde pedir ajuda.
+- **Desenhos próprios:** 60 (`scripts/desenhos/cenas-de-jung.mjs`), com a opção `--jung`, e a capa em Explorar. A sombra é uma silhueta de luz roxa, nunca uma pessoa de pele escura. O Livro Vermelho não é copiado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `conversar-com-a-imagem` e `circulo-do-dia`, valem como qualquer ritual. Testes em `tests/altar/jung-por-dentro.test.mjs`.
+### 58. O Cristianismo por dentro (pedido de Matheus em 26/12/2026)
+
+Matheus pediu que não fosse "extremamente crente com preconceitos" e perguntou o que dá para aproveitar. Endereço: `/altar?cristianismo=`, vazio, com uma história, uma pessoa, um ponto do rio, uma pergunta ou o nome de uma seção. É a primeira página da porta Fé e oração.
+
+- **O labirinto:** o da catedral de Chartres, calculado em `src/lib/altar/guias/labirinto.ts` (onze voltas, quatro quartos, um caminho só). A luz anda e para em cinco lugares, cada um com uma pergunta. Logo no começo ela passa perto do centro, e quase no fim volta à beirada: isso é do desenho de verdade.
+- **Para levar:** oito práticas que servem também a quem não crê (silêncio, ler devagar, rever o dia, um dia de parar, andar, mais um prato, cuidar e perdoar), com o módulo em que cada uma cabe.
+- **As histórias:** seis dos evangelhos, com a virada e um exemplo de hoje.
+- **Muitos braços:** um rio em pé com oito pontos, da Judeia à Etiópia, aos quakers, às irmandades do Rosário e aos pentecostais.
+- **Gente assim:** nove pessoas, das mães do deserto a Nhá Chica e Irmã Dulce.
+- **As feridas e as dúvidas:** fogueiras, escravidão, ódio aos judeus, ataque a terreiros, o lugar das mulheres e abuso; e ser gay, misturar com o Altar, pecado, inferno, Natal e se Jesus existiu.
+
+**Regras:**
+
+- O app conta e não prega: não diz no que crer, não chama ninguém de pecador e não ataca outra religião.
+- Perdoar nunca é voltar para quem machucou nem deixar de denunciar.
+- Lenda aparece como lenda, e o que os estudiosos discutem aparece como discussão.
+- Ninguém tem rosto, e Jesus não aparece desenhado.
+- "Noite escura" não é diagnóstico, e a página traz o 188 e o Disque 100.
+- Só leitura: não vale ponto e nada se guarda. A luz do labirinto só anda com o toque e pula direto quando a pessoa pede menos movimento.
+
+Os pontos do rio têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/cristianismo.ts` e os dezoito desenhos em `scripts/desenhos/cenas-do-cristianismo.mjs` (`--cristianismo`).
+
 
 ## Cobertura das listas
 
