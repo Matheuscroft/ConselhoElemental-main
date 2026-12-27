@@ -1,4 +1,4 @@
-/** Os opostos (ADR-031, seção 59): dois triângulos que a pessoa aproxima, sete símbolos para tocar, uma balança e cinco jeitos de lidar com dois lados. Mora em `/altar?opostos=…`, com o nome de um símbolo, de um par ou de um jeito. Nada daqui dá pontos ou fica guardado. */
+/** Os opostos (ADR-031, seção 60): dois triângulos que a pessoa aproxima, sete símbolos para tocar, uma balança e cinco jeitos de lidar com dois lados. Mora em `/altar?opostos=…`, com o nome de um símbolo, de um par ou de um jeito. Nada daqui dá pontos ou fica guardado. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

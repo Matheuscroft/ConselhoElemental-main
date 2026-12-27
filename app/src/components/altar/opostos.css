@@ -1,4 +1,4 @@
-/* Os opostos (ADR-031, seção 59). A prateleira é a do som (`.som-prateleira`); aqui, a estrela, os pontos das figuras, a balança e os jeitos. As cores do fogo e da água da estrela são as dos elementos do app. */
+/* Os opostos (ADR-031, seção 60). A prateleira é a do som (`.som-prateleira`); aqui, a estrela, os pontos das figuras, a balança e os jeitos. As cores do fogo e da água da estrela são as dos elementos do app. */
 .opostos-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; scroll-margin-block-start: 76px; }
 .modulo-altar .opostos-secao p { margin: 0; }
 .opostos-secao > .elemental-hoje { margin-block-start: 0; }

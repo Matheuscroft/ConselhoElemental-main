@@ -1,5 +1,5 @@
 /**
- * Os opostos (ADR-031, seção 59; Matheus, 26/12/2026): os símbolos que juntam dois lados numa figura só, uma balança para olhar os seus, e cinco jeitos de lidar com eles.
+ * Os opostos (ADR-031, seção 60; Matheus, 26/12/2026): os símbolos que juntam dois lados numa figura só, uma balança para olhar os seus, e cinco jeitos de lidar com eles.
  * O que é história sai das fontes do fim do arquivo; os exemplos, a balança e os passos são do app, em rascunho. Puro.
  */
 import type { Atalho } from './tipos';

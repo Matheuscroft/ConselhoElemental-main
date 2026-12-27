@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { build } from 'esbuild';
 
-// "Os opostos" (ADR-031, seção 59; Matheus, 26/12/2026): a estrela, sete símbolos com partes para tocar, a balança e os cinco jeitos.
+// "Os opostos" (ADR-031, seção 60; Matheus, 26/12/2026): a estrela, sete símbolos com partes para tocar, a balança e os cinco jeitos.
 const out = await build({ stdin: { contents: `export * from './src/lib/altar/guias/opostos'; export { LIMITES } from './src/lib/altar/tipos';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', write: false, alias: { '@': './src' }, external: ['react'] });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', out.outputFiles[0].text)(mod, mod.exports, () => ({}));

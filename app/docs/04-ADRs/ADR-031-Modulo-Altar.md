@@ -1190,7 +1190,7 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
 
-### 59. Os opostos (pedido de Matheus em 26/12/2026)
+### 60. Os opostos (pedido de Matheus em 26/12/2026)
 
 Pedido dele: a estrela de seis pontas, os triângulos para cima e para baixo da capa do "Dogma e Ritual da Alta Magia", o caduceu, o Bafomé e o caminho do meio. Mora em `/altar?opostos=<símbolo, par ou jeito>` e não é de nenhuma porta: fica em Explorar, ao lado do som, e tem uma ponte própria, a décima.
 
