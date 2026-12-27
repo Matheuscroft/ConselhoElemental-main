@@ -1349,6 +1349,17 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Ligações:** ponte nova "A bebida que muda", com oito das nove portas; fichas de curandeirismo e banho de ervas; o acervo "Poções, garrafadas e banhos"; os Preparos do Altar. Na ponte, o Santo Daime e a ceia cristã entram como sacramento, e não como poção.
 - **Testes:** `tests/altar/pocoes.test.mjs` e `tests/altar/explorar.test.mjs`.
 
+### 69. O céu dos povos daqui (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?ceu=<figura, estação da cruz, história, passo do rio ou povo>`, pela porta dos povos indígenas em Explorar e pela ponte do céu. É a primeira das páginas dos povos do Brasil; depois vêm Guarani, Yanomami e Encantados, Toré e Jurema. O guia é `lib/altar/guias/ceu.ts`.
+- **O céu que gira:** o céu das oito da noite, visto de quem deita no chão, com 222 estrelas em seus lugares de verdade, a Via Láctea e as manchas escuras. A pessoa muda a época do ano e escolhe entre o sul e o norte, ou toca numa figura e o céu gira até ela. "Chegar perto" aumenta a figura. As contas ficam em `ceu-estrelas.ts`, sem internet nem localização.
+- **Quatro figuras** do céu tupi-guarani: o Homem Velho, o Veado, a Ema e a Anta do Norte, uma para cada estação. Cada uma traz o nome em guarani, as estrelas numeradas, o que avisa no sul e no norte, a história, quem contou e como achar.
+- **Mais quatro partes:** o Cruzeiro do Sul como ponteiro das estações; quatro histórias (o Caminho da Anta, a Onça, a mulher da Lua e o enxame); o ano do povo Desana, em dez passos de chuva, peixe, inseto e roça; e um pouco dos Kaingang, Tukano, Guarani e Tupinambá.
+- **Respeito:** cada coisa diz de que povo é e quem contou, com autores indígenas citados pelo nome. O céu dos espíritos, que é dos pajés, fica de fora, e a página diz isso. Não ensina rito, canto de cura nem medicina.
+- **O que é escolha nossa:** o contorno das figuras é desenho do app, feito em cima das estrelas que as fontes citam, e elas nem sempre concordam. As fontes estão no fim da página.
+- **Desenhos próprios:** quatro cenas e a capa (`scripts/desenhos/cenas-do-ceu.mjs`, com a opção `--ceu`), e as figuras em `ceu-figuras.ts`.
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/ceu.test.mjs`, que conferem cada estrela com o motor de astronomia do app.
+
 ## Fases
 
 Reorganizadas em 23/12/2026, a pedido de Matheus. Os pontos saíram da fase 1 para o módulo poder ser construído enquanto os valores não são aprovados, e as Sombras ganharam fase própria.
