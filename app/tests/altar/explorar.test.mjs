@@ -36,7 +36,7 @@ test('toda página do Altar está em Explorar, com capa, e no máximo numa porta
 });
 
 test('as pontes ligam duas portas ou mais, e cada voz abre no lugar certo', () => {
-  assert.equal(lib.PONTES.length, 11);
+  assert.equal(lib.PONTES.length, 12);
   for (const ponte of lib.PONTES) {
     const portas = lib.portasDaPonte(ponte); assert.ok(portas.length >= 2 && ponte.vozes.length >= 4 && ponte.parece && ponte.muda, ponte.id); assert.equal(lib.fiosDaPonte(ponte).length, portas.length - 1);
     for (const voz of ponte.vozes) { assert.ok(lib.portaPorId(voz.porta), voz.quem); abre(voz.para); } if (ponte.tema) assert.ok(lib.temaPorId(ponte.tema), ponte.tema);

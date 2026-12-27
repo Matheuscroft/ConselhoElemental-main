@@ -66,7 +66,7 @@ export type PaginaId = typeof PAGINAS_DO_ALTAR[number]['id'];
 export const paginaDoAltar = (id: PaginaId): PaginaDoAltar => PAGINAS_DO_ALTAR.find(item => item.id === id)!;
 export const capaDaPagina = (id: PaginaId) => `/compendio/capas/${id}.webp`;
 
-export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos' | 'energia';
+export type PonteId = 'elementos' | 'som' | 'corpo' | 'ceu' | 'espiritos' | 'ervas' | 'selos' | 'protecao' | 'sonhos' | 'opostos' | 'energia' | 'sopro';
 /** `ids`: os do catálogo, separados por espaço. */
 export interface ParteDaPorta { nome: string; ids: string }
 export interface Porta { id: GrupoDeCaminho; nome: string; curto: string; /** O que é próprio daqui. */ proprio: string; confunda: string; paginas: readonly PaginaId[]; partes: readonly ParteDaPorta[]; /** No céu das pontes, em cem partes. */ x: number; y: number }
@@ -135,7 +135,7 @@ export const portaDaPagina = (id: PaginaId) => PORTAS.find(porta => porta.pagina
 export const caminhosDaParte = (parte: ParteDaPorta) => parte.ids.split(' ');
 
 export interface VozDaPonte { porta: GrupoDeCaminho; quem: string; texto: string; para: string }
-export interface Ponte { id: PonteId; nome: string; parece: string; muda: string; vozes: readonly VozDaPonte[]; /** O mesmo assunto, fora das portas. */ mais: readonly PaginaId[]; tema?: string }
+export interface Ponte { id: PonteId; nome: string; parece: string; muda: string; vozes: readonly VozDaPonte[]; /** O mesmo assunto, fora das portas. */ mais: readonly PaginaId[]; tema?: string; /** Onde se pratica, fora do Altar. */ fazer?: { rotulo: string; para: string } }
 /** Os textos resumem o que as páginas já contam, com as fontes que elas citam. */
 export const PONTES: readonly Ponte[] = [
   { id: 'elementos', nome: 'Os elementos', parece: 'Muitos povos explicaram o mundo com poucas forças da natureza.', muda: 'O nome pode ser igual, e a ideia, outra. Na Grécia são matérias, na China são fases, no Egito são deuses.', tema: 'elementos', mais: [], vozes: [
@@ -224,6 +224,16 @@ export const PONTES: readonly Ponte[] = [
     { porta: 'afro', quem: 'Iorubás e Candomblé', texto: 'O axé, que se junta, se perde e se passa. Quem cuida é a casa.', para: '/altar?energia=axe' },
     { porta: 'hermetica', quem: 'Hermetismo', texto: 'A alma do mundo: o universo inteiro como um bicho vivo.', para: '/altar?energia=alma-do-mundo' },
     { porta: 'moderna', quem: 'Quem tentou medir', texto: 'O fluido, o od e o orgônio: cada época procurou essa força com o aparelho que tinha.', para: '/altar?energia=magnetismo' }] },
+  { id: 'sopro', nome: 'O sopro da vida', parece: 'Quem respira está vivo. Por isso, em muitas línguas, ar e alma dividem a mesma palavra.', muda: 'Para uns, o sopro vem de um deus. Para outros, é o próprio corpo, e basta prestar atenção nele.', mais: [], fazer: { rotulo: 'Respirar com guia, no Sopro', para: '/sopro' }, vozes: [
+    { porta: 'antiga', quem: 'Mesopotâmia', texto: 'Zi, em sumério, quer dizer vida, sopro e garganta, tudo junto.', para: '/altar?mesopotamia=zi' },
+    { porta: 'antiga', quem: 'Egito', texto: 'O ka, a força que separa o vivo do morto. O deus Khnum moldava cada um no torno.', para: '/altar?egito=ka' },
+    { porta: 'crista', quem: 'Povo judeu', texto: 'Neshamá, uma das partes da alma, vem do verbo respirar.', para: '/altar?cabala=neshama' },
+    { porta: 'crista', quem: 'Cristãos do Oriente', texto: 'Sentar, respirar e deixar o barulho de dentro baixar.', para: '/altar?cristianismo=silencio' },
+    { porta: 'hermetica', quem: 'Gnósticos', texto: 'Quem fez o mundo sopra no rosto de Adão, e a luz passa para ele sem querer.', para: '/altar?gnosticismo=o-sopro' },
+    { porta: 'hermetica', quem: 'Magia natural', texto: 'Haveria um sopro fino entre o corpo e a alma, e os perfumes seriam a comida dele.', para: '/altar?natural=perfume' },
+    { porta: 'asiatica', quem: 'Yoga', texto: 'Cuidar do ar que entra e que sai. Para a tradição, a energia vital vai junto.', para: '/altar?yoga=folego' },
+    { porta: 'asiatica', quem: 'Budismo', texto: 'Sentir o ar sem mudar nada. A mente foge, e voltar é a prática.', para: '/altar?budismo=sentar' },
+    { porta: 'bruxaria', quem: 'Magia elemental', texto: 'O ar é o elemento que entra e sai de você o dia inteiro, sem pedir licença.', para: '/altar?elemental=respiracao' }] },
 ];
 export const pontePorId = (id: string | null | undefined) => PONTES.find(ponte => ponte.id === id);
 export const pontesDaPorta = (id: GrupoDeCaminho) => PONTES.filter(ponte => ponte.vozes.some(voz => voz.porta === id));

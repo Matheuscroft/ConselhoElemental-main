@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, CloudMoon, EyeOff, Flame, Check, Moon, PencilLine, Plus, Settings2, Sunrise, Trash2 } from 'lucide-react';
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { AppLayout } from '@/components/layout';
 import { areaHref } from '@/components/elemental/navigation';
 import { Lua } from '@/components/repouso/Lua';
@@ -211,6 +212,8 @@ export function Repouso() {
         </div>
       </aside>}
 
+      {selecionado === hoje && !deitouEm && (agora.getHours() >= 18 || agora.getHours() < 4) && <ConviteDoSopro id="repouso" />}
+
       <section aria-labelledby={`${id}-dia`} className="ds-moldura repouso-palco">
         <h2 id={`${id}-dia`} className="ds-titulo-ornado">{rotuloDoDia(selecionado, hoje)}</h2>
         {selecionado !== hoje && <button type="button" className="ds-elo" onClick={() => { setFimDaFaixa(new Date()); escolher(hoje); }}>Ir para hoje</button>}
@@ -254,6 +257,7 @@ export function Repouso() {
           aoAnotar={() => setFormSonho({})} aoEditar={registro => setFormSonho({ editando: registro })} aoApagar={registro => setApagar(registro)}
           aoNaoLembro={() => { try { marcarNaoLembro(selecionado); setMensagem('Anotado: você tentou lembrar.'); } catch (falha) { setMensagem(falha instanceof Error ? falha.message : ''); } }}
           aoDesfazerTentativa={registro => { removeSono(registro.id); setMensagem('A tentativa foi desfeita.'); }} />
+        <ConviteDoSopro id="sonhos" />
       </div> : <div role="tabpanel" aria-labelledby={`${id}-aba-historico`} className="repouso-painel">
       <section aria-labelledby={`${id}-barras`} className="ds-moldura">
         <h2 id={`${id}-barras`} className="ds-titulo-ornado">Últimos 30 dias</h2>

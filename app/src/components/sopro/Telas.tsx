@@ -5,6 +5,7 @@ import { ELEMENTS } from '@/constants';
 import { paginaDoAltar, type PaginaId } from '@/lib/altar/explorar';
 import { feitosNoDia } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
+import { lerDeOnde, type DeOnde } from '@/lib/sopro/ligacoes';
 import type { SoproPendente } from '@/lib/sopro/pendente';
 import {
   CONHECER, ELEMENTOS_DO_SOPRO, FREQUENCIAS, MOMENTOS, NOITE, PALAVRAS, PARA_O_SONO, PORTAS_DO_SOPRO, POR_QUE_SEM_GUIA, SONS, corDoGrupo, daPorta, doMomento, paraEstaHora, portaDoSopro, praticaDoSopro,
@@ -18,20 +19,20 @@ import { QUIETO, flor, noite, pintar, type Quadro } from './cenas';
 import { DesenhoDoArco, OndaDoRitmo, SeloDoGrupo, figuraDa } from './desenhos';
 import { temVoz } from './sons';
 
-/** De onde a pessoa veio, para a volta levar ao mesmo lugar. */
-interface DeOnde { para: string; nome: string }
 const CASA: DeOnde = { para: '/sopro', nome: 'Sopro' };
+/** De onde a pessoa veio, para a volta levar ao mesmo lugar. */
+const useDeOnde = () => lerDeOnde((useLocation().state as { de?: unknown } | null)?.de);
 const cor = (valor: string) => ({ '--cor': valor }) as CSSProperties;
 
 function Topo({ nome, sub, volta = CASA }: { nome: string; sub: string; volta?: DeOnde }) {
   return <>
-    <nav className="ds-trilha" aria-label="Navegação do Sopro"><Link className="ds-elo" to={volta.para}><ArrowLeft size={16} aria-hidden="true" />{volta.nome}</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Sopro"><Link className="ds-elo" to={volta.para} state={volta.antes && { de: volta.antes }}><ArrowLeft size={16} aria-hidden="true" />{volta.nome}</Link></nav>
     <header className="ds-topo-guia"><h1>{nome}</h1><p>{sub}</p></header>
   </>;
 }
 const Moldura = ({ titulo, sub, children }: { titulo: string; sub?: string; children: ReactNode }) => <section className="ds-moldura"><h2 className="ds-titulo-ornado">{titulo}</h2>{sub && <p className="liceu-nota sopro-centro">{sub}</p>}{children}</section>;
-const Faixa = ({ para, nome, texto, sinal, quieta }: { para: string; nome: string; texto: string; sinal?: ReactNode; quieta?: boolean }) =>
-  <Link className="sopro-faixa" data-quieta={quieta || undefined} to={para}>{sinal}<span><strong>{nome}</strong><small>{texto}</small></span><ChevronRight size={20} aria-hidden="true" /></Link>;
+const Faixa = ({ para, estado, nome, texto, sinal, quieta }: { para: string; estado?: { de: DeOnde }; nome: string; texto: string; sinal?: ReactNode; quieta?: boolean }) =>
+  <Link className="sopro-faixa" data-quieta={quieta || undefined} to={para} state={estado}>{sinal}<span><strong>{nome}</strong><small>{texto}</small></span><ChevronRight size={20} aria-hidden="true" /></Link>;
 
 /** Um instante bonito da cena, para a figura parada. */
 const RETRATO: Readonly<Record<string, number>> = { projecao: .93, luz: .5, raizes: .6 };
@@ -46,18 +47,18 @@ const Cartas = ({ praticas, de }: { praticas: readonly PraticaDoSopro[]; de: DeO
   <li key={pratica.id}><Link to={`/sopro?pratica=${pratica.id}`} state={{ de }} style={cor(corDoGrupo(pratica.porta))}><Figura pratica={pratica} /><strong>{pratica.nome}</strong><small>{pratica.uma}</small></Link></li>)}</ul>;
 
 export function Casa({ pendente, aoAnotar, aoDispensar }: { pendente: SoproPendente | null; aoAnotar: () => void; aoDispensar: () => void }) {
-  const [{ porque, pratica }] = useState(() => paraEstaHora(new Date().getHours())), hoje = dailyDateKey(new Date());
+  const [{ porque, pratica }] = useState(() => paraEstaHora(new Date().getHours())), hoje = dailyDateKey(new Date()), veio = useDeOnde(), de = { ...CASA, ...(veio && { antes: veio }) }, junto = veio && { de };
   const registros = useAppStore(state => state.altarRegistros), feitas = feitosNoDia(registros, hoje).filter(item => item.guia), solta = praticaDoSopro(pendente?.pratica);
   return <>
-    <Link className="sopro-agora" to={`/sopro?pratica=${pratica.id}`} state={{ de: CASA }}>
+    <Link className="sopro-agora" to={`/sopro?pratica=${pratica.id}`} state={{ de }}>
       <Cena desenhar={(c, w, h, s) => { const a = noAr(CALMO, s); flor(c, w, h, { s, anda: 0, ar: a.ar, sobe: a.sobe, cor: '#c9d7f5', memoria: {} }); }} />
       <span><em>{porque}</em><strong>{pratica.nome}</strong><small>{pratica.uma}</small></span>
     </Link>
     {solta && pendente && <Moldura titulo="Ficou por anotar"><p className="sopro-centro">{solta.nome}, {pendente.minutos} min{pendente.dia === hoje ? '' : ', ontem'}.</p>
       <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-curto="" onClick={aoAnotar}>Anotar</button><button type="button" className="ds-botao" data-tipo="fantasma" data-curto="" onClick={aoDispensar}>Deixar para lá</button></div></Moldura>}
-    <nav className="sopro-portas" aria-label="As quatro portas">{PORTAS_DO_SOPRO.map(porta => <Link key={porta.id} className="sopro-porta" style={cor(porta.cor)} to={`/sopro?porta=${porta.id}`}><DesenhoDoArco id={porta.id} /><strong>{porta.nome}</strong><small>{porta.frase}</small></Link>)}</nav>
-    <Faixa para="/sopro?grupo=noite" nome={NOITE.nome} texto="Relaxar, sonho lúcido e projeção astral" sinal={<SeloDoGrupo id="noite" />} />
-    <Moldura titulo="Do que você precisa?"><nav className="sopro-fichas" aria-label="Escolher pelo momento">{MOMENTOS.map(item => <Link key={item.id} to={`/sopro?momento=${item.id}`}>{item.nome}</Link>)}</nav></Moldura>
+    <nav className="sopro-portas" aria-label="As quatro portas">{PORTAS_DO_SOPRO.map(porta => <Link key={porta.id} className="sopro-porta" style={cor(porta.cor)} to={`/sopro?porta=${porta.id}`} state={junto}><DesenhoDoArco id={porta.id} /><strong>{porta.nome}</strong><small>{porta.frase}</small></Link>)}</nav>
+    <Faixa para="/sopro?grupo=noite" estado={junto} nome={NOITE.nome} texto="Relaxar, sonho lúcido e projeção astral" sinal={<SeloDoGrupo id="noite" />} />
+    <Moldura titulo="Do que você precisa?"><nav className="sopro-fichas" aria-label="Escolher pelo momento">{MOMENTOS.map(item => <Link key={item.id} to={`/sopro?momento=${item.id}`} state={junto}>{item.nome}</Link>)}</nav></Moldura>
     {feitas.length > 0 && <Moldura titulo="Hoje"><ul className="sopro-feitas">{feitas.map(feita => <li key={feita.id}><SeloDoGrupo id={praticaDoSopro(feita.guia)?.porta ?? 'respirar'} tamanho={38} /><span><strong>{feita.nome}</strong>{!!feita.minutos && <small>{feita.minutos} min</small>}</span></li>)}</ul>
       <p className="liceu-acoes liceu-acoes-centro"><Link className="ds-elo" to="/altar?aba=diario">Ver no diário do Altar</Link></p></Moldura>}
     <Faixa quieta para="/sopro?grupo=conhecer" nome="Só para conhecer" texto="Respirações de fogo e estados profundos, sem guia" />
@@ -65,21 +66,21 @@ export function Casa({ pendente, aoAnotar, aoDispensar }: { pendente: SoproPende
 }
 
 export function DaPorta({ id }: { id: PortaDoSopro }) {
-  const porta = portaDoSopro(id)!;
-  return <><Topo nome={porta.nome} sub={porta.ajuda} />
+  const porta = portaDoSopro(id)!, veio = useDeOnde();
+  return <><Topo nome={porta.nome} sub={porta.ajuda} volta={veio} />
     <div className="sopro-grande" style={cor(porta.cor)}><DesenhoDoArco id={id} /></div>
-    <Moldura titulo="Práticas"><Cartas praticas={daPorta(id)} de={{ para: `/sopro?porta=${id}`, nome: porta.nome }} /></Moldura>
+    <Moldura titulo="Práticas"><Cartas praticas={daPorta(id)} de={{ para: `/sopro?porta=${id}`, nome: porta.nome, antes: veio }} /></Moldura>
     {id === 'respirar' && <Faixa quieta para="/sopro?grupo=conhecer" nome="Só para conhecer" texto="As que prendem ou aceleram o ar" />}</>;
 }
 
 export function DoMomento({ id }: { id: MomentoDoSopro }) {
-  const { nome } = MOMENTOS.find(item => item.id === id)!;
-  return <><Topo nome={nome} sub="Escolha o jeito que combina com você agora." /><Moldura titulo="Para isso"><Cartas praticas={doMomento(id)} de={{ para: `/sopro?momento=${id}`, nome }} /></Moldura></>;
+  const { nome } = MOMENTOS.find(item => item.id === id)!, veio = useDeOnde();
+  return <><Topo nome={nome} sub="Escolha o jeito que combina com você agora." volta={veio} /><Moldura titulo="Para isso"><Cartas praticas={doMomento(id)} de={{ para: `/sopro?momento=${id}`, nome, antes: veio }} /></Moldura></>;
 }
 
 export function AntesDeDormir() {
-  const de = { para: '/sopro?grupo=noite', nome: NOITE.nome };
-  return <><Topo nome={NOITE.nome} sub="Deite, apague a luz e deixe a voz levar." />
+  const veio = useDeOnde(), de = { para: '/sopro?grupo=noite', nome: NOITE.nome, antes: veio };
+  return <><Topo nome={NOITE.nome} sub="Deite, apague a luz e deixe a voz levar." volta={veio} />
     <Cena className="sopro-abertura" desenhar={(c, w, h, s) => noite(c, w, h, { s, anda: .6, ar: 0, cor: NOITE.cor, memoria: {} })} />
     <Moldura titulo="Para o sono vir"><Cartas praticas={PARA_O_SONO.map(id => praticaDoSopro(id)!)} de={de} /></Moldura>
     <Moldura titulo="Para sonhar" sub="O guia faz o preparo. O que acontecer, você anota no Repouso ao acordar."><Cartas praticas={daPorta('noite')} de={de} /></Moldura></>;
@@ -99,7 +100,7 @@ function Escolha<T extends string | number | boolean>({ nome, opcoes, valor, aoM
 export function DaPratica({ pratica, aoComecar, aoProvar }: { pratica: PraticaDoSopro; aoComecar: (escolhas: Escolhas) => void; aoProvar: (escolhas: Escolhas) => void }) {
   const [escolhas, setEscolhas] = useState(() => escolhasIniciais(pratica)), memoria = useRef<Quadro['memoria']>({}), mudar = (parte: Partial<Escolhas>) => setEscolhas(antes => ({ ...antes, ...parte }));
   const provar = (parte: Partial<Escolhas>) => { mudar(parte); aoProvar({ ...escolhas, ...parte, ...(pratica.hz ? { som: 'nota' as const } : {}) }); };
-  const estado = useLocation().state as { de?: DeOnde } | null, porta = portaDoSopro(pratica.porta), volta = estado?.de ?? (porta ? { para: `/sopro?porta=${porta.id}`, nome: porta.nome } : { para: '/sopro?grupo=noite', nome: NOITE.nome });
+  const porta = portaDoSopro(pratica.porta), volta = useDeOnde() ?? (porta ? { para: `/sopro?porta=${porta.id}`, nome: porta.nome } : { para: '/sopro?grupo=noite', nome: NOITE.nome });
   const pagina = pratica.altar && paginaDoAltar(pratica.altar.pagina as PaginaId), corDaVez = pratica.elemento ? ELEMENTOS_DO_SOPRO[escolhas.elemento].cor : corDoGrupo(pratica.porta);
   return <><Topo nome={pratica.nome} sub={pratica.uma} volta={volta} />
     <Cena className="sopro-abertura" desenhar={(c, w, h, s) => { const a = noAr(ritmoDe(pratica, escolhas.elemento) ?? CALMO, s); pintar(c, w, h, pratica, { s, anda: QUIETO ? .7 : (s / 16) % 1.15, ar: a.ar, sobe: a.sobe, lado: a.lado, treme: a.treme, cor: corDaVez, elem: pratica.elemento ? escolhas.elemento : undefined, fala: Math.floor(s / 1.6) % 9, memoria: memoria.current }); }} />
