@@ -1048,7 +1048,7 @@ Matheus pediu que não fosse "extremamente crente com preconceitos" e perguntou 
 
 Os pontos do rio têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/cristianismo.ts` e os dezoito desenhos em `scripts/desenhos/cenas-do-cristianismo.mjs` (`--cristianismo`).
 
-### 61. O Islã por dentro (pedido de Matheus em 26/12/2026)
+### 62. O Islã por dentro (pedido de Matheus em 26/12/2026)
 
 Matheus pediu o Islã depois do Cristianismo e perguntou se existe um Islã esotérico. Existe, e a página responde isso com uma seção própria. Endereço: `/altar?isla=`, vazio, com uma história, uma vida, um vale, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
 

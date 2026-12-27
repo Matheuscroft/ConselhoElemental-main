@@ -1,4 +1,4 @@
-// O Islã por dentro (ADR-031, seção 61; Matheus, 26/12/2026: "desenvolver o islamismo, islamismo esotérico existe, né?").
+// O Islã por dentro (ADR-031, seção 62; Matheus, 26/12/2026: "desenvolver o islamismo, islamismo esotérico existe, né?").
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';

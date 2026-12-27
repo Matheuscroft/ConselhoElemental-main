@@ -1,5 +1,5 @@
 /**
- * Islã (ADR-031, seção 61; Matheus, 26/12/2026: "desenvolver o islamismo, islamismo esotérico existe, né?"): o essencial da religião, o lado de
+ * Islã (ADR-031, seção 62; Matheus, 26/12/2026: "desenvolver o islamismo, islamismo esotérico existe, né?"): o essencial da religião, o lado de
  * dentro (o sufismo e outros), o que dá para levar e o que machuca, sem pregação e sem preconceito. Os profetas, Maomé e os companheiros dele
  * não aparecem desenhados, nem se escreve verso do Alcorão como enfeite. As perguntas e os gestos são do app, em rascunho. Puro: nada se guarda.
  */

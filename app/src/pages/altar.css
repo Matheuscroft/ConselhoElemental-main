@@ -1335,7 +1335,7 @@
 [id^='cristianismo-'] { scroll-margin-block-start: 84px; }
 @media (prefers-reduced-motion: reduce) { .crista-luz, .crista-ponto { transition: none; } }
 
-/* O padrão de oito pontas (ADR-031, seção 61): a lente começa perto da estrela do meio e se afasta no último traço. */
+/* O padrão de oito pontas (ADR-031, seção 62): a lente começa perto da estrela do meio e se afasta no último traço. */
 .isla-padrao { inline-size: min(100%, 24rem); block-size: auto; border-radius: 18px; }
 .isla-fundo { fill: #17335c; }
 .isla-lente { transform-origin: 50% 50%; transform: scale(3.7); transition: transform 2.4s ease-in-out; }

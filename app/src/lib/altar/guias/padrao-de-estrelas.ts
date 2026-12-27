@@ -1,5 +1,5 @@
 /**
- * O padrão de estrelas de oito pontas (ADR-031, seção 61), calculado: um círculo, oito pontos, dois quadrados e a estrela que se repete.
+ * O padrão de estrelas de oito pontas (ADR-031, seção 62), calculado: um círculo, oito pontos, dois quadrados e a estrela que se repete.
  * Lado a lado, as estrelas se tocam pelas pontas, e no vão entre elas aparecem cruzes. Puro.
  */
 export const LADO_DO_PADRAO = 480, RAIO = 48, FILAS = 5;

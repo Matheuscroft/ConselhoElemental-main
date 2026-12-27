@@ -1,5 +1,5 @@
 /**
- * As cenas do Islã (ADR-031, seção 61), pintadas em código: o voo pelos sete vales, os dervixes, as histórias e as vidas.
+ * As cenas do Islã (ADR-031, seção 62), pintadas em código: o voo pelos sete vales, os dervixes, as histórias e as vidas.
  * Os profetas e as pessoas próximas de Maomé não aparecem, só as coisas delas. As outras pessoas estão de costas, sem rosto. Nenhuma letra é de verdade. Nenhuma arte de terceiros.
  */
 const PEDRAS_DO_CEU = ['#2a8ac0', '#38b0b0', '#f0c860', '#e8f0f8', '#2c5aa8'];
