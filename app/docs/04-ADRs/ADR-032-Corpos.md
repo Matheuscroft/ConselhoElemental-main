@@ -94,6 +94,28 @@ A mancha **nunca** vem de tristeza, doença, falta de dinheiro ou de não ter f�
 
 Nenhuma fala de tarefa de aplicativo: ligar a mancha a um cuidado largado é escolha do app. As cores das emoções também são leitura do app.
 
+## Eu por inteiro
+
+Pedido de Matheus em 26/12/2026: "eu sou, eu sinto, eu penso, eu faço, eu quero" e o caminho do pensamento ao hábito. É uma página dentro de Corpos, em `/corpos?eu=<voz, história ou desencontro>`.
+
+| Voz | Corpo | Elemento | Toca |
+|---|---|---|---|
+| Eu penso | mental | Ar | a cabeça |
+| Eu sinto | emocional | Água | o peito |
+| Eu quero | da vontade | Fogo | o ventre |
+| Eu faço | físico | Terra | a mão |
+| Eu sou | nenhum: é o éter | nenhum | a estrela do centro |
+
+- **As cinco vozes:** em volta do mago, com um fio até o corpo. Cada uma diz o que é, como perceber, com o que se confunde e a luz do corpo dela, a mesma desta página.
+- **Agora, de uma vez:** quatro frases que a pessoa completa. Se o sentimento começa por "que", a tela avisa que parece pensamento.
+- **Do pensamento ao hábito:** três histórias numa roda de quatro pontos. Tocar num ponto mostra o que muda ao mexer ali. Há também um plano "se, então", que pode ir para os Encargos.
+- **Quando um puxa para um lado:** cinco desencontros, com três gestos cada.
+- **Quem já dividiu assim:** oito origens, cada uma com o que é parecido e o que é diferente.
+
+**Regras:** não paga, não mede e não guarda nada; só vira registro o gesto que a pessoa leva para os Encargos. Juntar as vozes aos elementos é escolha do app, e a tela diz isso. Não é teste nem diagnóstico, e a página traz o 188.
+
+Textos em `src/lib/corpos/eu.ts`, tela em `src/components/corpos/EuPorInteiro.tsx`, testes em `tests/corpos/eu.test.mjs`.
+
 ## Onde fica
 
 Página `/corpos`, no menu de Água, ao lado de Chakras e Altar. A leitura está em `src/lib/corpos/corpos.ts` e a aura, em `aura.ts`; os testes, em `tests/corpos/`.

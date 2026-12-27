@@ -15,8 +15,8 @@ import { useAppStore } from '@/stores/appStore';
 const QUANDO = [{ id: 'hoje', nome: 'Hoje' }, { id: 'amanha', nome: 'Amanhã' }, { id: 'livre', nome: 'Sem data' }] as const;
 
 /** Um gesto pequeno que vira encargo. Vai só o texto do gesto: crença é assunto do Altar, e não dos Encargos. */
-export function UsarNaVida({ cena, aoFechar }: { cena: Pick<Cena, 'nome' | 'observe' | 'gestos' | 'modelo' | 'atalho'>; aoFechar: () => void }) {
-  const [gesto, setGesto] = useState(''), [quando, setQuando] = useState<typeof QUANDO[number]['id']>('hoje'), [erro, setErro] = useState('');
+export function UsarNaVida({ cena, inicial = '', aoFechar }: { cena: Pick<Cena, 'nome' | 'observe' | 'gestos' | 'modelo' | 'atalho'>; /** A frase que a pessoa já escreveu. */ inicial?: string; aoFechar: () => void }) {
+  const [gesto, setGesto] = useState(inicial), [quando, setQuando] = useState<typeof QUANDO[number]['id']>('hoje'), [erro, setErro] = useState('');
   const levar = () => {
     const hoje = dailyDateKey(new Date()), title = gesto.trim();
     const falha = tentar(() => { if (!title) throw new Error('Escolha ou escreva um gesto.'); useAppStore.getState().addTask({ title, dueDate: quando === 'livre' ? null : quando === 'hoje' ? hoje : somarDias(hoje, 1) }); });
@@ -31,7 +31,7 @@ export function UsarNaVida({ cena, aoFechar }: { cena: Pick<Cena, 'nome' | 'obse
       <div className="ds-campo"><span>Quando</span><div className="ds-fichas ds-fichas--linha" role="group" aria-label="Quando">{QUANDO.map(item => <button key={item.id} type="button" aria-pressed={quando === item.id} onClick={() => setQuando(item.id)}>{item.nome}</button>)}</div></div>
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       <div className="liceu-acoes"><button type="submit" className="ds-botao" data-tipo="primario"><CalendarPlus size={16} aria-hidden="true" />Levar para os Encargos</button></div>
-      <p className="liceu-nota">Vai só o texto do gesto. Nada diz que veio do Altar.</p>
+      <p className="liceu-nota">Vai só o texto do gesto. Nada diz de onde ele veio.</p>
       <nav className="compendio-ligacoes" aria-label="Outros jeitos">
         <Link className="ds-elo" to={`/altar?aba=rituais&modelo=${cena.modelo ?? RITUAL_DO_DIA}`}>Fazer como ritual</Link>
         {cena.atalho && <Link className="ds-elo" to={cena.atalho.para}>{cena.atalho.rotulo}</Link>}
