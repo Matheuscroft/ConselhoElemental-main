@@ -99,6 +99,7 @@ function ConversarComOSonho() {
     <div role="status" className="sonhos-agora">{figura && <p className="altar-frase">{figura.perguntas[vez]}</p>}</div>
     {figura && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setVez((vez + 1) % figura.perguntas.length)}>Outra pergunta</button></div>}
     {figura && <nav className="compendio-ligacoes" aria-label="Responder"><Link className="ds-elo" to="/diario">Responder no Meu diário</Link></nav>}
+    <nav className="compendio-ligacoes" aria-label="Mais sobre Jung"><Link className="ds-elo" to="/altar?jung=">Jung e o inconsciente, a página inteira</Link></nav>
     <p className="liceu-nota">{TEXTOS_DOS_SONHOS.figurasNota}</p>
   </section>;
 }
