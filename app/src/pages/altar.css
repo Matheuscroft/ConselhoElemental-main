@@ -605,9 +605,6 @@
 @media (min-width: 480px) { .anjos .anjos-72, .anjos .anjos-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Daimon, gênio e anjo da guarda (ADR-031, seção 21). */
-.compendio-ficha .guarda-lado > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.guarda-lado dd { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
-.guarda-lado small { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .guarda-tempo { display: grid; gap: 16px; margin: 0; padding: 0 0 0 18px; border-inline-start: 1px solid rgb(var(--el-gold) / .5); list-style: none; }
 .guarda-tempo li { position: relative; display: grid; gap: 2px; }
 .guarda-tempo li::before { content: ''; position: absolute; inset-inline-start: -23px; inset-block-start: .5em; inline-size: 9px; block-size: 9px; border-radius: 50%; background: rgb(var(--el-gold)); }
@@ -1286,6 +1283,29 @@
 :is([id^='umbanda-'], [id^='candomble-'], [id^='quimbanda-']) { scroll-margin-block-start: 84px; }
 @media (min-width: 34rem) { .terr-lado { font-size: var(--ds-text-body); } }
 @media (prefers-reduced-motion: reduce) { .terr-passos > img[data-visto] { transition: none; } }
+/* ADR-031, seção 54: Quem caminha comigo. Cada luz é uma companhia; a que se toca mostra o desenho dela. */
+.comp-roda i { inline-size: 14px; block-size: 14px; overflow: hidden; border: 2px solid rgb(var(--luz)); background: rgb(var(--luz) / .55); box-shadow: 0 0 14px 4px rgb(var(--luz) / .6); transition: inline-size .5s ease-out, block-size .5s ease-out; }
+.comp-roda i:has(img), .comp-roda > button[aria-pressed='true'] i { inline-size: 40px; block-size: 40px; background: rgb(var(--luz) / .3); box-shadow: 0 0 12px 2px rgb(var(--luz) / .55); }
+.comp-roda > button:is([aria-pressed='true'], [data-junto]) i { box-shadow: 0 0 0 2px rgb(20 14 50 / .8), 0 0 24px 9px rgb(var(--luz) / .9); }
+.comp-roda[data-acesa] > button:not([data-junto]) { opacity: .5; }
+.comp-roda i > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.comp-roda > [data-grupo='nasce'] { --luz: 255 222 130; }
+.comp-roda > [data-grupo='gente'] { --luz: 255 172 118; }
+.comp-roda > [data-grupo='casa'] { --luz: 158 224 150; }
+.comp-roda > [data-grupo='caminho'] { --luz: 255 132 150; }
+.comp-roda > [data-grupo='parte'] { --luz: 236 230 255; }
+.comp-roda > [data-grupo='pesa'] { --luz: 146 158 224; }
+.comp-cenas { min-width: 0; scroll-margin-block-start: 76px; }
+.comp-dois { display: grid; gap: 12px; margin-block-start: 14px; }
+.comp-roda { margin-block-start: 14px; }
+@media (min-width: 34rem) { .comp-dois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.modulo-altar .comp-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; inline-size: min(100%, 27rem); margin: 12px auto; }
+.modulo-altar .comp-grupos > button { justify-content: center; padding-inline: 4px; font-size: var(--ds-text-small); text-align: center; }
+@media (min-width: 27rem) { .modulo-altar .comp-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.comp-lado .terr-lado thead > tr > :first-child { inline-size: 24%; }
+.comp-dois select { inline-size: 100%; min-width: 0; }
+[id^='guarda-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .comp-roda i { transition: none; } }
 
 /* A escada das coisas (Hermetismo): cada degrau é mais largo que o de cima. */
 .escada { display: grid; justify-items: center; gap: 4px; margin-block: 4px 8px; }

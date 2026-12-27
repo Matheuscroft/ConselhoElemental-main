@@ -948,6 +948,51 @@ Mora em `/altar?quimbanda=<caminho ou frase>`.
 - **Desenhos próprios:** 60 (`scripts/desenhos/cenas-dos-sonhos.mjs`), com a opção `--sonhos`, e a capa em Explorar. Nenhum imita a arte de um povo nem mostra profeta.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-ao-sonho` e `partir-e-voltar`, valem como qualquer ritual. Testes em `tests/altar/sonhos-por-dentro.test.mjs`.
 
+### 54. Quem caminha comigo (aprovado por Matheus em 26/12/2026)
+
+É a página do anjo da guarda (seção 21), que cresceu. O endereço não mudou: `/altar?compendio=guarda&item=<companhia>`.
+
+- **A roda:** quem lê está no meio, com vinte luzes em volta. A luz tocada mostra o desenho da companhia e uma frase, e leva à cena dela. Dá para acender um grupo inteiro.
+- **Seis grupos:** vem com você, já foi gente, família e casa, abre o caminho, é parte de você e quem pesa. As oito companhias antigas continuam, com os mesmos nomes no endereço.
+- **Lado a lado:** duas quaisquer, com as mesmas perguntas (de onde, já foi gente, é só seu, o que faz, pode ser mau), e cinco pares que muita gente confunde.
+- **Se algo pesa:** quatro respostas, com o cuidado de saúde na frente.
+- **O outro olho:** o poema atribuído a Rumi, resumido por nós. O texto não é copiado, porque a versão conhecida tem autor recente.
+
+**Regras:**
+
+- O app não diz quem acompanha alguém, nem que alguém tem encosto ou obsessor.
+- Cansaço, tristeza, voz e medo que dura pedem médico ou psicólogo; a página traz o 192 e o 188.
+- Cobrar com ameaça para "tirar" é golpe. Chamar a religião dos outros de encosto é ofensa, com o Disque 100.
+- Exu e orixá não são encosto, Exu não é o diabo, e jinn não quer dizer demônio.
+- Não se ensina a chamar nem a mandar embora ninguém. Só leitura: não vale ponto e nada se guarda.
+
+As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
+
+### 55. Assuntos novos em páginas que já existiam (pedido de Matheus em 26/12/2026)
+
+Matheus trouxe uma lista grande de símbolos e pediu para começar pelos lugares que já existem, sem juntar tudo numa página só. Nada daqui vale ponto nem se guarda.
+
+| Onde | O que entrou |
+|---|---|
+| Compêndio, Números | o 1 e o 2, dos pitagóricos |
+| Compêndio, Dimensões e consciência crística | tema novo: o que é dimensão na matemática, "5D" como crença, consciência crística e Cristo cósmico |
+| Hermetismo, A escada das coisas | seis degraus que se tocam, da pedra a Deus: o que se dizia, o que há daquilo na pessoa e uma pergunta (`&degrau=plantas`) |
+| Árvore da Vida, A árvore ao contrário | as cascas (*qlippoth*, a "árvore da morte"): cada esfera mostra a qualidade que passou da medida e leva às Sombras |
+| Magia elemental, caminho do Fogo | O fogo que limpa: a fogueira do Irã, os zoroastristas e Beltane, com três gestos de casa |
+| Mudra e práticas dos Chakras | oito gestos das mãos desenhados |
+| Chakras, Os sete | pedras e comidas pela cor, fechadas, com o aviso |
+
+**Regras:**
+
+- A escada é um mapa antigo. Nenhum degrau vira nível, nota ou valor de alguém, e a página conta que ela serviu para defender que cada um ficasse no seu lugar.
+- As cascas não trazem nome de demônio, chamado nem rito.
+- "5D" e consciência crística aparecem como crença, com a origem. O app não mede a consciência de ninguém.
+- Nenhuma fonte lida liga mudra ou pedra a um chakra. Os mudras valem para os sete, e as pedras aparecem só pela cor. As comidas são escolha do app.
+- Não se ensina a pular fogueira.
+
+Textos em `src/lib/altar/guias/escada.ts`, `src/lib/altar/mudras.ts`, `src/lib/chakras/pela-cor.ts` e no fim de `guias/cabala.ts`. O desenho do fogo está em `scripts/desenhos/cenas-do-corpo.mjs`.
+
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
