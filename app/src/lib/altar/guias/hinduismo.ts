@@ -133,7 +133,7 @@ export const TEXTOS_DO_HINDUISMO = {
   historia: [
     { nome: 'De onde vem o nome', texto: 'Hindu vem de Sindhu, o rio Indo. Eram os de fora que chamavam assim. "Hinduísmo", como nome de uma religião só, é coisa do século XIX. Muitos preferem Sanatana Dharma.' },
     { nome: 'De boca em boca', texto: 'Os Vedas foram decorados e cantados por muitas gerações antes de irem para a escrita. Depois vieram os Upanishads, os épicos (Ramayana e Mahabharata) e os Puranas.' },
-    { nome: 'Carma e renascimento', texto: 'Cada ato deixa um fruto, nesta vida ou em outra. Carma não é castigo de um deus, e não serve para culpar quem sofre.' },
+    { nome: 'Carma e renascimento', texto: 'Cada ato deixa um fruto, nesta vida ou em outra. O ciclo de nascer e morrer se chama samsara, e sair dele, moksha. Carma não é castigo de um deus, e não serve para culpar quem sofre.' },
     { nome: 'As castas', texto: 'Textos antigos dividem a sociedade em quatro varnas, e milhões de pessoas, hoje chamadas dalits, ficaram abaixo delas, humilhadas. A Constituição da Índia, de 1950, proíbe a intocabilidade. O preconceito ainda existe, e muitos hindus lutam contra ele.' },
     { nome: 'São milhões de deuses?', texto: 'Os Vedas falam em 33. O número de 330 milhões é um jeito de dizer "sem conta". Muitos veem um só divino em todas as formas.' },
     { nome: 'A suástica', texto: 'Na Índia é sinal antigo de boa sorte, e está em portas e templos. O nazismo roubou a figura. Por causa dessa dor, ela não aparece nos nossos desenhos.' },

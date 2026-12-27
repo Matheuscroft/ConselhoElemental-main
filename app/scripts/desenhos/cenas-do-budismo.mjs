@@ -46,6 +46,8 @@ export const CENAS_DO_BUDISMO = {
     chao(c, 470, '#86b47c', '#1e4a40', 14); c.grama(0, 1200, 480, 1400, 1500, 20, '#b4dc88', '#3c7a54');
     // O templo, no alto de uma escada.
     for (let i = 0; i < 5; i++) c.tabua(700 - i * 14, 500 + i * 22, 232 + i * 28, 24, '#c8c0c0', '#8a8490', 5); cerejeira(c, 1130, 540, 110, 28, { ang: -8, tam: 40 }); c.brilho(816, 420, 330, '#ffc890', .3); c.peca('templo', 816, 512, 480, { tom: '#f0e4ec' }); cerejeira(c, 560, 470, 60, 14, { niveis: 5, tam: 24 });
+    // A pintura da roda do samsara, numa moldura de madeira (precisa de `--samsara roda-do-samsara` antes).
+    c.brilho(1062, 530, 170, '#ffe6a0', .4); for (const x of [958, 1150]) c.tabua(x, 404, 18, 262, '#b87850', '#5a3030', 4); c.tabua(936, 394, 254, 20, '#d89a68', '#6a3c34', 4); c.peca('roda-do-samsara', 1063, 638, 172, { sombra: 0 }); c.tabua(960, 640, 206, 12, '#b87850', '#5a3030', 3);
     // A figueira e o assento vazio.
     figueira(c, 246, 600, .72); c.brilho(246, 520, 200, '#ffe6a0', .4); c.peca('assento', 246, 622, 200);
     // O caminho de pedras, do lago ao templo.
