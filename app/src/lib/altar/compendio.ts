@@ -101,7 +101,7 @@ export const TEMAS: readonly Tema[] = [
   { id: 'corpos', nome: 'Corpos sutis, energia vital e aura', abertura: 'Cada tradição conta os corpos de um jeito, e as listas não se encaixam uma na outra.', itens: [...l.corpos,
     { nome: 'Qi, chi, ki e prana', texto: 'Qi ou chi, na China, e ki, no Japão, são a mesma palavra. Prana, na Índia, é o sopro vital. Aqui no app, Prana é a energia do jogo', fontes: [wiki('Qi', 'Qi'), wiki('Prana', 'Prana')] },
     { nome: 'Mana', texto: 'Na Oceania, a força e a autoridade que pessoas e objetos podem ter. É outra coisa', fontes: [wiki('Mana', 'Mana_(Oceanian_cultures)')] },
-    { nome: 'Aura', texto: 'Campo que envolveria pessoas e objetos. As cores por emoção vêm em boa parte de um livro de Leadbeater, de 1902', fontes: [wiki('Aura', 'Aura_(paranormal)')] }], ligacoes: [CORPOS, CHAKRAS] },
+    { nome: 'Aura', texto: 'Campo que envolveria pessoas e objetos. As cores por emoção vêm em boa parte de um livro de Leadbeater, de 1902', fontes: [wiki('Aura', 'Aura_(paranormal)')] }], ligacoes: [CORPOS, { rotulo: 'Eu por inteiro', para: '/corpos?eu=' }, CHAKRAS] },
   { id: 'sombra', nome: 'Luz, trevas e sombra', abertura: 'O escuro não é o mal. Em cada tradição o par tem um sentido.', itens: [
     { nome: 'Yin e yang', texto: 'Claro e escuro se completam', fontes: [wiki('Yin and yang', 'Yin_and_yang')] }, { nome: 'Maniqueísmo', texto: 'Luz é o bem e trevas, o mal', fontes: [wiki('Manichaeism', 'Manichaeism')] },
     { nome: 'Sombra, em Jung', texto: 'A parte de si que a pessoa não reconhece. O alvo é reconhecer, não eliminar', fontes: [wiki('Shadow', 'Shadow_(psychology)')] }], ligacoes: [{ rotulo: 'Sombras, no Diário', para: '/altar?aba=diario' }, { rotulo: 'Jung e o inconsciente', para: '/altar?jung=mata' }] },
