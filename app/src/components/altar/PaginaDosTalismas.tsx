@@ -1,4 +1,4 @@
-/** Velas, nós e talismãs (ADR-031, seção 64): uma oficina é o desenho e o índice, e cada lugar dela abre uma fila de cenas, uma por vez. Mora em `/altar?talismas=…`, com o nome de um lugar ou de uma cena. Na bancada, a pessoa monta o talismã dela. Ler, tocar e montar não dão pontos. */
+/** Velas, nós e talismãs (ADR-031, seção 65): uma oficina é o desenho e o índice, e cada lugar dela abre uma fila de cenas, uma por vez. Mora em `/altar?talismas=…`, com o nome de um lugar ou de uma cena. Na bancada, a pessoa monta o talismã dela. Ler, tocar e montar não dão pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';

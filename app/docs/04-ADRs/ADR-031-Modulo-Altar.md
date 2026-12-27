@@ -1294,7 +1294,7 @@ Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/Pagina
 - **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-videncia.mjs`), com a opção `--videncia`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
 - **Pontos e dados:** nada muda. Os dois rituais novos, `olhar-na-agua` e `uma-boa-pergunta`, valem como qualquer ritual. Testes em `tests/altar/videncia-por-dentro.test.mjs`.
 
-### 64. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
+### 65. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
 
 - **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
 - **A oficina é o índice**, com treze lugares: as velas (6), as cores (5), o fogo com cuidado (4), os nós (6), os fios e fitas (5), os talismãs pelo mundo (6), as coisas da sorte (5), do que se faz (6), os sinais (5), a bancada (5), depois de pronto (5), funciona? (6) e o caderno, com a história e as fontes.

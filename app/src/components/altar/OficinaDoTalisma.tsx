@@ -1,4 +1,4 @@
-/** A bancada (ADR-031, seção 64): a pessoa escolhe para quê, de quê, a cor, o sinal e a frase, e recebe o passo a passo do seu talismã. Nada fica guardado até ela levar ao Altar, pela folha de objeto que já existe. Não paga. */
+/** A bancada (ADR-031, seção 65): a pessoa escolhe para quê, de quê, a cor, o sinal e a frase, e recebe o passo a passo do seu talismã. Nada fica guardado até ela levar ao Altar, pela folha de objeto que já existe. Não paga. */
 import { useState, type CSSProperties } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
