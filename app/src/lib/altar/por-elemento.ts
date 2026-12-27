@@ -48,7 +48,7 @@ export const ELEMENTOS_DO_ALTAR: readonly FolhaDoElemento[] = [
       { nome: 'O que precisa mudar', para: '/altar?elemental=transformacao', cena: 'elemental/cenas/transformacao', uma: 'Pôr no caldeirão o que já deu' },
     ],
     sopro: ['luz'],
-    rituais: ['trataka', 'uma-luz-e-um-obrigado', 'tres-velas', 'luz-da-lareira', 'sigilo', 'transmutacao', 'quatro-verbos', 'juntar-faiscas'],
+    rituais: ['uma-vela-com-hora', 'trataka', 'uma-luz-e-um-obrigado', 'tres-velas', 'luz-da-lareira', 'sigilo', 'transmutacao', 'quatro-verbos', 'juntar-faiscas'],
     feiticos: ['vela-da-coragem'],
     adivinhar: [
       { nome: 'Ler a chama', para: '/altar?videncia=ler-a-chama', cena: 'videncia/cenas/ler-a-chama', uma: 'Alta, baixa ou torta: o que se dizia' },
@@ -88,7 +88,7 @@ export const ELEMENTOS_DO_ALTAR: readonly FolhaDoElemento[] = [
       { nome: 'Sal de ervas', para: '/altar?alquimia=casa-sal', cena: 'alquimia/cenas/casa-sal', uma: 'Secar, moer e guardar o cheiro' },
     ],
     sopro: ['andando', 'raizes'],
-    rituais: ['a-raiz-e-a-copa', 'tres-nos', 'pergunta-a-terra', 'fechar-o-portao', 'pao-e-agua', 'antepassados', 'abrir-a-casa', 'uma-gaveta', 'fazer-e-soltar', 'sete-portoes'],
+    rituais: ['a-raiz-e-a-copa', 'tres-nos', 'fazer-um-talisma', 'pergunta-a-terra', 'fechar-o-portao', 'pao-e-agua', 'antepassados', 'abrir-a-casa', 'uma-gaveta', 'fazer-e-soltar', 'sete-portoes'],
     feiticos: ['pote-da-casa', 'no-de-protecao', 'pedra-no-bolso', 'moeda-semeada', 'folha-do-pedido', 'saquinho-do-sono', 'sal-na-porta', 'chave-nova'],
     adivinhar: [
       { nome: 'Geomancia', para: '/altar?geomancia=', cena: 'elemental/cenas/geomancia', uma: 'Pontos na terra ou no papel, e dezesseis figuras' },
