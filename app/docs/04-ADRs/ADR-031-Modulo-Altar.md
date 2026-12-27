@@ -992,6 +992,26 @@ Matheus trouxe uma lista grande de símbolos e pediu para começar pelos lugares
 
 Textos em `src/lib/altar/guias/escada.ts`, `src/lib/altar/mudras.ts`, `src/lib/chakras/pela-cor.ts` e no fim de `guias/cabala.ts`. O desenho do fogo está em `scripts/desenhos/cenas-do-corpo.mjs`.
 
+### 56. O Espiritismo por dentro (aprovado por Matheus em 26/12/2026)
+
+Endereço: `/altar?espiritismo=`, vazio, com uma época, um ponto da viagem, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
+
+- **No centro:** uma noite em cinco momentos: a chegada, a palestra, o passe, a água e a saída.
+- **A viagem:** um desenho em pé com seis pontos (nascer, viver, morrer, soltar-se, reencontrar, escolher a volta), que dá a volta e recomeça.
+- **De onde vem:** seis épocas, das batidas de 1848 a Chico Xavier, com a confissão de Maggie Fox e a lei de 1890.
+- **O obsessor:** o que Kardec escreveu. É conversa, não expulsão. Leva a "Quem caminha comigo" (seção 54), e o mentor e o obsessor de lá trazem para cá.
+- **Mediunidade, lado a lado com a Umbanda e dúvidas:** entram também o que a ciência diz, o dinheiro, o atendimento a sós e os trechos racistas de Kardec.
+
+**Regras:**
+
+- O app não diz quem é médium nem quem tem obsessor, e não ensina a receber espírito nem a dar passe.
+- Doença, voz que manda e luto pedem médico e psicólogo; a página traz o 192 e o 188.
+- O que só a religião afirma aparece como crença dela. O que é contado por biografias espíritas vem com aviso.
+- Kardec, Bezerra e Chico aparecem pelos objetos, sem rosto.
+- Só leitura: não vale ponto e nada se guarda.
+
+Os pontos da viagem têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/espiritismo.ts` e os catorze desenhos em `scripts/desenhos/cenas-do-espiritismo.mjs` (`--espiritismo`).
+
 ### 57. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
 
 - **Onde:** `/altar?jung=<lugar ou cena>`, pela porta Moderna e mental em Explorar, pelas Sombras, por Sonhos, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/jung.ts`.
