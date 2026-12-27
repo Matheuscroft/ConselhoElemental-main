@@ -52,6 +52,9 @@ export function OutrasArtes({ arte: pedida, hoje, consultas, aoEscolher, aoGuard
   </div>;
 }
 
+/** O lugar da sala da adivinhação que conta cada arte (ADR-031, seção 63). */
+const NA_SALA: Partial<Record<Arte['id'], string>> = { espelho: 'espelho', borra: 'xicara', mao: 'mao', pendulo: 'pendulo', cartas: 'cartas', livro: 'livro' };
+
 function NovaConsulta({ arte, hoje, vindas, aoGuardar }: { arte: Arte; hoje: string; vindas?: string[]; aoGuardar: (consulta: Consulta) => void }) {
   const { nascimento } = useAstrologia();
   const [pergunta, setPergunta] = useState(''), [dia, setDia] = useState(hoje), [noApp, setNoApp] = useState(!!vindas), [figuras, setFiguras] = useState(vindas ?? []), [erro, setErro] = useState('');
@@ -107,6 +110,7 @@ function NovaConsulta({ arte, hoje, vindas, aoGuardar }: { arte: Arte; hoje: str
     </>}
 
     {arte.id === 'pendulo' && <div className="ds-fichas ds-fichas--linha" role="group" aria-label="Resposta">{RESPOSTAS_DO_PENDULO.map(item => <button key={item.id} type="button" aria-pressed={resposta === item.id} onClick={() => setResposta(item.id)}>{item.nome}</button>)}</div>}
+    {NA_SALA[arte.id] && <Link className="ds-elo" to={`/altar?videncia=${NA_SALA[arte.id]}`}>De onde vem e como olhar</Link>}
     {(arte.id === 'livro' || arte.id === 'espelho') && <label className="orac-campo ds-campo"><span>{arte.id === 'livro' ? 'Que livro?' : 'Onde você olhou?'}</span><input value={onde} maxLength={LIMITES_DA_CONSULTA.onde} onChange={evento => setOnde(evento.target.value)} placeholder={arte.id === 'livro' ? 'O livro e a página' : 'Copo de água, espelho, vela'} /></label>}
     {arte.visto && <label className="orac-campo ds-campo"><span>{arte.visto}</span><textarea rows={3} value={visto} maxLength={LIMITES_DA_CONSULTA.texto} onChange={evento => setVisto(evento.target.value)} /></label>}
 
