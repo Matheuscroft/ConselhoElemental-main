@@ -77,6 +77,23 @@ export const MODELOS: readonly Modelo[] = [
     p('escrita', 'Escreva quando você vai dizê-la, ou a quem vai pedir ajuda.'),
     p('gesto', 'Junte as duas mãos, como um portão que fecha. Depois abra: ele também abre para quem é bem-vindo.'),
   ] },
+  { id: 'olhar-na-agua', nome: 'Olhar na água', resumo: 'Poucos minutos diante de uma tigela escura, sem procurar nada.', intencao: 'Clareza', passos: [
+    p('gesto', 'Ponha água numa tigela escura, sobre um pano. Deixe a luz do quarto fraca e atrás de você.'),
+    p('respiracao', 'Respire devagar e diga, em pensamento, o assunto que trouxe você aqui.', { minutos: 1 }),
+    p('meditacao', 'Olhe o fundo da água com os olhos relaxados. Pisque quando quiser. Se assustar, pare e acenda a luz.', { minutos: 5 }),
+    p('escrita', 'Acenda a luz. Escreva primeiro o que você viu ou sentiu, sem explicar.', { minutos: 3 }),
+    p('escrita', 'Agora escreva o que isso lembra a você e um passo pequeno.', { minutos: 2 }),
+    p('gesto', 'Despeje a água na pia ou numa planta e lave o rosto. Acabou.'),
+  ] },
+  { id: 'uma-boa-pergunta', nome: 'Uma boa pergunta', resumo: 'Trocar o que só espera por algo que dá para fazer.', intencao: 'Clareza', materiais: ['papel'], passos: [
+    p('escrita', 'Escreva a pergunta do jeito que ela vem, mesmo que seja sim ou não.', { minutos: 2 }),
+    p('respiracao', 'Respire e note onde ela aperta no corpo.', { minutos: 1 }),
+    p('escrita', 'Escreva de novo, começando com como ou o que, e com você na frase.', { minutos: 3 }),
+    p('palavra', 'Leia as duas em voz alta e risque a que só faz você esperar.'),
+    p('escrita', 'Responda com o que você já sabe. Se quiser, tire uma carta ou abra um livro.', { minutos: 4 }),
+    p('escrita', 'Escreva um passo que caiba em dez minutos e o dia em que vai fazer.'),
+    p('gesto', 'Dobre o papel e guarde. Não pergunte de novo até dar esse passo.'),
+  ] },
   { id: 'bencao-casa', nome: 'Bênção da casa', resumo: 'Pedir ou desejar o bem para quem mora e quem chega.', intencao: 'Proteção', passos: [
     p('gesto', 'Comece pela porta de entrada. Ponha a mão nela.'),
     p('palavra', 'Diga o que você deseja para quem entra e para quem sai, com as suas palavras ou uma oração.'),
