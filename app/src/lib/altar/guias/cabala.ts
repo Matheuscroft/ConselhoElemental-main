@@ -137,3 +137,15 @@ export const GUIAS_DA_CABALA: Readonly<Record<string, Guia>> = { 'cabala-hermeti
     { nome: 'Planetas da Golden Dawn', url: 'https://yeatsvision.com/Cabbala.html' }, { nome: 'Cartas e letras, Liber 78', url: 'https://web.archive.org/web/2023/https://www.sacred-texts.com/oto/lib78.htm' },
   ],
 } };
+
+/** A "árvore da morte" (`components/altar/AsCascas.tsx`). O que é da tradição sai da fonte; ler a casca como qualidade que passou da medida é do app. */
+export const TEXTOS_DAS_CASCAS = {
+  abertura: 'Muita gente chama de árvore da morte. Na cabala, a palavra é qlippoth: cascas. Toque numa esfera para ver o que acontece quando a qualidade dela passa da medida.',
+  linhas: [
+    ['Na cabala', 'O Zohar compara as cascas à da noz, que envolve o que é santo. São também o lado impuro, o oposto das sefirot, chamado de Outro Lado.'],
+    ['No ocultismo', 'A partir do século XIX, a magia hermética leu as cascas como mundos e seres, e as misturou com listas de demônios.'],
+    ['Até onde vai', 'O app não traz nomes, chamados nem rito com as cascas. Se algo assim anda tirando o seu sono ou dando medo, converse com alguém de confiança ou com um profissional.'],
+  ],
+  deOnde: '"Quando vira casca" é leitura do app, sobre o dia a dia. Não está nos textos antigos.',
+  fonte: { nome: 'Qlippoth', url: 'https://en.wikipedia.org/wiki/Qlippoth' },
+} as const;
