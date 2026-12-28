@@ -1,6 +1,6 @@
 /**
  * O que se escolhe na criação e como isso vira o personagem 3D. Só aparência: nada aqui toca XP, Prana ou pontuação,
- * e nenhuma peça se separa por gênero. A ficha vive na tela; o que vai para o perfil continua sendo o formato de `lib/personagem`.
+ * A primeira escolha é homem ou mulher, e a tela só oferece as peças feitas para aquela pessoa (`para`). A ficha vive na tela; o que vai para o perfil continua sendo o formato de `lib/personagem`.
  */
 import type { Escolhas, Forma, Linhagem } from '@/lib/personagem/personagem';
 import type { NomeDoRosto, NomeDoTraje } from './dados';
@@ -13,7 +13,7 @@ export type Marca = 'nenhuma' | 'sardas';
 export type Sobrancelha = 'mago' | 'maga' | 'natural';
 
 export interface Ficha {
-  /** Mago ou maga: a pessoa de onde a criação partiu e o que o perfil guarda. Nenhuma peça depende disto. */
+  /** Homem ou mulher: a primeira escolha, o que decide quais peças a tela oferece e o que o perfil guarda. */
   forma: Forma;
   rosto: NomeDoRosto;
   pele: string;
@@ -37,11 +37,20 @@ export interface Peca<T extends string> {
   nome: string;
   /** Como o leitor de tela chama a peça, quando o nome curto não basta. */
   rotulo?: string;
+  /** De quem é a peça. Sem isto, serve para os dois. */
+  para?: Forma;
 }
+/** As peças que a tela mostra para esta pessoa. */
+export const pecasDe = <T extends string>(lista: readonly Peca<T>[], forma: Forma) => lista.filter((p) => !p.para || p.para === forma);
+/** Como a tela chama cada um. */
+export const DO_MAGO: Record<Forma, { pessoa: string; nome: string; seu: string }> = {
+  masculino: { pessoa: 'Homem', nome: 'Mago', seu: 'Seu mago' },
+  feminino: { pessoa: 'Mulher', nome: 'Maga', seu: 'Sua maga' },
+};
 
 export const ROSTOS: readonly Peca<NomeDoRosto>[] = [
-  { id: 'n5', nome: 'Firme', rotulo: 'Rosto firme, de queixo largo' },
-  { id: 'h6', nome: 'Suave', rotulo: 'Rosto suave, de queixo fino' },
+  { id: 'n5', nome: 'Firme', rotulo: 'Rosto firme, de queixo largo', para: 'masculino' },
+  { id: 'h6', nome: 'Suave', rotulo: 'Rosto suave, de queixo fino', para: 'feminino' },
 ];
 export const MARCAS: readonly Peca<Marca>[] = [{ id: 'nenhuma', nome: 'Sem marca' }, { id: 'sardas', nome: 'Sardas' }];
 export const CORTES_DA_TELA: readonly Peca<Corte>[] = [
@@ -49,7 +58,7 @@ export const CORTES_DA_TELA: readonly Peca<Corte>[] = [
   { id: 'ondulado', nome: 'Curto', rotulo: 'Curto e ondulado' },
   { id: 'moldura', nome: 'Comprido', rotulo: 'Comprido, em ondas' },
 ];
-export const BARBAS_DA_TELA: readonly Peca<Barba>[] = [{ id: 'nenhuma', nome: 'Sem barba' }, { id: 'curta', nome: 'Curta', rotulo: 'Barba curta com bigode' }];
+export const BARBAS_DA_TELA: readonly Peca<Barba>[] = [{ id: 'nenhuma', nome: 'Sem barba' }, { id: 'curta', nome: 'Curta', rotulo: 'Barba curta com bigode', para: 'masculino' }];
 export const SOBRANCELHAS_DA_TELA: readonly Peca<Sobrancelha>[] = [
   { id: 'mago', nome: 'Reta', rotulo: 'Sobrancelha reta e cheia' },
   { id: 'maga', nome: 'Arqueada', rotulo: 'Sobrancelha arqueada' },
@@ -57,8 +66,8 @@ export const SOBRANCELHAS_DA_TELA: readonly Peca<Sobrancelha>[] = [
 ];
 export const OCULOS_DA_TELA: readonly Peca<Oculos>[] = [{ id: 'nenhum', nome: 'Sem óculos' }, { id: 'redondo', nome: 'Redondos', rotulo: 'Óculos redondos' }];
 export const TRAJES: readonly Peca<NomeDoTraje>[] = [
-  { id: 'calice', nome: 'Casaca', rotulo: 'Casaca aberta sobre túnica' },
-  { id: 'gala', nome: 'Vestes', rotulo: 'Vestes longas com saia' },
+  { id: 'calice', nome: 'Casaca', rotulo: 'Casaca aberta sobre túnica', para: 'masculino' },
+  { id: 'gala', nome: 'Vestes', rotulo: 'Vestes longas com saia', para: 'feminino' },
 ];
 
 /** Do mais claro ao mais escuro; entre um tom e outro a régua mistura. */

@@ -13,12 +13,12 @@
 /* a última imagem fica na frente enquanto a pessoa nova se monta, e se dissolve quando ela chega */
 .cp3-cena .cp-congelado { z-index: 1; opacity: 0; pointer-events: none; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
 .cp3-cena .cp-congelado.na-frente { opacity: 1; transition: none; }
-/* trocar mago por maga: quem estava ali se apaga na hora, para o palco nunca mostrar um com o cartão do outro aceso */
+/* trocar homem por mulher: quem estava ali some na hora, e o palco só volta com a pessoa escolhida */
 .cp3-cena .cp-desenho { transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
-.cp3-cena[data-troca] canvas:is(.cp-desenho, .cp-congelado.na-frente) { opacity: .14; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.cp3-cena[data-troca] canvas:is(.cp-desenho, .cp-congelado.na-frente) { opacity: 0; transition: none; }
 /* o palco escurece de leve embaixo para a folha sair dele, e em cima para o título */
 .cp3 .cp-palco::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(9 15 19 / .62), transparent 74px calc(100% - 46px), rgb(9 15 19 / .55)); }
-.cp3 .cp-palco > :is(.cp-titulo, .cp-sair, .cp3-recomeca, .cp3-regua, .cp3-dica) { z-index: 2; }
+.cp3 .cp-palco > :is(.cp3-quem, .cp3-recomeca, .cp3-regua, .cp3-dica) { z-index: 2; }
 .cp3-espera { position: absolute; inset: auto 24px 42%; margin: 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); color: var(--cp-texto); animation: cp3-respira calc(var(--ds-duration-conjure) * 3) ease-in-out infinite alternate; }
 @keyframes cp3-respira { from { opacity: .45; } to { opacity: 1; } }
 .cp3-trabalha { position: absolute; inset: auto 0 0; block-size: 2px; z-index: 2; overflow: hidden; }
@@ -31,26 +31,59 @@
 .cp3 .cp3-titulo::after { inset: auto 0 0 25px; }
 .cp3-titulo svg { position: absolute; inset: 0 auto auto 0; inline-size: 34px; block-size: 40px; fill: none; stroke: var(--cp-fio); stroke-width: 1.4; stroke-linecap: round; }
 .cp3-recomeca { position: absolute; inset: auto 6px 8px auto; min-block-size: 44px; padding: 0 10px; border: 0; background: none; color: var(--cp-texto); font: inherit; font-size: var(--ds-text-small); text-decoration: underline; text-decoration-color: var(--cp-fio); text-underline-offset: 5px; text-shadow: 0 1px 4px #090f13; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp3 .cp3-sair { z-index: 4; inline-size: 44px; inset-inline-end: max(8px, calc(50% - 232px)); }
+/* quem está no palco, sempre escrito, com a troca ao lado */
+.cp3-quem { position: absolute; inset: max(12px, env(safe-area-inset-top)) 60px auto 10px; display: flex; align-items: flex-start; gap: 6px; }
+.cp3 .cp3-quem .cp3-titulo { position: relative; inset: auto; max-inline-size: none; white-space: nowrap; }
+.cp3-quem button { display: inline-flex; align-items: center; gap: 6px; flex: none; min-block-size: 44px; margin-block-start: -2px; padding: 0 8px; border: 0; background: none; color: var(--cp-texto); font: inherit; font-size: var(--ds-text-small); text-shadow: 0 1px 4px #090f13; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp3-quem button svg { color: var(--cp-ouro); }
+.cp3-quem button:active { color: var(--cp-ouro-claro); }
 .cp3 .cp3-dica { inset-block: auto 10px; font-size: var(--ds-text-small); }
+
+/* ---------- homem ou mulher: a primeira pergunta, com a tela inteira ---------- */
+.cp3-pergunta { position: absolute; inset: 0; z-index: 3; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; justify-items: center; padding: calc(max(12px, env(safe-area-inset-top)) + 58px) 14px max(14px, env(safe-area-inset-bottom));
+  background: radial-gradient(1.5px 1.5px at 7% 21%, #f0dca8, transparent), radial-gradient(1px 1px at 93% 18%, #dcecff, transparent), radial-gradient(1px 1px at 50% 28%, #dcecff, transparent), radial-gradient(1.5px 1.5px at 4% 47%, #dcecff, transparent), radial-gradient(1px 1px at 97% 58%, #f0dca8, transparent), radial-gradient(90% 62% at 50% 44%, #25424d, #16262f 58%, #0d161c); }
+.cp3 .cp3-pergunta > .cp3-titulo { padding-inline-end: 14px; white-space: nowrap; letter-spacing: .06em; }
+.cp3-dupla { inline-size: 100%; block-size: min(100%, 510px); align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cp3-arco { position: relative; min-block-size: 0; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp3-arco input { position: absolute; inset: 0; z-index: 3; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cp3-arco svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.cp3-arco path { vector-effect: non-scaling-stroke; fill: #22394f; stroke: var(--cp-fio); stroke-width: 1.5; transition: fill var(--ds-duration-settle) var(--ds-ease), stroke var(--ds-duration-settle) var(--ds-ease); }
+.cp3-arco path + path { fill: none; stroke-width: 1; opacity: .45; }
+/* a luz que entra pelo alto do arco e o chão onde a pessoa pisa */
+.cp3-arco::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(44% 4% at 50% calc(100% - 74px), rgb(4 9 14 / .75), transparent), radial-gradient(46% 34% at 50% 40%, rgb(148 190 214 / .32), transparent); }
+.cp3-arco img { position: absolute; inset: 9% 3% 70px; z-index: 1; inline-size: 94%; block-size: calc(91% - 70px); object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform var(--ds-duration-settle) var(--ds-ease), filter var(--ds-duration-settle) var(--ds-ease); }
+.cp3-arco span { position: absolute; inset: auto 0 17px; z-index: 2; display: grid; justify-items: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-small); line-height: 1.25; color: var(--cp-texto-2); }
+.cp3-arco b { font-weight: 600; font-size: var(--ds-text-title); letter-spacing: .04em; color: var(--cp-texto); }
+.cp3-arco:has(input:checked) path { fill: #2f5878; stroke: var(--cp-selecao); }
+.cp3-arco:has(input:checked) path:first-child { stroke-width: 2.5; }
+.cp3-arco:has(input:checked) img { transform: scale(1.045); }
+.cp3-arco:has(input:checked) b { color: #fff; }
+.cp3-dupla[data-escolhido] .cp3-arco:not(:has(input:checked)) img { filter: brightness(.5) saturate(.7); }
+.cp3-arco:has(input:focus-visible) { outline: 2px solid #f2d24b; outline-offset: 2px; }
+.cp3 .cp3-segue { inline-size: 100%; min-block-size: 54px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--ds-text-body); letter-spacing: .03em; text-transform: none; color: var(--cp-ouro-claro); }
+.cp3 .cp3-segue:disabled { color: var(--cp-texto-2); border-color: color-mix(in srgb, var(--cp-fio) 45%, transparent); cursor: default; }
+.cp3[data-etapa='carta'] .cp3-pergunta { grid-template-rows: minmax(0, 1fr) auto; padding-block-start: calc(max(12px, env(safe-area-inset-top)) + 40px); }
+.cp3 .cp3-pergunta .cp-carta { margin-block-end: 0; inline-size: 100%; }
 
 /* ---------- a folha ---------- */
 .cp3 { grid-template-columns: minmax(0, 1fr); }
-/* a folha tem o tamanho do que mostra: no juramento ela encolhe e a pessoa ganha o palco */
+/* a folha tem o tamanho do que mostra: na altura, no traje e no nome ela encolhe e a pessoa ganha o palco */
 .cp3 .cp-folha { block-size: min(414px, 54dvh); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-block-start: 6px; }
 .cp3 .cp-folha:has(.cp3-abas) { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-.cp3 .cp-folha:has(.cp3-jura) { block-size: auto; }
+.cp3 .cp-folha:has(.cp3-solto) { block-size: auto; }
 /* a fileira de medalhões entre dois colchetes de filigrana */
-.cp3 .cp-medalhoes { position: relative; block-size: 66px; box-sizing: border-box; justify-content: space-evenly; padding: 0 15px; border: 0; }
+.cp3 .cp-medalhoes { position: relative; block-size: 84px; box-sizing: border-box; justify-content: space-evenly; padding: 0 15px; border: 0; }
 .cp3 .cp-medalhoes::before, .cp3 .cp-medalhoes::after { content: ''; position: absolute; inset-block: 5px; inline-size: 50%; pointer-events: none; border: solid color-mix(in srgb, var(--cp-fio) 75%, transparent); }
 .cp3 .cp-medalhoes::before { inset-inline-start: 0; border-width: 1px 0 1px 1px; border-radius: 16px 0 0 16px; -webkit-mask: linear-gradient(90deg, #000 12%, transparent 72%); mask: linear-gradient(90deg, #000 12%, transparent 72%); }
 .cp3 .cp-medalhoes::after { inset-inline-end: 0; border-width: 1px 1px 1px 0; border-radius: 0 16px 16px 0; -webkit-mask: linear-gradient(270deg, #000 12%, transparent 72%); mask: linear-gradient(270deg, #000 12%, transparent 72%); }
-.cp3 .cp-medalhao { z-index: 1; flex: none; inline-size: 46px; block-size: 46px; transition: border-color var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-reveal) var(--ds-ease); }
-.cp3 .cp-medalhao svg { inline-size: 26px; block-size: 26px; stroke-width: 1.3; }
-.cp3 .cp-medalhao:active:not([aria-current]) { border-color: var(--cp-ouro); color: var(--cp-ouro-claro); }
-.cp3 .cp-medalhao[aria-current] { inline-size: 54px; block-size: 54px; }
-.cp3 .cp-medalhao[aria-current] svg { inline-size: 30px; block-size: 30px; }
-/* a luz que desce do palco até o passo aceso, sem beira dura */
-.cp3 .cp-medalhao[aria-current]::before { inset-inline: -6px; block-size: 30px; background: radial-gradient(ellipse 46% 100% at 50% 100%, color-mix(in srgb, var(--cp-ouro-claro) 60%, transparent), transparent); }
+.cp3-passo { position: relative; z-index: 1; flex: 1 1 0; min-inline-size: 0; block-size: 74px; display: grid; grid-template-rows: 50px auto; justify-items: center; align-items: center; align-content: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--cp-texto-2); font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp3-passo[aria-current] { color: var(--cp-ouro-claro); }
+.cp3 .cp-medalhao { inline-size: 42px; block-size: 42px; box-sizing: border-box; transition: border-color var(--ds-duration-reveal) var(--ds-ease), color var(--ds-duration-reveal) var(--ds-ease); }
+.cp3 .cp-medalhao svg { inline-size: 24px; block-size: 24px; stroke-width: 1.4; }
+.cp3-passo:active .cp-medalhao:not([data-aceso]) { border-color: var(--cp-ouro); color: var(--cp-ouro-claro); }
+.cp3 .cp-medalhao[data-aceso] { inline-size: 50px; block-size: 50px; border-color: var(--cp-ouro-claro); color: #2a1d0c; background: radial-gradient(circle at 50% 35%, #f4e7bd, #c9a55a 62%, var(--cp-ouro-escuro)); box-shadow: 0 0 16px color-mix(in srgb, var(--cp-ouro-claro) 45%, transparent); }
+.cp3 .cp-medalhao[data-aceso] svg { inline-size: 28px; block-size: 28px; }
 .cp3-abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); justify-content: center; gap: 8px; margin-block: -4px; }
 .cp3-abas button { position: relative; min-block-size: 44px; padding: 0 14px; border: 0; background: none; color: var(--cp-texto-2); font-family: var(--ds-font-heading); font-size: var(--ds-text-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--ds-duration-feedback) var(--ds-ease); }
 .cp3-abas button::after { content: ''; position: absolute; inset: auto 11px 6px; block-size: 5px; opacity: 0; transform: scaleX(.4); transition: opacity var(--ds-duration-settle) var(--ds-ease), transform var(--ds-duration-settle) var(--ds-ease);
@@ -80,11 +113,6 @@
 .cp3 .cp-cartao:has(input:checked) .cp3-sem { stroke: var(--cp-selecao); }
 .cp3-fileira .cp-cartao { flex: 0 1 var(--carta, 112px); min-inline-size: 80px; scroll-snap-align: center; }
 .cp3-fileira:only-child { --carta: 138px; }
-/* mago ou maga: dois quadros largos, a primeira coisa que se escolhe */
-.cp3-pessoas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 3px; }
-.cp3-pessoas .cp-cartao { aspect-ratio: auto; block-size: 142px; }
-.cp3-pessoas .cp-cartao img { object-position: 50% 0; }
-.cp3-pessoas .cp-cartao span { font-size: var(--ds-text-lead); letter-spacing: .06em; padding-block: 26px 6px; }
 
 /* ---------- pele ---------- */
 .cp3-redondo { flex: none; inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--cp-fio); border-radius: 50%; background: var(--cp-medalhao); color: var(--cp-ouro); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -175,40 +203,41 @@
 .cp3-segmentos label:has(input:focus-visible) { outline: 2px solid #f2d24b; outline-offset: 2px; }
 
 /* ---------- juramento ---------- */
-.cp3-jura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; text-align: center; padding-block: 4px 6px; }
-.cp3-jura p { margin: 0; }
-.cp3-resumo { display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); color: var(--cp-ouro-claro); }
-.cp3-resumo i { inline-size: 6px; block-size: 6px; transform: rotate(45deg); background: var(--cp-fio); }
+.cp3-jura { text-align: center; }
+.cp3-elemento { display: grid; justify-items: center; margin: 0; font-family: var(--ds-font-heading); font-size: var(--ds-text-body); line-height: 1.35; color: var(--cp-texto); }
+.cp3-elemento b { font-weight: 600; font-size: var(--ds-text-lead); color: var(--cp-ouro-claro); }
+.cp3-convite { margin: 0; text-align: center; text-wrap: balance; font-size: var(--ds-text-body); line-height: 1.45; color: var(--cp-texto); }
+.cp3-solto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 6px 4px; }
 .cp3-jura label { font-size: var(--ds-text-body); line-height: 1.4; color: var(--cp-texto); }
 .cp3 .cp-nome { font-size: var(--ds-text-title); min-block-size: 56px; }
 .cp3 .cp-nome::placeholder { color: color-mix(in srgb, var(--cp-texto-2) 62%, transparent); }
-.cp3-jura .cp3-aviso { font-size: var(--ds-text-small); line-height: 1.4; color: var(--cp-texto-2); }
-.cp3-aviso[data-some] { visibility: hidden; }
-.cp3 :is(.cp3-abas button, .cp3-ferramenta, .cp3-redondo, .cp3-tons button, .cp3-recomeca, .cp3-volta):focus-visible { outline: 2px solid #f2d24b; outline-offset: -2px; }
+.cp3 :is(.cp3-abas button, .cp3-ferramenta, .cp3-redondo, .cp3-tons button, .cp3-recomeca, .cp3-volta, .cp3-passo, .cp3-quem button):focus-visible { outline: 2px solid #f2d24b; outline-offset: -2px; }
 /* ---------- telas pequenas ---------- */
 @media (max-width: 359px) {
   .cp3 .cp-folha { padding-inline: 10px; }
   .cp3 .cp-medalhoes { padding-inline: 6px; justify-content: space-between; }
-  .cp3 .cp-medalhao { inline-size: 44px; block-size: 44px; }
-  .cp3 .cp-medalhao[aria-current] { inline-size: 50px; block-size: 50px; }
+  .cp3 .cp-medalhao { inline-size: 38px; block-size: 38px; }
+  .cp3 .cp-medalhao[data-aceso] { inline-size: 46px; block-size: 46px; }
   .cp3-cor { grid-template-columns: 118px minmax(0, 1fr); column-gap: 10px; }
   .cp3 .cp-titulo { font-size: var(--ds-text-lead); }
+  .cp3 .cp-carta h1 { letter-spacing: .02em; font-size: var(--ds-text-lead); }
+  .cp3 .cp-cartao span { font-family: inherit; }
   .cp3-codigo span, .cp3-pe .cp-proximo span { display: none; }
   .cp3-codigo input { inline-size: 100%; }
   .cp3-tons button::before { inline-size: 23px; block-size: 23px; }
 }
 @media (max-height: 740px) {
   .cp3 .cp-folha { block-size: min(396px, 60dvh); gap: 5px; }
-  .cp3 .cp-medalhoes { block-size: 60px; }
+  .cp3 .cp-medalhoes { block-size: 78px; }
+  .cp3-passo { block-size: 66px; grid-template-rows: 45px auto; gap: 1px; margin-block-end: 6px; }
+  .cp3 .cp-medalhao[data-aceso] { inline-size: 45px; block-size: 45px; }
+  .cp3 .cp-medalhao { inline-size: 39px; block-size: 39px; }
   .cp3-barra, .cp3-barra input { block-size: 33px; }
   .cp3-fileira .cp-cartao { --carta: 102px; }
-  .cp3-pessoas .cp-cartao { block-size: 132px; }
   .cp3-pano { block-size: 116px; }
 }
 @media (max-height: 600px) {
   .cp3 .cp-folha { block-size: 64dvh; }
-  .cp3 .cp-folha:has(.cp3-pessoas) { block-size: 60dvh; }
-  .cp3-pessoas .cp-cartao { block-size: 104px; }
   .cp3-fileira .cp-cartao { --carta: 88px; }
   .cp3-pano { block-size: 100px; }
   .cp3-nota { display: none; }

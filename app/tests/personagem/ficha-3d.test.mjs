@@ -21,6 +21,17 @@ test('a régua de pele acha o próprio tom', () => {
   for (const x of [0, 0.13, 0.5, 0.77, 1]) assert.match(O.tomEm(O.TONS_DE_PELE, x), COR);
 });
 
+test('homem e mulher só veem as peças feitas para eles, e sempre há o que escolher', () => {
+  const ids = (l) => l.map((p) => p.id);
+  assert.ok(!ids(O.pecasDe(O.BARBAS_DA_TELA, 'feminino')).includes('curta'));
+  for (const p of O.PESSOAS) for (const [lista, id] of [[O.ROSTOS, p.rosto], [O.CORTES_DA_TELA, p.corte], [O.BARBAS_DA_TELA, p.barba], [O.TRAJES, p.traje]]) {
+    const minhas = O.pecasDe(lista, p.forma);
+    assert.ok(ids(minhas).includes(id), `${p.forma} parte de ${id}`);
+    assert.ok(minhas.every((x) => !x.para || x.para === p.forma));
+  }
+  assert.deepEqual([O.DO_MAGO.masculino.pessoa, O.DO_MAGO.feminino.pessoa], ['Homem', 'Mulher']);
+});
+
 test('a altura fica entre 1,20 m e 2,20 m, em centímetros inteiros', () => {
   assert.deepEqual([3, 119.6, 165.4, 220.4, 999].map(O.alturaValida), [120, 120, 165, 220, 220]);
 });
@@ -33,6 +44,7 @@ test('sortear só devolve o que a tela oferece', () => {
     if (forma === 'feminino') assert.equal(f.barba, 'nenhuma');
     assert.ok(ids(O.ROSTOS).includes(f.rosto) && ids(O.MARCAS).includes(f.marca) && ids(O.CORTES_DA_TELA).includes(f.corte) && ids(O.BARBAS_DA_TELA).includes(f.barba));
     assert.ok(ids(O.SOBRANCELHAS_DA_TELA).includes(f.sobrancelha) && ids(O.OCULOS_DA_TELA).includes(f.oculos) && ids(O.TRAJES).includes(f.traje));
+    for (const [lista, id] of [[O.ROSTOS, f.rosto], [O.BARBAS_DA_TELA, f.barba], [O.TRAJES, f.traje]]) assert.ok(ids(O.pecasDe(lista, forma)).includes(id), `${forma} com ${id}`);
     for (const c of [f.pele, f.cabelo, f.olho]) assert.match(c, COR);
     assert.equal(O.alturaValida(f.altura), f.altura);
   }
@@ -45,7 +57,6 @@ test('concluir guarda o mesmo formato de sempre no perfil, sem campo novo', () =
     assert.deepEqual(O.lerPersonagem(p), p);
     assert.equal(p.chapeu, false);
     assert.equal(p.forma, pessoa.forma);
-    // o traje é livre: maga de casaca continua maga, mago de vestes continua mago
     for (const { id } of O.TRAJES) assert.equal(O.escolhasDa({ ...pessoa, traje: id }, true).forma, pessoa.forma);
     assert.equal(O.fichaInicial(p).elemento, pessoa.elemento);
   }
@@ -61,7 +72,7 @@ test('toda peça da tela tem miniatura, e todo rosto e traje tem os dados do 3D'
     for (const [grupo, lista] of [['corte', O.CORTES_DA_TELA], ['barba', O.BARBAS_DA_TELA], ['sobrancelha', O.SOBRANCELHAS_DA_TELA], ['oculos', O.OCULOS_DA_TELA], ['marca', O.MARCAS]]) for (const { id } of lista) if (grupo === 'corte' || !id.startsWith('nenhum')) peca(`${grupo}-${id}-${r}`);
     for (const { id } of O.TRAJES) dado(`traje-${id}-${r}`);
   }
-  for (const p of O.PESSOAS) peca(`pessoa-${p.forma}`);
+  for (const p of O.PESSOAS) peca(`inteiro-${p.forma}`);
 });
 
 test('todo elemento dá a mesma lista de cores ao traje, para a troca no corpo não deixar nada da cor antiga', () => {

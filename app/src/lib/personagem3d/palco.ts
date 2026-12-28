@@ -61,6 +61,7 @@ export class Palco {
   private toque: { id: number; p: number[]; ini: number[]; t: number; v: number } | null = null;
   private voltando = false;
   private visivel = true;
+  private dorme = false;
   private sujo = true;
   private rodando = false;
   private perdas = 0;
@@ -134,13 +135,22 @@ export class Palco {
     // tela estreita pede um passo atrás, para o cabelo comprido caber
     const cabe = Math.min(1, larga / 0.9);
     if (this.vista === 'olhos') return [0.13, 0, 0, 13, 2.15 * cabe, 0.36, 0];
-    if (this.vista === 'rosto') return [0, -0.03, 0, 13, 1.42 * cabe, 0.27, 0];
+    if (this.vista === 'rosto') return [0, 0.03, 0, 13, 1.34 * cabe, 0.27, 0];
     if (this.vista === 'cabelo') return [0, -0.2, 0, 13, 0.98 * cabe, 0.1, 0];
     return [0, -0.42, 0, 13, 1 * cabe, 0.15, 0];
   }
 
   /** Quanto o quadro precisa abrir para `alto` caber abaixo do título, com os pés na fração `pes` do palco. */
   private sobTitulo(alto: number, pes: number) { return (alto * this.h) / Math.max(this.h * 0.4, this.h * pes - 74); }
+
+  /** Com o palco coberto pela primeira pergunta, a pessoa se monta mas nada é desenhado. Ao voltar, a câmera já está no lugar. */
+  descansa(sim: boolean) {
+    if (sim === this.dorme) return;
+    this.dorme = sim;
+    this.antes = 0;
+    this.cam = null;
+    this.mexeu();
+  }
 
   mostra(vista: Vista) {
     if (vista === this.vista) return;
@@ -358,14 +368,14 @@ export class Palco {
   }
 
   private anda() {
-    if (this.rodando || !this.X || !this.visivel || document.hidden) return;
+    if (this.rodando || !this.X || !this.visivel || this.dorme || document.hidden) return;
     this.rodando = true;
     requestAnimationFrame(this.passo);
   }
 
   private readonly passo = (agora: number) => {
     this.rodando = false;
-    if (!this.X || !this.visivel || document.hidden) return;
+    if (!this.X || !this.visivel || this.dorme || document.hidden) return;
     const ms = this.antes ? agora - this.antes : 16.7;
     this.antes = agora;
     this.quadro(Math.min(0.05, ms / 1000), ms);
