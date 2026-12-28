@@ -44,9 +44,12 @@ test('a janela chega com a primeira tela e a fita só com o app', () => {
 test('a Maré e a criação de personagem guardam os botões que Fábio escolheu manter', () => {
   assert.deepEqual([...arquivos('.ts'), ...arquivos('.tsx')].filter((arquivo) => readFileSync(arquivo, 'utf8').includes('styles/botao-mare.css')).map((arquivo) => relative(src, arquivo)), ['pages/Mare.tsx']);
   postcss.parse(mare).walkRules((regra) => { for (const seletor of regra.selectors) assert.ok(seletor.startsWith(':is(.mare, #ceu) :is(.ds-botao, #ceu)'), seletor); });
-  const criacao = semComentarios(ler('pages/CriarPersonagem.tsx'));
-  assert.equal(criacao.match(/className="cp-fita"/g)?.length, 2);
-  assert.doesNotMatch(criacao, /ds-botao/);
+  // a criação tem duas versões, a em 3D e a por imagem; a fita vermelha é a mesma nas duas
+  for (const tela of ['CriacaoEm3D', 'CriacaoPorImagem']) {
+    const criacao = semComentarios(ler(`components/criacao-personagem/${tela}.tsx`));
+    assert.equal(criacao.match(/className="cp-fita"/g)?.length, 2, tela);
+    assert.doesNotMatch(criacao, /ds-botao/, tela);
+  }
 });
 
 test('nenhuma tela redesenha o botão: ela só o coloca no lugar', () => {
