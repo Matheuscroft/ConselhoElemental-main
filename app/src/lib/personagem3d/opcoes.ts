@@ -1,9 +1,10 @@
 /**
  * O que se escolhe na criação e como isso vira o personagem 3D. Só aparência: nada aqui toca XP, Prana ou pontuação,
- * e nada se separa por gênero. A ficha vive na tela; o que vai para o perfil continua sendo o formato de `lib/personagem`.
+ * e nenhuma peça se separa por gênero. A ficha vive na tela; o que vai para o perfil continua sendo o formato de `lib/personagem`.
  */
-import type { Escolhas, Linhagem } from '@/lib/personagem/personagem';
+import type { Escolhas, Forma, Linhagem } from '@/lib/personagem/personagem';
 import type { NomeDoRosto, NomeDoTraje } from './dados';
+import type { Papel } from './tinta';
 
 export type Corte = 'nenhum' | 'ondulado' | 'moldura';
 export type Barba = 'nenhuma' | 'curta';
@@ -12,6 +13,8 @@ export type Marca = 'nenhuma' | 'sardas';
 export type Sobrancelha = 'mago' | 'maga' | 'natural';
 
 export interface Ficha {
+  /** Mago ou maga: a pessoa de onde a criação partiu e o que o perfil guarda. Nenhuma peça depende disto. */
+  forma: Forma;
   rosto: NomeDoRosto;
   pele: string;
   marca: Marca;
@@ -68,20 +71,23 @@ export const alturaValida = (cm: number) => Math.min(ALTURA.max, Math.max(ALTURA
 
 /** As duas pessoas aprovadas em 28/12/2026. São também de onde a criação parte. */
 export const PESSOAS: readonly Ficha[] = [
-  { rosto: 'n5', pele: '#b48c74', marca: 'nenhuma', corte: 'ondulado', cabelo: '#46311f', barba: 'curta', corDaBarba: null, olho: '#553a24', sobrancelha: 'mago', oculos: 'redondo', altura: 177, traje: 'calice', elemento: 'agua' },
-  { rosto: 'h6', pele: '#ae826e', marca: 'nenhuma', corte: 'moldura', cabelo: '#281e18', barba: 'nenhuma', corDaBarba: null, olho: '#52301a', sobrancelha: 'maga', oculos: 'nenhum', altura: 165, traje: 'gala', elemento: 'fogo' },
+  { forma: 'masculino', rosto: 'n5', pele: '#b48c74', marca: 'nenhuma', corte: 'ondulado', cabelo: '#46311f', barba: 'curta', corDaBarba: null, olho: '#553a24', sobrancelha: 'mago', oculos: 'redondo', altura: 177, traje: 'calice', elemento: 'agua' },
+  { forma: 'feminino', rosto: 'h6', pele: '#ae826e', marca: 'nenhuma', corte: 'moldura', cabelo: '#281e18', barba: 'nenhuma', corDaBarba: null, olho: '#52301a', sobrancelha: 'maga', oculos: 'nenhum', altura: 165, traje: 'gala', elemento: 'fogo' },
 ];
+
+/** A pessoa pronta de onde cada um parte. */
+export const partida = (forma: Forma): Ficha => PESSOAS[forma === 'feminino' ? 1 : 0];
 
 /** A ficha de quem já tem um personagem salvo no formato de hoje, ou de quem chega agora. */
 export function fichaInicial(salvo: Escolhas | null, sorte = Math.random): Ficha {
   if (!salvo) return PESSOAS[sorte() < 0.5 ? 0 : 1];
-  const base = PESSOAS[salvo.forma === 'feminino' ? 1 : 0];
+  const base = partida(salvo.forma);
   return { ...base, elemento: salvo.elemento, barba: salvo.forma === 'masculino' && salvo.barba ? 'curta' : 'nenhuma' };
 }
 
 /** O formato que o perfil guarda hoje. O chapéu ainda não existe em 3D: fica como estava. */
 export const escolhasDa = (ficha: Ficha, chapeu: boolean): Escolhas => ({
-  forma: ficha.traje === 'gala' ? 'feminino' : 'masculino',
+  forma: ficha.forma,
   elemento: ficha.elemento,
   chapeu,
   barba: ficha.barba !== 'nenhuma',
@@ -129,24 +135,29 @@ export function posicaoDoTom(tons: readonly string[], hex: string): number {
 
 // ---------- sorteio ----------
 const um = <T,>(lista: readonly T[], sorte: () => number) => lista[Math.min(lista.length - 1, Math.floor(sorte() * lista.length))];
-/** Sorteia uma pessoa que poderia existir: tons naturais, e a cor do cabelo combina com a da pele na maior parte das vezes. */
-export function sorteia(sorte = Math.random): Ficha {
+/**
+ * Sorteia uma pessoa que poderia existir: tons naturais, e a cor do cabelo combina com a da pele na maior parte das vezes.
+ * Mago continua mago e maga continua maga: rosto, barba e traje partem da pessoa escolhida no primeiro passo.
+ */
+export function sorteia(forma: Forma, sorte = Math.random): Ficha {
+  const base = partida(forma);
   const tom = sorte();
   const cabelos = tom > 0.55 && sorte() < 0.85 ? TONS_DE_CABELO.slice(0, 3) : TONS_DE_CABELO;
   const olhos = tom > 0.55 && sorte() < 0.85 ? TONS_DE_OLHO.slice(0, 4) : TONS_DE_OLHO;
   return {
-    rosto: um(ROSTOS, sorte).id,
+    forma,
+    rosto: base.rosto,
     pele: tomEm(TONS_DE_PELE, tom),
     marca: sorte() < 0.25 ? 'sardas' : 'nenhuma',
     corte: sorte() < 0.12 ? 'nenhum' : um(CORTES_DA_TELA.slice(1), sorte).id,
     cabelo: um(cabelos, sorte),
-    barba: sorte() < 0.35 ? 'curta' : 'nenhuma',
+    barba: forma === 'masculino' && sorte() < 0.5 ? 'curta' : 'nenhuma',
     corDaBarba: null,
     olho: um(olhos, sorte),
     sobrancelha: um(SOBRANCELHAS_DA_TELA, sorte).id,
     oculos: sorte() < 0.35 ? 'redondo' : 'nenhum',
     altura: alturaValida(150 + sorte() * 42),
-    traje: um(TRAJES, sorte).id,
+    traje: base.traje,
     elemento: um<Linhagem>(['fogo', 'agua', 'terra', 'ar', 'tempo'], sorte),
   };
 }
@@ -155,7 +166,7 @@ export function sorteia(sorte = Math.random): Ficha {
 /** Pedra do portal e das joias de cada linhagem. */
 export const LUZ_DA_LINHAGEM: Record<Linhagem, string> = { fogo: '#e0703a', agua: '#4aa3e0', terra: '#7fb257', ar: '#cfeaf2', tempo: '#8f86ff' };
 const OURO = { fio: '#c79a4a', metal: '#b08a48' }, PRATA = { fio: '#aeb6c2', metal: '#9aa3b0' }, BRONZE = { fio: '#b07a42', metal: '#8f6236' };
-const TECIDOS: Record<NomeDoTraje, Record<Linhagem, object>> = {
+export const TECIDOS: Record<NomeDoTraje, Record<Linhagem, Partial<Record<Papel, string>>>> = {
   calice: {
     fogo: { capa: '#4a1216', forro: '#5a1a1c', camisa: '#2c1a14', pedra: '#b8371c', ...OURO },
     agua: { capa: '#12304f', forro: '#1d4a70', camisa: '#1b2530', pedra: '#2b7fc4', ...PRATA },
@@ -164,7 +175,7 @@ const TECIDOS: Record<NomeDoTraje, Record<Linhagem, object>> = {
     tempo: { capa: '#1a2048', forro: '#312f66', camisa: '#23222f', pedra: '#8f86ff', ...PRATA },
   },
   gala: {
-    fogo: { pedra: '#8c1420', ...OURO },
+    fogo: { capa: '#431713', forro: '#6d1f2a', saia: '#3a1a17', camisa: '#a8967a', pedra: '#8c1420', ...OURO },
     agua: { capa: '#143454', forro: '#2a5f8c', saia: '#10263c', camisa: '#a9b0b6', pedra: '#2b7fc4', ...PRATA },
     terra: { capa: '#2f3d25', forro: '#6a5a2e', saia: '#33261a', camisa: '#a8967a', pedra: '#5d8f3a', ...BRONZE },
     ar: { capa: '#6a8a9e', forro: '#a9c0cc', saia: '#465b69', camisa: '#b9bfc2', pedra: '#cfe9f2', ...PRATA },
@@ -172,7 +183,7 @@ const TECIDOS: Record<NomeDoTraje, Record<Linhagem, object>> = {
   },
 };
 
-const LUZ = {
+export const LUZ = {
   key: [0.44, 0.6, 0.67], keyC: [0.98, 0.905, 0.825],
   amb: [[[0, 1, 0.25], [0.066, 0.078, 0.088], 0.8], [[0.3, 0.3, 0.9], [0.09, 0.08, 0.072], 0.58], [[-0.85, 0.1, 0.6], [0.064, 0.074, 0.082], 0.6], [[0, -1, 0.2], [0.048, 0.038, 0.034], 0.75]],
   recC: [0.17, 0.215, 0.24], rec2C: [0.08, 0.095, 0.105],
@@ -217,5 +228,5 @@ export function paraMotor(ficha: Ficha, manto: unknown) {
   };
 }
 
-/** Só estas escolhas pedem montar de novo; cor, sardas e altura mudam no mesmo quadro. */
-export const chaveDaMontagem = (f: Ficha) => [f.rosto, f.corte, f.barba, f.sobrancelha, f.oculos, f.traje, f.elemento].join('|');
+/** Só estas escolhas pedem montar de novo; cor, sardas, altura e elemento mudam na pessoa que já está no palco. */
+export const chaveDaMontagem = (f: Ficha) => [f.rosto, f.corte, f.barba, f.sobrancelha, f.oculos, f.traje].join('|');

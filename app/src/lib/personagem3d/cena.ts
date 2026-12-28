@@ -98,6 +98,10 @@ export async function montar(caixa: any, ped = {}) {
       uTela: novo(new T.Vector2(1, 1)),
       uDaLuz2: novo(new T.Matrix4()),
       uElo: novo(linear(op.elo || '#4fb6c4')),
+      /* o elemento no palco: quanto o portal toma a cor dele, a onda que troca o traje (altura e brilho) e as faíscas (jeito e força) */
+      uClima: novo(0),
+      uOnda: novo(new T.Vector2(0, 0)),
+      uFaisca: novo(new T.Vector2(0, 0)),
       uPes: novo([new T.Vector4(0, 0, 1, 1), new T.Vector4(0, 0, 1, 1)])
     };
   cab.vestida(!!op.roupa);

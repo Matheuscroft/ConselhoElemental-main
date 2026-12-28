@@ -7,10 +7,16 @@ import { montar } from './cena';
 import * as COR from './cores';
 import { prende } from './base';
 import { carregaPessoa } from './dados';
-import { chaveDaMontagem, forcaDasSardas, paraMotor, type Ficha } from './opcoes';
+import { JEITO } from './faiscas';
+import { assentaRoupa, tingeRoupa } from './materia';
+import { LUZ, LUZ_DA_LINHAGEM, TECIDOS, chaveDaMontagem, forcaDasSardas, paraMotor, type Ficha } from './opcoes';
 import { Fluidez, Vida } from './vida';
 
-export type Vista = 'busto' | 'rosto' | 'cabelo' | 'olhos' | 'altura' | 'traje';
+export type Vista = 'busto' | 'pessoa' | 'rosto' | 'cabelo' | 'olhos' | 'altura' | 'traje' | 'juramento';
+/** Só nestas o portal toma a cor do elemento; nas outras a luz é neutra, para pele e cabelo não mentirem. */
+const COM_ELEMENTO: readonly Vista[] = ['traje', 'juramento'];
+/** segundos que a cor nova leva do chão aos ombros */
+const ONDA = 1.25;
 
 /** alvo x, y, z · distância · lente · quanto recua de perfil · portal */
 type Camera = [number, number, number, number, number, number, number];
@@ -31,7 +37,7 @@ const volta = (a: number) => {
 export interface Medidas { chao: number; topo: number; porDm: number }
 
 interface Avisos {
-  aoMontar?: (montando: boolean) => void;
+  aoMontar?: (montando: boolean, forma: Ficha['forma']) => void;
   aoMedir?: (m: Medidas) => void;
   aoFalhar?: (erro: unknown) => void;
   aoGirar?: () => void;
@@ -58,6 +64,12 @@ export class Palco {
   private sujo = true;
   private rodando = false;
   private perdas = 0;
+  /** o elemento que a roupa no palco está vestindo, e a troca em andamento (de 0 a 1; -1 é nenhuma) */
+  private elemento: Ficha['elemento'] = 'agua';
+  private onda = -1;
+  private readonly eloAntes = new T.Color();
+  private readonly eloNovo = new T.Color();
+  private clima = 0;
   private antes = 0;
   private w = 1;
   private h = 1;
@@ -77,7 +89,8 @@ export class Palco {
     this.ouve(document, 'visibilitychange', () => { this.antes = 0; this.anda(); });
     const io = new IntersectionObserver((q) => { this.visivel = q[q.length - 1].isIntersecting; this.antes = 0; this.anda(); });
     io.observe(caixa);
-    const ro = new ResizeObserver(() => { this.tamanho(); this.mexeu(); });
+    // mudar o tamanho apaga a tela: o quadro novo sai no mesmo instante, senão o palco pisca
+    const ro = new ResizeObserver(() => { if (this.tamanho() && this.X) this.quadro(0, 0); this.mexeu(); });
     ro.observe(caixa);
     this.solta.push(() => io.disconnect(), () => ro.disconnect(), () => this.foto.remove());
     this.tamanho();
@@ -92,22 +105,30 @@ export class Palco {
 
   private tamanho() {
     const w = this.caixa.clientWidth || 1, h = this.caixa.clientHeight || 1;
-    if (this.X && (w !== this.w || h !== this.h)) this.X.medida(w, h, this.fluidez.dpr);
+    const mudou = w !== this.w || h !== this.h;
+    if (this.X && mudou) this.X.medida(w, h, this.fluidez.dpr);
     this.w = w;
     this.h = h;
+    return mudou;
   }
 
   /** O enquadramento de cada passo. De longe a câmera anda; de perto quem aproxima é a lente, para o rosto manter a proporção de retrato. */
   private enquadra(): Camera {
     const E = this.X?.estado, larga = this.w / this.h;
-    if ((this.vista === 'altura' || this.vista === 'traje') && E?.escala) {
+    if (['pessoa', 'altura', 'traje', 'juramento'].includes(this.vista) && E?.escala) {
       const e: number = E.escala, chao: number = E.chao;
       if (this.vista === 'altura') {
         // o portal tem sempre o mesmo tamanho na tela: quem cresce diante dele é a pessoa
         const dm = Math.max(29.4, 17.6 / larga, this.sobTitulo(22, 0.925)) * e;
         return [0, chao + dm * 0.425, -1, dm / ABRE, 1, 0, 1];
       }
-      const corpo = E.topo - chao, dm = Math.max(corpo * 1.29, 9.6 * e / larga, this.sobTitulo(corpo, 0.947));
+      const corpo = E.topo - chao;
+      if (this.vista === 'pessoa') {
+        // do joelho para cima: rosto e traje na mesma imagem, com o portal atrás
+        const dm = Math.max(corpo * 0.71, 7.4 * e / larga);
+        return [0, E.topo + (74 / this.h) * dm - dm * 0.5, -0.9, dm / ABRE, 1, 0, 1];
+      }
+      const dm = Math.max(corpo * 1.29, 9.6 * e / larga, this.sobTitulo(corpo, 0.947));
       return [0, chao + dm * 0.447, -0.9, dm / ABRE, 1, 0, 1];
     }
     // tela estreita pede um passo atrás, para o cabelo comprido caber
@@ -145,9 +166,9 @@ export class Palco {
   async mostraFicha(ficha: Ficha) {
     this.ficha = ficha;
     const chave = chaveDaMontagem(ficha);
-    if (this.X && chave === this.montada) { this.pinta(); return; }
+    if (this.X && chave === this.montada) { this.trocaElemento(); this.pinta(); return; }
     const n = ++this.pedido;
-    this.avisos.aoMontar?.(true);
+    this.avisos.aoMontar?.(true, ficha.forma);
     try {
       const manto = await carregaPessoa(ficha.rosto, ficha.traje);
       // quem toca depressa em várias peças só espera pela última
@@ -162,6 +183,9 @@ export class Palco {
       if (n !== this.pedido) { X.fim(); return; }
       this.X = X;
       this.montada = chave;
+      this.elemento = ficha.elemento;
+      this.onda = -1;
+      X.u.uFaisca.value.set(JEITO[ficha.elemento], 1);
       X.r.domElement.setAttribute('aria-hidden', 'true');
       X.r.domElement.addEventListener('webglcontextlost', (e: Event) => {
         if (this.X !== X) return;
@@ -181,11 +205,12 @@ export class Palco {
       this.vida = new Vida(X);
       this.fluidez.recomeca();
       this.antes = 0;
+      this.trocaElemento();
       this.pinta();
       this.quadro(0, 0);
       X.r.domElement.classList.add('cp-desenho');
       this.foto.classList.remove('na-frente');
-      this.avisos.aoMontar?.(false);
+      this.avisos.aoMontar?.(false, ficha.forma);
       this.mexeu();
     } catch (erro) {
       if (n === this.pedido) this.avisos.aoFalhar?.(erro);
@@ -201,6 +226,67 @@ export class Palco {
     this.foto.height = c.height;
     this.foto.getContext('2d')?.drawImage(c, 0, 0);
     this.foto.classList.add('na-frente');
+  }
+
+  /** A roupa troca de elemento no corpo: a cor nova sobe do chão numa beira de luz, o portal muda junto e as faíscas trocam de jeito. */
+  private trocaElemento() {
+    const f = this.ficha, X = this.X;
+    if (!f || !X || f.elemento === this.elemento) return;
+    // quem toca em outro elemento no meio da troca não perde a primeira: ela termina na hora
+    if (this.onda >= 0) this.fechaOnda();
+    this.elemento = f.elemento;
+    tingeRoupa(X.gira, TECIDOS[f.traje][f.elemento]);
+    this.eloAntes.copy(X.u.uElo.value);
+    this.eloNovo.set(LUZ_DA_LINHAGEM[f.elemento]);
+    this.onda = 0;
+    if (this.calmo) this.fechaOnda();
+  }
+
+  private fechaOnda() {
+    const u = this.X.u;
+    assentaRoupa(this.X.gira);
+    u.uOnda.value.set(0, 0);
+    u.uElo.value.copy(this.eloNovo);
+    u.uFaisca.value.set(JEITO[this.elemento], 1);
+    this.onda = -1;
+    this.X.estado.novaLuz = true;
+  }
+
+  /** O juramento feito: a mesma luz sobe mais uma vez, sem mudar nenhuma cor. Devolve quanto tempo dura, em ms. */
+  celebra(): number {
+    if (!this.X || this.calmo) return 0;
+    if (this.onda >= 0) this.fechaOnda();
+    tingeRoupa(this.X.gira, TECIDOS[this.ficha!.traje][this.elemento]);
+    this.eloAntes.copy(this.X.u.uElo.value);
+    this.eloNovo.copy(this.eloAntes);
+    this.onda = 0;
+    this.mexeu();
+    return ONDA * 1000;
+  }
+
+  private ambiente(dt: number) {
+    const X = this.X, u = X.u, e = X.estado, alvo = COM_ELEMENTO.includes(this.vista) ? 1 : 0;
+    if (this.onda >= 0) {
+      this.onda += dt / ONDA;
+      if (this.onda >= 1) this.fechaOnda();
+      else {
+        const t = this.onda, y = t * t * (3 - 2 * t), alto = e.topo - e.chao;
+        u.uOnda.value.set(e.chao - 0.8 + (alto + 1.6) * y, Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.6);
+        u.uElo.value.copy(this.eloAntes).lerp(this.eloNovo, y);
+        // as faíscas antigas se apagam, e as novas nascem com mais força do que a de repouso
+        const novo = t > 0.3;
+        u.uFaisca.value.set(novo ? JEITO[this.elemento] : u.uFaisca.value.x, novo ? Math.min(1, (t - 0.3) / 0.25) * (1 + 0.9 * (1 - t)) : 1 - t / 0.3);
+        e.novaLuz = true;
+      }
+    }
+    if (this.clima !== alvo) {
+      this.clima = this.calmo || Math.abs(alvo - this.clima) < 0.004 ? alvo : alvo + (this.clima - alvo) * Math.exp(-4.2 * dt);
+      e.novaLuz = true;
+    }
+    u.uClima.value = this.clima;
+    // o recorte de luz das costas vem do portal: com o elemento aceso, ele contorna a pessoa nessa cor
+    const elo: T.Color = u.uElo.value, [r, g, b] = LUZ.recC, k = 0.62 * this.clima;
+    u.uRecC.value.setRGB(r + (elo.r * 0.62 - r) * k, g + (elo.g * 0.62 - g) * k, b + (elo.b * 0.62 - b) * k);
   }
 
   private pinta() {
@@ -322,6 +408,7 @@ export class Palco {
       if (k === 3) { const [d, v] = mola(Math.log(this.cam[3]), this.vc[3], Math.log(a[3]), 8.5, dt); this.cam[3] = Math.exp(d); this.vc[3] = v; }
       else [this.cam[k], this.vc[k]] = mola(this.cam[k], this.vc[k], a[k], 8.5, dt);
     }
+    this.ambiente(dt);
     const c = this.cam;
     e.alvo = c.slice(0, 3);
     e.dist = c[3];

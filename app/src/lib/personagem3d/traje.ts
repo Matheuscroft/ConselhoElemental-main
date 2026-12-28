@@ -4,6 +4,7 @@ import { Malha } from './materia';
 import { mis, liso, prende, un, soma, esc, men, tam, cz, pt, misv, ruido1 } from './base';
 import { volutas, ramo, JANELA_V, PASSO } from './bordado';
 import { vesteCorpo } from './manto';
+import { tinta } from './tinta';
 /* Trajes de gala: alfaiataria por curvas. Cada peça é uma folha (grade) apoiada no corpo; toda borda leva galão, que esconde a costura e dá espessura. Tudo é feito no lado +x e espelhado. */
 
 const G = Math.PI / 180;
@@ -142,7 +143,7 @@ function mapaPele(cab: any) {
 
 function oficina(q: any, o: any) {
   const manto = o.manto;
-  const { poe, P, ang, linear, cab } = q, pele = mapaPele(cab), azY = (p: any) => Math.atan2(p[0], p[2] + .78) / G;
+  const { poe, P, ang, cab } = q, pele = mapaPele(cab), azY = (p: any) => Math.atan2(p[0], p[2] + .78) / G;
 
   const naPele = (p: any, h: any) => {
     const r = Math.hypot(p[0], p[2] + .78), m = pele(azY(p), p[1]) + h;
@@ -155,7 +156,7 @@ function oficina(q: any, o: any) {
       return r < m ? soma(B, men(p, B), m / r) : p;
     };
 
-  const ouro = linear(o.metal || '#b08a48'), ouroFio = linear(o.fio || '#c79a4a');
+  const ouro = tinta('metal', o.metal || '#b08a48'), ouroFio = tinta('fio', o.fio || '#c79a4a');
   /** galão ao longo de pontos, com normais dadas */
 
   const galao = (pts: any, nor: any, larg: any, alt = .016, mat = {}) => {
@@ -227,7 +228,7 @@ function oficina(q: any, o: any) {
       return em(Math.cos(t) * .585 * R, a, (.13 + Math.sin(t) * .30) * R);
     }, { fecha: true });
     poe(M, { cor: ouro, rug: .32, metal: 1, solto: 1, piso: .6, corpo });
-    poe(J, { cor: linear(pedra), rug: .08, metal: 0, trama: 4, solto: 1, piso: .6, corpo });
+    poe(J, { cor: tinta('pedra', pedra), rug: .08, metal: 0, trama: 4, solto: 1, piso: .6, corpo });
     return em;
   };
   /** ponto sobre a pele ou o pano, visto de frente, na posição (x,y) */
@@ -331,7 +332,7 @@ function casaco(W: any, { B, alvo, h = .13, dobras, cor, coluna, peito }: any) {
 export function gala(q: any, o: any) {
   const W = oficina(q, o),
     { P, poe, linear, galao, dois, vira, acima, naPele, fora } = W,
-    veludo: any = linear(o.capa || '#431713'),
+    veludo: any = tinta('capa', o.capa || '#431713'),
     arte = volutas();
   // blusa de seda franzida sob o decote
 
@@ -349,7 +350,7 @@ export function gala(q: any, o: any) {
     F.alisa(1, (i, j) => j > 0 && i > 0 && i < NU - 1 && j < 39);
     const M = new Malha();
     F.malha(M, 1);
-    poe(M, { cor: linear(o.camisa || '#a8967a'), rug: .62, trama: 2, pelo: .5, cobre: 1, ...W.corta });
+    poe(M, { cor: tinta('camisa', o.camisa || '#a8967a'), rug: .62, trama: 2, pelo: .5, cobre: 1, ...W.corta });
 
     const b = F.fila(0),
       n = b.map((_, i) => {
@@ -389,9 +390,9 @@ export function gala(q: any, o: any) {
   if (W.manto) vesteCorpo(W, o, W.manto, {
     veludo,
     peito: arte,
-    forro: linear(o.forro || '#6d1f2a'),
-    saia: linear(o.saia || '#3a1a17'),
-    tunica: linear(o.camisa || '#a8967a').multiplyScalar(.55),
+    forro: tinta('forro', o.forro || '#6d1f2a'),
+    saia: tinta('saia', o.saia || '#3a1a17'),
+    tunica: tinta('camisa', o.camisa || '#a8967a').multiplyScalar(.55),
     calca: linear(o.calca || '#2c211c'),
     couro: linear(o.couro || '#33200f'),
     sola: linear('#140e0a')
@@ -442,7 +443,7 @@ export function gala(q: any, o: any) {
     });
     const V = new Malha();
     Fd.malha(V, l);
-    poe(V, { cor: linear(o.forro || '#6d1f2a'), rug: .42, trama: 0, pelo: .4, dentro: 1 }); // avesso
+    poe(V, { cor: tinta('forro', o.forro || '#6d1f2a'), rug: .42, trama: 0, pelo: .4, dentro: 1 }); // avesso
 
     const cima = A.fila(0), nc = cima.map((_, i) => esp(un(soma(A.n(i, 2), [0, .55, 0])), l));
     galao(vira(cima, l), nc, .050, .018);
@@ -477,7 +478,7 @@ export function gala(q: any, o: any) {
 export function calice(q: any, o: any) {
   const W = oficina(q, o),
     { P, poe, linear, galao, dois, vira, acima, naPele, fora } = W,
-    veludo: any = linear(o.capa || '#163d46'),
+    veludo: any = tinta('capa', o.capa || '#163d46'),
     ramos = ramo(),
     arte = volutas();
 
@@ -497,7 +498,7 @@ export function calice(q: any, o: any) {
     M.solda = true;
     if (!W.manto) new Folha(141, 10, (_u: any, v: any, i: any) => desce(F.at(i, 43), v, -.05)).malha(M, 1, () => [0, 1, 0, 0]);
     (F as any).malha(M, 1, (_u: any, _v: any, p: any) => [Math.abs(p[0]) / 1.5, 1, (o.colete0 ? 0 : 1) * liso(.03, .09, Math.abs(p[0])) * liso(-1.9, -2.02, p[1]), (p[1] + 3.15) / 1.5]);
-    poe(M, { cor: linear(o.camisa || '#33281d'), rug: .85, trama: 5, pelo: .45, bordado: 2, desenho: arte, canal: 1, cor2: W.ouroFio, cobre: 1, ...W.corta });
+    poe(M, { cor: tinta('camisa', o.camisa || '#33281d'), rug: .85, trama: 5, pelo: .45, bordado: 2, desenho: arte, canal: 1, cor2: W.ouroFio, cobre: 1, ...W.corta });
 
     {
       let b = F.fila(0).slice(59, 82);
@@ -551,7 +552,7 @@ export function calice(q: any, o: any) {
     }),
       V = new Malha();
     Fd.malha(V, 1);
-    poe(V, { cor: linear(o.forro || '#0d2c33'), rug: .5, trama: 0, pelo: .3, dentro: 1 });
+    poe(V, { cor: tinta('forro', o.forro || '#0d2c33'), rug: .5, trama: 0, pelo: .3, dentro: 1 });
 
     const no = (i: any, j: any) => {
       const p = F.at(i, j);
@@ -608,8 +609,8 @@ export function calice(q: any, o: any) {
     veludo,
     ramos,
     emenda,
-    forro: linear(o.forro || '#1a505b'),
-    tunica: linear(o.camisa || '#33281d'),
+    forro: tinta('forro', o.forro || '#1a505b'),
+    tunica: tinta('camisa', o.camisa || '#33281d'),
     calca: linear(o.calca || '#34363f'),
     couro: linear(o.couro || '#3a2614'),
     sola: linear('#140e0a')
@@ -646,7 +647,7 @@ export function calice(q: any, o: any) {
     poe(M, { cor: veludo, rug: .9, trama: 0, pelo: 1, veludo: 1 });
     const V = new Malha();
     De.malha(V, l);
-    poe(V, { cor: linear(o.forro || '#0f3a44'), rug: .40, trama: 0, pelo: .5, dentro: 1, veludo: o.forroVeludo ? 1 : 0 });
+    poe(V, { cor: tinta('forro', o.forro || '#0f3a44'), rug: .40, trama: 0, pelo: .5, dentro: 1, veludo: o.forroVeludo ? 1 : 0 });
     const nn = (i: any, j: any) => {
       const v = F0.n(i, j);
       return v;

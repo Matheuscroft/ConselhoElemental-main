@@ -28,7 +28,9 @@ test('a altura fica entre 1,20 m e 2,20 m, em centímetros inteiros', () => {
 test('sortear só devolve o que a tela oferece', () => {
   const ids = (l) => l.map((p) => p.id);
   for (let i = 0; i < 200; i++) {
-    const f = O.sorteia();
+    const forma = i % 2 ? 'feminino' : 'masculino', f = O.sorteia(forma);
+    assert.equal(f.forma, forma);
+    if (forma === 'feminino') assert.equal(f.barba, 'nenhuma');
     assert.ok(ids(O.ROSTOS).includes(f.rosto) && ids(O.MARCAS).includes(f.marca) && ids(O.CORTES_DA_TELA).includes(f.corte) && ids(O.BARBAS_DA_TELA).includes(f.barba));
     assert.ok(ids(O.SOBRANCELHAS_DA_TELA).includes(f.sobrancelha) && ids(O.OCULOS_DA_TELA).includes(f.oculos) && ids(O.TRAJES).includes(f.traje));
     for (const c of [f.pele, f.cabelo, f.olho]) assert.match(c, COR);
@@ -42,6 +44,9 @@ test('concluir guarda o mesmo formato de sempre no perfil, sem campo novo', () =
     assert.deepEqual(Object.keys(p).sort(), ['barba', 'chapeu', 'elemento', 'forma', 'id', 'updatedAt', 'versao']);
     assert.deepEqual(O.lerPersonagem(p), p);
     assert.equal(p.chapeu, false);
+    assert.equal(p.forma, pessoa.forma);
+    // o traje é livre: maga de casaca continua maga, mago de vestes continua mago
+    for (const { id } of O.TRAJES) assert.equal(O.escolhasDa({ ...pessoa, traje: id }, true).forma, pessoa.forma);
     assert.equal(O.fichaInicial(p).elemento, pessoa.elemento);
   }
 });
@@ -53,14 +58,24 @@ test('toda peça da tela tem miniatura, e todo rosto e traje tem os dados do 3D'
   for (const { id: r } of O.ROSTOS) {
     peca(`rosto-${r}`);
     dado(`rosto-${r}`);
-    for (const [grupo, lista] of [['corte', O.CORTES_DA_TELA], ['barba', O.BARBAS_DA_TELA], ['sobrancelha', O.SOBRANCELHAS_DA_TELA], ['oculos', O.OCULOS_DA_TELA], ['marca', O.MARCAS]]) for (const { id } of lista) peca(`${grupo}-${id}-${r}`);
+    for (const [grupo, lista] of [['corte', O.CORTES_DA_TELA], ['barba', O.BARBAS_DA_TELA], ['sobrancelha', O.SOBRANCELHAS_DA_TELA], ['oculos', O.OCULOS_DA_TELA], ['marca', O.MARCAS]]) for (const { id } of lista) if (grupo === 'corte' || !id.startsWith('nenhum')) peca(`${grupo}-${id}-${r}`);
     for (const { id } of O.TRAJES) dado(`traje-${id}-${r}`);
   }
-  for (const { id } of O.TRAJES) for (const e of Object.keys(O.LUZ_DA_LINHAGEM)) peca(`traje-${id}-${e}`);
+  for (const p of O.PESSOAS) peca(`pessoa-${p.forma}`);
 });
 
-test('mudar cor, sardas ou altura não remonta a pessoa', () => {
+test('todo elemento dá a mesma lista de cores ao traje, para a troca no corpo não deixar nada da cor antiga', () => {
+  for (const { id } of O.TRAJES) {
+    const partes = Object.keys(O.TECIDOS[id].fogo).sort();
+    for (const e of Object.keys(O.LUZ_DA_LINHAGEM)) {
+      assert.deepEqual(Object.keys(O.TECIDOS[id][e]).sort(), partes, `${id} ${e}`);
+      for (const c of Object.values(O.TECIDOS[id][e])) assert.match(c, COR);
+    }
+  }
+});
+
+test('mudar cor, sardas, altura ou elemento não remonta a pessoa', () => {
   const [f] = O.PESSOAS;
-  assert.equal(O.chaveDaMontagem({ ...f, pele: '#452a1f', cabelo: '#306baf', olho: '#5b86a0', corDaBarba: '#ffffff', marca: 'sardas', altura: 201 }), O.chaveDaMontagem(f));
+  assert.equal(O.chaveDaMontagem({ ...f, pele: '#452a1f', cabelo: '#306baf', olho: '#5b86a0', corDaBarba: '#ffffff', marca: 'sardas', altura: 201, elemento: 'terra' }), O.chaveDaMontagem(f));
   assert.notEqual(O.chaveDaMontagem({ ...f, barba: f.barba === 'curta' ? 'nenhuma' : 'curta' }), O.chaveDaMontagem(f));
 });
