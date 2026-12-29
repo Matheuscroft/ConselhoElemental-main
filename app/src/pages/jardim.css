@@ -5,11 +5,21 @@
 .jardim-linha > div:first-child { display: grid; gap: 2px; flex: 1 1 11rem; min-width: 0; overflow-wrap: anywhere; }
 .jardim-linha[data-feita] strong { color: rgb(var(--el-muted)); }
 .jardim-respostas { display: flex; flex-wrap: wrap; gap: 8px; }
-.jardim-quieto, .jardim-pontos { text-align: center; }
-.jardim-pontos strong { color: rgb(var(--el-gold)); }
+.jardim-quieto { text-align: center; }
 .jardim-planta { display: grid; gap: 4px; padding-block: 8px; min-width: 0; }
 .jardim-planta > .jardim-linha { padding-block: 4px; }
-.jardim-cuidados { margin-block-start: 6px; }
+.jardim-cabeca { flex-wrap: nowrap; }
+.jardim-cabeca > img { flex: none; inline-size: 64px; block-size: 64px; object-fit: contain; margin-inline-start: -6px; }
+.jardim-cabeca > div { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jardim-cabeca strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); font-weight: 600; line-height: 1.25; }
+.jardim-ausencia { display: flex; align-items: center; gap: 14px; min-block-size: 60px; padding: 10px 4px; border: 0; border-block: 1px solid rgb(var(--el-gold) / .22); background: none; color: inherit; text-align: start; cursor: pointer; }
+.jardim-ausencia > svg { flex: none; color: rgb(var(--el-gold)); }
+.jardim-ausencia > span { display: grid; gap: 2px; }
+.jardim-ausencia small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+.jardim-ausencia:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.jardim-planta > .jardim-linha > div:first-child { flex-basis: 9rem; }
+.jardim-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-block-start: 6px; }
+.jardim-folha .liceu-duas { align-items: end; }
 .jardim-linha small:empty { display: none; }
 .jardim-lembrar { margin: 4px 0 0; padding-inline-start: 18px; list-style: disc; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); overflow-wrap: anywhere; }
 .jardim-folha-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }

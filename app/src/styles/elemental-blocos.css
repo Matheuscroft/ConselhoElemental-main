@@ -459,6 +459,8 @@
 .ds-topo-guia { margin: 8px 0 18px; text-align: center; }
 .ds-topo-guia h1 { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-fluid-title); line-height: 1.15; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--el-text)); text-shadow: 0 0 18px rgb(var(--el-gold) / .25); }
 .ds-topo-guia p { max-inline-size: 36ch; margin: 0 auto; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: balance; }
+/* O subtítulo fica no centro mesmo onde o módulo zera as margens dos parágrafos. */
+.elemental-system .ds-topo-guia > p { margin-inline: auto; }
 /* As ações do topo: uma linha centrada, logo abaixo do subtítulo, sempre em botão secundário. */
 .ds-topo-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin: -6px 0 0; }
 .ds-topo-guia .ds-topo-acoes { margin-block-start: 12px; }

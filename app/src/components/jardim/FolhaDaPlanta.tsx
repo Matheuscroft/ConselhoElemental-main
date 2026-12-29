@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { plantasDe, TIPOS_DE_PLANTA, type Luz, type Planta, type TipoDePlanta } from '@/lib/jardim/tipos';
 import { FORA_DA_LISTA, sugestoesPeloNome, toxicaPorId, TOXICAS } from '@/lib/jardim/toxicas';
+import { fotoDaPlanta } from '@/lib/jardim/retratos';
 import { useAppStore } from '@/stores/appStore';
 import { AvisoDaPlanta } from './AvisoDaPlanta';
 import { useDescartarDoJardim } from './Fotos';
@@ -57,7 +58,7 @@ export function FolhaDaPlanta({ planta, aoFechar }: { planta: Planta | null; aoF
           {toxica && <AvisoDaPlanta toxica={toxica} especies={bichos} />}
           {especie === FORA_DA_LISTA && <p className="liceu-nota">Não temos informação sobre ela. Isso não quer dizer que seja segura.</p>}
         </>}
-        <label className="ds-campo"><span>Tipo (opcional)</span><Seletor rotulo="Tipo da planta" value={tipo} vazio="Sugere o ritmo da rega" onChange={valor => mudarTipo(valor as TipoDePlanta)} opcoes={TIPOS_DE_PLANTA.map(item => ({ valor: item.id, rotulo: item.nome }))} /></label>
+        <fieldset className="ds-campo"><legend>Com qual ela se parece? (opcional)</legend><div className="est-tipos" role="group" aria-label="Tipo da planta">{TIPOS_DE_PLANTA.map(item => <button key={item.id} type="button" aria-pressed={tipo === item.id} onClick={() => mudarTipo(item.id)}><img src={fotoDaPlanta(item.id)} alt="" width="64" height="64" />{item.nome}</button>)}</div></fieldset>
         <div className="liceu-duas">
           <label className="ds-campo"><span>Regar a cada (dias)</span><input inputMode="numeric" value={dias} onChange={e => { setDias(e.target.value); setMexeu(true); }} /></label>
           <label className="ds-campo"><span>Última rega (opcional)</span><CampoDeData rotulo="Última rega" value={ultima} max={hoje} onChange={setUltima} vazio="Não lembro" /></label>

@@ -9,6 +9,7 @@ import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { diarioDe } from '@/lib/jardim/diario';
 import { fraseDoRelogio, relogioDaRega, relogioDoCuidado, ritmoSugerido, umidaAte } from '@/lib/jardim/rega';
 import { canteiroVazio, cuidadosDe, idDaRega, plantasDe, TIPOS_DE_PLANTA, type CuidadoDaPlanta, type Planta } from '@/lib/jardim/tipos';
+import { fotoDaPlanta } from '@/lib/jardim/retratos';
 import { toxicidadeDaPlanta } from '@/lib/jardim/toxicas';
 import { useAppStore } from '@/stores/appStore';
 import { AvisoDaPlanta } from './AvisoDaPlanta';
@@ -26,7 +27,7 @@ const LUZ = { sol: 'Sol direto', 'meia-sombra': 'Meia-sombra', sombra: 'Sombra' 
 const emTempo = (dias: number) => dias % 365 ? dias === 1 ? '1 dia' : `${dias} dias` : dias === 365 ? '1 ano' : `${dias / 365} anos`;
 
 /** A aba Plantas: as plantas por lugar, com o relógio da rega, os cuidados e o que lembrar; as guardadas ficam no fim. */
-export function Plantas() {
+export function Plantas({ aoCriar }: { aoCriar: () => void }) {
   const itens = useAppStore(state => state.jardimItens), [pedir, confirmacao] = useConfirmar(), descartar = useDescartarDoJardim();
   const [lendo, setLendo] = useState<Planta | null>(null);
   const [editando, setEditando] = useState<Planta | null>(null), [verGuardadas, setVerGuardadas] = useState(false);
@@ -51,6 +52,7 @@ export function Plantas() {
         </div>
       </li>)}</ul>}
     </section>}
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={aoCriar}><Plus size={16} aria-hidden="true" />Nova planta</button></div>
     <EscreverNaLista origem={{ modulo: 'jardim' }} rotulo="Falta comprar algo?" exemplo="Adubo, terra, vaso…" />
     <div className="liceu-acoes"><button type="button" className="ds-elo" onClick={() => pedir({
       titulo: 'Apagar tudo do Jardim?', texto: `Saem ${todas.length === 1 ? 'a planta' : `as ${todas.length} plantas`}, os cuidados, o histórico e o diário com as fotos. Não dá para desfazer. Os pontos já ganhos ficam.`, acao: 'Apagar tudo', aoConfirmar: () => descartar(loja().apagarTudoDoJardim()),
@@ -73,7 +75,8 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
     loja().updatePlanta(planta.id, { ...planta, rega: noFrio ? { ...planta.rega, frio: { ...frio!, cadaDias: dias } } : { ...planta.rega, cadaDias: dias } });
   };
   return <article className="jardim-planta">
-    <header className="jardim-linha">
+    <header className="jardim-linha jardim-cabeca">
+      <img src={fotoDaPlanta(planta.tipo)} alt="" width="64" height="64" loading="lazy" />
       <div><strong>{planta.nome}</strong><small>{[TIPOS_DE_PLANTA.find(tipo => tipo.id === planta.tipo)?.nome, planta.plantio?.cultura, planta.luz && LUZ[planta.luz]].filter(Boolean).join(' · ')}</small></div>
       <button type="button" className="ds-botao" data-tipo="fantasma" aria-label={`Editar ${planta.nome}`} onClick={aoEditar}><Pencil size={16} aria-hidden="true" /></button>
     </header>
@@ -87,11 +90,11 @@ function CartaoDaPlanta({ planta, aoEditar, aoLer }: { planta: Planta; aoEditar:
     {planta.lembrar && <ul className="jardim-lembrar" aria-label="Para lembrar">{planta.lembrar.map((linha, indice) => <li key={indice}>{linha}</li>)}</ul>}
     <DaMorada planta={planta} />
     <PlantaNoAltar plantaId={planta.id} />
-    <div className="ds-fichas ds-fichas--linha jardim-cuidados" role="group" aria-label={`Cuidados de ${planta.nome}`}>
+    <div className="jardim-pe"><div className="ds-fichas ds-fichas--linha jardim-cuidados" role="group" aria-label={`Cuidados de ${planta.nome}`}>
       {cuidadosDe(itens, planta.id).map(item => <button key={item.id} type="button" title={fraseDoRelogio(relogioDoCuidado(item, registros, hoje), hoje, 'Feito')} onClick={() => setCuidado(item)}>{item.titulo}, {emTempo(item.cadaDias)}</button>)}
       <button type="button" aria-label={`Novo cuidado para ${planta.nome}`} onClick={() => setCuidado('novo')}><Plus size={16} aria-hidden="true" />Cuidado</button>
     </div>
-    <div className="liceu-acoes"><button type="button" className="ds-elo" aria-label={`Diário de ${planta.nome}`} onClick={aoLer}><BookOpen size={16} aria-hidden="true" />Diário{anotacoes > 0 && `, ${anotacoes} ${anotacoes === 1 ? 'anotação' : 'anotações'}`}</button></div>
+    <button type="button" className="ds-elo" aria-label={`Diário de ${planta.nome}`} onClick={aoLer}><BookOpen size={16} aria-hidden="true" />Diário{anotacoes > 0 && `, ${anotacoes} ${anotacoes === 1 ? 'anotação' : 'anotações'}`}</button></div>
     {cuidado && <FolhaDoCuidado planta={planta} cuidado={cuidado === 'novo' ? null : cuidado} aoFechar={() => setCuidado(null)} />}
   </article>;
 }

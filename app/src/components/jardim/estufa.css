@@ -1,0 +1,43 @@
+/* A estufa do Jardim: o palco em 3D, a planta escolhida logo abaixo e a fila de nomes. */
+.est-palco.tp-palco[data-embutido] { block-size: clamp(250px, 100dvh - 500px, 380px); background: linear-gradient(180deg, #0b1838, #1c3a4c 78%, #4a2c20 79%); }
+.est-palco.tp-palco[data-embutido]::before { background: none; }
+.est-palco.tp-palco[data-embutido] .tp-lugar { inset: 6px 0 4px; }
+.est-palco .tp-lugar button { inline-size: 100%; }
+.est-palco > .ev-seta { inset-block-start: 58%; }
+.est-simples { position: absolute; inset: 0; display: grid; place-items: end center; padding-block-end: 4%; }
+.est-simples img { block-size: 86%; inline-size: auto; }
+@media (max-height: 720px) { .est-palco.tp-palco[data-embutido] { block-size: 210px; } .jardim > .ds-topo-guia > p { display: none; } }
+@media (max-height: 660px) { .est-palco.tp-palco[data-embutido] { block-size: 168px; } }
+@media (min-width: 700px) { .est-palco.tp-palco[data-embutido] { block-size: 420px; } }
+/* A planta escolhida: o nome, o que se sabe da água e o que dá para fazer. */
+.est-agora { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; margin-block-start: -4px; text-align: center; }
+.est-agora h2 { margin: 0; font-family: var(--ds-font-heading); font-weight: 600; font-size: var(--ds-text-title); line-height: 1.2; overflow-wrap: anywhere; }
+.est-agora p { align-content: center; min-block-size: 3em; margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); text-wrap: balance; }
+.est-agora[data-sede] p strong { display: block; color: #9fd0ff; font-weight: 600; }
+.est-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; min-block-size: 52px; margin-block-start: 10px; }
+.est-acoes > .ds-botao[data-tipo="primario"] { min-inline-size: 168px; }
+/* A fila de nomes: rola para o lado e a gota marca quem pede água. */
+.est-fila { display: flex; gap: 8px; margin-inline: -16px; padding: 4px 16px 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.est-fila::-webkit-scrollbar { display: none; }
+.est-fila > button { flex: none; display: grid; justify-items: center; align-content: end; gap: 2px; inline-size: 84px; padding: 4px 4px 8px; border: 0; border-block-end: 2px solid transparent; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; scroll-snap-align: center; transition: color var(--ds-duration-feedback) var(--ds-ease), border-color var(--ds-duration-feedback) var(--ds-ease); }
+.est-nome { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.est-fila > button[aria-pressed="true"] { color: #f3e3b4; border-block-end-color: rgb(var(--el-gold)); }
+.est-fila > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; border-radius: 12px; }
+.est-foto { position: relative; display: block; }
+.est-foto > img { display: block; inline-size: 56px; block-size: 56px; object-fit: contain; }
+.est-foto[data-sede]::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-end: 0; inline-size: 12px; block-size: 12px; border-radius: 0 50% 50% 50%; rotate: 45deg; background: linear-gradient(135deg, #d6ecff, #3f9cf5); }
+.est-pontos { margin: 0; text-align: center; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+.est-pontos strong { color: rgb(var(--el-gold)); }
+.est-nova .est-foto { display: grid; place-items: center; inline-size: 56px; block-size: 56px; color: rgb(var(--el-gold)); }
+.est-nova .est-foto > svg { inline-size: 26px; block-size: 26px; }
+/* A primeira visita: a cena no lugar do cartão. */
+.est-comeco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.est-comeco > .est-agora .ds-botao { margin-block-start: 14px; }
+/* O tipo da planta, escolhido pela figura. */
+.est-tipos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.est-tipos > button { display: grid; justify-items: center; gap: 2px; min-block-size: 44px; padding: 4px 2px 8px; border: 0; border-block-end: 2px solid transparent; background: none; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.est-tipos img { inline-size: 64px; block-size: 64px; object-fit: contain; opacity: .78; transition: opacity var(--ds-duration-feedback) var(--ds-ease), scale var(--ds-duration-feedback) var(--ds-ease); }
+.est-tipos > button[aria-pressed="true"] { color: #f3e3b4; border-block-end-color: rgb(var(--el-gold)); }
+.est-tipos > button[aria-pressed="true"] img { opacity: 1; scale: 1.08; }
+.est-tipos > button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: -2px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .est-fila > button, .est-tipos img { transition: none; } }
