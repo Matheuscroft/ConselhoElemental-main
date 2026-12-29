@@ -30,6 +30,23 @@
 .grimoire-streak > span:first-child { color: var(--elem-acento); }
 .grimoire-portrait { position: absolute; z-index: 0; pointer-events: none; top: 56px; right: 0; width: 128px; height: 244px; display: flex; align-items: center; justify-content: center; color: rgb(var(--el-gold)); }
 .grimoire-portrait > img, .grimoire-portrait > .mago[data-quadro] { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--semana-aura) 34%, transparent)); }
+/* A pessoa criada em 3D ocupa a largura da ficha, de pé num pedestal, e gira com o dedo. */
+.grimoire-workspace .grimoire-sheet[data-figura] { display: flex; flex-direction: column; }
+.grimoire-sheet[data-figura] > :not(.ds-titulo-ornado, .grimoire-identity) { order: 1; }
+.grimoire-sheet[data-figura] .grimoire-identity { min-height: 0; padding-right: 0; display: grid; justify-items: center; text-align: center; }
+.grimoire-sheet[data-figura] .grimoire-identity h3 { margin-top: 2px; }
+.grimoire-sheet[data-figura] .grimoire-streak { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin-top: 4px; }
+.grimoire-palco { position: relative; block-size: clamp(396px, 118cqi, 490px); margin: 6px 0 14px; isolation: isolate; }
+.grimoire-palco .pessoa-viva { position: absolute; inset: 0 0 48px; }
+.grimoire-palco .pessoa-viva:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; border-radius: 12px; }
+.grimoire-palco-dica { position: absolute; inset: auto 0 0; margin: 0; display: block; text-align: center; color: rgb(var(--el-muted)); }
+/* na primeira visita a pessoa leva um instante para chegar: o pedestal chama por ela */
+.grimoire-palco:has(.pessoa-viva:not([data-vivo]):not(:has(img))) .grimoire-pedestal { animation: gr-chama calc(var(--ds-duration-conjure) * 1.4) ease-in-out infinite alternate; }
+@keyframes gr-chama { from { opacity: .45; } to { opacity: 1; } }
+/* o pedestal: três aros no chão e a luz da semana subindo deles */
+.grimoire-pedestal { position: absolute; z-index: -1; inset-inline-start: 50%; inset-block-end: 31px; inline-size: min(270px, 86%); block-size: 60px; translate: -50% 0; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .62); background: radial-gradient(closest-side, color-mix(in srgb, var(--semana-aura) 42%, transparent), color-mix(in srgb, var(--semana-aura) 10%, transparent) 72%, transparent); }
+.grimoire-pedestal::before { content: ''; position: absolute; inset: 7px 26px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .5); background: radial-gradient(closest-side, rgb(4 8 16 / .7), transparent 62%); }
+.grimoire-pedestal::after { content: ''; position: absolute; inset: auto -6% 50%; block-size: 330px; background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--semana-aura) 30%, transparent), color-mix(in srgb, var(--semana-aura) 9%, transparent) 55%, transparent); }
 .grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }
 .grimoire-portrait-ring::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .18); }
 .grimoire-resources { position: relative; z-index: 1; min-width: 0; padding: 14px 0 12px; border-top: 1px solid var(--ds-fio); }
@@ -432,4 +449,5 @@
 /* Cópia: a moldura do guia no lugar do cartão arredondado. */
 .grimoire-workspace .progress-backup.ds-moldura { padding: 20px 16px 18px; border: 1px solid rgb(var(--el-gold) / .34); border-radius: 0; background: linear-gradient(180deg, rgb(24 34 54 / .86), rgb(12 18 31 / .92)); }
 .grimoire-workspace .progress-backup .ds-titulo-ornado { font-size: var(--ds-text-small); }
+@media (prefers-reduced-motion: reduce) { .grimoire-palco .grimoire-pedestal.grimoire-pedestal { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .gr-abas > a, .grimoire-element .gr-chevron { transition: none; } }

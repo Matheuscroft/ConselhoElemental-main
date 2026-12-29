@@ -8,7 +8,9 @@ import { progressoDoNivel, niveisDosElementos } from '@/lib/cerimonia/nivel';
 import { useAppStore } from '@/stores/appStore';
 import { auraScale, type ZodiacModality } from '@/lib/sanctuary/zodiac';
 import { AnelXp } from './AnelXp';
+import { Figura } from '@/components/personagem/Figura';
 import { Mago } from '@/components/personagem/Mago';
+import { FIGURA_NO_SANTUARIO, useFigura } from '@/components/personagem/useFigura';
 import { useRetrato } from '@/components/personagem/useRetrato';
 import { camadasDoMago, lerPersonagem } from '@/lib/personagem/personagem';
 import { pulsoDe } from '@/lib/personagem/pulso';
@@ -95,7 +97,7 @@ function caixaDoAvatar(orbit: HTMLElement): { caixa: CaixaDoAvatar; palco: Retan
   const [ox, oy] = estilo.transformOrigin.split(' ').map((v) => Number.parseFloat(v) || 0);
   const x = palco.offsetLeft + corpo.offsetLeft;
   const y = palco.offsetTop + corpo.offsetTop;
-  const mago = corpo.classList.contains('ep-mago-torso');
+  const mago = corpo.classList.contains('ep-mago-torso'), figura = corpo.classList.contains('ep-figura');
   return {
     caixa: {
       x: x + ox - ox * escala,
@@ -105,14 +107,17 @@ function caixaDoAvatar(orbit: HTMLElement): { caixa: CaixaDoAvatar; palco: Retan
       escalaCss: escala,
       // The bust stays solid past the back of the XP ring, so the ring goes round behind the mage, and fades
       // only before its front (the stylesheet's mask). The whole body never fades.
-      fade: mago ? [0.95, 1] : [0.995, 1],
+      fade: figura ? [0.9, 1] : mago ? [0.95, 1] : [0.995, 1],
       // The orbit keeps the proportions it was tuned for, whatever the fade.
-      fim: mago ? 0.89 : undefined,
+      fim: mago || figura ? 0.89 : undefined,
     },
     palco: { x: palco.offsetLeft, y: palco.offsetTop, w: palco.offsetWidth, h: palco.offsetHeight },
     corpo,
   };
 }
+
+/** How far the body turns with the orbs. */
+const ACOMPANHA = 0.42;
 
 const lerParalaxe = (orbit: HTMLElement) => ({
   x: Number.parseFloat(orbit.style.getPropertyValue('--par-x')) || 0,
@@ -183,9 +188,11 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const user = useAppStore((state) => state.user);
   const tasks = useAppStore((state) => state.tasks);
   const mago = lerPersonagem(user.personagem);
-  const retrato = useRetrato(mago), foto = retrato && retrato !== 'fazendo' ? retrato : null;
+  // A person made in 3D stands here alive; the photo and the drawn images are for a device that cannot hold it.
+  const { em3D, foto: fotoViva } = useFigura(mago, 'acolhe');
+  const retrato = useRetrato(em3D ? null : mago), foto = retrato && retrato !== 'fazendo' ? retrato : null;
   const camadasDoCorpo = foto ? [foto.url] : mago ? camadasDoMago(retrato ? { ...mago, chapeu: false } : mago) : ['/sanctuary/elemental-body-v1.png'];
-  const chaveDoCorpo = `${mago?.forma ?? 'corpo'}|${mago?.chapeu && !retrato ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
+  const chaveDoCorpo = em3D ? `viva|${fotoViva ?? ''}` : `${mago?.forma ?? 'corpo'}|${mago?.chapeu && !retrato ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
   const getLevelProgress = useAppStore((state) => state.getLevelProgress);
   // The aura is the person's: their sign gives it colour, their level its reach.
   const { profile: perfil } = useSigno();
@@ -312,7 +319,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
     if (!orbit) return;
     const alvos = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
     let corpo: HTMLElement | null = null;
-    const fonte: FonteDoAvatar = mago
+    const fonte: FonteDoAvatar = em3D ? FIGURA_NO_SANTUARIO : mago
       ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago(mago.forma, mago.chapeu && !retrato) }
       : FONTE_DO_CORPO_ELEMENTAL;
 
@@ -330,7 +337,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       orbit.style.setProperty('--orbita-ry', `${e.orbita.ry.toFixed(1)}px`);
       const m = MARGEM_GL;
       palcoRef.current = {
-        camadas: camadasDoCorpo,
+        camadas: em3D ? (fotoViva ? [fotoViva] : []) : camadasDoCorpo,
         imagem: fonte.imagem,
         origem: { x: e.origem.x + m, y: e.origem.y + TOPO_GL },
         escala: e.escala,
@@ -338,6 +345,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
         fade: [e.fade[0] + TOPO_GL, e.fade[1] + TOPO_GL],
         rosto: { ...e.rosto, x: e.rosto.x + m, y: e.rosto.y + TOPO_GL },
         pingente: { ...e.pingente, x: e.pingente.x + m, y: e.pingente.y + TOPO_GL },
+        ombros: em3D ? { x: e.origem.x + m + FIGURA_NO_SANTUARIO.marcos.ombros.x * e.escala, y: e.origem.y + TOPO_GL + FIGURA_NO_SANTUARIO.marcos.ombros.y * e.escala, meia: FIGURA_NO_SANTUARIO.marcos.ombros.meia * e.escala } : undefined,
         palco: { ...avatar.palco, x: avatar.palco.x + m, y: avatar.palco.y + TOPO_GL },
         // The ring engraved on the floor (AnelXp): 92% of the orbit wide, 16% tall, just above its floor.
         anel: { x: largura / 2 + m, y: altura * 0.9 + TOPO_GL, rx: largura * 0.4508, ry: altura * 0.07 },
@@ -362,6 +370,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
     orbit.querySelectorAll('[data-element-effect]').forEach((canvas) => observador.observe(canvas));
 
     const estadosDaCena: OrbeEstado[] = [];
+    let contornoVisto: Uint8Array | null = null, cenaDoContorno: CenaEfeitos | null = null;
     const desenhar = (relogio: number, mexeu: boolean) => {
       const e = enq.current;
       if (!e) return;
@@ -371,7 +380,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
       const cena = cenaRef.current;
       if (cena && (!reduzido || sujo.current)) {
         const par = reduzido ? { x: 0, y: 0 } : lerParalaxe(orbit);
-        const pulso = pulsoDe(corpo);
+        const pulso = pulsoDe(corpo), contorno = pulso?.contorno;
+        if (contorno && (contorno.alfa !== contornoVisto || cena !== cenaDoContorno)) { contornoVisto = contorno.alfa; cenaDoContorno = cena; cena.definirContorno(contorno.alfa, contorno.w, contorno.h); }
         estadosDaCena.length = 0;
         for (const o of estados) estadosDaCena.push({ ...o, x: o.x + MARGEM_GL, y: o.y + TOPO_GL });
         cena.atualizar({
@@ -379,7 +389,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
           segundos: relogio,
           paralaxeAvatar: { x: par.x * (PARALAXE.palco[0] - PARALAXE.canvas[0]), y: par.y * (PARALAXE.palco[1] - PARALAXE.canvas[1]) },
           paralaxeChao: { x: par.x * (PARALAXE.anel[0] - PARALAXE.canvas[0]), y: par.y * (PARALAXE.anel[1] - PARALAXE.canvas[1]) },
-          vida: pulso ? { t: pulso.t, giroY: pulso.giroY } : null,
+          vida: pulso && !em3D ? { t: pulso.t, giroY: pulso.giroY } : null,
         });
         // The quality step it settled on, for whoever measures the page.
         const nivel = String(cena.qualidade());
@@ -478,6 +488,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
     const delta = faseDoArrastoPx(evento.clientX - a.x, enq.current?.orbita.rx ?? 120);
     const segundos = (evento.timeStamp - a.t) / 1000;
     fase.current += delta;
+    // the body turns with the orbs, and comes back to the front by itself
+    pulsoDe(orbitRef.current?.querySelector('.ep-figura'))?.empurra?.(-delta * ACOMPANHA);
     velocidade.current = velocidadeSuavizada(velocidade.current, delta, segundos);
     a.x = evento.clientX;
     a.t = evento.timeStamp;
@@ -550,7 +562,8 @@ export function Constelacao({ fracao }: { fracao: number }) {
           <AuraElemental colour={aura.cor} modality={aura.modalidade} scale={aura.escala} reducedMotion={reducedMotion} soGradiente />
         </Suspense>}
         {/* The created mage shows from the bust up; without one, the elemental body stays. */}
-        {mago ? <Mago escolhas={mago} quadro="santuario" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
+        {mago && em3D ? <Figura escolhas={mago} quadro="acolhe" junto className="ep-elemental-body ep-figura" rotulo={`${user.name}, seu personagem`} />
+          : mago ? <Mago escolhas={mago} quadro="santuario" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
           : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
         {/* The 2D tint is masked by the elemental body: only that body, and only without the scene's own light. */}
         {glAtivo || mago ? null : <div className="ep-corpo-tinge" key={emFoco} style={{ '--element-accent': ACENTO[emFoco] } as CSSProperties} aria-hidden="true" />}

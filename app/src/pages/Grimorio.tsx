@@ -27,7 +27,9 @@ import { APP_ROUTES } from '@/lib/app-routes';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import './grimorio.css';
+import { Figura } from '@/components/personagem/Figura';
 import { Mago } from '@/components/personagem/Mago';
+import { useFigura } from '@/components/personagem/useFigura';
 import { lerPersonagem } from '@/lib/personagem/personagem';
 import { EstanteDeReliquias } from '@/components/reliquias/EstanteDeReliquias';
 import { hpDoDia } from '@/lib/recursos/vitalidade';
@@ -77,6 +79,7 @@ function GrimorioContent() {
   const habitsToday = getCompletedHabitsToday();
   const streak = getStreak();
   const hp = hpDoDia({ habitosHoje: habitsToday, ofensiva: streak });
+  const { em3D } = useFigura(mago, 'atenta');
   const joinedAt = new Date(user.joinedAt);
   const history = useMemo(() => buildGrimoireHistory({ actions, tasks, habits, logs: executionLogs }), [actions, tasks, habits, executionLogs]);
   const radarData = elementScores.map(score => ({
@@ -98,12 +101,16 @@ function GrimorioContent() {
     <CenaGrimorio entrada={entrada}>
       <nav className="gr-abas ds-abas-guia" aria-label="Seções do Grimório">{SECOES.map(([id, rotulo, nome]) => <a key={id} href={`#${id}`} aria-label={nome} aria-current={secaoAtiva === id ? 'location' : undefined}>{rotulo}</a>)}</nav>
 
-      <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-moldura" aria-labelledby="grimoire-character-titulo">
+      <section id="grimoire-character" tabIndex={-1} className="grimoire-sheet ds-moldura" data-figura={em3D || undefined} aria-labelledby="grimoire-character-titulo">
         <h2 id="grimoire-character-titulo" className="ds-titulo-ornado">Personagem</h2>
-        <div className="grimoire-portrait" aria-hidden="true">
+        {mago && em3D ? <div className="grimoire-palco">
+          <div className="grimoire-pedestal" aria-hidden="true" />
+          <Figura escolhas={mago} quadro="atenta" rotulo={`${user.name}, seu personagem. As setas para os lados giram, e Home volta à frente.`} />
+          <p className="grimoire-palco-dica ds-meta" aria-hidden="true">Arraste para girar</p>
+        </div> : <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
           {mago ? <Mago escolhas={mago} rotulo="" /> : portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}
-        </div>
+        </div>}
         <div className="grimoire-identity">
           <p className="grimoire-rank ds-meta"><ArcaneIcon name="conquista" size={18} /><span>{levelProgress.title}</span><span>Nível {levelProgress.level}</span></p>
           <h3 id="grimoire-character-name">{user.name}</h3>

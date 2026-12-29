@@ -97,7 +97,24 @@ async function silhuetaDe(camadas: readonly string[], w: number, h: number) {
   const pixels = g.getImageData(0, 0, sw, sh).data;
   const alfa = new Uint8Array(sw * sh);
   for (let i = 0; i < alfa.length; i += 1) alfa[i] = pixels[i * 4 + 3];
-  const bytes = codificarDistancia(distanciaComSinal(alfa, sw, sh), w / sw, SILHUETA_DENTRO, SILHUETA_FORA);
+  return texturaDoContorno(alfa, sw, sh, w);
+}
+
+/** Averages each cell with its neighbours (1-2-1 both ways): the outline comes from whole cells, and this takes the steps out of it. */
+function alisar(campo: Float32Array, w: number) {
+  const meio = new Float32Array(campo.length);
+  for (let i = 0; i < campo.length; i += 1) {
+    const x = i % w;
+    meio[i] = (campo[x ? i - 1 : i] + 2 * campo[i] + campo[x < w - 1 ? i + 1 : i]) / 4;
+  }
+  const saida = new Float32Array(campo.length);
+  for (let i = 0; i < campo.length; i += 1) saida[i] = (meio[i >= w ? i - w : i] + 2 * meio[i] + meio[i < campo.length - w ? i + w : i]) / 4;
+  return saida;
+}
+
+/** `w` is the width of the image the outline belongs to: distances are kept in its pixels. */
+function texturaDoContorno(alfa: Uint8Array, sw: number, sh: number, w: number) {
+  const bytes = codificarDistancia(alisar(distanciaComSinal(alfa, sw, sh), sw), w / sw, SILHUETA_DENTRO, SILHUETA_FORA);
   const t = new DataTexture(bytes, sw, sh, RedFormat, UnsignedByteType);
   t.minFilter = LinearFilter;
   t.magFilter = LinearFilter;
@@ -315,6 +332,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     uMeio: { value: new Vector2(1, 1) },
     uFino: { value: 1 },
     uRosto: rostoProtegido,
+    uOmbros: { value: new Vector4(0, 0, 1, 0) },
   };
   const aura = malha(geoQuad, material({ ...aditivo, vertexShader: AURA_VERTEX, fragmentShader: AURA_VIVA_FRAGMENT, uniforms: { ...silhueta, ...auraU, uTela: tela } }));
 
@@ -398,6 +416,12 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
   let orbita = { cx: 0, cy: 0, rx: 1, ry: 1, inclinacao: 0 };
   let anelAtual = { x: 0, y: 0, rx: 1, ry: 1 };
   let chaveDaSilhueta = '';
+  const contornos = new Map<Uint8Array, ReturnType<typeof texturaDoContorno>>();
+  /** Frees the outline in use, unless it is one of the kept angles. */
+  const soltaAntiga = () => {
+    const antiga = silhueta.uSilhueta.value;
+    if (antiga !== textura0 && ![...contornos.values()].some((t) => t === antiga)) antiga.dispose();
+  };
   let pedido = 0;
   const definirPalco = (palco: PalcoDosEfeitos) => {
     if (!vivo) return;
@@ -414,6 +438,8 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     const p = palco.palco;
     auraU.uCentro.value.set(p.x + p.w / 2, p.y + p.h / 2);
     auraU.uMeio.value.set(p.w, p.h);
+    const om = palco.ombros;
+    auraU.uOmbros.value.set(om?.x ?? 0, om?.y ?? 0, om?.meia ?? 1, om ? 1 : 0);
     anel.value.set(palco.anel.x, palco.anel.y, palco.anel.rx, palco.anel.ry);
     const o = palco.orbita;
     elipse.value.set(o.cx, o.cy, o.rx, o.ry);
@@ -429,8 +455,7 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
       const este = ++pedido;
       silhuetaDe(palco.camadas, palco.imagem.w, palco.imagem.h).then((t) => {
         if (!vivo || este !== pedido) { t.dispose(); return; }
-        const antiga = silhueta.uSilhueta.value;
-        if (antiga !== textura0) antiga.dispose();
+        soltaAntiga();
         silhueta.uSilhueta.value = t;
         silhueta.uAvAtivo.value = 1;
         redesenhar();
@@ -438,6 +463,19 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
         // Without the outline nothing can pass behind the body honestly: back orbs are simply not drawn.
       });
     }
+    redesenhar();
+  };
+
+  const definirContorno = (alfa: Uint8Array, w: number, h: number) => {
+    if (!vivo) return;
+    // whatever still image was on its way is older than this
+    pedido += 1;
+    // each angle of the body is measured once and kept
+    let t = contornos.get(alfa);
+    if (!t) contornos.set(alfa, t = texturaDoContorno(alfa, w, h, silhueta.uAvImagem.value.x));
+    soltaAntiga();
+    silhueta.uSilhueta.value = t;
+    silhueta.uAvAtivo.value = 1;
     redesenhar();
   };
 
@@ -683,13 +721,14 @@ export const criarCenaEfeitos: CriarCenaEfeitos = (canvas, opcoes) => {
     for (const g of geometrias) g.dispose();
     for (const m of materiais) m.dispose();
     for (const t of texturas) t.dispose();
-    if (silhueta.uSilhueta.value !== textura0) silhueta.uSilhueta.value.dispose();
+    soltaAntiga();
+    for (const t of contornos.values()) t.dispose();
     rtFundo.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };
 
   redimensionar();
-  const cena: CenaEfeitos = { atualizar, definirPalco, definirAura, definirXp, redimensionar, qualidade: () => nivel, parar };
+  const cena: CenaEfeitos = { atualizar, definirPalco, definirContorno, definirAura, definirXp, redimensionar, qualidade: () => nivel, parar };
   return cena;
 };

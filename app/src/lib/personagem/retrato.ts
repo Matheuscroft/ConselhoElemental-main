@@ -23,11 +23,12 @@ const GUARDADAS = 3;
 /** Depois disto a imagem pronta aparece no lugar vazio; a foto entra quando chegar. */
 const PACIENCIA = 6000;
 
-const DE_PERTO = '|perto';
+/** Estes só saem da pessoa viva que está na tela (`Figura`): aqui se mostra a foto guardada ou se espera por ela, sem prazo. */
+const VIVOS: readonly Plano[] = ['acolhe', 'atenta'];
 /** O chapéu fica de fora: ele ainda não existe em 3D. */
 export function chaveDoRetrato({ forma, elemento, detalhes: d }: ComDetalhes, plano: Plano = 'corpo'): string | null {
   if (!d) return null;
-  return [EDICAO, forma, elemento, d.rosto, d.pele, d.marca, d.corte, d.cabelo, d.barba, d.corDaBarba ?? '', d.olho, d.sobrancelha, d.oculos, d.altura, d.traje].join('|') + (plano === 'perto' ? DE_PERTO : '');
+  return [EDICAO, forma, elemento, d.rosto, d.pele, d.marca, d.corte, d.cabelo, d.barba, d.corDaBarba ?? '', d.olho, d.sobrancelha, d.oculos, d.altura, d.traje].join('|') + (plano === 'corpo' ? '' : `|${plano}`);
 }
 
 interface Linha extends Foto { chave: string; quando: number }
@@ -48,7 +49,8 @@ const loja = async (modo: IDBTransactionMode) => (await abre()).transaction(LOJA
 async function escreve(linha: Linha) {
   await pede((await loja('readwrite')).put(linha));
   const todas = await pede((await loja('readonly')).getAll()) as Linha[];
-  const deste = (l: Linha) => l.chave.endsWith(DE_PERTO) === linha.chave.endsWith(DE_PERTO);
+  const planoDe = (l: Linha) => /\|(perto|acolhe|atenta)$/.exec(l.chave)?.[1] ?? 'corpo';
+  const deste = (l: Linha) => planoDe(l) === planoDe(linha);
   const velhas = todas.filter(deste).sort((a, b) => b.quando - a.quando).slice(GUARDADAS);
   if (velhas.length) { const l = await loja('readwrite'); velhas.forEach((v) => l.delete(v.chave)); }
 }
@@ -72,6 +74,9 @@ export function guardaRetrato(chave: string, foto: Foto) {
   void escreve({ ...foto, chave, quando: Date.now() }).catch(() => undefined);
 }
 
+/** A pessoa viva não pôde ser montada neste aparelho: a tela volta para a foto de corpo ou para as imagens prontas. */
+export const desisteDoRetrato = (chave: string) => muda(chave, null);
+
 let fila: Promise<void> = Promise.resolve();
 const pedidos = new Map<string, Promise<void>>();
 /** Garante a foto: a guardada, ou uma nova, uma de cada vez. */
@@ -79,13 +84,14 @@ export function garanteRetrato(mago: ComDetalhes, plano: Plano = 'corpo') {
   const chave = chaveDoRetrato(mago, plano);
   if (!chave || estados.has(chave)) return;
   estados.set(chave, 'fazendo');
-  const espera = setTimeout(() => { if (estados.get(chave) === 'fazendo') muda(chave, null); }, PACIENCIA);
+  const espera = VIVOS.includes(plano) ? undefined : setTimeout(() => { if (estados.get(chave) === 'fazendo') muda(chave, null); }, PACIENCIA);
   fila = fila.then(async () => {
     // a foto tirada no fim da criação pode ter chegado antes da vez
     const agora = estados.get(chave);
     if (agora && agora !== 'fazendo') return;
     const linha = await loja('readonly').then((l) => pede(l.get(chave)) as Promise<Linha | undefined>).catch(() => undefined);
     if (linha) { revela(chave, linha); return; }
+    if (VIVOS.includes(plano)) return;
     if (!temPlaca()) { muda(chave, null); return; }
     const { fotografaDe } = await import('@/lib/personagem3d/foto');
     guardaRetrato(chave, await fotografaDe(mago, plano));

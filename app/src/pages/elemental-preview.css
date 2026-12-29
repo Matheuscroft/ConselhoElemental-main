@@ -183,6 +183,10 @@
    then it fades out before the front instead of ending in a straight edge (same numbers in Constelacao) */
 .ep-elemental-body.mago { animation: none; }
 /* Its window is 476/350 wider than the stage at the same scale, so the sleeves are never cut at the sides. */
+/* The person made in 3D, alive: as wide as the screen, so the open hands fit, and tall enough for the hair. */
+.ep-avatar-stage:has(.ep-figura) { inset: -34px -18px 0; }
+.ep-avatar-stage:has(.ep-figura) .ep-avatar-halo { inset: 14% 18% 2%; }
+.ep-elemental-body.ep-figura { animation: none; filter: none; mask-image: linear-gradient(to bottom, #000 90%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); }
 .ep-mago-torso { width: 136%; margin-inline: -18%; scale: 1.22; transform-origin: 50% 65%; mask-image: linear-gradient(to bottom, #000 95%, transparent); }
 @keyframes ep-respirar {
   0%, 100% { transform: scale(1); }

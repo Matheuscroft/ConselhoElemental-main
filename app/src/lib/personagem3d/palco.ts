@@ -9,6 +9,8 @@ import { prende } from './base';
 import { carregaPessoa } from './dados';
 import { JEITO } from './faiscas';
 import { fotografa, type Foto, type Plano } from './foto';
+import { posa } from './pose';
+import { QUADROS, type MedidasDoQuadro, type Quadro } from './quadros';
 import { assentaRoupa, tingeRoupa } from './materia';
 import { LUZ, LUZ_DA_LINHAGEM, TECIDOS, chaveDaMontagem, forcaDasSardas, paraMotor, type Ficha } from './opcoes';
 import { Fluidez, Vida } from './vida';
@@ -42,7 +44,12 @@ interface Avisos {
   aoMedir?: (m: Medidas) => void;
   aoFalhar?: (erro: unknown) => void;
   aoGirar?: () => void;
+  /** O corpo está em outro ângulo (`passo` conta de 0,03 em 0,03 rad): chamado logo depois do quadro, com o pedaço da tela que é o quadro. Devolve se precisou ler a tela; ler de novo espera 60 ms. */
+  aoVirar?: (passo: number, tela: HTMLCanvasElement, corte: { x: number; y: number; w: number; h: number }) => boolean;
 }
+
+/** Fora da criação: um quadro só, sem fundo. `junto`: a pessoa não captura o dedo; quem manda é a tela em volta dela. */
+interface Lugar { quadro: Quadro; junto?: boolean; olhaEm?: HTMLElement }
 
 export class Palco {
   private X: any = null;
@@ -81,8 +88,18 @@ export class Palco {
   private readonly solta: (() => void)[] = [];
   private readonly caixa: HTMLElement;
   private readonly avisos: Avisos;
+  private readonly lugar: Lugar | null;
+  /** até onde o corpo acompanha quem o empurra, e quando ele volta à frente */
+  private rumo = 0;
+  private solto = 0;
+  /** a câmera em volta da pessoa: onde está e para onde vai */
+  private lado = 0;
+  private ladoAlvo = 0;
+  private tempo = 0;
+  private contorno = { passo: 999, quando: -1 };
 
-  constructor(caixa: HTMLElement, avisos: Avisos = {}) {
+  constructor(caixa: HTMLElement, avisos: Avisos = {}, lugar: Lugar | null = null) {
+    this.lugar = lugar;
     this.caixa = caixa;
     this.avisos = avisos;
     this.foto.className = 'cp-congelado';
@@ -117,6 +134,10 @@ export class Palco {
   /** O enquadramento de cada passo. De longe a câmera anda; de perto quem aproxima é a lente, para o rosto manter a proporção de retrato. */
   private enquadra(): Camera {
     const E = this.X?.estado, larga = this.w / this.h;
+    if (this.lugar) {
+      const { w, h, y, z, dist } = this.medidas(), alto = Math.max(w / larga, h);
+      return [0, y, z, dist, (ABRE * dist) / alto, 0, 0];
+    }
     if (['pessoa', 'altura', 'traje', 'juramento'].includes(this.vista) && E?.escala) {
       const e: number = E.escala, chao: number = E.chao;
       if (this.vista === 'altura') {
@@ -139,6 +160,22 @@ export class Palco {
     if (this.vista === 'rosto') return [0, 0.03, 0, 13, 1.34 * cabe, 0.27, 0];
     if (this.vista === 'cabelo') return [0, -0.2, 0, 13, 0.98 * cabe, 0.1, 0];
     return [0, -0.42, 0, 13, 1 * cabe, 0.15, 0];
+  }
+
+  /** O quadro deste lugar, já na altura desta pessoa. */
+  private medidas(): MedidasDoQuadro {
+    const q = QUADROS[this.lugar!.quadro], E = this.X?.estado;
+    if (!q.inteira || !E?.escala) return q;
+    const h = (E.topo - E.chao) * 1.07, k = h / q.h;
+    return { ...q, h, w: q.w * k, y: (E.topo + E.chao) / 2 + h * 0.012, dist: h / ABRE };
+  }
+
+  /** O corpo acompanha o gesto feito em volta dele e, solto, volta à frente. */
+  empurra(rad: number) {
+    if (this.calmo) return;
+    this.rumo = prende(this.rumo + rad, -0.85, 0.85);
+    this.solto = this.tempo + 0.35;
+    this.mexeu();
   }
 
   /** Quanto o quadro precisa abrir para `alto` caber abaixo do título, com os pés na fração `pes` do palco. */
@@ -190,7 +227,7 @@ export class Palco {
       this.X = null;
       this.montada = '';
       this.tamanho();
-      const X: any = await montar(this.caixa, { ...paraMotor(ficha, manto), giro: this.giro, leve: true, largura: this.w, altura: this.h, dpr: this.fluidez.dpr });
+      const X: any = await montar(this.caixa, { ...paraMotor(ficha, this.lugar ? posa(manto, QUADROS[this.lugar.quadro].pose) : manto), ...(this.lugar ? { vazado: true, fundo: false } : {}), giro: this.giro, leve: true, largura: this.w, altura: this.h, dpr: this.fluidez.dpr });
       if (n !== this.pedido) { X.fim(); return; }
       this.X = X;
       this.montada = chave;
@@ -283,7 +320,7 @@ export class Palco {
   }
 
   private ambiente(dt: number) {
-    const X = this.X, u = X.u, e = X.estado, alvo = COM_ELEMENTO.includes(this.vista) ? 1 : 0;
+    const X = this.X, u = X.u, e = X.estado, alvo = this.lugar || COM_ELEMENTO.includes(this.vista) ? 1 : 0;
     if (this.onda >= 0) {
       this.onda += dt / ONDA;
       if (this.onda >= 1) this.fechaOnda();
@@ -334,6 +371,14 @@ export class Palco {
       const k = (ABRE * this.cam[3]) / this.cam[4] / this.h;
       this.vida.olhaDedo((p[0] - this.w / 2) * k + this.cam[0], -(p[1] - this.h / 2) * k + this.cam[1]);
     };
+    if (this.lugar?.junto) {
+      // o dedo é da tela em volta: a pessoa só olha para ele, e a câmera chega um pouco para o lado
+      const em = this.lugar.olhaEm ?? c;
+      this.ouve<PointerEvent>(em, 'pointermove', (e) => { const p = onde(e); olha(p); this.ladoAlvo = prende(-(p[0] / this.w - 0.5) * 0.3, -0.15, 0.15); });
+      this.ouve<PointerEvent>(em, 'pointerdown', (e) => olha(onde(e)));
+      for (const nome of ['pointerup', 'pointercancel', 'pointerleave']) this.ouve<PointerEvent>(em, nome, (e) => { if (e.pointerType !== 'mouse' || nome === 'pointerleave') this.ladoAlvo = 0; });
+      return;
+    }
     this.ouve<PointerEvent>(c, 'pointerdown', (e) => {
       if (this.toque) return;
       c.setPointerCapture?.(e.pointerId);
@@ -372,6 +417,7 @@ export class Palco {
   }
 
   private get girando() {
+    if (this.lugar?.junto) return Math.abs(this.rumo) + Math.abs(this.giro) > 0.004;
     return (!!this.toque && this.toque.p !== this.toque.ini) || Math.abs(this.vg) > 0.04 || (this.voltando && Math.abs(this.giro) > 0.01);
   }
 
@@ -394,7 +440,13 @@ export class Palco {
   private quadro(dt: number, ms: number) {
     const X = this.X, e = X.estado;
     this.sujo = false;
-    if (this.voltando) {
+    this.tempo += dt;
+    if (this.lugar?.junto) {
+      if (this.tempo > this.solto) this.rumo *= Math.exp(-3.2 * dt);
+      if (Math.abs(this.rumo) < 0.003) this.rumo = 0;
+      [this.giro, this.vg] = mola(this.giro, this.vg, this.rumo, 7, dt);
+      if (!this.rumo && Math.abs(this.giro) < 0.002 && Math.abs(this.vg) < 0.01) this.giro = this.vg = 0;
+    } else if (this.voltando) {
       if (this.calmo) this.giro = this.alto = 0;
       [this.giro, this.vg] = mola(this.giro, this.vg, 0, 6.5, dt);
       [this.alto, this.va] = mola(this.alto, this.va, 0, 6.5, dt);
@@ -436,12 +488,25 @@ export class Palco {
     // de longe a câmera quase não sobe nem desce: o chão tem que continuar embaixo
     const longe = prende((c[3] - 13) / 30, 0, 1);
     e.alto = (-0.07 + this.alto) * (1 - longe) + 0.02 * longe;
+    if (this.lugar) {
+      // a câmera passeia de leve em volta da pessoa: é o que mostra o volume com ela parada, sem refazer sombra nenhuma
+      const passeio = this.calmo ? 0 : 0.055 * Math.sin(this.tempo * 0.42) + 0.02 * Math.sin(this.tempo * 0.97 + 1);
+      this.lado += (this.ladoAlvo - this.lado) * (1 - Math.exp(-3.4 * dt));
+      e.lado = (this.lugar.junto ? 1 : 0.6) * (this.lado + passeio);
+      e.alto = (this.lugar.junto ? 0.03 : 0.02) + this.alto * (this.lugar.junto ? 0 : 0.9);
+    }
     if (!this.calmo) this.vida?.passo(dt);
     const g = this.girando;
     e.ritmo = g ? 3 : 1;
     e.vivo = !this.calmo;
-    if (ms && this.fluidez.quadro(ms, g ? 'girando' : 'parado')) X.medida(this.w, this.h, this.fluidez.dpr);
+    if (ms && this.fluidez.quadro(ms, g || this.lugar?.junto ? 'girando' : 'parado')) X.medida(this.w, this.h, this.fluidez.dpr);
     X.desenha();
+    const angulo = Math.round((e.giro - (e.lado || 0)) / 0.03);
+    if (this.avisos.aoVirar && angulo !== this.contorno.passo && this.tempo - this.contorno.quando >= 0.06) {
+      const m = this.medidas(), k = c[4] * this.h / (ABRE * c[3]), w = m.w * k, h = m.h * k;
+      const leu = this.avisos.aoVirar(angulo, X.r.domElement, { x: (this.w - w) / 2 / this.w, y: (this.h - h) / 2 / this.h, w: w / this.w, h: h / this.h });
+      this.contorno = { passo: angulo, quando: leu ? this.tempo : -1 };
+    }
     if (this.vista === 'altura' && this.avisos.aoMedir && e.escala) {
       const porDm = this.h / (ABRE * c[3]), y = (v: number) => this.h / 2 - (v - c[1]) * porDm;
       this.avisos.aoMedir({ chao: y(e.chao), topo: y(e.chao + (this.cm / 10) * e.escala), porDm: porDm * e.escala });

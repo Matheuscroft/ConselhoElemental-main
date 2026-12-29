@@ -8,3 +8,14 @@
 .mago[data-foto] > :is(svg, canvas) { animation: mago-chega var(--ds-duration-settle) var(--ds-ease-out, ease-out); }
 @keyframes mago-chega { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mago[data-foto] > :is(svg, canvas) { animation: none; } }
+/* a pessoa viva em 3D: a foto guardada fica até o primeiro desenho chegar, e uma se dissolve na outra */
+:where(.pessoa-viva) { position: relative; }
+.pessoa-viva { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.pessoa-viva > img, .pessoa-viva > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; object-fit: contain; }
+.pessoa-viva > canvas { opacity: 0; }
+.pessoa-viva[data-vivo] > .cp-desenho { opacity: 1; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.pessoa-viva[data-vivo] > .cp-congelado.na-frente { opacity: 1; }
+.pessoa-viva[data-vivo] > img { opacity: 0; transition: opacity var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal); }
+.pessoa-viva:not([data-junto]) { cursor: grab; }
+.pessoa-viva:not([data-junto]):active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .pessoa-viva[data-vivo] > :is(img, canvas) { transition: none; } }

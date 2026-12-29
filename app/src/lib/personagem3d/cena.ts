@@ -55,6 +55,8 @@ export const PADRAO = {
   dpr: 2,
   luz: {},
   fundo: true,
+  /** sem fundo de verdade: a página aparece em volta da pessoa */
+  vazado: false,
   barro: 0,
   pisca: 0,
   olhar: [0, 0],
@@ -70,10 +72,10 @@ export async function montar(caixa: any, ped = {}) {
   /* tela opaca de verdade: o recorte dos fios grava alfa menor que 1 e, sem isto, o fundo da página vaza no cabelo */
 
   const tela = document.createElement('canvas'),
-    contexto = tela.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: !!op.guarda, powerPreference: 'high-performance' });
+    contexto = tela.getContext('webgl2', { alpha: !!op.vazado, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: !!op.guarda, powerPreference: 'high-performance' });
   if (!contexto) throw new Error('sem WebGL2');
 
-  const r = new T.WebGLRenderer({ canvas: tela, context: contexto, antialias: true, alpha: false, preserveDrawingBuffer: !!op.guarda, powerPreference: 'high-performance' });
+  const r = new T.WebGLRenderer({ canvas: tela, context: contexto, antialias: true, alpha: !!op.vazado, preserveDrawingBuffer: !!op.guarda, powerPreference: 'high-performance' });
   r.setPixelRatio(op.dpr);
   r.setSize(W, H);
   caixa.append(r.domElement);
@@ -215,6 +217,25 @@ export async function montar(caixa: any, ped = {}) {
   fundo.renderOrder = -10;
   cena.add(fundo);
   if (!op.fundo) fundo.visible = false;
+  /* vazado: pele, pano e mechas gravam alfa menor que 1 na borda do recorte. Uma folha no fundo da cena enche o alfa só onde
+     alguma peça sólida ficou na frente dela; os fios soltos, que não gravam profundidade, continuam se misturando com a página */
+  const cheia = op.vazado ? new T.Scene() : null;
+  if (cheia) {
+    const folha = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      vertexShader: 'void main(){ gl_Position=vec4(position.xy,1.,1.); }',
+      fragmentShader: 'void main(){ gl_FragColor=vec4(0.,0.,0.,1.); }',
+      transparent: true,
+      depthWrite: false,
+      depthFunc: T.GreaterDepth,
+      blending: T.CustomBlending,
+      blendSrc: T.ZeroFactor,
+      blendDst: T.OneFactor,
+      blendSrcAlpha: T.OneFactor,
+      blendDstAlpha: T.ZeroFactor
+    }));
+    folha.frustumCulled = false;
+    cheia.add(folha);
+  }
   // --- peças
 
   const assado = new Assado(r, cab, u, op.assaQ || 1);
@@ -541,7 +562,9 @@ export async function montar(caixa: any, ped = {}) {
       cam.zoom = estado.zoom;
       cam.updateProjectionMatrix();
     }
-    cam.position.set(al[0], al[1] + Math.sin(estado.alto) * d, al[2] + Math.cos(estado.alto) * d);
+    /* `lado`: a câmera anda em volta da pessoa. A luz não muda, e por isso sai de graça */
+    const la = estado.lado || 0, raio = Math.cos(estado.alto) * d;
+    cam.position.set(al[0] + Math.sin(la) * raio, al[1] + Math.sin(estado.alto) * d, al[2] + Math.cos(la) * raio);
     (cam as any).lookAt(...al);
     cam.updateMatrixWorld(true);
     // sombra e luz dos fios só mudam quando o corpo vira; em movimento elas se revezam entre os quadros
@@ -560,7 +583,13 @@ export async function montar(caixa: any, ped = {}) {
       estado.novaLuz = false;
     }
     u.uPx.value = 2 * Math.tan(op.fov * Math.PI / 360) / (estado.H * estado.dpr * estado.zoom);
+    if (cheia) r.setClearColor(0x000000, 0);
     r.render(cena, cam);
+    if (cheia) {
+      r.autoClear = false;
+      r.render(cheia, cam);
+      r.autoClear = true;
+    }
     if (estado.novaLuz && luzFio.adiantar(gira.matrixWorld, cam.position)) estado.novaLuz = false;
   };
 
@@ -584,6 +613,10 @@ export async function montar(caixa: any, ped = {}) {
   conta.ms = Math.round(performance.now() - t0); /** solta tudo da placa de vídeo; o desenho some junto */
 
   const fim = () => {
+    cheia?.traverse((m: any) => {
+      m.geometry?.dispose();
+      m.material?.dispose();
+    });
     cena.traverse((m: any) => {
       m.geometry?.dispose();
       m.userData?.geoSombra?.dispose();
