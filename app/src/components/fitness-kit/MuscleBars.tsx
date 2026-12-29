@@ -19,7 +19,8 @@ function useEntrouNaTela<T extends Element>() {
   useEffect(() => {
     const no = ref.current;
     if (!no || visivel || typeof IntersectionObserver === 'undefined') return;
-    const observador = new IntersectionObserver(([entrada]) => {
+    const observador = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       if (entrada?.isIntersecting) { setVisivel(true); observador.disconnect(); }
     }, { threshold: 0.25 });
     observador.observe(no);

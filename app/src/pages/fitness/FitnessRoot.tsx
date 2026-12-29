@@ -139,7 +139,7 @@ export function FitnessRoot() {
     const node = createButtonRef.current;
     // Without the button (no modality open) the floating one is not shown anyway; a new observer reports at once.
     if (!node || tab !== 'workouts') return;
-    const observer = new IntersectionObserver(([entry]) => setCreateVisible(entry.isIntersecting && entry.intersectionRatio >= 0.9), { threshold: [0, 0.9, 1], rootMargin: '0px 0px -80px 0px' });
+    const observer = new IntersectionObserver((avisos) => setCreateVisible(avisos[avisos.length - 1].isIntersecting && avisos[avisos.length - 1].intersectionRatio >= 0.9), { threshold: [0, 0.9, 1], rootMargin: '0px 0px -80px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, [tab, modality?.id]);

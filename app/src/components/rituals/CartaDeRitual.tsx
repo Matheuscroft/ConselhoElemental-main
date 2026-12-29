@@ -135,7 +135,7 @@ export function SeloDeConclusao({ titulo, elemento, concluido, grande = false, p
   useEffect(() => {
     const el = botao.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const obs = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting));
+    const obs = new IntersectionObserver((avisos) => setNaTela(avisos[avisos.length - 1].isIntersecting));
     obs.observe(el);
     return () => obs.disconnect();
   }, []);

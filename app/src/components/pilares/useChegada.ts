@@ -17,7 +17,8 @@ export function useChegada(alvoRef: RefObject<Element | null>): boolean {
     if (jaVisto.current) return;
     const alvo = alvoRef.current;
     if (!alvo) return;
-    const observador = new IntersectionObserver(([entrada]) => {
+    const observador = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       if (!entrada?.isIntersecting) return;
       equilibrioJaVisto = true;
       jaVisto.current = true;

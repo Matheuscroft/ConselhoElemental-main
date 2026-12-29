@@ -429,7 +429,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
       orbit.dataset.motionPaused = String(!visivel || document.hidden);
       if (visivel && !document.hidden) quadro = requestAnimationFrame(tick);
     };
-    const interseccao = new IntersectionObserver(([entrada]) => { visivel = entrada.isIntersecting; sync(); });
+    const interseccao = new IntersectionObserver((avisos) => { const entrada = avisos[avisos.length - 1]; visivel = entrada.isIntersecting; sync(); });
     interseccao.observe(orbit);
     document.addEventListener('visibilitychange', sync);
     return () => {

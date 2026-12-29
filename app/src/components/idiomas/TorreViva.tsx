@@ -52,7 +52,7 @@ export function TorreViva({ codigo, andares, desvio = 0, rotulo, className = '',
       no.prepend(canvas); medir();
     }, () => { if (vivo) setSemWebgl(true); });
     const tamanho = new ResizeObserver(medir); tamanho.observe(no);
-    const olho = new IntersectionObserver(([item]) => { visivel = item.isIntersecting; seguir(); }); olho.observe(no);
+    const olho = new IntersectionObserver((avisos) => { const item = avisos[avisos.length - 1]; visivel = item.isIntersecting; seguir(); }); olho.observe(no);
     document.addEventListener('visibilitychange', seguir);
     return () => { vivo = false; pedir.current = () => {}; parar(); tamanho.disconnect(); olho.disconnect(); document.removeEventListener('visibilitychange', seguir); torre?.soltar(); canvas?.remove(); };
   }, [codigo, quantos, desvio]);

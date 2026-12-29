@@ -150,7 +150,8 @@ export default function AuraElemental({
 
     const onVisibility = () => (document.hidden ? stop() : play());
     const observer = new ResizeObserver(resize);
-    const onScreen = new IntersectionObserver(([entry]) => {
+    const onScreen = new IntersectionObserver((avisos) => {
+      const entry = avisos[avisos.length - 1];
       visible = entry?.isIntersecting ?? true;
       if (visible) play();
       else stop();

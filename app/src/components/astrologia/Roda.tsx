@@ -50,7 +50,7 @@ function useParada() {
     if (!alvo || typeof IntersectionObserver === 'undefined') return;
     let visivel = true;
     const seguir = () => setParada(!visivel || document.hidden);
-    const olho = new IntersectionObserver(([item]) => { visivel = item.isIntersecting; seguir(); });
+    const olho = new IntersectionObserver((avisos) => { const item = avisos[avisos.length - 1]; visivel = item.isIntersecting; seguir(); });
     olho.observe(alvo);
     document.addEventListener('visibilitychange', seguir);
     return () => { olho.disconnect(); document.removeEventListener('visibilitychange', seguir); };

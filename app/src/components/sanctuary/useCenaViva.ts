@@ -84,7 +84,8 @@ export function useParalaxe(cenaRef: RefObject<HTMLElement | null>, ativo: boole
       acordar();
     };
 
-    const naTela = new IntersectionObserver(([entrada]) => {
+    const naTela = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       visivel = entrada?.isIntersecting ?? true;
       if (visivel) acordar();
     });

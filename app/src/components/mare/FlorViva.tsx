@@ -72,7 +72,7 @@ export function FlorViva({ valor, energia = null, desfeita = false, pausada = fa
       no.append(canvas); medir(); seguir();
     });
     const tamanho = new ResizeObserver(medir); tamanho.observe(no);
-    const olho = new IntersectionObserver(([item]) => { visivel = item.isIntersecting; seguir(); }); olho.observe(no);
+    const olho = new IntersectionObserver((avisos) => { const item = avisos[avisos.length - 1]; visivel = item.isIntersecting; seguir(); }); olho.observe(no);
     document.addEventListener('visibilitychange', seguir);
     return () => {
       vivo = false; parar(); tamanho.disconnect(); olho.disconnect(); document.removeEventListener('visibilitychange', seguir);

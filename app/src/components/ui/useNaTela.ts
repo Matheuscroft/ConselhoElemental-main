@@ -5,7 +5,7 @@ export function useNaTela(alvo: RefObject<Element | null>): boolean {
   const [naTela, setNaTela] = useState(true);
   useEffect(() => {
     if (!alvo.current) return;
-    const observador = new IntersectionObserver(([entrada]) => { if (entrada) setNaTela(entrada.isIntersecting); }, { rootMargin: '40px' });
+    const observador = new IntersectionObserver((avisos) => { const entrada = avisos[avisos.length - 1]; if (entrada) setNaTela(entrada.isIntersecting); }, { rootMargin: '40px' });
     observador.observe(alvo.current);
     return () => observador.disconnect();
   }, [alvo]);
