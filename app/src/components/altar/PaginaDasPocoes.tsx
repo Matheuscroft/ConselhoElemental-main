@@ -83,7 +83,7 @@ function Caldeirao({ aoUsar }: { aoUsar: (cena: ParaUsar) => void }) {
     </svg>
     {PARTES_DA_POCAO.map(parte => <div key={parte} className="ds-campo"><span>{MEDIDAS[parte].pergunta}</span><div className="pocoes-medidas" role="group" aria-label={MEDIDAS[parte].pergunta}>{MEDIDAS[parte].itens.map(item => <button key={item.id} type="button" aria-pressed={escolha[parte] === item.id} style={{ '--cor': item.cor } as CSSProperties} onClick={() => setEscolha(antes => ({ ...antes, [parte]: item.id }))}><i aria-hidden="true" />{item.nome}</button>)}</div></div>)}
     <div role="status" className="pocoes-pronta">{pronta && <><h3>{pronta.nome}</h3><ol>{pronta.gestos.map((gesto, i) => <li key={gesto} style={{ '--cor': cores[i] } as CSSProperties}>{gesto}</li>)}</ol></>}</div>
-    {pronta && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: pronta.nome, observe: 'Escolha a medida que cabe agora.', gestos: pronta.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEscolha({})}>Fazer outra</button></div>}
+    {pronta && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: pronta.nome, observe: 'Escolha a medida que cabe agora.', gestos: pronta.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setEscolha({})}>Fazer outra</button></div>}
     <p className="liceu-nota">{TEXTOS_DAS_POCOES.misturaNota}</p>
   </section>;
 }

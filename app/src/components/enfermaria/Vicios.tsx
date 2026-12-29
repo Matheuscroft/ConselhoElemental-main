@@ -88,7 +88,7 @@ function Semana({ vicio, quadro }: { vicio: AjustesDoVicio; quadro: QuadroDoVici
   return <Quadro titulo="Últimos 7 dias">
     <div className="vicio-barras">{limite !== undefined && <i className="vicio-limite" style={{ insetBlockEnd: `calc(24px + ${limite / teto} * var(--altura))` }}><em>limite {limite}</em></i>}
       <ul>{semana.map(({ dia, quantos }, i) => { const nome = i === semana.length - 1 ? 'hoje' : diaDaSemana(dia); return <li key={dia}><b><span className="sr-only">{nome}: </span>{quantos ?? <><span aria-hidden="true">·</span><span className="sr-only">sem anotar</span></>}</b><i style={{ blockSize: `calc(${(quantos ?? 0) / teto} * var(--altura))` }} /><small aria-hidden="true">{nome}</small></li>; })}</ul></div>
-    <p className="vicio-centro">{!anotados ? 'Anote por uns dias e o desenho aparece.' : limite !== undefined ? <><strong>{dentro} de {anotados}</strong> {anotados === 1 ? 'dia' : 'dias'} dentro do que você escolheu</> : <>Em média, <strong>{media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</strong> por dia</>}</p>
+    <p className="vicio-centro">{limite !== undefined ? <><strong>{dentro} de {anotados}</strong> {anotados === 1 ? 'dia' : 'dias'} dentro do que você escolheu</> : <>Em média, <strong>{media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</strong> por dia</>}</p>
   </Quadro>;
 }
 function OQuePuxa({ vicio, quadro, aoPlanejar }: { vicio: AjustesDoVicio; quadro: QuadroDoVicio; aoPlanejar: (puxao: string) => void }) {
@@ -141,11 +141,12 @@ export function PainelDoVicio({ vicio }: { vicio: AjustesDoVicio }) {
   };
   const responder = (dia: string, quantos: number) => loja().guardarDiaDoVicio(vicio.id, dia, { ...dias.find(d => d.dia === dia), quantos }), ontem = quadro.dias.at(-2)?.dia;
   return <>
-    {vicio.meta === 'parar' ? <Arco quadro={quadro} /> : <Semana vicio={vicio} quadro={quadro} />}
+    {vicio.meta === 'parar' ? <Arco quadro={quadro} /> : quadro.anotadosNaSemana > 0 && <Semana vicio={vicio} quadro={quadro} />}
     {quadro.ontemVago && ontem && <div className="vicio-ontem" role="group" aria-label="E ontem?"><strong>E ontem?</strong><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(ontem, 0)}>Foi sem</button><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => responder(ontem, 1)}>Teve</button></div>}
     <button type="button" className="vicio-vontade" onClick={() => setOnda(true)}><DesenhoDoVicio de="onda" /><span><strong>Deu vontade</strong><small>Fique no barco até a onda passar</small></span></button>
     <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => anotar(false)}>{info.fiz}</button>
     <p className="vicio-hoje" role="status">{quadro.hoje === undefined ? 'Hoje: ainda sem anotar' : quadro.hoje ? `Hoje: ${contaDoVicio(vicio, quadro.hoje)}` : 'Hoje: sem'}{quadro.hoje === undefined && <button type="button" className="ds-elo" onClick={() => responder(Hoje(), 0)}>Hoje foi sem</button>}</p>
+    {vicio.meta !== 'parar' && !quadro.anotadosNaSemana && <p className="enf-nota vicio-centro">Anote por uns dias, e aqui aparece o desenho da sua semana.</p>}
     {quadro.poupado > 0 && <p className="vicio-poupado"><small>Você deixou de gastar</small><strong>{emReais(quadro.poupado)}</strong><small>nos dias anotados</small></p>}
     <OQuePuxa vicio={vicio} quadro={quadro} aoPlanejar={setPlanejar} />
     {vicio.porque && <Quadro titulo="O seu porquê"><p className="vicio-porque">{vicio.porque}</p></Quadro>}

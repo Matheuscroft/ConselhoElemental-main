@@ -55,7 +55,7 @@ export default function PaginaYanomami({ aberta }: { aberta: string }) {
   </div>;
 }
 
-const BotaoUsar = ({ cena: qual, aoUsar }: { cena: ParaUsar; aoUsar: Usar }) => <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(qual)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>;
+const BotaoUsar = ({ cena: qual, aoUsar }: { cena: ParaUsar; aoUsar: Usar }) => <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(qual)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>;
 const Escolha = <T extends { id: string; nome: string }>({ itens, aberto, rotulo, aoAbrir }: { itens: readonly T[]; aberto: T; rotulo: string; aoAbrir: Abrir }) => <div className="yanomami-escolha" role="group" aria-label={rotulo}>{itens.map(item => <button key={item.id} type="button" aria-pressed={item === aberto} onClick={() => aoAbrir(item.id)}>{item.nome}</button>)}</div>;
 
 /** O desenho com pontos que se tocam. */

@@ -116,6 +116,6 @@ function Jeitos({ aberto, aoAbrir, aoUsar }: { aberto: typeof JEITOS[number]; ao
     <p>{TEXTOS.jeitos}</p>
     <div className="opostos-jeitos" role="group" aria-label="Escolher o jeito">{JEITOS.map(item => <button key={item.id} type="button" aria-pressed={item === aberto} onClick={() => aoAbrir(item.id)}><svg viewBox="0 0 64 48" aria-hidden="true">{TRACOS[item.id]}</svg><span>{item.nome}</span></button>)}</div>
     <div role="status" className="opostos-jeito"><h3>{aberto.nome}</h3><small>{aberto.de}</small><p>{aberto.diz}</p><dl><div><dt>Quando serve</dt><dd>{aberto.serve}</dd></div><div><dt>Na vida real</dt><dd>{aberto.exemplo}</dd></div></dl></div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: aberto.nome, observe: aberto.serve, gestos: aberto.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: aberto.nome, observe: aberto.serve, gestos: aberto.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
   </>;
 }

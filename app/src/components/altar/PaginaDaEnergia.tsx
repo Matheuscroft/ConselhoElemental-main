@@ -53,7 +53,7 @@ function Paisagem({ aberto, aoAbrir, aoUsar }: { aberto: NomeDaEnergia; aoAbrir:
       <header><h3>{aberto.nome}</h3><p>{aberto.lugar}</p></header>
       <dl><div><dt>De onde veio a palavra</dt><dd>{aberto.veio}.</dd></div><div><dt>O que dizem</dt><dd>{aberto.diz}</dd></div><div><dt>Sinta agora</dt><dd>{aberto.sinta}</dd></div></dl>
     </div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: aberto.nome, observe: aberto.sinta, gestos: aberto.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: aberto.nome, observe: aberto.sinta, gestos: aberto.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     <nav className="compendio-ligacoes" aria-label={`Mais sobre ${aberto.nome}`}><Link className="ds-elo" to={aberto.atalho.para}>{aberto.atalho.rotulo}</Link></nav>
   </>;
 }

@@ -51,7 +51,7 @@ export default function PaginaDaBruxaria({ aberta }: { aberta: string }) {
           <div><dt>De onde vem</dt><dd>{jeito.deOnde}</dd></div>
           {jeito.cuidado && <div><dt>Cuidado</dt><dd>{jeito.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(jeito)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(jeito)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <div className="bruxaria-fazer"><h4>Para fazer no Altar</h4><ul className="liceu-lista liceu-fios">
           {jeito.feiticos.map(feiticoPorId).map(feitico => feitico && <li key={feitico.id}><Link className="altar-pratica" to={`/altar?livro=${feitico.id}`}><strong>{feitico.nome}</strong><small>Feitiço. {feitico.resumo}</small></Link></li>)}
           <li><Link className="altar-pratica" to={`/altar?aba=rituais&modelo=${jeito.modelo}`}><strong>{modeloPorId(jeito.modelo)?.nome}</strong><small>Ritual. {modeloPorId(jeito.modelo)?.resumo}</small></Link></li>

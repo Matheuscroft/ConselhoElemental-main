@@ -57,7 +57,7 @@ export default function PaginaDaWicca({ aberta }: { aberta: string }) {
           <div><dt>De onde vem</dt><dd>{peca.deOnde}</dd></div>
           {peca.cuidado && <div><dt>Cuidado</dt><dd>{peca.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(peca)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(peca)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         {peca.atalho && <nav className="compendio-ligacoes" aria-label={`Mais sobre ${peca.nome}`}><Elo atalho={peca.atalho} /></nav>}
       </article>)}</div>
       <nav className="bruxaria-indice wicca-oito" aria-label="Passar de peça">{PECAS_DO_ALTAR.map((peca, i) => <button key={peca.id} type="button" aria-current={i === atual || undefined} aria-label={peca.nome} onClick={() => mostrar(peca.id)}><img src={cena(peca.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>
@@ -128,7 +128,7 @@ function DeusaEDeus({ aoUsar }: { aoUsar: (cena: ParaUsar) => void }) {
         <div><dt>Na vida real</dt><dd>{face.naVida}</dd></div>
         <div><dt>Observe em você</dt><dd>{face.observe}</dd></div>
       </dl>
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(face)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(face)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     </article>
   </section>;
 }

@@ -58,7 +58,7 @@ export default function PaginaDoCaos({ aberta }: { aberta: string }) {
             <div><dt>Observe em você</dt><dd>{seta.observe}</dd></div>
             {seta.cuidado && <div><dt>Cuidado</dt><dd>{seta.cuidado}</dd></div>}
           </dl>
-          <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(seta)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+          <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(seta)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
           <nav className="compendio-ligacoes" aria-label={`Mais sobre ${seta.nome}`}><Link className="ds-elo" to={seta.atalho.para}>{seta.atalho.rotulo}</Link></nav>
         </article>
       </section>

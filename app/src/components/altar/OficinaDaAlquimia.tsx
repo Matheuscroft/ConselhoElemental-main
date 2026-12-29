@@ -76,7 +76,7 @@ export function EmCasa({ nome, aberta, aoAbrir, aoUsar }: { nome: string; aberta
           <div><dt>O que a alquimia via</dt><dd>{receita.alquimia}</dd></div>
           <div><dt>Observe em você</dt><dd>{receita.observe}</dd></div>
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(receita)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(receita)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label="No app"><Link className="ds-elo" to="/caldeirao">Cozinhar no Caldeirão</Link></nav>
       </article>
       <p className="altar-aviso">{TEXTOS_DA_OFICINA.higiene}</p>

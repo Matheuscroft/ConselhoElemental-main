@@ -42,7 +42,7 @@ export default function PaginaDoIChing({ aberta }: { aberta: string }) {
         </div>
         <p className="liceu-nota altar-quieto">{TEXTOS_DO_ICHING.montar}</p>
         <TextoDoHexagrama numero={numero} />
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(true)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(true)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="iching-vizinhos" aria-label="Passar de hexagrama">
           {numero > 1 && <button type="button" className="ds-elo" onClick={() => abrir(numero - 1)}><ChevronLeft size={16} aria-hidden="true" />{numero - 1}. {nomeDe(numero - 1)}</button>}
           {numero < 64 && <button type="button" className="ds-elo" onClick={() => abrir(numero + 1)}>{numero + 1}. {nomeDe(numero + 1)}<ChevronRight size={16} aria-hidden="true" /></button>}

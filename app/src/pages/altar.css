@@ -177,7 +177,10 @@
 @media (prefers-reduced-motion: reduce) { .compendio-vitrine img { transition: none; } }
 .compendio-fontes, .compendio-ligacoes { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .compendio-fontes a, .compendio-ligacoes a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; }
-.compendio-ligacoes { justify-content: center; }
+.compendio-ligacoes { justify-content: center; gap: 8px; }
+.compendio-ligacoes a { padding: 6px 14px; border: 1px solid var(--ds-fio); border-radius: 12px; text-align: center; }
+/* No Altar os elos são caminho de verdade, e não rodapé: letra de 14 px. */
+.modulo-altar .ds-elo { font-size: var(--ds-text-small); }
 .compendio-itens > li { display: grid; gap: 6px; padding-block: 16px; }
 .compendio-itens dt { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
 .compendio-desenho { inline-size: min(100%, 13rem); margin: 8px auto; fill: none; stroke: rgb(var(--el-gold)); stroke-width: .8; }
@@ -581,6 +584,16 @@
 /* A Alquimia: o laboratório usa `.casa-bruxa`, e a roda dos elementos, `.wicca-circulo`; aqui, o que é só dela. */
 .alquimia-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; scroll-margin-block-start: 76px; }
 .alquimia-sala > section.ds-moldura { display: grid; gap: 12px; }
+/* A fita das cenas, no alto da sala: desenho e nome, para trocar sem descer até o fim do texto. */
+.cenas-fita { display: flex; gap: 10px; overflow: auto hidden; margin-inline: -16px; padding: 6px 16px 4px; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cenas-fita::-webkit-scrollbar { display: none; }
+.cenas-fita button { flex: 0 0 88px; display: grid; align-content: start; gap: 6px; padding: 0; border: 0; background: none; color: rgb(var(--el-muted)); font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; cursor: pointer; }
+.cenas-fita button:first-child { margin-inline-start: auto; }
+.cenas-fita button:last-child { margin-inline-end: auto; }
+.cenas-fita img { inline-size: 100%; block-size: 60px; object-fit: cover; border-radius: 12px; opacity: .62; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.cenas-fita [aria-current] { color: rgb(var(--el-gold)); }
+.cenas-fita [aria-current] img { opacity: 1; box-shadow: 0 0 0 2px rgb(var(--el-gold)); }
+.cenas-fita button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; border-radius: 12px; }
 .alquimia-indice { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 .alquimia-indice img { block-size: 56px; }
 .alquimia-elemento { min-block-size: 9.5em; }

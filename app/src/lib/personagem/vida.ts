@@ -1,4 +1,5 @@
 import type { Escolhas, Forma, Linhagem } from './personagem';
+import type { Retrato } from './retrato';
 
 /** Where each living figure blinks, turns its neck and glows, in pixels of the 864×1152 image. */
 export interface Pontos {
@@ -31,6 +32,10 @@ const FIGURAS: Partial<Record<`${Linhagem}-${Forma}`, Figura>> = {
 };
 
 const CORES: Record<Linhagem, string> = { fogo: '#ffb45a', agua: '#6cc8ff', terra: '#a6e27c', ar: '#cfe4ff', tempo: '#b9a4ff' };
+
+/** The photo of a 3D character: the eyes were measured when it was taken; the light points belong to the drawn outfits only. */
+export const vidaDaFoto = ({ olhos }: Pick<Retrato, 'olhos'>, { elemento }: Pick<Escolhas, 'elemento'>): Pontos =>
+  ({ olhos, pescoco: (olhos[0][1] + olhos[1][1]) / 2 + 84, brilhos: [], chama: null, cor: CORES[elemento] });
 
 export function vidaDoMago({ forma, elemento, chapeu }: Escolhas): Pontos | null {
   const figura = FIGURAS[`${elemento}-${forma}`];

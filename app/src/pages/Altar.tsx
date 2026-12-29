@@ -8,6 +8,7 @@ import { FiltroDosCaminhos } from '@/components/altar/DosCaminhos';
 import { FazerRitual } from '@/components/altar/FazerRitual';
 import { FolhaDoRitual, type Rascunho } from '@/components/altar/FolhaDoRitual';
 import { Hoje } from '@/components/altar/Hoje';
+import { IndiceDaPagina } from '@/components/altar/IndiceDaPagina';
 import { NovoObjeto } from '@/components/altar/NovoObjeto';
 import { Objetos } from '@/components/altar/Objetos';
 import { Preparos } from '@/components/altar/Preparos';
@@ -68,6 +69,11 @@ type Aba = typeof ABAS[number]['id'];
 
 /** O módulo Altar (ADR-031), fases 1 a 5: práticas do dia, rituais, objetos consagrados, diário, sombras, caminhos e a camada de intenção no resto do app. Os pontos são os de `lib/altar/pontos.ts`. */
 export function Altar() {
+  return <><PaginaPedida /><IndiceDaPagina /></>;
+}
+
+/** Cada endereço do Altar abre uma página; sem nenhum, as abas. */
+function PaginaPedida() {
   const [params] = useSearchParams(), compendio = params.get('compendio'), porta = params.get('porta'), elemento = params.get('elemento'), ponte = params.get('ponte'), grupo = params.get('grupo'), livro = params.get('livro'), roda = params.get('roda'), bruxaria = params.get('bruxaria'), wicca = params.get('wicca'), alquimia = params.get('alquimia'), budismo = params.get('budismo'), hinduismo = params.get('hinduismo'), nordica = params.get('nordica'), celta = params.get('celta'), elemental = params.get('elemental'), popular = params.get('popular'), natural = params.get('natural'), som = params.get('som'), opostos = params.get('opostos'), energia = params.get('energia'), ceu = params.get('ceu'), guarani = params.get('guarani'), yanomami = params.get('yanomami'), fengshui = params.get('fengshui'), teosofia = params.get('teosofia'), taoismo = params.get('taoismo'), caos = params.get('caos'), iching = params.get('iching'), cerimonial = params.get('cerimonial'), magia = params.get('magia'), yoga = params.get('yoga'), kundalini = params.get('kundalini'), goecia = params.get('goecia'), teurgia = params.get('teurgia'), angelica = params.get('angelica'), cristianismo = params.get('cristianismo'), isla = params.get('isla'), espiritismo = params.get('espiritismo'), umbanda = params.get('umbanda'), candomble = params.get('candomble'), quimbanda = params.get('quimbanda'), gnosticismo = params.get('gnosticismo'), geomancia = params.get('geomancia'), mesopotamia = params.get('mesopotamia'), cabala = params.get('cabala'), sonhos = params.get('sonhos'), jung = params.get('jung'), protecao = params.get('protecao'), talismas = params.get('talismas'), pocoes = params.get('pocoes'), videncia = params.get('videncia'), egito = params.get('egito'), grecia = params.get('grecia');
   if (compendio !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo o Compêndio…</p>}><Compendio aberto={compendio} /></Suspense></div></AppLayout>;
   if (porta !== null) return <AppLayout><div className="elemental-system liceu modulo-altar"><Suspense fallback={<p className="liceu-nota altar-quieto">Abrindo a porta…</p>}><PortaAberta aberta={porta} /></Suspense></div></AppLayout>;

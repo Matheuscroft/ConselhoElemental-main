@@ -49,7 +49,7 @@ export default function PaginaDaTeosofia({ aberta }: { aberta: string }) {
           <div><dt>Plano</dt><dd>{corpo.plano}</dd></div>
           {corpo.cuidado && <div><dt>Cuidado</dt><dd>{corpo.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(corpo)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(corpo)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label={`Mais sobre o corpo ${corpo.nome.toLowerCase()}`}><Link className="ds-elo" to={corpo.atalho.para}>{corpo.atalho.rotulo}</Link></nav>
       </article>)}</div>
       <nav className="bruxaria-indice" aria-label="Passar de corpo">{CORPOS_DA_TEOSOFIA.map((corpo, i) => <button key={corpo.id} type="button" aria-current={i === atual || undefined} aria-label={corpo.nome} onClick={() => mostrar(corpo.id)}><img src={cena(corpo.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>
@@ -105,7 +105,7 @@ function Formas({ aoUsar }: { aoUsar: (cena: ParaUsar) => void }) {
         <div><dt>Observe em você</dt><dd>{forma.observe}</dd></div>
         {forma.cuidado && <div><dt>Cuidado</dt><dd>{forma.cuidado}</dd></div>}
       </dl>
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(forma)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(forma)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     </article>
     <p className="liceu-nota altar-quieto">{TEXTOS_DA_TEOSOFIA.regras} {TEXTOS_DA_TEOSOFIA.formasDeOnde}</p>
   </section>;

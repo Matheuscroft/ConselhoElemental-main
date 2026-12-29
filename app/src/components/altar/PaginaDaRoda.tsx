@@ -71,7 +71,7 @@ export default function PaginaDaRoda({ aberta }: { aberta: string }) {
           {festa.cuidado && <div><dt>Cuidado</dt><dd>{festa.cuidado}</dd></div>}
         </dl>
         <div className="liceu-acoes liceu-acoes-centro">
-          <button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(festa)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button>
+          <button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(festa)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button>
           <Link className="ds-botao" data-tipo="secundario" to={doRitual(festa.modelo)}>Fazer o ritual</Link>
           <Celebrei id={id} />
         </div>

@@ -17,7 +17,7 @@ export function TesourosDoCorpo({ aoUsar }: { aoUsar: (tesouro: TesouroDoCorpo) 
         <img className="bruxaria-cena" src={cena(aberto)} alt="" width={960} height={720} loading="lazy" decoding="async" />
         <header><h3>{tesouro.nome} <span lang="zh-Hant">{tesouro.sinal}</span></h3><p>{tesouro.tema}</p></header>
         <dl>{tesouro.linhas.map(([nome, texto]) => <div key={nome}><dt>{nome}</dt><dd>{texto}</dd></div>)}<div><dt>Observe em você</dt><dd>{tesouro.observe}</dd></div></dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(tesouro)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(tesouro)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label={`Mais sobre ${tesouro.nome}`}><Link className="ds-elo" to={tesouro.atalho.para}>{tesouro.atalho.rotulo}</Link></nav>
       </article>
     </section>

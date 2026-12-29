@@ -42,7 +42,7 @@ function CenasDoGrupo({ grupo, aberta, aoAbrir, aoUsar }: { grupo: GrupoDaRoda; 
         <div><dt>Na vida real</dt><dd>{item.naVida}</dd></div>
         <div><dt>Observe em você</dt><dd>{item.observe}</dd></div>
       </dl>
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(item)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(item)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
       <nav className="compendio-ligacoes" aria-label={`Mais sobre ${item.nome}`}><Link className="ds-elo" to={item.atalho.para}>{item.atalho.rotulo}</Link></nav>
     </article>)}</div></div>
     <nav className="bruxaria-indice alquimia-indice" style={{ '--n': Math.max(4, cenas.length) } as CSSProperties} aria-label="Escolher quem acompanha">{cenas.map((item, i) => <button key={item.id} type="button" aria-current={i === atual || undefined} aria-label={item.nome} onClick={() => mostrar(i)}><img src={desenhoDaGuarda(item.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>

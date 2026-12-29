@@ -4,3 +4,7 @@
 .mago[data-vivo] > svg { visibility: hidden; }
 /* a living figure breathes on its own: no page animation on top of it */
 .mago[data-vivo] { animation: none !important; }
+/* the photo of the 3D character arrives a moment later on a new device */
+.mago[data-foto] > :is(svg, canvas) { animation: mago-chega var(--ds-duration-settle) var(--ds-ease-out, ease-out); }
+@keyframes mago-chega { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mago[data-foto] > :is(svg, canvas) { animation: none; } }

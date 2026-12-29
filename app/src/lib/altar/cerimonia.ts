@@ -69,14 +69,16 @@ const PONTOS: Readonly<Record<'feminino' | 'masculino', Readonly<Record<Lugar, r
   feminino: { peito: [[432, 356, 108], [432, 442, 70]], punho: [[236, 582, 50], [628, 582, 50]], mao: [[222, 640, 34], [640, 640, 34]], cintura: [[384, 560, 74], [500, 574, 74]], lado: [[176, 330, 124], [688, 330, 124], [148, 476, 116], [716, 476, 116]] },
   masculino: { peito: [[432, 350, 116], [432, 446, 70]], punho: [[258, 604, 50], [604, 604, 50]], mao: [[268, 662, 34], [600, 662, 34]], cintura: [[380, 588, 74], [484, 600, 74]], lado: [[164, 330, 124], [700, 330, 124], [142, 476, 116], [722, 476, 116]] },
 };
+/** Na foto da maga em 3D os braços caem mais perto do corpo. */
+const NA_FOTO: Partial<Record<Lugar, readonly Ponto[]>> = { punho: [[276, 594, 46], [586, 594, 46]], mao: [[284, 634, 30], [578, 634, 30]] };
 export interface NoMago { id: string; desenho: string; lugar: Lugar; x: number; y: number; lado: number }
 /** O que está com a pessoa hoje, no corpo do mago. Lugar cheio, o objeto fica de fora do desenho e segue na lista. */
-export function objetosNoMago(comigo: readonly Pick<Consagrado, 'id' | 'nome' | 'tipo'>[], forma: 'feminino' | 'masculino'): NoMago[] {
+export function objetosNoMago(comigo: readonly Pick<Consagrado, 'id' | 'nome' | 'tipo'>[], forma: 'feminino' | 'masculino', foto = false): NoMago[] {
   const usados = new Map<Lugar, number>();
   return comigo.flatMap(objeto => {
     const desenho = desenhoNaMesa(objeto), lugar = objeto.tipo === 'tatuagem' ? null : LUGAR[objeto.tipo];
     if (!desenho || !lugar) return [];
-    const vez = usados.get(lugar) ?? 0, ponto = PONTOS[forma][lugar][vez];
+    const vez = usados.get(lugar) ?? 0, ponto = ((foto && forma === 'feminino' && NA_FOTO[lugar]) || PONTOS[forma][lugar])[vez];
     if (!ponto) return [];
     usados.set(lugar, vez + 1);
     return [{ id: objeto.id, desenho, lugar, x: ponto[0], y: ponto[1], lado: ponto[2] }];

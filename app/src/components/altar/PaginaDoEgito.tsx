@@ -46,7 +46,7 @@ export default function PaginaDoEgito({ aberta }: { aberta: string }) {
           <div><dt>Observe em você</dt><dd>{hora.observe}</dd></div>
           {hora.cuidado && <div><dt>Cuidado</dt><dd>{hora.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(hora)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(hora)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label={`Mais sobre ${hora.nome}`}><Link className="ds-elo" to={hora.atalho.para}>{hora.atalho.rotulo}</Link></nav>
       </article>)}</div>
       <nav className="bruxaria-indice taoismo-indice" aria-label="Passar de hora">{HORAS.map((hora, i) => <button key={hora.id} type="button" aria-current={i === atual || undefined} aria-label={hora.nome} onClick={() => mostrar(hora.id)}><img src={cena(hora.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>

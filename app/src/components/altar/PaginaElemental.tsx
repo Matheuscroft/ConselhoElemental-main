@@ -102,7 +102,7 @@ function Espelho({ aoAbrir, aoUsar }: { aoAbrir: (id: ElementId) => void; aoUsar
         <img className="bruxaria-cena" src={cena(pratica.id)} alt="" width={960} height={720} decoding="async" />
         <p className="altar-frase">{RETRATOS[hoje.elemento].nome}: {pratica.nome.toLowerCase()}</p>
         <p>{hoje.porque}</p>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(pratica)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(pratica)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
       </>}</div>
     </section>
   </>;

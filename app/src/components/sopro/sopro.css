@@ -88,3 +88,4 @@
 .sopro-fim > .ds-campo { inline-size: 100%; }
 .sopro-fim .ds-fichas--linha { justify-content: center; }
 .sopro-saidas { display: grid; justify-items: center; gap: 8px; }
+.sopro .ds-elo { font-size: var(--ds-text-small); }
