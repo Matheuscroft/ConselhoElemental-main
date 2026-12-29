@@ -56,5 +56,5 @@
 .restore-workspace-steps li { display:flex; flex-direction:column; gap:8px; align-items:flex-start; color:#aab4c4; font-size: var(--ds-text-micro); line-height:1.4; }
 .restore-workspace-steps li>span { display:grid; place-items:center; width:30px; height:30px; border:1px solid #667085; border-radius:50%; font-size: var(--ds-text-small); }
 .restore-workspace-steps li[aria-current=step] { color:#dfc17b; }
-.restore-workspace-steps li[aria-current=step]>span { background: radial-gradient(90% 60% at 50% 110%, #5f9af7, transparent), #14265a; color:#fff; border-color:#dfc17b; }
+.restore-workspace-steps li[aria-current=step]>span { background: radial-gradient(90% 60% at 50% 110%, #e9b76a, transparent), #111c3c; color:#fff; border-color:#dfc17b; }
 .restore-workspace-help { border-inline-start:3px solid #dfc17b; padding:12px; }

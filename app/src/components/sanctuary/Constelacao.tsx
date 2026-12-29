@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as TecladoReact, type PointerEvent as PonteiroReact } from 'react';
 import { Link } from 'react-router-dom';
-import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { createMaterialEffect } from '@/components/elemental/material-effects';
 import { ELEMENT_ORDER as ORDER, elementHref } from '@/components/elemental/navigation';
 import { AREAS, ELEMENTS, type ElementId } from '@/constants';
@@ -143,8 +142,8 @@ function CartaoDeFoco({ id, pendentes }: { id: ElementId; pendentes: number }) {
           <p className="ep-foco-nome">{nome}</p>
           <p className="ep-foco-nivel">Nível {progresso.nivel} · faltam {format(progresso.faltam)} XP</p>
         </div>
-        <Link className="ds-botao ep-foco-entrar" data-tipo="secundario" to={elementHref(id)} aria-label={`Entrar em ${nome}`}>
-          Entrar <ArcaneIcon name="seta" size={16} />
+        <Link className="ds-botao ep-foco-entrar" data-tipo="secundario" data-curto="" to={elementHref(id)} aria-label={`Entrar em ${nome}`}>
+          Entrar
         </Link>
       </div>
       {vertentes.total > 0 || pendentes > 0 ? <div className="ep-foco-base">

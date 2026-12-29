@@ -50,18 +50,18 @@ Seletor, campo de data, hora e mês já vêm no estilo (`seletor.css`): use `Sel
 
 ## Os botões
 
-Decididos por Fábio em 24/12/2026. A receita é uma só, em `src/styles/botao-ceu.css` e `src/styles/botao-fita.css`: a página diz qual é o botão e onde ele fica, nunca como ele se parece. O `tests/design/botao.test.mjs` barra quem pintar por cima.
+Decididos por Fábio em 24/12/2026 e harmonizados em 29/12/2026: tinta da noite no lugar do azul vivo, luz mais baixa e três vozes. **Acesa** é a ação principal; **vidro** são as outras ações; **palavra em ouro** (`ds-elo`, 14 px) leva a algum lugar. A receita é uma só, em `src/styles/botao-ceu.css` e `src/styles/botao-fita.css`: a página diz qual é o botão e onde ele fica, nunca como ele se parece. O `tests/design/botao.test.mjs` barra quem pintar por cima.
 
 | Botão | Como se escreve | Quando usar |
 |---|---|---|
 | **Janela do céu** | `ds-botao` com `data-tipo="primario"` | A ação principal, uma por tela. |
-| Janela em pedra | `data-tipo="secundario"`, ou sem tipo | As outras ações. Com `aria-pressed` ou `aria-checked`, o fio acende: serve para ligar e desligar. |
+| Janela em vidro | `data-tipo="secundario"`, ou sem tipo | As outras ações. Vidro escuro com fio fino, sem losangos: pega o tom do cartão onde está. Com `aria-pressed` ou `aria-checked`, o fio acende: serve para ligar e desligar. |
 | Janela em brasa | `data-tipo="perigo"` | Só a resposta que apaga de verdade, dentro da pergunta. |
 | Fantasma | `data-tipo="fantasma"` | A saída: "Cancelar", "Voltar" um passo, "Agora não", "Ir para hoje". Também o pedido de apagar dentro de um formulário ou de uma ficha, com a lixeira (`Trash2`, 16 px). |
 | **Fita do Conselho** | `data-tipo="primario" data-forma="fita"`, com `data-curta` em espaço pequeno | Só quando se abre um caminho novo (ciclo, encargo, jornada, personagem) ou se festeja (nível, relíquia, conclusão). As pontas pedem 9 px livres de cada lado e 17 px embaixo. |
 | Redondo | `data-forma="roda"` | Só a pausa dos cronômetros. |
 
-- **A luz do horizonte** é a do elemento: o da peça (`data-element` no botão ou em volta) ou, sem ele, o do módulo aberto (`src/lib/horizonte.ts`, o mesmo do mapa de páginas). Treinos é a exceção: acende em fogo, e cada modalidade traz o elemento dela. As telas gerais, como Santuário, Ciclos e Encargos, ficam no azul da casa; o Oráculo e o Cassino têm luz própria. O que se escolhe segue a mesma luz.
+- **A luz do horizonte** é a do elemento: o da peça (`data-element` no botão ou em volta) ou, sem ele, o do módulo aberto (`src/lib/horizonte.ts`, o mesmo do mapa de páginas). Treinos é a exceção: acende em fogo, e cada modalidade traz o elemento dela. As telas gerais, como Santuário, Ciclos e Encargos, ficam na luz de vela da casa; o Oráculo e o Cassino têm luz própria. O que se escolhe segue a mesma luz.
 - **Tamanhos.** 50 px por padrão. `data-curto` dá 44 px e letra pequena, e já vale sozinho em linhas, pés de cartão e topo; `data-alto` dá 60 px, para o meio do treino; `data-longo` é para a palavra comprida num par; `data-icone` é só o desenho, em 44 × 44 px, sempre com `aria-label`. O resto se ajusta pelas variáveis `--botao-…` descritas no alto da folha.
 - **Trabalhando.** `data-ocupado` faz o sol atravessar o horizonte até terminar.
 - **De segurar.** `ds-botao-brasa` é a camada que enche o botão e acompanha os cantos recortados.
@@ -74,6 +74,7 @@ Decididos por Fábio em 24/12/2026. A receita é uma só, em `src/styles/botao-c
 - **O elo dourado** (`ds-elo`) serve para navegar e para as ferramentas miúdas de uma lista. Não envia nem cancela.
 - **"Ajustes",** à direita da trilha, é sempre o elo dourado (`ds-elo`) com ícone.
 - **O escolhido** (ficha, dia, hora, segmento) acende com o mesmo céu: `color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha)`. O canto é de 12 px (`--ds-raio-controle`) em todos os módulos; só muda no segmento, que acompanha a caixa em volta, e no que é redondo por desenho.
+- **Cartão vazio.** O convite é a palavra em ouro "+ Começar", sempre embaixo à esquerda (`data-vazio` em `painel-santuario.css`). Nada de círculo tracejado com um mais dentro: parece botão e não é.
 - **Ouro cheio não é botão:** é o selo do que já foi feito.
 
 ## Os instrumentos do céu

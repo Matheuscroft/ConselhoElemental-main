@@ -3,7 +3,7 @@
  * junto dos cristais. A chegada conta uma frase de dois segundos e pouco, sempre em batidas do app: a marca, a
  * frase, os botões. Quem pede menos movimento recebe a página pronta.
  */
-@property --botao-luz { syntax: "<color>"; inherits: true; initial-value: #5f9af7; }
+@property --botao-luz { syntax: "<color>"; inherits: true; initial-value: #e9b76a; }
 /* Este caminho não carrega a folha do tema: as cores que os blocos do guia leem são declaradas aqui, com os mesmos valores. */
 .boas {
   --el-canvas: 8 11 18; --el-surface: 20 27 39; --el-gold: 213 182 111; --el-text: 244 236 224; --el-muted: 170 180 196;
