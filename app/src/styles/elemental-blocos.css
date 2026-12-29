@@ -215,7 +215,7 @@
 .ds-secao > small, .ds-secao > .ds-contagem { font-size: var(--ds-text-micro); color: rgb(var(--el-text) / .82); white-space: nowrap; }
 .ds-fracao { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.3; color: rgb(var(--el-gold)); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ds-fracao small { font-family: var(--ds-font-body); font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
-.ds-elo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--ds-text-micro); color: rgb(var(--el-gold) / .8); background: none; border: 0; padding: 0; cursor: pointer; }
+.ds-elo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--ds-text-small); font-weight: 500; color: rgb(var(--el-gold) / .92); background: none; border: 0; padding: 0; cursor: pointer; }
 .ds-elo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
 
 /* ---------- Abas de texto ---------- */

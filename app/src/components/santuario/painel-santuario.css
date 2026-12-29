@@ -237,7 +237,7 @@
 .sp-ausentes { display: grid; gap: 8px; margin-top: 16px; }
 .sp-ausentes small { font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-muted)); }
 .sp-ausentes span { display: flex; flex-wrap: wrap; gap: 8px; }
-.sp-novo { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 0 16px 0 12px; border: 1px dashed rgb(var(--el-gold) / .55); border-radius: 999px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .06); cursor: pointer; }
+.sp-novo { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 0 16px 0 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: 999px; font-size: var(--ds-text-small); font-weight: 600; color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .06); cursor: pointer; }
 .sp-novo:focus-visible { outline: 2px solid rgb(var(--el-gold) / .8); outline-offset: 2px; }
 .sp-dica { margin: 16px 0 0; }
 
@@ -285,13 +285,11 @@
 .sp-organizando { font-size: var(--ds-text-micro); letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--el-gold)); }
 .sp-barra { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 6; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding: 10px; border-radius: 999px; background: rgb(var(--el-canvas) / .92); border: 1px solid rgb(var(--el-gold) / .25); box-shadow: 0 10px 28px rgb(0 0 0 / .45); }
 
-/* Cartão vazio: o texto fica quieto e um sinal de mais, no canto, convida a começar. */
+/* Cartão vazio: o texto fica quieto e uma palavra em ouro, sempre no mesmo canto, convida a começar. O cartão inteiro é o toque. */
 .sp-corpo[data-vazio] :is(.sp-valor, .sp-treino-texto) strong { font-size: var(--ds-text-body); font-weight: 500; line-height: 1.3; color: rgb(var(--el-text) / .78); }
-.sp-corpo[data-vazio] :is(.sp-valor, .sp-treino-texto) small { color: rgb(var(--el-gold)); }
 .sp-corpo[data-vazio]::after {
-  content: ''; position: absolute; right: 12px; bottom: 12px; z-index: 1; inline-size: 30px; block-size: 30px; border-radius: 50%; pointer-events: none;
-  border: 1px dashed rgb(var(--el-gold) / .6);
-  background: linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 12px 2px no-repeat, linear-gradient(rgb(var(--el-gold)), rgb(var(--el-gold))) center / 2px 12px no-repeat, rgb(var(--el-gold) / .08);
+  content: '+  Começar'; content: '+  Começar' / ''; position: absolute; left: 14px; bottom: 12px; z-index: 1; pointer-events: none; white-space: pre;
+  font-size: var(--ds-text-small); font-weight: 500; line-height: 20px; color: rgb(var(--el-gold) / .92);
 }
 .sp-grade[data-editando] .sp-corpo[data-vazio]::after { display: none; }
 
@@ -301,8 +299,9 @@
 [data-tamanho='2x2'] .sp-selo-mini { --mini: 112px; }
 [data-tamanho='2x2']:has(.sp-treino-semana, .sp-oficio-dias) .sp-selo-mini { --mini: 84px; }
 .sp-mini-canto { --mini: 50px; inset-inline-end: 8px; inset-block-end: 8px; opacity: .92; }
-/* Cartão vazio: o sinal de mais passa para o canto de baixo, à esquerda, e a miniatura fica com o da direita. */
-.sp-corpo[data-vazio]:has(> .sp-mini-canto)::after { right: auto; left: 12px; }
+/* Cartão vazio: a miniatura encolhe para não encostar na palavra em ouro; no aparelho mais estreito, dá o lugar a ela. */
+.sp-corpo[data-vazio] > .sp-canto-baixo:not(.sp-espelho-canto) { zoom: .78; }
+@media (max-width: 359px) { .sp-corpo[data-vazio] > .sp-canto-baixo { display: none; } }
 .sp-mini-canto ~ .sp-valor { padding-inline-end: 12px; }
 .sp-mini-canto ~ .sp-valor small { padding-inline-end: 30px; }
 /* Caldeirão: o número fica escrito na barriga do caldeirão. */
@@ -319,9 +318,9 @@
 /* Espelho: ele sobe do canto e o cabo sai pela borda de baixo. */
 .sp-canto-baixo.sp-espelho-canto { --mini: 82px; inset: 0; overflow: hidden; border-radius: inherit; }
 .sp-espelho-canto > .sp-mini { position: absolute; inset-inline-end: 2px; inset-block-start: 60px; }
+.sp-corpo[data-vazio] > .sp-espelho-canto { --mini: 62px; } .sp-corpo[data-vazio] > .sp-espelho-canto > .sp-mini { inset-block-start: 74px; }
 .sp-espelho-canto ~ .sp-valor small { padding-inline-end: 0; }
 .sp-espelho-canto ~ .sp-valor[data-tarde] small, .sp-espelho [data-tarde] > small:first-of-type { color: rgb(var(--el-gold)); }
-.sp-corpo[data-vazio]:has(> .sp-espelho-canto)::after { right: auto; left: 12px; }
 .sp-espelho > .sp-linha-larga { flex: 1; align-items: start; }
 .sp-espelho .sp-selo-mini { --mini: 78px; }
 .sp-espelho[data-tamanho='2x1'] .sp-selo-mini { margin-block: -30px 0; block-size: 0; order: 2; margin-inline-end: 6px; --mini: 92px; place-items: start; }
@@ -329,7 +328,6 @@
 .sp-espelho[data-tamanho='2x2'] .sp-selo-mini { --mini: 144px; }
 .sp-canto-baixo.sp-arcadia-canto { --mini: 88px; inset: 0; overflow: hidden; border-radius: inherit; }
 .sp-arcadia-canto > .sp-mini { position: absolute; inset-inline-end: -4px; inset-block-end: -16px; }
-.sp-corpo[data-vazio]:has(> .sp-arcadia-canto)::after { right: auto; left: 12px; }
 .sp-arcadia > .sp-linha-larga { flex: 1; align-items: center; }
 .sp-arcadia[data-tamanho='2x1'] .sp-selo-mini { margin-block: -34px 0; block-size: 0; order: 2; --mini: 118px; place-items: start; align-self: start; }
 .sp-arcadia[data-tamanho='1x2'] .sp-selo-mini { --mini: 116px; }
@@ -337,7 +335,6 @@
 .sp-arcadia[data-tamanho='2x2'] .sp-selo-mini { --mini: 188px; }
 .sp-canto-baixo.sp-listas-canto { --mini: 66px; inset: 0; overflow: hidden; border-radius: inherit; }
 .sp-listas-canto > .sp-mini { position: absolute; inset-inline-end: 0; inset-block-end: -4px; }
-.sp-corpo[data-vazio]:has(> .sp-listas-canto)::after { right: auto; left: 12px; }
 .sp-listas > .sp-linha-larga { flex: 1; align-items: center; }
 .sp-listas[data-tamanho='2x1'] .sp-selo-mini { margin-block: -30px 0; block-size: 0; order: 2; --mini: 104px; place-items: start; align-self: start; }
 .sp-listas[data-tamanho='1x2'] .sp-selo-mini { --mini: 112px; }

@@ -14,7 +14,7 @@
 .prologo-marca { margin: 0; color: #d5b66f; font: 500 var(--ds-text-small)/1.2 var(--ds-font-heading); letter-spacing: .12em; }
 .prologo-convite h1 { align-self: center; max-inline-size: 13ch; margin: 0; font: 500 var(--ds-text-hero)/1.25 var(--ds-font-heading); text-wrap: balance; }
 .prologo-acoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; inline-size: 100%; max-inline-size: 360px; }
-.prologo-conta { display: grid; place-items: center; min-block-size: 44px; color: rgb(243 227 193 / 78%); font-size: var(--ds-text-body); text-decoration: underline; text-decoration-color: rgb(213 182 111 / 55%); text-underline-offset: 5px; }
+.prologo-conta { display: grid; place-items: center; min-block-size: 44px; color: rgb(243 227 193 / 78%); font-size: var(--ds-text-small); text-decoration: underline; text-decoration-color: rgb(213 182 111 / 55%); text-underline-offset: 5px; }
 @keyframes prologo-chega { from { opacity: 0; } }
 
 /* A citação: versos de tamanhos diferentes, como numa página de rosto. */

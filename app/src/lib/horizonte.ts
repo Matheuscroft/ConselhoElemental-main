@@ -3,7 +3,7 @@ import type { ElementId } from '@/types';
 /**
  * A cor do horizonte dos botões em cada módulo: a do elemento em que ele mora, o mesmo do mapa de páginas.
  * Treinos é a exceção: o braseiro e as janelas dele são de fogo, e cada modalidade traz o elemento dela.
- * As telas gerais (Santuário, Encargos, Ciclos, o tempo, o Grimório) ficam de fora e usam o azul da casa.
+ * As telas gerais (Santuário, Encargos, Ciclos, o tempo, o Grimório) ficam de fora e usam a luz de vela da casa.
  * O Oráculo e o Cassino têm luz própria.
  */
 const MODULOS: Readonly<Record<ElementId, readonly string[]>> = {

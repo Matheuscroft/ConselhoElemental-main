@@ -38,7 +38,7 @@ export function mountDeviceRepair(root: HTMLElement): void {
   const dressed = getComputedStyle(document.documentElement).getPropertyValue('--botao-altura') !== '';
   const button = (label: string, primary: boolean) => {
     const node = el('button', label, 'width:100%;margin:12px 0;' + (dressed ? '' : 'min-height:52px;padding:12px 16px;border-radius:12px;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#fff;'
-      + (primary ? 'background:linear-gradient(#070d24,#1e3f9e);border:1.5px solid #d9bc80;' : 'background:#131a2e;border:1px solid #847c63;')));
+      + (primary ? 'background:linear-gradient(#060b1b,#14244c);border:1.5px solid #d9bc80;' : 'background:#131a2e;border:1px solid #847c63;')));
     node.type = 'button';
     node.className = 'ds-botao';
     node.dataset.tipo = primary ? 'primario' : 'secundario';
