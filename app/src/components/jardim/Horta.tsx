@@ -6,6 +6,7 @@ import { dataCurta, tentar } from '@/components/liceu/comum';
 import { useConfirmar } from '@/components/morada/useConfirmar';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { andamentoDoPlantio, anosComColheita, ehDaHorta, faseAtual, FASES, fraseDoPlantio, type FaseMarcada, rendeuNoPlantio, rendimentoDoAno, totaisEmTexto, vezesEmTexto } from '@/lib/jardim/horta';
+import { fotoDaPlanta } from '@/lib/jardim/retratos';
 import { plantasDe, type Planta } from '@/lib/jardim/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { Canteiro } from './Canteiro';
@@ -23,7 +24,7 @@ export function Horta() {
       <ul className="liceu-lista liceu-fios">{canteiros.map(planta => <li key={planta.id}><CartaoDoCanteiro planta={planta} aoPlantar={modo => setFolha({ modo, planta })} aoColher={() => setColhendo(planta)} /></li>)}</ul>
       <div className="liceu-acoes liceu-acoes-centro">{novo}</div>
     </section> : <section className="ds-moldura"><div className="ds-convite">
-      <span className="ds-convite-medalhao"><Sprout aria-hidden="true" /></span>
+      <img src={fotoDaPlanta('horta')} alt="" width="150" height="150" />
       <h2>Plante o primeiro canteiro</h2>
       <p>Diga o que plantou e quando. A Horta acompanha da semente à colheita e soma quanto rendeu. Um vaso também vale.</p>
       {novo}
