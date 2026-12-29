@@ -192,7 +192,7 @@ test('Clareza do Planejamento: +1 Ar for planning ahead, at most 10 a week; +10%
   const stamp = s().tasks.find(task => task.id === loose.id).planningBonus;
   s().updateTask(loose.id, { dueScope: 'month' });
   assert.deepEqual(s().tasks.find(task => task.id === loose.id).planningBonus, stamp);
-  assert.equal(s().tasks.find(task => task.id === loose.id).dueDate, periodo.periodOf('month', now).end);
+  assert.equal(s().tasks.find(task => task.id === loose.id).dueDate, periodo.periodOf('month', new Date(`${later}T12:00:00`)).end, 'the month of the day it had, which near the end of a month is the next one');
 
   // Done: 10% of what it paid, in Ar, also past the cap.
   s().completeTask(relatorio.id, 30);
