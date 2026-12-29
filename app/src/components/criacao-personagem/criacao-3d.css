@@ -19,7 +19,8 @@
 .cp3-cena:focus-visible { box-shadow: inset 0 0 0 2px #f2d24b; }
 .cp3-cena canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
 /* a última imagem fica na frente enquanto a pessoa nova se monta, e se dissolve quando ela chega */
-.cp3-cena .cp-congelado { z-index: 1; opacity: 0; pointer-events: none; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+/* ela mantém a proporção: o palco encolhe ao sair da pergunta, e a pessoa não pode achatar com ele */
+.cp3-cena .cp-congelado { object-fit: cover; z-index: 1; opacity: 0; pointer-events: none; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
 .cp3-cena .cp-congelado.na-frente { opacity: 1; transition: none; }
 /* trocar homem por mulher: quem estava ali some na hora, e o palco só volta com a pessoa escolhida */
 .cp3-cena .cp-desenho { transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
