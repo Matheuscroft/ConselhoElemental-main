@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-const { outputFiles } = await build({ stdin: { contents: `export { chaveDoRetrato, estadoDoRetrato, garanteRetrato } from './src/lib/personagem/retrato'; export { vidaDaFoto } from './src/lib/personagem/vida'; export { PESSOAS, detalhesDa, escolhasDa } from './src/lib/personagem3d/opcoes'; export { objetosNoMago } from './src/lib/altar/cerimonia';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, alias: { '@': './src' }, external: ['*/personagem3d/foto'] });
+const { outputFiles } = await build({ stdin: { contents: `export { chaveDoRetrato, estadoDoRetrato, garanteRetrato, esperaRetrato } from './src/lib/personagem/retrato'; export { vidaDaFoto } from './src/lib/personagem/vida'; export { PESSOAS, detalhesDa, escolhasDa } from './src/lib/personagem3d/opcoes'; export { objetosNoMago } from './src/lib/altar/cerimonia';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false, alias: { '@': './src' }, external: ['*/personagem3d/foto'] });
 const R = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);
 const ler = (c) => readFileSync(new URL(`../../src/${c}`, import.meta.url), 'utf8');
 
@@ -22,8 +22,8 @@ test('a figura da foto pisca onde os olhos dela estão, sem luzes dos trajes des
 
 test('o motor 3D só é baixado quando falta a foto', () => {
   assert.match(ler('lib/personagem/retrato.ts'), /await import\('@\/lib\/personagem3d\/foto'\)/);
-  assert.match(ler('lib/personagem/retrato.ts'), /import type \{ Foto \}/);
-  for (const tela of ['components/personagem/Mago.tsx', 'components/personagem/useRetrato.ts', 'components/sanctuary/Constelacao.tsx']) assert.doesNotMatch(ler(tela), /personagem3d/);
+  assert.match(ler('lib/personagem/retrato.ts'), /import type \{ Foto, Plano \}/);
+  for (const tela of ['components/personagem/Mago.tsx', 'components/personagem/useRetrato.ts', 'components/sanctuary/Constelacao.tsx', 'components/espelho/EspelhoVivo.tsx', 'components/espelho/RetratoVivo.tsx', 'components/espelho/rosto-vivo.ts']) assert.doesNotMatch(ler(tela), /personagem3d/);
 });
 
 test('o anel da maga em 3D fica na mão dela', () => {
@@ -40,4 +40,16 @@ test('sem 3D no aparelho, a espera acaba e valem as imagens prontas', async () =
   R.garanteRetrato(mago);
   await new Promise((k) => setTimeout(k, 30));
   assert.equal(R.estadoDoRetrato(chave), null);
+});
+
+test('o Espelho pede a foto de perto, que é outra foto; sem 3D ele fica sabendo e usa o retrato pronto', async () => {
+  const f = R.PESSOAS[0], mago = { ...R.escolhasDa(f, true), detalhes: R.detalhesDa(f) };
+  assert.notEqual(R.chaveDoRetrato(mago, 'perto'), R.chaveDoRetrato(mago));
+  assert.equal(await R.esperaRetrato(mago, 'perto'), null);
+  assert.equal(await R.esperaRetrato(R.escolhasDa(f, true), 'perto'), null, 'quem criou pelas imagens não espera');
+});
+
+test('foto tirada com a placa caída não é guardada', () => {
+  const foto = ler('lib/personagem3d/foto.ts'), confere = foto.indexOf('isContextLost()');
+  assert.ok(confere > 0 && confere < foto.indexOf('Promise.all([arquivo(aberto)'), 'confere a placa antes de fazer o arquivo');
 });

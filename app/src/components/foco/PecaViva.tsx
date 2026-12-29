@@ -78,11 +78,11 @@ export function PecaViva({ carregar, simples, forca: feito = 0, elemento, fracao
       if (!cena.current) { setSemWebgl(true); return; }
       canvas.addEventListener('webglcontextlost', () => { parar(); canvas?.remove(); cena.current = null; if (vivo) setSemWebgl(true); }, { once: true });
       if (entrada.current && !parada) cena.current.virar();
-      no.append(canvas); medir();
+      no.append(canvas); medir(); void cena.current.depois?.then(() => { if (vivo) seguir(); });
     }, () => { if (vivo) setSemWebgl(true); });
     const tamanho = new ResizeObserver(medir); tamanho.observe(no); if (palco.current) tamanho.observe(palco.current);
-    // Fora da vista (a página rolou), ela descansa.
-    const vista = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([alvo]) => { visivel = alvo.isIntersecting; seguir(); }); vista?.observe(no);
+    // Fora da vista (a página rolou), ela descansa. Vários avisos podem chegar juntos: vale o último.
+    const vista = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(avisos => { visivel = avisos[avisos.length - 1].isIntersecting; seguir(); }); vista?.observe(no);
     document.addEventListener('visibilitychange', seguir);
     return () => { vivo = false; pedir.current = () => {}; parar(); tamanho.disconnect(); vista?.disconnect(); document.removeEventListener('visibilitychange', seguir); cena.current?.soltar(); cena.current = null; canvas?.remove(); };
   }, [carregar, elemento, palco, segurar, giro]);

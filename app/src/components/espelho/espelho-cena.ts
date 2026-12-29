@@ -12,8 +12,7 @@ import { FAISCA_V, POEIRA_V, PONTO_F, sorteados, suave, type AmpulhetaEmCena } f
 import { FERRAMENTAS, type FerramentaId } from '@/lib/espelho/ferramentas';
 import type { ElementId } from '@/types';
 import { criarFerramenta, materiaisDoCuidado, type Ferramenta } from './ferramentas';
-import { criarRosto } from './rosto-vivo';
-import type { Forma } from '@/lib/personagem/personagem';
+import { criarRosto, type RostoEmCena, type RostoPronto } from './rosto-vivo';
 import { VIDRO, escreverNoVidro } from './vidro';
 
 const VOLTA = Math.PI * 2, { rx: RX, ry: RY, altura: ALTURA, largura: LARGURA, meio: MEIO } = VIDRO, CONTAS = 28;
@@ -35,12 +34,12 @@ const VIDRO_FRAG = `uniform sampler2D uSala,uMarca; uniform float uT,uNevoa,uBri
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float rd(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
 float nuvem(vec2 p){ return rd(p)*.5+rd(p*2.1+7.)*.3+rd(p*4.3+3.)*.2; }
-vec3 gotas(vec2 p,float t,float quanto){ vec3 s=vec3(0.); for(int k=0;k<2;k++){ float e=k==0?7.:13.; vec2 q=p*e+float(k)*19.; vec2 i=floor(q),f=fract(q)-.5; float n=h2(i+float(k)*3.); if(n>quanto) continue; vec2 c=(vec2(h2(i+1.7),h2(i+5.1))-.5)*.55; vec2 d=f-c; d.y*=.86; float r=.1+.2*h2(i+9.); float m=smoothstep(r,r*.55,length(d)); s.xy+=d/r*m; s.z=max(s.z,m); } return s; }
+vec3 gotas(vec2 p,float t,float quanto){ vec3 s=vec3(0.); for(int k=0;k<2;k++){ float e=k==0?7.:13.; vec2 q=p*e+float(k)*19.; vec2 i=floor(q),f=fract(q)-.5; float n=h2(i+float(k)*3.); if(n>=quanto) continue; vec2 c=(vec2(h2(i+1.7),h2(i+5.1))-.5)*.55; vec2 d=f-c; d.y*=.86; float r=.1+.2*h2(i+9.); float m=smoothstep(r,r*.55,length(d)); s.xy+=d/r*m; s.z=max(s.z,m); } return s; }
 vec3 corre(vec2 p,float t,float quanto){ vec3 s=vec3(0.); for(int k=0;k<5;k++){ float n=float(k); if(h2(vec2(n,4.))>quanto) continue; float v=.045+.05*h2(vec2(n,8.)); float y=1.5-mod(t*v+h2(vec2(n,2.))*3.4,3.4); float x=(h2(vec2(n,6.))-.5)*1.7+sin(p.y*5.+n*3.)*.025; vec2 d=vec2(p.x-x,p.y-y); float g=smoothstep(.052,.02,length(d*vec2(1.,.78))); float rasto=smoothstep(.026,.006,abs(d.x))*step(0.,d.y)*smoothstep(1.1,0.,d.y); s.xy+=d/.05*g; s.z=max(s.z,max(g,rasto*.8)); } return s; }
 void main(){ vec2 e=vP/uR; float r=length(e); vec2 uv=vP/vec2(3.4,4.2)+.5; float bisel=smoothstep(.87,.985,r); vec2 fora=normalize(vP+1e-4);
  vec4 marca=texture2D(uMarca,vP/(uR*2.)+.5); float limpo=smoothstep(.08,.85,marca.r), tinta=marca.g;
  float base=smoothstep(0.,.95,uNevoa*1.5-(1.-r)*.82+(nuvem(vP*1.6+uT*.015)-.5)*.5*(1.-uNevoa*.4)); float n=base*(.62+.38*uNevoa); n*=1.-limpo; float turvo=n; n*=1.-tinta*.93;
- vec3 g=gotas(vP,uT,uNevoa*.34)*(1.-limpo)*(1.-tinta), c=corre(vP,uT,uNevoa*.95-.2)*(1.-tinta*.5); float gota=1.-max(g.z*.85,c.z*.9); n*=gota; turvo*=gota;
+ vec3 g=gotas(vP,uT,max(0.,uNevoa-.22)*.45)*(1.-limpo)*(1.-tinta), c=corre(vP,uT,uNevoa*.95-.2)*(1.-tinta*.5); float gota=1.-max(g.z*.85,c.z*.9); n*=gota; turvo*=gota;
  vec2 dobra=(g.xy*g.z+c.xy*step(.01,c.z))*-.05+fora*bisel*-.05; vec2 p=uv+dobra; vec3 s; float lod=turvo*4.;
  if(lod<.35) s=texture2D(uSala,p).rgb; else { s=vec3(0.); float a=h2(gl_FragCoord.xy)*6.28; for(int i=0;i<9;i++){ float f=(float(i)+.5)/9.; a+=2.39996; s+=textureLod(uSala,p+vec2(cos(a),sin(a))*sqrt(f)*turvo*.036,lod*.62).rgb; } s/=9.; }
  s*=1.-.42*tinta*base; vec3 bafo=mix(vec3(.34,.46,.72),vec3(.66,.58,.56),uCheio*.35)*(.45+.75*nuvem(vP*2.2+vec2(4.,uT*.03))+.3*smoothstep(-1.4,1.4,vP.y)); vec3 k=mix(s,s*.86+bafo*.33,n*.95);
@@ -74,8 +73,8 @@ function folha(longo: number, largo: number) {
 }
 const noOval = (a: number, fora: number) => { const c = Math.cos(a), s = Math.sin(a), l = Math.hypot(RY * c, RX * s); return { x: c * RX + RY * c / l * fora, y: s * RY + RX * s / l * fora, giro: Math.atan2(RX * s, RY * c) }; };
 
-/** Nulo quando o aparelho não tem WebGL: quem chama mostra o desenho simples. */
-export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, foto: HTMLCanvasElement | null = null, quem: Forma = 'masculino'): AmpulhetaEmCena | null {
+/** Quem se olha (`chegada`) surge no vidro quando ficar pronto; até lá, só a sala. Nulo quando o aparelho não tem WebGL: quem chama mostra o desenho simples. */
+export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, chegada: Promise<RostoPronto | null>): AmpulhetaEmCena | null {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch { return null; }
   renderer.setClearColor(0, 0);
@@ -127,7 +126,13 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, fo
   const fundoDaSala = new Mesh(parede, pele(`varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,.9999,1.); }`, SALA_F)); fundoDaSala.frustumCulled = false; fundoDaSala.renderOrder = -5; (fundoDaSala.material as ShaderMaterial).depthWrite = false; sala.add(fundoDaSala);
   const vela = new DirectionalLight('#ffd9a0', 2.4), luar = new DirectionalLight('#86a8ff', 1.5), mesa = new Group(); vela.position.set(-4, 5, 6); luar.position.set(6, 1, 2); sala.add(vela, luar, mesa);
   // O rosto enche o oval e a ferramenta sai do vidro: flutua na frente da moldura, embaixo, à direita. No "Fiz", é ela que passa pelo vidro.
-  const rosto = foto && criarRosto(foto, quem), olhar = { x: 0, y: 0 }; if (rosto) { rosto.grupo.scale.setScalar(1.1); rosto.grupo.position.set(0, quem === 'feminino' ? -.12 : -.24, -1.6); sala.add(rosto.grupo); cena.add(mesa); }
+  // Se rosto nenhum vier, a ferramenta volta para dentro do vidro.
+  const olhar = { x: 0, y: 0 }; let rosto: RostoEmCena | null = null, comRosto = true, solto = false; cena.add(mesa);
+  const depois = chegada.then(pronto => {
+    if (solto) return;
+    if (!pronto) { comRosto = false; mesa.position.set(0, 0, 0); mesa.rotation.z = 0; mesa.scale.setScalar(1); sala.add(mesa); return; }
+    rosto = criarRosto(pronto); rosto.grupo.scale.setScalar(1.1); rosto.grupo.position.set(0, -.24 + (770 - pronto.medidas.queixo) * .0023, -1.6); sala.add(rosto.grupo);
+  });
   let atual: FerramentaId | null = null, ferramenta: Ferramenta | null = null;
   const por = (id: FerramentaId) => { if (id === atual) return; if (ferramenta) { mesa.remove(ferramenta.grupo); soltar(ferramenta.grupo); ferramenta.soltar?.(); } atual = id; ferramenta = criarFerramenta(id, materiais); mesa.add(ferramenta.grupo); };
 
@@ -146,6 +151,7 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, fo
   /** O caminho da mão no "Fiz": três passadas largas, de cima para baixo. */
   const caminho = (k: number) => { const a = Math.min(.9999, k) * 3, i = Math.floor(a), f = suave(a - i); return { x: (i % 2 ? 1 - 2 * f : 2 * f - 1) * RX * .86, y: RY * (.68 - i * .62) - f * .3 }; };
   return {
+    depois,
     medir: (largura, alturaDaTela, densidade, palco) => {
       renderer.setPixelRatio(densidade); renderer.setSize(largura, alturaDaTela, false);
       const escala = Math.min(palco.altura / ALTURA, palco.largura / LARGURA), longe = alturaDaTela / escala / 2 / Math.tan(camera.fov * Math.PI / 360);
@@ -171,16 +177,16 @@ export function montarEspelho(canvas: HTMLCanvasElement, elemento: ElementId, fo
       const texto = estado.escrito ?? ''; if (texto !== escrita && gira > .42) { escrita = texto; escreverNoVidro(letras, texto); suja = true; }
       if (suja) { tinta.globalCompositeOperation = 'source-over'; tinta.fillStyle = '#000'; tinta.fillRect(0, 0, 256, 312); tinta.globalCompositeOperation = 'lighter'; tinta.drawImage(letras, 0, 0); tinta.drawImage(limpo, 0, 0, 256, 312); marca.needsUpdate = true; suja = false; }
       gesto = Math.max(0, gesto - dt / 1.6);
-      if (ferramenta) { const f = Math.min(1, gesto * 1.6); ferramenta.mover?.(t, f); ferramenta.grupo.rotation.y = Math.sin(t * .55) * .34 + giro * .9; ferramenta.grupo.rotation.x = Math.sin(t * .43 + 1) * .07; ferramenta.grupo.position.y = Math.sin(t * .8) * .05 + (rosto ? 0 : .02); ferramenta.grupo.scale.setScalar(rosto ? 1 : .84 + .05 * f); }
-      if (rosto) {
+      if (ferramenta) { const f = Math.min(1, gesto * 1.6); ferramenta.mover?.(t, f); ferramenta.grupo.rotation.y = Math.sin(t * .55) * .34 + giro * .9; ferramenta.grupo.rotation.x = Math.sin(t * .43 + 1) * .07; ferramenta.grupo.position.y = Math.sin(t * .8) * .05 + (comRosto ? 0 : .02); ferramenta.grupo.scale.setScalar(comRosto ? 1 : .84 + .05 * f); }
+      if (comRosto) {
         const vai = parada || espera ? 0 : suave(Math.min(1, passada / .16)) * (1 - suave(Math.min(1, Math.max(0, (passada - .98) / .5)))), c = caminho(Math.min(1, Math.max(0, passada))), troca = gira < 1 ? Math.abs(gira - .42) < .3 ? .35 + Math.abs(gira - .42) / .3 * .65 : 1 : 1;
         mesa.position.set(LADO.x + (c.x - LADO.x) * vai, LADO.y + (c.y - LADO.y) * vai, 1.15 - .35 * vai); mesa.rotation.z = -.2 + vai * (.35 + c.x * -.3); mesa.scale.setScalar(.52 * troca * (1 + .12 * vai));
-        olhar.x = toque ? toque.x / RX * 1.2 : vai > .3 ? c.x / RX * .7 : giro * .8; olhar.y = toque ? -toque.y / RY : vai > .3 ? -c.y / RY * .6 : 0; rosto.mover(dt, olhar);
+        olhar.x = toque ? toque.x / RX * 1.2 : vai > .3 ? c.x / RX * .7 : giro * .8; olhar.y = toque ? -toque.y / RY : vai > .3 ? -c.y / RY * .6 : 0; rosto?.mover(dt, olhar);
       }
       const brilho = passada > .85 ? Math.exp(-(passada - .85) * 3.2) : 0; u.uBrilho.value = parada ? 0 : brilho * .5; u.uNevoa.value = nevoa; u.uFeito.value = feito; u.uCheio.value = cheio; u.uClaro.value = 1 - nevoa; calor.intensity = 3.2 * cheio + 2 * brilho; faiscas.visible = u.uIdade.value > 0 && u.uIdade.value < 1.8;
       const volta = giraDe * suave(gira) * VOLTA; corpo.rotation.y = giro + (gira < 1 ? volta : 0) - .1; corpo.rotation.x = -.05 + (parada ? 0 : Math.sin(t * .7) * .018); pendulo.rotation.z = -.045 + (parada ? 0 : Math.sin(t * .9) * .012); u.uLado.value = Math.sin(corpo.rotation.y) * .9;
       renderer.setRenderTarget(tela); renderer.render(sala, olho); renderer.setRenderTarget(null); renderer.render(cena, camera);
     },
-    soltar: () => { rosto?.soltar(); grupos.forEach(soltar); if (ferramenta) { soltar(ferramenta.grupo); ferramenta.soltar?.(); } usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+    soltar: () => { solto = true; rosto?.soltar(); grupos.forEach(soltar); if (ferramenta) { soltar(ferramenta.grupo); ferramenta.soltar?.(); } usados.forEach(item => item.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

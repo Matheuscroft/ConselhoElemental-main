@@ -1,16 +1,20 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { PecaViva, type Giro, type Montar } from '@/components/foco/PecaViva';
 import { retratoDaFerramenta, type FerramentaId } from '@/lib/espelho/ferramentas';
-import { enderecoDoRosto } from '@/lib/espelho/rosto';
-import type { Forma } from '@/lib/personagem/personagem';
-import { useMeuRosto } from './useMeuRosto';
+import type { ComDetalhes } from '@/lib/personagem/retrato';
+import { RostoParado } from './RostoParado';
+import { chaveDoRosto, useMeuRosto } from './useMeuRosto';
 import { noVidro, type Dedo } from './vidro';
 import '@/components/foco/palco-do-tempo.css';
 import './espelho-vivo.css';
 
 /** Uma função para cada rosto, sempre a mesma: `PecaViva` remonta a cena quando ela muda. */
-const trazer = (forma: Forma, barba: boolean): (() => Promise<Montar>) => () => Promise.all([import('./espelho-cena'), import('./rosto-vivo').then(modulo => modulo.trazerRosto(forma, barba))]).then(([cena, foto]) => (canvas, elemento) => cena.montarEspelho(canvas, elemento, foto, forma));
-const CARREGAR = { feminino: trazer('feminino', false), masculino: trazer('masculino', false), barba: trazer('masculino', true) };
+const CARREGAR = new Map<string, () => Promise<Montar>>();
+function carregarCom(mago: ComDetalhes) {
+  const chave = chaveDoRosto(mago), ja = CARREGAR.get(chave); if (ja) return ja;
+  const novo = (): Promise<Montar> => Promise.all([import('./espelho-cena'), import('./rosto-vivo')]).then(([cena, { trazerRosto }]) => (canvas, elemento) => cena.montarEspelho(canvas, elemento, trazerRosto(mago)));
+  CARREGAR.set(chave, novo); return novo;
+}
 /** Quem já passou o dedo uma vez não precisa mais da dica. */
 let jaLimpou = false;
 
@@ -22,7 +26,7 @@ export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, fei
   ferramenta: FerramentaId; fracao: number; escrito?: string; /** Mudou o número, o espelho dá a volta. */ viradas?: number; /** Mudou o número, a mão limpa o vidro. */ feitos?: number;
   aoPassar?: (passo: 1 | -1) => void; aoTocar?: () => void; rotulo: string; /** O embaçado, quando ele não segue a fração. */ nevoa?: number; /** O que as setas passam. */ oQue?: 'cuidado' | 'passo'; children?: ReactNode;
 }) {
-  const { forma, barba } = useMeuRosto(), carregar = CARREGAR[forma === 'masculino' && barba ? 'barba' : forma];
+  const meu = useMeuRosto(), carregar = carregarCom(meu);
   const palco = useRef<HTMLDivElement>(null), giro = useRef<Giro>({ alvo: 0, agora: 0, puxando: false, impulso: 0 }), toque = useRef<Dedo | null>(null);
   const gesto = useRef<{ x: number; y: number; noVidro: boolean; ativo: boolean; dx: number } | null>(null), arrastou = useRef(false), [dica, setDica] = useState(!jaLimpou);
   const ponto = (e: PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); return noVidro(e.clientX - r.left, e.clientY - r.top, r.width, r.height); };
@@ -51,7 +55,7 @@ export function EspelhoVivo({ ferramenta, fracao, escrito = '', viradas = 0, fei
   return <div className="ev-palco tp-palco" data-embutido="">
     <div className="tp-peca">
       <PecaViva carregar={carregar} elemento="terra" fracao={fracao} correndo objeto={ferramenta} escrito={escrito} nevoa={nevoa} toque={toque} palco={palco} giro={giro} viradas={viradas} rajada={{ n: feitos, forca: 1 }}
-        simples={<div className="ev-simples"><span style={{ '--ev-fracao': nevoa ?? fracao } as React.CSSProperties}><img className="ev-meu" src={enderecoDoRosto(forma)} alt="" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span><img src={retratoDaFerramenta(ferramenta)} alt="" /></div>} />
+        simples={<div className="ev-simples"><span style={{ '--ev-fracao': nevoa ?? fracao } as React.CSSProperties}><RostoParado mago={meu} className="ev-meu" />{escrito && <b>{escrito === '*' ? '✦' : escrito}</b>}</span><img src={retratoDaFerramenta(ferramenta)} alt="" /></div>} />
     </div>
     <div ref={palco} className="tp-lugar"><button type="button" tabIndex={-1} aria-hidden="true" title={rotulo} {...maos} /></div>
     {aoPassar && <>

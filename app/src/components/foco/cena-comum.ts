@@ -38,6 +38,8 @@ export interface AmpulhetaEmCena {
   /** Avança `dt` segundos. Com 0, só desenha o estado pedido, sem movimento. */
   desenhar(dt: number, giro: number, estado: EstadoDaAmpulheta): void;
   soltar(): void;
+  /** Algo que chega depois de a cena nascer: quem só desenha a pedido desenha de novo. */
+  depois?: Promise<unknown>;
 }
 
 export const RUIDO = `float h31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
