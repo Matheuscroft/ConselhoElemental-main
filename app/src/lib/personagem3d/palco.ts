@@ -8,7 +8,7 @@ import * as COR from './cores';
 import { prende } from './base';
 import { carregaPessoa } from './dados';
 import { JEITO } from './faiscas';
-import { fotografa, type Foto } from './foto';
+import { fotografa, type Foto, type Plano } from './foto';
 import { assentaRoupa, tingeRoupa } from './materia';
 import { LUZ, LUZ_DA_LINHAGEM, TECIDOS, chaveDaMontagem, forcaDasSardas, paraMotor, type Ficha } from './opcoes';
 import { Fluidez, Vida } from './vida';
@@ -264,10 +264,10 @@ export class Palco {
   }
 
   /** A foto que o resto do app vai usar. `null` se a pessoa certa ainda não está de pé: aí o app tira depois. */
-  async fotografa(ficha: Ficha): Promise<Foto | null> {
+  async fotografa(ficha: Ficha, plano: Plano): Promise<Foto | null> {
     if (!this.X || this.montada !== chaveDaMontagem(ficha) || this.cm !== ficha.altura) return null;
     if (this.onda >= 0) this.fechaOnda();
-    try { return await fotografa(this.X, ficha.forma); } catch { return null; } finally { this.mexeu(); }
+    try { return await fotografa(this.X, ficha.forma, plano); } catch { return null; } finally { this.mexeu(); }
   }
 
   /** O juramento feito: a mesma luz sobe mais uma vez, sem mudar nenhuma cor. Devolve quanto tempo dura, em ms. */

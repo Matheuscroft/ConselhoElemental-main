@@ -1,11 +1,14 @@
 /**
  * O retrato do personagem criado em 3D: uma foto sem fundo, tirada no próprio aparelho, que entra no lugar das imagens prontas.
  * Fica só neste aparelho (IndexedDB) e pode sumir sem perda: o perfil guarda as escolhas, e a foto é tirada de novo.
+ * São duas: a de corpo inteiro e a de perto, que só o Espelho pede.
  * Não vai para a conta nem para a cópia de segurança. Sem 3D, ou se a foto falhar, valem as imagens aprovadas.
  */
-import type { Foto } from '@/lib/personagem3d/foto';
+import type { Foto, Plano } from '@/lib/personagem3d/foto';
 import { temPlaca } from '@/lib/personagem3d/placa';
 import type { Detalhes, Escolhas } from './personagem';
+
+export type { Plano };
 
 export type ComDetalhes = Escolhas & { detalhes?: Detalhes };
 export interface Retrato { url: string; fechado: string; faixa: Foto['faixa']; olhos: Foto['olhos'] }
@@ -15,14 +18,16 @@ export type EstadoDoRetrato = Retrato | 'fazendo' | null;
 const BANCO = 'ce-retrato', LOJA = 'fotos';
 /** Sobe quando o desenho do 3D mudar de verdade: as fotos antigas deixam de valer. */
 const EDICAO = 1;
+/** De cada plano. */
 const GUARDADAS = 3;
 /** Depois disto a imagem pronta aparece no lugar vazio; a foto entra quando chegar. */
 const PACIENCIA = 6000;
 
+const DE_PERTO = '|perto';
 /** O chapéu fica de fora: ele ainda não existe em 3D. */
-export function chaveDoRetrato({ forma, elemento, detalhes: d }: ComDetalhes): string | null {
+export function chaveDoRetrato({ forma, elemento, detalhes: d }: ComDetalhes, plano: Plano = 'corpo'): string | null {
   if (!d) return null;
-  return [EDICAO, forma, elemento, d.rosto, d.pele, d.marca, d.corte, d.cabelo, d.barba, d.corDaBarba ?? '', d.olho, d.sobrancelha, d.oculos, d.altura, d.traje].join('|');
+  return [EDICAO, forma, elemento, d.rosto, d.pele, d.marca, d.corte, d.cabelo, d.barba, d.corDaBarba ?? '', d.olho, d.sobrancelha, d.oculos, d.altura, d.traje].join('|') + (plano === 'perto' ? DE_PERTO : '');
 }
 
 interface Linha extends Foto { chave: string; quando: number }
@@ -43,7 +48,8 @@ const loja = async (modo: IDBTransactionMode) => (await abre()).transaction(LOJA
 async function escreve(linha: Linha) {
   await pede((await loja('readwrite')).put(linha));
   const todas = await pede((await loja('readonly')).getAll()) as Linha[];
-  const velhas = todas.sort((a, b) => b.quando - a.quando).slice(GUARDADAS);
+  const deste = (l: Linha) => l.chave.endsWith(DE_PERTO) === linha.chave.endsWith(DE_PERTO);
+  const velhas = todas.filter(deste).sort((a, b) => b.quando - a.quando).slice(GUARDADAS);
   if (velhas.length) { const l = await loja('readwrite'); velhas.forEach((v) => l.delete(v.chave)); }
 }
 
@@ -67,9 +73,10 @@ export function guardaRetrato(chave: string, foto: Foto) {
 }
 
 let fila: Promise<void> = Promise.resolve();
+const pedidos = new Map<string, Promise<void>>();
 /** Garante a foto: a guardada, ou uma nova, uma de cada vez. */
-export function garanteRetrato(mago: ComDetalhes) {
-  const chave = chaveDoRetrato(mago);
+export function garanteRetrato(mago: ComDetalhes, plano: Plano = 'corpo') {
+  const chave = chaveDoRetrato(mago, plano);
   if (!chave || estados.has(chave)) return;
   estados.set(chave, 'fazendo');
   const espera = setTimeout(() => { if (estados.get(chave) === 'fazendo') muda(chave, null); }, PACIENCIA);
@@ -81,6 +88,17 @@ export function garanteRetrato(mago: ComDetalhes) {
     if (linha) { revela(chave, linha); return; }
     if (!temPlaca()) { muda(chave, null); return; }
     const { fotografaDe } = await import('@/lib/personagem3d/foto');
-    guardaRetrato(chave, await fotografaDe(mago));
+    guardaRetrato(chave, await fotografaDe(mago, plano));
   }).catch(() => muda(chave, null)).finally(() => clearTimeout(espera));
+  pedidos.set(chave, fila);
+}
+
+/** A foto quando ela ficar pronta, sem a paciência de quem só mostra uma imagem. `null`: este aparelho não consegue tirá-la. */
+export async function esperaRetrato(mago: ComDetalhes, plano: Plano): Promise<Retrato | null> {
+  const chave = chaveDoRetrato(mago, plano);
+  if (!chave) return null;
+  garanteRetrato(mago, plano);
+  await pedidos.get(chave);
+  const estado = estados.get(chave);
+  return estado && estado !== 'fazendo' ? estado : null;
 }

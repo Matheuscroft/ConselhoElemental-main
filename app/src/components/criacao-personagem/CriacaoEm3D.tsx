@@ -233,9 +233,11 @@ export default function CriacaoEm3D({ aoFalhar }: { aoFalhar: () => void }) {
     const chapeu = lerPersonagem(salvo)?.chapeu ?? true;
     const personagem = personagemDe(escolhasDa(ficha, chapeu), new Date(), novoIdDoPersonagem(), detalhesDa(ficha));
     updateUser({ name: nome.trim(), personagem });
-    // a foto sai da pessoa que já está no palco; se não der, o app tira outra quando precisar
-    const chave = chaveDoRetrato(personagem);
-    void palco.current?.fotografa(ficha).then((foto) => { if (foto && chave) guardaRetrato(chave, foto); });
+    // as fotos, de corpo inteiro e de perto, saem da pessoa que já está no palco; se não der, o app tira outra quando precisar
+    for (const plano of ['corpo', 'perto'] as const) {
+      const chave = chaveDoRetrato(personagem, plano);
+      void palco.current?.fotografa(ficha, plano).then((foto) => { if (foto && chave) guardaRetrato(chave, foto); });
+    }
     setJurando(true);
     setTimeout(() => navigate('/santuario'), palco.current?.celebra() ?? 0);
   };
