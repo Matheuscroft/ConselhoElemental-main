@@ -479,7 +479,7 @@ Página própria (`/listas`), fora das áreas, para as listas de lembrar: mercad
 Módulo próprio de Terra para as plantas: ritmo de rega de cada uma, uma lista só com quem precisa de água hoje, "ainda úmida" para adiar sem regar, outros cuidados e diário. As plantas da Morada passam para cá; a Garagem fica lá. Rascunho em [ADR-029](04-ADRs/ADR-029-Modulo-Jardim.md).
 
 0. [x] **Decisões de Matheus** — 23/12/2026: módulo próprio e pontuação em três níveis, por tipo de cuidado no dia: leve (regar, adubar, girar) 5 a cada 5 plantas, teto 50; médio (pragas, podar, limpar folhas) 5 a cada 2 plantas, teto 50; pesado (trocar de vaso) 10 por planta, teto 100. Regar ou adubar antes do prazo não soma. SQL a mostrar na fase 1.
-1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; faltam um celular de verdade e o olhar de Fábio no ícone e no visual) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
+1. [x] **Fase 1, base** (23/12/2026; SQL `sync_jardim` aplicado; visual refeito e aprovado por Fábio em 29/12/2026; falta um celular de verdade) — plantas, rega do dia, outros cuidados, passagem das plantas da Morada, Santuário, Ciclos, recado e sincronização.
 2. [x] **Fase 2, diário** (23/12/2026; SQL `fotos_das_plantas` aplicado; falta testar a câmera num celular de verdade) — fotos, antes e depois, marcos.
 3. [x] **Fase 3, ligações** (23/12/2026) — Listas, colheita no Caldeirão e o aviso de planta que faz mal aos bichos (`e8e949a`, testes em `tests/jardim/toxicas.test.mjs`).
 4. [ ] **Um veterinário ler a lista de plantas que fazem mal** (`src/lib/jardim/toxicas.ts`), e achar fonte aberta para zamioculca, hortênsia e samambaia (a mamona entrou em 23/12/2026).
