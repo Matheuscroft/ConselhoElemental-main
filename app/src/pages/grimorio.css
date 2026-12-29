@@ -44,7 +44,9 @@
 .grimoire-palco:has(.pessoa-viva:not([data-vivo]):not(:has(img))) .grimoire-pedestal { animation: gr-chama calc(var(--ds-duration-conjure) * 1.4) ease-in-out infinite alternate; }
 @keyframes gr-chama { from { opacity: .45; } to { opacity: 1; } }
 /* o pedestal: três aros no chão e a luz da semana subindo deles */
-.grimoire-pedestal { position: absolute; z-index: -1; inset-inline-start: 50%; inset-block-end: 31px; inline-size: min(270px, 86%); block-size: 60px; translate: -50% 0; border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .62); background: radial-gradient(closest-side, color-mix(in srgb, var(--semana-aura) 42%, transparent), color-mix(in srgb, var(--semana-aura) 10%, transparent) 72%, transparent); }
+.grimoire-pedestal { position: absolute; z-index: -1; inset-inline-start: 50%; inset-block-end: 31px; inline-size: min(270px, 86%); block-size: calc(60px * var(--chao-abre, 1)); margin-block-end: calc(30px - 30px * var(--chao-abre, 1)); translate: -50% var(--chao-sobe, 0px); border-radius: 50%; border: 1px solid rgb(var(--el-gold) / .62); background: radial-gradient(closest-side, color-mix(in srgb, var(--semana-aura) 42%, transparent), color-mix(in srgb, var(--semana-aura) 10%, transparent) 72%, transparent); }
+.grimoire-pedestal { transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.grimoire-palco:has(.pessoa-viva[data-perto]) .grimoire-pedestal { opacity: 0; }
 .grimoire-pedestal::before { content: ''; position: absolute; inset: 7px 26px; border-radius: inherit; border: 1px dashed rgb(var(--el-gold) / .5); background: radial-gradient(closest-side, rgb(4 8 16 / .7), transparent 62%); }
 .grimoire-pedestal::after { content: ''; position: absolute; inset: auto -6% 50%; block-size: 330px; background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--semana-aura) 30%, transparent), color-mix(in srgb, var(--semana-aura) 9%, transparent) 55%, transparent); }
 .grimoire-portrait-ring { position: absolute; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--semana-acento) 45%, transparent); box-shadow: var(--sombra-3), inset var(--sombra-3); }

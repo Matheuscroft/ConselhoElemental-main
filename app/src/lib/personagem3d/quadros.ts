@@ -5,7 +5,7 @@
  */
 import type { Pose } from './pose';
 
-export type Quadro = 'acolhe' | 'atenta';
+export type Quadro = 'busto' | 'atenta';
 export interface MedidasDoQuadro {
   pose: Pose;
   w: number; h: number; y: number; z: number;
@@ -14,8 +14,8 @@ export interface MedidasDoQuadro {
   inteira: boolean;
 }
 export const QUADROS: Record<Quadro, MedidasDoQuadro> = {
-  // o Santuário: da cabeça ao quadril, com as mãos abertas dentro da tela
-  acolhe: { pose: 'acolhe', w: 8.7, h: 8.8, y: -2.75, z: -0.6, dist: 17, inteira: false },
+  // o Santuário: o busto, da cintura para cima, com os braços soltos
+  busto: { pose: 'atenta', w: 6.6, h: 6.6, y: -1.7, z: -0.6, dist: 17, inteira: false },
   // o Grimório: de pé, com os braços soltos à frente do corpo
   atenta: { pose: 'atenta', w: 10.5, h: 18.6, y: -7.7, z: -0.8, dist: 60, inteira: true },
 };
@@ -23,7 +23,7 @@ export const QUADROS: Record<Quadro, MedidasDoQuadro> = {
 export const NITIDEZ_DO_QUADRO = 100;
 
 /** Onde ficam as partes do corpo no quadro do Santuário, em píxeis da foto. */
-export function marcosDaFigura(q: MedidasDoQuadro = QUADROS.acolhe) {
+export function marcosDaFigura(q: MedidasDoQuadro = QUADROS.busto) {
   const K = NITIDEZ_DO_QUADRO, y = (dm: number) => (q.y + q.h / 2 - dm) * K, x = (q.w / 2) * K;
   return {
     topo: y(0.75),

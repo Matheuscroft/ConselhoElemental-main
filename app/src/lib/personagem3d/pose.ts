@@ -6,7 +6,7 @@
 import type { Manto } from './manto';
 import { cz, gira, liso, men, prende, pt, soma, tam, un } from './base';
 
-export type Pose = 'solta' | 'acolhe' | 'atenta';
+export type Pose = 'solta' | 'atenta';
 type V = [number, number, number];
 
 interface Jeito {
@@ -20,7 +20,6 @@ interface Jeito {
   recua: number; junta: number;
 }
 export const JEITOS: Record<Exclude<Pose, 'solta'>, Jeito> = {
-  acolhe: { abre: 13, sobe: 7, palma: 100, punho: 4, pende: 0.9, recua: 8, junta: 6 },
   atenta: { abre: 14, sobe: -52, palma: 6, punho: 4, pende: 0.35, recua: 5, junta: 5 },
 };
 
@@ -46,7 +45,7 @@ function braco(manto: Manto, j: Jeito) {
     if (!mao) {
       // debaixo da manga a peça encolhe: no ombro ela não fura a casaca, e no punho o couro não fura a barra
       const u = pt(men(p, S), dU), noBraco = pt(men(p, E), n) < 0, c = noBraco ? soma(S, dU, u) : soma(E, dF, pt(men(p, E), dF));
-      const k = noBraco ? 0.55 + 0.35 * liso(1, 2.2, u) : 0.9;
+      const k = noBraco ? 0.05 + 0.85 * liso(0.9, 1.9, u) : 0.9;
       p = soma(c, men(p, c), k) as V;
     }
     const t = pt(men(p, E) as V, dF), w = liso(-0.75, 0.75, pt(men(p, E) as V, n));

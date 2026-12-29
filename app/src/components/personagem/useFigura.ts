@@ -4,7 +4,7 @@ import { temPlaca } from '@/lib/personagem3d/placa';
 import { NITIDEZ_DO_QUADRO, QUADROS, marcosDaFigura, type Quadro } from '@/lib/personagem3d/quadros';
 import { useRetrato } from './useRetrato';
 
-const imagem = { w: QUADROS.acolhe.w * NITIDEZ_DO_QUADRO, h: QUADROS.acolhe.h * NITIDEZ_DO_QUADRO };
+const imagem = { w: QUADROS.busto.w * NITIDEZ_DO_QUADRO, h: QUADROS.busto.h * NITIDEZ_DO_QUADRO };
 /** A pessoa viva do Santuário, para pôr os orbes em volta dela: o quadro inteiro é a imagem. */
 export const FIGURA_NO_SANTUARIO = { imagem, janela: { x: 0, y: 0, ...imagem }, marcos: marcosDaFigura() };
 

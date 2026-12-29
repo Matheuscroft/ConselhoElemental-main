@@ -24,6 +24,9 @@ const ONDA = 1.25;
 /** alvo x, y, z · distância · lente · quanto recua de perfil · portal */
 type Camera = [number, number, number, number, number, number, number];
 const FOV = 18;
+/** Até onde se chega perto de uma pessoa vista por inteiro, e quanto a câmera sobe ou desce em volta dela, em radianos. */
+export const MAIS_PERTO = 5;
+const DE_BAIXO = -0.17, DE_CIMA = 0.5;
 /** decímetros que cabem de alto a baixo a uma distância de 1 dm */
 const ABRE = 2 * Math.tan((FOV * Math.PI) / 360);
 
@@ -44,6 +47,10 @@ interface Avisos {
   aoMedir?: (m: Medidas) => void;
   aoFalhar?: (erro: unknown) => void;
   aoGirar?: () => void;
+  /** Quem vê a pessoa por inteiro chegou perto ou se afastou (1 é a pessoa inteira). */
+  aoAproximar?: (perto: number) => void;
+  /** A câmera subiu: quanto o chão abre (1 é o de sempre) e quantos píxeis ele sobe na tela. */
+  aoInclinar?: (abre: number, sobe: number) => void;
   /** O corpo está em outro ângulo (`passo` conta de 0,03 em 0,03 rad): chamado logo depois do quadro, com o pedaço da tela que é o quadro. Devolve se precisou ler a tela; ler de novo espera 60 ms. */
   aoVirar?: (passo: number, tela: HTMLCanvasElement, corte: { x: number; y: number; w: number; h: number }) => boolean;
 }
@@ -68,6 +75,12 @@ export class Palco {
   private vcm = 0;
   private toque: { id: number; p: number[]; ini: number[]; t: number; v: number } | null = null;
   private voltando = false;
+  /** visão livre: quanto a lente chegou perto e a altura, no corpo, para onde ela olha (`null`: a do quadro) */
+  private perto = 1;
+  private mira: number | null = null;
+  private inclinou = 0;
+  private readonly dedos = new Map<number, number[]>();
+  private pinca: { d: number; y: number; perto: number; ponto: number; alto: number } | null = null;
   private visivel = true;
   private dorme = false;
   private sujo = true;
@@ -115,8 +128,8 @@ export class Palco {
     this.tamanho();
   }
 
-  private ouve<E extends Event>(alvo: EventTarget, nome: string, f: (e: E) => void) {
-    alvo.addEventListener(nome, f as EventListener);
+  private ouve<E extends Event>(alvo: EventTarget, nome: string, f: (e: E) => void, como?: AddEventListenerOptions) {
+    alvo.addEventListener(nome, f as EventListener, como);
     this.solta.push(() => alvo.removeEventListener(nome, f as EventListener));
   }
 
@@ -136,7 +149,9 @@ export class Palco {
     const E = this.X?.estado, larga = this.w / this.h;
     if (this.lugar) {
       const { w, h, y, z, dist } = this.medidas(), alto = Math.max(w / larga, h);
-      return [0, y, z, dist, (ABRE * dist) / alto, 0, 0];
+      // de perto a mira anda pelo corpo, sem sair dele
+      const folga = Math.max(0, h / 2 - alto / this.perto / 2), mira = this.mira === null ? y : prende(this.mira, y - folga, y + folga);
+      return [0, mira, z, dist, (ABRE * dist * this.perto) / alto, 0, 0];
     }
     if (['pessoa', 'altura', 'traje', 'juramento'].includes(this.vista) && E?.escala) {
       const e: number = E.escala, chao: number = E.chao;
@@ -197,7 +212,38 @@ export class Palco {
     this.mexeu();
   }
 
+  /** Chega perto (ou se afasta) sem perder de vista o ponto `ponto` do corpo, que fica na altura `y` da tela. Sem ponto, vai para o rosto. */
+  aproxima(perto: number, ponto?: number, y = this.h / 2) {
+    const antes = this.perto;
+    this.perto = prende(perto, 1, MAIS_PERTO);
+    if (this.perto < 1.04) { this.perto = 1; this.mira = null; }
+    else if (ponto !== undefined) this.mira = ponto + (y / this.h - 0.5) * this.cabe();
+    else if (this.mira === null) this.mira = this.rosto();
+    if (this.calmo) this.cam = null;
+    if (this.perto !== antes) this.avisos.aoAproximar?.(this.perto);
+    this.mexeu();
+  }
+
+  vezes(k: number) { this.aproxima(this.perto * k); }
+
+  /** Percorre o corpo quando se está perto; `false` se a pessoa inteira já cabe na tela. */
+  percorre(fracao: number): boolean {
+    if (this.perto <= 1) return false;
+    const { y, h } = this.medidas(), folga = Math.max(0, h / 2 - this.cabe() / 2);
+    this.mira = prende((this.mira ?? y) + fracao * this.cabe(), y - folga, y + folga);
+    if (this.calmo) this.cam = null;
+    this.mexeu();
+    return true;
+  }
+
+  /** Decímetros do corpo que cabem de alto a baixo agora. */
+  private cabe() { const { w, h } = this.medidas(); return Math.max((w * this.h) / this.w, h) / this.perto; }
+
+  /** A altura do rosto, que fica logo abaixo do alto da cabeça. */
+  private rosto() { const E = this.X?.estado; return E ? E.topo - 1.15 * (E.escala ?? 1) : 0; }
+
   frente() {
+    if (this.lugar) this.aproxima(1);
     this.voltando = true;
     this.vg = 0;
     this.giro = volta(this.giro);
@@ -379,8 +425,9 @@ export class Palco {
       for (const nome of ['pointerup', 'pointercancel', 'pointerleave']) this.ouve<PointerEvent>(em, nome, (e) => { if (e.pointerType !== 'mouse' || nome === 'pointerleave') this.ladoAlvo = 0; });
       return;
     }
+    if (this.lugar) this.doisDedos(c, onde);
     this.ouve<PointerEvent>(c, 'pointerdown', (e) => {
-      if (this.toque) return;
+      if (this.toque || this.pinca) return;
       c.setPointerCapture?.(e.pointerId);
       const p = onde(e);
       this.toque = { id: e.pointerId, p, ini: p, t: e.timeStamp, v: 0 };
@@ -395,7 +442,9 @@ export class Palco {
       if (e.pointerId !== q.id) return;
       const dx = p[0] - q.p[0], dy = p[1] - q.p[1], dt = Math.max(1, e.timeStamp - q.t) / 1000, k = (Math.PI * 1.15) / this.w;
       this.giro += dx * k;
-      this.alto = prende(this.alto + dy * 0.0032, -0.17, 0.2);
+      // de perto, o dedo leva o corpo junto; por inteiro, a câmera sobe ou desce
+      if (this.lugar && this.perto > 1) this.percorre(dy / this.h);
+      else this.alto = prende(this.alto + dy * 0.0032, DE_BAIXO, this.lugar ? DE_CIMA : 0.2);
       q.v += ((dx * k) / dt - q.v) * Math.min(1, dt / 0.05);
       q.p = p;
       q.t = e.timeStamp;
@@ -408,12 +457,56 @@ export class Palco {
       if (!q || e.pointerId !== q.id) return;
       this.toque = null;
       if (e.type === 'pointerup' && Math.hypot(q.p[0] - q.ini[0], q.p[1] - q.ini[1]) < 8) {
-        if (e.timeStamp - ultimo < 340) { this.frente(); ultimo = 0; } else ultimo = e.timeStamp;
+        if (e.timeStamp - ultimo < 340) {
+          if (this.lugar && this.perto === 1) this.aproxima(2.6, this.noCorpo(q.p[1])); else this.frente();
+          ultimo = 0;
+        } else ultimo = e.timeStamp;
       } else if (!this.calmo && e.timeStamp - q.t < 70) this.vg = prende(q.v, -7, 7);
       this.mexeu();
     };
     this.ouve<PointerEvent>(c, 'pointerup', solta);
     this.ouve<PointerEvent>(c, 'pointercancel', solta);
+  }
+
+  /** Que altura do corpo está nesta altura da tela. */
+  private noCorpo(y: number) { return (this.cam?.[1] ?? 0) - (y / this.h - 0.5) * this.cabe(); }
+
+  /** Dois dedos: abrir e fechar aproxima; subir e descer juntos leva a câmera por cima ou por baixo. A pinça do trackpad faz o mesmo. */
+  private doisDedos(c: HTMLElement, onde: (e: PointerEvent) => number[]) {
+    const par = () => { const [a, b] = [...this.dedos.values()]; return { d: Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])), y: (a[1] + b[1]) / 2 }; };
+    // sem isto o navegador toma os dois dedos para rolar a página
+    for (const nome of ['touchstart', 'touchmove']) this.ouve<TouchEvent>(c, nome, (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    this.ouve<PointerEvent>(c, 'pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      this.dedos.set(e.pointerId, onde(e));
+      if (this.dedos.size !== 2 || !this.X) return;
+      c.setPointerCapture?.(e.pointerId);
+      this.toque = null;
+      this.vg = 0;
+      this.voltando = false;
+      const p = par();
+      this.pinca = { ...p, perto: this.perto, ponto: this.noCorpo(p.y), alto: this.alto };
+    });
+    this.ouve<PointerEvent>(c, 'pointermove', (e) => {
+      if (!this.dedos.has(e.pointerId)) return;
+      this.dedos.set(e.pointerId, onde(e));
+      const q = this.pinca;
+      if (!q || this.dedos.size < 2) return;
+      const p = par(), k = p.d / q.d;
+      // o pequeno abre e fecha de quem só quer subir a câmera não conta
+      const abre = Math.abs(k - 1) < 0.06 ? 1 : k > 1 ? k - 0.06 : k + 0.06;
+      this.alto = prende(q.alto + (p.y - q.y) * 0.0042, DE_BAIXO, DE_CIMA);
+      this.aproxima(q.perto * abre, q.ponto, q.y);
+    });
+    const tira = (e: PointerEvent) => { this.dedos.delete(e.pointerId); if (this.dedos.size < 2) this.pinca = null; };
+    this.ouve<PointerEvent>(c, 'pointerup', tira);
+    this.ouve<PointerEvent>(c, 'pointercancel', tira);
+    this.ouve<WheelEvent>(c, 'wheel', (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const y = e.clientY - c.getBoundingClientRect().top;
+      this.aproxima(this.perto * Math.exp(-e.deltaY * 0.01), this.noCorpo(y), y);
+    }, { passive: false });
   }
 
   private get girando() {
@@ -494,6 +587,10 @@ export class Palco {
       this.lado += (this.ladoAlvo - this.lado) * (1 - Math.exp(-3.4 * dt));
       e.lado = (this.lugar.junto ? 1 : 0.6) * (this.lado + passeio);
       e.alto = (this.lugar.junto ? 0.03 : 0.02) + this.alto * (this.lugar.junto ? 0 : 0.9);
+    }
+    if (this.avisos.aoInclinar && Math.abs(this.alto - this.inclinou) > 0.002) {
+      this.inclinou = this.alto;
+      this.avisos.aoInclinar(1 + Math.max(-0.5, this.alto * 1.6), (1 - Math.cos(this.alto)) * this.h * 0.47);
     }
     if (!this.calmo) this.vida?.passo(dt);
     const g = this.girando;

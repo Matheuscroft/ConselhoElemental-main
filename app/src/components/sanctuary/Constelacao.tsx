@@ -189,7 +189,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const tasks = useAppStore((state) => state.tasks);
   const mago = lerPersonagem(user.personagem);
   // A person made in 3D stands here alive; the photo and the drawn images are for a device that cannot hold it.
-  const { em3D, foto: fotoViva } = useFigura(mago, 'acolhe');
+  const { em3D, foto: fotoViva } = useFigura(mago, 'busto');
   const retrato = useRetrato(em3D ? null : mago), foto = retrato && retrato !== 'fazendo' ? retrato : null;
   const camadasDoCorpo = foto ? [foto.url] : mago ? camadasDoMago(retrato ? { ...mago, chapeu: false } : mago) : ['/sanctuary/elemental-body-v1.png'];
   const chaveDoCorpo = em3D ? `viva|${fotoViva ?? ''}` : `${mago?.forma ?? 'corpo'}|${mago?.chapeu && !retrato ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
@@ -562,7 +562,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
           <AuraElemental colour={aura.cor} modality={aura.modalidade} scale={aura.escala} reducedMotion={reducedMotion} soGradiente />
         </Suspense>}
         {/* The created mage shows from the bust up; without one, the elemental body stays. */}
-        {mago && em3D ? <Figura escolhas={mago} quadro="acolhe" junto className="ep-elemental-body ep-figura" rotulo={`${user.name}, seu personagem`} />
+        {mago && em3D ? <Figura escolhas={mago} quadro="busto" junto className="ep-elemental-body ep-figura" rotulo={`${user.name}, seu personagem`} />
           : mago ? <Mago escolhas={mago} quadro="santuario" className="ep-elemental-body ep-mago-torso" rotulo={`${user.name}, seu mago`} />
           : <img className="ep-elemental-body" src="/sanctuary/elemental-body-v1.png" width={913} height={1723} alt="Personagem elemental com vestes escuras, detalhes dourados e cristal luminoso" draggable={false} />}
         {/* The 2D tint is masked by the elemental body: only that body, and only without the scene's own light. */}

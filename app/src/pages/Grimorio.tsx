@@ -105,8 +105,8 @@ function GrimorioContent() {
         <h2 id="grimoire-character-titulo" className="ds-titulo-ornado">Personagem</h2>
         {mago && em3D ? <div className="grimoire-palco">
           <div className="grimoire-pedestal" aria-hidden="true" />
-          <Figura escolhas={mago} quadro="atenta" rotulo={`${user.name}, seu personagem. As setas para os lados giram, e Home volta à frente.`} />
-          <p className="grimoire-palco-dica ds-meta" aria-hidden="true">Arraste para girar</p>
+          <Figura escolhas={mago} quadro="atenta" rotulo={`${user.name}, seu personagem. As setas para os lados giram, mais e menos mudam a distância, e Home volta ao começo.`} />
+          <p className="grimoire-palco-dica ds-meta" aria-hidden="true">Gire com um dedo, aproxime com dois</p>
         </div> : <div className="grimoire-portrait" aria-hidden="true">
           <div className="grimoire-portrait-ring" />
           {mago ? <Mago escolhas={mago} rotulo="" /> : portraitFailed ? <ArcaneIcon name="santuario" size={120} /> : <img src="/sanctuary/elemental-body-v1.png" alt="" width={913} height={1723} onError={() => setPortraitFailed(true)} />}

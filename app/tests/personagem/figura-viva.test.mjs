@@ -21,24 +21,25 @@ function traje() {
 }
 const meio = (x, s) => { const q = [0, 0, 0]; let n = 0; for (let i = 0; i < x.length; i += 3) if (x[i] * s > 0) { n++; for (let k = 0; k < 3; k++) q[k] += x[i + k]; } return q.map((v) => v / n); };
 
-test('acolher traz as mãos para a frente e para cima, iguais dos dois lados, sem mexer no traje guardado', () => {
-  const m = traje(), antes = JSON.stringify([...m.pecas.mao.x]), p = P.posa(m, 'acolhe'), e = meio(p.pecas.mao.x, 1), d = meio(p.pecas.mao.x, -1), solta = meio(m.pecas.mao.x, 1);
-  assert.ok(e[1] > solta[1] + 2 && e[2] > solta[2] + 2, `mão em ${e}`);
+test('de pé, os braços dobram de leve à frente do corpo, iguais dos dois lados, sem mexer no traje guardado', () => {
+  const m = traje(), antes = JSON.stringify([...m.pecas.mao.x]), p = P.posa(m, 'atenta'), e = meio(p.pecas.mao.x, 1), d = meio(p.pecas.mao.x, -1), solta = meio(m.pecas.mao.x, 1);
+  assert.ok(e[2] > solta[2] + 0.5 && e[1] < -5, `mão em ${e}`);
   assert.ok(Math.abs(e[0] + d[0]) < 1e-4 && Math.abs(e[1] - d[1]) < 1e-4);
   assert.equal(JSON.stringify([...m.pecas.mao.x]), antes);
   assert.equal(P.posa(m, 'solta'), m);
-  assert.equal(P.posa(m, 'acolhe'), p, 'a pose é feita uma vez só');
+  assert.equal(P.posa(m, 'atenta'), p, 'a pose é feita uma vez só');
   for (const nome of ['mao', 'mangaBaixo']) assert.ok(p.pecas[nome].x.every(Number.isFinite), nome);
   for (const nome of ['manga0', 'manga1']) assert.ok(p.pecas[nome].posta.every(Number.isFinite) && p.pecas[nome].x === m.pecas[nome].x, nome);
 });
 
-test('as mãos abertas cabem no quadro do Santuário', () => {
-  const q = P.QUADROS.acolhe, { x } = P.posa(traje(), 'acolhe').pecas.mao;
-  for (let i = 0; i < x.length; i += 3) assert.ok(Math.abs(x[i]) < q.w / 2 && Math.abs(x[i + 1] - q.y) < q.h / 2, `${x[i]}, ${x[i + 1]}`);
+test('no Santuário só entra o busto: o quadro corta na cintura, sem mãos soltas na beira', () => {
+  const q = P.QUADROS.busto, { x } = P.posa(traje(), q.pose).pecas.mao;
+  for (let i = 1; i < x.length; i += 3) assert.ok(x[i] < q.y - q.h / 2, `mão em ${x[i]}`);
+  assert.ok(q.y + q.h / 2 > 1.4, 'o cabelo cabe');
 });
 
 test('na pessoa viva, nenhum orbe da frente cobre o rosto ou o pingente', () => {
-  const q = P.QUADROS.acolhe, imagem = { w: q.w * P.NITIDEZ_DO_QUADRO, h: q.h * P.NITIDEZ_DO_QUADRO };
+  const q = P.QUADROS.busto, imagem = { w: q.w * P.NITIDEZ_DO_QUADRO, h: q.h * P.NITIDEZ_DO_QUADRO };
   for (const largura of [280, 335, 379]) {
     const e = enquadrar({ imagem, janela: { x: 0, y: 0, ...imagem }, marcos: P.marcosDaFigura() }, { x: -18, y: -34, w: largura + 36, h: 414, escalaCss: 1, fade: [0.9, 1], fim: 0.89 }, largura, 380);
     for (let i = 0; i < 360; i++) for (const o of estadosDasOrbes(['fogo', 'ar', 'agua', 'terra'], (i / 360) * TAU, e, [0, 0, 0, 0])) {
@@ -49,7 +50,9 @@ test('na pessoa viva, nenhum orbe da frente cobre o rosto ou o pingente', () => 
 
 test('cada quadro guarda a sua foto, e o motor 3D só baixa sob demanda', () => {
   const f = P.PESSOAS[0], mago = { ...P.escolhasDa(f, true), detalhes: P.detalhesDa(f) };
-  assert.equal(new Set(['corpo', 'perto', 'acolhe', 'atenta'].map((p) => P.chaveDoRetrato(mago, p))).size, 4);
+  assert.equal(new Set(['corpo', 'perto', 'busto', 'atenta'].map((p) => P.chaveDoRetrato(mago, p))).size, 4);
+  // a faxina das fotos antigas reconhece os quadros pelo nome
+  for (const q of Object.keys(P.QUADROS)) assert.match(ler('lib/personagem/retrato.ts'), new RegExp(`\\\\\\|\\([a-z|]*\\b${q}\\b[a-z|]*\\)\\$`), q);
   const figura = ler('components/personagem/Figura.tsx');
   assert.match(figura, /import type \{ Palco \}/);
   assert.match(figura, /import\('@\/lib\/personagem3d\/palco'\)/);
@@ -59,4 +62,14 @@ test('cada quadro guarda a sua foto, e o motor 3D só baixa sob demanda', () => 
 test('no Grimório a pessoa gira com o dedo e pelas setas, e a página ainda rola', () => {
   assert.match(ler('components/personagem/mago.css'), /\.pessoa-viva \{ touch-action: pan-y;/);
   assert.match(ler('components/personagem/Figura.tsx'), /tabIndex: 0, onKeyDown: teclas/);
+});
+
+test('no Grimório se chega perto com dois dedos, por botão e pelo teclado, e a página só para de rolar de perto', () => {
+  const css = ler('components/personagem/mago.css'), figura = ler('components/personagem/Figura.tsx'), palco = ler('lib/personagem3d/palco.ts');
+  assert.match(css, /\.pessoa-viva\[data-perto\] \{ touch-action: none;/);
+  assert.match(figura, /aria-label="Chegar perto"/);
+  assert.match(figura, /aria-label="Afastar"/);
+  assert.match(figura, /e\.key === '\+'/);
+  // sem `passive: false` o navegador toma os dois dedos para rolar
+  assert.match(palco, /'touchstart', 'touchmove'[\s\S]{0,220}passive: false/);
 });

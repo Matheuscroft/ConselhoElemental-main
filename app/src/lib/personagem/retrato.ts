@@ -24,7 +24,7 @@ const GUARDADAS = 3;
 const PACIENCIA = 6000;
 
 /** Estes só saem da pessoa viva que está na tela (`Figura`): aqui se mostra a foto guardada ou se espera por ela, sem prazo. */
-const VIVOS: readonly Plano[] = ['acolhe', 'atenta'];
+const VIVOS: readonly Plano[] = ['busto', 'atenta'];
 /** O chapéu fica de fora: ele ainda não existe em 3D. */
 export function chaveDoRetrato({ forma, elemento, detalhes: d }: ComDetalhes, plano: Plano = 'corpo'): string | null {
   if (!d) return null;
@@ -49,7 +49,7 @@ const loja = async (modo: IDBTransactionMode) => (await abre()).transaction(LOJA
 async function escreve(linha: Linha) {
   await pede((await loja('readwrite')).put(linha));
   const todas = await pede((await loja('readonly')).getAll()) as Linha[];
-  const planoDe = (l: Linha) => /\|(perto|acolhe|atenta)$/.exec(l.chave)?.[1] ?? 'corpo';
+  const planoDe = (l: Linha) => /\|(perto|busto|atenta)$/.exec(l.chave)?.[1] ?? 'corpo';
   const deste = (l: Linha) => planoDe(l) === planoDe(linha);
   const velhas = todas.filter(deste).sort((a, b) => b.quando - a.quando).slice(GUARDADAS);
   if (velhas.length) { const l = await loja('readwrite'); velhas.forEach((v) => l.delete(v.chave)); }

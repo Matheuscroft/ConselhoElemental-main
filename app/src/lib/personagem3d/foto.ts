@@ -63,7 +63,7 @@ async function fotografaViva(X: any, quadro: Quadro): Promise<Foto> {
 
 /** Fotografa a pessoa que está montada em `X` e devolve o desenho como estava. A captura é toda no mesmo quadro: nada pisca na tela. */
 export function fotografa(X: any, forma: Escolhas['forma'], plano: Plano = 'corpo'): Promise<Foto> {
-  if (plano === 'acolhe' || plano === 'atenta') return fotografaViva(X, plano);
+  if (plano === 'busto' || plano === 'atenta') return fotografaViva(X, plano);
   const { r, u, estado: e, cam, cena } = X;
   const antes = { ...e, olhar: [...e.olhar] }, vida = u.uVida.value.clone(), vidaS = u.uVidaS.value.clone(), pisca = u.uPisca.value, clima = u.uClima.value, luz = u.uRecC.value.clone();
   const fundo = r.getClearColor(new T.Color()).clone(), alfa = r.getClearAlpha(), faisca = u.uFaisca.value.clone(), tela = r.getSize(new T.Vector2()), dpr = r.getPixelRatio();
