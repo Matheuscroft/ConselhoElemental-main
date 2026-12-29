@@ -162,6 +162,8 @@
 .repouso-qualidade > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; border: 1px solid rgb(var(--el-muted) / .22); border-radius: 16px; background: rgb(var(--el-canvas) / .45); }
 .repouso-qualidade legend span { color: rgb(var(--el-muted)); }
 .repouso-qualidade button { min-block-size: 48px; padding: 4px 2px; word-spacing: 8em; cursor: pointer; color: inherit; font-family: inherit; font-size: var(--ds-text-micro); line-height: 1.25; background: transparent; border: 1px solid transparent; border-radius: 12px; }
+.repouso-qualidade > div[data-um] { grid-template-columns: minmax(0, 1fr); }
+.repouso-qualidade > div[data-um] button { word-spacing: normal; font-size: var(--ds-text-body); }
 .repouso-qualidade button[aria-pressed='true'] { font-weight: 600; color: #fff; background: var(--ds-escolha); border-color: var(--ds-escolha-fio); }
 .repouso-registro .repouso-detalhes { margin-top: 4px; }
 .repouso-registro .repouso-detalhes > summary > small { margin-left: 0; margin-right: auto; }

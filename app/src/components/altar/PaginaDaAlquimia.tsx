@@ -1,12 +1,13 @@
 /** A Alquimia (ADR-031, seção 20): o laboratório é o desenho e o índice, e cada parte dele abre uma sala, uma por vez. Mora em `/altar?alquimia=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { ELEMENTOS_DA_ALQUIMIA, PERGUNTAS_DA_FASE, SALAS, SITUACOES_DA_ALQUIMIA, TEXTOS_DA_ALQUIMIA, TROCA_DOS_ELEMENTOS, VASOS, emQueFase, metalDoDia, salaDe, type CenaDaAlquimia, type Sala, type SalaId } from '@/lib/altar/guias/alquimia';
 import { CenasDaSala } from './CenasDaSala';
 import { EmCasa, Espagiria } from './OficinaDaAlquimia';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/alquimia/cenas/${id}.webp`;
 const OPUS = '/altar?aba=diario';
@@ -22,7 +23,7 @@ export default function PaginaDaAlquimia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Alquimia"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Alquimia"><VoltaDaPagina pagina="alquimia" /></nav>
     <header className="ds-topo-guia"><h1>Alquimia</h1><p>{TEXTOS_DA_ALQUIMIA.abertura}</p></header>
 
     <section aria-labelledby="alquimia-laboratorio">

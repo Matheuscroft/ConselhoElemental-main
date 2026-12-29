@@ -9,7 +9,7 @@ import { CUIDADO, cerimoniaDe, jeitosPara, type Jeito } from '@/lib/altar/cerimo
 import { TIPOS_DE_OBJETO, poderDe } from '@/lib/altar/consagrados';
 import { desenhoNaMesa, osDaMesa } from '@/lib/altar/mesa';
 import { comecaPelaBencao, grupoDe, palavrasDoObjeto } from '@/lib/altar/meus-caminhos';
-import { INTENCOES, LIMITES, caminhosDe, rituaisDe, type Ritual, type TipoDeObjeto } from '@/lib/altar/tipos';
+import { INTENCOES, LIMITES, caminhosDe, rituaisDe, type PoderId, type Ritual, type TipoDeObjeto } from '@/lib/altar/tipos';
 import { dailyDateKey } from '@/lib/cycles/daily-tracking';
 import { useAppStore } from '@/stores/appStore';
 import { CampoDoCaminho } from './CampoDoCaminho';
@@ -18,10 +18,10 @@ import { FazerRitual } from './FazerRitual';
 import { CampoDaFoto } from './FotoDoObjeto';
 import { useDescartarFotosDosObjetos } from './useDescartarFotos';
 
-export function NovoObjeto({ caminhoInicial, aoFechar, aoChegar }: { caminhoInicial?: string; aoFechar: () => void; /** O objeto foi para o altar. */ aoChegar?: (id: string) => void }) {
+export function NovoObjeto({ caminhoInicial, inicial, aoFechar, aoGuardar, aoChegar }: { caminhoInicial?: string; /** O que já vem escrito, como o talismã montado na oficina. A pessoa pode trocar tudo. */ inicial?: { nome: string; tipo: TipoDeObjeto; paraQue: string; poder: PoderId; frase: string }; aoFechar: () => void; /** O objeto ficou guardado, na mesa do altar ou não. */ aoGuardar?: () => void; /** O objeto foi para o altar. */ aoChegar?: (id: string) => void }) {
   const itens = useAppStore(state => state.altarItens), hoje = dailyDateKey(new Date()), descartar = useDescartarFotosDosObjetos(), caminhos = caminhosDe(itens);
   const [caminhoId, setCaminhoId] = useState(caminhoInicial ?? (caminhos.length === 1 ? caminhos[0].id : undefined)), caminho = caminhos.find(item => item.id === caminhoId), palavras = palavrasDoObjeto(caminhoId, caminhos);
-  const [nome, setNome] = useState(''), [tipo, setTipo] = useState<TipoDeObjeto>('colar'), [paraQue, setParaQue] = useState(''), [poder, setPoder] = useState(() => poderInicial()), [foto, setFoto] = useState<string>(), enviadas = useRef<string[]>([]);
+  const [nome, setNome] = useState(inicial?.nome ?? ''), [tipo, setTipo] = useState<TipoDeObjeto>(inicial?.tipo ?? 'colar'), [paraQue, setParaQue] = useState(inicial?.paraQue ?? ''), [poder, setPoder] = useState(() => inicial ? { ...poderInicial(), poder: inicial.poder, frase: inicial.frase } : poderInicial()), [foto, setFoto] = useState<string>(), enviadas = useRef<string[]>([]);
   const [escolha, setEscolha] = useState<Jeito>(), [quem, setQuem] = useState(''), [como, setComo] = useState(''), [dia, setDia] = useState(hoje), [ritualId, setRitualId] = useState(''), [erro, setErro] = useState(''), [cerimonia, setCerimonia] = useState<Ritual | null>(null);
   const rituais = rituaisDe(itens).filter(ritual => !ritual.guardado), jeitos = jeitosPara(tipo, rituais.length > 0), jeito: Jeito = jeitos.find(item => item.id === escolha)?.id ?? (tipo === 'tatuagem' || comecaPelaBencao(caminho) ? 'bencao' : 'elementos'), meu = rituais.find(ritual => ritual.id === ritualId) ?? rituais[0];
 
@@ -33,7 +33,7 @@ export function NovoObjeto({ caminhoInicial, aoFechar, aoChegar }: { caminhoInic
     if (comigo) loja.marcarComigo(novo.id, true, quando);
     const naMesa = osDaMesa(useAppStore.getState().altarItens).some(item => item.id === novo.id);
     toast(naMesa ? `“${novo.nome}” está no seu altar.` : `“${novo.nome}” está nos seus objetos.`);
-    sair(foto);
+    sair(foto); aoGuardar?.();
     if (naMesa) aoChegar?.(novo.id);
   };
   const seguir = () => {

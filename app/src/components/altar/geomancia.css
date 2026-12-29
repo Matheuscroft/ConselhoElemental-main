@@ -1,0 +1,78 @@
+/* A geomancia (ADR-031, seção 43): a página no Altar e a consulta no Oráculo. Desenho provisório, até o olhar de Fábio. */
+.geo-pontos { display: block; inline-size: 40px; block-size: auto; fill: rgb(var(--el-gold)); }
+.geo-cena { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+.geo-texto { display: grid; gap: 16px; margin: 0; overflow-wrap: anywhere; }
+.geo-texto dt { font-family: var(--ds-font-heading); font-weight: 500; font-size: var(--ds-text-body); color: rgb(var(--el-gold)); }
+.geo-texto dd { margin: 2px 0 0; line-height: 1.6; }
+.geo-folha { display: grid; gap: 18px; padding-block-end: 12px; }
+.geo-nota { margin: 0; font-size: var(--ds-text-small); line-height: 1.5; color: rgb(var(--el-muted)); }
+
+/* A bandeja: dezesseis figuras cavadas na areia. */
+.geo-bandeja { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; inline-size: min(100%, 30rem); aspect-ratio: 960 / 1120; margin: 12px auto; padding: 5% 5.5%; background: url('/compendio/geomancia/cenas/bandeja.webp') center / 100% 100%; border-radius: 18px; }
+.modulo-altar .geo-bandeja button { display: grid; align-content: center; justify-items: center; gap: 4px; min-inline-size: 0; min-block-size: 44px; padding: 2px 0; border: 0; border-radius: 12px; background: none; color: #4a2a12; cursor: pointer; }
+.geo-bandeja .geo-pontos { inline-size: 44%; fill: #6d3f1d; filter: drop-shadow(0 1.5px 0 rgb(255 244 214 / .9)); }
+.geo-bandeja span { font-size: var(--ds-text-small); font-weight: 600; line-height: 1.1; text-align: center; }
+.modulo-altar .geo-bandeja [aria-current] { background: rgb(74 34 10 / .86); color: #ffe9b0; }
+.geo-bandeja [aria-current] .geo-pontos { fill: #ffd36b; filter: drop-shadow(0 0 6px rgb(255 190 70 / .8)); }
+.modulo-altar .geo-bandeja button:focus-visible { outline: 3px solid #4a2a12; outline-offset: -3px; }
+
+/* A figura aberta, com as linhas que se trocam. */
+.geo-montar { display: grid; gap: 4px; }
+.modulo-altar .geo-montar button { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 16px; inline-size: 100%; min-block-size: 48px; padding: 4px 8px; border: 0; border-block-end: 1px solid var(--ds-fio); background: none; color: inherit; text-align: start; cursor: pointer; }
+.geo-montar i { display: flex; justify-content: center; gap: 16px; }
+.geo-montar i::before, .geo-montar i[data-dois]::after { content: ''; inline-size: 14px; block-size: 14px; border-radius: 50%; background: rgb(var(--el-gold)); }
+.geo-montar button > span { line-height: 1.35; }
+.geo-montar small { display: block; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.modulo-altar .geo-outras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.modulo-altar .geo-outras button, .geo-lugares button { display: grid; align-items: center; gap: 12px; inline-size: 100%; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; text-align: start; cursor: pointer; }
+.modulo-altar .geo-outras button { justify-items: center; align-content: start; text-align: center; }
+.geo-outras small, .geo-lugares small, .geo-lugares em, .geo-saiu small { display: block; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.geo-outras strong, .geo-lugares strong, .geo-saiu strong { display: block; font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar :is(.geo-montar, .geo-outras) button:focus-visible, .geo-lugares button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+
+/* A areia que se risca. O dedo arrasta para o lado; para cima e para baixo, a página rola. */
+.geo-ler { scroll-margin-block-start: 76px; }
+.geo-riscar, .geo-leitura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.geo-vez { margin: 0; text-align: center; font-family: var(--ds-font-heading); font-size: var(--ds-text-lead); color: rgb(var(--el-gold)); }
+.geo-areia { display: grid; gap: 10px; }
+.geo-areia > div { display: grid; gap: 2px; }
+.geo-areia button { position: relative; inline-size: 100%; block-size: 60px; padding: 0; overflow: hidden; border: 1px solid #8a5a30; border-radius: 12px; color: #6d3f1d; background: #dcb67c repeating-linear-gradient(176deg, rgb(255 246 214 / .3) 0 3px, transparent 3px 9px, rgb(130 80 40 / .12) 9px 11px, transparent 11px 17px); touch-action: pan-y; user-select: none; cursor: crosshair; }
+.geo-areia button:disabled { opacity: 1; cursor: default; }
+.geo-areia button:focus-visible { outline: 3px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.geo-areia button i { position: absolute; inline-size: 11px; block-size: 11px; margin: -5.5px; border-radius: 50%; background: #6d3f1d; box-shadow: 0 1.5px 0 rgb(255 244 214 / .85); }
+.geo-areia button span { font-weight: 600; }
+.geo-areia small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); text-align: center; }
+.geo-acoes { display: grid; justify-items: center; gap: 6px; }
+
+.geo-saiu { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 18px; }
+.geo-saiu .geo-pontos { inline-size: 100%; }
+.geo-saiu p, .geo-leitura > p { margin: 0; line-height: 1.5; }
+.geo-saiu strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-title); line-height: 1.2; }
+.geo-pergunta { padding-inline-start: 14px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); }
+.geo-leitura > .ds-elo { justify-self: center; }
+
+.geo-escudo { display: grid; gap: 14px; margin: 0; padding: 14px 8px 18px; border: 1px solid var(--ds-fio); border-radius: 14px 14px 48% 48% / 14px 14px 26% 26%; }
+.geo-escudo figcaption { display: flex; justify-content: space-around; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.geo-escudo > div { display: flex; flex-direction: row-reverse; justify-content: space-around; }
+.geo-escudo .geo-pontos { inline-size: min(20px, 9%); }
+.geo-escudo > div:nth-of-type(2) .geo-pontos { inline-size: 22px; }
+.geo-escudo > div:nth-of-type(3) .geo-pontos { inline-size: 26px; }
+.geo-escudo > div:nth-of-type(4) .geo-pontos { inline-size: 34px; }
+.geo-lugares { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.geo-lugares button { grid-template-columns: 34px minmax(0, 1fr); gap: 16px; }
+.geo-lugares .geo-pontos { inline-size: 100%; }
+.geo-lugares button > span { display: grid; gap: 3px; min-width: 0; line-height: 1.45; }
+.geo-lugares [data-juiz] { border-color: rgb(var(--el-gold) / .7); background: rgb(var(--el-gold) / .08); }
+
+/* Duas figuras geram uma terceira. */
+.geo-soma { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: center; gap: 10px; text-align: center; }
+.geo-soma label { display: grid; justify-items: center; gap: 10px; inline-size: 100%; min-width: 0; }
+.geo-soma select { inline-size: 100%; min-block-size: 44px; }
+.geo-soma > b { font-size: var(--ds-text-title); font-weight: 400; color: rgb(var(--el-gold)); }
+
+/* No Oráculo, para quem riscou no papel. */
+.geo-escolher { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.geo-escolher button { display: grid; justify-items: center; align-content: start; gap: 6px; min-inline-size: 0; min-block-size: 60px; padding: 8px 2px; border: 1px solid var(--ds-fio); border-radius: 12px; background: none; color: inherit; }
+.geo-escolher button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.geo-escolher .geo-pontos { inline-size: 26px; }
+.geo-escolher small { font-size: var(--ds-text-small); line-height: 1.15; text-align: center; }

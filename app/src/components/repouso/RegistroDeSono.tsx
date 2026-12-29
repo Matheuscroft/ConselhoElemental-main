@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { ArrowLeft, ChevronRight, Minus, Moon, Plus, Sun } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CloudMoon, Minus, Moon, Plus, Sun } from 'lucide-react';
 import { ArcaneIcon } from '@/components/elemental/ArcaneIcon';
 import { DIAS_PARA_TRAS, LIMITES, QUALIDADES, chaveDoDia, dataDaChave, diasAntes, duracao, horaLocal, periodo, type RegistroDeSono as Registro, type TipoDeSono } from '@/lib/repouso/noites';
 import { RelogioDaNoite } from '@/components/repouso/RelogioDaNoite';
@@ -32,7 +32,7 @@ function Passos({ rotulo, valor, passo, maximo, unidade, aoMudar }: { rotulo: st
 }
 
 /** O registro da noite ou do cochilo: dormi e acordei; o resto é opcional. */
-export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFechar }: { tipo: TipoDeSono; dia: string; editando?: Registro; inicial?: { dormiu: string; acordou: string }; aoFechar: (dia?: string) => void }) {
+export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFechar, aoVerSonhos }: { tipo: TipoDeSono; dia: string; editando?: Registro; inicial?: { dormiu: string; acordou: string }; aoFechar: (dia?: string) => void; /** Leva à aba Sonhos: quem vem do Santuário cai aqui, sem ver as abas. */ aoVerSonhos?: () => void }) {
   const id = useId();
   const hoje = chaveDoDia(new Date()), ontem = chaveDoDia(diasAntes(new Date(), 1));
   const dias = Array.from({ length: DIAS_PARA_TRAS + 1 }, (_, i) => chaveDoDia(diasAntes(new Date(), i)));
@@ -63,7 +63,8 @@ export function RegistroDeSono({ tipo, dia: diaInicial, editando, inicial, aoFec
   };
 
   return <form className="repouso-registro" onSubmit={salvar} noValidate>
-    <button type="button" className="ds-elo" onClick={() => aoFechar()}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
+    <nav className="ds-trilha" aria-label="Navegação do registro"><button type="button" className="ds-elo" onClick={() => aoFechar()}><ArrowLeft size={16} aria-hidden="true" />Voltar</button>
+      {aoVerSonhos && <button type="button" className="ds-elo" onClick={aoVerSonhos}><CloudMoon size={16} aria-hidden="true" />Anotar um sonho</button>}</nav>
     <header className="ds-topo-guia"><h1>{editando ? (ehNoite ? 'Corrigir a noite' : 'Corrigir o cochilo') : (ehNoite ? 'Registrar a noite' : 'Registrar um cochilo')}</h1></header>
     {!ehNoite && <p className="repouso-dica">O cochilo fica guardado à parte e não soma para a meta da noite.</p>}
 

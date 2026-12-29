@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { ArrowLeft, Plus, Sparkles, X } from 'lucide-react';
 import { DIAS_PARA_TRAS, chaveDoDia, dataDaChave, diasAntes, type RegistroDeSono } from '@/lib/repouso/noites';
 import { BASE_DO_SONHO, ETIQUETAS_SUGERIDAS, LIMITES_DO_SONHO, TONS, limparEtiqueta, type TomDoSonho } from '@/lib/repouso/sonhos';
+import { preparoDaNoite } from '@/lib/sopro/ligacoes';
+import { lerPendente } from '@/lib/sopro/pendente';
 import { sonhosNosCiclos } from '@/stores/app/repouso';
 import { useAppStore } from '@/stores/appStore';
 
@@ -21,6 +23,9 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
   const [tom, setTom] = useState<TomDoSonho | null>(dados?.tom ?? null);
   const [lucido, setLucido] = useState(dados?.lucido ?? false), [recorrente, setRecorrente] = useState(dados?.recorrente ?? false), [projecao, setProjecao] = useState(dados?.projecao ?? false);
   const [erro, setErro] = useState('');
+  // O preparo feito no Sopro na véspera traz a pergunta para cima. Quem marca o selo é a pessoa: preparar não é ter acontecido.
+  const registros = useAppStore(state => state.altarRegistros), dono = useAppStore(state => state.user.id), [pendente] = useState(() => lerPendente(dono));
+  const preparo = editando ? undefined : preparoDaNoite(registros, pendente, dia), aconteceu = preparo?.id === 'lucido' ? lucido : projecao, mudarPreparo = preparo?.id === 'lucido' ? setLucido : setProjecao;
 
   const juntar = (bruta: string) => {
     const etiqueta = limparEtiqueta(bruta);
@@ -53,6 +58,11 @@ export function RegistroDeSonho({ dia: diaInicial, editando, aoFechar }: { dia: 
     {!editando && <fieldset className="repouso-dias"><legend>Dia em que acordou</legend>
       <div>{dias.map(chave => <button key={chave} type="button" aria-pressed={dia === chave} aria-label={chave === hoje ? 'Hoje' : dataDaChave(chave).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => setDia(chave)}>
         <span aria-hidden="true">{nomeDoDia(chave, hoje, ontem)}</span></button>)}</div>
+    </fieldset>}
+
+    {preparo && <fieldset className="repouso-qualidade"><legend>{preparo.id === 'lucido' ? 'Você se preparou para um sonho lúcido. Percebeu que estava sonhando?' : 'Você fez o preparo da projeção. Sentiu que saiu do corpo?'}</legend>
+      <div data-um=""><button type="button" aria-pressed={aconteceu} onClick={() => mudarPreparo(!aconteceu)}>Sim, aconteceu</button></div>
+      <p className="repouso-dica">Se não aconteceu, siga em frente. É assim na maioria das noites.</p>
     </fieldset>}
 
     <fieldset className="repouso-qualidade"><legend>Tom <span>(opcional)</span></legend>

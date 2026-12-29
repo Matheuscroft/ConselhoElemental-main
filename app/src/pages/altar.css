@@ -57,15 +57,18 @@
 .altar-relogio { font-variant-numeric: tabular-nums; color: rgb(var(--el-muted)); }
 .altar-sopro { inline-size: 72px; block-size: 72px; border-radius: 50%; border: 1px solid var(--elem-acento); background: radial-gradient(circle, var(--elem-acento), transparent 70%); opacity: .55; scale: .7; transition: scale var(--altar-passo) linear; }
 .altar-sopro[data-fase='inspirar'] { scale: 1.15; }
+.altar-sopro[data-guia] { scale: var(--altar-ate); }
+.altar-fala { min-block-size: 3em; text-align: center; text-wrap: balance; }
 .altar-pe { display: flex; justify-content: space-between; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { .altar-sopro { transition: none; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .altar-sopro, .altar-sopro[data-guia] { transition: none; scale: 1; } }
 
 /* Fase 2: pontos do dia e repetição nos Ciclos. */
 .modulo-altar .altar-ganho { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font-size: var(--ds-text-small); }
 .modulo-altar .altar-repetir { display: grid; gap: 12px; min-width: 0; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 10%); }
 
 /* Fase 3: objetos consagrados. */
-@media (max-width: 30rem) { .modulo-altar > .abas-pagina > button { padding-inline: 2px; letter-spacing: 0; } }
+/* São seis: no celular, duas fileiras de três. */
+@media (max-width: 30rem) { .modulo-altar > .abas-pagina { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .modulo-altar > .abas-pagina > button:nth-child(4)::before { content: none; } }
 .modulo-altar .altar-comigo { min-width: 0; padding-block-end: 10px; }
 .modulo-altar .altar-efeito { display: grid; justify-items: start; gap: 8px; min-width: 0; padding-inline-start: 12px; border-inline-start: 2px solid rgb(var(--el-gold) / .5); overflow-wrap: anywhere; }
 .modulo-altar .altar-efeito p { margin: 0; }
@@ -274,7 +277,12 @@
 .arvore > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: rgb(var(--el-gold) / .3); stroke-width: .8; }
 .arvore line { transition: stroke var(--ds-duration-reveal) var(--ds-ease); }
 .arvore line[data-aceso] { stroke: rgb(var(--sefira)); stroke-width: 1.6; }
-.arvore > svg circle { stroke-dasharray: 2 3; fill: rgb(var(--el-canvas)); }
+/* A Daath fica no desenho, sem número e sem cor: não é uma das dez. */
+.arvore-daath { position: absolute; display: grid; justify-items: center; inline-size: 60px; min-block-size: 48px; translate: -50% -17px; color: rgb(var(--el-muted)); text-decoration: none; }
+.arvore-daath i { inline-size: 32px; block-size: 32px; border: 2px dotted rgb(var(--el-gold) / .75); border-radius: 50%; background: rgb(var(--el-canvas)); }
+.arvore-daath span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .7); font-size: var(--ds-text-small); font-style: italic; line-height: 1.25; }
+.arvore-daath:focus-visible { outline: none; }
+.arvore-daath:focus-visible i { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 3px; }
 .arvore button { position: absolute; display: grid; justify-items: center; inline-size: 76px; padding: 0; translate: -50% -23px; border: 0; background: none; color: rgb(var(--sefira)); cursor: pointer; }
 .arvore i { display: grid; place-items: center; inline-size: 46px; block-size: 46px; border: 1px solid rgb(var(--sefira) / .7); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(var(--sefira) / .3), rgb(var(--sefira) / .08)), rgb(var(--el-canvas)); transition: box-shadow var(--ds-duration-reveal) var(--ds-ease); }
 .arvore button > span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .7); font-size: var(--ds-text-small); line-height: 1.25; color: rgb(var(--el-muted)); }
@@ -524,6 +532,21 @@
 .runas-guardada { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .runas-guardada > svg { flex: none; color: rgb(var(--el-gold)); }
 
+/* A roda do samsara, no Budismo: toca-se na pintura inteira, e a parte aberta fica acesa. */
+.samsara-roda { margin-block-start: 14px; cursor: pointer; }
+.samsara-roda ~ .ds-fichas { justify-content: center; }
+.samsara-roda > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 20px; fill: rgb(var(--el-canvas) / .5); pointer-events: none; }
+.samsara-roda button { min-inline-size: 44px; min-block-size: 44px; translate: -50% -50%; border: 1.5px solid rgb(255 255 255 / .55); border-radius: 50%; }
+.samsara-roda [aria-current] { border: 3px solid rgb(var(--el-gold)); box-shadow: 0 0 16px rgb(var(--el-gold) / .8), inset 0 0 10px rgb(var(--el-gold) / .5); }
+.samsara-roda button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.samsara-agora { display: grid; gap: 2px; margin-block: 12px 14px; text-align: center; }
+.samsara-agora span { color: rgb(var(--el-muted)); }
+.samsara-corrente { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
+.samsara-corrente li { position: relative; display: grid; gap: 2px; padding: 10px 14px 10px 42px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 14px; transition: opacity var(--ds-duration-reveal) var(--ds-ease); }
+.samsara-corrente li::before { content: ''; position: absolute; inset-inline-start: 14px; inset-block: 12px -22px; inline-size: 12px; border: 2.5px solid rgb(var(--el-gold) / .75); border-radius: 999px; }
+.samsara-corrente li:last-child::before { inset-block-end: 12px; }
+.samsara-corrente [data-apagado] { opacity: .42; }
+.samsara-corrente[data-solto] li:nth-child(2)::before { inset-block-end: 12px; box-shadow: 0 0 12px rgb(var(--el-gold)); }
 /* A Wicca: o altar usa `.casa-bruxa`; aqui, o que é só dela. */
 .wicca-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wicca-oito img { block-size: 56px; }
@@ -604,9 +627,6 @@
 @media (min-width: 480px) { .anjos .anjos-72, .anjos .anjos-selos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Daimon, gênio e anjo da guarda (ADR-031, seção 21). */
-.compendio-ficha .guarda-lado > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.guarda-lado dd { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
-.guarda-lado small { font-size: var(--ds-text-small); color: rgb(var(--el-gold)); }
 .guarda-tempo { display: grid; gap: 16px; margin: 0; padding: 0 0 0 18px; border-inline-start: 1px solid rgb(var(--el-gold) / .5); list-style: none; }
 .guarda-tempo li { position: relative; display: grid; gap: 2px; }
 .guarda-tempo li::before { content: ''; position: absolute; inset-inline-start: -23px; inset-block-start: .5em; inline-size: 9px; block-size: 9px; border-radius: 50%; background: rgb(var(--el-gold)); }
@@ -676,7 +696,23 @@
 .taoismo-sinal { font-size: var(--ds-text-hero); line-height: 1.1; color: rgb(var(--el-gold)); text-align: center; }
 .taoismo-contas b { margin-inline-end: 8px; font-size: var(--ds-text-title); font-weight: 500; }
 .taoismo-oito { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (prefers-reduced-motion: reduce) { .taoismo-gira { transition: none; } }
+.taoismo-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.taoismo-lamparina { overflow: visible; }
+.taoismo-luz-da-lamparina, .taoismo-chama, .taoismo-oleo { transition: scale var(--ds-duration-reveal) var(--ds-ease), opacity var(--ds-duration-reveal) var(--ds-ease), translate var(--ds-duration-reveal) var(--ds-ease); }
+.taoismo-luz-da-lamparina { transform-origin: 120px 104px; }
+.taoismo-luz-da-lamparina[data-nivel='0'] { scale: .5; opacity: .45; }
+.taoismo-luz-da-lamparina[data-nivel='1'] { scale: .8; opacity: .75; }
+.taoismo-chama { transform-origin: 120px 138px; }
+.taoismo-chama[data-nivel='0'] { scale: .45; }
+.taoismo-chama[data-nivel='1'] { scale: .75; }
+.taoismo-gente { fill: rgb(38 62 88); stroke: rgb(var(--el-gold) / .7); stroke-width: 2; }
+.taoismo-chao { fill: rgb(var(--el-gold) / .7); }
+.taoismo-sobe { fill: none; stroke: rgb(255 246 214 / .75); stroke-width: 2.5; stroke-linecap: round; }
+.taoismo-pe { fill: rgb(96 66 30); stroke: rgb(var(--el-gold)); stroke-width: 2; }
+.taoismo-ponto { fill: rgb(20 32 52); stroke: rgb(var(--el-gold)); stroke-width: 2; }
+.taoismo-ponto[data-aceso] { fill: rgb(255 246 214); }
+.taoismo-aberto .taoismo-fio { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .taoismo-gira, .taoismo-luz-da-lamparina, .taoismo-chama, .taoismo-oleo { transition: none; } }
 
 /* A Magia do Caos (ADR-031, seção 25): a estrela usa `.casa-bruxa`, e a roda das cores, `.wicca-circulo`. */
 .caos-frase { margin: 0; text-align: center; }
@@ -801,6 +837,56 @@
 .elemental-hoje p { margin: 0; text-align: center; }
 .elemental-mundo { gap: 32px; }
 
+/* A magia natural: a linha do tempo, o teste e a peneira. */
+.modulo-altar .natural-tempo { display: grid; gap: 20px; margin: 8px 0 16px; padding: 0 0 0 20px; border-inline-start: 2px solid rgb(var(--el-gold) / .4); list-style: none; }
+.natural-tempo li { position: relative; }
+.natural-tempo li::before { content: ''; position: absolute; inset-block-start: 8px; inset-inline-start: -26px; inline-size: 10px; block-size: 10px; border-radius: 50%; background: rgb(var(--el-gold)); }
+.natural-tempo b { color: rgb(var(--el-gold)); font-weight: 500; }
+.natural-tempo :is(h3, p) { margin: 0; }
+.natural-teste { margin-block-start: 16px; }
+.natural-peneira > h3 { margin: 20px 0 12px; font-size: var(--ds-text-title); text-align: center; text-wrap: balance; }
+.natural-peneira > h3:focus { outline: none; }
+.natural-peneira > h3 small { display: block; margin-block-end: 4px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.natural-peneira .cenas-gestos button { text-align: center; }
+.modulo-altar .natural-monte h4 { margin: 16px 0 8px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .natural-monte ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.natural-monte li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; }
+.natural-monte svg { margin-block-start: 4px; color: rgb(var(--el-gold)); }
+
+/* O som, a voz e a palavra (ADR-031, seção 41): o vale usa `.casa-bruxa`; aqui, as letras, a prateleira, a placa de areia e as etiquetas do que tem prova. */
+.modulo-altar .som-razoes dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.som-razoes small, .som-dizem summary small { padding: 1px 8px 2px; border: 1px solid var(--ds-fio); border-radius: 999px; font-size: var(--ds-text-small); font-weight: 400; color: rgb(var(--el-muted)); white-space: nowrap; }
+.som-razoes [data-prova='medido'], .som-dizem [data-veredito='sim'] { border-color: rgb(var(--el-gold) / .6); color: rgb(var(--el-gold)); }
+.som-dizer > .ds-campo { margin-block-start: 12px; }
+.modulo-altar .som-trocas { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.som-trocas li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 4px 8px; padding: 12px; border: 1px solid var(--ds-fio); border-radius: 12px; }
+.som-trocas span { grid-column: 1 / -1; color: rgb(var(--el-muted)); text-decoration: line-through; text-decoration-color: rgb(var(--el-gold) / .5); }
+.som-trocas svg { margin-block-start: 4px; color: rgb(var(--el-gold)); }
+.som-trocas strong { font-weight: 500; }
+.som-letras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; inline-size: 100%; max-inline-size: 26rem; margin: 16px auto 0; }
+@media (min-width: 440px) { .som-letras { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.som-letras button { min-block-size: 52px; padding: 0; white-space: nowrap; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-title); cursor: pointer; }
+.som-letras button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.som-letras button:focus-visible, .som-prateleira button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .6); outline-offset: 2px; }
+.modulo-altar .som-lugares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modulo-altar .som-mapa { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 8px; margin: 12px 0 0; }
+.som-mapa > div { display: flex; align-items: baseline; gap: 8px; }
+.modulo-altar .som-passos { display: grid; gap: 8px; margin: 12px 0; padding-inline-start: 1.4rem; list-style: decimal; }
+.som-passos li::marker { color: rgb(var(--el-gold)); }
+.som-prateleira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 16px; }
+.som-prateleira button { display: grid; gap: 4px; padding: 4px 4px 8px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; }
+.som-prateleira img { display: block; inline-size: 100%; block-size: auto; border-radius: 10px; }
+.som-prateleira button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.som-instrumento { display: grid; gap: 14px; justify-items: center; }
+.som-instrumento > :not(.ds-botao) { inline-size: 100%; }
+.som-instrumento header { text-align: center; }
+.modulo-altar .som-instrumento h3, .som-instrumento header p { margin: 0; }
+.som-instrumento[data-toca] > img { animation: som-treme .16s linear infinite; }
+@keyframes som-treme { 25% { translate: -1px 0; } 75% { translate: 1px 0; } }
+.som-placa { display: block; inline-size: 100%; max-inline-size: 22rem; block-size: auto; aspect-ratio: 1; margin: 16px auto 0; border: 1px solid rgb(var(--el-gold) / .5); border-radius: 6px; background: radial-gradient(circle, rgb(var(--el-gold) / .16), rgb(var(--el-canvas) / .7)); color: rgb(var(--el-gold)); box-shadow: 0 10px 30px rgb(0 0 0 / .4); }
+.som-dizem { display: grid; gap: 8px; margin-block-start: 12px; }
+@media (prefers-reduced-motion: reduce) { .som-instrumento[data-toca] > img { animation: none; } }
+
 /* "Como estou hoje?", o jin do Taoismo e as duas salas novas da Alquimia (ADR-031, seção 38). A roda usa `.wicca-circulo`; a luz gira até o quarto do elemento. */
 .corpo-roda > b { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 90deg, rgb(var(--el-canvas) / .74) 90deg 360deg); rotate: var(--giro); transition: rotate var(--ds-duration-settle) ease; pointer-events: none; }
 .corpo-roda button { inline-size: max-content; translate: -50% -50%; place-content: center; }
@@ -831,6 +917,7 @@
 @media (prefers-reduced-motion: reduce) { .corpo-roda > b { transition: none; } .corpo-minuto li > i { animation: none; } }
 
 /* O que é magia (ADR-031, seção 34): as cinco cores são dos raios do prisma, e não de elemento. */
+.wicca-forca { scroll-margin-block-start: 76px; }
 .magia-respostas { display: grid; gap: 12px; scroll-margin-block-start: 72px; }
 .magia-prisma, .magia-velas { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; border-radius: 20px; overflow: hidden; }
 .magia-prisma > img, .magia-velas > img { display: block; inline-size: 100%; block-size: auto; }
@@ -889,6 +976,9 @@
 @media (prefers-reduced-motion: reduce) { .popular-fita g { transition: none; } }
 
 /* O feng shui: os nove quadrados sobre a casa, com a porta na parede de baixo. */
+.corpus-grego { font-family: 'Palatino Linotype', 'Times New Roman', serif; font-size: var(--ds-text-hero); line-height: 1.2; color: #f0d79a; text-shadow: 0 0 24px rgb(240 200 110 / .45); overflow-wrap: anywhere; }
+.corpus-palavra h3 { margin: 0; text-align: center; }
+.corpus-palavra dd { text-align: start; }
 .fengshui-planta { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-block: 16px 22px; padding: 6px; border: 3px solid rgb(228 200 140 / .7); border-radius: 6px; }
 .fengshui-planta button { display: grid; align-content: center; justify-items: center; gap: 4px; min-inline-size: 0; min-block-size: 84px; padding: 6px 2px; border: 1px solid color-mix(in srgb, var(--area) 55%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--area) 22%, rgb(10 14 32)); color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .fengshui-planta strong { font-size: var(--ds-text-micro); font-weight: 600; overflow-wrap: anywhere; }
@@ -949,3 +1039,367 @@
 :is(.yoga-doze, .yoga-tipos) button:focus-visible, .yoga-sugestao a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; border-radius: 14px; }
 @media (min-width: 40rem) { .yoga-doze { grid-template-columns: repeat(4, minmax(0, 1fr)); } .yoga-tipos { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .yoga-sol { transition: none; } .yoga-ar i { animation: none !important; } }
+
+/* A Kundalini (ADR-031, seção 39): o corpo é uma pintura, e os canais, as flores e a serpente são um desenho por cima. As cores da Lua, do Sol e do néctar são da página, e não de elemento. */
+.kund { --lua: #b9ccff; --sol: #ffb65c; --meio: #ffeab8; scroll-margin-block-start: 12px; }
+.kund-corpo { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.kund-corpo > img, .kund-cena { display: block; inline-size: 100%; block-size: auto; border-radius: 20px; }
+.kund-cena { inline-size: min(100%, 34rem); margin: 0 auto 14px; }
+.kund-corpo svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.kund-fio, .kund-subindo, .kund-volta { fill: none; stroke-linecap: round; }
+.kund-fio { stroke-width: 2.6; opacity: .8; transition: opacity .5s, stroke-width .5s; }
+:is(.kund-fio, .kund-fios button)[data-fio='ida'] { --tom: var(--lua); }
+:is(.kund-fio, .kund-fios button)[data-fio='pingala'] { --tom: var(--sol); }
+:is(.kund-fio, .kund-fios button)[data-fio='sushumna'] { --tom: var(--meio); }
+.kund-fio { stroke: var(--tom); }
+.kund-fio[data-fio='sushumna'] { stroke-width: 1.6; opacity: .5; }
+.kund-corpo:is([data-foco='ida'], [data-foco='pingala'], [data-foco='sushumna'], [data-foco='nectar']) .kund-fio { opacity: .2; }
+.kund-corpo:is([data-foco='ida'], [data-foco='pingala'], [data-foco='sushumna']) .kund-fio[data-foco] { opacity: 1; stroke-width: 4.6; stroke-dasharray: 12 7; animation: kund-corre 1.1s linear infinite; }
+@keyframes kund-corre { to { stroke-dashoffset: -19; } }
+.kund-subindo { stroke: #ffe08a; stroke-width: 4.4; stroke-dasharray: 1 1.2; stroke-dashoffset: calc(1 - var(--sobe)); opacity: calc(var(--sobe) * 12); transition: stroke-dashoffset var(--ritmo) ease-in-out; }
+.kund-flor { transition: opacity .6s; }
+.kund-petala { fill: color-mix(in srgb, var(--cor) 38%, #1c1b4e); stroke: var(--cor); stroke-width: .8; transition: fill .6s; }
+.kund-miolo { fill: #17184a; stroke: var(--cor); stroke-width: 1.2; transition: fill .6s; }
+.kund-luz { fill: var(--cor); opacity: 0; filter: blur(9px); transition: opacity .8s; }
+.kund-flor[data-acesa] .kund-petala { fill: var(--cor); stroke: #fff8e6; }
+.kund-flor[data-acesa] .kund-miolo { fill: #fff8e6; }
+.kund-flor[data-acesa] .kund-luz { opacity: .6; }
+.kund-volta { stroke: #e9b84e; stroke-width: 4.2; }
+.kund-cabeca { fill: #ffd470; translate: 0 var(--altura); transition: translate var(--ritmo) ease-in-out; }
+.kund-cabeca ellipse { fill: #3a1a30; }
+.kund-dorso { fill: #c87a2c; }
+.kund > .altar-quieto { margin-block: 10px 14px; }
+.kund-lingua { fill: none; stroke: #ff7a6a; stroke-width: 1.2; }
+.kund-corpo[data-foco='serpente'] .kund-volta { stroke: #ffe08a; }
+.kund-sol, .kund-nectar { opacity: 0; transition: opacity .8s; }
+.kund-corpo[data-foco='nectar'] :is(.kund-sol, .kund-nectar) { opacity: 1; }
+.kund-corpo[data-foco='nectar'] .kund-flor { opacity: .4; }
+.kund-nectar { fill: #eaf1ff; }
+.kund-gota { fill: #cfe0ff; animation: kund-pinga 3.6s ease-in infinite; animation-delay: calc(var(--n) * 1.2s); }
+@keyframes kund-pinga { 0% { translate: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { translate: 0 172px; opacity: 0; } }
+.kund-corpo button { position: absolute; display: flex; align-items: center; gap: 2px; inline-size: 50%; min-block-size: 44px; padding: 0; translate: 0 -50%; border: 0; background: none; color: rgb(var(--el-text)); cursor: pointer; }
+.kund-corpo button[data-lado='direita'] { inset-inline-start: calc(50% - 22px); }
+.kund-corpo button[data-lado='esquerda'] { inset-inline-end: calc(50% - 22px); flex-direction: row-reverse; }
+.kund-corpo button i { flex: none; inline-size: 44px; block-size: 44px; border-radius: 50%; }
+.kund-corpo button span { padding: 1px 9px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .8); font-size: var(--ds-text-small); line-height: 1.4; white-space: nowrap; }
+.kund-corpo button[aria-pressed='true'] span { background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); }
+.kund-corpo button:focus-visible { outline: none; }
+.kund-corpo button:focus-visible i { outline: 2px solid rgb(var(--el-gold)); }
+.modulo-altar .kund-fios { display: flex; flex-wrap: wrap; justify-content: center; }
+.modulo-altar .kund-fios button { display: inline-flex; align-items: center; gap: 8px; }
+.kund-fios i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--tom, #ffd470); }
+.kund-fios [data-fio='nectar'] { --tom: #eaf1ff; }
+.kund-conta { min-block-size: 9.5rem; margin-block: 14px; text-align: center; }
+.kund-conta :is(h2, h3, p) { margin: 0; }
+.kund-conta :is(h2, h3) { font-size: var(--ds-text-lead); }
+.kund-conta > * + * { margin-block-start: 6px; }
+.kund-conta .kund-tema { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.kund-lados + .kund-conta { min-block-size: 7.5rem; }
+.kund-parar { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2em; list-style: disc; }
+.kund-calmas { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.kund-calmas a { display: grid; gap: 2px; min-block-size: 44px; padding: 10px 14px; border: 1px solid var(--ds-fio); border-radius: 16px; color: inherit; text-decoration: none; }
+.kund-calmas strong { font-weight: 500; }
+.kund-calmas small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.kund-calmas a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+@media (min-width: 40rem) { .kund-calmas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .modulo-altar .kund-lados { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .kund-corpo * { animation: none !important; transition: none !important; } .kund-gota { translate: 0 calc(20px + var(--n) * 50px); } }
+
+/* A aba Explorar (AJ.53): nove portas, pontes e o céu que as liga. */
+.modulo-altar [data-porta] { --porta: 213 182 111; }
+.modulo-altar [data-porta='bruxaria'] { --porta: 127 196 154; }
+.modulo-altar [data-porta='asiatica'] { --porta: 240 163 181; }
+.modulo-altar [data-porta='antiga'] { --porta: 232 178 124; }
+.modulo-altar [data-porta='popular'] { --porta: 242 207 91; }
+.modulo-altar [data-porta='afro'] { --porta: 240 138 107; }
+.modulo-altar [data-porta='indigena'] { --porta: 143 199 184; }
+.modulo-altar [data-porta='crista'] { --porta: 169 196 255; }
+.modulo-altar [data-porta='moderna'] { --porta: 195 162 245; }
+.porta-desenho { display: block; inline-size: 55%; block-size: auto; aspect-ratio: 1; fill: none; stroke: rgb(var(--porta, var(--el-gold))); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.porta-medalha { display: grid; place-items: center; flex: none; inline-size: 84px; aspect-ratio: 1; border: 1.5px solid rgb(var(--porta)); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgb(var(--porta) / .24), rgb(var(--el-canvas)) 78%); box-shadow: inset 0 0 0 4px rgb(var(--el-canvas)), inset 0 0 0 5px rgb(var(--porta) / .4); transition: scale var(--ds-duration-press) ease-out; }
+.portas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; margin-block-start: 14px; }
+.porta { display: grid; justify-items: center; align-content: start; gap: 5px; min-inline-size: 0; color: inherit; text-align: center; text-decoration: none; }
+.porta strong { font-size: var(--ds-text-small); font-weight: 500; line-height: 1.25; }
+.porta small { font-size: var(--ds-text-micro); color: rgb(var(--el-muted)); }
+.porta:active .porta-medalha { scale: .95; }
+.porta:focus-visible { outline: none; }
+.porta:focus-visible .porta-medalha { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.pontes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 14px 4px; }
+.pontes a { display: flex; align-items: center; gap: 10px; min-block-size: 54px; padding: 8px 12px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 14px; background: rgb(var(--el-gold) / .06); color: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; }
+.pontes .porta-desenho { flex: none; inline-size: 28px; }
+.modulo-altar .capas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 14px 0 4px; padding: 0; list-style: none; }
+/* Sobrando uma, a primeira ocupa a linha. */
+@media (max-width: 39.99rem) { .capas > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .capas > li:first-child:nth-last-child(odd) img { aspect-ratio: 2 / 1; } }
+.capas a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+.capas img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; margin-block-end: 4px; border-radius: 14px; object-fit: cover; }
+.capas strong { font-weight: 500; line-height: 1.25; }
+.capas small { font-size: var(--ds-text-small); line-height: 1.4; color: rgb(var(--el-muted)); }
+:is(.pontes, .capas, .porta-parte, .ponte-vozes) a:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.porta-aberta { display: contents; }
+.porta-aberta > header .porta-medalha { margin: 0 auto 10px; }
+.modulo-altar .porta-dizeres { display: grid; gap: 14px; margin: 0; }
+.porta-dizeres dt { font-family: var(--ds-font-heading); color: rgb(var(--el-gold)); }
+.porta-dizeres dd { margin: 2px 0 0; line-height: 1.55; }
+.porta-parte { margin-block-start: 18px; }
+.porta-parte h3 { margin: 0 0 8px; font-size: var(--ds-text-body); font-weight: 500; color: rgb(var(--el-gold)); }
+.modulo-altar .porta-parte ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.porta-parte a { display: inline-flex; align-items: center; min-block-size: 44px; padding: 4px 14px; border: 1px solid rgb(var(--porta) / .35); border-radius: 22px; color: inherit; font-size: var(--ds-text-small); line-height: 1.25; text-decoration: none; }
+.porta-parte a[data-meu] { background: rgb(var(--porta) / .2); border-color: rgb(var(--porta)); }
+.ceu-pontes { position: relative; block-size: 400px; inline-size: min(100%, 30rem); margin: 0 auto 12px; }
+.ceu-pontes > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: rgb(255 255 255 / .55); }
+.ceu-pontes line { stroke: rgb(var(--el-gold) / .22); stroke-width: 1; }
+.ceu-pontes line[data-aceso] { stroke: rgb(var(--el-gold)); stroke-width: 2; stroke-dasharray: 400; animation: ceu-fio 900ms ease-out both; }
+.ceu-pontes .porta { position: absolute; inline-size: 88px; translate: -50% -32px; gap: 2px; transition: opacity 200ms ease-out; }
+.ceu-pontes .porta-medalha { inline-size: 60px; background-color: rgb(var(--el-canvas)); }
+.ceu-pontes .porta strong { padding: 0 7px; border-radius: 9px; background: rgb(var(--el-canvas) / .85); }
+.ceu-pontes .porta[data-apagada] .porta-medalha { opacity: .35; }
+.ceu-pontes .porta[data-apagada] strong { color: rgb(var(--el-muted)); }
+@keyframes ceu-fio { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.modulo-altar .ponte-vozes { display: grid; margin: 0; padding: 0; list-style: none; }
+.ponte-vozes a { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding-block: 12px; color: inherit; text-decoration: none; }
+.ponte-vozes li + li a { border-block-start: 1px solid var(--ds-fio); }
+.ponte-vozes .porta-medalha { inline-size: 52px; }
+.ponte-vozes a > span:last-child { display: grid; gap: 2px; line-height: 1.45; }
+.ponte-vozes strong { font-weight: 600; color: rgb(var(--porta)); }
+.ponte-vozes small { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+@media (min-width: 40rem) { .modulo-altar .capas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pontes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .porta-medalha, .ceu-pontes .porta { transition: none; } .ceu-pontes line[data-aceso] { animation: none; } }
+/* ADR-031, seção 45: a Goécia. */
+.goe-abertura { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.goe-vaso { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.goe-vaso > img { display: block; inline-size: 100%; block-size: auto; }
+.goe-vaso > img + img { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
+.goe-vaso[data-aberto] > img + img { opacity: 1; }
+.goe-vaso > div { position: absolute; inset: 0; }
+.goe-vaso i { position: absolute; inset-inline-start: 50%; inset-block-start: 23%; inline-size: 7px; block-size: 7px; margin: -3.5px; border-radius: 50%; background: #fffdf2; box-shadow: 0 0 9px 3px var(--cor); opacity: 0; }
+.goe-vaso[data-aberto] i { inset-inline-start: var(--x); inset-block-start: var(--y); opacity: .9; transition: inset-inline-start 1.5s cubic-bezier(.15, .7, .3, 1), inset-block-start 1.5s cubic-bezier(.1, .8, .3, 1), opacity .3s; transition-delay: calc(var(--n) * 70ms); }
+.goe-fala { max-inline-size: 34rem; min-block-size: 4.6em; margin: 0; }
+.goe-cena { display: block; inline-size: min(100%, 34rem); block-size: auto; margin: 0 auto 14px; border-radius: 20px; }
+.modulo-altar .goe-fichas { display: flex; flex-wrap: wrap; justify-content: center; margin-block: 14px; }
+.goe-mascara { position: relative; inline-size: min(100%, 22rem); aspect-ratio: 13 / 15; margin-inline: auto; overflow: hidden; border-radius: 16px; touch-action: pan-y; }
+.goe-mascara > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.goe-papel { position: absolute; inset: 0; display: grid; place-items: center; background: #ecdbb8; clip-path: inset(0 calc(100% - var(--corte)) 0 0); }
+.goe-papel img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.goe-papel img[data-selo] { inline-size: 70%; block-size: auto; filter: brightness(0) opacity(.8); }
+.goe-mascara > i { position: absolute; inset-block: 0; inset-inline-start: var(--corte); inline-size: 3px; margin-inline-start: -1.5px; background: rgb(var(--el-gold)); }
+.goe-mascara > i::after { content: '‹ ›'; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; display: grid; place-items: center; inline-size: 44px; block-size: 44px; translate: -50% -50%; border-radius: 50%; background: rgb(var(--el-gold)); color: rgb(var(--el-canvas)); font-size: var(--ds-text-lead); font-style: normal; line-height: 1; }
+.goe-mascara > span { position: absolute; inset-block-end: 10px; padding: 1px 10px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); }
+.goe-mascara > span[data-lado='livro'] { inset-inline-start: 10px; }
+.goe-mascara > span[data-lado='antes'] { inset-inline-end: 10px; }
+.goe-mascara input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.goe-mascara:has(input:focus-visible) { outline: 2px solid rgb(var(--el-gold)); outline-offset: 3px; }
+.goe-conta { display: grid; gap: 8px; align-content: start; min-block-size: 8rem; margin-block: 14px; text-align: center; }
+.goe-conta > * { margin: 0; }
+[id^='goecia-'] { scroll-margin-block-start: 84px; }
+.goe-conta .goe-tema { font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.goe-chao { position: relative; inline-size: min(100%, 27rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.goe-chao > img { display: block; inline-size: 100%; block-size: auto; }
+.goe-chao svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; stroke: #f0d9a0; stroke-width: 1.6; stroke-linejoin: round; }
+.goe-chao [data-parte] { cursor: pointer; transition: opacity .4s, filter .4s; }
+.goe-chao[data-foco] [data-parte]:not([data-foco]) { opacity: .28; }
+.goe-chao [data-parte][data-foco] { filter: drop-shadow(0 0 5px #ffd98a); }
+.goe-fundo { fill: rgb(10 8 30 / .42); stroke: none; }
+.goe-alvo { stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+.goe-alvo-cheio { fill: transparent; stroke: none; pointer-events: all; }
+.goe-corpo { stroke: #e8b93c; stroke-width: 7.4; stroke-linecap: round; }
+.goe-letras { stroke: #3a2410; stroke-width: 3; stroke-dasharray: 1.2 2.6 2.4 2 .8 3; }
+.goe-cabeca { fill: #f6d060; stroke: #3a2410; stroke-width: .8; }
+.goe-ponto { fill: #7ad0c0; stroke: none; }
+.goe-mestre { fill: #b8322e; }
+.goe-verde { fill: #14503c; }
+.goe-ouro { fill: #d9a23c; stroke: #fff0c0; }
+.goe-bronze { fill: #b8702c; stroke: #ffd99a; }
+.goe-faixa { fill: #a8242a; stroke: none; }
+.goe-seu { margin-block-end: 14px; }
+.goe-seu > span { position: absolute; inset-inline: 12%; inset-block-start: 4%; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; animation: goe-guarda 1.1s ease-in; }
+@keyframes goe-guarda { 0%, 25% { opacity: 1; } 100% { opacity: 0; translate: 0 74px; scale: .1; } }
+@media (prefers-reduced-motion: reduce) { .goe-vaso * { animation: none !important; transition: none !important; } }
+/* ADR-031, seção 46: a Teurgia. */
+.teu-pavio { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.teu-pavio > img, .teu-jardim > img, .teu-escada > img, .teu-luz > img { display: block; inline-size: 100%; block-size: auto; }
+.teu-pavio svg, .teu-jardim svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.teu-vela { translate: 0 130px; }
+.teu-brasa { fill: #7a3a2c; }
+.teu-chama { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; scale: .1; }
+.teu-clarao { opacity: 0; }
+.teu-fumaca { fill: none; stroke: #e8dcf4; stroke-width: 11; stroke-linecap: round; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; filter: blur(3px); }
+.teu-pavio[data-aceso] .teu-vela { translate: 0 0; transition: translate 1.6s ease-out; }
+.teu-pavio[data-aceso] .teu-brasa { fill: #ff8a3c; transition: fill 1.2s; }
+.teu-pavio[data-aceso] .teu-fumaca { animation: teu-sobe 2.6s 1.2s ease-in-out; }
+.teu-pavio[data-aceso] .teu-chama { opacity: 1; scale: 1; transition: opacity .2s 3s, scale .7s 3s cubic-bezier(.2, 1.6, .4, 1); }
+.teu-pavio[data-aceso] .teu-clarao { opacity: 1; transition: opacity 1.4s 3s; }
+@keyframes teu-sobe { 0% { opacity: 0; stroke-dashoffset: 1; stroke: #e8dcf4; } 20% { opacity: .75; } 55% { opacity: .75; stroke-dashoffset: 0; stroke: #e8dcf4; } 75% { opacity: 1; stroke-dashoffset: 0; stroke: #ffb45a; } 100% { opacity: 0; stroke-dashoffset: 0; stroke: #ffb45a; } }
+.teu-escada { position: relative; inline-size: min(100%, 25rem); margin: 14px auto; overflow: hidden; border-radius: 20px; }
+.modulo-altar .teu-escada button { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); inline-size: 36%; aspect-ratio: 1.05; translate: -50% -46%; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; }
+.teu-escada button span { position: absolute; inset-inline-start: 50%; inset-block-start: 84%; padding: 1px 11px 2px; translate: -50% 0; border: 1px solid transparent; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); white-space: nowrap; }
+.teu-escada button:last-child span { inset-block-start: 72%; }
+.teu-escada + .goe-conta:empty { min-block-size: 0; margin: 0; }
+.teu-escada button[aria-pressed='true'] span { border-color: rgb(var(--el-gold)); }
+.teu-escada button:focus-visible { outline: none; }
+.teu-escada button:focus-visible span { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+.teu-luz { inline-size: min(100%, 30rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.teu-luz > img { animation: 4.5s ease-in-out both; }
+.teu-luz[data-luz='deuses'] > img { animation-name: teu-cheia; }
+.teu-luz[data-luz='arcanjos'] > img { animation-name: teu-calma; }
+.teu-luz[data-luz='anjos'] > img { animation-name: teu-embala; }
+.teu-luz[data-luz='daimons'] > img { animation-name: teu-turva; }
+.teu-luz[data-luz='herois'] > img { animation-name: teu-treme; animation-duration: 2.4s; }
+.teu-luz[data-luz='almas'] > img { animation-name: teu-muda; }
+@keyframes teu-cheia { from { filter: brightness(2.1); } }
+@keyframes teu-calma { from { filter: brightness(.35); } }
+@keyframes teu-embala { 0% { filter: brightness(.6); translate: 0 10px; scale: 1.05; } 35% { filter: none; translate: 0 -8px; scale: 1.05; } 70% { translate: 0 5px; scale: 1.03; } }
+@keyframes teu-turva { 0%, 100% { filter: none; scale: 1; } 18% { filter: brightness(1.5); scale: 1.09; } 32% { filter: brightness(.6); scale: 1.01; } 50% { filter: brightness(1.4) hue-rotate(-12deg); scale: 1.12; } 68% { filter: brightness(.65); scale: 1.03; } 84% { filter: brightness(1.25); scale: 1.06; } }
+@keyframes teu-treme { 0%, 100% { translate: 0 0; scale: 1.04; } 10%, 34%, 58%, 82% { translate: -6px 3px; scale: 1.04; } 22%, 46%, 70%, 92% { translate: 6px -3px; scale: 1.04; } }
+@keyframes teu-muda { 0% { filter: blur(9px) brightness(.5); } 30% { filter: blur(2px) hue-rotate(50deg); } 60% { filter: blur(5px) hue-rotate(-40deg) brightness(.7); } }
+.teu-jardim { position: relative; inline-size: min(100%, 38rem); margin: 14px auto; overflow: hidden; border-radius: 20px; }
+.teu-jardim > span { position: absolute; inset-inline-end: 10px; inset-block-end: 10px; padding: 1px 10px 2px; border-radius: 999px; background: rgb(var(--el-canvas) / .82); font-size: var(--ds-text-small); }
+.teu-toque { fill: transparent; stroke: transparent; stroke-width: 5; }
+.teu-jardim [data-foco].teu-toque, .teu-jardim [data-foco] > .teu-toque { stroke: rgb(255 226 150 / .9); }
+.teu-tempos { display: flex; justify-content: center; gap: clamp(18px, 8vw, 48px); margin: 18px 0 6px; padding: 0; list-style: none; }
+.teu-tempos li { display: grid; justify-items: center; gap: 8px; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.teu-tempos li[aria-current] { color: inherit; }
+.teu-tempos i { position: relative; inline-size: 18px; block-size: 46px; margin-block-start: 34px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #8a6a80, #fff6e2 45%, #7a5a78); }
+.teu-tempos i::before { content: ''; position: absolute; inset-inline-start: 1px; inset-block-end: calc(100% + 1px); inline-size: 16px; block-size: 28px; border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%; background: radial-gradient(circle at 50% 78%, #fff8dc 22%, #ffc25a 56%, #ff8a3c); box-shadow: 0 0 20px 5px rgb(255 178 90 / .5); transform-origin: 50% 100%; opacity: 0; scale: .2; transition: opacity .4s, scale .6s; }
+.teu-tempos [data-aceso] i::before { opacity: 1; scale: 1; }
+.teu-lados { display: grid; gap: 14px; margin-block: 14px; }
+.teu-lados > div { padding: 14px 16px; border: 1px solid var(--ds-fio); border-radius: 16px; }
+.teu-lados h3 { margin: 0 0 6px; }
+.teu-lados ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+[id^='teurgia-'] { scroll-margin-block-start: 84px; }
+@media (min-width: 34rem) { .teu-lados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .teu-pavio *, .teu-luz > img, .teu-tempos i::before { animation: none !important; transition: none !important; } }
+/* ADR-031, seção 47: Magia angelical. */
+.ang-viajante, .ang-janela { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.ang-viajante > img, .ang-janela > img { display: block; inline-size: 100%; block-size: auto; }
+.ang-viajante > img + img { position: absolute; inset: 0; clip-path: circle(0% at 50% 58%); }
+.ang-viajante[data-alado] > img + img { clip-path: circle(84% at 50% 58%); transition: clip-path 2.2s ease-in-out; }
+.ang-rosto { margin-block-start: 14px; }
+.ang-rosto > img { animation: teu-cheia 1.2s ease-out both; }
+.ang-jeito:empty { min-block-size: 0; margin: 0; }
+.ang-janela { margin-block: 14px; }
+.ang-folha { position: absolute; inset-inline-start: 50%; inset-block-end: 6%; inline-size: 34%; aspect-ratio: 1.24; translate: -50% 0; opacity: .96; }
+.ang-folha > span { position: absolute; inset: 0; display: grid; align-content: center; padding: 6% 8%; overflow: hidden; border-radius: 4px; background: linear-gradient(160deg, #fffaf0, #ead6b0); box-shadow: 0 6px 16px rgb(10 6 30 / .45); color: #3c2a3c; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.ang-folha > span > b { display: -webkit-box; overflow: hidden; font-weight: 400; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.ang-form { display: grid; gap: 14px; }
+.ang-form > * { margin-block: 0; }
+.ang-folha > i { position: absolute; inset-block-start: 14%; inline-size: 62%; block-size: 78%; background: linear-gradient(200deg, #fffdf2, #f0c878); clip-path: polygon(0 62%, 18% 22%, 60% 0, 100% 4%, 84% 24%, 92% 34%, 70% 44%, 74% 56%, 48% 62%, 48% 74%, 22% 78%); opacity: 0; scale: .2; }
+.ang-folha > i:first-child { inset-inline-start: 88%; transform-origin: 0 60%; }
+.ang-folha > i:nth-child(2) { inset-inline-end: 88%; transform-origin: 100% 60%; clip-path: polygon(100% 62%, 82% 22%, 40% 0, 0 4%, 16% 24%, 8% 34%, 30% 44%, 26% 56%, 52% 62%, 52% 74%, 78% 78%); }
+.ang-janela[data-entregue] .ang-folha { animation: ang-sobe 4.6s ease-in-out both; }
+.ang-janela[data-entregue] .ang-folha > i { animation: ang-abre 1s .5s ease-out both; }
+@keyframes ang-abre { to { opacity: .95; scale: 1; } }
+@keyframes ang-sobe { 0%, 30% { translate: -50% 0; scale: 1; opacity: 1; } 45% { translate: -52% -40%; scale: .8; } 75% { translate: -26% -110%; scale: .4; opacity: 1; } 100% { translate: -12% -152%; scale: .06; opacity: 0; } }
+.ang-resposta { display: grid; justify-items: center; gap: 12px; margin-block: 14px; padding: 14px 16px; border: 1px solid var(--ds-fio); border-radius: 16px; text-align: center; }
+.ang-resposta > p { margin: 0; }
+.ang-resposta:not([data-resposta='nada']) { border-color: rgb(var(--el-gold)); }
+[id^='angelica-'] { scroll-margin-block-start: 84px; }
+@media (max-width: 22rem) { .ang-folha > span > b { -webkit-line-clamp: 3; } }
+@media (min-width: 34rem) { .ang-folha > span { font-size: var(--ds-text-body); } }
+@media (prefers-reduced-motion: reduce) { .ang-viajante *, .ang-rosto > img, .ang-folha > i { animation: none !important; transition: none !important; } .ang-janela[data-entregue] .ang-folha { animation: none; opacity: 0; } }
+/* ADR-031, seções 49 a 51: Umbanda, Candomblé e Quimbanda. */
+.terr-passos, .terr-paisagem { position: relative; inline-size: min(100%, 36rem); margin-inline: auto; overflow: hidden; border-radius: 20px; }
+.terr-passos > img, .terr-paisagem > img, .terr-quadro > img { display: block; inline-size: 100%; block-size: auto; }
+.terr-passos > img + img { position: absolute; inset: 0; opacity: 0; }
+.terr-passos > img[data-visto] { opacity: 1; transition: opacity 1.1s ease-in-out; }
+/* Com nove cenas ou mais, o índice quebra em duas linhas no celular: cada miniatura continua do tamanho do dedo. */
+@media (max-width: 22rem) { .alquimia-indice { gap: 4px; } }
+@media (max-width: 40rem) { .alquimia-indice:has(> :nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .alquimia-indice:has(> :nth-child(12)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } }
+.terr-paisagem { inline-size: min(100%, 27rem); }
+.terr-paisagem > button { position: absolute; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; }
+.terr-paisagem i { inline-size: 18px; block-size: 18px; border: 3px solid #fff; border-radius: 50%; background: rgb(255 214 110 / .9); box-shadow: 0 0 0 2px rgb(20 14 50 / .55), 0 0 16px 4px rgb(255 236 170 / .8); }
+.terr-paisagem > button[aria-pressed='true'] i { inline-size: 30px; block-size: 30px; background: rgb(255 255 255 / .28); box-shadow: 0 0 0 3px rgb(20 14 50 / .7), 0 0 26px 10px rgb(255 240 180 / .95); }
+.terr-paisagem > button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.terr-lugar { min-block-size: 6.5rem; margin: 0; }
+.terr-quadro { margin-block: 14px; }
+.terr-resposta { min-block-size: 0; }
+.terr-resposta:empty { margin: 0; }
+.modulo-altar .terr-frases { margin-block-start: 12px; }
+.terr-lado { inline-size: 100%; margin-block: 14px; border-collapse: collapse; table-layout: fixed; font-size: var(--ds-text-small); }
+.terr-lado :is(th, td) { padding: 10px 6px; border-block-end: 1px solid var(--ds-fio); text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.terr-lado thead > tr > :first-child { inline-size: 29%; }
+.terr-lado tr > :first-child { padding-inline: 0 4px; }
+.terr-lado th { font-weight: 600; }
+.terr-lado tbody > tr:last-child > * { border-block-end: 0; }
+:is([id^='umbanda-'], [id^='candomble-'], [id^='quimbanda-']) { scroll-margin-block-start: 84px; }
+@media (min-width: 34rem) { .terr-lado { font-size: var(--ds-text-body); } }
+@media (prefers-reduced-motion: reduce) { .terr-passos > img[data-visto] { transition: none; } }
+/* ADR-031, seção 54: Quem caminha comigo. Cada luz é uma companhia; a que se toca mostra o desenho dela. */
+.comp-roda i { inline-size: 14px; block-size: 14px; overflow: hidden; border: 2px solid rgb(var(--luz)); background: rgb(var(--luz) / .55); box-shadow: 0 0 14px 4px rgb(var(--luz) / .6); transition: inline-size .5s ease-out, block-size .5s ease-out; }
+.comp-roda i:has(img), .comp-roda > button[aria-pressed='true'] i { inline-size: 40px; block-size: 40px; background: rgb(var(--luz) / .3); box-shadow: 0 0 12px 2px rgb(var(--luz) / .55); }
+.comp-roda > button:is([aria-pressed='true'], [data-junto]) i { box-shadow: 0 0 0 2px rgb(20 14 50 / .8), 0 0 24px 9px rgb(var(--luz) / .9); }
+.comp-roda[data-acesa] > button:not([data-junto]) { opacity: .5; }
+.comp-roda i > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.comp-roda > [data-grupo='nasce'] { --luz: 255 222 130; }
+.comp-roda > [data-grupo='gente'] { --luz: 255 172 118; }
+.comp-roda > [data-grupo='casa'] { --luz: 158 224 150; }
+.comp-roda > [data-grupo='caminho'] { --luz: 255 132 150; }
+.comp-roda > [data-grupo='parte'] { --luz: 236 230 255; }
+.comp-roda > [data-grupo='pesa'] { --luz: 146 158 224; }
+.comp-cenas { min-width: 0; scroll-margin-block-start: 76px; }
+.comp-dois { display: grid; gap: 12px; margin-block-start: 14px; }
+.comp-roda { margin-block-start: 14px; }
+@media (min-width: 34rem) { .comp-dois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.modulo-altar .comp-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; inline-size: min(100%, 27rem); margin: 12px auto; }
+.modulo-altar .comp-grupos > button { justify-content: center; padding-inline: 4px; font-size: var(--ds-text-small); text-align: center; }
+@media (min-width: 27rem) { .modulo-altar .comp-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.comp-lado .terr-lado thead > tr > :first-child { inline-size: 24%; }
+.comp-dois select { inline-size: 100%; min-width: 0; }
+[id^='guarda-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .comp-roda i { transition: none; } }
+
+/* A escada das coisas (Hermetismo): cada degrau é mais largo que o de cima. */
+.escada { display: grid; justify-items: center; gap: 4px; margin-block: 4px 8px; }
+.escada button { display: flex; align-items: center; justify-content: center; gap: 10px; inline-size: calc(50% + var(--degrau) * 10%); min-block-size: 46px; padding: 0 10px; border: 1px solid rgb(var(--el-gold) / .3); border-radius: 6px; background: linear-gradient(rgb(var(--el-gold) / calc(.2 - var(--degrau) * .03)), transparent); color: rgb(var(--el-muted)); font: inherit; cursor: pointer; }
+.escada button svg { flex: none; color: rgb(var(--el-gold)); }
+.escada [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .18); color: rgb(var(--el-text)); }
+
+/* O canto da Daath: a ideia e o entendimento se encontram no vão. */
+.daath { scroll-margin-block-start: 76px; }
+.daath-encontro { display: block; inline-size: min(100%, 17.5rem); margin: 4px auto 10px; fill: none; stroke: rgb(var(--el-gold) / .5); stroke-width: 1; }
+.daath-encontro [data-de='binah'] { fill: rgb(158 144 196 / .3); stroke: rgb(158 144 196); }
+.daath-encontro [data-de='chokmah'] { fill: rgb(176 182 194 / .3); stroke: rgb(176 182 194); }
+.daath-vao { stroke-dasharray: 3 4; }
+.daath-luz { fill: rgb(var(--el-gold) / .85); stroke: none; filter: drop-shadow(0 0 8px rgb(var(--el-gold))); }
+.daath-encontro text { fill: rgb(var(--el-muted)); stroke: none; font-size: var(--ds-text-small); text-anchor: middle; }
+/* As cascas (Árvore da Vida): a árvore de cabeça para baixo, sem cor, e a escolhida se abre. */
+.cascas-arvore { position: relative; inline-size: min(100%, 16rem); aspect-ratio: 200 / 300; margin: 24px auto 30px; }
+.cascas-arvore > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: rgb(var(--el-muted) / .28); stroke-width: .8; stroke-dasharray: 3 3; }
+.cascas-arvore line[data-aceso] { stroke: rgb(var(--el-gold) / .8); }
+.cascas-arvore button { position: absolute; display: grid; justify-items: center; inline-size: 76px; min-block-size: 44px; padding: 0; translate: -50% -20px; border: 0; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); line-height: 1.2; cursor: pointer; }
+.cascas-arvore i { inline-size: 38px; block-size: 38px; border: 1px dashed rgb(var(--el-muted) / .7); border-radius: 50%; background: radial-gradient(circle at 50% 60%, #05070f 30%, #1c2338); }
+.cascas-arvore span { padding-inline: 4px; border-radius: 6px; background: rgb(var(--el-canvas) / .8); }
+.cascas-arvore [aria-pressed='true'] { color: rgb(var(--el-text)); }
+.cascas-arvore [aria-pressed='true'] i { border: 1px solid rgb(var(--el-gold)); background: radial-gradient(circle, rgb(var(--el-gold) / .8) 12%, #1c1a24 46%, #05070f); }
+
+/* O labirinto de Chartres (ADR-031, seção 58): a luz anda pelo caminho, medido em mil partes. */
+.crista-labirinto { inline-size: min(100%, 25rem); block-size: auto; fill: none; }
+.crista-borda { stroke: rgb(var(--el-gold) / .5); stroke-width: 9; stroke-dasharray: 9 7; }
+.crista-chao { fill: #2a2f52; }
+.crista-trilha { stroke: #c9bfae; }
+.crista-petala { fill: #c9bfae; stroke: #2a2f52; stroke-width: 2.5; }
+.crista-luz, .crista-ponto { stroke-linecap: round; transition: stroke-dashoffset 3.2s ease-in-out; }
+.crista-luz { stroke: #e0762c; stroke-width: 7; stroke-dasharray: 1000 1000; stroke-dashoffset: var(--resta); }
+.crista-ponto { stroke: #fff; stroke-width: 19; stroke-dasharray: 0 2000; stroke-dashoffset: var(--passo); filter: drop-shadow(0 0 7px #ffb84a) drop-shadow(0 0 3px #b04a10); }
+[id^='cristianismo-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .crista-luz, .crista-ponto { transition: none; } }
+
+/* O padrão de oito pontas (ADR-031, seção 62): a lente começa perto da estrela do meio e se afasta no último traço. */
+.isla-padrao { inline-size: min(100%, 24rem); block-size: auto; border-radius: 18px; }
+.isla-fundo { fill: #17335c; }
+.isla-lente { transform-origin: 50% 50%; transform: scale(3.7); transition: transform 2.4s ease-in-out; }
+.isla-padrao[data-passo='4'] .isla-lente { transform: none; }
+.isla-estrela { opacity: 0; transition: opacity .7s ease-out; }
+.isla-padrao[data-passo='3'] .isla-estrela[data-meio], .isla-padrao[data-passo='4'] .isla-estrela { opacity: 1; }
+.isla-padrao[data-passo='4'] .isla-estrela { transition-delay: calc(var(--onda) * .55s); }
+.isla-pontas { fill: #e8b653; stroke: #fff3d6; stroke-width: 1.6; }
+.isla-pontas[data-par] { fill: #38a39c; }
+.isla-miolo { fill: #17335c; stroke: #fff3d6; stroke-width: 1.2; }
+.isla-guia { transition: opacity .8s; }
+.isla-padrao[data-passo='4'] .isla-guia { opacity: 0; }
+.isla-circulo, .isla-quadrado { fill: none; stroke-linecap: round; stroke: #ffe3a3; stroke-width: 1; stroke-dasharray: 100; animation: isla-traco 1.4s ease-in-out both; animation-delay: calc(var(--onda, 0) * .7s); }
+.isla-quadrado { stroke: #fff; stroke-width: 1.3; }
+.isla-centro, .isla-ponta { fill: #fff3d6; }
+.isla-ponta { animation: isla-surge .4s ease-out both; animation-delay: calc(var(--onda) * .1s); }
+@keyframes isla-traco { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes isla-surge { from { opacity: 0; } to { opacity: 1; } }
+[id^='isla-'] { scroll-margin-block-start: 84px; }
+@media (prefers-reduced-motion: reduce) { .isla-lente, .isla-estrela, .isla-guia { transition: none; } .isla-circulo, .isla-quadrado, .isla-ponta { animation: none; } }

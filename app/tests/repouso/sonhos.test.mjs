@@ -170,3 +170,10 @@ test('fora da Harmonia do dia, e o sonho vira uma linha em sleep_entries', async
   assert.deepEqual(linhas.map(row => row.data.sonho.lembrou).sort(), [false, true]);
   assert.ok(linhas.every(row => row.id === row.data.id));
 });
+
+test('do registro da noite, onde o Santuário abre, se chega aos sonhos com um toque', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync('src/components/repouso/RegistroDeSono.tsx', 'utf8'), /aoVerSonhos[\s\S]*Anotar um sonho/);
+  assert.match(readFileSync('src/pages/Repouso.tsx', 'utf8'), /aoVerSonhos=\{form\.editando \|\| form\.daVela \? undefined/);
+  assert.match(readFileSync('src/components/repouso/DiarioDeSonhos.tsx', 'utf8'), /projeção, a viagem astral/);
+});

@@ -1,0 +1,14 @@
+/* A Mesopotâmia: a cidade e as salas usam o que já existe; aqui, só o rio que respira. */
+.modulo-altar .meso-ventos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modulo-altar .meso-ventos button { display: grid; gap: 2px; align-content: start; }
+.meso-ventos button:disabled { opacity: .55; }
+.meso-rio { overflow: hidden; border-radius: 16px; }
+.meso-rio svg { display: block; inline-size: 100%; block-size: auto; }
+.meso-barco { transform: translate(calc(40px + var(--passo) * 226px), 100px); transition: transform var(--dura) linear; }
+.meso-vela { transform-origin: 2px -30px; transform: scaleX(.34); transition: transform var(--dura) ease-in-out; }
+.meso-rio[data-fase='inspirar'] .meso-vela, .meso-rio[data-fase='fim'] .meso-vela { transform: scaleX(1.15); }
+.meso-rio[data-fase='parado'] .meso-barco { transition-duration: .4s; }
+.meso-guia { min-block-size: 1.6em; }
+.meso-conta { font-variant-numeric: tabular-nums; }
+/* Quem pediu menos movimento segue só pelo texto: o barco muda de lugar sem deslizar. */
+@media (prefers-reduced-motion: reduce) { .meso-barco, .meso-vela { transition: none; } }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { Check, Play, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { ClepsidraViva } from '@/components/atelie/ClepsidraViva';
 import { relogio, useRelogio } from '@/components/atelie/relogio';
 import { PalcoDoTempo } from '@/components/foco/PalcoDoTempo';
@@ -130,6 +131,7 @@ function Estudo({ cursoId, aoFechar }: { cursoId?: string; aoFechar: () => void 
       {rodando ? <p className="liceu-vale"><span>Vale o tempo do relógio.</span><button type="button" className="ds-elo" onClick={() => { parar(); window.setTimeout(() => campo.current?.querySelector('input')?.focus(), 60); }}>Digitar os minutos</button></p>
         : <div ref={campo}><label className="ds-campo"><span>Minutos</span><input type="number" inputMode="numeric" min={1} max={1440} value={minutos} onChange={e => { setMinutos(e.target.value); setErro(''); }} /></label></div>}
     </div>
+    {!rodando && <ConviteDoSopro id="liceu" de={cursoId ? { para: `/liceu/${cursoId}`, nome: 'Curso' } : undefined} aoIr={aoFechar} />}
     <div className="ds-folha-pe liceu-pe">
       {erro && <p className="liceu-erro" role="alert">{erro}</p>}
       {comecou && <button type="button" className="ds-botao" data-tipo="fantasma" onClick={descartar}><Trash2 size={16} aria-hidden="true" />Descartar</button>}

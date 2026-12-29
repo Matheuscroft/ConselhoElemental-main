@@ -179,7 +179,7 @@ A figura é desenho próprio, sem gênero definido. Os pontos usam as cores do a
 2. **Práticas:** respiração, meditação, yoga e ciclos.
 3. **Paralelos:** módulos, Maré, Lua e o cartão no Santuário.
 
-Fora do escopo: cristais, frequências sonoras "de cura", comparação entre pessoas e qualquer promessa de saúde.
+Fora do escopo: cristais como cura (desde 26/12/2026, a pedido de Matheus, cada chakra mostra pedras e comidas pela cor, com o aviso; ver [ADR-031](ADR-031-Modulo-Altar.md), seção 55), frequências sonoras "de cura", comparação entre pessoas e qualquer promessa de saúde.
 
 ## Testes da fase 1
 

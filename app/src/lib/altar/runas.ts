@@ -37,6 +37,7 @@ const TEXTOS: Readonly<Record<string, Texto>> = {
   othala: { som: 'o', poemas: `${SO_INGLES} A terra da família é querida por quem vive bem nela.`, hoje: 'Herança, lar, raízes.', cuidado: NAZISMO },
 };
 export const RUNAS: readonly RunaPorDentro[] = DO_ORACULO.map(runa => ({ ...runa, ...TEXTOS[runa.id], retas: TRACOS_DAS_RUNAS[runa.id] }));
+export const buscarRunas = (busca: string): readonly RunaPorDentro[] => { const alvo = semAcento(busca.trim()); return alvo ? RUNAS.filter(runa => semAcento(`${runa.nome} ${runa.sentido}`).includes(alvo)) : []; };
 export const runaPorDentro = (id: string | null | undefined) => RUNAS.find(runa => runa.id === id);
 /** A ordem antiga vai em três grupos de oito, os "ættir". */
 export const GRUPOS_DE_RUNAS = ['Primeiro grupo de oito', 'Segundo grupo de oito', 'Terceiro grupo de oito'].map((nome, i) => ({ nome, runas: RUNAS.slice(i * 8, i * 8 + 8) }));

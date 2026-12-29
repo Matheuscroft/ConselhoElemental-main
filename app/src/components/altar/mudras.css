@@ -1,0 +1,21 @@
+/* Os mudras desenhados (Compêndio e Chakras). A mão é só traço e luz: sem cor de pele. */
+.mudras { display: grid; gap: 14px; }
+.mudras p { margin: 0; }
+.mudra-desenho { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.mudra-desenho path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mudra-desenho .mudra-borda { stroke: rgb(var(--el-gold)); }
+.mudra-desenho .mudra-pele { stroke: #22304c; }
+.mudra-desenho .mudra-palma { fill: #22304c; stroke: rgb(var(--el-gold)); stroke-width: 1.5; }
+.mudra-desenho .mudra-linha { stroke: rgb(var(--el-gold) / .4); stroke-width: 1.5; }
+.mudra-luz { fill: #fff2c8; filter: drop-shadow(0 0 6px rgb(var(--el-gold))); }
+
+.mudra-aberto { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); align-items: center; gap: 16px; min-block-size: 220px; }
+.mudra-aberto > div { display: grid; gap: 6px; }
+.mudra-aberto h3 { margin: 0; font: 500 var(--ds-text-title)/1.25 var(--ds-font-heading); }
+.mudra-sentido { color: rgb(var(--el-gold)); }
+.mudra-cartas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mudra-cartas button { display: grid; justify-items: center; align-content: start; gap: 4px; min-block-size: 44px; padding: 8px 4px; border: 1px solid rgb(var(--el-gold) / .22); border-radius: 12px; background: none; color: rgb(var(--el-muted)); font: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.mudra-cartas .mudra-desenho { inline-size: min(100%, 52px); }
+.mudra-cartas [aria-pressed='true'] { border-color: rgb(var(--el-gold)); background: rgb(var(--el-gold) / .1); color: rgb(var(--el-text)); }
+.mudra-nota { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.5; }
+@media (max-width: 359px) { .mudra-aberto { grid-template-columns: minmax(0, 104px) minmax(0, 1fr); gap: 12px; } }

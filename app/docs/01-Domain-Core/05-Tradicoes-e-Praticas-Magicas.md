@@ -33,6 +33,7 @@ Em qualquer nível, a pessoa pode anotar a própria prática e criar o próprio 
 | Caibalion | Livro de 1908 assinado por "Três Iniciados", em geral atribuído a William Walker Atkinson, do Novo Pensamento. Não é antigo | As sete leis (seção 12) | M | [The Kybalion](https://en.wikipedia.org/wiki/The_Kybalion), [texto no Gutenberg](https://www.gutenberg.org/cache/epub/14209/pg14209-images.html) |
 | Alquimia ocidental | Filosofia natural do Egito greco-romano, depois árabe e europeia; transformar a matéria e a si mesmo | Obra, fases, símbolos (seção 11) | M | [Alchemy](https://en.wikipedia.org/wiki/Alchemy) |
 | Paracelsismo | Movimento médico do século XVI a partir de Paracelso; sal, enxofre e mercúrio; elementais | Símbolos, natureza | F | [Paracelsianism](https://en.wikipedia.org/wiki/Paracelsianism) |
+| Magia natural | Usar as forças da própria natureza, plantas, pedras, ímãs e astros, sem chamar espíritos. Ideia do Renascimento, retomada em livros de hoje | Observar, testar, ervas, pedras, aromas, música | F | [Natural magic](https://en.wikipedia.org/wiki/Natural_magic), [Della Porta](https://plato.stanford.edu/entries/della-porta/) |
 | Teurgia | Ritos para invocar o divino e unir-se a ele | Prece, hinos, consagração | F | [Theurgy](https://en.wikipedia.org/wiki/Theurgy) |
 | Magia cerimonial | Rituais longos, com muitos instrumentos; popularizada pela Golden Dawn | Círculo, instrumentos, vestes, invocação | M | [Ceremonial magic](https://en.wikipedia.org/wiki/Ceremonial_magic) |
 | Magia salomônica | Grimórios atribuídos a Salomão; a *Chave* é provavelmente do século XIV ou XV | Pentáculos, horas planetárias, consagração de instrumentos | F | [Key of Solomon](https://en.wikipedia.org/wiki/Key_of_Solomon) |
@@ -51,6 +52,7 @@ Em qualquer nível, a pessoa pode anotar a própria prática e criar o próprio 
 | Luciferianismo | Venera Lúcifer como portador da luz ou princípio de libertação | Estudo, invocação | F | [Luciferianism](https://en.wikipedia.org/wiki/Luciferianism) |
 | Satanismo teísta | Correntes que creem em Satã como ser; diferente do de LaVey | — | F | [Theistic Satanism](https://en.wikipedia.org/wiki/Theistic_Satanism) |
 | Picatrix e magia astral | Grande manual árabe de magia dos astros, depois traduzido na Europa | Talismã feito na hora certa | F | [Picatrix](https://en.wikipedia.org/wiki/Picatrix) |
+| Geomancia | Oráculo dos pontos riscados na areia, vindo do mundo árabe para a Europa no século XII; dezesseis figuras de quatro linhas | Riscar sem contar, ler a figura, montar o escudo | M | [Geomancy](https://en.wikipedia.org/wiki/Geomancy), [Geomantic figures](https://en.wikipedia.org/wiki/Geomantic_figures) |
 | Franz Bardon | Hermetista tcheco do século XX | Treino em dez passos para corpo, alma e espírito; trabalho com os elementos | F | [Franz Bardon](https://en.wikipedia.org/wiki/Franz_Bardon) |
 | Maçonaria | Fraternidade iniciática ligada, na origem, aos pedreiros medievais; não é religião nem magia, mas influenciou as ordens | — | R | [Freemasonry](https://en.wikipedia.org/wiki/Freemasonry) |
 | Gnosticismo | Correntes religiosas dos primeiros séculos; salvação pelo conhecimento | Estudo | F | [Gnosticism](https://en.wikipedia.org/wiki/Gnosticism) |
@@ -417,7 +419,7 @@ O *Corpus Hermeticum* **não** traz essa lista: é formado por diálogos sobre D
 | [Pêndulo e radiestesia](https://en.wikipedia.org/wiki/Dowsing) | Movimento do pêndulo ou da vara | Oráculo, fase 9 | M |
 | [Borra de café e folhas de chá](https://en.wikipedia.org/wiki/Tasseography) | Desenhos na xícara | Oráculo, fase 9 | M |
 | [Quiromancia](https://en.wikipedia.org/wiki/Palmistry) | Linhas da mão | Oráculo, fase 9 | M |
-| [Geomancia](https://en.wikipedia.org/wiki/Geomancy) | Marcas na terra | Oráculo, fase 9 | F |
+| [Geomancia](https://en.wikipedia.org/wiki/Geomancy) | Marcas na terra | Página própria no Altar e arte no Oráculo ([ADR-031](../04-ADRs/ADR-031-Modulo-Altar.md), seção 43) | M |
 | [Bibliomancia](https://en.wikipedia.org/wiki/Bibliomancy) | Abrir um livro ao acaso | Oráculo, fase 9 | M |
 | [Espelho, água e cristal](https://en.wikipedia.org/wiki/Scrying) | Olhar fixo numa superfície | Oráculo, fase 9 | F |
 | [Búzios](https://pt.wikipedia.org/wiki/Jogo_de_b%C3%BAzios) | Oráculo das religiões de matriz africana, feito por sacerdote | Registro da consulta | R |
@@ -561,6 +563,8 @@ Não há um significado único: cada tradição tem o seu.
 
 | Número | Sentidos | Fonte |
 |---|---|---|
+| 1 | Para os pitagóricos, a mônada: o começo de tudo, desenhada como um ponto dentro de um círculo | [Monad](https://en.wikipedia.org/wiki/Monad_(philosophy)) |
+| 2 | A díade pitagórica: o outro, o que já não é um só. Numênio, no século II, dizia que o um é Deus e o dois é a matéria | [Dyad](https://en.wikipedia.org/wiki/Dyad_(philosophy)) |
 | 3 | Trindade cristã; Trimurti; os três corpos do Buda; deidades tríplices em muitas mitologias | [Triple deity](https://en.wikipedia.org/wiki/Triple_deity), [Trinity](https://en.wikipedia.org/wiki/Trinity), [Trimurti](https://en.wikipedia.org/wiki/Trimurti), [Trikaya](https://en.wikipedia.org/wiki/Trikaya) |
 | 4 | Os quatro elementos, que os pitagóricos também liam na tetractys; azar em muitas culturas do Leste Asiático | [Tetractys](https://en.wikipedia.org/wiki/Tetractys), [Classical element](https://en.wikipedia.org/wiki/Classical_element), [4](https://en.wikipedia.org/wiki/4) |
 | 7 | Os sete planetas clássicos e os dias da semana. Para os pitagóricos, 3 do espírito com 4 da matéria | [7](https://en.wikipedia.org/wiki/7) |

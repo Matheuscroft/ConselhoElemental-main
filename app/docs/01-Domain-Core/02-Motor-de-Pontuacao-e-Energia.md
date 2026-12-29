@@ -35,7 +35,7 @@ O Core valida e calcula a pontuação. Um módulo nativo pode fornecer um `base_
 - **Ofício** (Matheus, 09/12/2026, [ADR-008](../04-ADRs/ADR-008-Modulo-Oficio.md)): o ciclo `modulo_oficio` (um por ofício, uma conclusão por dia) vale **minutos ÷ 60 × 10 × multiplicador de esforço do ofício** (seção 2.1), calculado por minuto em função própria do módulo; hora extra na mesma proporção, pausa dentro do turno não desconta, turno virado a meia-noite conta no dia do início. Sem ponto batido, marcar o ciclo credita a jornada prevista do dia. A área primária é sempre Fogo › Profissão; a natureza do trabalho só divide para a secundária e a terciária (70/30 com uma natureza, 60/25/15 com duas) e não soma. A Prana não muda e a Faísca de Fogo paga normal. Nada pontua antes do cadastro.
 - **Liceu** (Matheus, 16/12/2026, [ADR-018](../04-ADRs/ADR-018-Modulo-Liceu.md)): há dois ciclos `modulo_liceu` para todos os cursos, cada um com uma conclusão por dia. **Aulas**: cada aula marcada "fui" vale **minutos ÷ 60 × 10 × esforço** (o do curso; a disciplina pode trocar), linear, sem régua, bônus de presença nem teto; "faltei" e "não teve" não pagam. **Estudo**: base 5 × régua de tempo dos ciclos (seção 2.2), aplicada uma vez sobre os minutos do dia e repartida por minutos. Nos dois, e nos encargos de prova, trabalho e tarefa (que valem como qualquer encargo), **70% vai para Ar › Estudos e 30% para a área do tema da disciplina**; divide, não soma, e tema de Ar fica todo em Ar. Nota, certificado e diploma não pagam; concluir o curso paga só a Fundação da Terra (10% do feito no app dentro dele, uma vez; curso cadastrado já concluído não paga). Disciplina ligada a Idiomas paga a sessão só no ciclo de Idiomas. A Prana não muda, a Faísca de Fogo paga normal e nada pontua antes do cadastro.
 - **Ateliê** (Matheus, 18/12/2026, [ADR-022](../04-ADRs/ADR-022-Modulo-Atelie.md)): há **um ciclo `modulo_atelie` por arte** (`sourceRefId` é a arte), com uma conclusão por dia calculada das sessões. **Sessão** (prática, estudo, criação ou ensaio): base 5 × régua de tempo dos ciclos (seção 2.2), aplicada uma vez sobre os minutos do dia e repartida por minutos; `calculateTaskScore` não muda. Cada sessão divide **70% para Fogo › Arte (na subárea da arte) e 30% pela natureza do tipo**: prática → Terra › Técnica (desde 19/12/2026; as sessões de antes guardam Saúde Física ou Casa); criação → Emoções; estudo → Estudos; o tipo sai da atividade escolhida, sem seletor, e o **ensaio fica 100% em Fogo**. Evento do Palco e meta com data pagam como encargo comum (Fogo › Arte, pelo tempo e o esforço); projeto concluído paga o bônus da Grande Obra a que está ligado; evento "foi trabalho" paga só no Ofício. Disciplina do Liceu ligada a uma arte divide a aula e os encargos em 70% Fogo › Arte e 30% Estudos (regra 9 do ADR-018). Tópico "domino", nível, obra "pronta", prêmio, público e vendas não pagam; a Prana não muda e a Faísca de Fogo paga normal. Nada pontua antes do cadastro da arte.
-- **Altar** (Matheus, 23/12/2026, [ADR-031](../04-ADRs/ADR-031-Modulo-Altar.md)): ritual e prática valem **base 5 × régua de tempo dos ciclos** (seção 2.2), sem limite de práticas por dia; a mesma prática paga uma vez por dia, e repetir só soma minutos. A respiração e a meditação dos Chakras seguem a mesma regra. Sem Prana.
+- **Altar** (Matheus, 23/12/2026, [ADR-031](../04-ADRs/ADR-031-Modulo-Altar.md)): ritual e prática valem **base 5 × régua de tempo dos ciclos** (seção 2.2), sem limite de práticas por dia; a mesma prática paga uma vez por dia, e repetir só soma minutos. A respiração e a meditação dos Chakras seguem a mesma regra, e as práticas do Sopro ([ADR-039](../04-ADRs/ADR-039-Modulo-Sopro.md)) também: cada uma vale uma prática do Altar, então a mesma paga uma vez por dia entre os três. Sem Prana.
 
 O **Módulo de Treino** é responsável por calcular o valor-base consolidado do treino conforme a seção 5. A **Forja** é exclusivamente a inbox de Rascunhos e triagem; não calcula exercícios nem representa o Módulo de Treino.
 
@@ -201,56 +201,40 @@ Ponto já pago só sai quando a pessoa **desmarca uma execução**. Apagar encar
 
 ## 4. Prana — Energia Vital
 
-`prana_level` representa a energia vital disponível ao usuário, limitado ao intervalo `[0, 100]`. O Prana não é uma recompensa de interface nem um prêmio por limpar listas: a única operação de domínio que o recupera é a conclusão de uma tarefa ou hábito com `task_energy_type = 'RESTORATIVE'`, processada pelas regras desta seção. Conclusões comuns, Ressonância, bônus diários, Marcos de Consistência, badges, Quests e Projetos nunca restauram Prana. Débitos por esforço e reversões explícitas por Undo continuam permitidos. O delta efetivamente aplicado deve ser registrado em cada execução.
+Regra de Matheus, 26/12/2026 ([ADR-040](../04-ADRs/ADR-040-Prana.md)), com números em teste. O Prana vai de 0 a 100 e mostra como está a energia. **Não muda pontos**, não trava nada em zero e não é prêmio: conclusões, marcos, conquistas e missões não o enchem por si.
 
-### 4.1 Custo de esforço
+Ele é **calculado, nunca salvo** (`src/lib/prana/prana.ts`), a partir do que os módulos guardam. Desfazer um registro corrige o valor sozinho. `prana_level` e `prana_delta_applied` ficam parados, por compatibilidade: nenhum caminho escreve neles, e o que este documento diz nas outras seções sobre débito por execução não se aplica.
 
-Execuções neutras e venenosas debitam Prana uma vez por folha conforme o esforço:
+### 4.1 O que enche, por dia
 
-| `effort_level` | Delta de Prana |
-|---:|---:|
-| 1 | −5 |
-| 2 | −10 |
-| 3 | −15 |
-| 4 | −25 |
-| 5 | −35 |
+| Fonte | Até | Conta |
+|---|---:|---|
+| Sono (Repouso) | 60 | 60 × dormido ÷ meta |
+| Comida (Caldeirão) | 15 | 5 por refeição principal com alimento |
+| Água (Hidratação) | 10 | 10 × bebido ÷ meta |
+| Respiração e meditação (Sopro, Altar, Chakras e ciclos dessas áreas) | 15 | 1 por minuto |
+| Sol, natureza e lazer (Altar, Arcádia, Luz da manhã e ciclos dessas áreas) | 10 | 1 a cada 6 minutos |
+
+Sem registro de sono, comida ou água no dia, vale o dia normal da fonte. "Não comi", tristeza e doença não descontam.
+
+### 4.2 O que gasta, por hora
+
+Estar acordado gasta 2. Cada atividade gasta a mais, na proporção dos minutos reais (ou planejados, sem o real): esforço 1, 2; esforço 2, 3; esforço 3, 5; esforço 4, 10; esforço 5, 15. Vale para trabalho, estudo, treino, ciclos e encargos. O mesmo tempo não é cobrado duas vezes, e o que enche não gasta.
+
+### 4.3 Fechamento do dia
 
 ```text
-prana_after = CLAMP(prana_before + prana_delta, 0, 100)
+manhã = CLAMP(fim_do_dia_anterior + sono, 0, 100)
+fim   = CLAMP(manhã + comida + água + respiração + lazer − acordado − atividades, 0, 100)
 ```
 
-### 4.2 Natureza energética
+A conta começa em 26/12/2026 com 100. Mudar um número pede uma data de início nova.
 
-| `task_energy_type` | Pontos elementais | Efeito de Prana |
-|---|---|---|
-| `NEUTRAL` (padrão) | Calculados normalmente. | Débito pelo `effort_level`. |
-| `RESTORATIVE` | Calculados normalmente, sujeitos ao teto por esforço. | Recuperação pela duração real, conforme tabela 4.3; não debita custo de esforço. |
-| `POISON` | Zero pontos-base nas áreas atribuídas, independentemente do valor bruto calculado. | Débito pelo `effort_level`. |
+### 4.4 Natureza energética e pontos
 
-Itens `POISON` mantêm seu registro de execução e delta de Prana, mas não distribuem pontos-base às áreas atribuídas. Como toda folha `Action`/`Habit` concluída, ainda podem gerar o bônus separado de Ressonância de Fogo definido na seção 8. A condição `POISON` não permite contornar validações de esforço ou de duração.
+`task_energy_type` não muda o Prana. Nos pontos, continua valendo: `NEUTRAL` (padrão) e `RESTORATIVE` calculam normalmente, com o teto por esforço; `POISON` dá zero pontos-base nas áreas atribuídas, qualquer que seja o valor bruto.
 
-### 4.3 Recuperação de Prana
-
-A recuperação de tarefas `RESTORATIVE` usa o tempo real registrado:
-
-| Duração real | Recuperação |
-|---|---:|
-| `t < 10` min | +10 |
-| `10 ≤ t < 30` min | +20 |
-| `30 ≤ t < 60` min | +35 |
-| `t ≥ 60` min | +50 |
-
-Sem duração real registrada, não há recuperação por tempo (`+0`). O resultado é limitado a 100 pelo `CLAMP`. Exemplos comuns incluem Yoga, Mobilidade, Alongamento, meditação e sono, desde que o item tenha `task_energy_type = 'RESTORATIVE'` explicitamente definido.
-
-### 4.4 Custo do Módulo de Treino
-
-O Módulo de Treino calcula o `base_value` pela métrica detalhada de exercícios, mas a pontuação e o custo energético são processados pelo Core. Treinos normais usam o `effort_level` global da sessão, associado às folhas injetadas, para determinar o débito de Prana. Na faixa normalmente utilizada por sessões de treino:
-
-- Esforço 3: −15 Prana.
-- Esforço 4: −25 Prana.
-- Esforço 5: −35 Prana.
-
-Se o treino tiver `task_energy_type = 'RESTORATIVE'` — por exemplo, Yoga ou Mobilidade — não há débito por esforço. O Core aplica a tabela de recuperação da seção 4.3 com base no tempo real investido. Essa é a única recuperação de Prana disponível no sistema. O módulo não altera diretamente o saldo de Prana.
+Itens `POISON` mantêm o registro de execução, mas não distribuem pontos-base. Como toda folha `Action`/`Habit` concluída, ainda podem gerar o bônus separado de Ressonância de Fogo definido na seção 8. A condição `POISON` não permite contornar validações de esforço ou de duração.
 
 ### 4.5 Ordem de processamento da conclusão
 
@@ -259,10 +243,9 @@ Se o treino tiver `task_energy_type = 'RESTORATIVE'` — por exemplo, Yoga ou Mo
 3. Calcular presença, multiplicador de tempo e valor bruto de cada folha.
 4. Aplicar o teto de esforço por folha.
 5. Se `task_energy_type = 'POISON'`, definir pontos alocados como zero; caso contrário, dividir o orçamento entre áreas conforme a seção 3.
-6. Calcular o delta de Prana conforme a natureza energética e aplicar o limite `[0, 100]`.
-7. Persistir atomicamente o registro de execução, pontos por área e delta de Prana para impedir aplicação duplicada.
-8. Propagar somas aos agregadores sem novo cálculo de multiplicador ou teto.
-9. Avaliar os gatilhos de Ressonância Elemental e registrar cada bônus elegível uma única vez, conforme a seção 8.
+6. Persistir atomicamente o registro de execução e os pontos por área para impedir aplicação duplicada.
+7. Propagar somas aos agregadores sem novo cálculo de multiplicador ou teto.
+8. Avaliar os gatilhos de Ressonância Elemental e registrar cada bônus elegível uma única vez, conforme a seção 8.
 
 O tratamento de Undo e a definição operacional de imutabilidade estão na seção 6.
 

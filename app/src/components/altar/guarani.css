@@ -1,0 +1,65 @@
+/* Guarani (ADR-031, seção 71). As seções, os pontos das figuras e a parte com fio são as de `opostos.css`; aqui, as pilhas de desenhos, os passos, a roda do ano, as espigas e as capas das histórias. */
+.guarani-pilha { position: relative; inline-size: min(100%, 38rem); margin-inline: auto; overflow: hidden; border-radius: 18px; background: #06051a; }
+.guarani-noite { aspect-ratio: 3 / 2; }
+.guarani-aldeia { aspect-ratio: 4 / 3; }
+.guarani-pilha img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 1.1s ease; }
+.guarani-pilha img[data-acesa] { opacity: 1; }
+.guarani-aldeia img { transition-duration: .7s; }
+.guarani-aldeia img:first-child { transition: filter 1.2s ease; }
+.guarani-aldeia[data-vazia] img:first-child { filter: grayscale(.75) brightness(.7); }
+
+.guarani-luzes { display: flex; justify-content: center; }
+.guarani-luzes button { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.guarani-luzes i { inline-size: 14px; block-size: 14px; border: 1.5px solid rgb(var(--el-gold) / .7); border-radius: 50%; transition: background .6s ease, box-shadow .6s ease; }
+.guarani-luzes [data-acesa] i { background: #ffd97a; box-shadow: 0 0 12px 2px rgb(255 217 122 / .6); }
+.guarani-luzes [aria-pressed='true'] i { inline-size: 20px; block-size: 20px; }
+.guarani-passo { min-block-size: 10.5rem; align-content: start; }
+@media (min-width: 600px) { .guarani-passo { min-block-size: 8rem; } }
+
+.guarani-figura { inline-size: min(100%, 38rem); }
+.guarani-escolha { display: flex; flex-wrap: wrap; gap: 8px; }
+.guarani-escolha button { flex: 1 1 118px; min-block-size: 44px; padding: 8px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.guarani-escolha button[aria-pressed='true'], .guarani-capas button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); }
+.guarani-partes button[aria-pressed='false'] { border-style: dashed; color: rgb(var(--el-muted)); text-decoration: line-through; }
+:is(.guarani-escolha, .guarani-capas, .guarani-roda, .guarani-luzes) button:focus-visible { outline: 2px solid rgb(var(--el-gold) / .7); outline-offset: 2px; }
+.guarani-parte { min-block-size: 7.6rem; }
+
+.modulo-altar .guarani-meio { margin: 10px 0 0; text-align: center; }
+.guarani-cena { display: block; inline-size: min(100%, 38rem); block-size: auto; margin-inline: auto; border-radius: 18px; }
+.modulo-altar .guarani-passos { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.guarani-passos li { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; counter-increment: passo; }
+.guarani-passos li::before { content: counter(passo); grid-row: 1 / 3; display: grid; place-items: center; inline-size: 34px; block-size: 34px; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; color: rgb(var(--el-gold)); font-family: var(--ds-font-heading); }
+.guarani-passos strong, .guarani-nomes dt { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+.guarani-passos span { grid-column: 2; }
+.modulo-altar .guarani-nomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 10px; margin: 0; }
+.guarani-nomes > div { padding: 10px 14px; border: 1px solid var(--ds-fio); border-radius: 14px; }
+.modulo-altar .guarani-nomes dd { margin: 0; }
+
+.guarani-roda { position: relative; inline-size: min(100%, 26rem); aspect-ratio: 1; margin-inline: auto; }
+.guarani-roda > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; }
+.guarani-roda > svg path { stroke-width: 7; stroke-linecap: round; }
+.guarani-roda .novo { stroke: #e0a03a; }
+.guarani-roda .velho { stroke: #4a68b8; }
+.guarani-roda > button { position: absolute; display: grid; place-items: center; inline-size: 52px; block-size: 52px; padding: 0; translate: -50% -50%; border: 1.5px solid rgb(255 236 180 / .55); border-radius: 50%; background: #2a1a3c; color: #ffe08a; cursor: pointer; }
+.guarani-roda > button[data-tempo='velho'] { background: #101c4a; color: #c4d6ff; }
+.guarani-roda button svg { inline-size: 34px; block-size: 34px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.guarani-roda button svg circle { fill: currentColor; stroke: none; }
+.guarani-roda button[aria-pressed='true'] { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); box-shadow: 0 0 18px 4px rgb(255 217 122 / .5); }
+.modulo-altar .guarani-roda > p { position: absolute; inset: 26%; display: grid; place-content: center; gap: 6px; text-align: center; line-height: 1.25; }
+.guarani-roda > p strong { font-family: var(--ds-font-heading); font-size: var(--ds-text-h3, 1.25rem); font-weight: 500; color: rgb(var(--el-gold)); }
+
+.modulo-altar .guarani-milhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; }
+.guarani-milhos li { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-size: var(--ds-text-small); line-height: 1.35; }
+.guarani-milhos svg { inline-size: min(100%, 8.5rem); block-size: auto; }
+.guarani-milhos strong { font-family: var(--ds-font-heading); font-weight: 500; color: rgb(var(--el-gold)); }
+.guarani-milhos em { font-style: normal; }
+.guarani-pe { fill: none; stroke: #5aa860; stroke-width: 3; stroke-linecap: round; }
+.guarani-palha { fill: #8cc060; }
+.guarani-palha.frente { fill: #6aa84e; }
+
+.guarani-capas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .guarani-capas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.guarani-capas button { display: grid; align-content: start; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--ds-fio); border-radius: 14px; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-small); line-height: 1.25; cursor: pointer; }
+.guarani-capas img { display: block; inline-size: 100%; block-size: auto; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .guarani-pilha img, .guarani-aldeia img:first-child, .guarani-luzes i { transition: none; } }

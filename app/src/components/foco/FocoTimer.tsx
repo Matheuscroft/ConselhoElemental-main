@@ -1,13 +1,15 @@
 import './foco.css';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
-import { Check, ChevronDown, MoreHorizontal, Pause, Play, SkipBack, X } from 'lucide-react';
+import { Check, ChevronDown, MoreHorizontal, Pause, Play, SkipBack, Wind, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ELEMENTS, formatDuration, formatTime } from '@/constants';
 import { dispararHaptico } from '@/lib/audio/haptico';
 import { lerPreferencias } from '@/lib/audio/preferencias';
 import { falta, fracaoDaAmpulheta, horaDoFim } from '@/lib/foco/ampulheta';
 import { DURATION } from '@/lib/motion/motion';
+import { LIGACOES, type DeOnde } from '@/lib/sopro/ligacoes';
 import type { ElementId } from '@/types';
 import { AmpulhetaViva } from './AmpulhetaViva';
 import { Digitos } from './Digitos';
@@ -41,6 +43,8 @@ export interface FocoTimerProps {
   onComplete: () => void | boolean;
   /** Shrinks the focus screen to the floating bar. Escape does the same through the dialog. */
   onMinimize?: () => void;
+  /** Onde a pessoa volta depois de respirar no Sopro durante a pausa. Sem isto, não há convite: só quem guarda o tempo em pausa pode mandar embora. */
+  pausaCom?: DeOnde;
   /** Turn off the closing seal when the owner already shows a celebration of its own. */
   celebrar?: boolean;
 }
@@ -68,7 +72,7 @@ function vibrar(padrao: number[]) {
  */
 export function FocoTimer({
   title, element, time, running, plannedLabel, effortLabel, detalhe, elapsedSeconds, plannedMinutes, etapas,
-  onToggle, onComplete, onMinimize, celebrar = true,
+  onToggle, onComplete, onMinimize, pausaCom, celebrar = true,
 }: FocoTimerProps) {
   const palco = useRef<HTMLDivElement>(null), botaoPausar = useRef<HTMLButtonElement>(null), barra = useRef<HTMLButtonElement>(null), segurado = useRef(0);
   const [dica, setDica] = useState(0), [anuncio, setAnuncio] = useState(''), [rajada, setRajada] = useState({ n: 0, forca: 1 }), [segurando, setSegurando] = useState(false);
@@ -201,7 +205,7 @@ export function FocoTimer({
           <span className="foco-concluir-texto"><span className="foco-concluir-rotulo">Concluir</span><small key={dica} className={dica ? 'foco-dica' : undefined}>Segure para concluir</small></span>
         </button>}
     </div>
-    <p className="foco-nota">Pode bloquear a tela: o tempo continua contando.</p>
+    <p className="foco-nota">{!running && pausaCom ? <Link className="ds-elo" to={LIGACOES.foco.para} state={{ de: pausaCom }} onClick={onMinimize}><Wind size={16} aria-hidden="true" />{LIGACOES.foco.nome}</Link> : 'Pode bloquear a tela: o tempo continua contando.'}</p>
     <p className="sr-only" role="status">{anuncio}</p>
   </div>;
 }

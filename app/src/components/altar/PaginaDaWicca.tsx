@@ -1,15 +1,16 @@
 /** A Wicca (ADR-031, seção 19): o altar é o desenho e o índice, cada peça é uma cena que passa de lado, e depois vêm a Deusa e o Deus, o círculo, a Rede e a história. Mora em `/altar?wicca=…`. Ler não dá pontos. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { savedHemisphere } from '@/components/temporal/celestial/useHemisphereView';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
-import { CIRCULO, COMECO, ELEMENTO_DO_LADO, FACES, LADOS, LINHAS, PECAS_DO_ALTAR, REDE, TEXTOS_DA_WICCA, type PecaId } from '@/lib/altar/guias/wicca';
+import { CIRCULO, COMECO, ELEMENTO_DO_LADO, FACES, FORCA, LADOS, LINHAS, PECAS_DO_ALTAR, REDE, TEXTOS_DA_WICCA, type PecaId } from '@/lib/altar/guias/wicca';
 import type { Atalho, Cena } from '@/lib/altar/guias/tipos';
 import { rodaDe } from '@/lib/altar/tipos';
 import { useAppStore } from '@/stores/appStore';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = PECAS_DO_ALTAR.map(peca => peca.id);
 const HEMISFERIOS = [['south', 'Sul'], ['north', 'Norte']] as const;
@@ -22,15 +23,15 @@ type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos' | 'atalho' | 'modelo'>;
 const Elo = ({ atalho }: { atalho?: Atalho }) => atalho ? <Link className="ds-elo" to={atalho.para}>{atalho.rotulo}</Link> : null;
 
 export default function PaginaDaWicca({ aberta }: { aberta: string }) {
-  const [usar, setUsar] = useState<ParaUsar | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), pecas = useRef<HTMLElement>(null);
+  const [usar, setUsar] = useState<ParaUsar | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), pecas = useRef<HTMLElement>(null), forca = useRef<HTMLElement>(null);
   const { trilho, atual, rolou, irPara } = useTrilhoDeCenas(IDS, aberta, id => setParams({ wicca: id }, { replace: true, state: MESMO_LUGAR }));
   const mostrar = (id: PecaId) => { irPara(IDS.indexOf(id)); pecas.current?.scrollIntoView({ block: 'start' }); };
-  // Quem chega de fora com uma peça pedida cai nela; sem peça, começa no altar.
-  useEffect(() => { if (state?.mesmoLugar) return; if (IDS.some(id => id === aberta)) pecas.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); else window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Quem chega de fora com uma peça ou com a força pedida cai nela; sem nada, começa no altar.
+  useEffect(() => { if (state?.mesmoLugar) return; const alvo = aberta === FORCA.id ? forca.current : IDS.some(id => id === aberta) ? pecas.current : null; if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'instant' }); else window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Wicca"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Wicca"><VoltaDaPagina pagina="wicca" /></nav>
     <header className="ds-topo-guia"><h1>Wicca</h1><p>{TEXTOS_DA_WICCA.abertura}</p></header>
 
     <section aria-labelledby="wicca-altar">
@@ -64,6 +65,17 @@ export default function PaginaDaWicca({ aberta }: { aberta: string }) {
 
     <DeusaEDeus aoUsar={setUsar} />
     <Circulo />
+
+    <section ref={forca} className="ds-moldura wicca-forca" aria-labelledby="wicca-forca">
+      <h2 id="wicca-forca" className="ds-titulo-ornado">{FORCA.nome}</h2>
+      <p>{FORCA.abertura}</p>
+      <ol className="wicca-passos">{FORCA.passos.map(passo => <li key={passo.nome}><strong>{passo.nome}</strong><p>{passo.noRito}</p><small>No dia a dia: {passo.naVida[0].toLowerCase() + passo.naVida.slice(1)}</small></li>)}</ol>
+      <h3 className="wicca-sub">{FORCA.chamada}</h3>
+      <p>{FORCA.comoUsar}</p>
+      <ul className="capas">{FORCA.elementos.map(item => <li key={item.id}><Link to={`/altar?elemental=${item.id}`}><img src={`/compendio/elemental/cenas/${item.cena}.webp`} alt="" width={960} height={720} loading="lazy" decoding="async" /><strong>{item.nome}</strong><small>{item.gesto}</small></Link></li>)}</ul>
+      <p className="liceu-nota">{FORCA.deOnde}</p>
+      <nav className="compendio-ligacoes" aria-label="Mais sobre a força"><Link className="ds-elo" to="/altar?ponte=energia">Quem mais fala dessa força</Link></nav>
+    </section>
 
     <section className="ds-moldura" aria-labelledby="wicca-rede">
       <h2 id="wicca-rede" className="ds-titulo-ornado">A Rede</h2>

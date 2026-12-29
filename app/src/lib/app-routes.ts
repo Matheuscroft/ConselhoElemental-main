@@ -1,5 +1,5 @@
 import {
-  Sparkles, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
+  Sparkles, Wind, CheckSquare, Flame, Dumbbell, Swords, Mountain, Calendar, Library,
   Orbit, GalleryHorizontalEnd, Dice6, Bot, Shield, Moon, Leaf, Plus, Map as MapIcon, BarChart3, History, Activity,
   CalendarDays, CalendarRange, CalendarClock, FlaskConical, GlassWater, BookMarked, GraduationCap, HeartHandshake, Stethoscope, Languages, Waves, Briefcase, BedDouble, CookingPot, Vault, Flower, Palette, House, ScanFace, PawPrint, TreePalm, ListChecks, Sprout, Layers, type LucideIcon, IdCard, Milestone, Store, Feather,
 } from 'lucide-react';
@@ -32,6 +32,7 @@ export const APP_ROUTES: AppRoute[] = [
   { id: 'astrolabio', label: 'Astrolábio', path: '/astrolabio', group: 'Núcleo', icon: Orbit, description: 'Seu mapa astral e o céu', sidebar: true, mobile: 'more' },
   { id: 'oraculo', label: 'Oráculo', path: '/oraculo', group: 'Núcleo', icon: GalleryHorizontalEnd, description: 'Tarô: leituras, diário e cartas', sidebar: true, mobile: 'more' },
   { id: 'chakras', label: 'Chakras', path: '/chakras', group: 'Núcleo', icon: Flower, description: 'Leitura, foco e os sete', sidebar: true, mobile: 'more' },
+  { id: 'sopro', label: 'Sopro', path: '/sopro', group: 'Núcleo', icon: Wind, description: 'Respirar, ouvir, meditar e imaginar', mobile: 'more' },
   { id: 'altar', label: 'Altar', path: '/altar', group: 'Núcleo', icon: Flame, description: 'Rituais, práticas e diário', mobile: 'more' },
   { id: 'corpos', label: 'Corpos', path: '/corpos', group: 'Núcleo', icon: Layers, description: 'Os corpos em volta do mago', mobile: 'more' },
   { id: 'panorama', label: 'Panorama', path: '/panorama', group: 'Núcleo', icon: BarChart3, description: 'Ritmo e equilíbrio dos elementos', sidebar: true, mobile: 'more' },

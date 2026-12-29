@@ -1,0 +1,13 @@
+/* Adivinhação e vidência: a sala usa o que já existe; aqui, só a tigela para olhar e a xícara com o pó. As frases em par vêm de `protecao.css`. */
+.videncia-tigela { position: relative; inline-size: min(100%, 300px); aspect-ratio: 1; margin-inline: auto; overflow: hidden; border: 6px solid rgb(var(--el-gold) / .45); border-radius: 50%; background: radial-gradient(circle at 38% 30%, #2c3c8c 0, #10163f 42%, #05071c 100%); }
+.videncia-tigela i { position: absolute; inset: 50%; inline-size: 30%; aspect-ratio: 1; border: 2px solid rgb(200 224 255 / .5); border-radius: 50%; opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+.videncia-tigela[data-olhando] i { animation: videncia-onda 12s ease-out infinite; }
+.videncia-tigela[data-olhando] i:nth-child(2) { animation-delay: 4s; }
+.videncia-tigela[data-olhando] i:nth-child(3) { animation-delay: 8s; }
+@keyframes videncia-onda { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 15% { opacity: .45; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); } }
+.videncia-xicara { display: block; inline-size: min(100%, 300px); margin-inline: auto; }
+.videncia-louca { fill: #fff6ea; }
+.videncia-asa { fill: none; stroke: #fff6ea; stroke-width: 11; }
+.videncia-fundo { fill: #ecd9c6; }
+.videncia-po { fill: #4a2626; }
+@media (prefers-reduced-motion: reduce) { .videncia-tigela[data-olhando] i { animation: none; } }

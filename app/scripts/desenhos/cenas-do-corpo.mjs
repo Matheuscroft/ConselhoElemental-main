@@ -6,7 +6,7 @@
 export const ONDE_FICA = id => id.startsWith('jin-') ? 'taoismo' : id === 'espagiria' || id.startsWith('casa-') ? 'alquimia' : 'elemental';
 
 /** Uma pessoa em movimento. Os braços e as pernas são [cotovelo, mão] e [joelho, pé], a partir do ombro e do quadril; 1 = tamanho de 340. */
-const pessoaQueSeMove = (c, x, y, s, { roupa = '#e8e0f4', calca = '#4a4c7a', pele = '#a86a44', cabelo = '#2a1a22', bracos = [[[-40, 60], [-50, 120]], [[40, 60], [50, 120]]], pernas = [[[-22, 74], [-30, 150]], [[22, 74], [30, 150]]], inclina = 0, luz = '#fff0c8', solto = 0 } = {}) => {
+const pessoaQueSeMove = (c, x, y, s, { roupa = '#e8e0f4', calca = '#4a4c7a', pele = '#a86a44', cabelo = '#2a1a22', bracos = [[[-40, 60], [-50, 120]], [[40, 60], [50, 120]]], pernas = [[[-22, 74], [-30, 150]], [[22, 74], [30, 150]]], inclina = 0, luz = '#fff0c8', solto = 0, noAr = false } = {}) => {
   const { g } = c, tom = (cor, a = .34) => c.reta(-70, -330, 80, 0, [[0, c.css(c.mistura(cor, luz, a))], [.5, cor], [1, c.css(c.mistura(cor, '#0a0a24', .5))]]);
   // Cada membro é um contorno só, para a sombra não riscar; a dobra é arredondada.
   const membro = (a, b, d, w0, w1, cor) => { const lado = (p, q) => { const r = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2; return [Math.cos(r), Math.sin(r)]; }, wm = (w0 + w1) / 2, n = 18, volta = [], ida = [];
@@ -15,7 +15,7 @@ const pessoaQueSeMove = (c, x, y, s, { roupa = '#e8e0f4', calca = '#4a4c7a', pel
     eixo.forEach((p, i) => { const k = i / (eixo.length - 1), w = (k < .5 ? w0 + (wm - w0) * k * 2 : wm + (w1 - wm) * (k * 2 - 1)) / 2, [nx, ny] = lado(eixo[Math.max(0, i - 1)], eixo[Math.min(eixo.length - 1, i + 1)]); ida.push([p[0] + nx * w, p[1] + ny * w]); volta.unshift([p[0] - nx * w, p[1] - ny * w]); });
     g.fillStyle = tom(cor); g.beginPath(); ida.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); const af = Math.atan2(volta[0][1] - ida.at(-1)[1], volta[0][0] - ida.at(-1)[0]); g.arc(d[0], d[1], w1 / 2, af + Math.PI, af, true); volta.forEach(p => g.lineTo(...p)); const ai = Math.atan2(ida[0][1] - volta.at(-1)[1], ida[0][0] - volta.at(-1)[0]); g.arc(a[0], a[1], w0 / 2, ai + Math.PI, ai, true); g.closePath(); g.fill(); };
   const ombros = [[-36, -252], [36, -252]], quadris = [[-17, -150], [17, -150]];
-  g.save(); g.fillStyle = 'rgba(8,8,26,.35)'; g.beginPath(); g.ellipse(x, y + 4 * s, 90 * s, 14 * s, 0, 0, c.TAU); g.fill(); g.translate(x, y); g.scale(s, s); g.shadowColor = 'rgba(8,8,30,.35)'; g.shadowBlur = 5;
+  g.save(); if (!noAr) { g.fillStyle = 'rgba(8,8,26,.35)'; g.beginPath(); g.ellipse(x, y + 4 * s, 90 * s, 14 * s, 0, 0, c.TAU); g.fill(); } g.translate(x, y); g.scale(s, s); g.shadowColor = 'rgba(8,8,30,.35)'; g.shadowBlur = 5;
   pernas.forEach(([j, p], i) => { const q = quadris[i], J = [q[0] + j[0], q[1] + j[1]], P = [q[0] + p[0], q[1] + p[1]]; membro(q, J, P, 40, 27, calca); g.fillStyle = tom(pele); g.beginPath(); g.ellipse(P[0] + (i ? 9 : -9), P[1] + 2, 17, 7, 0, 0, c.TAU); g.fill(); });
   g.save(); g.translate(0, -150); g.rotate(inclina); g.translate(0, 150);
   const braco = i => { const o = ombros[i], [j, p] = bracos[i], J = [o[0] + j[0], o[1] + j[1]], P = [o[0] + p[0], o[1] + p[1]], Q = [J[0] + (P[0] - J[0]) * .5, J[1] + (P[1] - J[1]) * .5]; membro(J, Q, P, 19, 13, pele); const a = Math.atan2(P[1] - J[1], P[0] - J[0]); g.beginPath(); g.ellipse(P[0] + Math.cos(a) * 7, P[1] + Math.sin(a) * 7, 13, 8.5, a, 0, c.TAU); g.fill(); membro(o, J, Q, 34, 27, roupa); };
@@ -34,6 +34,14 @@ const cozinha = (c, claro, escuro, fora, sol = true) => { const { g } = c; g.fil
 const tarde = c => () => { c.ceu([[0, '#6ab8e8'], [1, '#ffe8c0']], 420); c.morro(300, 20, 260, '#a8d878', '#4a9068', { pe: 420 }); arvore(c, 1010, 400, .26, { n: 150 }); };
 
 export const CENAS_DO_CORPO = {
+  /** O fogo que limpa: a fogueira baixa que se pula ao anoitecer, no Irã, e outras duas ao longe. */
+  purificacao: { w: 1200, h: 900, pintar(c) {
+    c.ceu([[0, '#141a52'], [.55, '#7a3a78'], [1, '#ff9a5a']], 640); c.estrelas(160, 300); c.lua(990, 140, 40, { fase: .2 }); serras(c, 520, 2, '#5a3a78', '#2a2250', 70, 50); chao(c, 620, '#6a4a5a', '#1a1230', 14);
+    for (const [x, y, s] of [[170, 650, .34], [1010, 660, .4]]) { c.brilho(x, y - 30, 190 * s * 2, '#ff9a3c', .5); lenha(c, x - 100 * s, x + 100 * s, y + 6); fogueira(c, x - 90 * s, x + 90 * s, y, 190 * s); }
+    c.brilho(600, 700, 560, '#ff8a3c', .5); lenha(c, 470, 730, 812); fogueira(c, 484, 716, 806, 120);
+    pessoaQueSeMove(c, 612, 600, 1.12, { noAr: true, roupa: '#f4e8d8', calca: '#3a4a86', inclina: .12, solto: 10, luz: '#ffd08a', bracos: [[[-52, -20], [-96, -76]], [[48, -26], [100, -74]]], pernas: [[[-52, 34], [-122, 66]], [[58, 26], [112, 84]]] });
+    fagulhas(c, 54, 420, 430, 800, 760); c.grama(0, 1200, 850, 900, 220, 22, '#a87a78', '#2a1c3c'); c.fim(.45);
+  } },
   /** Os quatro quartos: ar em cima à direita, água embaixo à direita, terra embaixo à esquerda e fogo em cima à esquerda. */
   'roda-das-qualidades': { w: 1200, h: 1200, pintar(c) {
     const { g, sorte } = c, quarto = (dx, dy, fazer) => { g.save(); g.beginPath(); g.rect(dx, dy, 600, 600); g.clip(); fazer(); g.restore(); };

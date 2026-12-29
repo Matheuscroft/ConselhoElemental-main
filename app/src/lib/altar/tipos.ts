@@ -21,7 +21,7 @@ export const nomeDoPasso = (tipo: TipoDePasso) => TIPOS_DE_PASSO.find(item => it
 export const INTENCOES: readonly string[] = ['Proteção', 'Cura', 'Gratidão', 'Coragem', 'Despedida', 'Abertura', 'Limpeza', 'Amor-próprio'];
 
 /** `elemento` só quando o passo é **sobre** ele (sem chama não há trataka). A vela que acompanha uma oração não conta. */
-export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number; /** Repetições contadas com um toque, como num terço ou japamala. */ vezes?: number; /** Um ciclo da pessoa, que o fim do ritual oferece marcar (`ciclos.ts`). */ cicloId?: string }
+export interface Passo { id: string; tipo: TipoDePasso; texto: string; elemento?: ElementId; minutos?: number; /** Repetições contadas com um toque, como num terço ou japamala. */ vezes?: number; /** Uma prática do Sopro que conduz o passo (`lib/sopro/ligacoes.ts`). Não muda os pontos. */ guia?: string; /** Um ciclo da pessoa, que o fim do ritual oferece marcar (`ciclos.ts`). */ cicloId?: string }
 
 /** `catalogo`: um dos nomes do levantamento. Sem ele, é um caminho criado pela pessoa. */
 export interface Caminho { id: string; kind: 'caminho'; nome: string; catalogo?: string; /** "consagrar", "benzer", "abençoar"… */ verbo?: string; /** O que cada elemento é para ela. */ elementos?: Partial<Record<ElementId, string>>; cadastro: string }
@@ -77,7 +77,7 @@ export const SENTIRES: readonly { id: Sentir; nome: string }[] = [{ id: 'leve', 
 
 /** Um ritual (`paiId`) ou uma prática do catálogo (`pratica`). O nome é copiado: o diário não muda se o ritual for renomeado ou apagado. */
 export interface Feito {
-  id: string; kind: 'feito'; dia: string; nome: string; paiId?: string; pratica?: string; /** A festa da Roda do Ano: "samhain:2027". */ festa?: string; elementos: ElementId[];
+  id: string; kind: 'feito'; dia: string; nome: string; paiId?: string; pratica?: string; /** A prática do Sopro que conduziu esta (ADR-039). */ guia?: string; /** A festa da Roda do Ano: "samhain:2027". */ festa?: string; elementos: ElementId[];
   minutos?: number;
   /** Conta pontos: o que foi anotado desde a fase 2. */ paga?: true;
   /** Paga no ciclo da própria prática, e não no do dia. */ ciclo?: true;

@@ -23,7 +23,7 @@ export const ARVORE: Readonly<Record<SefiraId, Lugar>> = {
   yesod: { numero: 9, x: 100, y: 226, cor: '180 136 236', pilar: 'Equilíbrio', astro: 'lua', ceu: 'A Lua' },
   malkuth: { numero: 10, x: 100, y: 278, cor: '178 164 92', pilar: 'Equilíbrio', ceu: 'A Terra' },
 };
-/** Daath não tem número: fica no vão entre as três de cima e as outras. Só aparece no desenho. */
+/** Daath não tem número: fica no vão entre as três de cima e as outras. Fora da lista; no desenho, leva ao canto dela (`TEXTOS_DA_DAATH`). */
 export const DAATH = { x: 100, y: 92 } as const;
 
 export interface CaminhoDaArvore { /** Id da carta em `oraculo/cartas.ts`. */ carta: string; nome: string; letra: string; nomeDaLetra: string; de: SefiraId; ate: SefiraId; uso: string }
@@ -122,7 +122,7 @@ export const GUIAS_DA_CABALA: Readonly<Record<string, Guia>> = { 'cabala-hermeti
     { nome: 'Dez e 22', texto: 'São dez sefirot e 22 caminhos entre elas. Cada caminho tem uma letra hebraica e, na Golden Dawn, uma carta do tarô.' },
     { nome: 'Os três pilares', texto: 'De um lado, o que dá e expande: Misericórdia. Do outro, o que contém e dá forma: Severidade. No meio, o Equilíbrio.' },
     { nome: 'A descida', texto: 'A luz desce da primeira à décima, em zigue-zague, como um raio. Quem estuda a Árvore costuma fazer o caminho de volta, a partir de Malkuth.' },
-    { nome: 'Daath', texto: 'O círculo tracejado. O nome quer dizer conhecimento. Não tem número: uns a veem como parte de Binah, outros como uma sefirá oculta.' },
+    { nome: 'Daath', texto: 'O círculo tracejado, que não entra na conta das dez. Tem um canto só dela nesta página.' },
     { nome: 'Os quatro mundos', texto: 'A Árvore se repete em quatro níveis, do mais sutil ao mais concreto. No tarô, cada naipe fala de um deles.' },
   ],
   origem: { titulo: 'As três cabalas', texto: 'Têm a mesma raiz e propósitos diferentes. A judaica é a de origem e faz parte de uma religião viva. A hermética é uma leitura ocidental, e não a substitui.',
@@ -137,3 +137,38 @@ export const GUIAS_DA_CABALA: Readonly<Record<string, Guia>> = { 'cabala-hermeti
     { nome: 'Planetas da Golden Dawn', url: 'https://yeatsvision.com/Cabbala.html' }, { nome: 'Cartas e letras, Liber 78', url: 'https://web.archive.org/web/2023/https://www.sacred-texts.com/oto/lib78.htm' },
   ],
 } };
+
+/** O canto da Daath (`components/altar/CantoDaDaath.tsx`). O que é da tradição sai das fontes; "do saber ao viver", com os exemplos, é do app. */
+export const TEXTOS_DA_DAATH = {
+  titulo: 'Daath, fora da conta',
+  abertura: 'No desenho, ela é o círculo tracejado entre as três de cima e as outras. O nome quer dizer conhecimento, e também se escreve Daat ou Da\'at. Ela não é a décima primeira.',
+  linhas: [
+    ['Por que não conta', 'Um dos livros mais antigos da cabala diz que são "dez, e não nove; dez, e não onze". Por isso Daath não soma: quando uma lista judaica a inclui, deixa Kether de fora.'],
+    ['Na cabala judaica', 'É onde a ideia (Chokmah) e o entendimento (Binah) se juntam e viram ligação. A palavra tem a raiz do verbo de "Adão conheceu Eva": conhecer é se unir, e não só saber sobre.'],
+    ['Na magia ocidental', 'É a sefirá escondida, no Abismo, o vão que separa as três de cima do resto. No Thelema, atravessar esse vão é soltar a ideia que se faz de si.'],
+  ],
+  degraus: ['Eu sei', 'Eu entendo', 'Eu vivo'],
+  assuntos: [
+    { id: 'descanso', nome: 'Descanso', frases: ['Dormir pouco faz mal.', 'Quando durmo mal, brigo à toa e erro no trabalho.', 'Hoje eu largo o celular às dez e deito.'], gesto: 'Largar o celular e deitar às dez' },
+    { id: 'dinheiro', nome: 'Dinheiro', frases: ['É bom guardar um pouco.', 'Sem reserva, qualquer conserto vira dívida.', 'Separo vinte reais no dia em que recebo.'], gesto: 'Separar vinte reais hoje' },
+    { id: 'conversa', nome: 'Conversa', frases: ['Falar do que incomoda ajuda.', 'Quando eu calo, a mágoa sai em outra hora.', 'Digo hoje, com calma, uma coisa só.'], gesto: 'Dizer com calma o que me incomoda' },
+    { id: 'corpo', nome: 'Corpo', frases: ['Andar faz bem.', 'Nos dias em que ando, penso melhor.', 'Desço um ponto antes e vou a pé.'], gesto: 'Descer um ponto antes e ir a pé' },
+  ],
+  pergunta: 'O que você já sabe há tempos e ainda não vive?',
+  deOnde: '"Do saber ao viver" e os exemplos são leitura do app. Não estão nos textos antigos.',
+  fontes: [
+    { nome: 'Daat', url: 'https://en.wikipedia.org/wiki/Da%27at' }, { nome: 'O livro da formação, capítulo 1', url: 'https://voices.sefaria.org/sheets/755504' },
+    { nome: 'Sefirot, em Chabad', url: 'https://www.chabad.org/137112' }, { nome: 'O Abismo, em Thelema', url: 'https://en.wikipedia.org/wiki/Abyss_(Thelema)' },
+  ],
+} as const;
+/** A "árvore da morte" (`components/altar/AsCascas.tsx`). O que é da tradição sai da fonte; ler a casca como qualidade que passou da medida é do app. */
+export const TEXTOS_DAS_CASCAS = {
+  abertura: 'Muita gente chama de árvore da morte. Na cabala, a palavra é qlippoth: cascas. Toque numa esfera para ver o que acontece quando a qualidade dela passa da medida.',
+  linhas: [
+    ['Na cabala', 'O Zohar compara as cascas à da noz, que envolve o que é santo. São também o lado impuro, o oposto das sefirot, chamado de Outro Lado.'],
+    ['No ocultismo', 'A partir do século XIX, a magia hermética leu as cascas como mundos e seres, e as misturou com listas de demônios.'],
+    ['Até onde vai', 'O app não traz nomes, chamados nem rito com as cascas. Se algo assim anda tirando o seu sono ou dando medo, converse com alguém de confiança ou com um profissional.'],
+  ],
+  deOnde: '"Quando vira casca" é leitura do app, sobre o dia a dia. Não está nos textos antigos.',
+  fonte: { nome: 'Qlippoth', url: 'https://en.wikipedia.org/wiki/Qlippoth' },
+} as const;

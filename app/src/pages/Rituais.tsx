@@ -837,6 +837,7 @@ export const Rituais: React.FC = () => {
               onToggle={() => timer.isRunning ? useAppStore.getState().pauseTimer() : useAppStore.getState().resumeTimer()}
               onComplete={handleStopAndComplete}
               onMinimize={() => handleTimerOpenChange(false)}
+              pausaCom={{ para: '/rituais', nome: 'Encargos' }}
             />}
         </DialogContent>
       </Dialog>

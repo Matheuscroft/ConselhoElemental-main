@@ -1,0 +1,31 @@
+/* Prana de hoje (ADR-040): a folha aberta pela barra do topo. */
+.prana-folha section { display: grid; gap: 4px; }
+.prana-agora { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; color: var(--prana-cor); }
+.prana-agora p { margin: 0; }
+.prana-agora p strong { color: rgb(var(--el-text)); font: 500 var(--ds-text-display)/1.1 var(--ds-font-heading); font-variant-numeric: tabular-nums; }
+.prana-agora p span { margin-inline-start: 3px; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.prana-agora small { grid-column: 1 / -1; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); }
+.prana-barra { grid-column: 1 / -1; display: block; block-size: 8px; border-radius: 999px; overflow: hidden; background: rgb(var(--el-muted) / .2); }
+.prana-barra > i { display: block; block-size: 100%; border-radius: inherit; background: var(--prana-cor); transition: inline-size var(--ds-duration-settle) var(--ds-ease); }
+.prana-baixo { margin: 0; padding: 10px 12px; border: 1px solid rgb(var(--el-gold) / .4); border-radius: var(--ds-raio-controle); font-size: var(--ds-text-body); line-height: 1.5; }
+
+.prana-linhas { margin: 0; padding: 0; list-style: none; }
+.prana-linhas > li + li { border-block-start: 1px solid rgb(var(--el-muted) / .16); }
+.prana-linhas a, .prana-linhas[data-lado='gasta'] > li { display: flex; align-items: center; gap: 12px; min-block-size: 48px; padding-block: 6px; color: inherit; text-decoration: none; }
+.prana-linhas svg { flex: none; color: var(--prana-cor); }
+.prana-linhas span { flex: 1 1 0; min-inline-size: 0; display: grid; }
+.prana-linhas b { font-weight: 600; font-size: var(--ds-text-body); line-height: 1.35; overflow-wrap: anywhere; }
+.prana-linhas small { color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.35; }
+.prana-linhas strong { flex: none; font-size: var(--ds-text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.prana-linhas strong[data-sinal='mais'] { color: var(--prana-cor); }
+.prana-linhas strong[data-sinal='nada'] { color: rgb(var(--el-muted)); }
+
+.prana-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.prana-semana li { display: grid; gap: 4px; justify-items: center; }
+.prana-semana b, .prana-semana small { font-size: var(--ds-text-micro); font-weight: 500; font-variant-numeric: tabular-nums; }
+.prana-semana small { color: rgb(var(--el-muted)); }
+.prana-semana i { display: flex; align-items: flex-end; inline-size: 14px; block-size: 56px; border-radius: 999px; overflow: hidden; background: rgb(var(--el-muted) / .16); }
+.prana-semana i > span { inline-size: 100%; border-radius: inherit; background: var(--prana-cor); }
+.prana-nota { margin: 0; color: rgb(var(--el-muted)); font-size: var(--ds-text-small); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { .prana-barra > i { transition: none; } }

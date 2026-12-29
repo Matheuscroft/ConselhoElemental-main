@@ -36,7 +36,7 @@ Estes princípios são detalhados em [01-Domain-Core](../01-Domain-Core/), mas r
 - **Determinismo:** nada é inferido (tempo, esforço, área nunca são adivinhados pelo sistema).
 - **Separação Planejamento vs Execução:** valores planejados são preview; valores de execução não podem ser editados enquanto o `ExecutionLog` existir. Undo explícito pode excluí-lo fisicamente e reverter seus efeitos sem log de estorno.
 - **Unidades pontuáveis e agregação:** Actions sem descendentes `VALUABLE` podem pontuar por si; Actions com descendentes `VALUABLE` agregam seus resultados em qualquer profundidade. Agregadores macro conservam tabelas e metadados próprios.
-- **Prana é energia vital finita:** esforço pode custar energia e somente atividades `RESTORATIVE` a recuperam; recompensas de XP não criam Prana. A gamificação de longo prazo reconhece Ciclos Concluídos e Marcos de Consistência, sem streak punitivo.
+- **Prana é energia vital finita:** o tempo acordado e o esforço gastam; sono, comida, água, respiração e lazer enchem; recompensas de XP não criam Prana ([ADR-040](../04-ADRs/ADR-040-Prana.md)). A gamificação de longo prazo reconhece Ciclos Concluídos e Marcos de Consistência, sem streak punitivo.
 - **Áreas recebem, não criam valor:** a distribuição multiárea aloca 100% do orçamento da execução (100%; 70/30%; ou 60/25/15%, conforme o número de áreas).
 
 ## Histórico

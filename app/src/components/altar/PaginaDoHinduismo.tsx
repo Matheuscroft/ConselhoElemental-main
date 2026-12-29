@@ -1,12 +1,13 @@
 /** O Hinduísmo (ADR-031, seção 26): a escadaria de um rio é o desenho e o índice, e cada parte dela abre uma sala, uma por vez. Mora em `/altar?hinduismo=…`, com o nome de uma sala ou de uma cena. Ler não dá pontos, e nada do que se responde aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { COMO_ESTA_O_DIA, SALAS_DO_RIO, SITUACOES_DO_HINDUISMO, TEXTOS_DO_HINDUISMO, fioDoDia, type GunaId, type SalaDoRioId } from '@/lib/altar/guias/hinduismo';
 import { acharSala, type CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/hinduismo/cenas/${id}.webp`;
 
@@ -19,7 +20,7 @@ export default function PaginaDoHinduismo({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Hinduísmo"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Hinduísmo"><VoltaDaPagina pagina="hinduismo" /></nav>
     <header className="ds-topo-guia"><h1>Hinduísmo</h1><p>{TEXTOS_DO_HINDUISMO.abertura}</p></header>
 
     <section aria-labelledby="hinduismo-rio">
@@ -40,7 +41,7 @@ export default function PaginaDoHinduismo({ aberta }: { aberta: string }) {
       <h2 id="hinduismo-cuidado" className="ds-titulo-ornado">Com respeito</h2>
       <p>{TEXTOS_DO_HINDUISMO.aviso}</p>
       <div className="liceu-acoes liceu-acoes-centro"><Link className="ds-botao" data-tipo="secundario" to="/altar?aba=rituais&modelo=uma-luz-e-um-obrigado">Uma luz e um obrigado</Link></div>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais&modelo=fazer-e-soltar">Fazer e soltar</Link><Link className="ds-elo" to="/altar?yoga=">O yoga por dentro</Link><Link className="ds-elo" to="/chakras">Os chakras</Link><Link className="ds-elo" to="/altar?compendio=hinduismo">A ficha do hinduísmo</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais&modelo=fazer-e-soltar">Fazer e soltar</Link><Link className="ds-elo" to="/altar?yoga=">O yoga por dentro</Link><Link className="ds-elo" to="/altar?kundalini=">A Kundalini</Link><Link className="ds-elo" to="/chakras">Os chakras</Link><Link className="ds-elo" to="/altar?compendio=hinduismo">A ficha do hinduísmo</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;

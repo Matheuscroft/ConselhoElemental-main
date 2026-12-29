@@ -10,7 +10,7 @@ const MODULOS: Readonly<Record<ElementId, readonly string[]>> = {
   terra: ['botica', 'caldeirao', 'cofre', 'documentos', 'enfermaria', 'espelho', 'jardim', 'listas', 'morada', 'repouso'],
   fogo: ['atelie', 'carreira', 'dominios', 'fitness', 'negocio', 'oficio', 'treinos'],
   agua: ['altar', 'arcadia', 'astrolabio', 'bestiario', 'chakras', 'corpos', 'diario', 'hidratacao', 'lacos', 'mare'],
-  ar: ['biblioteca', 'idiomas', 'liceu'],
+  ar: ['biblioteca', 'idiomas', 'liceu', 'sopro'],
 };
 
 const ELEMENTO_DO_MODULO = new Map((Object.keys(MODULOS) as ElementId[]).flatMap(elemento => MODULOS[elemento].map(modulo => [modulo, elemento] as const)));

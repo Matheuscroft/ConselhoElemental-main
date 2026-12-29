@@ -94,7 +94,7 @@ export const TESOUROS: { abertura: string; itens: readonly { nome: string; sinal
     { nome: 'Simplicidade', sinal: '儉', texto: 'Gastar pouco de tudo: dinheiro, força, palavra.', frase: 'Quem poupa consegue ser generoso.', naVida: 'A agenda com espaço é a que acolhe o amigo que liga.' },
     { nome: 'Não querer ser o primeiro', sinal: '不敢為天下先', texto: 'Ir atrás, sem pressa de aparecer.', frase: 'Quem não disputa a frente consegue conduzir.', naVida: 'Na reunião, quem fala por último ouviu todo mundo.' },
   ],
-  outros: 'Na alquimia interna e na medicina chinesa, "três tesouros" são outros: jing, a essência; qi, o sopro; e shen, o espírito.',
+  outros: 'Na alquimia interna e na medicina chinesa, "três tesouros" são outros: jing, a essência; qi, o sopro; e shen, o espírito. Eles vêm logo abaixo.',
 };
 
 export const PRECEITOS: { abertura: string; itens: readonly { texto: string; hoje: string }[]; deOnde: string } = {

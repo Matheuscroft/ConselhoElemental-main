@@ -1,6 +1,6 @@
 /** A Roda do Ano (ADR-031, seção 13): a roda é o desenho e o índice, cada sabá é uma cena que passa de lado, e depois vêm as noites de Lua. Mora em `/altar?roda=…`. Ler não dá pontos. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, Sparkles } from 'lucide-react';
+import { Check, ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
@@ -18,6 +18,7 @@ import { DesenhoDaFesta, RodaDasFestas } from './RodaDasFestas';
 import { FolhaDaRoda } from './RodaDoAno';
 import { UsarNaVida } from './UsarNaVida';
 import { fazer } from './fazer';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = SABAS.map(saba => saba.id as FestaId);
 const HEMISFERIOS = [['south', 'Sul'], ['north', 'Norte']] as const;
@@ -48,7 +49,7 @@ export default function PaginaDaRoda({ aberta }: { aberta: string }) {
   };
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação da Roda do Ano"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação da Roda do Ano"><VoltaDaPagina pagina="roda" /></nav>
     <header className="ds-topo-guia"><h1>Roda do Ano</h1><p>{TEXTOS_DA_RODA.abertura}</p></header>
 
     <section className="cenas" aria-labelledby="roda-sabas">

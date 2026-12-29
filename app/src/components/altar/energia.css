@@ -1,0 +1,19 @@
+/* A energia do mundo (ADR-031, seção 61). As seções, os pontos e as cartas são as de `opostos.css`; aqui, a paisagem com os nomes, as medalhas que acendem e o fio de luz. */
+.energia-paisagem { position: relative; inline-size: min(100%, 30rem); margin-inline: auto; }
+.energia-paisagem > img { display: block; inline-size: 100%; block-size: auto; border-radius: 18px; }
+.energia-paisagem > button { position: absolute; display: grid; place-items: center; min-inline-size: 44px; block-size: 44px; padding: 0; translate: -50% -50%; border: 0; background: none; color: #fff6da; font: 500 var(--ds-text-small)/1 var(--ds-font-heading); white-space: nowrap; cursor: pointer; }
+.energia-paisagem span { padding: 7px 10px; border: 1px solid rgb(255 236 180 / .6); border-radius: 999px; background: rgb(18 14 46 / .72); }
+.energia-paisagem [aria-pressed='true'] span { color: #fff; border-color: var(--ds-escolha-fio); background: var(--ds-escolha); box-shadow: 0 0 18px 4px rgb(255 226 150 / .6); }
+.energia-paisagem > button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: -2px; border-radius: 999px; }
+
+.modulo-altar .energia-medalhas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; }
+.energia-medalhas li { display: grid; justify-items: center; gap: 6px; font-size: var(--ds-text-small); line-height: 1.25; text-align: center; color: rgb(var(--el-muted)); }
+.energia-medalhas i { inline-size: 64px; aspect-ratio: 1; border: 2px solid var(--ds-fio); border-radius: 50%; filter: grayscale(1) brightness(.5); transition: filter .4s ease, box-shadow .4s ease; }
+.energia-medalhas [data-acesa] { color: rgb(var(--el-text)); }
+.energia-medalhas [data-acesa] i { border-color: rgb(var(--el-gold)); filter: none; box-shadow: 0 0 18px 2px rgb(255 226 150 / .5); }
+
+.energia-caminho > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.energia-trilho { stroke: rgb(20 14 44 / .35); stroke-width: .7; stroke-dasharray: .1 2; }
+.energia-luz { stroke: #fff3b0; stroke-width: 1.5; filter: drop-shadow(0 0 1.6px #ff9a2a) drop-shadow(0 0 .5px #a84a10); }
+
+@media (prefers-reduced-motion: reduce) { .energia-medalhas i { transition: none; } }

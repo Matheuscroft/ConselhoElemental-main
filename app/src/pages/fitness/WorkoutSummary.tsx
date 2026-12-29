@@ -1,3 +1,4 @@
+import { ConviteDoSopro } from '@/components/sopro/Convite';
 import { NativeSessionDetails } from '@/components/workout/NativeSessionDetails';
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -82,6 +83,7 @@ export const WorkoutSummary: React.FC = () => {
     <ProgressaoRecordes eventos={eventosDeRecorde} fresca={foiAgora(session.completedAt)} />
     <ProgressaoEstreias eventos={eventosDeRecorde} />
     {session.pratica && <NotaDaPratica key={session.id} sessionId={session.id} pratica={session.pratica} />}
+    {foiAgora(session.completedAt) && <ConviteDoSopro id="treino" />}
     <NativeSessionDetails session={session} history={nativeHistory} stars={rating?.stars ?? 0} onRate={(stars) => rateWorkout(session.id, stars)} />
   </WorkoutSummaryView>;
 };

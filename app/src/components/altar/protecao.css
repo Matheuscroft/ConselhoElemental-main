@@ -1,0 +1,22 @@
+/* Proteção e limpeza: o castelo e as salas usam o que já existe; aqui, só os três passos, as frases do portão e a roda dos quatro lados. */
+.modulo-altar .protecao-dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.protecao-passos { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.protecao-passos li { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; align-items: start; counter-increment: passo; }
+.protecao-passos li::before { content: counter(passo); grid-row: span 2; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border: 1px solid rgb(var(--el-gold) / .6); border-radius: 50%; }
+.protecao-frases { display: grid; gap: 14px; margin: 0; }
+.protecao-frases dd { margin: 0; }
+.protecao-agora { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.protecao-agora p { margin: 0; }
+.protecao-roda { position: relative; inline-size: min(100%, 320px); aspect-ratio: 1; margin-inline: auto; }
+.protecao-roda svg { display: block; inline-size: 100%; block-size: 100%; }
+.protecao-roda path { fill: none; stroke: rgb(var(--el-gold) / .28); stroke-width: 5; stroke-linecap: round; transition: stroke .3s; }
+.protecao-roda path[data-aceso] { stroke: rgb(var(--el-gold)); filter: drop-shadow(0 0 5px rgb(var(--el-gold) / .9)); }
+.protecao-meio { fill: rgb(var(--el-gold) / .12); transition: fill .6s; }
+.protecao-roda[data-fechada] .protecao-meio { fill: rgb(var(--el-gold) / .55); }
+.protecao-roda button { position: absolute; min-inline-size: 84px; min-block-size: 48px; padding: 6px 10px; border: 1px solid var(--ds-fio); border-radius: 999px; background: none; color: inherit; cursor: pointer; transform: translate(-50%, -50%); touch-action: manipulation; }
+.protecao-roda [aria-pressed='true'] { border-color: rgb(var(--el-gold)); }
+.protecao-roda [data-lado='frente'] { inset-inline-start: 50%; inset-block-start: 22%; }
+.protecao-roda [data-lado='direita'] { inset-inline-start: 74%; inset-block-start: 50%; }
+.protecao-roda [data-lado='atras'] { inset-inline-start: 50%; inset-block-start: 78%; }
+.protecao-roda [data-lado='esquerda'] { inset-inline-start: 26%; inset-block-start: 50%; }
+@media (prefers-reduced-motion: reduce) { .protecao-roda path, .protecao-meio { transition: none; } }

@@ -1,29 +1,31 @@
-/** O Taoismo (ADR-031, seção 24): a montanha em forma de gente é o desenho e o índice, cada lugar é uma cena que passa de lado, e depois vêm a geração das coisas, o yin e o yang do dia, os trigramas, os tesouros, os preceitos, os imortais, as contas, as práticas e a história. Mora em `/altar?taoismo=…`. Ler não dá pontos e nada do que se toca aqui é guardado. */
+/** O Taoismo (ADR-031, seção 24): a montanha em forma de gente é o desenho e o índice, cada lugar é uma cena que passa de lado, e depois vêm a geração das coisas, o yin e o yang do dia, os trigramas, os tesouros do livro e os do corpo, os preceitos, os imortais, as contas, as práticas e a história. Mora em `/altar?taoismo=…`. Ler não dá pontos e nada do que se toca aqui é guardado. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { MESMO_LUGAR } from '@/components/layout/discovery-scroll';
 import { useTrilhoDeCenas } from '@/components/ui/useTrilhoDeCenas';
 import { anguloDoTrigrama, CONTAS, GERACAO, IMORTAIS, LUGARES, momentoDoDia, ORDENS_DOS_TRIGRAMAS, partedeYang, PRATICAS_DO_TAO, PRECEITOS, TESOUROS, TEXTOS_DO_TAOISMO, trigramaDe, TRIGRAMAS, type LugarId, type OrdemDosTrigramas } from '@/lib/altar/guias/taoismo';
 import type { Cena } from '@/lib/altar/guias/tipos';
 import { AvancoCedoEscuto } from './AvancoCedoEscuto';
+import { TesourosDoCorpo } from './TesourosDoCorpo';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const IDS = LUGARES.map(lugar => lugar.id);
 const cena = (id: string) => `/compendio/taoismo/cenas/${id}.webp`;
-type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos'> & Partial<Pick<Cena, 'atalho'>>;
+type ParaUsar = Pick<Cena, 'nome' | 'observe' | 'gestos'> & Partial<Pick<Cena, 'atalho' | 'modelo'>>;
 const no = (x: number, y: number) => ({ insetInlineStart: `${x}%`, insetBlockStart: `${y}%` }) as CSSProperties;
 
 export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
   const [usar, setUsar] = useState<ParaUsar | null>(null), [, setParams] = useSearchParams(), { key, state } = useLocation(), lugares = useRef<HTMLElement>(null);
   const { trilho, atual, rolou, irPara } = useTrilhoDeCenas(IDS, aberta, id => setParams({ taoismo: id }, { replace: true, state: MESMO_LUGAR }));
   const mostrar = (id: LugarId) => { irPara(IDS.indexOf(id)); lugares.current?.scrollIntoView({ block: 'start' }); };
-  // Quem chega de fora com um lugar pedido cai nele; sem lugar, começa no desenho.
-  useEffect(() => { if (state?.mesmoLugar) return; if (IDS.some(id => id === aberta)) lugares.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); else window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Quem chega de fora com um lugar pedido, ou com `jing`, cai nele; sem lugar, começa no desenho.
+  useEffect(() => { if (state?.mesmoLugar) return; if (aberta === 'jing') document.getElementById('taoismo-corpo')?.scrollIntoView({ block: 'start', behavior: 'instant' }); else if (IDS.some(id => id === aberta)) lugares.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); else window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação do Taoismo"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação do Taoismo"><VoltaDaPagina pagina="taoismo" /></nav>
     <header className="ds-topo-guia"><h1>Taoismo</h1><p>{TEXTOS_DO_TAOISMO.abertura}</p></header>
 
     <section aria-labelledby="taoismo-montanha">
@@ -65,6 +67,8 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
       <p className="liceu-nota">{TESOUROS.outros}</p>
     </section>
 
+    <TesourosDoCorpo aoUsar={setUsar} />
+
     <section className="ds-moldura" aria-labelledby="taoismo-preceitos">
       <h2 id="taoismo-preceitos" className="ds-titulo-ornado">Os dez preceitos</h2>
       <p>{PRECEITOS.abertura}</p>
@@ -92,7 +96,7 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
       <dl>{TEXTOS_DO_TAOISMO.historia.map(item => <div key={item.nome}><dt>{item.nome}</dt><dd>{item.texto}</dd></div>)}</dl>
       <details className="altar-grupo"><summary>Fontes <small>{TEXTOS_DO_TAOISMO.fontes.length}</small></summary><p className="compendio-fontes">{TEXTOS_DO_TAOISMO.fontes.map(fonte => <a key={fonte.url} className="ds-elo" href={fonte.url} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={14} aria-hidden="true" /></a>)}</p></details>
       <p className="liceu-nota">{TEXTOS_DO_TAOISMO.deOnde}</p>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?compendio=taoismo">A ficha do Taoismo</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?kundalini=chinesa">A volta do sopro</Link><Link className="ds-elo" to="/altar?compendio=taoismo">A ficha do Taoismo</Link></nav>
     </section>
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}
   </div>;

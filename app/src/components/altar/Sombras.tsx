@@ -1,6 +1,7 @@
 /** Sombras (ADR-031, fase 5): quatro passos, sem prazo e em qualquer ordem. O app pergunta, nunca afirma, e só a pessoa vê. */
 import { lazy, Suspense, useState } from 'react';
 import { CalendarPlus, Check, Play, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ELEMENTS } from '@/constants';
 import { ElementIcon } from '@/components/elemental/ArcaneIcon';
@@ -28,6 +29,7 @@ export function Sombras({ aoFazer }: { aoFazer: (ritualId: string) => void }) {
     {ativas.length > 0 ? <ul className="liceu-lista liceu-fios">{ativas.map(linha)}</ul> : <p className="liceu-nota altar-quieto">Partes suas que você não costuma reconhecer. Sombra não é mal: o alvo é integrar, não eliminar.</p>}
     {guardadas.length > 0 && <details className="altar-grupo"><summary>Guardadas <small>{guardadas.length}</small></summary><ul className="liceu-lista liceu-fios">{guardadas.map(linha)}</ul></details>}
     <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setFolha({})}><Plus size={16} aria-hidden="true" />Reconhecer uma sombra</button></div>
+    <nav className="compendio-ligacoes" aria-label="Entender a sombra"><Link className="ds-elo" to="/altar?jung=mata">O que é a sombra, em Jung</Link></nav>
     {folha && <FolhaDaSombra sombra={folha.sombra} aoFechar={() => setFolha(null)} aoFazer={id => { setFolha(null); aoFazer(id); }} />}
   </section>;
 }

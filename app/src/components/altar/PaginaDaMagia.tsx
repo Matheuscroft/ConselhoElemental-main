@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Folha } from '@/components/ui/Folha';
 import { COSTUMES, ESPERAR, OLHARES, PECAS, PERGUNTAS, QUATRO_VELAS, TEXTOS_DA_MAGIA, olharDe, porOndeComecar, type Costume, type OlharId, type PecaId, type RespostasDeComeco, type VelaId } from '@/lib/altar/guias/magia';
 import type { CenaDeSala } from '@/lib/altar/guias/salas';
 import { CenasDaSala } from './CenasDaSala';
 import { UsarNaVida } from './UsarNaVida';
+import { VoltaDaPagina } from './VoltaDaPagina';
 
 const cena = (id: string) => `/compendio/magia/cenas/${id}.webp`, MESMO_LUGAR = { mesmoLugar: true };
 /** Onde cada raio chega na borda do desenho, que tem 1200 de lado. */
@@ -23,7 +24,7 @@ export default function PaginaDaMagia({ aberta }: { aberta: string }) {
   }, [key]);
 
   return <div className="compendio-ficha">
-    <nav className="ds-trilha" aria-label="Navegação de O que é magia"><Link className="ds-elo" to="/altar"><ArrowLeft size={16} aria-hidden="true" />Altar</Link></nav>
+    <nav className="ds-trilha" aria-label="Navegação de O que é magia"><VoltaDaPagina pagina="magia" /></nav>
     <header className="ds-topo-guia"><h1>O que é magia</h1><p>{TEXTOS_DA_MAGIA.abertura}</p></header>
 
     <section ref={respostas} className="magia-respostas" aria-labelledby="magia-respostas">
@@ -68,7 +69,7 @@ export default function PaginaDaMagia({ aberta }: { aberta: string }) {
     <section className="ds-moldura" aria-labelledby="magia-cuidado">
       <h2 id="magia-cuidado" className="ds-titulo-ornado">Com cuidado</h2>
       <ul className="budismo-acertar">{TEXTOS_DA_MAGIA.cuidados.map(item => <li key={item}>{item}</li>)}</ul>
-      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais">Montar um ritual</Link><Link className="ds-elo" to="/altar?aba=caminhos">Todos os caminhos</Link><Link className="ds-elo" to="/altar?compendio">O Compêndio</Link></nav>
+      <nav className="compendio-ligacoes" aria-label="No Altar"><Link className="ds-elo" to="/altar?aba=rituais">Montar um ritual</Link><Link className="ds-elo" to="/altar?aba=explorar">As nove portas</Link><Link className="ds-elo" to="/altar?compendio">O Compêndio</Link></nav>
     </section>
 
     {usar && <UsarNaVida cena={usar} aoFechar={() => setUsar(null)} />}

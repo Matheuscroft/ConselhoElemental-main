@@ -735,6 +735,361 @@ Três acréscimos em páginas que já existiam. Nada é guardado, nada paga, sem
 - **Rascunho do app:** o que cada par diz do dia, as perguntas, os exemplos, os gestos do dia e a proporção do sal, que é costume de cozinha. O resto está nas fontes de cada parte.
 - **Arquivos:** `lib/altar/guias/corpo.ts`, `jin.ts` e `oficina-da-alquimia.ts`; `components/altar/ComoEstouHoje.tsx`, `AvancoCedoEscuto.tsx` e `OficinaDaAlquimia.tsx`; `scripts/desenhos/cenas-do-corpo.mjs` (`desenhar-cenas.mjs --corpo`, 13 cenas); `tests/altar/corpo-e-oficina.test.mjs`.
 
+### 39. Kundalini e o corpo sutil (aprovado por Matheus em 25/12/2026)
+
+Segunda página do par com o Yoga (seção 37). Mora em `/altar?kundalini=<fio, centro, história, ar, tantra ou cuidado>`.
+
+- **O que é de cada um:** o nome, a cor, a leitura e as práticas dos sete seguem nos Chakras; as posturas, nos Treinos; os tipos de aula, no Yoga. Aqui ficam o mapa do corpo e as histórias. Yoga, Hinduísmo, Taoismo, Chakras e as fichas da Kundalini e do Tantra apontam para cá.
+- **O corpo que se toca:** visto de costas, para a esquerda dele ser a de quem olha. Tem ida (Lua), pingala (Sol) e sushumna, as sete flores com as pétalas da tradição, a serpente na base e o néctar da Lua. "Ver a luz subir" acende uma flor por vez e termina no néctar. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **Desce e sobe:** quatro histórias do líquido que desce e da força que sobe. Índia (Amritasiddhi, século 11), Tibete (a gota branca e a vermelha), China (a pequena órbita) e cristianismo esotérico (Carey e Perry, 1920, lido no próprio livro). A página diz que são parecidas e não iguais, e que a última não é medicina nem ensino das igrejas.
+- **Lua ou Sol?** Por qual narina o ar passa mais, o que a tradição lê nisso e o que a ciência sabe: o nariz se reveza sozinho.
+- **Tantra sem mito:** cinco frases comuns e o que se sabe, com o aviso de que mestre nenhum pode tocar, pedir sexo ou dinheiro.
+- **Com calma:** nenhuma técnica de despertar é ensinada, e a página leva só a práticas suaves que o app já tem. Os sinais de parar, quando procurar médico ou psicólogo, o 192 e o 188 estão escritos.
+- **Pontos:** ler e tocar não paga. A respiração dos Chakras vale como antes. Nada se guarda, sem SQL.
+- **Rascunho do app:** frases, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/kundalini.ts`; `components/altar/PaginaDaKundalini.tsx` e `CorpoSutil.tsx`; `scripts/desenhos/cenas-da-kundalini.mjs` (`desenhar-cenas.mjs --kundalini`, 7 cenas); `tests/altar/kundalini.test.mjs`.
+
+### 40. A magia natural por dentro (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?natural=<canto, cena ou teste>`. Entra em "Para explorar", no Compêndio (Magia natural, Paracelsismo e Bruxaria verde) e nas respostas de O que é magia. A seção 39 fica para a Kundalini.
+
+- **O que é:** a magia que os sábios do Renascimento separavam da que chama espíritos: conhecer as forças da natureza e usá-las. A página mostra a diferença para a magia cerimonial, que é outra coisa, e para a bruxaria verde, que é de hoje.
+- **O desenho é o índice:** um horto murado com oito cantos: O que é, O ânimo, Assinaturas, As forças, A terra, Faça você, A peneira e Hoje.
+- **Duas colunas em cada crença:** o que se dizia e o que se sabe hoje. Onde a ideia fez mal, a página diz, como na jarrinha, que destrói o rim.
+- **Faça você:** quatro testes de cozinha (o alho e o ímã, a agulha que acha o norte, o pente que puxa papel e o feijão que busca a luz). O palpite vem antes da resposta. O do alho é o que Della Porta contou ter feito.
+- **A peneira:** nove frases antigas que a pessoa separa em três montes: virou ciência, ficou símbolo, não se confirmou.
+- **O que você tem à mão?** Uma erva, uma pedra, um vaso, a cozinha, a janela ou só dez minutos levam a um gesto e a um lugar do app.
+- **A energia do solo (dúvida de Matheus):** fica em A terra, com Anteu, pisar descalço, o descanso do campo, as três irmãs, a Pachamama e as linhas da terra. O que é invenção recente está dito. A Pachamama é religião viva: contamos, sem ensinar o rito.
+- **Sem receita:** nada para beber nem passar na pele. Avisos de ímã engolido, mel para bebê, planta tóxica (0800 722 6001) e tristeza que não passa (188).
+- **Pontos e dados:** nada paga, nada é guardado, sem SQL. O encargo leva só o gesto, sem palavra de crença; um teste vigia isso.
+- **Desenhos próprios:** 28 cenas (`scripts/desenhos/cenas-da-natural.mjs`), com a opção `--natural`.
+- **Arquivos:** `lib/altar/guias/natural.ts`; `components/altar/PaginaNatural.tsx`; `tests/altar/natural.test.mjs`. As fontes estão na própria página.
+- **Rascunho do app:** exemplos, perguntas, gestos e desenhos, à espera de Matheus, de Fábio e de quem estuda ou pratica.
+
+### 41. O som, a voz e a palavra (pedido de Matheus em 25/12/2026)
+
+Mora em `/altar?som=<canto ou cena>`. Entra em "Para explorar", na peça "A palavra" e nas respostas de O que é magia, e na ficha Mantra do Compêndio.
+
+- **O que é:** por que quase toda magia pede voz. A página junta os pontos que Matheus citou: dizer em voz alta o que se quer, a vibração da palavra, palavras positivas e sagradas, a criação pela fala, o som primordial, o Om e os mantras.
+- **O desenho é o índice:** um vale com nove cantos: Por quê, O primeiro som, Instrumentos, Repetir, Dizer, Palavras, O corpo, A areia e Hoje.
+- **Três selos separam o que se diz:** já foi medido, vem do uso e é questão de fé. "O que dizem por aí" responde a seis frases que circulam (tudo vibra, a água de Emoto, 432 Hz, 528 Hz, frase positiva e o som que faz desenhos).
+- **O primeiro som:** Gênesis, o Verbo de João, o Om, Ptah, a palavra-alma dos Guarani, o Popol Vuh e as ondas de som do começo do universo. Estas não provam que tudo começou com um som, e a página diz.
+- **Dizer:** a pessoa monta uma frase com duas partes, o que ela quer e o que depende dela, e a diz três vezes. Um pedido sem a parte da pessoa não fica pronto. O passo pode virar encargo.
+- **O corpo:** seis sons para ouvir e repetir, e marcar onde se sentiu. Usa a mesma voz do app da magia cerimonial.
+- **Instrumentos e areia:** seis sons feitos pelo app, sem gravação de cerimônia, e uma placa em que a areia forma as linhas de Chladni conforme a nota. O som só começa com um toque e para ao sair.
+- **Em outros trechos:** dois rituais novos, "A palavra dita" e "Som e silêncio", que pagam como qualquer ritual. Durante um ritual, os passos de palavra lembram que vale em voz alta, baixinho ou só por dentro.
+- **Fé viva:** nenhuma reza, letra de ponto ou fórmula é copiada, e nenhuma figura sagrada é desenhada. Mantra de iniciação e recitação sufi aparecem como algo que se aprende com quem guarda.
+- **Cuidado:** zumbido e canto não são remédio. Rouquidão por mais de três semanas pede médico, e quem não acha palavra para a dor tem o 188.
+- **Pontos e dados:** a página não paga, não ouve o microfone e não guarda nada do que se diz. Sem regra nova de pontos e sem SQL.
+
+### 42. O gnosticismo por dentro e as palavras do Corpus (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?gnosticismo=<sala ou cena>`, pela aba Caminhos ("Para explorar"), pelas fichas do Gnosticismo e da Gnose de Samael Aun Weor, por O que é magia e pela Gnose da Magia do Caos.
+- **O mapa é o índice.** Desce da luz até o deserto, e uma escada volta. São nove lugares: a plenitude (quatro pares), a história de Sofia (sete momentos), o demiurgo (seis rostos), os sete arcontes, a subida da alma (sete vozes), os cinco mistérios, "Uma palavra, várias gnoses" (oito), quem viveu e quem vive (seis povos) e o jarro (a história). Sem pedido, abre em Sofia.
+- **O demiurgo com destaque** (pergunta de Matheus): o artesão bom de Platão, o do Corpus, Yaldabaoth, o de Valentino, o de Marcião e a imagem de hoje. Nem todo texto o vê como mau, e a página diz isso.
+- **Várias gnoses:** a de Hermes, a dos gnósticos, a de Tomé, a de Clemente, a da Magia do Caos (um estado da mente), jnana, marifa e a de Samael. Ficam lado a lado como parecidas, e não como iguais.
+- **"Que voz é essa?":** a frase que a pessoa mais ouve por dentro leva a uma das sete vozes do Evangelho de Maria, com o que responder. Nada é guardado.
+- **Do texto e do app:** nomes, caras, poderes e partes do corpo dos arcontes são do Apócrifo de João. "A cópia", cinco das sete respostas, os casos, as perguntas e os gestos são do app, e a tela avisa.
+- **Cuidados escritos:** os arcontes não são extraterrestres nem um grupo secreto; a ideia de Marcião já serviu de desculpa para ódio aos judeus; os textos de Samael condenam a homossexualidade, e o app não apoia isso; o corpo não é desprezado; o rito dos mandeus não é para copiar. Traz os telefones 180, 188 e 192.
+- **Palavras gregas no Corpus Hermeticum** (pedido de Matheus): doze, com a escrita grega, o sentido, o tratado em que aparecem e uma pergunta. Abrem por `/altar?compendio=corpus-hermeticum&palavra=<id>`, e a página do Hermetismo tem um atalho.
+- **Privacidade:** o encargo leva só o gesto, sem palavra que conte a crença da pessoa. Um teste vigia isso.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-do-gnosticismo.mjs`), com a opção `--gnosticismo`.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-respostas` e `cantar-em-silencio`, valem como qualquer ritual. Testes em `tests/altar/gnosticismo.test.mjs`.
+
+### 43. A geomancia por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?geomancia=<figura, parente ou ler>`, pela aba Caminhos ("Para explorar"), pela ficha nova do Compêndio, por O que é magia, por "Pelo mundo" na Magia elemental e pelo Oráculo.
+- **A bandeja é o índice.** Uma caixa de areia mostra as 16 figuras, e cada uma abre a sua cena, o que os pontos parecem, o que ela diz, para que os antigos a achavam boa, a vida real, uma pergunta, três gestos, o planeta e se ela fica ou passa. As quatro linhas são botões: trocar um ponto leva a outra figura.
+- **Leitura na hora:** a pessoa risca quatro faixas de areia, tocando ou arrastando, sem contar. O app tira os pontos de dois em dois e mostra o que sobra. No teclado, cada Enter é um ponto. "Riscar por mim" sorteia com a mesma chance para as 16.
+- **O escudo:** quatro figuras riscadas geram as outras doze. A resposta vem em quatro lugares: o seu lado, o outro lado, a resposta e o que fica com você. O total de pontos é comparado com 96, como fazia Pedro de Abano. Um teste percorre os 65.536 escudos possíveis e confirma que o juiz só pode ser uma de oito figuras.
+- **Duas geram uma:** a mesma conta em ponto pequeno, para duas pessoas ou dois planos.
+- **No Oráculo:** a geomancia virou uma das outras artes (`arte: 'geomancia'`, com `figuras`, um código ou quatro). Entra no tipo `consulta`, que já existe, e por isso não há SQL. O que se riscou no Altar só é guardado se a pessoa levar para lá.
+- **Pelo mundo:** a ciência da areia, a máquina de 1241, Dante e Chaucer, Sikidy, Ifá, I Ching e o aviso de que feng shui não é isto. Ifá e Sikidy são contados com respeito e não são ensinados.
+- **O que ficou de fora:** o signo e o elemento de cada figura, porque os autores não concordam, e as doze casas astrológicas.
+- **Limites escritos:** não serve para decidir sobre saúde, remédio, dinheiro ou segurança. A Tristeza traz o telefone 188.
+- **Desenhos próprios:** 22 cenas (`scripts/desenhos/cenas-da-geomancia.mjs`), com a opção `--geomancia`. Os pontos de cada figura aparecem no céu da cena.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-a-terra` e `duas-tacas`, valem como qualquer ritual. Testes em `tests/altar/geomancia.test.mjs`.
+
+### 44. Explorar: as nove portas e as pontes (aprovado por Matheus em 26/12/2026)
+
+Pedido dele: símbolos para tocar no lugar da lista de nomes, uma divisão que mostre o que é distinto do quê, e pontes entre assuntos parecidos. Escolheu, num protótipo, as portas como entrada e o céu para as pontes.
+
+- **Onde:** aba Explorar (`/altar?aba=explorar`), `/altar?porta=<grupo>` e `/altar?ponte=<assunto>`; `?ponte=` vazio é o céu com todas. A aba Caminhos fica só com o que é da pessoa: caminhos escolhidos, afinidade e presenças. Onde as seções anteriores dizem "aba Caminhos (Para explorar)", leia Explorar.
+- **Nove portas:** são os nove grupos da seção 1, cada um com símbolo e cor. Dentro: "O que é próprio daqui", "Não confunda", as páginas com desenho, as fichas em partes (Índia, China, Japão...) e as pontes. Afro-brasileira e Indígena ainda não têm página com desenho, e a tela diz por quê.
+- **Oito pontes:** elementos, som e palavra, corpo e respiração, céu e planetas, anjos e espíritos, ervas e pedras, símbolos e selos, proteção e limpeza. Cada uma diz o que se parece e o que muda, e cada voz abre no lugar certo da página ou da ficha. Os textos resumem o que essas páginas já contam, com as fontes delas.
+- **Uma busca só:** páginas, portas, pontes, runas, pedras, ervas, espíritos, anjos, quem acompanha, temas e tradições (`Achados.tsx`, que também serve ao Compêndio). As fichas só carregam quando alguém busca.
+- **Voltar:** cada página volta para a sua porta (`VoltaDaPagina`), e não mais para a aba Hoje.
+- **Página nova:** entra em `PAGINAS_DO_ALTAR` e numa porta, em `src/lib/altar/explorar.ts`, com a capa feita por `scripts/desenhos/capas.mjs`. O teste acusa página fora de Explorar e tradição fora das partes.
+- **Limites:** nada é guardado, nada muda pontos, sem SQL. Símbolos, cores, nomes curtos das portas e textos são rascunho; o visual final passa por Fábio.
+
+### 45. A Goécia por dentro (aprovado por Matheus em 26/12/2026)
+
+Completa a lista dos 72 (seção 21), que segue em `/altar?compendio=espiritos`. Mora em `/altar?goecia=<cena, espírito, parte do círculo, hoje ou vaso>`.
+
+- **O vaso:** fechado num lago da Babilônia. "Quebrar o selo" solta as 72 luzes. Só anda quando a pessoa toca, e, com movimento reduzido, vai direto ao fim.
+- **A lenda:** o anel, os operários do templo, o vento no odre, o vaso no lago e o gênio do jarro. Cada cena diz de que livro vem. A página avisa que esse Salomão é personagem de lenda.
+- **Quem eram antes:** uma máscara que se arrasta, com a gravura de 1863 por cima e quem era antes por baixo. São seis: Bael, Astaroth, Berith, Phenex, Asmoday e Amon. Cada um diz o quanto se sabe da ligação, e a página avisa que da maioria dos 72 ninguém sabe a origem do nome.
+- **O círculo:** sete partes que se tocam no desenho e nos botões. A primeira frase é o que o livro diz; a segunda é leitura do app.
+- **Hoje:** quem manda neles, quem os trata como deuses, quem olha para dentro e quem estuda. Exu não é demônio, medo não é prova, e quando procurar médico ou psicólogo, com o 188.
+- **O seu vaso:** guarda uma preocupação até a hora marcada. O texto fica só na tela. A página diz que os estudos desse exercício têm resultado misto.
+- **Limite:** não ensina evocação. Não traz palavras, medidas, materiais, horas nem modo de usar o selo. Fica fora das três perguntas de "O que é magia", que sugerem por onde começar.
+- **Pontos:** ler e tocar não paga. Nada se guarda, sem SQL.
+- **Rascunho do app:** perguntas, gestos, símbolos do círculo e desenhos.
+- **Arquivos:** `lib/altar/guias/goecia.ts`; `components/altar/PaginaDaGoecia.tsx` e `DesenhosDaGoecia.tsx`; `scripts/desenhos/cenas-da-goecia.mjs` (`desenhar-cenas.mjs --goecia`, 15 cenas); `tests/altar/goecia.test.mjs`.
+
+### 46. A Teurgia por dentro (aprovado por Matheus em 26/12/2026)
+
+É o par da Goécia (seção 45): uma aponta para a outra. Mora em `/altar?teurgia=<luz, elo da corrente, história, oracao, goecia ou historia>`.
+
+- **O pavio:** a imagem de Proclo. A pessoa aproxima a vela, a fumaça sobe e o fogo desce sem encostar. Só anda no toque.
+- **A escada:** seis luzes, dos deuses às almas, na ordem de Jâmblico ("Sobre os mistérios", livro II). Cada uma diz como aparece e o que deixa em quem vê. A página avisa que daimon ainda não é demônio.
+- **A corrente do Sol:** um jardim com a hora do dia que se arrasta. O lótus abre, o heliotrópio se vira, e galo, leão, pedra, louro e palmeira contam o que têm do Sol, segundo Proclo.
+- **Uma oração:** os três tempos de Jâmblico (juntar, concordar, descansar), com a parte de hoje escrita pelo app: leve, sem objeto e sem segredo.
+- **Histórias:** a chuva de Juliano, as fontes de Gadara, Sosípatra, a estátua de Hécate e o imperador Juliano. Cada uma diz de onde vem.
+- **E a goécia?:** lado a lado, com a opinião de Santo Agostinho de que as duas são engano. "De onde vem" conta como o nome mudou de sentido até hoje.
+- **Limite:** não ensina a animar estátua nem a receber espírito, e nenhum rito troca médico, remédio ou terapia.
+- **Onde aparece:** porta Hermética, ponte "Anjos e espíritos", fichas da Teurgia e da Goécia, e as três perguntas de "O que é magia".
+- **Pontos:** ler e tocar não paga. Nada se guarda, sem SQL.
+- **Rascunho do app:** a oração de hoje, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/teurgia.ts`; `components/altar/PaginaDaTeurgia.tsx` e `DesenhosDaTeurgia.tsx`; `scripts/desenhos/cenas-da-teurgia.mjs` (`desenhar-cenas.mjs --teurgia`, 14 cenas); `tests/altar/teurgia.test.mjs`.
+
+### 47. Magia angelical por dentro (aprovado por Matheus em 26/12/2026)
+
+Responde à pergunta de Matheus: de onde vem o costume de pedir coisas a anjos. Mora em `/altar?angelica=<rosto, parada, tradição, pedido ou peneira>`. A lista de nomes, coros e selos continua em `/altar?compendio=anjos`, e uma aponta para a outra.
+
+- **O viajante:** nos relatos antigos o anjo chega como gente. "Olhar de novo" abre as asas. Só anda no toque.
+- **Os rostos:** as rodas de Ezequiel, os serafins de Isaías, as asas vindas da Vitória romana, Miguel de armadura e as crianças do Renascimento.
+- **De onde vem:** oito paradas, de Tobias às cartas da Nova Era: Sefer ha-Razim, os palácios, Raziel, Ars Notoria, John Dee, os 72 nomes (com a febre brasileira dos anos 1990) e as cartas de anjos.
+- **Como se fala:** sete tradições, cada uma no seu jeito. A página diz quem não reza a anjos.
+- **Um pedido:** escolher com quem, escrever e entregar. O papel abre asas e some na janela. O texto não é guardado nem vai para o endereço. Depois vem "A minha parte", com um gesto para os Encargos.
+- **A peneira:** sete sinais de que um recado deve ser recusado. O mais grave leva ao 188.
+- **Limite:** não ensina a chamar anjos nem espíritos, e nenhum pedido troca médico, remédio ou terapia.
+- **Onde aparece:** porta Hermética, ponte "Anjos e espíritos", lista de anjos, Teurgia, fichas da cabala prática e da magia enoquiana, e as três perguntas de "O que é magia".
+- **Pontos:** ler, pedir e tocar não paga. Sem SQL.
+- **Rascunho do app:** o pedido, a peneira, perguntas, gestos e desenhos.
+- **Arquivos:** `lib/altar/guias/angelica.ts`; `components/altar/PaginaAngelica.tsx` e `DesenhosAngelicos.tsx`; `scripts/desenhos/cenas-angelicas.mjs` (`desenhar-cenas.mjs --angelica`, 16 cenas); `tests/altar/angelica.test.mjs`.
+
+### 48. A Mesopotâmia por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?mesopotamia=<sala ou cena>`, pela porta Povos antigos em Explorar, pela ficha Mesopotâmica do Compêndio e por O que é magia.
+- **A cidade é o índice.** O desenho vai do céu até debaixo da terra, e cada um dos nove lugares abre uma sala: deuses e poderes (7), o sopro e os ventos (6), ler os sinais (5), Gilgamesh (7), a vida de todo dia (6), os guardas da porta (5), verdade e invenção (5), os sete portões (9) e a história com as fontes.
+- **Cada cena** conta o que os textos dizem, o que isso quer dizer, um exemplo de hoje, uma pergunta e três gestos.
+- **Os sete portões** seguem a tradução de Oxford (ETCSL 1.4.1), peça por peça. A página avisa que um manuscrito traz outra ordem. "O que pesa hoje?" leva de uma frase a um portão, e a frase mais pesada mostra o 188.
+- **Respirar com o vento:** um barco guia oito sopros, com um ritmo para cada vento e sem prender o ar. Nada é guardado e não há pontos. Com movimento reduzido, o texto basta. O aviso manda parar se der tontura.
+- **Dito com honestidade:** o nome de Enlil como "Senhor Vento" é disputado; ligar vento a emoção é ideia do app; extraterrestres e o Necronomicon aparecem como invenção; o culto de hoje é reconstrução; os assírios de hoje são um povo vivo, quase todo cristão.
+- **Limites escritos:** morte, luto e fundo do poço trazem o 188. A adivinhação não substitui médico nem conta feita. O app não ensina sacrifício. Bebida e medo de azar têm cuidado próprio.
+- **Desenhos próprios:** 52 cenas (`scripts/desenhos/cenas-da-mesopotamia.mjs`), com a opção `--mesopotamia`, e a capa em Explorar.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `sete-portoes` e `quatro-ventos`, valem como qualquer ritual. Testes em `tests/altar/mesopotamia.test.mjs`.
+
+### 49. Umbanda por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?umbanda=<guia, época ou pergunta>`. As três páginas desta leva são religiões vivas e diferentes entre si, e cada uma tem o próprio endereço.
+
+- **A gira:** um encontro do começo ao fim, em cinco passos que mudam o desenho no toque. É dado como exemplo, porque cada casa faz do seu jeito.
+- **Quem chega:** nove grupos de guias, mostrados pelo que trazem na mão, sem rosto.
+- **As linhas:** a página diz que a lista muda de casa para casa, e compara Umbanda e Candomblé lado a lado.
+- **De onde vem:** a raiz africana e indígena, a história de 1908 e o que se discute nela, e as muitas umbandas de hoje.
+- **Primeira visita:** seis perguntas de quem nunca foi.
+
+**Regras comuns às três páginas:**
+
+- Orixás e guias aparecem por sinais, nunca com rosto.
+- O app não diz o orixá de ninguém e não faz teste para isso. Elas também ficam fora do "Por onde começar".
+- Nada de ensinar oferenda, ponto riscado, incorporação ou fundamento. Cantos e rezas não são copiados.
+- Exu não é o diabo, e isso está escrito nas três.
+- Amor não se amarra. Ameaça e cobrança para "desfazer trabalho" são golpe.
+- Racismo religioso é nomeado, com o Disque 100.
+- Ler e tocar não paga pontos e não guarda nada. Só o gesto levado para os Encargos segue a regra que já existe.
+- Os textos são rascunho do app e pedem a leitura de alguém de dentro de cada religião.
+
+### 50. Candomblé por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?candomble=<orixá, nação, cargo, época ou pergunta>`.
+
+- **A natureza:** uma paisagem com doze pontos que se tocam. Cada lugar leva ao orixá que cuida dele.
+- **Doze orixás:** do que cuida, uma história e uma pergunta. As histórias vêm como "Conta-se" e têm várias versões.
+- **As nações e quem é quem:** Ketu, Jeje e Angola, e os cargos da casa.
+- **De onde vem e perguntas:** as três fundadoras, a licença da polícia, o acervo devolvido, e respostas curtas sobre visita, iniciação e sacrifício.
+- **Orixá não é santo:** a dupla com o santo católico muda entre o Rio e a Bahia.
+
+### 51. Quimbanda por dentro (aprovado por Matheus em 26/12/2026)
+
+Mora em `/altar?quimbanda=<caminho ou frase>`.
+
+- **Três Exus:** a encruzilhada se acende e separa o orixá, o guia da Umbanda e o povo da rua.
+- **Seis caminhos:** de como missionários chamaram Exu de diabo até a Quimbanda de hoje, passando pela Pombagira e pelo Sul.
+- **A fama:** cinco frases que se ouvem por aí, cada uma com a resposta, e o que fazer diante de ameaça, com o 188.
+
+### 52. A Cabala por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?cabala=<sala ou cena>`, pela porta Fé e oração em Explorar, por quatro fichas de cabala do Compêndio e por O que é magia. O guia é `lib/altar/guias/cabala-pomar.ts`; `cabala.ts` continua sendo o da Árvore da Vida.
+- **Quem fica no centro:** a tradição judaica, de onde as outras vieram. A cristã e a hermética têm uma sala cada, do lado de fora do muro. A hermética leva à Árvore da Vida, que continua com a página dela.
+- **O pomar é o índice.** Pardes quer dizer pomar, e é a imagem que a tradição usa para si. São onze lugares: quatro jeitos de ler (5), a luz e os vasos (6), as dez qualidades (10), os andares da alma (5), as 22 letras (7), o que se faz (6), as lendas (5), a cabala cristã (3), a hermética (4), verdade e invenção (6) e a história com as fontes.
+- **Cada cena** conta o que a tradição diz, o que isso quer dizer, um exemplo de hoje, uma pergunta e três gestos.
+- **As dez qualidades** seguem A palmeira de Débora, de Moisés Cordovero, que pergunta como imitar cada uma no trato com os outros. Uma frase do dia a dia leva a uma delas.
+- **As letras** seguem o Sefer Yetzirah, com o valor de cada uma. A pessoa toca numa palavra e vê a soma. É para olhar, não para prever.
+- **Os 49 dias** dão uma pergunta por dia, em qualquer época. Entre a Páscoa judaica e Shavuot, a página abre no dia certo pelo calendário hebraico do aparelho. A bênção da contagem não é ensinada: é preceito do povo judeu. Nada é guardado.
+- **Limites escritos:** o nome de quatro letras não aparece, nem em texto nem em desenho, e um teste confere. A página não ensina a usar nomes sagrados, não prevê nem cura, e diz que a tradição pertence ao povo judeu. O dibuk traz o cuidado com a saúde mental.
+- **Dito com honestidade:** a autoria do Zohar é disputada; o golem de Praga só aparece por escrito no século 19; o fio vermelho, a idade de quarenta anos, os cursos caros e a palavra "cabal", usada contra os judeus, têm cena própria.
+- **Desenhos próprios:** 59 (`scripts/desenhos/cenas-da-cabala.mjs`), com a opção `--cabala`, e a capa em Explorar.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `juntar-faiscas` e `falar-a-sos`, valem como qualquer ritual. Testes em `tests/altar/cabala-ampla.test.mjs`.
+
+### 53. Sonhos e viagem astral por dentro (aprovado por Matheus em 26/12/2026)
+
+- **Onde:** `/altar?sonhos=<sala ou cena>`, pela porta Moderna e mental em Explorar, pela ponte Sonhos, por três fichas do Compêndio e por O que é magia. O guia é `lib/altar/guias/sonhos.ts`.
+- **O campo da noite é o índice**, com dez lugares: a noite por dentro (5), tipos de sonho (7), lembrar e anotar (5), sonho lúcido (7), viagem astral (8), quando assusta (5), o que os povos contam (9), a casa de Jung (6), verdade e invenção (6) e a história com as fontes.
+- **Cada cena** separa o que se conta do que se mediu, e traz um exemplo de hoje, uma pergunta e três gestos.
+- **O diário continua no Repouso.** Esta página só lê as etiquetas que se repetem em dois sonhos ou mais, para mostrar os sinais de sonho. O diário do Repouso e as práticas Sonho lúcido e Projeção do Sopro levam a ela, e ela leva a eles.
+- **Uma noite inteira:** a pessoa arrasta a hora e vê a fase de uma noite média de oito horas. É um desenho médio, não uma medida da noite dela.
+- **Conversar com o sonho:** oito figuras comuns, três perguntas cada. Nenhuma diz o que o sonho significa. Nada é guardado.
+- **Jung entra como sala**, porque é psicologia, e não tradição nem religião. Uma página própria sobre ele e o inconsciente é ideia para Matheus escolher.
+- **Limites escritos:** a página não interpreta, não prevê e não trata. O sono vem antes da técnica: ela não pede para acordar de propósito e diz quando deixar de lado e quando procurar ajuda.
+- **Dito com honestidade:** não há prova de que alguém veja de longe fora do corpo nem de que o sonho mostre o futuro; o "método Senoi" não era dos Senoi; "tempo do sonho" traduz mal a palavra dos povos da Austrália; curso que cria medo para vender proteção tem cena própria.
+- **Desenhos próprios:** 60 (`scripts/desenhos/cenas-dos-sonhos.mjs`), com a opção `--sonhos`, e a capa em Explorar. Nenhum imita a arte de um povo nem mostra profeta.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `pergunta-ao-sonho` e `partir-e-voltar`, valem como qualquer ritual. Testes em `tests/altar/sonhos-por-dentro.test.mjs`.
+
+### 54. Quem caminha comigo (aprovado por Matheus em 26/12/2026)
+
+É a página do anjo da guarda (seção 21), que cresceu. O endereço não mudou: `/altar?compendio=guarda&item=<companhia>`.
+
+- **A roda:** quem lê está no meio, com vinte luzes em volta. A luz tocada mostra o desenho da companhia e uma frase, e leva à cena dela. Dá para acender um grupo inteiro.
+- **Seis grupos:** vem com você, já foi gente, família e casa, abre o caminho, é parte de você e quem pesa. As oito companhias antigas continuam, com os mesmos nomes no endereço.
+- **Lado a lado:** duas quaisquer, com as mesmas perguntas (de onde, já foi gente, é só seu, o que faz, pode ser mau), e cinco pares que muita gente confunde.
+- **Se algo pesa:** quatro respostas, com o cuidado de saúde na frente.
+- **O outro olho:** o poema atribuído a Rumi, resumido por nós. O texto não é copiado, porque a versão conhecida tem autor recente.
+
+**Regras:**
+
+- O app não diz quem acompanha alguém, nem que alguém tem encosto ou obsessor.
+- Cansaço, tristeza, voz e medo que dura pedem médico ou psicólogo; a página traz o 192 e o 188.
+- Cobrar com ameaça para "tirar" é golpe. Chamar a religião dos outros de encosto é ofensa, com o Disque 100.
+- Exu e orixá não são encosto, Exu não é o diabo, e jinn não quer dizer demônio.
+- Não se ensina a chamar nem a mandar embora ninguém. Só leitura: não vale ponto e nada se guarda.
+
+As luzes têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guarda.ts` e os onze desenhos novos em `scripts/desenhos/cenas-da-companhia.mjs` (`--companhia`).
+
+### 55. Assuntos novos em páginas que já existiam (pedido de Matheus em 26/12/2026)
+
+Matheus trouxe uma lista grande de símbolos e pediu para começar pelos lugares que já existem, sem juntar tudo numa página só. Nada daqui vale ponto nem se guarda.
+
+| Onde | O que entrou |
+|---|---|
+| Compêndio, Números | o 1 e o 2, dos pitagóricos |
+| Compêndio, Dimensões e consciência crística | tema novo: o que é dimensão na matemática, "5D" como crença, consciência crística e Cristo cósmico |
+| Hermetismo, A escada das coisas | seis degraus que se tocam, da pedra a Deus: o que se dizia, o que há daquilo na pessoa e uma pergunta (`&degrau=plantas`) |
+| Árvore da Vida, A árvore ao contrário | as cascas (*qlippoth*, a "árvore da morte"): cada esfera mostra a qualidade que passou da medida e leva às Sombras |
+| Magia elemental, caminho do Fogo | O fogo que limpa: a fogueira do Irã, os zoroastristas e Beltane, com três gestos de casa |
+| Mudra e práticas dos Chakras | oito gestos das mãos desenhados |
+| Chakras, Os sete | pedras e comidas pela cor, fechadas, com o aviso |
+
+**Regras:**
+
+- A escada é um mapa antigo. Nenhum degrau vira nível, nota ou valor de alguém, e a página conta que ela serviu para defender que cada um ficasse no seu lugar.
+- As cascas não trazem nome de demônio, chamado nem rito.
+- "5D" e consciência crística aparecem como crença, com a origem. O app não mede a consciência de ninguém.
+- Nenhuma fonte lida liga mudra ou pedra a um chakra. Os mudras valem para os sete, e as pedras aparecem só pela cor. As comidas são escolha do app.
+- Não se ensina a pular fogueira.
+
+Textos em `src/lib/altar/guias/escada.ts`, `src/lib/altar/mudras.ts`, `src/lib/chakras/pela-cor.ts` e no fim de `guias/cabala.ts`. O desenho do fogo está em `scripts/desenhos/cenas-do-corpo.mjs`.
+
+### 56. O Espiritismo por dentro (aprovado por Matheus em 26/12/2026)
+
+Endereço: `/altar?espiritismo=`, vazio, com uma época, um ponto da viagem, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
+
+- **No centro:** uma noite em cinco momentos: a chegada, a palestra, o passe, a água e a saída.
+- **A viagem:** um desenho em pé com seis pontos (nascer, viver, morrer, soltar-se, reencontrar, escolher a volta), que dá a volta e recomeça.
+- **De onde vem:** seis épocas, das batidas de 1848 a Chico Xavier, com a confissão de Maggie Fox e a lei de 1890.
+- **O obsessor:** o que Kardec escreveu. É conversa, não expulsão. Leva a "Quem caminha comigo" (seção 54), e o mentor e o obsessor de lá trazem para cá.
+- **Mediunidade, lado a lado com a Umbanda e dúvidas:** entram também o que a ciência diz, o dinheiro, o atendimento a sós e os trechos racistas de Kardec.
+
+**Regras:**
+
+- O app não diz quem é médium nem quem tem obsessor, e não ensina a receber espírito nem a dar passe.
+- Doença, voz que manda e luto pedem médico e psicólogo; a página traz o 192 e o 188.
+- O que só a religião afirma aparece como crença dela. O que é contado por biografias espíritas vem com aviso.
+- Kardec, Bezerra e Chico aparecem pelos objetos, sem rosto.
+- Só leitura: não vale ponto e nada se guarda.
+
+Os pontos da viagem têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/espiritismo.ts` e os catorze desenhos em `scripts/desenhos/cenas-do-espiritismo.mjs` (`--espiritismo`).
+
+### 57. Jung e o inconsciente por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?jung=<lugar ou cena>`, pela porta Moderna e mental em Explorar, pelas Sombras, por Sonhos, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/jung.ts`.
+- **A ilha é o índice**, com onze lugares. Fora da água: o eu (5), a máscara (4), a sombra (6), os jeitos de ver o mundo (6), a verdade e a invenção (7) e a cabana com a história e as fontes. Embaixo: os nós (6), o outro de dentro (4), as figuras do fundo (8), os jeitos de mergulhar (6) e o caminho de ficar inteiro (6).
+- **Cada cena** traz o que é, o que Jung dizia, um exemplo de hoje, uma pergunta e três gestos.
+- **É psicologia, e não religião**, e a página diz isso no começo. Está no Altar porque a sombra, os símbolos e a imaginação ativa já moravam nele.
+- **O jogo das palavras** lembra o teste de 1904. Compara a pessoa só com ela mesma, mostra no máximo três palavras e diz que a demora pode não ser nada. Não é teste nem diagnóstico.
+- **Quem me irrita:** a pessoa escolhe o que incomoda e recebe uma pergunta e um dom possível. O texto lembra que às vezes o outro está mesmo errado.
+- **Riscar o meu círculo:** o traço do dedo se repete em 6, 8 ou 12 voltas. Quem não puder riscar tem o traço de sorte.
+- **Nada é guardado** nos três. O que vira registro vai para as Sombras, o Meu diário ou um ritual, por escolha da pessoa.
+- **Dito com honestidade:** não há prova aceita do inconsciente coletivo; os doze arquétipos das marcas não são de Jung; o teste das 16 letras veio depois dele; o outro de dentro carrega preconceito da época. Também entram a revista sob controle nazista, as frases racistas e o caso com Sabina Spielrein, que foi abuso de confiança. Nise da Silveira tem cena própria.
+- **Limites escritos:** o app não diz o tipo nem o arquétipo de ninguém e não substitui a terapia. As cenas mais fundas dizem quando parar e onde pedir ajuda.
+- **Desenhos próprios:** 60 (`scripts/desenhos/cenas-de-jung.mjs`), com a opção `--jung`, e a capa em Explorar. A sombra é uma silhueta de luz roxa, nunca uma pessoa de pele escura. O Livro Vermelho não é copiado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `conversar-com-a-imagem` e `circulo-do-dia`, valem como qualquer ritual. Testes em `tests/altar/jung-por-dentro.test.mjs`.
+### 58. O Cristianismo por dentro (pedido de Matheus em 26/12/2026)
+
+Matheus pediu que não fosse "extremamente crente com preconceitos" e perguntou o que dá para aproveitar. Endereço: `/altar?cristianismo=`, vazio, com uma história, uma pessoa, um ponto do rio, uma pergunta ou o nome de uma seção. É a primeira página da porta Fé e oração.
+
+- **O labirinto:** o da catedral de Chartres, calculado em `src/lib/altar/guias/labirinto.ts` (onze voltas, quatro quartos, um caminho só). A luz anda e para em cinco lugares, cada um com uma pergunta. Logo no começo ela passa perto do centro, e quase no fim volta à beirada: isso é do desenho de verdade.
+- **Para levar:** oito práticas que servem também a quem não crê (silêncio, ler devagar, rever o dia, um dia de parar, andar, mais um prato, cuidar e perdoar), com o módulo em que cada uma cabe.
+- **As histórias:** seis dos evangelhos, com a virada e um exemplo de hoje.
+- **Muitos braços:** um rio em pé com oito pontos, da Judeia à Etiópia, aos quakers, às irmandades do Rosário e aos pentecostais.
+- **Gente assim:** nove pessoas, das mães do deserto a Nhá Chica e Irmã Dulce.
+- **As feridas e as dúvidas:** fogueiras, escravidão, ódio aos judeus, ataque a terreiros, o lugar das mulheres e abuso; e ser gay, misturar com o Altar, pecado, inferno, Natal e se Jesus existiu.
+
+**Regras:**
+
+- O app conta e não prega: não diz no que crer, não chama ninguém de pecador e não ataca outra religião.
+- Perdoar nunca é voltar para quem machucou nem deixar de denunciar.
+- Lenda aparece como lenda, e o que os estudiosos discutem aparece como discussão.
+- Ninguém tem rosto, e Jesus não aparece desenhado.
+- "Noite escura" não é diagnóstico, e a página traz o 188 e o Disque 100.
+- Só leitura: não vale ponto e nada se guarda. A luz do labirinto só anda com o toque e pula direto quando a pessoa pede menos movimento.
+
+Os pontos do rio têm 44 px de espaço num celular de 320 px, e o teste confere. Os textos estão em `src/lib/altar/guias/cristianismo.ts` e os dezoito desenhos em `scripts/desenhos/cenas-do-cristianismo.mjs` (`--cristianismo`).
+
+### 62. O Islã por dentro (pedido de Matheus em 26/12/2026)
+
+Matheus pediu o Islã depois do Cristianismo e perguntou se existe um Islã esotérico. Existe, e a página responde isso com uma seção própria. Endereço: `/altar?isla=`, vazio, com uma história, uma vida, um vale, uma pergunta ou o nome de uma seção. Fica na porta Fé e oração.
+
+- **O padrão:** o desenho geométrico das mesquitas, calculado em `src/lib/altar/guias/padrao-de-estrelas.ts`. Cada toque dá um traço: o círculo, os oito pontos, os dois quadrados, a estrela e a parede inteira, cada um com uma pergunta.
+- **O essencial:** Deus único, Maomé e o Alcorão, Jesus no Islã, as orações, dar uma parte, o Ramadã e Meca.
+- **O lado de dentro:** sufismo, o que aparece e o que está escondido, mestre e ordem, o giro, os centros sutis, as letras, os ismaelitas e quem não aceita nada disso.
+- **Os sete vales:** a viagem dos pássaros, do poema de Attar (1177), num desenho em pé com nove pontos.
+- **Para levar:** oito costumes que servem também a quem não crê, com o módulo em que cabem.
+- **As histórias e quem viveu:** seis contos (Nasrudin, o elefante no escuro, a formiga de Salomão) e oito vidas, de Khadija aos malês de Salvador.
+- **Os jinns, as feridas e as dúvidas:** o gênio da lâmpada, jinn ou doença; escravidão, grupos armados, leis que castigam, mulheres e islamofobia; Alá, sunitas e xiitas, jihad, ser gay e a imagem de Maomé.
+
+**Regras:**
+
+- O app conta e não prega, e não trata o sufismo como coisa separada da religião.
+- Maomé, os outros profetas e as pessoas próximas dele não aparecem desenhados, só as coisas delas. Um teste confere Khadija e Bilal.
+- Nenhum verso do Alcorão nem letra árabe de enfeite nos desenhos.
+- O app não ensina a chamar jinn, e ouvir vozes ou ter crise pede médico.
+- Lenda aparece como lenda: a tocha e a água de Rabia, e a dúvida dos historiadores sobre Fátima al-Fihri.
+- Só leitura: não vale ponto e nada se guarda. O desenho só anda com o toque e pula direto quando a pessoa pede menos movimento.
+
+Os pontos dos vales têm 44 px de espaço num celular de 320 px, e o teste confere. A fila de miniaturas com oito cenas passou a ter quatro por linha no celular, aqui e nas outras páginas do Altar. Os textos estão em `src/lib/altar/guias/isla.ts` e os dezenove desenhos em `scripts/desenhos/cenas-do-isla.mjs` (`--isla`).
+
+
+### 59. Proteção e limpeza por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?protecao=<lugar ou cena>`, pela porta Magia do povo e pela ponte Proteção e limpeza em Explorar, pelo Compêndio e por O que é magia. O guia é `lib/altar/guias/protecao.ts`.
+- **O castelo é o índice**, com onze lugares: a água (6), a porta (6), o círculo e o limite (6), o som (5), fogo e fumaça (5), os objetos (7), as palavras (6), o olhar dos outros (5), o que está pesando (7), quem vende medo (7) e a casa do guarda, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou o que se sabe, um exemplo de hoje, uma pergunta e três gestos.
+- **Não repete a vila:** figa, arruda, sal grosso, carranca e benzimento continuam na Magia popular. As cenas levam até lá.
+- **O que está pesando:** sete frases levam a sete motivos, do sono ao gás da casa. Para quem crê, o app não diz que é nem que não é espiritual.
+- **Quem vende medo:** as frases comuns em golpes, como sair e como é quem cuida de verdade, para não culpar terreiro, igreja nem benzedeira.
+- **A minha limpeza:** tempo e o que se tem à mão viram três passos, sempre limpar, guardar e fechar. O texto diz que uma vez basta.
+- **Fechar o portão:** seis situações, com uma frase gentil e uma firme. Com quem dá medo, a segurança vem antes da frase.
+- **Os quatro lados:** quatro toques fecham um círculo. É gesto do app, e não ritual de uma tradição.
+- **Isso é golpe?:** sete sinais para marcar. Pedir para largar remédio ou dizer que parar é pior já basta para a página dizer "pare".
+- **Nada é guardado** nos quatro.
+- **Limites escritos:** o app não diz que alguém está sob ataque, não prevê nem cura. Diz o que não tem prova, avisa sobre fumaça, brasa, vela, gás e água fria, e aponta 180, 190, 192, 193, 188 e Disque 100. Fala também de quando a proteção vira repetição sem fim.
+- **De quem é:** a mezuzá é mandamento, e não amuleto; povos indígenas pedem que outros não usem a sálvia branca; as suras, o paritta e o salmo são contados, sem copiar o texto.
+- **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-protecao.mjs`), com a opção `--protecao`, e a capa em Explorar. Nenhum mostra profeta, orixá ou rosto de santo, nem a letra de um texto sagrado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `limpar-guardar-fechar` e `fechar-o-portao`, valem como qualquer ritual. Testes em `tests/altar/protecao-por-dentro.test.mjs`.
+
 ## Cobertura das listas
 
 Tudo o que Matheus e Astro Boy trouxeram na conversa de 23/12/2026. O nível (F, M ou R) de cada tradição está no levantamento.
@@ -897,6 +1252,142 @@ Duas listas, sincronizadas por registro ([ADR-005](ADR-005-Sincronizacao-Por-Reg
 | `material` | o que a pessoa tem em casa e, se estiver no altar, o lugar | itens | seção 15 |
 
 Modelos, práticas e fichas moram no código, não na conta. O SQL é mostrado a Matheus antes de ser aplicado.
+
+### 60. Os opostos (pedido de Matheus em 26/12/2026)
+
+Pedido dele: a estrela de seis pontas, os triângulos para cima e para baixo da capa do "Dogma e Ritual da Alta Magia", o caduceu, o Bafomé e o caminho do meio. Mora em `/altar?opostos=<símbolo, par ou jeito>` e não é de nenhuma porta: fica em Explorar, ao lado do som, e tem uma ponte própria, a décima.
+
+- **Dois triângulos:** uma régua aproxima o fogo que sobe e a água que desce, até virarem uma estrela. Embaixo, quem usa a figura. O texto diz que a Estrela de Davi não é um símbolo de magia.
+- **Dois lados numa figura:** caduceu, Bafomé de Lévi, os dois anciãos da capa, yin e yang, Rebis, Ardhanarishvara e Jano. Cada parte do desenho se toca. Todos trazem "Não confunda" e "Na vida real".
+- **A sua balança:** seis pares do dia a dia, em cinco posições. Fora do meio, o convite é um passo para o outro lado, que pode ir para os Encargos.
+- **O que fazer com dois lados:** juntar, alternar, achar a medida, sair dos dois e escolher um. Nenhum serve para tudo.
+
+**Regras:** não paga, não mede e não guarda. As partes do Bafomé e dos anciãos vêm do texto de Lévi (tradução de Waite, 1896). O Bafomé é contado como símbolo, com a origem do nome e a diferença para o satanismo, e desenhado vestido. Ardhanarishvara é tratado como deus de religião viva. O aviso diz que violência não se equilibra, com o 180 e o 190.
+
+Textos em `src/lib/altar/guias/opostos.ts`, tela em `src/components/altar/PaginaDosOpostos.tsx`, desenhos em `scripts/desenhos/cenas-dos-opostos.mjs` (`--opostos`), testes em `tests/altar/opostos.test.mjs`.
+
+### 61. A energia do mundo (pedido de Matheus em 26/12/2026)
+
+Pedido dele: anima mundi, qi, ki, prana, mana e energia cósmica, com a pergunta se o app explica essa força. Mora em `/altar?energia=<nome, pergunta, época ou parada>` e não é de nenhuma porta: fica em Explorar, ao lado do som, e tem uma ponte própria, a décima primeira.
+
+- **Nove nomes:** qi, ki, prana, pneuma, ruach, mana, axé, alma do mundo e luz astral, numa paisagem que se toca. Cada um fica no que deu origem à palavra: vapor, tempo e ânimo, respiração, ar, vento, trovão, palavra, planetas e eletricidade. Todos trazem "Sinta agora" e um gesto que pode ir para os Encargos.
+- **É tudo a mesma coisa?** Cinco perguntas acendem os nomes. Só acende o que uma fonte lida diz; apagado quer dizer "não achamos", e não "não".
+- **Quem tentou medir:** Mesmer, Reichenbach, Lévi, o éter da física, Usui e Reich, com o que cada um disse e o que deu.
+- **A luz que dá para seguir:** do Sol à folha, à comida, ao corpo e ao passo.
+
+**Regras:** não paga, não guarda e não mexe no Prana do app, que é regra do jogo ([ADR-040](ADR-040-Prana.md)). A página diz que nenhum aparelho mediu qi, prana ou luz astral, sem desfazer do que a pessoa sente. Reiki, passe e reza nunca ficam no lugar de tratamento. Mana e axé são de povos e casas de hoje: vai só o começo, com a crítica a quem juntou tudo numa palavra só.
+
+Textos em `src/lib/altar/guias/energia.ts`, tela em `src/components/altar/PaginaDaEnergia.tsx`, desenhos em `scripts/desenhos/cenas-da-energia.mjs` (`--energia`), testes em `tests/altar/energia.test.mjs`.
+
+### 63. Adivinhação e vidência por dentro (pedido de Matheus em 26/12/2026)
+
+- **Onde:** `/altar?videncia=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia, pela ficha Psíquica e intuitiva e pelas artes do Oráculo (espelho, borra, mão, pêndulo, cartas e livro). O guia é `lib/altar/guias/videncia.ts`.
+- **A sala é o índice**, com treze lugares: a água (5), o espelho (5), a bola (4), a chama e a fumaça (4), a xícara (5), a mão (5), o que se mexe sozinho (5), as cartas (5), o livro (5), os sinais (5), quem vê (6), antes de perguntar (6) e a estante, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou o que se sabe, um exemplo de hoje, uma pergunta e três gestos.
+- **Não repete o Oráculo:** tirar cartas, runas, moedas e pontos continua lá. A página conta de onde vem cada arte, como se olha e o que já se testou, e leva até ele. Runas, I Ching e geomancia têm página própria.
+- **Olhar a água:** uma tigela na tela, por 1, 3 ou 5 minutos. Acaba com a pessoa olhando em volta. Quem já teve psicose é avisado para pular.
+- **O que você vê?:** o app sorteia manchas numa xícara e só pergunta. Ele não diz o que é.
+- **O símbolo que lê você:** quatro símbolos e um texto só. Depois da resposta, a página conta isso (teste de Forer, de 1949).
+- **Outra pergunta:** seis perguntas que só esperam viram perguntas com a pessoa na frase, e um passo.
+- **Nada é guardado** nos quatro. Quem quer registrar vai ao Oráculo.
+- **Limites escritos:** o app não prevê, não diz quem tem dom e não joga búzios. Diz que nenhuma destas artes mostrou, em teste controlado, que adivinha. Avisa sobre vela, fumaça, cera, metal derretido, bola de vidro ao sol, tabuleiro no luto, consulta sem fim, previsão de morte e voz que manda, e aponta 188, 192 e o CAPS.
+- **Desenhos próprios:** 62 (`scripts/desenhos/cenas-da-videncia.mjs`), com a opção `--videncia`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `olhar-na-agua` e `uma-boa-pergunta`, valem como qualquer ritual. Testes em `tests/altar/videncia-por-dentro.test.mjs`.
+
+### 64. As práticas por elemento (pedido de Matheus em 27/12/2026)
+
+- **Onde mora:** uma troca no topo de Explorar, "Por tradição" e "Por elemento" (`?aba=explorar&por=elemento`), e uma página por elemento em `/altar?elemento=ar|fogo|agua|terra|centro`. Dados em `src/lib/altar/por-elemento.ts`, tela em `src/components/altar/PorElemento.tsx`.
+- **A regra:** 1) o que está no centro do gesto (vela é Fogo, banho é Água, incenso é Ar, erva e pedra são Terra); 2) sem material, o que se faz (dizer e respirar é Ar; querer e mudar é Fogo; sentir e imaginar é Água; tocar, andar e guardar é Terra); 3) se os livros discordam, a prática fica num lugar só e o cartão avisa o outro elemento.
+- **Pontos não mudam.** É só um jeito de achar. O que já era `sobre` um elemento em `praticas.ts` fica no mesmo elemento, e o teste confere.
+- **Respostas às dúvidas dele:** queimar ervas e calcinar são Fogo (a fumaça da erva é Ar); plantar e cuidar é Terra; yoga nidra é Água e toca a Terra; meditar no som é Ar. Meditar em silêncio fica no centro, com o éter, e com foco muda de lugar.
+- **Nada sobra:** toda prática, guia do Sopro, modelo de ritual e feitiço está num elemento só. Quem criar um novo escolhe o lugar, ou o teste falha. Passe, celebração e transe ficam fora, porque dependem de quem conduz.
+- **Base:** as quatro adivinhações dos elementos estão em Tomás de Aquino e em Agrippa. Starhawk dá os quatro elementos a um saquinho de ervas com sopro, chama, água e sal. A visualização aparece no Ar em listas da bruxaria de hoje; aqui fica na Água, e o cartão avisa. A divisão exata é escolha do app.
+- **Pontes:** a da proteção ganhou a Umbanda, os Exus e a bolsa de mandinga. A da energia do mundo ganhou a Wicca e a bruxaria de hoje, que levam a uma parte nova da página da Wicca, "A força que se junta" (`?wicca=forca`): juntar, dirigir e devolver. Na versão do app, a erva fica longe da chama.
+- **Testes:** `tests/altar/por-elemento.test.mjs`, `tests/altar/explorar.test.mjs` e `tests/altar/wicca.test.mjs`.
+
+### 65. Jing, qi e shen (pedido de Matheus em 27/12/2026)
+
+- **Onde:** na página do Taoismo, logo depois dos três tesouros do Tao Te Ching, com endereço próprio: `/altar?taoismo=jing`. A ficha da alquimia interna leva direto.
+- **Os três:** jing, a essência; qi, o sopro; e shen, o espírito. Cada um traz a palavra, o que é, onde fica, o que gasta, um exemplo de hoje, uma pergunta, três gestos e uma cena: a semente, o vapor do arroz e o lago que reflete a Lua.
+- **A lamparina de hoje:** o óleo, a chama e a luz mudam com três respostas. A sugestão cuida do mais baixo; no empate, primeiro o óleo. É imagem do app, e o texto diz isso.
+- **O caminho de volta:** os quatro passos da alquimia interna num desenho sentado. O app conta, mas não ensina a prática.
+- **Não confunda:** os tesouros do capítulo 67, os lugares do corpo, a falta de prova, o sexo sem culpa e o jin do tai chi.
+- **Onde as fontes discordam, o texto diz:** os lugares do corpo mudam de escola para escola, e há quem conte três passos, e não quatro.
+- **Limites:** não mede saúde nem trata doença. Cansaço de semanas pede consulta, e a tristeza que pesa leva ao 188.
+- **Pontos e dados:** nada muda e nada é guardado. Um gesto pode ir para os Encargos, como nas outras páginas.
+- **Arquivos:** `lib/altar/guias/tesouros-do-corpo.ts`, `components/altar/TesourosDoCorpo.tsx`, três cenas em `scripts/desenhos/cenas-do-taoismo.mjs` (`--taoismo`), `tests/altar/tesouros-do-corpo.test.mjs`.
+
+### 66. Velas, nós e talismãs por dentro (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?talismas=<lugar ou cena>`, pela porta Magia do povo em Explorar, por O que é magia e pelas fichas Simpatias, Hoodoo, Promessa e ex-voto, Mau-olhado e figa, Sigilos e Talismãs taoistas. O guia é `lib/altar/guias/talismas.ts`.
+- **A oficina é o índice**, com treze lugares: as velas (6), as cores (5), o fogo com cuidado (4), os nós (6), os fios e fitas (5), os talismãs pelo mundo (6), as coisas da sorte (5), do que se faz (6), os sinais (5), a bancada (5), depois de pronto (5), funciona? (6) e o caderno, com a história e as fontes.
+- **Cada cena** traz o costume, de onde vem ou como se faz, um exemplo de hoje, uma pergunta e três gestos.
+- **A bancada ensina a fazer** (pergunta de Matheus: "vai ensinar a fazer talismas?"): oito fins, sete materiais, nove cores, sete sinais e uma frase. O fim já sugere o resto, a pessoa troca o que quiser e a peça desenhada muda junto. Sai uma receita: o que separar, os passos, onde ele fica e um combinado de "se eu tocar nele, então faço isto". As combinações são sugestões do app, e a página diz isso.
+- **Levar ao Altar:** abre a folha Novo objeto que já existe, com nome, tipo, para quê, compromisso e frase preenchidos. Só fica guardado o que a pessoa salva ali. O gesto também pode virar encargo, sem o assunto da página.
+- **O talismã é um lembrete.** A página conta o estudo da bola da sorte, de 2010, e a repetição maior de 2014, que não achou o efeito; e o que se mediu dos planos de "se, então".
+- **Limites escritos:** não protege de acidente, doença ou violência, não traz sorte garantida e não muda a vontade de outra pessoa. Avisa sobre vela sem ninguém por perto, oxigênio, chumbo, cordão em bebê, símbolo que é de outro povo, medo de ficar sem e quem vende medo, e aponta 193, 180, 190, 192, 188 e o CAPS.
+- **Desenhos próprios:** 66 (`scripts/desenhos/cenas-dos-talismas.mjs`), com a opção `--talismas`, e a capa em Explorar. Nenhum mostra orixá, rosto de santo nem a letra de um texto sagrado.
+- **Os opostos** (seção 60) passam a citar os dois pilares da Cabala, Misericórdia e Severidade, com o do meio que equilibra, e levam à Árvore da Vida, porque Matheus reparou que eram o mesmo assunto.
+- **Pontos e dados:** nada muda. Os dois rituais novos, `fazer-um-talisma` e `uma-vela-com-hora`, valem como qualquer ritual, e a peça vale como qualquer objeto. Testes em `tests/altar/talismas-por-dentro.test.mjs`.
+
+### 67. A Daath, fora da conta (pedido de Matheus em 27/12/2026)
+
+- **Onde:** na ficha da Árvore da Vida. No desenho, o círculo pontilhado ganha o nome e, ao toque, leva ao canto dela, mais abaixo na página. Tela em `components/altar/CantoDaDaath.tsx`, textos em `TEXTOS_DA_DAATH`, no guia `cabala.ts`.
+- **Ela não é uma das dez.** Matheus pediu que ficasse claro: não entra na lista, na conta, no "olhar hoje" nem nas situações, e no desenho não tem número, planeta nem cor.
+- **O canto conta** por que ela não soma, o que é na cabala judaica e o que é na magia ocidental, com as fontes na tela.
+- **Na vida real:** "Do saber ao viver" mostra um assunto em três passos (eu sei, eu entendo, eu vivo) e leva um gesto aos Encargos, sem o assunto da página. É leitura do app, e a tela diz.
+- **Pontos e dados:** nada muda. Teste em `tests/altar/lugares.test.mjs`.
+
+### 68. As poções (pedido de Matheus em 27/12/2026)
+
+- **Onde mora:** `/altar?pocoes=…`, dentro da porta "Magia do povo". Textos em `src/lib/altar/guias/pocoes.ts`, tela em `src/components/altar/PaginaDasPocoes.tsx`, desenhos em `public/compendio/pocoes/cenas` (programa `desenhar-cenas.mjs --pocoes`).
+- **A estante:** oito lugares que se tocam. Seis prateleiras com três histórias cada (as que curavam, as que dão saber, as que não deixam morrer, as que mandam no outro, as que matam e as que ficam só por fora), o caldeirão e o livro.
+- **Limite:** a página conta história. Não ensina nada para beber, não dá dose e não promete cura. Os nomes das plantas perigosas do unguento de voar ficam de fora. Filtro de amor aparece só com a história e o consentimento.
+- **Antes de beber:** cinco perguntas para quem ganhou uma garrafada. Marcar tudo não vira aprovação. O Disque-Intoxicação (0800 722 6001) e o 192 ficam à vista.
+- **A poção de hoje:** três medidas (base, o que falta, um toque) mudam a cor do caldeirão e viram três gestos comuns, que podem ir para os Encargos. São 54 misturas. Nada fica guardado.
+- **Sem pontos.** Ler, marcar e misturar não pagam nada.
+- **Ligações:** ponte nova "A bebida que muda", com oito das nove portas; fichas de curandeirismo e banho de ervas; o acervo "Poções, garrafadas e banhos"; os Preparos do Altar. Na ponte, o Santo Daime e a ceia cristã entram como sacramento, e não como poção.
+- **Testes:** `tests/altar/pocoes.test.mjs` e `tests/altar/explorar.test.mjs`.
+
+### 69. O céu dos povos daqui (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?ceu=<figura, estação da cruz, história, passo do rio ou povo>`, pela porta dos povos indígenas em Explorar e pela ponte do céu. É a primeira das páginas dos povos do Brasil; depois vêm Guarani, Yanomami e Encantados, Toré e Jurema. O guia é `lib/altar/guias/ceu.ts`.
+- **O céu que gira:** o céu das oito da noite, visto de quem deita no chão, com 222 estrelas em seus lugares de verdade, a Via Láctea e as manchas escuras. A pessoa muda a época do ano e escolhe entre o sul e o norte, ou toca numa figura e o céu gira até ela. "Chegar perto" aumenta a figura. As contas ficam em `ceu-estrelas.ts`, sem internet nem localização.
+- **Quatro figuras** do céu tupi-guarani: o Homem Velho, o Veado, a Ema e a Anta do Norte, uma para cada estação. Cada uma traz o nome em guarani, as estrelas numeradas, o que avisa no sul e no norte, a história, quem contou e como achar.
+- **Mais quatro partes:** o Cruzeiro do Sul como ponteiro das estações; quatro histórias (o Caminho da Anta, a Onça, a mulher da Lua e o enxame); o ano do povo Desana, em dez passos de chuva, peixe, inseto e roça; e um pouco dos Kaingang, Tukano, Guarani e Tupinambá.
+- **Respeito:** cada coisa diz de que povo é e quem contou, com autores indígenas citados pelo nome. O céu dos espíritos, que é dos pajés, fica de fora, e a página diz isso. Não ensina rito, canto de cura nem medicina.
+- **O que é escolha nossa:** o contorno das figuras é desenho do app, feito em cima das estrelas que as fontes citam, e elas nem sempre concordam. As fontes estão no fim da página.
+- **Desenhos próprios:** quatro cenas e a capa (`scripts/desenhos/cenas-do-ceu.mjs`, com a opção `--ceu`), e as figuras em `ceu-figuras.ts`.
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/ceu.test.mjs`, que conferem cada estrela com o motor de astronomia do app.
+
+### 70. A roda do samsara (pergunta de Matheus em 27/12/2026)
+
+- **Onde mora:** `/altar?budismo=roda`, a nona sala do Budismo, numa pintura pendurada no jardim. Cada cena tem endereço próprio (`?budismo=elo-sede`). Textos e contas em `src/lib/altar/guias/samsara.ts`, tela em `src/components/altar/RodaDoSamsara.tsx`, desenhos em `scripts/desenhos/cenas-do-samsara.mjs` (`--samsara`).
+- **Por que no Budismo:** o samsara é da Índia antiga e está também no hinduísmo, no jainismo e no siquismo; a roda pintada (Bhavachakra) é budista. A sala diz isso, conta o que muda em cada religião e liga com o Hinduísmo.
+- **A pintura é o índice:** toca-se em qualquer ponto dela, e a cena que está debaixo do dedo abre. São cinco partes e vinte e cinco cenas: os três venenos, as duas metades, os seis mundos, os doze elos e o que fica fora (Yama e a lua). A parte aberta fica acesa. Cada casa da pintura é a própria cena, em miniatura.
+- **Na vida real:** exemplo de hoje, pergunta e três gestos em cada cena. Nos mundos, "Em qual mundo você está hoje?". Nos elos, "Onde a corrente se quebra": quatro hábitos comuns em cinco elos, com a pausa depois da sensação. Os gestos levam aos Encargos sem palavra de crença.
+- **O que é leitura moderna:** os seis mundos como estados da mente. A tela diz, e lembra que para muitos budistas são lugares de verdade.
+- **Limites:** carma não serve para culpar quem sofre; Yama não é o diabo; os infernos levam ao 188 e ao 192, e os fantasmas famintos, ao CAPS e à página de Vícios. O Buda não aparece: fica o assento vazio, como no resto da página.
+- **Sem pontos,** e nada fica guardado. Testes em `tests/altar/budismo.test.mjs`.
+
+### 71. Guarani (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?guarani=<passo da noite, morada, palavra, passo do ano, história ou povo>`, pela porta dos povos indígenas em Explorar, pela ficha dos Guarani, pela página do céu e pela ponte do som. É a segunda das páginas dos povos do Brasil. O guia é `lib/altar/guias/guarani.ts`.
+- **Oito partes que se tocam:** a noite que se acende em seis passos; as quatro moradas de onde vêm os espíritos; o nhe'ẽ, a sombra e o que fica por onde se passa, com a chegada do nome; o ano em dois tempos, com o passo de hoje e três milhos; quatro histórias; os bichinhos de madeira; a aldeia em camadas, que se tiram para ver o que vai embora; e os três povos, com as reservas e as retomadas.
+- **Quem conta:** autores guaranis, citados pelo nome (Geraldo e Wanderley Moreira, Sandra Benites, Timóteo Verá Tupã Popygua, Ronaldo Barbosa, Maria Cecília Barbosa, Samuel de Souza, Adelino Gonçalves). Os números dos povos são do Instituto Socioambiental, de 2008.
+- **"Palavra-alma" não:** Sandra Benites diz que essa tradução, comum nos livros, é um engano. A página usa espírito-nome. A ficha do Compêndio perdeu a história de Tupã com a deusa Arasy, que não vinha desses autores.
+- **Respeito:** cantos, rezas, cachimbo e o que se faz na casa de reza ficam de fora, e a página diz isso. O nome não se escolhe numa lista: não há sorteio nem teste de nome.
+- **Desenhos próprios:** dezenove cenas e a capa (`scripts/desenhos/cenas-guaranis.mjs`, com a opção `--guarani`).
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/guarani.test.mjs`.
+
+### 72. Yanomami (pedido de Matheus em 27/12/2026)
+
+- **Onde:** `/altar?yanomami=<passo do céu, parte do corpo, xapiri, história, círculo ou olhar>`, e também `roca`, `cesto` e `luta`. Chega-se pela porta dos povos indígenas em Explorar e pela página dos sonhos. É a terceira das páginas dos povos do Brasil. O guia é `lib/altar/guias/yanomami.ts`.
+- **Nove partes:** o céu que adoece e sara em cinco passos; a terra como um corpo que se toca; a roça que nasce planta por planta, chamada pelo nome; os xapiri; quatro histórias; a floresta vista de cima, em círculos; o fio preto dos cestos; o que Davi Kopenawa vê em nós; e a linha do tempo da terra e da luta.
+- **Quem conta:** Davi Kopenawa, em falas publicadas com o nome dele, com Joseca Yanomami e as mulheres da associação Kumirãyõma. Bruce Albert entra nos círculos da floresta e no massacre de Haximu. Os números são da Sesai (2023) e da Casa de Governo (janeiro de 2026).
+- **Respeito:** os cantos, o estudo dos xamãs e o que eles usam ficam de fora, e a página diz isso. A parte dos xapiri não tem "Usar na minha vida", de propósito: um teste confere. Os desenhos são nossos e não copiam os de Joseca Yanomami.
+- **Desenhos próprios:** vinte e duas cenas e a capa (`scripts/desenhos/cenas-yanomamis.mjs`, com a opção `--yanomami`).
+- **Pontos e dados:** nada muda e nada fica guardado. Testes em `tests/altar/yanomami.test.mjs`.
 
 ## Fases
 
