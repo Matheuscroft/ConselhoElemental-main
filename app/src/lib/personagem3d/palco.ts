@@ -18,6 +18,8 @@ import { Fluidez, Vida } from './vida';
 export type Vista = 'busto' | 'pessoa' | 'rosto' | 'cabelo' | 'olhos' | 'altura' | 'traje' | 'juramento';
 /** Só nestas o portal toma a cor do elemento; nas outras a luz é neutra, para pele e cabelo não mentirem. */
 const COM_ELEMENTO: readonly Vista[] = ['traje', 'juramento'];
+/** De quantos em quantos radianos os orbes recebem um contorno novo do corpo. */
+const PASSO_DO_CONTORNO = 0.045;
 /** segundos que a cor nova leva do chão aos ombros */
 const ONDA = 1.25;
 
@@ -51,7 +53,7 @@ interface Avisos {
   aoAproximar?: (perto: number) => void;
   /** A câmera subiu: quanto o chão abre (1 é o de sempre) e quantos píxeis ele sobe na tela. */
   aoInclinar?: (abre: number, sobe: number) => void;
-  /** O corpo está em outro ângulo (`passo` conta de 0,03 em 0,03 rad): chamado logo depois do quadro, com o pedaço da tela que é o quadro. Devolve se precisou ler a tela; ler de novo espera 60 ms. */
+  /** O corpo está em outro ângulo (`passo` conta de PASSO_DO_CONTORNO em PASSO_DO_CONTORNO): chamado logo depois do quadro, com o pedaço da tela que é o quadro. Devolve se precisou ler a tela; ler de novo espera 60 ms. */
   aoVirar?: (passo: number, tela: HTMLCanvasElement, corte: { x: number; y: number; w: number; h: number }) => boolean;
 }
 
@@ -586,6 +588,8 @@ export class Palco {
       const passeio = this.calmo ? 0 : 0.055 * Math.sin(this.tempo * 0.42) + 0.02 * Math.sin(this.tempo * 0.97 + 1);
       this.lado += (this.ladoAlvo - this.lado) * (1 - Math.exp(-3.4 * dt));
       e.lado = (this.lugar.junto ? 1 : 0.6) * (this.lado + passeio);
+      // quem gira é a câmera em volta da pessoa, não o corpo: a vista é a mesma, e nenhuma sombra se refaz enquanto os orbes passam
+      if (this.lugar.junto) { e.lado -= this.giro; e.giro = 0; }
       e.alto = (this.lugar.junto ? 0.03 : 0.02) + this.alto * (this.lugar.junto ? 0 : 0.9);
     }
     if (this.avisos.aoInclinar && Math.abs(this.alto - this.inclinou) > 0.002) {
@@ -594,11 +598,11 @@ export class Palco {
     }
     if (!this.calmo) this.vida?.passo(dt);
     const g = this.girando;
-    e.ritmo = g ? 3 : 1;
+    e.ritmo = this.lugar?.junto ? 1 : g ? 4 : 1;
     e.vivo = !this.calmo;
     if (ms && this.fluidez.quadro(ms, g || this.lugar?.junto ? 'girando' : 'parado')) X.medida(this.w, this.h, this.fluidez.dpr);
     X.desenha();
-    const angulo = Math.round((e.giro - (e.lado || 0)) / 0.03);
+    const angulo = Math.round((e.giro - (e.lado || 0)) / PASSO_DO_CONTORNO);
     if (this.avisos.aoVirar && angulo !== this.contorno.passo && this.tempo - this.contorno.quando >= 0.06) {
       const m = this.medidas(), k = c[4] * this.h / (ABRE * c[3]), w = m.w * k, h = m.h * k;
       const leu = this.avisos.aoVirar(angulo, X.r.domElement, { x: (this.w - w) / 2 / this.w, y: (this.h - h) / 2 / this.h, w: w / this.w, h: h / this.h });
