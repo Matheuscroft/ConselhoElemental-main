@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Mago } from '@/components/personagem/Mago';
 import { ELEMENTS } from '@/constants';
 import {
-  ELEMENTOS_DO_MAGO, ESCOLHAS_INICIAIS, camadasDoMago, lerPersonagem, novoIdDoPersonagem, personagemDe, temBarba,
+  ELEMENTOS_DO_MAGO, ESCOLHAS_INICIAIS, camadasDoMago, detalhesQueFicam, lerPersonagem, novoIdDoPersonagem, personagemDe, temBarba,
   type Escolhas, type Forma, type Linhagem,
 } from '@/lib/personagem/personagem';
 import { useAppStore } from '@/stores/appStore';
@@ -48,7 +48,10 @@ export function CriacaoPorImagem() {
   const navigate = useNavigate();
   const salvo = useAppStore((s) => s.user?.personagem);
   const updateUser = useAppStore((s) => s.updateUser);
-  const [escolhas, setEscolhas] = useState<Escolhas>(() => lerPersonagem(salvo) ?? ESCOLHAS_INICIAIS);
+  const [escolhas, setEscolhas] = useState<Escolhas>(() => {
+    const { forma, elemento, chapeu, barba } = lerPersonagem(salvo) ?? ESCOLHAS_INICIAIS;
+    return { forma, elemento, chapeu, barba };
+  });
   const [nome, setNome] = useState(() => useAppStore.getState().user?.name ?? '');
   // A first mage is called by letter; whoever already has one goes straight to the Mirror.
   const [etapa, setEtapa] = useState(() => (lerPersonagem(salvo) ? 0 : -1));
@@ -60,7 +63,7 @@ export function CriacaoPorImagem() {
   const concluir = (evento: FormEvent) => {
     evento.preventDefault();
     if (!nome.trim() || proxima) return;
-    updateUser({ name: nome.trim(), personagem: personagemDe(escolhas, new Date(), novoIdDoPersonagem()) });
+    updateUser({ name: nome.trim(), personagem: personagemDe(escolhas, new Date(), novoIdDoPersonagem(), detalhesQueFicam(salvo, escolhas)) });
     navigate('/santuario');
   };
 

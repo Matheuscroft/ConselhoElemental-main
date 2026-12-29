@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Pontos } from '@/lib/personagem/vida';
+import type { Retrato } from '@/lib/personagem/retrato';
 import { esquecerPulso, registrarPulso, type PulsoDoMago } from '@/lib/personagem/pulso';
 
 /**
@@ -51,7 +52,7 @@ const vertex = `
   }`;
 
 const fragment = `
-  uniform sampler2D mapa, palpebras, relevo; uniform mat3 giroM; uniform float t, piscar, mira, prof; uniform vec2 olhoE, olhoD; uniform vec4 chama;
+  uniform sampler2D mapa, palpebras, relevo; uniform mat3 giroM; uniform float t, piscar, mira, prof, desliza; uniform vec2 olhoE, olhoD; uniform vec4 chama;
   varying vec2 vUv;
   void main() {
     vec2 p = vec2(vUv.x * ${W}.0, (1.0 - vUv.y) * ${H}.0);
@@ -67,8 +68,8 @@ const fragment = `
     for (int i = 0; i < 2; i++) {
       vec2 d = p - (i == 0 ? olhoE : olhoD);
       if (piscar > 0.0 && abs(d.x) < 13.0 && abs(d.y) < 8.0) {
-        vec4 pele = texture2D(palpebras, vec2(p.x / ${W}.0, 1.0 - (p.y + (1.0 - piscar) * 10.0) / ${H}.0));
-        cor.rgb = mix(cor.rgb, pele.rgb, pele.a * step(-6.0, d.y));
+        vec4 pele = texture2D(palpebras, vec2(p.x / ${W}.0, 1.0 - (p.y + (1.0 - piscar) * 10.0 * desliza) / ${H}.0));
+        cor.rgb = mix(cor.rgb, pele.rgb, pele.a * mix(piscar, step(-6.0, d.y), desliza));
       }
     }
     if (prof > 0.5) {
@@ -115,6 +116,13 @@ function palpebrasDe(fonte: CanvasRenderingContext2D, olhos: Pontos['olhos']) {
   return new THREE.CanvasTexture(c);
 }
 
+/** The photo's own closed eyes, in their place. */
+function faixaFechada(img: HTMLImageElement, [x, y, w, h]: Retrato['faixa'], nitidez: number) {
+  const [c, g] = tela(W * nitidez, H * nitidez);
+  g.drawImage(img, x * nitidez, y * nitidez, w * nitidez, h * nitidez);
+  return new THREE.CanvasTexture(c);
+}
+
 function disco(cores: readonly [number, string][]) {
   const [c, g] = tela(64, 64);
   const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -123,21 +131,23 @@ function disco(cores: readonly [number, string][]) {
   return new THREE.CanvasTexture(c);
 }
 
-export async function montarMago(alvo: HTMLElement, camadas: readonly string[], quadro: readonly number[], pontos: Pontos, vivo: () => boolean) {
-  const imagens = await Promise.all(camadas.map(imagem));
+export async function montarMago(alvo: HTMLElement, camadas: readonly string[], quadro: readonly number[], pontos: Pontos, vivo: () => boolean, foto: Retrato | null = null) {
+  const imagens = await Promise.all(camadas.map(imagem)), olhosFechados = foto ? await imagem(foto.fechado) : null;
   if (!vivo()) return () => {};
 
-  const [composta, cg] = tela(W, H);
-  for (const img of imagens) cg.drawImage(img, 0, 0, W, H);
+  // the photo is larger than the drawn images: its texture keeps that sharpness
+  const nitidez = foto ? imagens[0].width / W : 1;
+  const [composta, cg] = tela(W * nitidez, H * nitidez);
+  for (const img of imagens) cg.drawImage(img, 0, 0, composta.width, composta.height);
   const mapa = new THREE.CanvasTexture(composta);
   mapa.colorSpace = THREE.NoColorSpace;
   // relief: the silhouette shrunk and stretched back reads as a rounded volume (no canvas filter, for older iOS)
   const [pequena, pg] = tela(36, 48);
   pg.drawImage(composta, 0, 0, 36, 48);
   const relevo = new THREE.CanvasTexture(pequena);
-  const palpebras = palpebrasDe(cg, pontos.olhos);
+  const palpebras = foto && olhosFechados ? faixaFechada(olhosFechados, foto.faixa, nitidez) : palpebrasDe(cg, pontos.olhos);
   // the depth map of the base figure (hat or not); the beard layer sits on the same relief
-  const base = camadas[0].match(/\/personagem\/(.+)\.webp$/)?.[1];
+  const base = foto ? null : camadas[0].match(/\/personagem\/(.+)\.webp$/)?.[1];
   const fundo = base ? await imagem(`/personagem/profundidade/${base}.webp`).catch(() => null) : null;
   if (!vivo()) return () => {};
   const perfil = fundo ? new THREE.Texture(fundo) : null;
@@ -153,6 +163,7 @@ export async function montarMago(alvo: HTMLElement, camadas: readonly string[], 
   const [[ex, ey], [dx, dy]] = pontos.olhos;
   const uniforms = {
     mapa: { value: mapa }, relevo: { value: perfil ?? relevo }, prof: { value: perfil ? 1 : 0 }, giroM: { value: new THREE.Matrix3() }, palpebras: { value: palpebras },
+    desliza: { value: foto ? 0 : 1 },
     t: { value: 0 }, piscar: { value: 0 }, olhar: { value: 0 }, inclina: { value: 0 }, mira: { value: 0 },
     pescoco: { value: pontos.pescoco }, olhoY: { value: ey },
     olhoE: { value: new THREE.Vector2(ex, ey) }, olhoD: { value: new THREE.Vector2(dx, dy) },

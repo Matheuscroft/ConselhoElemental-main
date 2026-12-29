@@ -44,7 +44,7 @@ test('toda combinação aponta para imagens que existem, e a barba só entra no 
 test('o personagem viaja na cópia de segurança e volta igual, sem mexer no XP', async () => {
   const f = fixture();
   const s = () => f.core.getState();
-  const personagem = personagemDe(maga, quando, 'r1');
+  const personagem = personagemDe(maga, quando, 'r1', { rosto: 'h6', pele: '#7d5139', marca: 'sardas', corte: 'ondulado', cabelo: '#8a2b1e', barba: 'nenhuma', corDaBarba: null, olho: '#4f7a68', sobrancelha: 'maga', oculos: 'redondo', altura: 158, traje: 'gala' });
   const xpAntes = s().user.xp_air;
   s().updateUser({ name: 'Lyra', personagem });
   const { backup } = await f.inspectProgressBackup(await f.createProgressBackup(f.captureProgress('http://fixture.test')));

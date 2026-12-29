@@ -599,6 +599,6 @@ export async function montar(caixa: any, ped = {}) {
     r.domElement.remove();
   };
 
-  return { r, cena, cam, gira, u, estado, desenha, medida, altura, conta, op, fim };
+  return { r, cena, cam, gira, fundo, u, estado, desenha, medida, altura, conta, op, fim };
 
 }

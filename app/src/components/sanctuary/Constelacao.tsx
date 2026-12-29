@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/appStore';
 import { auraScale, type ZodiacModality } from '@/lib/sanctuary/zodiac';
 import { AnelXp } from './AnelXp';
 import { Mago } from '@/components/personagem/Mago';
+import { useRetrato } from '@/components/personagem/useRetrato';
 import { camadasDoMago, lerPersonagem } from '@/lib/personagem/personagem';
 import { pulsoDe } from '@/lib/personagem/pulso';
 import { useParalaxe } from './useCenaViva';
@@ -183,8 +184,9 @@ export function Constelacao({ fracao }: { fracao: number }) {
   const user = useAppStore((state) => state.user);
   const tasks = useAppStore((state) => state.tasks);
   const mago = lerPersonagem(user.personagem);
-  const camadasDoCorpo = mago ? camadasDoMago(mago) : ['/sanctuary/elemental-body-v1.png'];
-  const chaveDoCorpo = `${mago?.forma ?? 'corpo'}|${mago?.chapeu ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
+  const retrato = useRetrato(mago), foto = retrato && retrato !== 'fazendo' ? retrato : null;
+  const camadasDoCorpo = foto ? [foto.url] : mago ? camadasDoMago(retrato ? { ...mago, chapeu: false } : mago) : ['/sanctuary/elemental-body-v1.png'];
+  const chaveDoCorpo = `${mago?.forma ?? 'corpo'}|${mago?.chapeu && !retrato ? 'chapeu' : 'sem'}|${camadasDoCorpo.join('|')}`;
   const getLevelProgress = useAppStore((state) => state.getLevelProgress);
   // The aura is the person's: their sign gives it colour, their level its reach.
   const { profile: perfil } = useSigno();
@@ -312,7 +314,7 @@ export function Constelacao({ fracao }: { fracao: number }) {
     const alvos = [...orbit.querySelectorAll<HTMLElement>('[data-orbita]')];
     let corpo: HTMLElement | null = null;
     const fonte: FonteDoAvatar = mago
-      ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago(mago.forma, mago.chapeu) }
+      ? { imagem: { w: 864, h: 1152 }, janela: JANELA_DO_SANTUARIO, marcos: marcosDoMago(mago.forma, mago.chapeu && !retrato) }
       : FONTE_DO_CORPO_ELEMENTAL;
 
     const medir = () => {

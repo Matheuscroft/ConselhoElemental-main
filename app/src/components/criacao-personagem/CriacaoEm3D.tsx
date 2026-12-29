@@ -4,10 +4,11 @@ import { ArrowLeftRight, ChevronLeft, ChevronRight, Dices, Minus, Plus, Undo2, X
 import { ELEMENTS } from '@/constants';
 import { DicaDeGesto, useDicaDeGesto } from '@/components/ui/DicaDeGesto';
 import { lerPersonagem, novoIdDoPersonagem, personagemDe, type Forma, type Linhagem } from '@/lib/personagem/personagem';
+import { chaveDoRetrato, guardaRetrato } from '@/lib/personagem/retrato';
 import { carregaPessoa } from '@/lib/personagem3d/dados';
 import {
   ALTURA, BARBAS_DA_TELA, CORTES_DA_TELA, DO_MAGO, MARCAS, OCULOS_DA_TELA, PASSOS_DA_REGUA, ROSTOS, SOBRANCELHAS_DA_TELA, TONS_DE_CABELO, TONS_DE_OLHO, TONS_DE_PELE, TRAJES,
-  alturaValida, escolhasDa, fichaInicial, partida, pecasDe, posicaoDoTom, rgbDe, sorteia, tomEm, type Ficha, type Peca,
+  alturaValida, detalhesDa, escolhasDa, fichaInicial, partida, pecasDe, posicaoDoTom, rgbDe, sorteia, tomEm, type Ficha, type Peca,
 } from '@/lib/personagem3d/opcoes';
 import { Palco, type Vista } from '@/lib/personagem3d/palco';
 import { useAppStore } from '@/stores/appStore';
@@ -130,7 +131,7 @@ function NumeroDaAltura({ valor, onMudar }: { valor: number; onMudar: (cm: numbe
 /**
  * A criação de personagem em 3D, na moldura do criador do Hogwarts Legacy: a pessoa viva no palco, medalhões para os
  * passos, cartões com as peças, cor livre, altura diante de um portal de tamanho fixo e a fita vermelha no fim.
- * Concluir guarda o mesmo formato de sempre no perfil; sair não guarda nada. Sem XP, Prana ou pontuação.
+ * Concluir guarda a ficha inteira no perfil e tira a foto que o app usa; sair não guarda nada. Sem XP, Prana ou pontuação.
  */
 export default function CriacaoEm3D({ aoFalhar }: { aoFalhar: () => void }) {
   const navigate = useNavigate();
@@ -230,7 +231,11 @@ export default function CriacaoEm3D({ aoFalhar }: { aoFalhar: () => void }) {
     evento.preventDefault();
     if (!nome.trim() || antes || proxima || jurando) return;
     const chapeu = lerPersonagem(salvo)?.chapeu ?? true;
-    updateUser({ name: nome.trim(), personagem: personagemDe(escolhasDa(ficha, chapeu), new Date(), novoIdDoPersonagem()) });
+    const personagem = personagemDe(escolhasDa(ficha, chapeu), new Date(), novoIdDoPersonagem(), detalhesDa(ficha));
+    updateUser({ name: nome.trim(), personagem });
+    // a foto sai da pessoa que já está no palco; se não der, o app tira outra quando precisar
+    const chave = chaveDoRetrato(personagem);
+    void palco.current?.fotografa(ficha).then((foto) => { if (foto && chave) guardaRetrato(chave, foto); });
     setJurando(true);
     setTimeout(() => navigate('/santuario'), palco.current?.celebra() ?? 0);
   };

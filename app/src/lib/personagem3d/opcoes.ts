@@ -1,8 +1,9 @@
 /**
  * O que se escolhe na criação e como isso vira o personagem 3D. Só aparência: nada aqui toca XP, Prana ou pontuação,
- * A primeira escolha é homem ou mulher, e a tela só oferece as peças feitas para aquela pessoa (`para`). A ficha vive na tela; o que vai para o perfil continua sendo o formato de `lib/personagem`.
+ * A primeira escolha é homem ou mulher, e a tela só oferece as peças feitas para aquela pessoa (`para`).
+ * O perfil guarda a ficha inteira: as quatro escolhas de sempre e, ao lado, os detalhes (`lib/personagem`).
  */
-import type { Escolhas, Forma, Linhagem } from '@/lib/personagem/personagem';
+import type { Detalhes, Escolhas, Forma, Linhagem } from '@/lib/personagem/personagem';
 import type { NomeDoRosto, NomeDoTraje } from './dados';
 import type { Papel } from './tinta';
 
@@ -87,14 +88,34 @@ export const PESSOAS: readonly Ficha[] = [
 /** A pessoa pronta de onde cada um parte. */
 export const partida = (forma: Forma): Ficha => PESSOAS[forma === 'feminino' ? 1 : 0];
 
-/** A ficha de quem já tem um personagem salvo no formato de hoje, ou de quem chega agora. */
-export function fichaInicial(salvo: Escolhas | null, sorte = Math.random): Ficha {
+/** A peça guardada, se ainda existir para esta pessoa; senão, a da pessoa pronta. */
+const conhecida = <T extends string>(lista: readonly Peca<T>[], id: string, forma: Forma, base: T): T => pecasDe(lista, forma).find((p) => p.id === id)?.id ?? base;
+
+/** A ficha de quem já tem um personagem guardado (com ou sem os detalhes do 3D), ou de quem chega agora. */
+export function fichaInicial(salvo: (Escolhas & { detalhes?: Detalhes }) | null, sorte = Math.random): Ficha {
   if (!salvo) return PESSOAS[sorte() < 0.5 ? 0 : 1];
-  const base = partida(salvo.forma);
+  const base = partida(salvo.forma), d = salvo.detalhes, { forma } = salvo;
+  if (d) {
+    return {
+      forma, elemento: salvo.elemento,
+      pele: d.pele, cabelo: d.cabelo, olho: d.olho, corDaBarba: d.corDaBarba, altura: alturaValida(d.altura),
+      rosto: conhecida(ROSTOS, d.rosto, forma, base.rosto),
+      marca: conhecida(MARCAS, d.marca, forma, base.marca),
+      corte: conhecida(CORTES_DA_TELA, d.corte, forma, base.corte),
+      barba: conhecida(BARBAS_DA_TELA, d.barba, forma, 'nenhuma'),
+      sobrancelha: conhecida(SOBRANCELHAS_DA_TELA, d.sobrancelha, forma, base.sobrancelha),
+      oculos: conhecida(OCULOS_DA_TELA, d.oculos, forma, base.oculos),
+      traje: conhecida(TRAJES, d.traje, forma, base.traje),
+    };
+  }
   return { ...base, elemento: salvo.elemento, barba: salvo.forma === 'masculino' && salvo.barba ? 'curta' : 'nenhuma' };
 }
 
-/** O formato que o perfil guarda hoje. O chapéu ainda não existe em 3D: fica como estava. */
+/** O que a ficha tem além das quatro escolhas de sempre. */
+export const detalhesDa = ({ rosto, pele, marca, corte, cabelo, barba, corDaBarba, olho, sobrancelha, oculos, altura, traje }: Ficha): Detalhes =>
+  ({ rosto, pele, marca, corte, cabelo, barba, corDaBarba, olho, sobrancelha, oculos, altura, traje });
+
+/** As quatro escolhas de sempre, que todo aparelho sabe desenhar. O chapéu ainda não existe em 3D: fica como estava. */
 export const escolhasDa = (ficha: Ficha, chapeu: boolean): Escolhas => ({
   forma: ficha.forma,
   elemento: ficha.elemento,

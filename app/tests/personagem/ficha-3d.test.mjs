@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-const pacote = await build({ stdin: { contents: `export * from './src/lib/personagem3d/opcoes'; export { lerPersonagem, personagemDe } from './src/lib/personagem/personagem';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false, tsconfig: 'tsconfig.app.json' });
+const pacote = await build({ stdin: { contents: `export * from './src/lib/personagem3d/opcoes'; export { detalhesQueFicam, lerPersonagem, personagemDe } from './src/lib/personagem/personagem';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false, tsconfig: 'tsconfig.app.json' });
 const O = await import(`data:text/javascript;base64,${Buffer.from(pacote.outputFiles[0].text).toString('base64')}`);
 const COR = /^#[0-9a-f]{6}$/;
 
@@ -50,16 +50,39 @@ test('sortear só devolve o que a tela oferece', () => {
   }
 });
 
-test('concluir guarda o mesmo formato de sempre no perfil, sem campo novo', () => {
-  for (const pessoa of O.PESSOAS) {
-    const p = O.personagemDe(O.escolhasDa(pessoa, false), new Date('2026-12-28T12:00:00.000Z'), 'x');
-    assert.deepEqual(Object.keys(p).sort(), ['barba', 'chapeu', 'elemento', 'forma', 'id', 'updatedAt', 'versao']);
-    assert.deepEqual(O.lerPersonagem(p), p);
-    assert.equal(p.chapeu, false);
-    assert.equal(p.forma, pessoa.forma);
-    for (const { id } of O.TRAJES) assert.equal(O.escolhasDa({ ...pessoa, traje: id }, true).forma, pessoa.forma);
-    assert.equal(O.fichaInicial(p).elemento, pessoa.elemento);
+const guarda = (f, chapeu = true) => O.personagemDe(O.escolhasDa(f, chapeu), new Date('2026-12-28T12:00:00.000Z'), 'x', O.detalhesDa(f));
+
+test('concluir guarda a pessoa inteira, e abrir de novo devolve a mesma ficha', () => {
+  for (let i = 0; i < 60; i++) {
+    const ficha = { ...O.sorteia(i % 2 ? 'feminino' : 'masculino'), corDaBarba: i % 3 ? null : '#46311f' }, p = guarda(ficha);
+    assert.deepEqual(JSON.parse(JSON.stringify(O.lerPersonagem(p))), JSON.parse(JSON.stringify(p)));
+    assert.deepEqual(O.fichaInicial(O.lerPersonagem(JSON.parse(JSON.stringify(p)))), ficha);
   }
+});
+
+test('cópia antiga do app continua lendo o personagem: a versão não muda e as quatro escolhas seguem no lugar', () => {
+  const p = guarda(O.PESSOAS[0], false);
+  assert.deepEqual([p.versao, p.forma, p.elemento, p.chapeu, p.barba], [1, 'masculino', O.PESSOAS[0].elemento, false, true]);
+  const { detalhes, ...antigo } = p;
+  assert.deepEqual(O.lerPersonagem(antigo), antigo);
+  assert.equal(O.fichaInicial(antigo).rosto, 'n5');
+});
+
+test('detalhe estranho não derruba nada: some inteiro, e peça desconhecida vira a da pessoa pronta', () => {
+  const p = guarda(O.PESSOAS[1]);
+  for (const ruim of [null, 'x', {}, { ...p.detalhes, pele: 'red' }, { ...p.detalhes, altura: 900 }, { ...p.detalhes, corte: 'url(http://x)' }]) assert.equal(O.lerPersonagem({ ...p, detalhes: ruim }).detalhes, undefined);
+  const nova = O.lerPersonagem({ ...p, detalhes: { ...p.detalhes, corte: 'tranca-longa' } });
+  assert.equal(nova.detalhes.corte, 'tranca-longa', 'a peça de um app mais novo fica guardada');
+  assert.equal(O.fichaInicial(nova).corte, O.PESSOAS[1].corte);
+  assert.equal(O.fichaInicial({ ...p, detalhes: { ...p.detalhes, rosto: 'n5', traje: 'calice' } }).rosto, 'h6', 'peça da outra pessoa não entra');
+});
+
+test('editar num aparelho sem 3D não apaga o que foi feito no outro', () => {
+  const p = guarda(O.PESSOAS[0]), e = O.escolhasDa(O.PESSOAS[0], true);
+  assert.deepEqual(O.detalhesQueFicam(p, { ...e, elemento: 'ar' }), p.detalhes);
+  assert.equal(O.detalhesQueFicam(p, { ...e, barba: false }).barba, 'nenhuma');
+  assert.equal(O.detalhesQueFicam(p, { ...e, forma: 'feminino' }), undefined);
+  assert.equal(O.detalhesQueFicam(undefined, e), undefined);
 });
 
 test('toda peça da tela tem miniatura, e todo rosto e traje tem os dados do 3D', () => {
