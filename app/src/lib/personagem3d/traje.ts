@@ -262,7 +262,7 @@ function oficina(q: any, o: any) {
   return {
     ...q,
     manto,
-    corta: manto ? { corpo: 1, corta: (x: any, y: any, z: any) => (y < -2.35 && Math.abs(x) > 2.6 * (z - B[2])) || (manto.modelo === 'gala' && y < -1.7 && Math.abs(x) > 1.05) } : {},
+    corta: manto ? { corpo: 1, corta: (x: any, y: any, z: any) => (y < -2.35 && Math.abs(x) > 2.6 * (z - B[2])) || (manto.modelo === 'gala' ? y < -1.7 && Math.abs(x) > 1.05 : Math.abs(x) > 1.5) } : {},
     pele,
     naPele,
     acima,

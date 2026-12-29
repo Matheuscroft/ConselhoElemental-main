@@ -218,7 +218,13 @@ furo: (i: any, j: any) => {
 
   const Mg = [0, 1].map(k => {
     const p = Q['manga' + k], s = p.x[1] && p.x.reduce((a: any, v: any, i: any) => i % 3 ? a : a + v, 0) > 0 ? 1 : -1;
-    return new Pano(p, { fecha: true }).paraFora(braco(s));
+    const m = new Pano(p, { fecha: true }).paraFora(braco(s));
+    // em outra pose (`pose.ts`), a face de fora continua a que se achou com o braço caído
+    if (p.posta) {
+      m.x = p.posta;
+      m.normais();
+    }
+    return m;
   });
   for (const m of Mg) malha(m, vel, { uv: m.uv(20) });
   // borda, faixa bordada e galões; `L` é a lista de fios de pano que saem da borda para dentro

@@ -12,6 +12,10 @@ export interface PulsoDoMago {
   t: number;
   /** Turn of the whole figure toward the finger, in radians (around the vertical axis). */
   giroY: number;
+  /** The live 3D figure's outline as it is now (alpha, in the pixels of its framing): one object per angle, kept. */
+  contorno?: { alfa: Uint8Array; w: number; h: number };
+  /** Turns the live 3D figure along with a gesture made around it, in radians; it comes back by itself. */
+  empurra?: (rad: number) => void;
 }
 
 const pulsos = new WeakMap<Element, PulsoDoMago>();

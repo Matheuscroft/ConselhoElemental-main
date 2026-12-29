@@ -295,6 +295,7 @@ uniform float uPulse;
 uniform float uAuraForca;
 uniform float uFino;
 uniform vec4 uRosto;
+uniform vec4 uOmbros;
 varying vec2 vPx;
 ${RUIDO}
 ${SILHUETA}
@@ -304,6 +305,13 @@ void main() {
   // Reach from the level: auraScale goes from 1 (level 1) to 1.75 (level 50).
   float crescido = clamp((uScale - 1.0) / 0.75, 0.0, 1.0);
   float alcance = 15.0 + 24.0 * crescido;
+  // A figure with open arms (uOmbros): the aura is a crown around the head and shoulders, as wide as the body asks for,
+  // and thins to a line of light on the way down, so it neither fills the gaps of the arms nor outlines every finger.
+  float altura = (vPx.y - uAvParalaxe.y - uOmbros.y) / uOmbros.z;
+  float lado = abs(vPx.x - uAvParalaxe.x - uOmbros.x) / uOmbros.z;
+  float desce = uOmbros.w * smoothstep(0.1, 1.15, altura + 0.35 * smoothstep(1.0, 1.5, lado));
+  float coroa = uOmbros.w * (1.0 - smoothstep(-0.5, 0.5, altura));
+  alcance *= 1.0 + 0.55 * coroa;
   if (d < -1.5 || d > alcance * 3.2) discard;
   vec2 q = vPx - uAvParalaxe;
   float t = uTime;
@@ -316,9 +324,9 @@ void main() {
   float filamentos = 0.0;
   if (d < alcance * 2.4) {
     float subida = t * (24.0 + 70.0 * uRise);
-    vec2 s = vec2(q.x / 10.5 + (0.3 + 0.4 * uTurbulence) * sin(q.y / 41.0 + t * 0.5), (q.y + subida) / 78.0);
+    vec2 s = vec2(q.x / mix(10.5, 13.0, uOmbros.w) + (0.3 + 0.4 * uTurbulence) * sin(q.y / 41.0 + t * 0.5), (q.y + subida) / mix(78.0, 210.0, uOmbros.w));
     float n = uFino > 0.5 ? fbm2(s) : ruido2(s * 1.6);
-    float fio = pow(1.0 - abs(n * 2.0 - 1.0), 14.0);
+    float fio = pow(1.0 - abs(n * 2.0 - 1.0), mix(14.0, 9.0, uOmbros.w));
     float traco = smoothstep(0.34, 0.64, ruido2(vec2(q.x / 15.0, (q.y + subida * 1.7) / 26.0)));
     filamentos = fio * traco * exp(-max(d - 1.0, 0.0) / (alcance * 0.75)) * smoothstep(0.5, 3.0, d);
   }
@@ -342,9 +350,9 @@ void main() {
   vec3 fundo = uColour - 0.4 * min(uColour.r, min(uColour.g, uColour.b));
   vec3 claro = mix(uColour, vec3(1.0), 0.22);
   float presenca = pulso * rosto * barra * teto * uAuraForca;
-  float luz = contorno * 0.5 + campo * 0.2;
-  float bruma = nevoa * (0.26 + 0.26 * cima);
-  float fios = filamentos * (1.3 + 0.9 * cima);
+  float luz = contorno * mix(0.5, 0.3, desce) + campo * 0.2 * (1.0 - 0.75 * desce);
+  float bruma = nevoa * (0.26 + 0.26 * cima + 0.12 * coroa) * (1.0 - 0.8 * desce);
+  float fios = filamentos * (1.3 + 0.9 * cima) * (1.0 - 0.9 * desce);
   float a = min((luz + bruma + fios) * presenca, 1.0);
   vec3 c = (uColour * luz + fundo * bruma + claro * fios) * presenca;
   gl_FragColor = vec4(c, a);

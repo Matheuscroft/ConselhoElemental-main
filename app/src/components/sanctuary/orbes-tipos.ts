@@ -42,6 +42,8 @@ export interface PalcoDosEfeitos {
   readonly rosto: Elipse;
   /** The pendant: like the face, never covered by the orb in front. */
   readonly pingente: Circulo;
+  /** A whole figure with open arms: its axis, the height of the shoulders and half their width. The aura takes its proportions from them. */
+  readonly ombros?: { readonly x: number; readonly y: number; readonly meia: number };
   /** The box the aura is fitted to (the avatar's stage). */
   readonly palco: Retangulo;
   /** The ring engraved on the floor. */
@@ -84,6 +86,8 @@ export interface CenaEfeitos {
   /** Where the avatar, its stage, the ring and the orbit are. Call on resize. */
   definirPalco(palco: PalcoDosEfeitos): void;
   definirAura(aura: AuraDosEfeitos): void;
+  /** The body's outline as it is now, for a figure that really turns: same framing as the stage's image. */
+  definirContorno(alfa: Uint8Array, w: number, h: number): void;
   /** The mage's progress in the level (0..1), drawn as the bar on the ring's edge. */
   definirXp(fracao: number): void;
   /** The canvas changed size. */

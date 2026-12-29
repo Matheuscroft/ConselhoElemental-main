@@ -8,3 +8,19 @@
 .mago[data-foto] > :is(svg, canvas) { animation: mago-chega var(--ds-duration-settle) var(--ds-ease-out, ease-out); }
 @keyframes mago-chega { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mago[data-foto] > :is(svg, canvas) { animation: none; } }
+/* a pessoa viva em 3D: a foto guardada fica até o primeiro desenho chegar, e uma se dissolve na outra */
+:where(.pessoa-viva) { position: relative; }
+.pessoa-viva { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.pessoa-viva > img, .pessoa-viva > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; object-fit: contain; }
+.pessoa-viva > canvas { opacity: 0; }
+.pessoa-viva[data-vivo] > .cp-desenho { opacity: 1; transition: opacity var(--ds-duration-settle) var(--ds-ease); }
+.pessoa-viva[data-vivo] > .cp-congelado.na-frente { opacity: 1; }
+.pessoa-viva[data-vivo] > img { opacity: 0; transition: opacity var(--ds-duration-settle) var(--ds-ease) var(--ds-duration-reveal); }
+.pessoa-viva:not([data-junto]) { cursor: grab; }
+/* de perto, o dedo percorre o corpo; por inteiro, a página continua rolando por cima da pessoa */
+.pessoa-viva[data-perto] { touch-action: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.pessoa-viva-lentes { position: absolute; z-index: 1; inset: auto 0 52px auto; display: grid; gap: 8px; }
+.pessoa-viva-lentes[hidden] { display: none; }
+.pessoa-viva-lentes .ds-botao { inline-size: 44px; --botao-folga: 0px; }
+.pessoa-viva:not([data-junto]):active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .pessoa-viva[data-vivo] > :is(img, canvas) { transition: none; } }

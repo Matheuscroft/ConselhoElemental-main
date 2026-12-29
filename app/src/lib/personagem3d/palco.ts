@@ -9,6 +9,8 @@ import { prende } from './base';
 import { carregaPessoa } from './dados';
 import { JEITO } from './faiscas';
 import { fotografa, type Foto, type Plano } from './foto';
+import { posa } from './pose';
+import { QUADROS, type MedidasDoQuadro, type Quadro } from './quadros';
 import { assentaRoupa, tingeRoupa } from './materia';
 import { LUZ, LUZ_DA_LINHAGEM, TECIDOS, chaveDaMontagem, forcaDasSardas, paraMotor, type Ficha } from './opcoes';
 import { Fluidez, Vida } from './vida';
@@ -22,6 +24,9 @@ const ONDA = 1.25;
 /** alvo x, y, z · distância · lente · quanto recua de perfil · portal */
 type Camera = [number, number, number, number, number, number, number];
 const FOV = 18;
+/** Até onde se chega perto de uma pessoa vista por inteiro, e quanto a câmera sobe ou desce em volta dela, em radianos. */
+export const MAIS_PERTO = 5;
+const DE_BAIXO = -0.17, DE_CIMA = 0.5;
 /** decímetros que cabem de alto a baixo a uma distância de 1 dm */
 const ABRE = 2 * Math.tan((FOV * Math.PI) / 360);
 
@@ -42,7 +47,16 @@ interface Avisos {
   aoMedir?: (m: Medidas) => void;
   aoFalhar?: (erro: unknown) => void;
   aoGirar?: () => void;
+  /** Quem vê a pessoa por inteiro chegou perto ou se afastou (1 é a pessoa inteira). */
+  aoAproximar?: (perto: number) => void;
+  /** A câmera subiu: quanto o chão abre (1 é o de sempre) e quantos píxeis ele sobe na tela. */
+  aoInclinar?: (abre: number, sobe: number) => void;
+  /** O corpo está em outro ângulo (`passo` conta de 0,03 em 0,03 rad): chamado logo depois do quadro, com o pedaço da tela que é o quadro. Devolve se precisou ler a tela; ler de novo espera 60 ms. */
+  aoVirar?: (passo: number, tela: HTMLCanvasElement, corte: { x: number; y: number; w: number; h: number }) => boolean;
 }
+
+/** Fora da criação: um quadro só, sem fundo. `junto`: a pessoa não captura o dedo; quem manda é a tela em volta dela. */
+interface Lugar { quadro: Quadro; junto?: boolean; olhaEm?: HTMLElement }
 
 export class Palco {
   private X: any = null;
@@ -61,6 +75,12 @@ export class Palco {
   private vcm = 0;
   private toque: { id: number; p: number[]; ini: number[]; t: number; v: number } | null = null;
   private voltando = false;
+  /** visão livre: quanto a lente chegou perto e a altura, no corpo, para onde ela olha (`null`: a do quadro) */
+  private perto = 1;
+  private mira: number | null = null;
+  private inclinou = 0;
+  private readonly dedos = new Map<number, number[]>();
+  private pinca: { d: number; y: number; perto: number; ponto: number; alto: number } | null = null;
   private visivel = true;
   private dorme = false;
   private sujo = true;
@@ -81,8 +101,18 @@ export class Palco {
   private readonly solta: (() => void)[] = [];
   private readonly caixa: HTMLElement;
   private readonly avisos: Avisos;
+  private readonly lugar: Lugar | null;
+  /** até onde o corpo acompanha quem o empurra, e quando ele volta à frente */
+  private rumo = 0;
+  private solto = 0;
+  /** a câmera em volta da pessoa: onde está e para onde vai */
+  private lado = 0;
+  private ladoAlvo = 0;
+  private tempo = 0;
+  private contorno = { passo: 999, quando: -1 };
 
-  constructor(caixa: HTMLElement, avisos: Avisos = {}) {
+  constructor(caixa: HTMLElement, avisos: Avisos = {}, lugar: Lugar | null = null) {
+    this.lugar = lugar;
     this.caixa = caixa;
     this.avisos = avisos;
     this.foto.className = 'cp-congelado';
@@ -98,8 +128,8 @@ export class Palco {
     this.tamanho();
   }
 
-  private ouve<E extends Event>(alvo: EventTarget, nome: string, f: (e: E) => void) {
-    alvo.addEventListener(nome, f as EventListener);
+  private ouve<E extends Event>(alvo: EventTarget, nome: string, f: (e: E) => void, como?: AddEventListenerOptions) {
+    alvo.addEventListener(nome, f as EventListener, como);
     this.solta.push(() => alvo.removeEventListener(nome, f as EventListener));
   }
 
@@ -117,6 +147,12 @@ export class Palco {
   /** O enquadramento de cada passo. De longe a câmera anda; de perto quem aproxima é a lente, para o rosto manter a proporção de retrato. */
   private enquadra(): Camera {
     const E = this.X?.estado, larga = this.w / this.h;
+    if (this.lugar) {
+      const { w, h, y, z, dist } = this.medidas(), alto = Math.max(w / larga, h);
+      // de perto a mira anda pelo corpo, sem sair dele
+      const folga = Math.max(0, h / 2 - alto / this.perto / 2), mira = this.mira === null ? y : prende(this.mira, y - folga, y + folga);
+      return [0, mira, z, dist, (ABRE * dist * this.perto) / alto, 0, 0];
+    }
     if (['pessoa', 'altura', 'traje', 'juramento'].includes(this.vista) && E?.escala) {
       const e: number = E.escala, chao: number = E.chao;
       if (this.vista === 'altura') {
@@ -141,6 +177,22 @@ export class Palco {
     return [0, -0.42, 0, 13, 1 * cabe, 0.15, 0];
   }
 
+  /** O quadro deste lugar, já na altura desta pessoa. */
+  private medidas(): MedidasDoQuadro {
+    const q = QUADROS[this.lugar!.quadro], E = this.X?.estado;
+    if (!q.inteira || !E?.escala) return q;
+    const h = (E.topo - E.chao) * 1.07, k = h / q.h;
+    return { ...q, h, w: q.w * k, y: (E.topo + E.chao) / 2 + h * 0.012, dist: h / ABRE };
+  }
+
+  /** O corpo acompanha o gesto feito em volta dele e, solto, volta à frente. */
+  empurra(rad: number) {
+    if (this.calmo) return;
+    this.rumo = prende(this.rumo + rad, -0.85, 0.85);
+    this.solto = this.tempo + 0.35;
+    this.mexeu();
+  }
+
   /** Quanto o quadro precisa abrir para `alto` caber abaixo do título, com os pés na fração `pes` do palco. */
   private sobTitulo(alto: number, pes: number) { return (alto * this.h) / Math.max(this.h * 0.4, this.h * pes - 74); }
 
@@ -160,7 +212,38 @@ export class Palco {
     this.mexeu();
   }
 
+  /** Chega perto (ou se afasta) sem perder de vista o ponto `ponto` do corpo, que fica na altura `y` da tela. Sem ponto, vai para o rosto. */
+  aproxima(perto: number, ponto?: number, y = this.h / 2) {
+    const antes = this.perto;
+    this.perto = prende(perto, 1, MAIS_PERTO);
+    if (this.perto < 1.04) { this.perto = 1; this.mira = null; }
+    else if (ponto !== undefined) this.mira = ponto + (y / this.h - 0.5) * this.cabe();
+    else if (this.mira === null) this.mira = this.rosto();
+    if (this.calmo) this.cam = null;
+    if (this.perto !== antes) this.avisos.aoAproximar?.(this.perto);
+    this.mexeu();
+  }
+
+  vezes(k: number) { this.aproxima(this.perto * k); }
+
+  /** Percorre o corpo quando se está perto; `false` se a pessoa inteira já cabe na tela. */
+  percorre(fracao: number): boolean {
+    if (this.perto <= 1) return false;
+    const { y, h } = this.medidas(), folga = Math.max(0, h / 2 - this.cabe() / 2);
+    this.mira = prende((this.mira ?? y) + fracao * this.cabe(), y - folga, y + folga);
+    if (this.calmo) this.cam = null;
+    this.mexeu();
+    return true;
+  }
+
+  /** Decímetros do corpo que cabem de alto a baixo agora. */
+  private cabe() { const { w, h } = this.medidas(); return Math.max((w * this.h) / this.w, h) / this.perto; }
+
+  /** A altura do rosto, que fica logo abaixo do alto da cabeça. */
+  private rosto() { const E = this.X?.estado; return E ? E.topo - 1.15 * (E.escala ?? 1) : 0; }
+
   frente() {
+    if (this.lugar) this.aproxima(1);
     this.voltando = true;
     this.vg = 0;
     this.giro = volta(this.giro);
@@ -190,7 +273,7 @@ export class Palco {
       this.X = null;
       this.montada = '';
       this.tamanho();
-      const X: any = await montar(this.caixa, { ...paraMotor(ficha, manto), giro: this.giro, leve: true, largura: this.w, altura: this.h, dpr: this.fluidez.dpr });
+      const X: any = await montar(this.caixa, { ...paraMotor(ficha, this.lugar ? posa(manto, QUADROS[this.lugar.quadro].pose) : manto), ...(this.lugar ? { vazado: true, fundo: false } : {}), giro: this.giro, leve: true, largura: this.w, altura: this.h, dpr: this.fluidez.dpr });
       if (n !== this.pedido) { X.fim(); return; }
       this.X = X;
       this.montada = chave;
@@ -283,7 +366,7 @@ export class Palco {
   }
 
   private ambiente(dt: number) {
-    const X = this.X, u = X.u, e = X.estado, alvo = COM_ELEMENTO.includes(this.vista) ? 1 : 0;
+    const X = this.X, u = X.u, e = X.estado, alvo = this.lugar || COM_ELEMENTO.includes(this.vista) ? 1 : 0;
     if (this.onda >= 0) {
       this.onda += dt / ONDA;
       if (this.onda >= 1) this.fechaOnda();
@@ -334,8 +417,17 @@ export class Palco {
       const k = (ABRE * this.cam[3]) / this.cam[4] / this.h;
       this.vida.olhaDedo((p[0] - this.w / 2) * k + this.cam[0], -(p[1] - this.h / 2) * k + this.cam[1]);
     };
+    if (this.lugar?.junto) {
+      // o dedo é da tela em volta: a pessoa só olha para ele, e a câmera chega um pouco para o lado
+      const em = this.lugar.olhaEm ?? c;
+      this.ouve<PointerEvent>(em, 'pointermove', (e) => { const p = onde(e); olha(p); this.ladoAlvo = prende(-(p[0] / this.w - 0.5) * 0.3, -0.15, 0.15); });
+      this.ouve<PointerEvent>(em, 'pointerdown', (e) => olha(onde(e)));
+      for (const nome of ['pointerup', 'pointercancel', 'pointerleave']) this.ouve<PointerEvent>(em, nome, (e) => { if (e.pointerType !== 'mouse' || nome === 'pointerleave') this.ladoAlvo = 0; });
+      return;
+    }
+    if (this.lugar) this.doisDedos(c, onde);
     this.ouve<PointerEvent>(c, 'pointerdown', (e) => {
-      if (this.toque) return;
+      if (this.toque || this.pinca) return;
       c.setPointerCapture?.(e.pointerId);
       const p = onde(e);
       this.toque = { id: e.pointerId, p, ini: p, t: e.timeStamp, v: 0 };
@@ -350,7 +442,9 @@ export class Palco {
       if (e.pointerId !== q.id) return;
       const dx = p[0] - q.p[0], dy = p[1] - q.p[1], dt = Math.max(1, e.timeStamp - q.t) / 1000, k = (Math.PI * 1.15) / this.w;
       this.giro += dx * k;
-      this.alto = prende(this.alto + dy * 0.0032, -0.17, 0.2);
+      // de perto, o dedo leva o corpo junto; por inteiro, a câmera sobe ou desce
+      if (this.lugar && this.perto > 1) this.percorre(dy / this.h);
+      else this.alto = prende(this.alto + dy * 0.0032, DE_BAIXO, this.lugar ? DE_CIMA : 0.2);
       q.v += ((dx * k) / dt - q.v) * Math.min(1, dt / 0.05);
       q.p = p;
       q.t = e.timeStamp;
@@ -363,7 +457,10 @@ export class Palco {
       if (!q || e.pointerId !== q.id) return;
       this.toque = null;
       if (e.type === 'pointerup' && Math.hypot(q.p[0] - q.ini[0], q.p[1] - q.ini[1]) < 8) {
-        if (e.timeStamp - ultimo < 340) { this.frente(); ultimo = 0; } else ultimo = e.timeStamp;
+        if (e.timeStamp - ultimo < 340) {
+          if (this.lugar && this.perto === 1) this.aproxima(2.6, this.noCorpo(q.p[1])); else this.frente();
+          ultimo = 0;
+        } else ultimo = e.timeStamp;
       } else if (!this.calmo && e.timeStamp - q.t < 70) this.vg = prende(q.v, -7, 7);
       this.mexeu();
     };
@@ -371,7 +468,49 @@ export class Palco {
     this.ouve<PointerEvent>(c, 'pointercancel', solta);
   }
 
+  /** Que altura do corpo está nesta altura da tela. */
+  private noCorpo(y: number) { return (this.cam?.[1] ?? 0) - (y / this.h - 0.5) * this.cabe(); }
+
+  /** Dois dedos: abrir e fechar aproxima; subir e descer juntos leva a câmera por cima ou por baixo. A pinça do trackpad faz o mesmo. */
+  private doisDedos(c: HTMLElement, onde: (e: PointerEvent) => number[]) {
+    const par = () => { const [a, b] = [...this.dedos.values()]; return { d: Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])), y: (a[1] + b[1]) / 2 }; };
+    // sem isto o navegador toma os dois dedos para rolar a página
+    for (const nome of ['touchstart', 'touchmove']) this.ouve<TouchEvent>(c, nome, (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    this.ouve<PointerEvent>(c, 'pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      this.dedos.set(e.pointerId, onde(e));
+      if (this.dedos.size !== 2 || !this.X) return;
+      c.setPointerCapture?.(e.pointerId);
+      this.toque = null;
+      this.vg = 0;
+      this.voltando = false;
+      const p = par();
+      this.pinca = { ...p, perto: this.perto, ponto: this.noCorpo(p.y), alto: this.alto };
+    });
+    this.ouve<PointerEvent>(c, 'pointermove', (e) => {
+      if (!this.dedos.has(e.pointerId)) return;
+      this.dedos.set(e.pointerId, onde(e));
+      const q = this.pinca;
+      if (!q || this.dedos.size < 2) return;
+      const p = par(), k = p.d / q.d;
+      // o pequeno abre e fecha de quem só quer subir a câmera não conta
+      const abre = Math.abs(k - 1) < 0.06 ? 1 : k > 1 ? k - 0.06 : k + 0.06;
+      this.alto = prende(q.alto + (p.y - q.y) * 0.0042, DE_BAIXO, DE_CIMA);
+      this.aproxima(q.perto * abre, q.ponto, q.y);
+    });
+    const tira = (e: PointerEvent) => { this.dedos.delete(e.pointerId); if (this.dedos.size < 2) this.pinca = null; };
+    this.ouve<PointerEvent>(c, 'pointerup', tira);
+    this.ouve<PointerEvent>(c, 'pointercancel', tira);
+    this.ouve<WheelEvent>(c, 'wheel', (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const y = e.clientY - c.getBoundingClientRect().top;
+      this.aproxima(this.perto * Math.exp(-e.deltaY * 0.01), this.noCorpo(y), y);
+    }, { passive: false });
+  }
+
   private get girando() {
+    if (this.lugar?.junto) return Math.abs(this.rumo) + Math.abs(this.giro) > 0.004;
     return (!!this.toque && this.toque.p !== this.toque.ini) || Math.abs(this.vg) > 0.04 || (this.voltando && Math.abs(this.giro) > 0.01);
   }
 
@@ -394,7 +533,13 @@ export class Palco {
   private quadro(dt: number, ms: number) {
     const X = this.X, e = X.estado;
     this.sujo = false;
-    if (this.voltando) {
+    this.tempo += dt;
+    if (this.lugar?.junto) {
+      if (this.tempo > this.solto) this.rumo *= Math.exp(-3.2 * dt);
+      if (Math.abs(this.rumo) < 0.003) this.rumo = 0;
+      [this.giro, this.vg] = mola(this.giro, this.vg, this.rumo, 7, dt);
+      if (!this.rumo && Math.abs(this.giro) < 0.002 && Math.abs(this.vg) < 0.01) this.giro = this.vg = 0;
+    } else if (this.voltando) {
       if (this.calmo) this.giro = this.alto = 0;
       [this.giro, this.vg] = mola(this.giro, this.vg, 0, 6.5, dt);
       [this.alto, this.va] = mola(this.alto, this.va, 0, 6.5, dt);
@@ -436,12 +581,29 @@ export class Palco {
     // de longe a câmera quase não sobe nem desce: o chão tem que continuar embaixo
     const longe = prende((c[3] - 13) / 30, 0, 1);
     e.alto = (-0.07 + this.alto) * (1 - longe) + 0.02 * longe;
+    if (this.lugar) {
+      // a câmera passeia de leve em volta da pessoa: é o que mostra o volume com ela parada, sem refazer sombra nenhuma
+      const passeio = this.calmo ? 0 : 0.055 * Math.sin(this.tempo * 0.42) + 0.02 * Math.sin(this.tempo * 0.97 + 1);
+      this.lado += (this.ladoAlvo - this.lado) * (1 - Math.exp(-3.4 * dt));
+      e.lado = (this.lugar.junto ? 1 : 0.6) * (this.lado + passeio);
+      e.alto = (this.lugar.junto ? 0.03 : 0.02) + this.alto * (this.lugar.junto ? 0 : 0.9);
+    }
+    if (this.avisos.aoInclinar && Math.abs(this.alto - this.inclinou) > 0.002) {
+      this.inclinou = this.alto;
+      this.avisos.aoInclinar(1 + Math.max(-0.5, this.alto * 1.6), (1 - Math.cos(this.alto)) * this.h * 0.47);
+    }
     if (!this.calmo) this.vida?.passo(dt);
     const g = this.girando;
     e.ritmo = g ? 3 : 1;
     e.vivo = !this.calmo;
-    if (ms && this.fluidez.quadro(ms, g ? 'girando' : 'parado')) X.medida(this.w, this.h, this.fluidez.dpr);
+    if (ms && this.fluidez.quadro(ms, g || this.lugar?.junto ? 'girando' : 'parado')) X.medida(this.w, this.h, this.fluidez.dpr);
     X.desenha();
+    const angulo = Math.round((e.giro - (e.lado || 0)) / 0.03);
+    if (this.avisos.aoVirar && angulo !== this.contorno.passo && this.tempo - this.contorno.quando >= 0.06) {
+      const m = this.medidas(), k = c[4] * this.h / (ABRE * c[3]), w = m.w * k, h = m.h * k;
+      const leu = this.avisos.aoVirar(angulo, X.r.domElement, { x: (this.w - w) / 2 / this.w, y: (this.h - h) / 2 / this.h, w: w / this.w, h: h / this.h });
+      this.contorno = { passo: angulo, quando: leu ? this.tempo : -1 };
+    }
     if (this.vista === 'altura' && this.avisos.aoMedir && e.escala) {
       const porDm = this.h / (ABRE * c[3]), y = (v: number) => this.h / 2 - (v - c[1]) * porDm;
       this.avisos.aoMedir({ chao: y(e.chao), topo: y(e.chao + (this.cm / 10) * e.escala), porDm: porDm * e.escala });

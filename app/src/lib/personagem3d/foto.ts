@@ -8,8 +8,9 @@ import type { Detalhes, Escolhas } from '@/lib/personagem/personagem';
 import { montar } from './cena';
 import { carregaPessoa } from './dados';
 import { LUZ, fichaInicial, paraMotor } from './opcoes';
+import { NITIDEZ_DO_QUADRO, QUADROS, type Quadro } from './quadros';
 
-export type Plano = 'corpo' | 'perto';
+export type Plano = 'corpo' | 'perto' | Quadro;
 export interface Foto {
   aberto: Blob;
   /** Só a faixa dos olhos, fechados, para a figura piscar de verdade. */
@@ -33,8 +34,36 @@ const folha = (w: number, h: number) => {
 };
 const arquivo = (c: HTMLCanvasElement) => new Promise<Blob>((ok, falha) => c.toBlob((b) => (b ? ok(b) : falha(new Error('A foto não saiu.'))), 'image/webp', 0.92));
 
+/**
+ * A pessoa viva do Santuário ou do Grimório, parada: é o que aparece enquanto o 3D acorda, e o contorno que os orbes usam.
+ * A tela dela já não tem fundo, então a foto é o próprio desenho.
+ */
+async function fotografaViva(X: any, quadro: Quadro): Promise<Foto> {
+  const { r, u, estado: e } = X, q = QUADROS[quadro], w = Math.round(q.w * NITIDEZ_DO_QUADRO), h = Math.round(q.h * NITIDEZ_DO_QUADRO);
+  const antes = { ...e, olhar: [...e.olhar] }, vida = u.uVida.value.clone(), pisca = u.uPisca.value, tela = r.getSize(new T.Vector2()), dpr = r.getPixelRatio();
+  const alto = q.inteira ? (e.topo - e.chao) * 1.07 : q.h, y = q.inteira ? (e.topo + e.chao) / 2 + alto * 0.012 : q.y, dist = q.inteira ? alto / ABRE : q.dist;
+  const [c, g] = folha(w, h);
+  try {
+    X.medida(w, h, 1);
+    Object.assign(e, { alvo: [0, y, q.z], dist, zoom: (ABRE * dist) / alto, giro: 0, lado: 0, alto: q.inteira ? 0.02 : 0.03, portal: 0, vivo: false, ritmo: 1, olhar: [0, 0], novaSombra: true, novaLuz: true });
+    u.uVida.value.set(0, 0, 0, 0);
+    u.uPisca.value = X.op.pisca ?? 0;
+    X.desenha();
+    g.drawImage(r.domElement, 0, 0);
+    if (r.getContext().isContextLost() || g.getImageData(0, 0, 1, 1).data[3] > 0 || g.getImageData(w >> 1, h >> 1, 1, 1).data[3] < 200) throw new Error('A foto saiu sem desenho.');
+  } finally {
+    Object.assign(e, antes, { novaSombra: true, novaLuz: true });
+    u.uVida.value.copy(vida);
+    u.uPisca.value = pisca;
+    X.medida(tela.x, tela.y, dpr);
+  }
+  const aberto = await arquivo(c);
+  return { aberto, fechado: aberto, faixa: [0, 0, 0, 0], olhos: [[0, 0], [0, 0]] };
+}
+
 /** Fotografa a pessoa que está montada em `X` e devolve o desenho como estava. A captura é toda no mesmo quadro: nada pisca na tela. */
 export function fotografa(X: any, forma: Escolhas['forma'], plano: Plano = 'corpo'): Promise<Foto> {
+  if (plano === 'busto' || plano === 'atenta') return fotografaViva(X, plano);
   const { r, u, estado: e, cam, cena } = X;
   const antes = { ...e, olhar: [...e.olhar] }, vida = u.uVida.value.clone(), vidaS = u.uVidaS.value.clone(), pisca = u.uPisca.value, clima = u.uClima.value, luz = u.uRecC.value.clone();
   const fundo = r.getClearColor(new T.Color()).clone(), alfa = r.getClearAlpha(), faisca = u.uFaisca.value.clone(), tela = r.getSize(new T.Vector2()), dpr = r.getPixelRatio();
