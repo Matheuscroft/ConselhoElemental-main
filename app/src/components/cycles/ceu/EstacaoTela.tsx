@@ -363,7 +363,8 @@ export function EstacaoTela({ tom, cor, cor2 }: EstacaoTelaProps) {
 
     const aoMudarVisibilidade = () => (document.hidden ? parar() : tocar());
     const redimensionador = new ResizeObserver(ajustar);
-    const naTela = new IntersectionObserver(([entrada]) => {
+    const naTela = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       visivel = entrada?.isIntersecting ?? true;
       if (visivel) tocar();
       else parar();

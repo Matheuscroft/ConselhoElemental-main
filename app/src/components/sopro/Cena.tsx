@@ -18,7 +18,7 @@ export function Cena({ desenhar, parada, className, style }: { desenhar: (c: Pin
     };
     if (parada) { pintar(); const aoMudar = new ResizeObserver(pintar); aoMudar.observe(cv); return () => aoMudar.disconnect(); }
     const bater = (agora: number) => { s += Math.max(0, Math.min(.1, (agora - (antes ?? agora)) / 1000)); antes = agora; pintar(); quadro = visivel ? requestAnimationFrame(bater) : 0; };
-    const vigia = new IntersectionObserver(([item]) => { visivel = item.isIntersecting; if (visivel && !quadro) { antes = undefined; quadro = requestAnimationFrame(bater); } });
+    const vigia = new IntersectionObserver((avisos) => { const item = avisos[avisos.length - 1]; visivel = item.isIntersecting; if (visivel && !quadro) { antes = undefined; quadro = requestAnimationFrame(bater); } });
     vigia.observe(cv); quadro = requestAnimationFrame(bater);
     return () => { vigia.disconnect(); cancelAnimationFrame(quadro); };
   }, [parada]);

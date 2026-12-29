@@ -68,7 +68,7 @@ export function FundoSantuario({ cenaRef, foco = null, toque = null, enquadre = 
       altar.current?.tamanho({ largura: fora.width, altura: fora.height, x: dentro.left - fora.left, y: dentro.top - fora.top, u, cristais });
     };
     const medida = new ResizeObserver(medir);
-    const vista = new IntersectionObserver(([e]) => { naTela = e?.isIntersecting ?? true; ritmo(); });
+    const vista = new IntersectionObserver((avisos) => { const e = avisos[avisos.length - 1]; naTela = e?.isIntersecting ?? true; ritmo(); });
     const imagem = (nome: string) => { const i = new Image(); i.decoding = 'async'; i.src = `${BASE}/${nome}`; return i; };
 
     void (async () => {

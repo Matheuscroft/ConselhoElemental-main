@@ -15,7 +15,7 @@ export function CasaViva({ comodos, escolhido, planta, aoEscolher, aoNovo }: { c
   // Fora da tela, a fumaça e a poeira param.
   useEffect(() => {
     if (!casa.current || !('IntersectionObserver' in window)) return;
-    const olho = new IntersectionObserver(([item]) => setParada(!item.isIntersecting));
+    const olho = new IntersectionObserver((avisos) => setParada(!avisos[avisos.length - 1].isIntersecting));
     olho.observe(casa.current);
     return () => olho.disconnect();
   }, []);

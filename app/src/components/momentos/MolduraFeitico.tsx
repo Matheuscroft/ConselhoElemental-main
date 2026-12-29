@@ -751,7 +751,8 @@ export default function MolduraFeitico({
     };
     const onVisibility = () => (document.hidden ? parar() : tocar());
     const observer = new ResizeObserver(medir);
-    const naTela = new IntersectionObserver(([entrada]) => {
+    const naTela = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       visible = entrada?.isIntersecting ?? true;
       if (visible) tocar();
       else parar();

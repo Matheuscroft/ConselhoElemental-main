@@ -63,7 +63,7 @@ export function CorpoVivo({ marcas, escolhidas, pedido, aparencia, aoTocar, aoVi
       no.append(canvas); medir(); setPronto(true);
     }, falhar);
     const tamanho = new ResizeObserver(medir); tamanho.observe(no);
-    const janela = new IntersectionObserver(([e]) => { naTela = e.isIntersecting; seguir(); }); janela.observe(no);
+    const janela = new IntersectionObserver((avisos) => { const e = avisos[avisos.length - 1]; naTela = e.isIntersecting; seguir(); }); janela.observe(no);
     document.addEventListener('visibilitychange', seguir);
     return () => { vivo = false; pedir.current = () => {}; parar(); tamanho.disconnect(); janela.disconnect(); document.removeEventListener('visibilitychange', seguir); cena.current?.soltar(); cena.current = null; canvas.remove(); setPronto(false); };
   }, [falhou]);

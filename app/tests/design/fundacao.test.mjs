@@ -140,3 +140,11 @@ test('the fluid steps are built out of the discrete scale, not beside it', () =>
     assert.match(corpo, /vw/, `${nome} must measure the viewport`);
   }
 });
+
+test('quem vigia se a peça está à vista vale o último aviso, não o primeiro', () => {
+  // vários avisos chegam juntos ("fora", "dentro"): ler o primeiro deixava a peça parada e apagada na tela
+  const velhos = [...walk(src, '.ts'), ...walk(src, '.tsx')]
+    .filter((path) => /IntersectionObserver\(\s*(?:\(\s*\[|function\s*\(\s*\[)/.test(readFileSync(path, 'utf8')))
+    .map((path) => relative(root, path).replaceAll('\\', '/'));
+  assert.deepEqual(velhos, []);
+});

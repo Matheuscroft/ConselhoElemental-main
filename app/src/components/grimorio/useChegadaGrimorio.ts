@@ -19,7 +19,8 @@ export function useChegadaGrimorio(alvoRef: RefObject<Element | null>, chave: st
     if (vistas.has(chave)) return;
     const alvo = alvoRef.current;
     if (!alvo) return;
-    const observador = new IntersectionObserver(([entrada]) => {
+    const observador = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       if (!entrada?.isIntersecting) return;
       vistas.add(chave);
       setVista(true);

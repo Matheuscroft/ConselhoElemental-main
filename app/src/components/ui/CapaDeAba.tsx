@@ -32,7 +32,7 @@ export function CapaDeAba({ capa, titulo, subtitulo, acao, variante = 'foto' }: 
     if (!no) return undefined;
     let visivel = true;
     const aplicar = () => { no.dataset.pausa = visivel && !document.hidden ? 'nao' : 'sim'; };
-    const olho = new IntersectionObserver(([entrada]) => { visivel = entrada.isIntersecting; aplicar(); });
+    const olho = new IntersectionObserver((avisos) => { const entrada = avisos[avisos.length - 1]; visivel = entrada.isIntersecting; aplicar(); });
     olho.observe(no);
     document.addEventListener('visibilitychange', aplicar);
     aplicar();

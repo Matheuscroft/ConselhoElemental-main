@@ -49,7 +49,8 @@ function useChegadaDoPlacar(alvoRef: RefObject<Element | null>): boolean {
     if (placarJaVisto) return;
     const alvo = alvoRef.current;
     if (!alvo) return;
-    const observador = new IntersectionObserver(([entrada]) => {
+    const observador = new IntersectionObserver((avisos) => {
+      const entrada = avisos[avisos.length - 1];
       if (!entrada?.isIntersecting) return;
       placarJaVisto = true;
       setChegou(true);

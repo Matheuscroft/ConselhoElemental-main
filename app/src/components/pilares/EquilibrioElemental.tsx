@@ -113,7 +113,7 @@ export function EquilibrioElemental({ fatias, total, areasAtivas, className }: {
   useEffect(() => {
     const alvo = painelRef.current;
     if (!alvo) return;
-    const observador = new IntersectionObserver(([entrada]) => setVisivel(Boolean(entrada?.isIntersecting)));
+    const observador = new IntersectionObserver((avisos) => setVisivel(Boolean(avisos[avisos.length - 1].isIntersecting)));
     observador.observe(alvo);
     return () => observador.disconnect();
   }, []);

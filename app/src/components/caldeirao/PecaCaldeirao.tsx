@@ -33,7 +33,7 @@ function useViva(alvo: React.RefObject<HTMLElement | null>) {
   const [naTela, setNaTela] = useState(true), [aberta, setAberta] = useState(() => typeof document === 'undefined' || !document.hidden);
   useEffect(() => {
     const el = alvo.current;
-    const olho = el && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([entrada]) => setNaTela(entrada.isIntersecting)) : null;
+    const olho = el && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((avisos) => setNaTela(avisos[avisos.length - 1].isIntersecting)) : null;
     if (el) olho?.observe(el);
     const aba = () => setAberta(!document.hidden);
     document.addEventListener('visibilitychange', aba);
