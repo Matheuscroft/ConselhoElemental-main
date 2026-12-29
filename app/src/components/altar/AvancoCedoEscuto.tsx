@@ -31,7 +31,7 @@ export function AvancoCedoEscuto({ aoUsar }: { aoUsar: (jeito: Jeito) => void })
         <div><dt>Atrapalha</dt><dd>{jeito.atrapalha}</dd></div>
         <div><dt>Observe em você</dt><dd>{jeito.observe}</dd></div>
       </dl>
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(jeito)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(jeito)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     </article>
     <p className="altar-aviso">{TEXTOS_DO_JIN.aviso}</p>
     <p className="liceu-nota">{TEXTOS_DO_JIN.palavras}</p>

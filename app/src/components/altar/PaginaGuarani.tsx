@@ -50,7 +50,7 @@ export default function PaginaGuarani({ aberta }: { aberta: string }) {
   </div>;
 }
 
-const BotaoUsar = ({ cena: qual, aoUsar }: { cena: ParaUsar; aoUsar: Usar }) => <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(qual)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>;
+const BotaoUsar = ({ cena: qual, aoUsar }: { cena: ParaUsar; aoUsar: Usar }) => <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(qual)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>;
 const Passos = ({ itens }: { itens: readonly { nome: string; texto: string }[] }) => <ol className="guarani-passos">{itens.map(item => <li key={item.nome}><strong>{item.nome}</strong><span>{item.texto}</span></li>)}</ol>;
 
 /** Os seis desenhos ficam um em cima do outro: cada passo acende o seu, e o seguinte já vem pronto. */

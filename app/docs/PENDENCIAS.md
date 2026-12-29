@@ -201,6 +201,7 @@ Módulo único para remédios, suplementos (creatina, vitaminas) e cuidados de u
    8. **Cosmos animado no chapéu do Mago do Tempo** (Fábio, 13/12/2026): uma camada animada por cima da imagem, parada no movimento reduzido.
    9. Talismãs 3D dos elementos (item 3) e ícone da Carreira ([ADR-034](04-ADRs/ADR-034-Modulo-Carreira.md)): dependem do desenho de Fábio.
    10. Morada: a revisão visual dos Bens e da Garagem (bloco AD).
+   11. **Botões em harmonia no app inteiro** (Fábio, 28/12/2026): vem primeiro, logo depois da próxima publicação. Os da tela inicial são os que mais destoam. Pensar uma solução só, que valha para todos, e mostrar antes de publicar.
 
 ## J. Leitura (Matheus, 08/12/2026)
 

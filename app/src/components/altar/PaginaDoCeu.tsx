@@ -64,7 +64,7 @@ function Figuras({ hoje, pedida, aoAbrir, aoUsar }: { hoje: number; pedida?: Fig
       <Retrato figura={figura} />
       <dl><div><dt>{figura.aviso}</dt><dd>É quando ela aparece inteira no começo da noite. <strong>No sul:</strong> {figura.sul} <strong>No norte:</strong> {figura.norte}</dd></div><div><dt>A história</dt><dd>{figura.historia}</dd></div><div><dt>Quem conta</dt><dd>{figura.quem}</dd></div><div><dt>Procure assim</dt><dd>{figura.procure}</dd></div></dl>
     </div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: figura.nome, observe: figura.procure, gestos: figura.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: figura.nome, observe: figura.procure, gestos: figura.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     <p className="liceu-nota altar-quieto">{TEXTOS.manchas}</p>
   </>;
 }
@@ -122,7 +122,7 @@ function Historias({ aberta, aoAbrir, aoUsar }: { aberta: HistoriaDoCeu; aoAbrir
       <header><h3>{aberta.nome}</h3><p>{aberta.quem}</p></header>
       <dl><div><dt>O que contam</dt><dd>{aberta.texto}</dd></div><div><dt>O que se vê</dt><dd>{aberta.noCeu}</dd></div><div><dt>Para pensar</dt><dd>{aberta.sinta}</dd></div></dl>
     </div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: aberta.nome, observe: aberta.sinta, gestos: aberta.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: aberta.nome, observe: aberta.sinta, gestos: aberta.gestos })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
   </>;
 }
 

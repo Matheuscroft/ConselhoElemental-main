@@ -94,7 +94,7 @@ function Teste({ teste, aoUsar }: { teste: Experiencia; aoUsar: Usar }) {
     <h4 id="natural-palpite">{teste.pergunta}</h4>
     <div className="cenas-gestos" role="group" aria-labelledby="natural-palpite">{teste.palpites.map((item, i) => <button key={item.texto} type="button" aria-pressed={palpite === i} onClick={() => setPalpite(i)}>{item.texto}</button>)}</div>
     <div role="status" className="elemental-hoje">{palpite !== null && <><p className="altar-frase">{certo ? 'Isso mesmo.' : 'Não é o que acontece.'} {teste.acontece}</p><p>{teste.porque}</p></>}</div>
-    {palpite !== null && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(teste)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>}
+    {palpite !== null && <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(teste)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>}
   </div>;
 }
 

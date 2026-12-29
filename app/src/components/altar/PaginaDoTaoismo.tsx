@@ -48,7 +48,7 @@ export default function PaginaDoTaoismo({ aberta }: { aberta: string }) {
           <div><dt>Observe em você</dt><dd>{lugar.observe}</dd></div>
           {lugar.cuidado && <div><dt>Cuidado</dt><dd>{lugar.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(lugar)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(lugar)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label={`Mais sobre ${lugar.nome}`}><Link className="ds-elo" to={lugar.atalho.para}>{lugar.atalho.rotulo}</Link></nav>
       </article>)}</div>
       <nav className="bruxaria-indice taoismo-indice" aria-label="Passar de lugar">{LUGARES.map((lugar, i) => <button key={lugar.id} type="button" aria-current={i === atual || undefined} aria-label={lugar.nome} onClick={() => mostrar(lugar.id)}><img src={cena(lugar.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>

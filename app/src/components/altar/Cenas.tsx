@@ -41,7 +41,7 @@ export function Cenas({ ficha, sequencia }: { ficha: string; sequencia: Sequenci
         <div><dt>Observe em você</dt><dd>{cena.observe}</dd></div>
         {cena.cuidado && <div><dt>Até onde vai</dt><dd>{cena.cuidado}</dd></div>}
       </dl>
-      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(cena)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+      <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(cena)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
       {tipo === 'fases' && <LigacoesDaFase id={cena.id} cenas={cenas} aoEscolher={irEMostrar} />}
       {tipo === 'arvore' && <CaminhosDaqui id={cena.id} cenas={cenas} aoEscolher={irEMostrar} />}
     </article>)}</div>

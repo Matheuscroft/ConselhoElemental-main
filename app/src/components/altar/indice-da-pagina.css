@@ -1,0 +1,32 @@
+/* O marcador das páginas longas (IndiceDaPagina): uma plaqueta presa acima da barra de baixo, com o anel do quanto já se leu. */
+.indice-marcador {
+  position: fixed; z-index: 38; inset-block-end: calc(4.5rem + 14px + env(safe-area-inset-bottom)); inset-inline: 0;
+  display: flex; align-items: center; gap: 8px; inline-size: fit-content; max-inline-size: min(calc(100% - 32px), 20rem); min-block-size: 44px; margin-inline: auto; padding: 0 14px 0 8px;
+  border: 1px solid rgb(var(--el-gold) / .55); border-radius: 12px; background: #0a1020; box-shadow: 0 0 0 3px #0a1020, 0 10px 26px rgb(0 0 0 / .5);
+  color: #fff; font-family: inherit; font-size: var(--ds-text-small); cursor: pointer; animation: indice-chega var(--ds-duration-settle) var(--ds-ease) both;
+}
+@keyframes indice-chega { from { opacity: 0; translate: 0 12px; } }
+.indice-marcador > svg { flex: none; inline-size: 28px; block-size: 28px; fill: none; stroke: rgb(var(--el-gold) / .28); stroke-width: 1.6; }
+.indice-marcador > svg circle + circle { stroke: rgb(var(--el-gold)); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--lido)); rotate: -90deg; transform-origin: center; }
+.indice-marcador > svg path { fill: rgb(var(--el-gold)); stroke: none; }
+.indice-marcador > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.indice-marcador > small { flex: none; font-size: var(--ds-text-small); font-variant-numeric: tabular-nums; color: rgb(var(--el-gold)); }
+.indice-marcador:active { scale: .98; }
+.indice-marcador:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 4px; }
+
+/* A lista é uma estrada: um fio de latão com um losango em cada parte. */
+.indice-folha ol { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+.indice-folha ol::before { content: ''; position: absolute; inset-block: 24px; inset-inline-start: 11px; inline-size: 1px; background: linear-gradient(rgb(var(--el-gold) / .6), rgb(var(--el-gold) / .2)); }
+.indice-folha li button { position: relative; display: flex; align-items: center; gap: 14px; inline-size: 100%; min-block-size: 48px; padding: 4px 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: var(--ds-text-body); text-align: start; cursor: pointer; }
+.indice-folha li button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.indice-folha li i { flex: none; inline-size: 11px; block-size: 11px; margin-inline: 6px; border: 1px solid rgb(var(--el-gold) / .8); background: #0b1224; rotate: 45deg; }
+.indice-folha li [data-lida] i { background: rgb(var(--el-gold) / .55); }
+.indice-folha li [aria-current] i { background: rgb(var(--el-gold)); box-shadow: 0 0 10px rgb(var(--el-gold) / .7); }
+.indice-folha li [aria-current] { color: rgb(var(--el-gold)); }
+.indice-folha li small { flex: none; font-size: var(--ds-text-small); color: rgb(var(--el-muted)); }
+.indice-folha li button:focus-visible { outline: 2px solid rgb(var(--el-gold)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .indice-marcador { animation: none; } }
+/* Com um relógio correndo, a barra dele fica neste lugar: o marcador sobe. */
+body:has(.foco-mini, .foco-pilha) .indice-marcador { inset-block-end: calc(4.5rem + 78px + env(safe-area-inset-bottom)); }
+/* Quem chega pela lista cai no título: o foco vai junto para a leitura em voz alta, sem moldura. */
+.compendio-ficha h2.ds-titulo-ornado[tabindex='-1']:focus { outline: none; }

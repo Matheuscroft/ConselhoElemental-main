@@ -47,7 +47,7 @@ export default function PaginaDaGrecia({ aberta }: { aberta: string }) {
           <div><dt>Observe em você</dt><dd>{lugar.observe}</dd></div>
           {lugar.cuidado && <div><dt>Cuidado</dt><dd>{lugar.cuidado}</dd></div>}
         </dl>
-        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => setUsar(lugar)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+        <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setUsar(lugar)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
         <nav className="compendio-ligacoes" aria-label={`Mais sobre ${lugar.nome}`}><Link className="ds-elo" to={lugar.atalho.para}>{lugar.atalho.rotulo}</Link></nav>
       </article>)}</div>
       <nav className="bruxaria-indice taoismo-indice" aria-label="Passar de lugar">{LUGARES.map((lugar, i) => <button key={lugar.id} type="button" aria-current={i === atual || undefined} aria-label={lugar.nome} onClick={() => mostrar(lugar.id)}><img src={cena(lugar.id)} alt="" width={960} height={720} loading="lazy" decoding="async" /></button>)}</nav>
@@ -120,7 +120,7 @@ function Maximas({ aoUsar }: { aoUsar: (cena: ParaUsar) => void }) {
     <h2 id="grecia-maximas" className="ds-titulo-ornado">As máximas de Delfos</h2>
     <p>{TEXTOS_DA_GRECIA.maximas}</p>
     <div className="grecia-pedra" role="status"><small>{i === hoje ? 'A de hoje' : `A ${maxima.n}ª das 147`}</small><b lang="grc">{maxima.grego}</b><strong>{maxima.texto}</strong></div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setI(antes => (antes + 1) % MAXIMAS.length)}>Outra</button><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar({ nome: maxima.texto, observe: 'Onde isso cabe no seu dia?', gestos: [maxima.gesto], atalho: { rotulo: 'Meu diário', para: '/diario' } })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => setI(antes => (antes + 1) % MAXIMAS.length)}>Outra</button><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar({ nome: maxima.texto, observe: 'Onde isso cabe no seu dia?', gestos: [maxima.gesto], atalho: { rotulo: 'Meu diário', para: '/diario' } })}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
     <h3 className="wicca-sub">As três da porta</h3>
     <dl>{DA_PORTA.map(item => <div key={item.texto}><dt>{item.texto}</dt><dd><span lang="grc" className="grecia-grego">{item.grego}</span>{item.explica}</dd></div>)}</dl>
     <p className="liceu-nota">{TEXTOS_DA_GRECIA.maximasDeOnde}</p>
@@ -141,7 +141,7 @@ function Fio({ aoUsar }: { aoUsar: (cena: ParaUsar) => void }) {
     <svg className="grecia-fio" viewBox="-130 -96 260 160" aria-hidden="true"><path className="grecia-linha" d="M-56 -34C-34 -40-24 24 0 -4S40 -20 60 -2" /><path className="grecia-linha" data-solta d="M66 4C64 18 82 26 74 40S84 52 96 50" />{MOIRAS.map(item => <g key={item.id} data-atual={item.id === id || undefined}>{MAO[item.id]}</g>)}</svg>
     <div className="taoismo-passos" role="group" aria-label="Escolher a mão">{MOIRAS.map(item => <button key={item.id} type="button" aria-pressed={item.id === id} onClick={() => setId(item.id)}>{item.verbo}</button>)}</div>
     <div className="wicca-lado teosofia-lado" role="status"><strong>{moira.nome}</strong><p>{moira.texto}</p><p>{moira.naVida}</p><small>{moira.cuidado ?? moira.observe}</small></div>
-    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="primario" onClick={() => aoUsar(moira)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
+    <div className="liceu-acoes liceu-acoes-centro"><button type="button" className="ds-botao" data-tipo="secundario" onClick={() => aoUsar(moira)}><Sparkles size={16} aria-hidden="true" />Usar na minha vida</button></div>
   </section>;
 }
 
